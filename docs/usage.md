@@ -4,7 +4,15 @@ Velo has two entry points. Generated methods validate application structs. A com
 
 ## Install
 
-Use Go 1.27.1 or later. In an existing Go module:
+Use Go 1.27.1 or later. The repository is currently private, so Git must have credentials with access to `happytoolin/velo`. Set the private module path for this shell:
+
+```sh
+export GOPRIVATE=github.com/happytoolin/velo
+```
+
+If `GOPRIVATE` already contains other patterns, append Velo to that comma-separated list. Use the same setting in CI. This routes private module access through Git without asking a public proxy or checksum service to read the private repository. It does not grant repository access. See [Go private modules](https://go.dev/ref/mod#private-modules).
+
+In an existing Go module:
 
 ```sh
 go get github.com/happytoolin/velo@latest
@@ -206,4 +214,4 @@ For this repository, run `go generate ./...` and `go test ./...`. The request mo
 
 ## Update from the early local module
 
-If you used the earlier `module velo` checkout, change imports from `velo` to `github.com/happytoolin/velo`. Update generator directives to `github.com/happytoolin/velo/cmd/velogen`. Remove the old local `require velo` and `replace velo` entries from your `go.mod`, if present. Install the public module, regenerate, and run `go mod tidy` after generated imports exist. Method signatures and validation rules are unchanged.
+If you used the earlier `module velo` checkout, change imports from `velo` to `github.com/happytoolin/velo`. Update generator directives to `github.com/happytoolin/velo/cmd/velogen`. Remove the old local `require velo` and `replace velo` entries from your `go.mod`, if present. Install the module from GitHub, regenerate, and run `go mod tidy` after generated imports exist. Method signatures and validation rules are unchanged.

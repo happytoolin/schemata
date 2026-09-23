@@ -4,13 +4,13 @@ Fast validation for Go structs and JSON documents. Generate checks from struct t
 
 ## Start here
 
-Install Velo in your Go module:
+The repository is currently private. Use Git credentials with repository access. Install Velo in your Go module with its path in `GOPRIVATE`:
 
 ```sh
-go get github.com/happytoolin/velo@latest
+GOPRIVATE=github.com/happytoolin/velo go get github.com/happytoolin/velo@latest
 ```
 
-Import it with `import "github.com/happytoolin/velo"`. The package name is `velo`. Keep the resolved version in your `go.mod` and `go.sum`.
+If you already use `GOPRIVATE`, add Velo to that comma-separated list. Set it in CI as well. See the [installation guide](docs/usage.md#install). Import Velo with `import "github.com/happytoolin/velo"`. The package name is `velo`. Keep the resolved version in your `go.mod` and `go.sum`.
 
 | Your input | Use | Prepare once |
 |---|---|---|
