@@ -1,0 +1,8 @@
+ok  	velo	0.658s
+?   	velo/cmd/velogen	[no test files]
+ok  	velo/examples/requests	(cached)
+ok  	velo/internal/gen	(cached)
+ok  	velo	2.342s
+?   	velo/cmd/velogen	[no test files]
+ok  	velo/examples/requests	(cached)
+ok  	velo/internal/gen	(cached)

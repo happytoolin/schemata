@@ -1,0 +1,320 @@
+go version go1.27.1 darwin/arm64
+darwin
+arm64
+
+Darwin arm64
+goos: darwin
+goarch: arm64
+pkg: velo
+cpu: Apple M4
+BenchmarkJSONSchema/SignupSubset/valid/Streaming/Check         	  241896	       912.9 ns/op	     772 B/op	      19 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/Streaming/Validate      	  241980	      1179 ns/op	     848 B/op	      26 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/Streaming/AppendIssues  	  246412	       962.5 ns/op	     816 B/op	      25 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/TreeReference/Check     	  234639	      1036 ns/op	    1644 B/op	      28 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/TreeReference/Validate  	  202599	      1192 ns/op	    1688 B/op	      34 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/TreeReference/AppendIssues         	  205478	      1200 ns/op	    1688 B/op	      34 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/Streaming/Check                  	  376587	       650.6 ns/op	     722 B/op	      15 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/Streaming/Validate               	  323415	       764.4 ns/op	     808 B/op	      20 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/Streaming/AppendIssues           	  261730	       943.0 ns/op	     780 B/op	      24 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/TreeReference/Check              	  268501	       907.8 ns/op	    1604 B/op	      26 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/TreeReference/Validate           	  241920	      1010 ns/op	    1656 B/op	      30 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/TreeReference/AppendIssues       	  205210	      1206 ns/op	    1644 B/op	      32 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/Streaming/Check                    	  303056	       814.5 ns/op	     758 B/op	      18 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/Streaming/Validate                 	  255478	       966.3 ns/op	     839 B/op	      24 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/Streaming/AppendIssues             	  244424	       993.0 ns/op	     807 B/op	      24 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/TreeReference/Check                	  229794	      1028 ns/op	    1633 B/op	      27 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/TreeReference/Validate             	  207135	      1156 ns/op	    1678 B/op	      33 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/TreeReference/AppendIssues         	  203676	      1194 ns/op	    1675 B/op	      33 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/Streaming/Check             	   84390	      2805 ns/op	    2208 B/op	      46 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/Streaming/Validate          	   69358	      3472 ns/op	    2616 B/op	      70 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/Streaming/AppendIssues      	   69516	      3472 ns/op	    2584 B/op	      69 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/TreeReference/Check         	   61510	      3932 ns/op	    5648 B/op	      88 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/TreeReference/Validate      	   52062	      4579 ns/op	    6016 B/op	     111 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/TreeReference/AppendIssues  	   52884	      4568 ns/op	    6016 B/op	     111 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/Streaming/Check           	  116343	      2112 ns/op	    2124 B/op	      36 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/Streaming/Validate        	  100371	      2410 ns/op	    2340 B/op	      48 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/Streaming/AppendIssues    	   68689	      3523 ns/op	    2576 B/op	      68 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/TreeReference/Check       	   71937	      3337 ns/op	    5598 B/op	      86 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/TreeReference/Validate    	   66075	      3685 ns/op	    5774 B/op	      97 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/TreeReference/AppendIssues         	   53053	      4560 ns/op	    5970 B/op	     110 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/Streaming/Check                      	   86779	      2686 ns/op	    2187 B/op	      43 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/Streaming/Validate                   	   73771	      3247 ns/op	    2546 B/op	      64 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/Streaming/AppendIssues               	   69474	      3497 ns/op	    2580 B/op	      68 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/TreeReference/Check                  	   62046	      3776 ns/op	    5635 B/op	      87 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/TreeReference/Validate               	   55261	      4361 ns/op	    5955 B/op	     107 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/TreeReference/AppendIssues           	   52897	      4536 ns/op	    6004 B/op	     110 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/Streaming/Check                             	  139180	      1752 ns/op	    1428 B/op	      35 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/Streaming/Validate                          	  111429	      2547 ns/op	    1652 B/op	      48 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/Streaming/AppendIssues                      	  110343	      2173 ns/op	    1620 B/op	      47 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/TreeReference/Check                         	   99480	      2389 ns/op	    3876 B/op	      56 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/TreeReference/Validate                      	   87007	      2799 ns/op	    4076 B/op	      68 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/TreeReference/AppendIssues                  	   86158	      2815 ns/op	    4076 B/op	      69 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/Streaming/Check                           	  169432	      1413 ns/op	    1380 B/op	      28 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/Streaming/Validate                        	  143648	      1668 ns/op	    1560 B/op	      37 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/Streaming/AppendIssues                    	  112420	      2158 ns/op	    1600 B/op	      46 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/TreeReference/Check                       	  113108	      2110 ns/op	    3664 B/op	      53 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/TreeReference/Validate                    	  103083	      2396 ns/op	    3809 B/op	      61 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/TreeReference/AppendIssues                	   86694	      2764 ns/op	    3856 B/op	      66 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/Streaming/Check                             	  147356	      1680 ns/op	    1419 B/op	      33 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/Streaming/Validate                          	  117523	      2046 ns/op	    1636 B/op	      46 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/Streaming/AppendIssues                      	  113199	      2138 ns/op	    1622 B/op	      47 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/TreeReference/Check                         	  102286	      2342 ns/op	    3828 B/op	      55 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/TreeReference/Validate                      	   89162	      2691 ns/op	    4016 B/op	      67 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/TreeReference/AppendIssues                  	   85400	      2824 ns/op	    4028 B/op	      68 allocs/op
+BenchmarkSchemaCompile/SignupSubset                                                	   22597	     10668 ns/op	   10096 B/op	     183 allocs/op
+BenchmarkSchemaCompile/NestedPayloadSubset                                         	   10000	     21665 ns/op	   20985 B/op	     297 allocs/op
+BenchmarkSchemaCompile/ConfigSubset                                                	   10000	     21074 ns/op	   17896 B/op	     324 allocs/op
+PASS
+ok  	velo	14.089s
+goos: darwin
+goarch: arm64
+pkg: velo
+cpu: Apple M4
+BenchmarkJSONSchema/SignupSubset/valid/Streaming/Check         	  293518	       820.4 ns/op	     772 B/op	      19 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/Streaming/Validate      	  253909	       954.6 ns/op	     848 B/op	      26 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/Streaming/AppendIssues  	  262075	       938.2 ns/op	     816 B/op	      25 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/TreeReference/Check     	  236143	      1020 ns/op	    1644 B/op	      28 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/TreeReference/Validate  	  207849	      1175 ns/op	    1688 B/op	      34 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/TreeReference/AppendIssues         	  207484	      1169 ns/op	    1688 B/op	      34 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/Streaming/Check                  	  378606	       646.5 ns/op	     722 B/op	      15 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/Streaming/Validate               	  315476	       759.3 ns/op	     808 B/op	      20 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/Streaming/AppendIssues           	  260806	       931.7 ns/op	     780 B/op	      24 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/TreeReference/Check              	  267032	       915.7 ns/op	    1604 B/op	      26 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/TreeReference/Validate           	  237025	      1021 ns/op	    1656 B/op	      30 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/TreeReference/AppendIssues       	  206600	      1175 ns/op	    1644 B/op	      32 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/Streaming/Check                    	  310424	       768.5 ns/op	     758 B/op	      18 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/Streaming/Validate                 	  270782	       989.0 ns/op	     839 B/op	      24 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/Streaming/AppendIssues             	  253810	       944.4 ns/op	     807 B/op	      24 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/TreeReference/Check                	  238882	      1023 ns/op	    1633 B/op	      27 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/TreeReference/Validate             	  196558	      1170 ns/op	    1678 B/op	      33 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/TreeReference/AppendIssues         	  197415	      1225 ns/op	    1675 B/op	      33 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/Streaming/Check             	   82082	      2866 ns/op	    2208 B/op	      46 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/Streaming/Validate          	   69007	      3591 ns/op	    2616 B/op	      70 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/Streaming/AppendIssues      	   66908	      3517 ns/op	    2584 B/op	      69 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/TreeReference/Check         	   61477	      3839 ns/op	    5648 B/op	      88 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/TreeReference/Validate      	   52467	      4574 ns/op	    6016 B/op	     111 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/TreeReference/AppendIssues  	   52772	      4544 ns/op	    6016 B/op	     111 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/Streaming/Check           	  116701	      2062 ns/op	    2124 B/op	      36 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/Streaming/Validate        	  101360	      2410 ns/op	    2340 B/op	      48 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/Streaming/AppendIssues    	   68631	      3526 ns/op	    2576 B/op	      68 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/TreeReference/Check       	   72032	      3355 ns/op	    5598 B/op	      86 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/TreeReference/Validate    	   64992	      3694 ns/op	    5774 B/op	      97 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/TreeReference/AppendIssues         	   52606	      4572 ns/op	    5970 B/op	     110 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/Streaming/Check                      	   92445	      2620 ns/op	    2187 B/op	      43 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/Streaming/Validate                   	   74110	      3241 ns/op	    2545 B/op	      64 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/Streaming/AppendIssues               	   69571	      3492 ns/op	    2580 B/op	      68 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/TreeReference/Check                  	   63255	      3777 ns/op	    5635 B/op	      87 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/TreeReference/Validate               	   55062	      4388 ns/op	    5955 B/op	     107 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/TreeReference/AppendIssues           	   52173	      4689 ns/op	    6004 B/op	     110 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/Streaming/Check                             	  134907	      1775 ns/op	    1428 B/op	      34 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/Streaming/Validate                          	  111865	      2168 ns/op	    1652 B/op	      48 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/Streaming/AppendIssues                      	  112318	      2136 ns/op	    1620 B/op	      48 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/TreeReference/Check                         	  100927	      2380 ns/op	    3876 B/op	      55 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/TreeReference/Validate                      	   85783	      2814 ns/op	    4076 B/op	      68 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/TreeReference/AppendIssues                  	   87214	      2772 ns/op	    4076 B/op	      69 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/Streaming/Check                           	  173652	      1452 ns/op	    1380 B/op	      28 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/Streaming/Validate                        	  128902	      1767 ns/op	    1560 B/op	      37 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/Streaming/AppendIssues                    	  109423	      2210 ns/op	    1600 B/op	      46 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/TreeReference/Check                       	  112236	      2152 ns/op	    3664 B/op	      53 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/TreeReference/Validate                    	   99646	      2407 ns/op	    3809 B/op	      61 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/TreeReference/AppendIssues                	   85570	      2861 ns/op	    3856 B/op	      66 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/Streaming/Check                             	  143367	      1708 ns/op	    1419 B/op	      33 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/Streaming/Validate                          	  115155	      2080 ns/op	    1636 B/op	      46 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/Streaming/AppendIssues                      	  111604	      2294 ns/op	    1622 B/op	      47 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/TreeReference/Check                         	   99901	      2389 ns/op	    3828 B/op	      55 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/TreeReference/Validate                      	   86607	      2784 ns/op	    4016 B/op	      67 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/TreeReference/AppendIssues                  	   83238	      2850 ns/op	    4028 B/op	      68 allocs/op
+BenchmarkSchemaCompile/SignupSubset                                                	   22537	     10908 ns/op	   10096 B/op	     183 allocs/op
+BenchmarkSchemaCompile/NestedPayloadSubset                                         	   10000	     22780 ns/op	   20985 B/op	     297 allocs/op
+BenchmarkSchemaCompile/ConfigSubset                                                	   10000	     21914 ns/op	   17896 B/op	     324 allocs/op
+PASS
+ok  	velo	13.987s
+goos: darwin
+goarch: arm64
+pkg: velo
+cpu: Apple M4
+BenchmarkJSONSchema/SignupSubset/valid/Streaming/Check         	  269696	       857.6 ns/op	     772 B/op	      19 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/Streaming/Validate      	  254659	       969.0 ns/op	     848 B/op	      26 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/Streaming/AppendIssues  	  258802	       969.0 ns/op	     816 B/op	      25 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/TreeReference/Check     	  226185	      1038 ns/op	    1644 B/op	      28 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/TreeReference/Validate  	  199024	      1187 ns/op	    1688 B/op	      34 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/TreeReference/AppendIssues         	  205158	      1194 ns/op	    1688 B/op	      34 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/Streaming/Check                  	  371083	       658.5 ns/op	     722 B/op	      15 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/Streaming/Validate               	  323802	       759.9 ns/op	     808 B/op	      20 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/Streaming/AppendIssues           	  258915	       943.8 ns/op	     779 B/op	      24 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/TreeReference/Check              	  268255	       912.2 ns/op	    1604 B/op	      26 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/TreeReference/Validate           	  227280	      1020 ns/op	    1656 B/op	      30 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/TreeReference/AppendIssues       	  209490	      1158 ns/op	    1644 B/op	      32 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/Streaming/Check                    	  322286	       762.1 ns/op	     758 B/op	      18 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/Streaming/Validate                 	  273218	       909.7 ns/op	     839 B/op	      24 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/Streaming/AppendIssues             	  260314	       941.8 ns/op	     807 B/op	      24 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/TreeReference/Check                	  238827	      1006 ns/op	    1633 B/op	      27 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/TreeReference/Validate             	  211093	      1162 ns/op	    1678 B/op	      33 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/TreeReference/AppendIssues         	  201831	      1193 ns/op	    1675 B/op	      33 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/Streaming/Check             	   83602	      2851 ns/op	    2208 B/op	      46 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/Streaming/Validate          	   67383	      3546 ns/op	    2616 B/op	      70 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/Streaming/AppendIssues      	   69771	      3512 ns/op	    2584 B/op	      69 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/TreeReference/Check         	   62077	      3873 ns/op	    5648 B/op	      88 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/TreeReference/Validate      	   52682	      4555 ns/op	    6016 B/op	     111 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/TreeReference/AppendIssues  	   52400	      4562 ns/op	    6016 B/op	     111 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/Streaming/Check           	  115485	      2093 ns/op	    2124 B/op	      36 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/Streaming/Validate        	   99217	      2446 ns/op	    2340 B/op	      47 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/Streaming/AppendIssues    	   65323	      3735 ns/op	    2576 B/op	      68 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/TreeReference/Check       	   65016	      3437 ns/op	    5598 B/op	      86 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/TreeReference/Validate    	   65508	      3679 ns/op	    5774 B/op	      97 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/TreeReference/AppendIssues         	   52422	      4562 ns/op	    5970 B/op	     110 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/Streaming/Check                      	   91442	      2631 ns/op	    2187 B/op	      43 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/Streaming/Validate                   	   74247	      3275 ns/op	    2546 B/op	      64 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/Streaming/AppendIssues               	   68418	      3512 ns/op	    2580 B/op	      68 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/TreeReference/Check                  	   64462	      3741 ns/op	    5635 B/op	      87 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/TreeReference/Validate               	   54976	      4361 ns/op	    5955 B/op	     107 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/TreeReference/AppendIssues           	   52222	      4680 ns/op	    6004 B/op	     110 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/Streaming/Check                             	  137446	      1761 ns/op	    1428 B/op	      35 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/Streaming/Validate                          	  105506	      2184 ns/op	    1652 B/op	      49 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/Streaming/AppendIssues                      	  112568	      2147 ns/op	    1620 B/op	      48 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/TreeReference/Check                         	   99003	      2416 ns/op	    3876 B/op	      55 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/TreeReference/Validate                      	   86270	      2815 ns/op	    4076 B/op	      69 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/TreeReference/AppendIssues                  	   86379	      2801 ns/op	    4076 B/op	      68 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/Streaming/Check                           	  172910	      1537 ns/op	    1380 B/op	      28 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/Streaming/Validate                        	  142010	      1732 ns/op	    1559 B/op	      37 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/Streaming/AppendIssues                    	  109432	      2335 ns/op	    1600 B/op	      46 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/TreeReference/Check                       	   92544	      2514 ns/op	    3664 B/op	      53 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/TreeReference/Validate                    	   95890	      2497 ns/op	    3809 B/op	      61 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/TreeReference/AppendIssues                	   79952	      2968 ns/op	    3856 B/op	      66 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/Streaming/Check                             	  145827	      1685 ns/op	    1419 B/op	      33 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/Streaming/Validate                          	  115521	      2082 ns/op	    1636 B/op	      46 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/Streaming/AppendIssues                      	  112714	      2180 ns/op	    1622 B/op	      47 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/TreeReference/Check                         	  101626	      2452 ns/op	    3828 B/op	      55 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/TreeReference/Validate                      	   83728	      2863 ns/op	    4016 B/op	      67 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/TreeReference/AppendIssues                  	   80532	      2976 ns/op	    4028 B/op	      68 allocs/op
+BenchmarkSchemaCompile/SignupSubset                                                	   19688	     12025 ns/op	   10096 B/op	     183 allocs/op
+BenchmarkSchemaCompile/NestedPayloadSubset                                         	   10000	     84410 ns/op	   20985 B/op	     297 allocs/op
+BenchmarkSchemaCompile/ConfigSubset                                                	    5416	     92300 ns/op	   17896 B/op	     324 allocs/op
+PASS
+ok  	velo	14.846s
+goos: darwin
+goarch: arm64
+pkg: velo
+cpu: Apple M4
+BenchmarkJSONSchema/SignupSubset/valid/Streaming/Check         	  151308	      1409 ns/op	     772 B/op	      19 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/Streaming/Validate      	  228542	      1076 ns/op	     848 B/op	      26 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/Streaming/AppendIssues  	  248251	      1086 ns/op	     816 B/op	      25 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/TreeReference/Check     	  168336	      1298 ns/op	    1644 B/op	      28 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/TreeReference/Validate  	  181538	      1489 ns/op	    1688 B/op	      34 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/TreeReference/AppendIssues         	  168236	      1299 ns/op	    1688 B/op	      34 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/Streaming/Check                  	  356377	       712.9 ns/op	     722 B/op	      15 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/Streaming/Validate               	  194218	      1036 ns/op	     808 B/op	      20 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/Streaming/AppendIssues           	  210586	      1157 ns/op	     780 B/op	      24 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/TreeReference/Check              	  249331	       948.8 ns/op	    1603 B/op	      26 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/TreeReference/Validate           	  223897	      1086 ns/op	    1656 B/op	      30 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/TreeReference/AppendIssues       	  189991	      1485 ns/op	    1644 B/op	      32 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/Streaming/Check                    	  295719	       847.6 ns/op	     758 B/op	      18 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/Streaming/Validate                 	  237363	      1004 ns/op	     839 B/op	      24 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/Streaming/AppendIssues             	  234579	      1012 ns/op	     807 B/op	      24 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/TreeReference/Check                	  214648	      1118 ns/op	    1633 B/op	      27 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/TreeReference/Validate             	  189337	      1245 ns/op	    1678 B/op	      33 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/TreeReference/AppendIssues         	  193831	      1281 ns/op	    1675 B/op	      33 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/Streaming/Check             	   78057	      3288 ns/op	    2208 B/op	      46 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/Streaming/Validate          	   64023	      4012 ns/op	    2616 B/op	      70 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/Streaming/AppendIssues      	   64593	      4068 ns/op	    2584 B/op	      69 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/TreeReference/Check         	   56990	      4342 ns/op	    5648 B/op	      88 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/TreeReference/Validate      	   46952	      5014 ns/op	    6016 B/op	     111 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/TreeReference/AppendIssues  	   49657	      4917 ns/op	    6016 B/op	     111 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/Streaming/Check           	  111982	      2213 ns/op	    2124 B/op	      36 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/Streaming/Validate        	   83757	      2727 ns/op	    2340 B/op	      47 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/Streaming/AppendIssues    	   63230	      3745 ns/op	    2576 B/op	      68 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/TreeReference/Check       	   68188	      3578 ns/op	    5598 B/op	      86 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/TreeReference/Validate    	   62271	      3960 ns/op	    5774 B/op	      97 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/TreeReference/AppendIssues         	   50649	      4913 ns/op	    5970 B/op	     110 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/Streaming/Check                      	   84250	      2821 ns/op	    2187 B/op	      43 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/Streaming/Validate                   	   70344	      3487 ns/op	    2546 B/op	      64 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/Streaming/AppendIssues               	   63865	      3737 ns/op	    2580 B/op	      68 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/TreeReference/Check                  	   59979	      3991 ns/op	    5635 B/op	      87 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/TreeReference/Validate               	   50899	      5272 ns/op	    5955 B/op	     107 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/TreeReference/AppendIssues           	   44098	      5270 ns/op	    6004 B/op	     110 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/Streaming/Check                             	  135532	      1895 ns/op	    1428 B/op	      35 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/Streaming/Validate                          	  102964	      2354 ns/op	    1652 B/op	      49 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/Streaming/AppendIssues                      	  104805	      2388 ns/op	    1620 B/op	      47 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/TreeReference/Check                         	   90627	      2631 ns/op	    3876 B/op	      55 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/TreeReference/Validate                      	   58640	      3521 ns/op	    4076 B/op	      69 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/TreeReference/AppendIssues                  	   73448	      3172 ns/op	    4076 B/op	      69 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/Streaming/Check                           	  154514	      1588 ns/op	    1380 B/op	      28 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/Streaming/Validate                        	  131134	      1854 ns/op	    1559 B/op	      37 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/Streaming/AppendIssues                    	  107691	      2325 ns/op	    1600 B/op	      46 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/TreeReference/Check                       	  109423	      2224 ns/op	    3664 B/op	      53 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/TreeReference/Validate                    	   79960	      2647 ns/op	    3809 B/op	      61 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/TreeReference/AppendIssues                	   83642	      3139 ns/op	    3856 B/op	      66 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/Streaming/Check                             	  124623	      1830 ns/op	    1419 B/op	      33 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/Streaming/Validate                          	  109540	      2425 ns/op	    1636 B/op	      46 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/Streaming/AppendIssues                      	   89740	      2397 ns/op	    1622 B/op	      47 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/TreeReference/Check                         	   86074	      2812 ns/op	    3828 B/op	      55 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/TreeReference/Validate                      	   84811	      2898 ns/op	    4016 B/op	      67 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/TreeReference/AppendIssues                  	   78198	      3085 ns/op	    4028 B/op	      68 allocs/op
+BenchmarkSchemaCompile/SignupSubset                                                	   19586	     12291 ns/op	   10096 B/op	     183 allocs/op
+BenchmarkSchemaCompile/NestedPayloadSubset                                         	   10000	     23790 ns/op	   20985 B/op	     297 allocs/op
+BenchmarkSchemaCompile/ConfigSubset                                                	   10000	     22974 ns/op	   17896 B/op	     324 allocs/op
+PASS
+ok  	velo	14.051s
+goos: darwin
+goarch: arm64
+pkg: velo
+cpu: Apple M4
+BenchmarkJSONSchema/SignupSubset/valid/Streaming/Check         	  231708	       894.6 ns/op	     772 B/op	      19 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/Streaming/Validate      	  217136	      1121 ns/op	     848 B/op	      26 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/Streaming/AppendIssues  	  232534	      1099 ns/op	     816 B/op	      25 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/TreeReference/Check     	  190424	      1445 ns/op	    1644 B/op	      28 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/TreeReference/Validate  	  147633	      1867 ns/op	    1688 B/op	      34 allocs/op
+BenchmarkJSONSchema/SignupSubset/valid/TreeReference/AppendIssues         	  118924	      2196 ns/op	    1688 B/op	      34 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/Streaming/Check                  	  310976	       792.7 ns/op	     722 B/op	      15 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/Streaming/Validate               	  279969	       861.8 ns/op	     808 B/op	      20 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/Streaming/AppendIssues           	  242926	      1015 ns/op	     780 B/op	      24 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/TreeReference/Check              	  251776	       969.3 ns/op	    1604 B/op	      26 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/TreeReference/Validate           	  225586	      1095 ns/op	    1656 B/op	      30 allocs/op
+BenchmarkJSONSchema/SignupSubset/invalid/TreeReference/AppendIssues       	  189627	      1264 ns/op	    1644 B/op	      32 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/Streaming/Check                    	  301579	       827.5 ns/op	     758 B/op	      18 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/Streaming/Validate                 	  256998	       990.4 ns/op	     839 B/op	      24 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/Streaming/AppendIssues             	  237484	      1095 ns/op	     807 B/op	      24 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/TreeReference/Check                	  225234	      1092 ns/op	    1633 B/op	      27 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/TreeReference/Validate             	  195649	      1282 ns/op	    1678 B/op	      33 allocs/op
+BenchmarkJSONSchema/SignupSubset/mixed/TreeReference/AppendIssues         	  177610	      1396 ns/op	    1675 B/op	      33 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/Streaming/Check             	   70411	      3405 ns/op	    2208 B/op	      46 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/Streaming/Validate          	   60524	      3989 ns/op	    2616 B/op	      70 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/Streaming/AppendIssues      	   64362	      3833 ns/op	    2584 B/op	      69 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/TreeReference/Check         	   56515	      4104 ns/op	    5648 B/op	      88 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/TreeReference/Validate      	   49113	      4864 ns/op	    6016 B/op	     111 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/valid/TreeReference/AppendIssues  	   48927	      5291 ns/op	    6016 B/op	     111 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/Streaming/Check           	  103340	      2293 ns/op	    2124 B/op	      36 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/Streaming/Validate        	   91234	      2608 ns/op	    2340 B/op	      48 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/Streaming/AppendIssues    	   63705	      3743 ns/op	    2576 B/op	      68 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/TreeReference/Check       	   64339	      3644 ns/op	    5598 B/op	      86 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/TreeReference/Validate    	   61354	      3996 ns/op	    5774 B/op	      97 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/invalid/TreeReference/AppendIssues         	   49004	      4946 ns/op	    5970 B/op	     110 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/Streaming/Check                      	   84592	      3515 ns/op	    2187 B/op	      43 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/Streaming/Validate                   	   62844	      3706 ns/op	    2546 B/op	      64 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/Streaming/AppendIssues               	   58183	      3870 ns/op	    2580 B/op	      68 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/TreeReference/Check                  	   59749	      3959 ns/op	    5635 B/op	      87 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/TreeReference/Validate               	   51025	      4678 ns/op	    5955 B/op	     107 allocs/op
+BenchmarkJSONSchema/NestedPayloadSubset/mixed/TreeReference/AppendIssues           	   49410	      4846 ns/op	    6004 B/op	     110 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/Streaming/Check                             	  129016	      1876 ns/op	    1428 B/op	      35 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/Streaming/Validate                          	  105796	      2315 ns/op	    1652 B/op	      49 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/Streaming/AppendIssues                      	  105225	      2311 ns/op	    1620 B/op	      47 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/TreeReference/Check                         	   93578	      2542 ns/op	    3876 B/op	      56 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/TreeReference/Validate                      	   81060	      2984 ns/op	    4076 B/op	      69 allocs/op
+BenchmarkJSONSchema/ConfigSubset/valid/TreeReference/AppendIssues                  	   80408	      3035 ns/op	    4076 B/op	      69 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/Streaming/Check                           	  163677	      1506 ns/op	    1379 B/op	      28 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/Streaming/Validate                        	  136784	      1833 ns/op	    1560 B/op	      37 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/Streaming/AppendIssues                    	  104520	      2314 ns/op	    1600 B/op	      46 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/TreeReference/Check                       	  109834	      2263 ns/op	    3664 B/op	      53 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/TreeReference/Validate                    	   90379	      2644 ns/op	    3809 B/op	      61 allocs/op
+BenchmarkJSONSchema/ConfigSubset/invalid/TreeReference/AppendIssues                	   79916	      3124 ns/op	    3856 B/op	      66 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/Streaming/Check                             	  131762	      1878 ns/op	    1419 B/op	      33 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/Streaming/Validate                          	  110118	      2426 ns/op	    1636 B/op	      46 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/Streaming/AppendIssues                      	  101262	      2344 ns/op	    1622 B/op	      47 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/TreeReference/Check                         	   94147	      2484 ns/op	    3828 B/op	      55 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/TreeReference/Validate                      	   79546	      3056 ns/op	    4016 B/op	      67 allocs/op
+BenchmarkJSONSchema/ConfigSubset/mixed/TreeReference/AppendIssues                  	   79330	      4350 ns/op	    4028 B/op	      68 allocs/op
+BenchmarkSchemaCompile/SignupSubset                                                	   19782	     12162 ns/op	   10096 B/op	     183 allocs/op
+BenchmarkSchemaCompile/NestedPayloadSubset                                         	    9520	     26616 ns/op	   20985 B/op	     297 allocs/op
+BenchmarkSchemaCompile/ConfigSubset                                                	   10000	     25414 ns/op	   17896 B/op	     324 allocs/op
+PASS
+ok  	velo	14.331s

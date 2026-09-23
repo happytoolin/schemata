@@ -1,0 +1,11 @@
+fuzz: elapsed: 0s, gathering baseline coverage: 0/6 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 6/6 completed, now fuzzing with 10 workers
+fuzz: elapsed: 3s, execs: 680871 (226956/sec), new interesting: 248 (total: 254)
+fuzz: elapsed: 6s, execs: 1387173 (235403/sec), new interesting: 350 (total: 356)
+fuzz: elapsed: 9s, execs: 2101779 (238211/sec), new interesting: 420 (total: 426)
+fuzz: elapsed: 12s, execs: 2806413 (234804/sec), new interesting: 471 (total: 477)
+fuzz: elapsed: 15s, execs: 3515307 (236369/sec), new interesting: 479 (total: 485)
+fuzz: elapsed: 18s, execs: 4192079 (225608/sec), new interesting: 519 (total: 525)
+fuzz: elapsed: 20s, execs: 4652125 (219894/sec), new interesting: 525 (total: 531)
+PASS
+ok  	velo	20.322s

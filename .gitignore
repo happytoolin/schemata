@@ -1,4 +1,15 @@
 .DS_Store
+
+# Local Go build, test, and profiling output.
+/bin/
+/dist/
+/velogen
 *.test
-coverage.out
+*.prof
+/coverage*.out
+/coverage*.html
 .velo-*.tmp
+
+# Python benchmark helper caches.
+__pycache__/
+*.py[cod]

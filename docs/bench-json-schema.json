@@ -1,0 +1,518 @@
+{
+  "source": "bench-json-schema.txt",
+  "rows": [
+    {
+      "name": "BenchmarkJSONSchema/SignupSubset/valid/Streaming/Check",
+      "ns": 878.7,
+      "min_ns": 857.2,
+      "max_ns": 1135.0,
+      "bytes": 772.0,
+      "allocs": 19.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/SignupSubset/valid/Streaming/Validate",
+      "ns": 845.1,
+      "min_ns": 807.3,
+      "max_ns": 1360.0,
+      "bytes": 772.0,
+      "allocs": 19.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/SignupSubset/valid/Streaming/AppendIssues",
+      "ns": 813.0,
+      "min_ns": 797.7,
+      "max_ns": 904.3,
+      "bytes": 772.0,
+      "allocs": 19.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/SignupSubset/valid/TreeReference/Check",
+      "ns": 1042.0,
+      "min_ns": 1035.0,
+      "max_ns": 1154.0,
+      "bytes": 1644.0,
+      "allocs": 28.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/SignupSubset/valid/TreeReference/Validate",
+      "ns": 1214.0,
+      "min_ns": 1182.0,
+      "max_ns": 1361.0,
+      "bytes": 1688.0,
+      "allocs": 34.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/SignupSubset/valid/TreeReference/AppendIssues",
+      "ns": 1234.0,
+      "min_ns": 1196.0,
+      "max_ns": 1341.0,
+      "bytes": 1688.0,
+      "allocs": 34.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/SignupSubset/invalid/Streaming/Check",
+      "ns": 661.7,
+      "min_ns": 652.8,
+      "max_ns": 3302.0,
+      "bytes": 722.0,
+      "allocs": 15.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/SignupSubset/invalid/Streaming/Validate",
+      "ns": 750.6,
+      "min_ns": 747.6,
+      "max_ns": 21933.0,
+      "bytes": 800.0,
+      "allocs": 19.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/SignupSubset/invalid/Streaming/AppendIssues",
+      "ns": 884.7,
+      "min_ns": 876.8,
+      "max_ns": 2341.0,
+      "bytes": 764.0,
+      "allocs": 21.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/SignupSubset/invalid/TreeReference/Check",
+      "ns": 931.1,
+      "min_ns": 928.6,
+      "max_ns": 1027.0,
+      "bytes": 1604.0,
+      "allocs": 26.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/SignupSubset/invalid/TreeReference/Validate",
+      "ns": 1041.0,
+      "min_ns": 1025.0,
+      "max_ns": 1179.0,
+      "bytes": 1656.0,
+      "allocs": 30.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/SignupSubset/invalid/TreeReference/AppendIssues",
+      "ns": 1183.0,
+      "min_ns": 1167.0,
+      "max_ns": 1241.0,
+      "bytes": 1644.0,
+      "allocs": 32.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/SignupSubset/mixed/Streaming/Check",
+      "ns": 768.1,
+      "min_ns": 764.2,
+      "max_ns": 860.1,
+      "bytes": 758.0,
+      "allocs": 18.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/SignupSubset/mixed/Streaming/Validate",
+      "ns": 805.2,
+      "min_ns": 788.3,
+      "max_ns": 965.4,
+      "bytes": 778.0,
+      "allocs": 19.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/SignupSubset/mixed/Streaming/AppendIssues",
+      "ns": 828.3,
+      "min_ns": 824.4,
+      "max_ns": 881.6,
+      "bytes": 769.0,
+      "allocs": 19.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/SignupSubset/mixed/TreeReference/Check",
+      "ns": 1030.0,
+      "min_ns": 1003.0,
+      "max_ns": 1076.0,
+      "bytes": 1633.0,
+      "allocs": 27.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/SignupSubset/mixed/TreeReference/Validate",
+      "ns": 1180.0,
+      "min_ns": 1174.0,
+      "max_ns": 1289.0,
+      "bytes": 1678.0,
+      "allocs": 33.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/SignupSubset/mixed/TreeReference/AppendIssues",
+      "ns": 1253.0,
+      "min_ns": 1193.0,
+      "max_ns": 1292.0,
+      "bytes": 1675.0,
+      "allocs": 33.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/NestedPayloadSubset/valid/Streaming/Check",
+      "ns": 2881.0,
+      "min_ns": 2869.0,
+      "max_ns": 3020.0,
+      "bytes": 2208.0,
+      "allocs": 46.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/NestedPayloadSubset/valid/Streaming/Validate",
+      "ns": 2843.0,
+      "min_ns": 2808.0,
+      "max_ns": 2956.0,
+      "bytes": 2208.0,
+      "allocs": 46.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/NestedPayloadSubset/valid/Streaming/AppendIssues",
+      "ns": 2931.0,
+      "min_ns": 2832.0,
+      "max_ns": 3032.0,
+      "bytes": 2208.0,
+      "allocs": 46.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/NestedPayloadSubset/valid/TreeReference/Check",
+      "ns": 4070.0,
+      "min_ns": 3914.0,
+      "max_ns": 4834.0,
+      "bytes": 5648.0,
+      "allocs": 88.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/NestedPayloadSubset/valid/TreeReference/Validate",
+      "ns": 4649.0,
+      "min_ns": 4619.0,
+      "max_ns": 5385.0,
+      "bytes": 6016.0,
+      "allocs": 111.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/NestedPayloadSubset/valid/TreeReference/AppendIssues",
+      "ns": 4852.0,
+      "min_ns": 4600.0,
+      "max_ns": 5496.0,
+      "bytes": 6016.0,
+      "allocs": 111.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/NestedPayloadSubset/invalid/Streaming/Check",
+      "ns": 2131.0,
+      "min_ns": 2115.0,
+      "max_ns": 2235.0,
+      "bytes": 2124.0,
+      "allocs": 36.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/NestedPayloadSubset/invalid/Streaming/Validate",
+      "ns": 2299.0,
+      "min_ns": 2243.0,
+      "max_ns": 2393.0,
+      "bytes": 2236.0,
+      "allocs": 41.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/NestedPayloadSubset/invalid/Streaming/AppendIssues",
+      "ns": 3065.0,
+      "min_ns": 3035.0,
+      "max_ns": 3281.0,
+      "bytes": 2291.0,
+      "allocs": 50.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/NestedPayloadSubset/invalid/TreeReference/Check",
+      "ns": 3421.0,
+      "min_ns": 3369.0,
+      "max_ns": 3872.0,
+      "bytes": 5598.0,
+      "allocs": 86.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/NestedPayloadSubset/invalid/TreeReference/Validate",
+      "ns": 3807.0,
+      "min_ns": 3781.0,
+      "max_ns": 4018.0,
+      "bytes": 5774.0,
+      "allocs": 97.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/NestedPayloadSubset/invalid/TreeReference/AppendIssues",
+      "ns": 4738.0,
+      "min_ns": 4602.0,
+      "max_ns": 4832.0,
+      "bytes": 5970.0,
+      "allocs": 110.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/NestedPayloadSubset/mixed/Streaming/Check",
+      "ns": 2674.0,
+      "min_ns": 2656.0,
+      "max_ns": 2761.0,
+      "bytes": 2187.0,
+      "allocs": 43.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/NestedPayloadSubset/mixed/Streaming/Validate",
+      "ns": 2713.0,
+      "min_ns": 2686.0,
+      "max_ns": 3228.0,
+      "bytes": 2215.0,
+      "allocs": 44.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/NestedPayloadSubset/mixed/Streaming/AppendIssues",
+      "ns": 2926.0,
+      "min_ns": 2886.0,
+      "max_ns": 3168.0,
+      "bytes": 2228.0,
+      "allocs": 47.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/NestedPayloadSubset/mixed/TreeReference/Check",
+      "ns": 3798.0,
+      "min_ns": 3790.0,
+      "max_ns": 4066.0,
+      "bytes": 5635.0,
+      "allocs": 87.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/NestedPayloadSubset/mixed/TreeReference/Validate",
+      "ns": 4433.0,
+      "min_ns": 4408.0,
+      "max_ns": 4503.0,
+      "bytes": 5955.0,
+      "allocs": 107.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/NestedPayloadSubset/mixed/TreeReference/AppendIssues",
+      "ns": 4641.0,
+      "min_ns": 4613.0,
+      "max_ns": 4677.0,
+      "bytes": 6004.0,
+      "allocs": 110.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/ConfigSubset/valid/Streaming/Check",
+      "ns": 1758.0,
+      "min_ns": 1741.0,
+      "max_ns": 1998.0,
+      "bytes": 1428.0,
+      "allocs": 34.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/ConfigSubset/valid/Streaming/Validate",
+      "ns": 1748.0,
+      "min_ns": 1727.0,
+      "max_ns": 1876.0,
+      "bytes": 1428.0,
+      "allocs": 35.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/ConfigSubset/valid/Streaming/AppendIssues",
+      "ns": 1812.0,
+      "min_ns": 1750.0,
+      "max_ns": 1836.0,
+      "bytes": 1428.0,
+      "allocs": 35.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/ConfigSubset/valid/TreeReference/Check",
+      "ns": 2432.0,
+      "min_ns": 2400.0,
+      "max_ns": 2630.0,
+      "bytes": 3876.0,
+      "allocs": 56.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/ConfigSubset/valid/TreeReference/Validate",
+      "ns": 2906.0,
+      "min_ns": 2816.0,
+      "max_ns": 3148.0,
+      "bytes": 4076.0,
+      "allocs": 68.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/ConfigSubset/valid/TreeReference/AppendIssues",
+      "ns": 2826.0,
+      "min_ns": 2771.0,
+      "max_ns": 3134.0,
+      "bytes": 4076.0,
+      "allocs": 69.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/ConfigSubset/invalid/Streaming/Check",
+      "ns": 1443.0,
+      "min_ns": 1439.0,
+      "max_ns": 1475.0,
+      "bytes": 1380.0,
+      "allocs": 28.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/ConfigSubset/invalid/Streaming/Validate",
+      "ns": 1560.0,
+      "min_ns": 1540.0,
+      "max_ns": 2106.0,
+      "bytes": 1492.0,
+      "allocs": 33.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/ConfigSubset/invalid/Streaming/AppendIssues",
+      "ns": 2066.0,
+      "min_ns": 1884.0,
+      "max_ns": 2490.0,
+      "bytes": 1476.0,
+      "allocs": 37.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/ConfigSubset/invalid/TreeReference/Check",
+      "ns": 2227.0,
+      "min_ns": 2111.0,
+      "max_ns": 2927.0,
+      "bytes": 3664.0,
+      "allocs": 53.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/ConfigSubset/invalid/TreeReference/Validate",
+      "ns": 2380.0,
+      "min_ns": 2378.0,
+      "max_ns": 2650.0,
+      "bytes": 3809.0,
+      "allocs": 61.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/ConfigSubset/invalid/TreeReference/AppendIssues",
+      "ns": 2805.0,
+      "min_ns": 2759.0,
+      "max_ns": 2994.0,
+      "bytes": 3856.0,
+      "allocs": 66.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/ConfigSubset/mixed/Streaming/Check",
+      "ns": 1700.0,
+      "min_ns": 1684.0,
+      "max_ns": 2837.0,
+      "bytes": 1419.0,
+      "allocs": 33.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/ConfigSubset/mixed/Streaming/Validate",
+      "ns": 1736.0,
+      "min_ns": 1711.0,
+      "max_ns": 1832.0,
+      "bytes": 1447.0,
+      "allocs": 34.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/ConfigSubset/mixed/Streaming/AppendIssues",
+      "ns": 1820.0,
+      "min_ns": 1787.0,
+      "max_ns": 1865.0,
+      "bytes": 1443.0,
+      "allocs": 36.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/ConfigSubset/mixed/TreeReference/Check",
+      "ns": 2389.0,
+      "min_ns": 2339.0,
+      "max_ns": 3661.0,
+      "bytes": 3828.0,
+      "allocs": 55.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/ConfigSubset/mixed/TreeReference/Validate",
+      "ns": 2752.0,
+      "min_ns": 2716.0,
+      "max_ns": 3065.0,
+      "bytes": 4016.0,
+      "allocs": 67.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkJSONSchema/ConfigSubset/mixed/TreeReference/AppendIssues",
+      "ns": 2845.0,
+      "min_ns": 2791.0,
+      "max_ns": 3107.0,
+      "bytes": 4028.0,
+      "allocs": 68.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaCompile/SignupSubset",
+      "ns": 11020.0,
+      "min_ns": 10634.0,
+      "max_ns": 12127.0,
+      "bytes": 10096.0,
+      "allocs": 183.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaCompile/NestedPayloadSubset",
+      "ns": 22382.0,
+      "min_ns": 22127.0,
+      "max_ns": 29556.0,
+      "bytes": 20985.0,
+      "allocs": 297.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaCompile/ConfigSubset",
+      "ns": 22074.0,
+      "min_ns": 21532.0,
+      "max_ns": 22937.0,
+      "bytes": 17896.0,
+      "allocs": 324.0,
+      "samples": 5
+    }
+  ]
+}

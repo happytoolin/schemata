@@ -1,0 +1,21 @@
+{
+  "additionalProperties.json/additionalProperties being false does not allow other properties": "Unsupported keywords: patternProperties",
+  "additionalProperties.json/non-ASCII pattern with additionalProperties": "Unsupported keywords: patternProperties",
+  "additionalProperties.json/additionalProperties with schema": "Schema-valued additionalProperties",
+  "additionalProperties.json/additionalProperties can exist by itself": "Schema-valued additionalProperties",
+  "additionalProperties.json/additionalProperties does not look in applicators": "Unsupported keywords: allOf",
+  "additionalProperties.json/additionalProperties with null valued instance properties": "Schema-valued additionalProperties",
+  "additionalProperties.json/additionalProperties with propertyNames": "Unsupported keywords: propertyNames",
+  "additionalProperties.json/dependentSchemas with additionalProperties": "Unsupported keywords: dependentSchemas",
+  "enum.json/heterogeneous enum validation": "Object or array enum values",
+  "enum.json/enum with [false] does not match [0]": "Object or array enum values",
+  "enum.json/enum with [true] does not match [1]": "Object or array enum values",
+  "enum.json/enum with [0] does not match [false]": "Object or array enum values",
+  "enum.json/enum with [1] does not match [true]": "Object or array enum values",
+  "items.json/items and subitems": "Unsupported keywords: $defs, prefixItems",
+  "items.json/prefixItems with no additional items allowed": "Unsupported keywords: prefixItems",
+  "items.json/items does not look in applicators, valid case": "Unsupported keywords: allOf",
+  "items.json/prefixItems validation adjusts the starting index for items": "Unsupported keywords: prefixItems",
+  "items.json/items with heterogeneous array": "Unsupported keywords: prefixItems",
+  "properties.json/properties, patternProperties, additionalProperties interaction": "Unsupported keywords: patternProperties"
+}

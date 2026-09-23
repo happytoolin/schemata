@@ -1,0 +1,2163 @@
+[
+  {
+    "name": "SignupSubset",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32
+        },
+        "age": {
+          "type": "integer",
+          "minimum": 18,
+          "maximum": 130
+        },
+        "role": {
+          "enum": [
+            "member",
+            "viewer"
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "enum": [
+              "go",
+              "api",
+              "json"
+            ]
+          }
+        }
+      },
+      "required": [
+        "name",
+        "age",
+        "role",
+        "tags"
+      ],
+      "additionalProperties": false
+    },
+    "valid": [
+      {
+        "name": "User0000",
+        "age": 18,
+        "role": "member",
+        "tags": [
+          "go",
+          "api"
+        ]
+      },
+      {
+        "tags": [
+          "go",
+          "api"
+        ],
+        "role": "viewer",
+        "age": 19,
+        "name": "User0001"
+      },
+      {
+        "name": "User0002",
+        "age": 20,
+        "role": "member",
+        "tags": [
+          "go",
+          "api"
+        ]
+      },
+      {
+        "tags": [
+          "go",
+          "api"
+        ],
+        "role": "viewer",
+        "age": 21,
+        "name": "User0003"
+      },
+      {
+        "name": "User0004",
+        "age": 22,
+        "role": "member",
+        "tags": [
+          "go",
+          "api"
+        ]
+      },
+      {
+        "tags": [
+          "go",
+          "api"
+        ],
+        "role": "viewer",
+        "age": 23,
+        "name": "User0005"
+      },
+      {
+        "name": "User0006",
+        "age": 24,
+        "role": "member",
+        "tags": [
+          "go",
+          "api"
+        ]
+      },
+      {
+        "tags": [
+          "go",
+          "api"
+        ],
+        "role": "viewer",
+        "age": 25,
+        "name": "User0007"
+      },
+      {
+        "name": "User0008",
+        "age": 26,
+        "role": "member",
+        "tags": [
+          "go",
+          "api"
+        ]
+      },
+      {
+        "tags": [
+          "go",
+          "api"
+        ],
+        "role": "viewer",
+        "age": 27,
+        "name": "User0009"
+      },
+      {
+        "name": "User0010",
+        "age": 28,
+        "role": "member",
+        "tags": [
+          "go",
+          "api"
+        ]
+      },
+      {
+        "tags": [
+          "go",
+          "api"
+        ],
+        "role": "viewer",
+        "age": 29,
+        "name": "User0011"
+      },
+      {
+        "name": "User0012",
+        "age": 30,
+        "role": "member",
+        "tags": [
+          "go",
+          "api"
+        ]
+      },
+      {
+        "tags": [
+          "go",
+          "api"
+        ],
+        "role": "viewer",
+        "age": 31,
+        "name": "User0013"
+      },
+      {
+        "name": "User0014",
+        "age": 32,
+        "role": "member",
+        "tags": [
+          "go",
+          "api"
+        ]
+      },
+      {
+        "tags": [
+          "go",
+          "api"
+        ],
+        "role": "viewer",
+        "age": 33,
+        "name": "User0015"
+      }
+    ],
+    "invalid": [
+      {
+        "name": "x",
+        "age": 18,
+        "role": "member",
+        "tags": [
+          "go",
+          "api"
+        ]
+      },
+      {
+        "tags": [
+          "go",
+          "bad"
+        ],
+        "role": "viewer",
+        "age": 19,
+        "name": "User0001"
+      },
+      {
+        "name": "User0002",
+        "role": "member",
+        "tags": [
+          "go",
+          "api"
+        ]
+      },
+      {
+        "tags": [
+          "bad",
+          "bad"
+        ],
+        "role": "bad",
+        "age": 17,
+        "name": ""
+      },
+      {
+        "name": "x",
+        "age": 22,
+        "role": "member",
+        "tags": [
+          "go",
+          "api"
+        ]
+      },
+      {
+        "tags": [
+          "go",
+          "bad"
+        ],
+        "role": "viewer",
+        "age": 23,
+        "name": "User0005"
+      },
+      {
+        "name": "User0006",
+        "role": "member",
+        "tags": [
+          "go",
+          "api"
+        ]
+      },
+      {
+        "tags": [
+          "bad",
+          "bad"
+        ],
+        "role": "bad",
+        "age": 17,
+        "name": ""
+      },
+      {
+        "name": "x",
+        "age": 26,
+        "role": "member",
+        "tags": [
+          "go",
+          "api"
+        ]
+      },
+      {
+        "tags": [
+          "go",
+          "bad"
+        ],
+        "role": "viewer",
+        "age": 27,
+        "name": "User0009"
+      },
+      {
+        "name": "User0010",
+        "role": "member",
+        "tags": [
+          "go",
+          "api"
+        ]
+      },
+      {
+        "tags": [
+          "bad",
+          "bad"
+        ],
+        "role": "bad",
+        "age": 17,
+        "name": ""
+      },
+      {
+        "name": "x",
+        "age": 30,
+        "role": "member",
+        "tags": [
+          "go",
+          "api"
+        ]
+      },
+      {
+        "tags": [
+          "go",
+          "bad"
+        ],
+        "role": "viewer",
+        "age": 31,
+        "name": "User0013"
+      },
+      {
+        "name": "User0014",
+        "role": "member",
+        "tags": [
+          "go",
+          "api"
+        ]
+      },
+      {
+        "tags": [
+          "bad",
+          "bad"
+        ],
+        "role": "bad",
+        "age": 17,
+        "name": ""
+      }
+    ]
+  },
+  {
+    "name": "NestedPayloadSubset",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "users": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "address": {
+                "type": "object",
+                "properties": {
+                  "city": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "country": {
+                    "enum": [
+                      "GB",
+                      "US",
+                      "IN",
+                      "DE",
+                      "JP"
+                    ]
+                  }
+                },
+                "required": [
+                  "city",
+                  "country"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "name",
+              "address"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "active": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "users",
+        "active"
+      ],
+      "additionalProperties": false
+    },
+    "valid": [
+      {
+        "id": "request-0",
+        "users": [
+          {
+            "name": "Person0-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person0-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person0-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person0-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "active": true
+      },
+      {
+        "active": true,
+        "users": [
+          {
+            "name": "Person1-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person1-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person1-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person1-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "id": "request-1"
+      },
+      {
+        "id": "request-2",
+        "users": [
+          {
+            "name": "Person2-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person2-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person2-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person2-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "active": true
+      },
+      {
+        "active": true,
+        "users": [
+          {
+            "name": "Person3-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person3-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person3-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person3-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "id": "request-3"
+      },
+      {
+        "id": "request-4",
+        "users": [
+          {
+            "name": "Person4-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person4-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person4-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person4-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "active": true
+      },
+      {
+        "active": true,
+        "users": [
+          {
+            "name": "Person5-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person5-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person5-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person5-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "id": "request-5"
+      },
+      {
+        "id": "request-6",
+        "users": [
+          {
+            "name": "Person6-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person6-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person6-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person6-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "active": true
+      },
+      {
+        "active": true,
+        "users": [
+          {
+            "name": "Person7-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person7-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person7-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person7-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "id": "request-7"
+      },
+      {
+        "id": "request-8",
+        "users": [
+          {
+            "name": "Person8-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person8-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person8-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person8-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "active": true
+      },
+      {
+        "active": true,
+        "users": [
+          {
+            "name": "Person9-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person9-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person9-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person9-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "id": "request-9"
+      },
+      {
+        "id": "request-10",
+        "users": [
+          {
+            "name": "Person10-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person10-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person10-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person10-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "active": true
+      },
+      {
+        "active": true,
+        "users": [
+          {
+            "name": "Person11-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person11-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person11-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person11-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "id": "request-11"
+      },
+      {
+        "id": "request-12",
+        "users": [
+          {
+            "name": "Person12-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person12-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person12-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person12-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "active": true
+      },
+      {
+        "active": true,
+        "users": [
+          {
+            "name": "Person13-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person13-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person13-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person13-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "id": "request-13"
+      },
+      {
+        "id": "request-14",
+        "users": [
+          {
+            "name": "Person14-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person14-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person14-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person14-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "active": true
+      },
+      {
+        "active": true,
+        "users": [
+          {
+            "name": "Person15-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person15-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person15-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person15-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "id": "request-15"
+      }
+    ],
+    "invalid": [
+      {
+        "id": "",
+        "users": [
+          {
+            "name": "Person0-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person0-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person0-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person0-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "active": true
+      },
+      {
+        "active": true,
+        "users": [
+          {
+            "name": "Person1-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person1-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person1-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person1-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "XX"
+            }
+          }
+        ],
+        "id": "request-1"
+      },
+      {
+        "id": "request-2",
+        "users": [
+          {
+            "name": "Person2-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person2-1",
+            "address": {
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person2-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person2-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "active": true
+      },
+      {
+        "active": true,
+        "users": [
+          {
+            "name": "",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person3-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person3-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person3-3",
+            "address": {
+              "city": "",
+              "country": "XX"
+            }
+          }
+        ],
+        "id": "request-3",
+        "extra": true
+      },
+      {
+        "id": "",
+        "users": [
+          {
+            "name": "Person4-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person4-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person4-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person4-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "active": true
+      },
+      {
+        "active": true,
+        "users": [
+          {
+            "name": "Person5-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person5-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person5-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person5-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "XX"
+            }
+          }
+        ],
+        "id": "request-5"
+      },
+      {
+        "id": "request-6",
+        "users": [
+          {
+            "name": "Person6-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person6-1",
+            "address": {
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person6-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person6-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "active": true
+      },
+      {
+        "active": true,
+        "users": [
+          {
+            "name": "",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person7-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person7-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person7-3",
+            "address": {
+              "city": "",
+              "country": "XX"
+            }
+          }
+        ],
+        "id": "request-7",
+        "extra": true
+      },
+      {
+        "id": "",
+        "users": [
+          {
+            "name": "Person8-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person8-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person8-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person8-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "active": true
+      },
+      {
+        "active": true,
+        "users": [
+          {
+            "name": "Person9-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person9-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person9-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person9-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "XX"
+            }
+          }
+        ],
+        "id": "request-9"
+      },
+      {
+        "id": "request-10",
+        "users": [
+          {
+            "name": "Person10-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person10-1",
+            "address": {
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person10-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person10-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "active": true
+      },
+      {
+        "active": true,
+        "users": [
+          {
+            "name": "",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person11-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person11-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person11-3",
+            "address": {
+              "city": "",
+              "country": "XX"
+            }
+          }
+        ],
+        "id": "request-11",
+        "extra": true
+      },
+      {
+        "id": "",
+        "users": [
+          {
+            "name": "Person12-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person12-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person12-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person12-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "active": true
+      },
+      {
+        "active": true,
+        "users": [
+          {
+            "name": "Person13-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person13-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person13-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person13-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "XX"
+            }
+          }
+        ],
+        "id": "request-13"
+      },
+      {
+        "id": "request-14",
+        "users": [
+          {
+            "name": "Person14-0",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person14-1",
+            "address": {
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person14-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person14-3",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          }
+        ],
+        "active": true
+      },
+      {
+        "active": true,
+        "users": [
+          {
+            "name": "",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person15-1",
+            "address": {
+              "city": "\u6771\u4eac",
+              "country": "JP"
+            }
+          },
+          {
+            "name": "Person15-2",
+            "address": {
+              "city": "London",
+              "country": "GB"
+            }
+          },
+          {
+            "name": "Person15-3",
+            "address": {
+              "city": "",
+              "country": "XX"
+            }
+          }
+        ],
+        "id": "request-15",
+        "extra": true
+      }
+    ]
+  },
+  {
+    "name": "ConfigSubset",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "service": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60000
+        },
+        "sample_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "ports": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          }
+        },
+        "servers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "properties": {
+              "address": {
+                "type": "string",
+                "minLength": 1
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "address",
+              "weight"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "service",
+        "timeout_ms",
+        "sample_rate",
+        "ports",
+        "servers"
+      ],
+      "additionalProperties": false
+    },
+    "valid": [
+      {
+        "service": "api-0",
+        "timeout_ms": 5000,
+        "sample_rate": 0.5,
+        "ports": [
+          8080,
+          8081
+        ],
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ]
+      },
+      {
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ],
+        "ports": [
+          8080,
+          8081
+        ],
+        "sample_rate": 0.5,
+        "timeout_ms": 5001,
+        "service": "api-1"
+      },
+      {
+        "service": "api-2",
+        "timeout_ms": 5002,
+        "sample_rate": 0.5,
+        "ports": [
+          8080,
+          8081
+        ],
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ]
+      },
+      {
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ],
+        "ports": [
+          8080,
+          8081
+        ],
+        "sample_rate": 0.5,
+        "timeout_ms": 5003,
+        "service": "api-3"
+      },
+      {
+        "service": "api-4",
+        "timeout_ms": 5004,
+        "sample_rate": 0.5,
+        "ports": [
+          8080,
+          8081
+        ],
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ]
+      },
+      {
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ],
+        "ports": [
+          8080,
+          8081
+        ],
+        "sample_rate": 0.5,
+        "timeout_ms": 5005,
+        "service": "api-5"
+      },
+      {
+        "service": "api-6",
+        "timeout_ms": 5006,
+        "sample_rate": 0.5,
+        "ports": [
+          8080,
+          8081
+        ],
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ]
+      },
+      {
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ],
+        "ports": [
+          8080,
+          8081
+        ],
+        "sample_rate": 0.5,
+        "timeout_ms": 5007,
+        "service": "api-7"
+      },
+      {
+        "service": "api-8",
+        "timeout_ms": 5008,
+        "sample_rate": 0.5,
+        "ports": [
+          8080,
+          8081
+        ],
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ]
+      },
+      {
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ],
+        "ports": [
+          8080,
+          8081
+        ],
+        "sample_rate": 0.5,
+        "timeout_ms": 5009,
+        "service": "api-9"
+      },
+      {
+        "service": "api-10",
+        "timeout_ms": 5010,
+        "sample_rate": 0.5,
+        "ports": [
+          8080,
+          8081
+        ],
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ]
+      },
+      {
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ],
+        "ports": [
+          8080,
+          8081
+        ],
+        "sample_rate": 0.5,
+        "timeout_ms": 5011,
+        "service": "api-11"
+      },
+      {
+        "service": "api-12",
+        "timeout_ms": 5012,
+        "sample_rate": 0.5,
+        "ports": [
+          8080,
+          8081
+        ],
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ]
+      },
+      {
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ],
+        "ports": [
+          8080,
+          8081
+        ],
+        "sample_rate": 0.5,
+        "timeout_ms": 5013,
+        "service": "api-13"
+      },
+      {
+        "service": "api-14",
+        "timeout_ms": 5014,
+        "sample_rate": 0.5,
+        "ports": [
+          8080,
+          8081
+        ],
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ]
+      },
+      {
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ],
+        "ports": [
+          8080,
+          8081
+        ],
+        "sample_rate": 0.5,
+        "timeout_ms": 5015,
+        "service": "api-15"
+      }
+    ],
+    "invalid": [
+      {
+        "service": "",
+        "timeout_ms": 5000,
+        "sample_rate": 0.5,
+        "ports": [
+          8080,
+          8081
+        ],
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ]
+      },
+      {
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 0
+          }
+        ],
+        "ports": [
+          8080,
+          8081
+        ],
+        "sample_rate": 0.5,
+        "timeout_ms": 5001,
+        "service": "api-1"
+      },
+      {
+        "service": "api-2",
+        "sample_rate": 0.5,
+        "ports": [
+          8080,
+          8081
+        ],
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ]
+      },
+      {
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 101
+          }
+        ],
+        "ports": [
+          0,
+          70000
+        ],
+        "sample_rate": 2,
+        "timeout_ms": 5003,
+        "service": "api-3"
+      },
+      {
+        "service": "",
+        "timeout_ms": 5004,
+        "sample_rate": 0.5,
+        "ports": [
+          8080,
+          8081
+        ],
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ]
+      },
+      {
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 0
+          }
+        ],
+        "ports": [
+          8080,
+          8081
+        ],
+        "sample_rate": 0.5,
+        "timeout_ms": 5005,
+        "service": "api-5"
+      },
+      {
+        "service": "api-6",
+        "sample_rate": 0.5,
+        "ports": [
+          8080,
+          8081
+        ],
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ]
+      },
+      {
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 101
+          }
+        ],
+        "ports": [
+          0,
+          70000
+        ],
+        "sample_rate": 2,
+        "timeout_ms": 5007,
+        "service": "api-7"
+      },
+      {
+        "service": "",
+        "timeout_ms": 5008,
+        "sample_rate": 0.5,
+        "ports": [
+          8080,
+          8081
+        ],
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ]
+      },
+      {
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 0
+          }
+        ],
+        "ports": [
+          8080,
+          8081
+        ],
+        "sample_rate": 0.5,
+        "timeout_ms": 5009,
+        "service": "api-9"
+      },
+      {
+        "service": "api-10",
+        "sample_rate": 0.5,
+        "ports": [
+          8080,
+          8081
+        ],
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ]
+      },
+      {
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 101
+          }
+        ],
+        "ports": [
+          0,
+          70000
+        ],
+        "sample_rate": 2,
+        "timeout_ms": 5011,
+        "service": "api-11"
+      },
+      {
+        "service": "",
+        "timeout_ms": 5012,
+        "sample_rate": 0.5,
+        "ports": [
+          8080,
+          8081
+        ],
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ]
+      },
+      {
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 0
+          }
+        ],
+        "ports": [
+          8080,
+          8081
+        ],
+        "sample_rate": 0.5,
+        "timeout_ms": 5013,
+        "service": "api-13"
+      },
+      {
+        "service": "api-14",
+        "sample_rate": 0.5,
+        "ports": [
+          8080,
+          8081
+        ],
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 50
+          }
+        ]
+      },
+      {
+        "servers": [
+          {
+            "address": "192.0.2.1",
+            "weight": 50
+          },
+          {
+            "address": "192.0.2.2",
+            "weight": 101
+          }
+        ],
+        "ports": [
+          0,
+          70000
+        ],
+        "sample_rate": 2,
+        "timeout_ms": 5015,
+        "service": "api-15"
+      }
+    ]
+  }
+]

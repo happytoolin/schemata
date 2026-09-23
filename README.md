@@ -1,6 +1,6 @@
 # Velo
 
-Fast typed validation for Go. This first version generates checks from struct tags. There is no runtime reflection, global validator registry, or experimental compiler flag. Go 1.27.1 or later is required. The module currently uses the local name `velo`; it has no published import path or remote.
+Fast validation for Go structs and JSON documents. Generate checks from struct tags, or compile a limited JSON Schema subset once. Validation uses safe Go and the standard library. There is no global validator registry or experimental compiler flag. Go 1.27.1 or later is required. The module currently uses the local name `velo`; it does not yet use a published import path.
 
 ## Use it
 
@@ -62,9 +62,84 @@ The generator supports string, int, int64, float64, bool, slices, and nested ord
 
 `ASCIIAlnum` accepts empty input, so combine it with `required` or `min` if needed. `Hex` is nonempty and permits odd lengths and either letter case. `Slug` allows lowercase letters/digits and single internal hyphens, with no implicit length bound. Unicode length counts code points, not displayed characters. `Email` accepts some international addresses and local domains. URL checks do not perform network calls. These policies are explicit; they are not claims of full JSON Schema format support.
 
-## JSON boundary
+## JSON Schema
 
-This version validates Go values. It does not implement `Compile(schema)` or full JSON Schema. Decode a fresh value with Go's strict parser, then validate:
+Compile once. Share the result across concurrent requests:
+
+```go
+schema, err := velo.Compile([]byte(`{
+  "type": "object",
+  "properties": {
+    "name": {"type": "string", "minLength": 3, "maxLength": 32},
+    "age":  {"type": "integer", "minimum": 18, "maximum": 130}
+  },
+  "required": ["name", "age"],
+  "additionalProperties": false
+}`))
+if err != nil {
+    return err
+}
+ok := schema.CheckJSON(body)
+err = schema.ValidateJSON(body)
+issues := schema.AppendIssues(dst[:0], body, 16)
+```
+
+The public API adds one type, `Schema`, and one constructor, `Compile([]byte) (*Schema, error)`. Each validation call owns its parser state. The schema is immutable. Compile does not retain the caller's schema buffer. Validation does not retain the body. Do not mutate either input buffer during its call. A nil or zero `Schema` returns a root `schema` issue.
+
+### Supported subset
+
+Rules follow JSON Schema 2020-12 for the features below. This is not a complete dialect implementation.
+
+| Keyword | Supported behavior |
+|---|---|
+| Boolean schemas | `true` accepts any strict JSON value. `false` rejects every value. |
+| `type` | `object`, `array`, `string`, `number`, `integer`, `boolean`, `null`; or a nonempty array of distinct type names. |
+| `properties` | Named child schemas. Names compare after JSON decoding, with case preserved. |
+| `required` | Unique property names. Tests presence, including properties with null, false, zero, or empty values. |
+| `additionalProperties` | Boolean only. `false` closes the object to names declared in `properties`. Defaults to `true`. |
+| `items` | One schema for every array element. Boolean schemas are allowed. |
+| `minimum`, `maximum` | Inclusive exact numeric bounds. |
+| `exclusiveMinimum`, `exclusiveMaximum` | Exclusive exact numeric bounds. Values must be numbers. |
+| `minLength`, `maxLength` | Unicode code-point counts after decoding escapes. Reuses `RuneLength`. |
+| `minItems`, `maxItems` | Array lengths. |
+| `minProperties`, `maxProperties` | Object member counts. |
+| `enum` | Scalar alternatives: string, number, boolean, or null. Exact numeric equality. An empty enum rejects everything. |
+
+Length and count bounds must be nonnegative mathematical integers. Decimal spellings such as `2.0` are allowed. Keywords apply only to their matching instance type. For example, `minimum` alone does not reject a string; add `type` to require a number. There is no coercion, default insertion, string normalization, or implicit nonempty constraint. Contradictory bounds compile and reject values of the affected type.
+
+The compiler accepts these annotations: `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, and `writeOnly`. They do not change acceptance. `$schema`, when present, must be `https://json-schema.org/draft/2020-12/schema`.
+
+**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$ref`, `$defs`, `$id`, composition and conditional rules, regex, `format`, `multipleOf`, `uniqueItems`, tuple arrays, and unevaluated-member rules. Schema-valued `additionalProperties` and object/array enum alternatives also cause compile errors. Unsupported assertions are rejected even below `items` or an optional property. The native format predicates have different contracts and are not substituted for JSON Schema formats.
+
+### Exact numbers and strict input
+
+The standard `encoding/json/jsontext` parser checks syntax, duplicate decoded member names, UTF-8, and Unicode escapes. The entire body must contain exactly one JSON value. Unknown property values and the tail after a schema failure still receive strict syntax checks. Unpaired surrogate escapes are rejected.
+
+Numbers never pass through `float64`. Velo compares normalized decimal digits and exponents. `18`, `18.0`, and `1.8e1` are the same integer. `9007199254740993` stays distinct from `9007199254740992`. Large exponents use `math/big.Int` for the exponent alone; Velo does not allocate a power of ten. Negative zero equals zero. Number precision and exponent magnitude have no fixed numeric limit.
+
+The parser allows at most 10,000 nested containers. Compilation allows 256 nested subschemas below the root. There is no byte-size limit in this API. Callers must bound request and schema sizes at their input boundary. Memory and CPU use still grow with input size; an issue limit is not an input-work limit.
+
+### Issues and order
+
+`ValidateJSON` returns a `velo.Issue` or nil. `AppendIssues` preserves existing entries. Its limit counts only new issues; zero means unlimited and a negative value returns the destination unchanged without reading the body. All modes have the same acceptance and first-error order.
+
+Paths are JSON Pointers. Rules use the schema keyword, such as `type`, `minimum`, or `required`. A boolean false schema uses `false`. Syntax errors produce one `json` issue at the parser's path and replace this call's schema issues. Existing caller entries remain. Issues contain no rejected values and remain valid after later calls.
+
+The traversal order is fixed:
+
+1. Check a boolean schema or `type`. A type failure stops rules at that value.
+2. Check `enum`, then scalar bounds in keyword name order.
+3. Visit object members in input order, or array items in index order. An undeclared member of a closed object reports `additionalProperties` at the member path.
+4. Report missing properties in `required` array order, at the missing member path.
+5. Check container bounds in keyword name order.
+
+All failed applicable bounds can produce issues. Reordering object members can change which issue comes first. Reordering schema keyword members cannot. Once an issue limit is reached, further schema diagnostics stop, but syntax checking continues.
+
+See the [runnable API example](schema_test.go), [request corpus](testdata/schema-requests.json), and [measurements](docs/json-schema-baseline.md). The compiler has no Specout-specific behavior; Specout is one possible consumer.
+
+## Typed JSON boundary
+
+To decode into application structs, use Go's strict parser and then the generated methods:
 
 ```go
 var request *Signup
@@ -93,10 +168,9 @@ The earlier [research report](docs/research/validator-study.html), its data, and
 
 ## Next milestone
 
-1. Test this generated API with actual consumer models and review the rule contracts.
-2. Add a separate JSON Schema compiler for a stated subset, rejecting unsupported assertions.
-3. Connect schema-generated byte checks to a correct fallback and stable issues.
-4. Compare complete requests and equivalent diagnostics with existing validators.
-5. Add SIMD only where end-to-end measurements justify it. The current library uses portable safe Go and SWAR.
+1. Test both APIs with actual consumer models and review the rule contracts.
+2. Add schema features only with complete semantics and tests; local references are a possible next step.
+3. Compare complete requests and equivalent diagnostics with general schema libraries. The current schema benchmark compares streaming with a test-only tree reference.
+4. Add generated byte checks or SIMD only where complete-request measurements justify them. The new schema path uses portable safe Go. Existing native character predicates retain their measured SWAR checks.
 
-No production-readiness, full dialect support, or general speed multiplier is claimed by this first version.
+No production-readiness, full dialect support, or general speed multiplier is claimed.
