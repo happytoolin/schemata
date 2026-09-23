@@ -9,7 +9,37 @@ Fast validation for Go structs and JSON documents, with a small API and no runti
 
 Velo uses safe Go and the standard library. It requires Go 1.27.1 or later. No experimental compiler flag is needed.
 
-**[Usage guide](docs/usage.md)** · **[Runnable examples](examples/README.md)** · [Native rules](#rules-in-this-version) · [Schema subset](#supported-subset) · [Benchmarks](docs/json-schema-baseline.md)
+**[Usage guide](docs/usage.md)** · **[Runnable examples](examples/README.md)** · **[Performance](#performance)** · [Native rules](#rules-in-this-version) · [Schema subset](#supported-subset)
+
+## Performance
+
+**45.4 ns/op and zero allocations** for `Check` on an already-decoded valid configuration. **0.79–1.08 µs/op** for valid native JSON requests, including strict decoding and validation, across the three example workloads.
+
+The JSON Schema path was **1.19–1.66× faster than the test-only ordered-tree reference** across 27 cases: three workloads, valid/invalid/mixed input, and all three result modes. Both implementations use the same strict parser, rules, exact numbers, and issue order. This measures the benefit of validation during parsing for these implementations. It is not a comparison with another library.
+
+Measured on **Apple M4, Go 1.27.1, darwin/arm64**, on 23 September 2026. Values below are medians of five rounds, with 200 ms per case and `GOMAXPROCS=1`. Mixed input contains 25% invalid documents. Correctness and fuzz runs finished before timing. The workstation was not CPU-pinned; load can affect timing.
+
+| API / workload | Valid ns/op | Invalid ns/op | Mixed ns/op | Valid B/op | Valid allocs/op |
+|---|---:|---:|---:|---:|---:|
+| Native: Signup | 787.2 | 786.5 | 776.7 | 264 | 10 |
+| Native: NestedPayload | 1,083.0 | 957.9 | 1,056.0 | 376 | 7 |
+| Native: Config | 922.7 | 922.0 | 906.3 | 232 | 8 |
+| JSON Schema: SignupSubset | 845.1 | 750.6 | 805.2 | 772 | 19 |
+| JSON Schema: NestedPayloadSubset | 2,843.0 | 2,299.0 | 2,713.0 | 2,208 | 46 |
+| JSON Schema: ConfigSubset | 1,748.0 | 1,560.0 | 1,736.0 | 1,428 | 35 |
+
+Every table row includes strict JSON parsing and first-error validation. Native rows decode into a fresh Go value and call `Validate`. Schema rows call `ValidateJSON`; compilation is outside the request loop. The two APIs use different rule sets, so their times are not a direct speed comparison. These warm-buffer measurements exclude network and disk I/O.
+
+Deferring issue paths and storage until a failure reduced valid `ValidateJSON` median time by **20.8–24.5%** from the first schema implementation. Allocations fell from **26 to 19** for signup, **70 to 46** for nested payloads, and **49 to 35** for configuration. Schema compilation took **11.0–22.4 µs** for these examples.
+
+Native follow-up medians changed by -10.6% to +9.5% across 36 cases, with overlapping sample ranges and unchanged allocation counts. Those runs do not establish a native gain or regression. The schema API still allocates per call. These results do not measure HTTP latency, parallel throughput, or other CPU architectures.
+
+See the [benchmark method and comparisons](docs/json-schema-baseline.md), [raw schema samples](docs/bench-json-schema.txt), [native follow-up samples](docs/bench-native-followup.txt), and [original native baseline](docs/baseline.md). To repeat schema timing after correctness checks finish:
+
+```sh
+sh scripts/bench-schema.sh /tmp/velo-schema-bench.txt
+python3 scripts/bench-summary.py /tmp/velo-schema-bench.txt
+```
 
 ## Start here
 
