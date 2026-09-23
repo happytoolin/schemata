@@ -1,0 +1,8 @@
+fuzz: elapsed: 0s, gathering baseline coverage: 0/8 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 8/8 completed, now fuzzing with 2 workers
+fuzz: elapsed: 3s, execs: 110761 (36907/sec), new interesting: 52 (total: 60)
+fuzz: elapsed: 6s, execs: 110761 (0/sec), new interesting: 52 (total: 60)
+fuzz: elapsed: 9s, execs: 110761 (0/sec), new interesting: 52 (total: 60)
+fuzz: elapsed: 11s, execs: 110761 (0/sec), new interesting: 52 (total: 60)
+PASS
+ok  	velo	11.518s

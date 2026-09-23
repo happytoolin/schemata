@@ -1,0 +1,210 @@
+goos: darwin
+goarch: arm64
+pkg: velo/examples/requests
+cpu: Apple M4
+BenchmarkRequests/Signup/valid/Check         	 1276590	       184.6 ns/op	      88 B/op	       5 allocs/op
+BenchmarkRequests/Signup/valid/Validate      	 1289630	       184.3 ns/op	      88 B/op	       5 allocs/op
+BenchmarkRequests/Signup/valid/AppendIssues  	 1256823	       190.7 ns/op	      88 B/op	       5 allocs/op
+BenchmarkRequests/Signup/valid/DecodeAndValidate         	  311445	       758.8 ns/op	     264 B/op	      10 allocs/op
+BenchmarkRequests/NestedPayload/valid/Check              	 1436833	       167.0 ns/op	     144 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/valid/Validate           	 1475280	       162.8 ns/op	     144 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/valid/AppendIssues       	 1420430	       169.8 ns/op	     144 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/valid/DecodeAndValidate  	  219847	      1076 ns/op	     376 B/op	       7 allocs/op
+BenchmarkRequests/Config/valid/Check                     	 5458168	        43.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/valid/Validate                  	 5443107	        42.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/valid/AppendIssues              	 4933364	        49.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/valid/DecodeAndValidate         	  265868	       896.0 ns/op	     232 B/op	       8 allocs/op
+BenchmarkRequests/Signup/invalid/Check                   	 1000000	       209.3 ns/op	     144 B/op	       9 allocs/op
+BenchmarkRequests/Signup/invalid/Validate                	 1000000	       210.9 ns/op	     144 B/op	       9 allocs/op
+BenchmarkRequests/Signup/invalid/AppendIssues            	 1000000	       234.7 ns/op	     144 B/op	       9 allocs/op
+BenchmarkRequests/Signup/invalid/DecodeAndValidate       	  329624	       793.2 ns/op	     320 B/op	      14 allocs/op
+BenchmarkRequests/NestedPayload/invalid/Check            	 4772608	        50.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/NestedPayload/invalid/Validate         	 2616726	        90.23 ns/op	      56 B/op	       2 allocs/op
+BenchmarkRequests/NestedPayload/invalid/AppendIssues     	 1277216	       188.1 ns/op	     168 B/op	       2 allocs/op
+BenchmarkRequests/NestedPayload/invalid/DecodeAndValidate         	  248877	      1001 ns/op	     288 B/op	       8 allocs/op
+BenchmarkRequests/Config/invalid/Check                            	 5548341	        43.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/invalid/Validate                         	 2998108	        79.47 ns/op	      56 B/op	       2 allocs/op
+BenchmarkRequests/Config/invalid/AppendIssues                     	 3421342	        68.96 ns/op	      24 B/op	       1 allocs/op
+BenchmarkRequests/Config/invalid/DecodeAndValidate                	  276378	       954.0 ns/op	     288 B/op	      10 allocs/op
+BenchmarkRequests/Signup/mixed/Check                              	 1000000	       209.2 ns/op	     102 B/op	       6 allocs/op
+BenchmarkRequests/Signup/mixed/Validate                           	 1000000	       234.6 ns/op	     102 B/op	       6 allocs/op
+BenchmarkRequests/Signup/mixed/AppendIssues                       	 1000000	       205.4 ns/op	     102 B/op	       6 allocs/op
+BenchmarkRequests/Signup/mixed/DecodeAndValidate                  	  360432	       764.4 ns/op	     278 B/op	      11 allocs/op
+BenchmarkRequests/NestedPayload/mixed/Check                       	 1783540	       134.5 ns/op	     108 B/op	       0 allocs/op
+BenchmarkRequests/NestedPayload/mixed/Validate                    	 1653919	       147.2 ns/op	     121 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/mixed/AppendIssues                	 1370426	       174.7 ns/op	     150 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/mixed/DecodeAndValidate           	  233907	      1058 ns/op	     354 B/op	       7 allocs/op
+BenchmarkRequests/Config/mixed/Check                              	 5146404	        45.06 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/mixed/Validate                           	 4445641	        54.65 ns/op	      14 B/op	       0 allocs/op
+BenchmarkRequests/Config/mixed/AppendIssues                       	 4236579	        55.69 ns/op	       6 B/op	       0 allocs/op
+BenchmarkRequests/Config/mixed/DecodeAndValidate                  	  283305	       911.4 ns/op	     246 B/op	       8 allocs/op
+PASS
+ok  	velo/examples/requests	8.815s
+goos: darwin
+goarch: arm64
+pkg: velo/examples/requests
+cpu: Apple M4
+BenchmarkRequests/Signup/valid/Check         	 1232457	       189.8 ns/op	      88 B/op	       5 allocs/op
+BenchmarkRequests/Signup/valid/Validate      	 1329004	       180.7 ns/op	      88 B/op	       5 allocs/op
+BenchmarkRequests/Signup/valid/AppendIssues  	 1263262	       189.2 ns/op	      88 B/op	       5 allocs/op
+BenchmarkRequests/Signup/valid/DecodeAndValidate         	  357004	       748.3 ns/op	     264 B/op	      10 allocs/op
+BenchmarkRequests/NestedPayload/valid/Check              	 1426996	       167.1 ns/op	     144 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/valid/Validate           	 1463211	       164.1 ns/op	     144 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/valid/AppendIssues       	 1373724	       173.2 ns/op	     144 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/valid/DecodeAndValidate  	  231002	      1059 ns/op	     376 B/op	       7 allocs/op
+BenchmarkRequests/Config/valid/Check                     	 5282289	        44.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/valid/Validate                  	 5603712	        42.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/valid/AppendIssues              	 4975764	        49.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/valid/DecodeAndValidate         	  285348	       893.3 ns/op	     232 B/op	       8 allocs/op
+BenchmarkRequests/Signup/invalid/Check                   	 1000000	       216.0 ns/op	     144 B/op	       9 allocs/op
+BenchmarkRequests/Signup/invalid/Validate                	 1000000	       215.1 ns/op	     144 B/op	       9 allocs/op
+BenchmarkRequests/Signup/invalid/AppendIssues            	 1000000	       247.1 ns/op	     144 B/op	       9 allocs/op
+BenchmarkRequests/Signup/invalid/DecodeAndValidate       	  306072	       783.1 ns/op	     320 B/op	      14 allocs/op
+BenchmarkRequests/NestedPayload/invalid/Check            	 4789956	        50.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/NestedPayload/invalid/Validate         	 2666618	        89.62 ns/op	      56 B/op	       2 allocs/op
+BenchmarkRequests/NestedPayload/invalid/AppendIssues     	 1239442	       195.4 ns/op	     168 B/op	       2 allocs/op
+BenchmarkRequests/NestedPayload/invalid/DecodeAndValidate         	  236236	      1002 ns/op	     288 B/op	       8 allocs/op
+BenchmarkRequests/Config/invalid/Check                            	 5531743	        43.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/invalid/Validate                         	 2956574	        80.22 ns/op	      56 B/op	       2 allocs/op
+BenchmarkRequests/Config/invalid/AppendIssues                     	 3252417	        74.28 ns/op	      24 B/op	       1 allocs/op
+BenchmarkRequests/Config/invalid/DecodeAndValidate                	  252741	       968.8 ns/op	     288 B/op	      10 allocs/op
+BenchmarkRequests/Signup/mixed/Check                              	 1236571	       195.9 ns/op	     102 B/op	       6 allocs/op
+BenchmarkRequests/Signup/mixed/Validate                           	 1000000	       202.1 ns/op	     102 B/op	       6 allocs/op
+BenchmarkRequests/Signup/mixed/AppendIssues                       	 1000000	       209.8 ns/op	     102 B/op	       6 allocs/op
+BenchmarkRequests/Signup/mixed/DecodeAndValidate                  	  343785	       806.7 ns/op	     278 B/op	      11 allocs/op
+BenchmarkRequests/NestedPayload/mixed/Check                       	 1719132	       139.9 ns/op	     108 B/op	       0 allocs/op
+BenchmarkRequests/NestedPayload/mixed/Validate                    	 1573372	       152.0 ns/op	     122 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/mixed/AppendIssues                	 1348810	       178.5 ns/op	     150 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/mixed/DecodeAndValidate           	  232141	      1082 ns/op	     354 B/op	       7 allocs/op
+BenchmarkRequests/Config/mixed/Check                              	 5262638	        44.96 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/mixed/Validate                           	 4362132	        55.66 ns/op	      14 B/op	       0 allocs/op
+BenchmarkRequests/Config/mixed/AppendIssues                       	 4258206	        56.11 ns/op	       6 B/op	       0 allocs/op
+BenchmarkRequests/Config/mixed/DecodeAndValidate                  	  281646	       935.1 ns/op	     246 B/op	       8 allocs/op
+PASS
+ok  	velo/examples/requests	8.866s
+goos: darwin
+goarch: arm64
+pkg: velo/examples/requests
+cpu: Apple M4
+BenchmarkRequests/Signup/valid/Check         	 1237041	       188.0 ns/op	      88 B/op	       5 allocs/op
+BenchmarkRequests/Signup/valid/Validate      	 1316684	       183.0 ns/op	      88 B/op	       5 allocs/op
+BenchmarkRequests/Signup/valid/AppendIssues  	 1280526	       186.1 ns/op	      88 B/op	       5 allocs/op
+BenchmarkRequests/Signup/valid/DecodeAndValidate         	  362820	       743.5 ns/op	     264 B/op	      10 allocs/op
+BenchmarkRequests/NestedPayload/valid/Check              	 1459495	       162.3 ns/op	     144 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/valid/Validate           	 1488648	       163.9 ns/op	     144 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/valid/AppendIssues       	 1391910	       171.6 ns/op	     144 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/valid/DecodeAndValidate  	  225465	      1056 ns/op	     376 B/op	       7 allocs/op
+BenchmarkRequests/Config/valid/Check                     	 5315098	        44.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/valid/Validate                  	 5474202	        43.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/valid/AppendIssues              	 4744300	        49.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/valid/DecodeAndValidate         	  287653	       887.0 ns/op	     232 B/op	       8 allocs/op
+BenchmarkRequests/Signup/invalid/Check                   	 1000000	       212.8 ns/op	     144 B/op	       9 allocs/op
+BenchmarkRequests/Signup/invalid/Validate                	 1000000	       219.4 ns/op	     144 B/op	       9 allocs/op
+BenchmarkRequests/Signup/invalid/AppendIssues            	 1000000	       255.9 ns/op	     144 B/op	       9 allocs/op
+BenchmarkRequests/Signup/invalid/DecodeAndValidate       	  323691	       793.6 ns/op	     320 B/op	      14 allocs/op
+BenchmarkRequests/NestedPayload/invalid/Check            	 4603863	        56.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/NestedPayload/invalid/Validate         	 1808925	       118.4 ns/op	      56 B/op	       2 allocs/op
+BenchmarkRequests/NestedPayload/invalid/AppendIssues     	 1000000	       221.0 ns/op	     168 B/op	       2 allocs/op
+BenchmarkRequests/NestedPayload/invalid/DecodeAndValidate         	  251989	       978.8 ns/op	     288 B/op	       8 allocs/op
+BenchmarkRequests/Config/invalid/Check                            	 5544778	        43.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/invalid/Validate                         	 3071204	        77.69 ns/op	      56 B/op	       2 allocs/op
+BenchmarkRequests/Config/invalid/AppendIssues                     	 3453033	        72.25 ns/op	      24 B/op	       1 allocs/op
+BenchmarkRequests/Config/invalid/DecodeAndValidate                	  267555	       944.9 ns/op	     288 B/op	      10 allocs/op
+BenchmarkRequests/Signup/mixed/Check                              	 1267216	       191.0 ns/op	     102 B/op	       6 allocs/op
+BenchmarkRequests/Signup/mixed/Validate                           	 1247251	       191.9 ns/op	     102 B/op	       6 allocs/op
+BenchmarkRequests/Signup/mixed/AppendIssues                       	 1205066	       202.2 ns/op	     102 B/op	       6 allocs/op
+BenchmarkRequests/Signup/mixed/DecodeAndValidate                  	  342404	       774.1 ns/op	     278 B/op	      11 allocs/op
+BenchmarkRequests/NestedPayload/mixed/Check                       	 1715780	       141.1 ns/op	     108 B/op	       0 allocs/op
+BenchmarkRequests/NestedPayload/mixed/Validate                    	 1584448	       152.2 ns/op	     122 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/mixed/AppendIssues                	 1326624	       182.6 ns/op	     150 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/mixed/DecodeAndValidate           	  226838	      1084 ns/op	     354 B/op	       7 allocs/op
+BenchmarkRequests/Config/mixed/Check                              	 5063215	        49.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/mixed/Validate                           	 4111081	        59.23 ns/op	      14 B/op	       0 allocs/op
+BenchmarkRequests/Config/mixed/AppendIssues                       	 3690873	        63.33 ns/op	       6 B/op	       0 allocs/op
+BenchmarkRequests/Config/mixed/DecodeAndValidate                  	  241274	      1130 ns/op	     246 B/op	       8 allocs/op
+PASS
+ok  	velo/examples/requests	8.967s
+goos: darwin
+goarch: arm64
+pkg: velo/examples/requests
+cpu: Apple M4
+BenchmarkRequests/Signup/valid/Check         	 1214414	       196.8 ns/op	      88 B/op	       5 allocs/op
+BenchmarkRequests/Signup/valid/Validate      	 1255948	       189.7 ns/op	      88 B/op	       5 allocs/op
+BenchmarkRequests/Signup/valid/AppendIssues  	 1242969	       205.3 ns/op	      88 B/op	       5 allocs/op
+BenchmarkRequests/Signup/valid/DecodeAndValidate         	  197886	      1050 ns/op	     264 B/op	      10 allocs/op
+BenchmarkRequests/NestedPayload/valid/Check              	 1000000	       226.0 ns/op	     144 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/valid/Validate           	 1000000	       217.1 ns/op	     144 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/valid/AppendIssues       	 1013912	       228.7 ns/op	     144 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/valid/DecodeAndValidate  	  210230	      1351 ns/op	     376 B/op	       7 allocs/op
+BenchmarkRequests/Config/valid/Check                     	 4440247	        59.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/valid/Validate                  	 4523106	        51.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/valid/AppendIssues              	 4749571	        50.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/valid/DecodeAndValidate         	  277528	       956.7 ns/op	     232 B/op	       8 allocs/op
+BenchmarkRequests/Signup/invalid/Check                   	  983571	       245.7 ns/op	     144 B/op	       9 allocs/op
+BenchmarkRequests/Signup/invalid/Validate                	 1000000	       235.0 ns/op	     144 B/op	       9 allocs/op
+BenchmarkRequests/Signup/invalid/AppendIssues            	 1000000	       251.7 ns/op	     144 B/op	       9 allocs/op
+BenchmarkRequests/Signup/invalid/DecodeAndValidate       	  318462	       833.3 ns/op	     320 B/op	      14 allocs/op
+BenchmarkRequests/NestedPayload/invalid/Check            	 4489827	        53.20 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/NestedPayload/invalid/Validate         	 2441236	        97.28 ns/op	      56 B/op	       2 allocs/op
+BenchmarkRequests/NestedPayload/invalid/AppendIssues     	 1000000	       212.5 ns/op	     168 B/op	       2 allocs/op
+BenchmarkRequests/NestedPayload/invalid/DecodeAndValidate         	  237524	      1056 ns/op	     288 B/op	       8 allocs/op
+BenchmarkRequests/Config/invalid/Check                            	 5269614	        47.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/invalid/Validate                         	 2067590	       121.0 ns/op	      56 B/op	       2 allocs/op
+BenchmarkRequests/Config/invalid/AppendIssues                     	 2348712	        94.56 ns/op	      24 B/op	       1 allocs/op
+BenchmarkRequests/Config/invalid/DecodeAndValidate                	  187772	      1577 ns/op	     288 B/op	      10 allocs/op
+BenchmarkRequests/Signup/mixed/Check                              	 1000000	       404.9 ns/op	     102 B/op	       6 allocs/op
+BenchmarkRequests/Signup/mixed/Validate                           	  704104	       327.2 ns/op	     102 B/op	       6 allocs/op
+BenchmarkRequests/Signup/mixed/AppendIssues                       	 1000000	       289.7 ns/op	     102 B/op	       6 allocs/op
+BenchmarkRequests/Signup/mixed/DecodeAndValidate                  	  276868	      1350 ns/op	     278 B/op	      11 allocs/op
+BenchmarkRequests/NestedPayload/mixed/Check                       	 1000000	       276.0 ns/op	     108 B/op	       0 allocs/op
+BenchmarkRequests/NestedPayload/mixed/Validate                    	  970447	       278.4 ns/op	     121 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/mixed/AppendIssues                	  873391	       275.9 ns/op	     150 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/mixed/DecodeAndValidate           	  211327	      1449 ns/op	     354 B/op	       7 allocs/op
+BenchmarkRequests/Config/mixed/Check                              	 4138302	        55.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/mixed/Validate                           	 4052353	        59.91 ns/op	      14 B/op	       0 allocs/op
+BenchmarkRequests/Config/mixed/AppendIssues                       	 3792507	        62.68 ns/op	       6 B/op	       0 allocs/op
+BenchmarkRequests/Config/mixed/DecodeAndValidate                  	  277712	      1225 ns/op	     246 B/op	       8 allocs/op
+PASS
+ok  	velo/examples/requests	9.525s
+goos: darwin
+goarch: arm64
+pkg: velo/examples/requests
+cpu: Apple M4
+BenchmarkRequests/Signup/valid/Check         	 1281531	       208.6 ns/op	      88 B/op	       5 allocs/op
+BenchmarkRequests/Signup/valid/Validate      	  696326	       315.2 ns/op	      88 B/op	       5 allocs/op
+BenchmarkRequests/Signup/valid/AppendIssues  	  785414	       322.6 ns/op	      88 B/op	       5 allocs/op
+BenchmarkRequests/Signup/valid/DecodeAndValidate         	  273705	      1048 ns/op	     264 B/op	      10 allocs/op
+BenchmarkRequests/NestedPayload/valid/Check              	  985524	       240.4 ns/op	     144 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/valid/Validate           	 1000000	       239.3 ns/op	     144 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/valid/AppendIssues       	 1226046	       191.5 ns/op	     144 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/valid/DecodeAndValidate  	  180640	      1220 ns/op	     376 B/op	       7 allocs/op
+BenchmarkRequests/Config/valid/Check                     	 5063744	        48.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/valid/Validate                  	 5164723	        50.62 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/valid/AppendIssues              	 4087100	        56.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/valid/DecodeAndValidate         	  283897	       952.8 ns/op	     232 B/op	       8 allocs/op
+BenchmarkRequests/Signup/invalid/Check                   	 1000000	       223.2 ns/op	     144 B/op	       9 allocs/op
+BenchmarkRequests/Signup/invalid/Validate                	 1000000	       230.3 ns/op	     144 B/op	       9 allocs/op
+BenchmarkRequests/Signup/invalid/AppendIssues            	 1000000	       283.2 ns/op	     144 B/op	       9 allocs/op
+BenchmarkRequests/Signup/invalid/DecodeAndValidate       	  278160	      1094 ns/op	     320 B/op	      14 allocs/op
+BenchmarkRequests/NestedPayload/invalid/Check            	 3952596	        59.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/NestedPayload/invalid/Validate         	 1965156	       118.3 ns/op	      56 B/op	       2 allocs/op
+BenchmarkRequests/NestedPayload/invalid/AppendIssues     	 1000000	       255.2 ns/op	     168 B/op	       2 allocs/op
+BenchmarkRequests/NestedPayload/invalid/DecodeAndValidate         	  248967	      1016 ns/op	     288 B/op	       8 allocs/op
+BenchmarkRequests/Config/invalid/Check                            	 5556745	        42.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/invalid/Validate                         	 2941299	        85.44 ns/op	      56 B/op	       2 allocs/op
+BenchmarkRequests/Config/invalid/AppendIssues                     	 2994324	        77.29 ns/op	      24 B/op	       1 allocs/op
+BenchmarkRequests/Config/invalid/DecodeAndValidate                	  262750	       979.9 ns/op	     288 B/op	      10 allocs/op
+BenchmarkRequests/Signup/mixed/Check                              	 1238348	       194.1 ns/op	     102 B/op	       6 allocs/op
+BenchmarkRequests/Signup/mixed/Validate                           	 1000000	       202.0 ns/op	     102 B/op	       6 allocs/op
+BenchmarkRequests/Signup/mixed/AppendIssues                       	 1000000	       207.1 ns/op	     102 B/op	       6 allocs/op
+BenchmarkRequests/Signup/mixed/DecodeAndValidate                  	  358344	       781.9 ns/op	     278 B/op	      11 allocs/op
+BenchmarkRequests/NestedPayload/mixed/Check                       	 1669575	       143.7 ns/op	     107 B/op	       0 allocs/op
+BenchmarkRequests/NestedPayload/mixed/Validate                    	 1593184	       150.1 ns/op	     122 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/mixed/AppendIssues                	 1386000	       172.0 ns/op	     150 B/op	       1 allocs/op
+BenchmarkRequests/NestedPayload/mixed/DecodeAndValidate           	  227530	      1107 ns/op	     354 B/op	       7 allocs/op
+BenchmarkRequests/Config/mixed/Check                              	 5136783	        46.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRequests/Config/mixed/Validate                           	 4295820	        56.54 ns/op	      14 B/op	       0 allocs/op
+BenchmarkRequests/Config/mixed/AppendIssues                       	 4036702	        57.75 ns/op	       6 B/op	       0 allocs/op
+BenchmarkRequests/Config/mixed/DecodeAndValidate                  	  288985	       918.8 ns/op	     246 B/op	       8 allocs/op
+PASS
+ok  	velo/examples/requests	9.116s

@@ -1,0 +1,456 @@
+// Package gen generates native validation methods from one model source file.
+package gen
+
+import (
+	"bytes"
+	"fmt"
+	"go/ast"
+	"go/format"
+	"go/parser"
+	"go/token"
+	"math"
+	"reflect"
+	"strconv"
+	"strings"
+)
+
+type field struct {
+	name, jsonName, tag string
+	typ                 ast.Expr
+}
+type model struct{ fields []field }
+type rule struct{ name, value string }
+type generator struct {
+	out        bytes.Buffer
+	models     map[string]model
+	mode       string
+	serial     int
+	needsIndex bool
+}
+
+// Generate supports ordinary structs declared in src. Unknown rules and
+// unsupported field types fail generation; no rule is silently ignored.
+func Generate(src []byte, names []string, runtimeImport string) ([]byte, error) {
+	if runtimeImport == "" || strings.ContainsAny(runtimeImport, "\n\r\x00") {
+		return nil, fmt.Errorf("invalid runtime import")
+	}
+	file, err := parser.ParseFile(token.NewFileSet(), "models.go", src, 0)
+	if err != nil {
+		return nil, err
+	}
+	models := map[string]model{}
+	methods := map[string]bool{}
+	for _, decl := range file.Decls {
+		if f, ok := decl.(*ast.FuncDecl); ok && f.Recv != nil && len(f.Recv.List) == 1 {
+			e := f.Recv.List[0].Type
+			if p, ok := e.(*ast.StarExpr); ok {
+				e = p.X
+			}
+			if n, ok := e.(*ast.Ident); ok {
+				methods[n.Name+"."+f.Name.Name] = true
+			}
+		}
+		d, ok := decl.(*ast.GenDecl)
+		if !ok || d.Tok != token.TYPE {
+			continue
+		}
+		for _, spec := range d.Specs {
+			ts := spec.(*ast.TypeSpec)
+			st, ok := ts.Type.(*ast.StructType)
+			if !ok {
+				continue
+			}
+			if ts.Assign.IsValid() || ts.TypeParams != nil {
+				return nil, fmt.Errorf("%s: aliases and generic structs are not supported", ts.Name.Name)
+			}
+			var m model
+			paths := map[string]bool{}
+			for _, f := range st.Fields.List {
+				if len(f.Names) != 1 {
+					return nil, fmt.Errorf("%s: use one named field per declaration; embedded fields are not supported", ts.Name.Name)
+				}
+				name := f.Names[0].Name
+				if !ast.IsExported(name) {
+					return nil, fmt.Errorf("%s.%s: unexported fields are not supported", ts.Name.Name, name)
+				}
+				tag := reflect.StructTag("")
+				if f.Tag != nil {
+					raw, err := strconv.Unquote(f.Tag.Value)
+					if err != nil {
+						return nil, err
+					}
+					tag = reflect.StructTag(raw)
+				}
+				vt, found := tag.Lookup("velo")
+				if !found && strings.Contains(string(tag), "velo:") {
+					return nil, fmt.Errorf("%s.%s: malformed velo tag", ts.Name.Name, name)
+				}
+				if vt == "-" {
+					continue
+				}
+				jsonParts := strings.Split(tag.Get("json"), ",")
+				for _, option := range jsonParts[1:] {
+					if option == "inline" || option == "unknown" {
+						return nil, fmt.Errorf("%s.%s: JSON inline/unknown fields are not supported", ts.Name.Name, name)
+					}
+				}
+				jn := jsonParts[0]
+				if strings.HasPrefix(jn, "'") {
+					return nil, fmt.Errorf("%s.%s: quoted JSON field names are not supported", ts.Name.Name, name)
+				}
+				if jn == "" {
+					jn = name
+				}
+				if jn == "-" {
+					return nil, fmt.Errorf("%s.%s: json:- requires velo:-", ts.Name.Name, name)
+				}
+				if paths[jn] {
+					return nil, fmt.Errorf("%s: duplicate JSON field name %q", ts.Name.Name, jn)
+				}
+				paths[jn] = true
+				m.fields = append(m.fields, field{name, jn, vt, f.Type})
+			}
+			if _, ok := models[ts.Name.Name]; ok {
+				return nil, fmt.Errorf("duplicate type %s", ts.Name.Name)
+			}
+			models[ts.Name.Name] = m
+		}
+	}
+	if len(names) == 0 {
+		return nil, fmt.Errorf("at least one type is required")
+	}
+	g := generator{models: models}
+	selected := map[string]bool{}
+	for _, name := range names {
+		if selected[name] {
+			return nil, fmt.Errorf("duplicate selected type %s", name)
+		}
+		selected[name] = true
+		if _, ok := models[name]; !ok {
+			return nil, fmt.Errorf("%s: struct not found in input file", name)
+		}
+		for _, mode := range []string{"Check", "Validate", "AppendIssues"} {
+			if methods[name+"."+mode] {
+				return nil, fmt.Errorf("%s.%s already exists", name, mode)
+			}
+			g.mode = mode
+			switch mode {
+			case "Check":
+				g.line("// Check reports whether every rule passes.")
+				g.line("func (v *%s) Check() bool {", name)
+			case "Validate":
+				g.line("// Validate returns the first failed rule, or nil.")
+				g.line("func (v *%s) Validate() error {", name)
+			case "AppendIssues":
+				g.line("// AppendIssues preserves dst and appends up to limit new issues.")
+				g.line("// A limit of zero is unlimited. A negative limit appends nothing.")
+				g.line("func (v *%s) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {", name)
+				g.line("if limit < 0 { return dst }; start := len(dst)")
+			}
+			g.fail("v == nil", strconv.Quote(""), "required")
+			if err := g.walkStruct(name, "v", strconv.Quote(""), nil); err != nil {
+				return nil, err
+			}
+			switch mode {
+			case "Check":
+				g.line("return true")
+			case "Validate":
+				g.line("return nil")
+			case "AppendIssues":
+				g.line("return dst")
+			}
+			g.line("}")
+		}
+	}
+	var out bytes.Buffer
+	fmt.Fprintf(&out, "// Code generated by velogen; DO NOT EDIT.\npackage %s\nimport velo %q\n", file.Name.Name, runtimeImport)
+	if g.needsIndex {
+		out.WriteString("import \"strconv\"\n")
+	}
+	out.Write(g.out.Bytes())
+	result, err := format.Source(out.Bytes())
+	if err != nil {
+		return nil, fmt.Errorf("format generated code: %w", err)
+	}
+	return result, nil
+}
+func (g *generator) line(s string, args ...any) { fmt.Fprintf(&g.out, s+"\n", args...) }
+func (g *generator) fail(condition, path, keyword string) {
+	if g.mode != "Check" && strings.Contains(path, "strconv.Itoa(") {
+		g.needsIndex = true
+	}
+	g.line("if %s {", condition)
+	switch g.mode {
+	case "Check":
+		g.line("return false")
+	case "Validate":
+		g.line("return velo.Issue{Path:%s, Rule:%q}", path, keyword)
+	case "AppendIssues":
+		g.line("dst = append(dst, velo.Issue{Path:%s, Rule:%q})", path, keyword)
+		g.line("if limit > 0 && len(dst)-start >= limit { return dst }")
+		// A nil root cannot be traversed after the root issue was collected.
+		if condition == "v == nil" {
+			g.line("return dst")
+		}
+	}
+	g.line("}")
+}
+func parseRules(tag string) ([]rule, error) {
+	if tag == "" {
+		return nil, nil
+	}
+	var rules []rule
+	seen := map[string]bool{}
+	for text := range strings.SplitSeq(tag, ",") {
+		name, value, has := strings.Cut(text, "=")
+		if name == "" || strings.TrimSpace(text) != text || has && value == "" {
+			return nil, fmt.Errorf("invalid rule %q", text)
+		}
+		if name == "dive" {
+			seen = map[string]bool{}
+		} else {
+			if seen[name] {
+				return nil, fmt.Errorf("duplicate rule %s", name)
+			}
+			seen[name] = true
+		}
+		rules = append(rules, rule{name, value})
+	}
+	return rules, nil
+}
+func (g *generator) walkStruct(name, expr, path string, stack []string) error {
+	for _, n := range stack {
+		if n == name {
+			return fmt.Errorf("recursive type %s is not supported", name)
+		}
+	}
+	m, ok := g.models[name]
+	if !ok {
+		return fmt.Errorf("unsupported type %s", name)
+	}
+	stack = append(stack, name)
+	for _, f := range m.fields {
+		rules, err := parseRules(f.tag)
+		if err != nil {
+			return fmt.Errorf("%s.%s: %w", name, f.name, err)
+		}
+		part := strings.ReplaceAll(strings.ReplaceAll(f.jsonName, "~", "~0"), "/", "~1")
+		if err := g.walk(f.typ, expr+"."+f.name, path+"+"+strconv.Quote("/"+part), rules, m, expr, stack); err != nil {
+			return fmt.Errorf("%s.%s: %w", name, f.name, err)
+		}
+	}
+	return nil
+}
+func kind(t ast.Expr) string {
+	switch t := t.(type) {
+	case *ast.Ident:
+		return t.Name
+	case *ast.StarExpr:
+		return "pointer"
+	case *ast.ArrayType:
+		if t.Len == nil {
+			return "slice"
+		}
+	}
+	return "unsupported"
+}
+func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent model, parentExpr string, stack []string) error {
+	k := kind(t)
+	scalar := k == "string" || k == "int" || k == "int64" || k == "float64" || k == "bool"
+	if !scalar && k != "slice" && k != "pointer" {
+		if _, ok := g.models[k]; !ok {
+			return fmt.Errorf("unsupported field type %s", k)
+		}
+	}
+	before, after := rules, []rule(nil)
+	dived := false
+	for i, r := range rules {
+		if r.name == "dive" {
+			if r.value != "" || k != "slice" {
+				return fmt.Errorf("dive requires a slice and no argument")
+			}
+			before, after, dived = rules[:i], rules[i+1:], true
+			break
+		}
+	}
+	length := ""
+	if k == "string" {
+		for _, r := range before {
+			if r.name == "min" || r.name == "max" {
+				length = fmt.Sprintf("veloLength%d", g.serial)
+				g.serial++
+				g.line("%s := velo.RuneLength(%s)", length, expr)
+				break
+			}
+		}
+	}
+	var lower, upper *float64
+	var lowerInt, upperInt *int64
+	for _, r := range before {
+		condition := ""
+		switch r.name {
+		case "required":
+			if r.value != "" {
+				return fmt.Errorf("required takes no argument")
+			}
+			switch k {
+			case "string", "slice":
+				condition = "len(" + expr + ") > 0"
+			case "pointer":
+				condition = expr + " != nil"
+			case "bool":
+				condition = expr
+			case "int", "int64", "float64":
+				condition = expr + " != 0"
+			default:
+				return fmt.Errorf("required is not supported on a value struct")
+			}
+		case "min", "max":
+			if r.value == "" {
+				return fmt.Errorf("%s needs a bound", r.name)
+			}
+			value, err := strconv.ParseFloat(r.value, 64)
+			if err != nil || math.IsNaN(value) || math.IsInf(value, 0) {
+				return fmt.Errorf("invalid bound %q", r.value)
+			}
+			if k != "float64" {
+				iv, err := strconv.ParseInt(r.value, 10, 64)
+				if err != nil {
+					return fmt.Errorf("integer bound required")
+				}
+				value = float64(iv)
+				if r.name == "min" {
+					lowerInt = new(iv)
+				} else {
+					upperInt = new(iv)
+				}
+			}
+			if (k == "string" || k == "slice") && value < 0 {
+				return fmt.Errorf("length bounds must be nonnegative")
+			}
+			if r.name == "min" {
+				lower = new(value)
+			} else {
+				upper = new(value)
+			}
+			op := ">="
+			if r.name == "max" {
+				op = "<="
+			}
+			bound := strconv.FormatFloat(value, 'g', -1, 64)
+			if k != "float64" {
+				iv, _ := strconv.ParseInt(r.value, 10, 64)
+				bound = strconv.FormatInt(iv, 10)
+			}
+			switch k {
+			case "string":
+				condition = length + " >= 0 && " + length + " " + op + " " + bound
+			case "slice":
+				condition = "len(" + expr + ") " + op + " " + bound
+			case "int", "int64", "float64":
+				condition = expr + " " + op + " " + bound
+			default:
+				return fmt.Errorf("%s not supported on %s", r.name, k)
+			}
+		case "oneof":
+			if k != "string" || r.value == "" {
+				return fmt.Errorf("oneof needs string alternatives")
+			}
+			var parts []string
+			for v := range strings.SplitSeq(r.value, "|") {
+				if v == "" {
+					return fmt.Errorf("empty enum alternative")
+				}
+				parts = append(parts, expr+" == "+strconv.Quote(v))
+			}
+			condition = strings.Join(parts, " || ")
+		case "unique":
+			if r.value != "" || k != "slice" {
+				return fmt.Errorf("unique requires a slice and no argument")
+			}
+			ek := kind(t.(*ast.ArrayType).Elt)
+			if ek != "string" && ek != "int" && ek != "int64" && ek != "bool" {
+				return fmt.Errorf("unique supports slices of strings, integers, or bools")
+			}
+			condition = "velo.Unique(" + expr + ")"
+		case "eqfield", "gtefield", "gtfield":
+			other := ""
+			for _, f := range parent.fields {
+				if f.name == r.value {
+					other = kind(f.typ)
+				}
+			}
+			if other != k || !scalar || (r.name != "eqfield" && k != "int" && k != "int64" && k != "float64") {
+				return fmt.Errorf("%s needs a compatible sibling field", r.name)
+			}
+			op := "=="
+			if r.name == "gtefield" {
+				op = ">="
+			}
+			if r.name == "gtfield" {
+				op = ">"
+			}
+			condition = expr + " " + op + " " + parentExpr + "." + r.value
+		case "finite":
+			if k != "float64" || r.value != "" {
+				return fmt.Errorf("finite requires float64 and no argument")
+			}
+			condition = "velo.Finite(" + expr + ")"
+		default:
+			funcs := map[string]string{"ascii_alnum": "ASCIIAlnum", "hex": "Hex", "slug": "Slug", "uuid4": "UUIDv4", "email": "Email", "http_url": "HTTPURL", "ipv4": "IPv4", "ipv6": "IPv6", "date": "Date", "datetime": "DateTime"}
+			fn, ok := funcs[r.name]
+			if !ok {
+				return fmt.Errorf("unknown rule %q", r.name)
+			}
+			if k != "string" || r.value != "" {
+				return fmt.Errorf("%s requires a string and no argument", r.name)
+			}
+			condition = "velo." + fn + "(" + expr + ")"
+		}
+		g.fail("!("+condition+")", path, r.name)
+	}
+	if k == "float64" && lower != nil && upper != nil && *lower > *upper ||
+		lowerInt != nil && upperInt != nil && *lowerInt > *upperInt {
+		return fmt.Errorf("min exceeds max")
+	}
+	switch t := t.(type) {
+	case *ast.StarExpr:
+		n, ok := t.X.(*ast.Ident)
+		if !ok {
+			return fmt.Errorf("only pointers to local structs are supported")
+		}
+		if _, ok := g.models[n.Name]; !ok {
+			return fmt.Errorf("only pointers to local structs are supported")
+		}
+		g.line("if %s != nil {", expr)
+		if err := g.walkStruct(n.Name, expr, path, stack); err != nil {
+			return err
+		}
+		g.line("}")
+	case *ast.ArrayType:
+		if !dived {
+			ek := kind(t.Elt)
+			if ek != "string" && ek != "int" && ek != "int64" && ek != "float64" && ek != "bool" {
+				return fmt.Errorf("nested slice elements require dive")
+			}
+			return nil
+		}
+		index := fmt.Sprintf("veloIndex%d", g.serial)
+		g.serial++
+		nextPath := path
+		if g.mode != "Check" {
+			nextPath = path + "+\"/\"+strconv.Itoa(" + index + ")"
+		}
+		g.line("for %s := range %s {", index, expr)
+		g.line("_ = %s", index)
+		if err := g.walk(t.Elt, expr+"["+index+"]", nextPath, after, model{}, "", stack); err != nil {
+			return err
+		}
+		g.line("}")
+	case *ast.Ident:
+		if !scalar {
+			return g.walkStruct(t.Name, expr, path, stack)
+		}
+	}
+	return nil
+}
