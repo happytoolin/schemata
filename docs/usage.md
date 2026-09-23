@@ -31,12 +31,12 @@ Commit `go.mod` and `go.sum`. They record the version you use. The generator com
 
 ## First application: native structs
 
-Create `models.go`:
+Create `models.go`, or use another filename in your package:
 
 ```go
 package main
 
-//go:generate go run github.com/happytoolin/velo/cmd/velogen -input models.go -type Signup -output velo.gen.go
+//go:generate go run github.com/happytoolin/velo/cmd/velogen
 
 type Signup struct {
     Name  string `json:"name" velo:"required,min=3,max=32,ascii_alnum"`
@@ -79,7 +79,48 @@ Validate() error
 AppendIssues(dst []velo.Issue, limit int) []velo.Issue
 ```
 
-Put the model and its nested types in the same source file. Regenerate after changing fields or tags. Unsupported field types and tags stop generation. Do not edit `velo.gen.go` by hand. For larger models, see the [signup, nested payload, and configuration types](../examples/requests/models.go).
+Models and their nested types can use different files in the same package. The directive selects structs with `velo` tags automatically. Put the directive in only one file per package. Regenerate after changing fields or tags. Unsupported field types and tags in selected or nested models stop generation. Do not edit `velo.gen.go` by hand. The [request examples](../examples/requests) split models across `models.go`, `people.go`, and `config.go`.
+
+## Generate across a package tree
+
+You can also run the generator directly. No directives are needed for this command:
+
+```sh
+go run github.com/happytoolin/velo/cmd/velogen ./...
+```
+
+This scans packages below the current directory and writes `velo.gen.go` in each package that has tagged structs. For only the current package, omit `./...`. For selected packages, pass paths such as `./internal/account ./internal/config`. Package patterns follow `go list`. Generation is limited to the main module or modules in the active workspace; it does not write into dependencies.
+
+For example, these files can stay separate:
+
+```text
+internal/account/
+  signup.go       # Signup has velo tags and an Address field.
+  address.go      # Address has its own tags.
+  handler.go      # Untagged handler types are not selected.
+  velo.gen.go     # Generated methods for Signup and Address.
+internal/config/
+  config.go       # Config has velo tags.
+  velo.gen.go     # Generated methods for Config.
+```
+
+Every package-level struct with a `velo` field tag is selected, including `velo:""` or `velo:"-"`. Use an empty tag on a nested field to select a wrapper that has no rules of its own. Untagged nested structs are still validated when reached from a selected model. Unrelated untagged structs can use private fields, maps, and other types outside Velo's model subset.
+
+Only active, non-test source files are scanned. Build selection uses `GOFLAGS`, `GOOS`, and `GOARCH`. The generated file reflects that build configuration; regenerate if it changes. Existing methods in another source file are detected as conflicts. Unsupported rules still fail generation. Imported nested model types, aliases, and generics remain unsupported.
+
+The generator validates all selected packages and output ownership before it writes any files. Unchanged output is left in place. If all tagged models are removed from a package, the generator removes its old output. `-check` reports that obsolete file as stale and does not remove it. Handwritten files are never replaced or removed.
+
+Optional flags:
+
+| Flag | Use |
+|---|---|
+| `-check` | Fail if output is missing, stale, or obsolete; write nothing. |
+| `-type Signup,Payload` | Select named roots explicitly instead of discovering tagged structs. Each name must exist in each selected package. |
+| `-output validation.gen.go` | Change the output filename in each package. |
+| `-input models.go` | Use the original single-file mode; cannot be combined with package patterns. |
+| `-runtime import/path` | Override the Velo runtime import for a fork. |
+
+Put flags before package patterns. Keep one Velo output file per package. When switching from several legacy outputs, remove the old generated files before generating the combined file.
 
 ## First application: JSON bytes
 
@@ -202,11 +243,10 @@ The native API checks already-decoded structs. The schema API checks syntax and 
 
 ## Keep generated code current
 
-Commit generated files with their models. For the native quickstart above, this CI command fails if generated output is missing or stale:
+Commit generated files with their models. This CI command checks every package and fails if generated output is missing, stale, or obsolete:
 
 ```sh
-go run github.com/happytoolin/velo/cmd/velogen \
-  -input models.go -type Signup -output velo.gen.go -check
+go run github.com/happytoolin/velo/cmd/velogen -check ./...
 go test ./...
 ```
 

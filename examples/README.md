@@ -12,9 +12,9 @@ cd velo
 | [Native structs](native/main.go) | `go run ./examples/native` | Generated methods, typed first errors, cross-field checks, and issue collection. |
 | [JSON Schema](jsonschema/main.go) | `go run ./examples/jsonschema` | An embedded schema, exact integer semantics, nested paths, and strict parsing. |
 | [HTTP handler](http/main.go) | `go run ./examples/http` | Startup compilation, a shared schema, bounded bodies, and JSON error responses. |
-| [Application models](requests/models.go) | `go test -v ./examples/requests` | Signup, nested payloads, configuration, and generation checks. |
+| [Application models](requests) | `go test -v ./examples/requests` | Signup, nested payloads, configuration, and generation checks. |
 
-Generated files are committed. To rebuild them after a model change, run `go generate ./...`. For a new application, use the [usage guide](../docs/usage.md).
+The application models span [models.go](requests/models.go), [people.go](requests/people.go), and [config.go](requests/config.go). One short directive discovers the tagged structs in that package. Generated files are committed. To rebuild them after a model change, run `go generate ./...`. To scan all packages directly, run `go run ./cmd/velogen ./...`. For a new application, use the [usage guide](../docs/usage.md).
 
 ## Native structs
 

@@ -67,12 +67,12 @@ Use one result mode per call. `Validate` and `ValidateJSON` return nil on succes
 
 ## Generate checks for structs
 
-Create `models.go` in your module. Put the model and its nested types in this file:
+Add tags to a struct in your module. The filename is your choice. For example, `models.go`:
 
 ```go
 package main
 
-//go:generate go run github.com/happytoolin/velo/cmd/velogen -input models.go -type Signup -output velo.gen.go
+//go:generate go run github.com/happytoolin/velo/cmd/velogen
 
 type Signup struct {
     Name  string `json:"name" velo:"required,min=3,max=32,ascii_alnum"`
@@ -111,14 +111,29 @@ An issue contains `Path` and `Rule`. Paths are JSON Pointers, for example `/user
 
 `AppendIssues` preserves existing entries in `dst`. Its limit counts only newly appended entries. Zero means unlimited. A negative limit appends nothing. Rules run in field declaration order and then tag order. All failed rules can produce issues, so one field can have more than one issue. Nil roots fail with `required` at the empty path. Validation reads caller data; callers must not mutate that data concurrently.
 
+### Generate across files and packages
+
+The short directive above scans the current package. Put it in one file per package. Models and nested structs can live in different files in that package.
+
+To scan an entire package tree without any directives, run this from your module root:
+
+```sh
+go run github.com/happytoolin/velo/cmd/velogen ./...
+```
+
+Velo finds package-level structs with `velo` tags and writes one `velo.gen.go` per matching package. There is no file list or type list to maintain. Untagged structs are checked only when reached through a selected model. A `velo:""` field tag can select an otherwise untagged wrapper. Packages without selected models need no output.
+
+Discovery follows Go's active build configuration, including `GOFLAGS` build tags, `GOOS`, and `GOARCH`. Test files are excluded. Regenerate when the model files or build configuration change. The generator checks all selected packages before writing, preserves handwritten files, and removes its obsolete output when a package no longer has selected models.
+
 The generator uses the Velo version in your module. Its default runtime import is `github.com/happytoolin/velo`; `-runtime` can override it for a fork. Commit generated files so normal builds do not need to run the generator. Use `-check` in CI to detect stale output. In this repository:
 
 ```sh
 go generate ./...
 go test ./...
-go run ./cmd/velogen -input examples/requests/models.go \
-  -type Signup,Payload,Config -output examples/requests/velo.gen.go -check
+go run ./cmd/velogen -check ./...
 ```
+
+`-type Signup,Payload` remains available for explicit selection within a package. `-input models.go` retains the original single-file mode. Neither flag is needed for discovery. See the [generation guide](docs/usage.md#generate-across-a-package-tree).
 
 ## JSON Schema
 
@@ -236,7 +251,7 @@ The handler limits bodies to 64 KiB and returns at most eight issues. Valid requ
 
 Example: `velo:"min=1,max=8,unique,dive,oneof=go|api|simd"` checks the slice before its items. Nested value structs are always visited. Nested struct pointers are visited when non-nil; add `required` to require the pointer. Slices of structs require `dive`.
 
-The generator supports string, int, int64, float64, bool, slices, and nested ordinary structs declared in the same input file. Pointers are supported for nested structs. Unsupported field types, rules, invalid bounds, and recursive models stop generation. It does not inspect other files or resolve imported model types. Embedded fields, aliases, generics, maps, fixed arrays, custom callbacks, regex tags, JSON inline/unknown or quoted-name tags, and cross-file models are not supported yet. Bounds are literals; tag arguments cannot contain a comma or `|` within an enum alternative. Generated methods must not already exist.
+The generator supports string, int, int64, float64, bool, slices, and nested ordinary structs declared anywhere in the same package. Pointers are supported for nested structs. Unsupported field types, rules, invalid bounds, and recursive models stop generation. A package-tree scan processes each package independently. Nested model types imported from another package are not supported. Embedded fields, aliases, generics, maps, fixed arrays, custom callbacks, regex tags, and JSON inline/unknown or quoted-name tags are not supported yet. Bounds are literals; tag arguments cannot contain a comma or `|` within an enum alternative. Generated methods must not already exist.
 
 `ASCIIAlnum` accepts empty input, so combine it with `required` or `min` if needed. `Hex` is nonempty and permits odd lengths and either letter case. `Slug` allows lowercase letters/digits and single internal hyphens, with no implicit length bound. Unicode length counts code points, not displayed characters. `Email` accepts some international addresses and local domains. URL checks do not perform network calls. These policies are explicit; they are not claims of full JSON Schema format support.
 

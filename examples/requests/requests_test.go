@@ -7,6 +7,7 @@ import (
 	"math"
 	"os"
 	"reflect"
+	"strings"
 	"sync"
 	"testing"
 
@@ -22,11 +23,23 @@ func signup() Signup {
 	return Signup{"User0001", 30, "user@example.com", "long-password-123", "long-password-123", "member", []string{"go", "api"}}
 }
 func TestGeneratedCurrent(t *testing.T) {
-	src, err := os.ReadFile("models.go")
+	sources := map[string][]byte{}
+	entries, err := os.ReadDir(".")
 	if err != nil {
 		t.Fatal(err)
 	}
-	want, err := gen.Generate(src, []string{"Signup", "Payload", "Config"}, "github.com/happytoolin/velo")
+	for _, entry := range entries {
+		name := entry.Name()
+		if !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") || name == "velo.gen.go" {
+			continue
+		}
+		src, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sources[name] = src
+	}
+	want, err := gen.GenerateFiles(sources, nil, "github.com/happytoolin/velo")
 	if err != nil {
 		t.Fatal(err)
 	}

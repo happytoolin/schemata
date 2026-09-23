@@ -61,12 +61,70 @@ func TestRejectUnsupported(t *testing.T) {
 			t.Errorf("accepted unsupported model: %s", src)
 		}
 	}
-	for _, names := range [][]string{nil, {"Missing"}, {"Input", "Input"}} {
+	for _, names := range [][]string{{""}, {"Missing"}, {"Input", "Input"}} {
 		if _, err := Generate([]byte("package sample;type Input struct{}"), names, "velo"); err == nil {
 			t.Fatal("accepted invalid selected types")
 		}
 	}
 	if _, err := Generate([]byte("package sample;type Input struct{ Data map[string]int `velo:\"-\"` }"), []string{"Input"}, "velo"); err != nil {
 		t.Fatal("explicit skip failed", err)
+	}
+}
+
+func TestGenerateFiles(t *testing.T) {
+	sources := map[string][]byte{
+		"signup.go":  []byte("package sample; type Signup struct { Name string `velo:\"required\"`; Address Address }"),
+		"address.go": []byte("package sample; type Address struct { City string `json:\"city\" velo:\"required\"` }"),
+		"service.go": []byte("package sample; type service struct { private map[string]any }; type Box[T any] struct { value T }"),
+	}
+	code, err := GenerateFiles(sources, nil, "velo")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"func (v *Address) Check()", "func (v *Signup) Check()", "v.Address.City", `"/Address"`, `"/city"`} {
+		if !strings.Contains(string(code), want) {
+			t.Errorf("missing %s", want)
+		}
+	}
+	if strings.Contains(string(code), "*service") || strings.Contains(string(code), "*Box") {
+		t.Fatal("selected an unrelated struct")
+	}
+	if strings.Index(string(code), "*Address") > strings.Index(string(code), "*Signup") {
+		t.Fatal("automatic selection is not sorted by type name")
+	}
+	for range 5 {
+		again, err := GenerateFiles(sources, nil, "velo")
+		if err != nil || !bytes.Equal(code, again) {
+			t.Fatal("non-deterministic discovery", err)
+		}
+	}
+	selected, err := GenerateFiles(sources, []string{"Signup"}, "velo")
+	if err != nil || strings.Contains(string(selected), "func (v *Address)") || !strings.Contains(string(selected), "v.Address.City") {
+		t.Fatal("explicit selection did not retain cross-file nested validation", err)
+	}
+}
+
+func TestDiscoveryErrors(t *testing.T) {
+	root := "package sample; type Input struct { Child Child `velo:\"\"` }"
+	for _, tc := range []struct{ name, root, other, want string }{
+		{"method conflict", root, "package sample; type Child struct {}; func (*Input) Validate() error { return nil }", "already exists"},
+		{"nested unsupported field", root, "package sample; type Child struct { hidden int }", "unexported"},
+		{"nested unknown rule", root, "package sample; type Child struct { N int `velo:\"unknown\"` }", "unknown rule"},
+		{"recursive across files", root, "package sample; type Child struct { Parent *Input }", "recursive"},
+		{"package mismatch", root, "package other; type Child struct {}", "does not match"},
+		{"duplicate", root, "package sample; type Input struct {}", "duplicate type"},
+		{"tagged generic", "package sample; type Input[T any] struct { N int `velo:\"min=1\"` }", "package sample", "generic"},
+		{"malformed tag", "package sample; type Input struct { N int `velo:\"min=1` }", "package sample", "malformed velo tag"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := GenerateFiles(map[string][]byte{"a.go": []byte(tc.root), "b.go": []byte(tc.other)}, nil, "velo")
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("want %q, got %v", tc.want, err)
+			}
+		})
+	}
+	code, err := Generate([]byte("package sample; type service struct { private map[string]any }"), nil, "velo")
+	if err != nil || code != nil {
+		t.Fatalf("untagged package should produce no code: %s, %v", code, err)
 	}
 }

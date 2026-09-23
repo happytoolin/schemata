@@ -1,4 +1,4 @@
-// Package gen generates native validation methods from one model source file.
+// Package gen generates native validation methods from Go model declarations.
 package gen
 
 import (
@@ -8,8 +8,10 @@ import (
 	"go/format"
 	"go/parser"
 	"go/token"
+	"maps"
 	"math"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -18,7 +20,10 @@ type field struct {
 	name, jsonName, tag string
 	typ                 ast.Expr
 }
-type model struct{ fields []field }
+type model struct {
+	fields []field
+	err    error
+}
 type rule struct{ name, value string }
 type generator struct {
 	out        bytes.Buffer
@@ -28,96 +33,85 @@ type generator struct {
 	needsIndex bool
 }
 
-// Generate supports ordinary structs declared in src. Unknown rules and
-// unsupported field types fail generation; no rule is silently ignored.
+// Generate reads one source file. A nil names slice selects structs with velo tags.
 func Generate(src []byte, names []string, runtimeImport string) ([]byte, error) {
+	return GenerateFiles(map[string][]byte{"models.go": src}, names, runtimeImport)
+}
+
+// GenerateFiles reads files from one package. A nil names slice selects structs
+// with velo tags in name order. Unselected structs are checked only if reached
+// through a selected model. No selected structs returns nil source and no error.
+// The caller must exclude the output file and select files for the target build.
+func GenerateFiles(sources map[string][]byte, names []string, runtimeImport string) ([]byte, error) {
 	if runtimeImport == "" || strings.ContainsAny(runtimeImport, "\n\r\x00") {
 		return nil, fmt.Errorf("invalid runtime import")
 	}
-	file, err := parser.ParseFile(token.NewFileSet(), "models.go", src, 0)
-	if err != nil {
-		return nil, err
-	}
 	models := map[string]model{}
 	methods := map[string]bool{}
-	for _, decl := range file.Decls {
-		if f, ok := decl.(*ast.FuncDecl); ok && f.Recv != nil && len(f.Recv.List) == 1 {
-			e := f.Recv.List[0].Type
-			if p, ok := e.(*ast.StarExpr); ok {
-				e = p.X
-			}
-			if n, ok := e.(*ast.Ident); ok {
-				methods[n.Name+"."+f.Name.Name] = true
-			}
+	declared := map[string]bool{}
+	var tagged []string
+	packageName := ""
+	fset := token.NewFileSet()
+	for _, filename := range slices.Sorted(maps.Keys(sources)) {
+		file, err := parser.ParseFile(fset, filename, sources[filename], 0)
+		if err != nil {
+			return nil, err
 		}
-		d, ok := decl.(*ast.GenDecl)
-		if !ok || d.Tok != token.TYPE {
-			continue
+		if packageName != "" && packageName != file.Name.Name {
+			return nil, fmt.Errorf("%s: package %s does not match %s", filename, file.Name.Name, packageName)
 		}
-		for _, spec := range d.Specs {
-			ts := spec.(*ast.TypeSpec)
-			st, ok := ts.Type.(*ast.StructType)
-			if !ok {
+		packageName = file.Name.Name
+		for _, decl := range file.Decls {
+			if f, ok := decl.(*ast.FuncDecl); ok && f.Recv != nil && len(f.Recv.List) == 1 {
+				e := f.Recv.List[0].Type
+				if p, ok := e.(*ast.StarExpr); ok {
+					e = p.X
+				}
+				if n, ok := e.(*ast.Ident); ok {
+					methods[n.Name+"."+f.Name.Name] = true
+				}
+			}
+			d, ok := decl.(*ast.GenDecl)
+			if !ok || d.Tok != token.TYPE {
 				continue
 			}
-			if ts.Assign.IsValid() || ts.TypeParams != nil {
-				return nil, fmt.Errorf("%s: aliases and generic structs are not supported", ts.Name.Name)
-			}
-			var m model
-			paths := map[string]bool{}
-			for _, f := range st.Fields.List {
-				if len(f.Names) != 1 {
-					return nil, fmt.Errorf("%s: use one named field per declaration; embedded fields are not supported", ts.Name.Name)
+			for _, spec := range d.Specs {
+				ts := spec.(*ast.TypeSpec)
+				name := ts.Name.Name
+				if declared[name] {
+					return nil, fmt.Errorf("duplicate type %s", name)
 				}
-				name := f.Names[0].Name
-				if !ast.IsExported(name) {
-					return nil, fmt.Errorf("%s.%s: unexported fields are not supported", ts.Name.Name, name)
+				declared[name] = true
+				st, ok := ts.Type.(*ast.StructType)
+				if !ok {
+					continue
 				}
-				tag := reflect.StructTag("")
-				if f.Tag != nil {
+				for _, f := range st.Fields.List {
+					if f.Tag == nil {
+						continue
+					}
 					raw, err := strconv.Unquote(f.Tag.Value)
 					if err != nil {
 						return nil, err
 					}
-					tag = reflect.StructTag(raw)
-				}
-				vt, found := tag.Lookup("velo")
-				if !found && strings.Contains(string(tag), "velo:") {
-					return nil, fmt.Errorf("%s.%s: malformed velo tag", ts.Name.Name, name)
-				}
-				if vt == "-" {
-					continue
-				}
-				jsonParts := strings.Split(tag.Get("json"), ",")
-				for _, option := range jsonParts[1:] {
-					if option == "inline" || option == "unknown" {
-						return nil, fmt.Errorf("%s.%s: JSON inline/unknown fields are not supported", ts.Name.Name, name)
+					_, found := reflect.StructTag(raw).Lookup("velo")
+					if found || strings.Contains(raw, "velo:") {
+						tagged = append(tagged, name)
+						break
 					}
 				}
-				jn := jsonParts[0]
-				if strings.HasPrefix(jn, "'") {
-					return nil, fmt.Errorf("%s.%s: quoted JSON field names are not supported", ts.Name.Name, name)
-				}
-				if jn == "" {
-					jn = name
-				}
-				if jn == "-" {
-					return nil, fmt.Errorf("%s.%s: json:- requires velo:-", ts.Name.Name, name)
-				}
-				if paths[jn] {
-					return nil, fmt.Errorf("%s: duplicate JSON field name %q", ts.Name.Name, jn)
-				}
-				paths[jn] = true
-				m.fields = append(m.fields, field{name, jn, vt, f.Type})
+				m, err := readModel(ts, st)
+				m.err = err
+				models[name] = m
 			}
-			if _, ok := models[ts.Name.Name]; ok {
-				return nil, fmt.Errorf("duplicate type %s", ts.Name.Name)
-			}
-			models[ts.Name.Name] = m
 		}
 	}
+	if names == nil {
+		slices.Sort(tagged)
+		names = tagged
+	}
 	if len(names) == 0 {
-		return nil, fmt.Errorf("at least one type is required")
+		return nil, nil
 	}
 	g := generator{models: models}
 	selected := map[string]bool{}
@@ -127,7 +121,7 @@ func Generate(src []byte, names []string, runtimeImport string) ([]byte, error) 
 		}
 		selected[name] = true
 		if _, ok := models[name]; !ok {
-			return nil, fmt.Errorf("%s: struct not found in input file", name)
+			return nil, fmt.Errorf("%s: struct not found in input package", name)
 		}
 		for _, mode := range []string{"Check", "Validate", "AppendIssues"} {
 			if methods[name+"."+mode] {
@@ -163,7 +157,7 @@ func Generate(src []byte, names []string, runtimeImport string) ([]byte, error) 
 		}
 	}
 	var out bytes.Buffer
-	fmt.Fprintf(&out, "// Code generated by velogen; DO NOT EDIT.\npackage %s\nimport velo %q\n", file.Name.Name, runtimeImport)
+	fmt.Fprintf(&out, "// Code generated by velogen; DO NOT EDIT.\npackage %s\nimport velo %q\n", packageName, runtimeImport)
 	if g.needsIndex {
 		out.WriteString("import \"strconv\"\n")
 	}
@@ -174,6 +168,60 @@ func Generate(src []byte, names []string, runtimeImport string) ([]byte, error) 
 	}
 	return result, nil
 }
+func readModel(ts *ast.TypeSpec, st *ast.StructType) (model, error) {
+	if ts.Assign.IsValid() || ts.TypeParams != nil {
+		return model{}, fmt.Errorf("%s: aliases and generic structs are not supported", ts.Name.Name)
+	}
+	var m model
+	paths := map[string]bool{}
+	for _, f := range st.Fields.List {
+		if len(f.Names) != 1 {
+			return model{}, fmt.Errorf("%s: use one named field per declaration; embedded fields are not supported", ts.Name.Name)
+		}
+		name := f.Names[0].Name
+		if !ast.IsExported(name) {
+			return model{}, fmt.Errorf("%s.%s: unexported fields are not supported", ts.Name.Name, name)
+		}
+		tag := reflect.StructTag("")
+		if f.Tag != nil {
+			raw, err := strconv.Unquote(f.Tag.Value)
+			if err != nil {
+				return model{}, err
+			}
+			tag = reflect.StructTag(raw)
+		}
+		vt, found := tag.Lookup("velo")
+		if !found && strings.Contains(string(tag), "velo:") {
+			return model{}, fmt.Errorf("%s.%s: malformed velo tag", ts.Name.Name, name)
+		}
+		if vt == "-" {
+			continue
+		}
+		jsonParts := strings.Split(tag.Get("json"), ",")
+		for _, option := range jsonParts[1:] {
+			if option == "inline" || option == "unknown" {
+				return model{}, fmt.Errorf("%s.%s: JSON inline/unknown fields are not supported", ts.Name.Name, name)
+			}
+		}
+		jn := jsonParts[0]
+		if strings.HasPrefix(jn, "'") {
+			return model{}, fmt.Errorf("%s.%s: quoted JSON field names are not supported", ts.Name.Name, name)
+		}
+		if jn == "" {
+			jn = name
+		}
+		if jn == "-" {
+			return model{}, fmt.Errorf("%s.%s: json:- requires velo:-", ts.Name.Name, name)
+		}
+		if paths[jn] {
+			return model{}, fmt.Errorf("%s: duplicate JSON field name %q", ts.Name.Name, jn)
+		}
+		paths[jn] = true
+		m.fields = append(m.fields, field{name, jn, vt, f.Type})
+	}
+	return m, nil
+}
+
 func (g *generator) line(s string, args ...any) { fmt.Fprintf(&g.out, s+"\n", args...) }
 func (g *generator) fail(condition, path, keyword string) {
 	if g.mode != "Check" && strings.Contains(path, "strconv.Itoa(") {
@@ -227,6 +275,9 @@ func (g *generator) walkStruct(name, expr, path string, stack []string) error {
 	m, ok := g.models[name]
 	if !ok {
 		return fmt.Errorf("unsupported type %s", name)
+	}
+	if m.err != nil {
+		return m.err
 	}
 	stack = append(stack, name)
 	for _, f := range m.fields {
