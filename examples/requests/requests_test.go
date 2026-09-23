@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	"velo"
-	"velo/internal/gen"
+	"github.com/happytoolin/velo"
+	"github.com/happytoolin/velo/internal/gen"
 )
 
 var signupJSON = []byte(`{"name":"User0001","age":30,"email":"user@example.com","password":"long-password-123","confirmation":"long-password-123","role":"member","tags":["go","api"]}`)
@@ -26,7 +26,7 @@ func TestGeneratedCurrent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want, err := gen.Generate(src, []string{"Signup", "Payload", "Config"}, "velo")
+	want, err := gen.Generate(src, []string{"Signup", "Payload", "Config"}, "github.com/happytoolin/velo")
 	if err != nil {
 		t.Fatal(err)
 	}

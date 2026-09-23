@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"velo/internal/gen"
+	"github.com/happytoolin/velo/internal/gen"
 )
 
 func main() {
@@ -22,7 +22,7 @@ func run() error {
 	input := flag.String("input", "", "Go file containing the model structs")
 	types := flag.String("type", "", "comma-separated struct names")
 	output := flag.String("output", "velo.gen.go", "generated Go file")
-	runtimeImport := flag.String("runtime", "velo", "import path of the Velo runtime")
+	runtimeImport := flag.String("runtime", "github.com/happytoolin/velo", "import path of the Velo runtime")
 	check := flag.Bool("check", false, "verify output without writing it")
 	flag.Parse()
 	if *input == "" || *types == "" || flag.NArg() != 0 {

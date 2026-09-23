@@ -1,7 +1,7 @@
 // Package requests demonstrates generated validation of API and config values.
 package requests
 
-//go:generate go run ../../cmd/velogen -input models.go -type Signup,Payload,Config -output velo.gen.go
+//go:generate go run github.com/happytoolin/velo/cmd/velogen -input models.go -type Signup,Payload,Config -output velo.gen.go
 
 // Signup combines common string, numeric, enum, and cross-field checks.
 type Signup struct {

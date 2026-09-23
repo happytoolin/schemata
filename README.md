@@ -1,15 +1,44 @@
 # Velo
 
-Fast validation for Go structs and JSON documents. Generate checks from struct tags, or compile a limited JSON Schema subset once. Validation uses safe Go and the standard library. There is no global validator registry or experimental compiler flag. Go 1.27.1 or later is required. The module currently uses the local name `velo`; it does not yet use a published import path.
+Fast validation for Go structs and JSON documents. Generate checks from struct tags, or compile a limited JSON Schema subset once. Validation uses safe Go and the standard library. There is no global validator registry or experimental compiler flag. Go 1.27.1 or later is required.
 
-## Use it
+## Start here
+
+Install Velo in your Go module:
+
+```sh
+go get github.com/happytoolin/velo@latest
+```
+
+Import it with `import "github.com/happytoolin/velo"`. The package name is `velo`. Keep the resolved version in your `go.mod` and `go.sum`.
+
+| Your input | Use | Prepare once |
+|---|---|---|
+| Application structs | Generated `Check`, `Validate`, `AppendIssues` methods | Run `go generate` after changing models or tags. |
+| JSON request bytes or runtime schemas | `Schema.CheckJSON`, `ValidateJSON`, `AppendIssues` | Call `velo.Compile` at startup. |
+
+Use `Validate` or `ValidateJSON` when you need the first error. Use `Check` or `CheckJSON` when you need only a boolean. Use `AppendIssues` for a form or API response with several errors. One mode is enough for each validation call.
+
+**[Usage guide](docs/usage.md)** · **[Runnable examples](examples/README.md)** · [Native rules](#rules-in-this-version) · [Schema subset](#supported-subset) · [Benchmarks](docs/json-schema-baseline.md)
+
+The examples run from a clone of this repository:
+
+```sh
+go run ./examples/native
+go run ./examples/jsonschema
+go run ./examples/http
+```
+
+The HTTP example serves `POST /signup` on `127.0.0.1:8080`. It compiles the schema at startup, limits request size, and returns structured issues. The other two commands print results and exit.
+
+## Generate checks for structs
 
 Put models and their nested types in one Go file:
 
 ```go
 package account
 
-//go:generate go run velo/cmd/velogen -input models.go -type Signup -output velo.gen.go
+//go:generate go run github.com/happytoolin/velo/cmd/velogen -input models.go -type Signup -output velo.gen.go
 
 type Signup struct {
     Name  string `json:"name" velo:"required,min=3,max=32,ascii_alnum"`
@@ -30,7 +59,7 @@ An issue contains `Path` and `Rule`. Paths are JSON Pointers, for example `/user
 
 `AppendIssues` preserves existing entries in `dst`. Its limit counts only newly appended entries. Zero means unlimited. A negative limit appends nothing. Rules run in field declaration order and then tag order. All failed rules can produce issues, so one field can have more than one issue. Nil roots fail with `required` at the empty path. Validation reads caller data; callers must not mutate that data concurrently.
 
-The executable accepts `-runtime` if the runtime import path differs from `velo`. Outside this repository, use a Go workspace or a local module replacement to resolve this unpublished module. The complete local examples already work:
+The generator uses the Velo version in your module. Its default runtime import is `github.com/happytoolin/velo`; `-runtime` can override it for a fork. Commit generated files so normal builds do not need to run the generator. Use `-check` in CI to detect stale output. In this repository:
 
 ```sh
 go generate ./...
@@ -149,9 +178,11 @@ if err := json.Unmarshal(body, &request, json.RejectUnknownMembers(true)); err !
 return request.Validate()
 ```
 
-The fresh pointer preserves a root `null` as nil, which the validator rejects. Unknown fields are rejected by the explicit option; duplicate names and invalid UTF-8 are rejected by the default parser settings. Native `required` checks a nonzero value, not JSON property presence. Decoding can map a missing or null scalar to zero. Use explicit pointer/presence models when that difference matters; this version does not offer scalar-pointer rules. Integer decoding follows Go's decoder, not JSON Schema's mathematical integer semantics.
+The fresh pointer preserves a root `null` as nil, which the validator rejects. Unknown fields are rejected by the explicit option; duplicate names and invalid UTF-8 are rejected by the default parser settings. Native `required` checks a nonzero value, not JSON property presence. Decoding can map a missing or null scalar to zero. Choose the schema API when those states must differ; this version does not offer scalar-pointer rules. Integer decoding follows Go's decoder, not JSON Schema's mathematical integer semantics.
 
 ## Examples and evidence
+
+[examples/README.md](examples/README.md) lists each runnable example, its output, and HTTP requests to try. The [usage guide](docs/usage.md) covers setup, generation, typed errors, buffer reuse, concurrency, and CI checks.
 
 [examples/requests](examples/requests) includes signup, nested API payload, and configuration models. Their tests cover error order, error limits, nested paths, cross-field checks, malformed JSON, nil values, and concurrent reads. Benchmarks cover valid, invalid, and 25% invalid mixed inputs. They separate already-decoded validation from complete decode-and-validate calls.
 
