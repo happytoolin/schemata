@@ -1,13 +1,23 @@
 # Velo
 
-Fast validation for Go structs and JSON documents. Generate checks from struct tags, or compile a limited JSON Schema subset once. Validation uses safe Go and the standard library. There is no global validator registry or experimental compiler flag. Go 1.27.1 or later is required.
+Fast validation for Go structs and JSON documents, with a small API and no runtime dependencies.
+
+- Generate native struct checks from tags.
+- Compile a limited JSON Schema subset once and share it across requests.
+- Choose a boolean, the first error, or a bounded list of issues.
+- Validate JSON with exact numbers and strict syntax checks.
+
+Velo uses safe Go and the standard library. It requires Go 1.27.1 or later. No experimental compiler flag is needed.
+
+**[Usage guide](docs/usage.md)** · **[Runnable examples](examples/README.md)** · [Native rules](#rules-in-this-version) · [Schema subset](#supported-subset) · [Benchmarks](docs/json-schema-baseline.md)
 
 ## Start here
 
 The repository is currently private. Use Git credentials with repository access. Install Velo in your Go module with its path in `GOPRIVATE`:
 
 ```sh
-GOPRIVATE=github.com/happytoolin/velo go get github.com/happytoolin/velo@latest
+export GOPRIVATE=github.com/happytoolin/velo
+go get github.com/happytoolin/velo@latest
 ```
 
 If you already use `GOPRIVATE`, add Velo to that comma-separated list. Set it in CI as well. See the [installation guide](docs/usage.md#install). Import Velo with `import "github.com/happytoolin/velo"`. The package name is `velo`. Keep the resolved version in your `go.mod` and `go.sum`.
@@ -17,26 +27,20 @@ If you already use `GOPRIVATE`, add Velo to that comma-separated list. Set it in
 | Application structs | Generated `Check`, `Validate`, `AppendIssues` methods | Run `go generate` after changing models or tags. |
 | JSON request bytes or runtime schemas | `Schema.CheckJSON`, `ValidateJSON`, `AppendIssues` | Call `velo.Compile` at startup. |
 
-Use `Validate` or `ValidateJSON` when you need the first error. Use `Check` or `CheckJSON` when you need only a boolean. Use `AppendIssues` for a form or API response with several errors. One mode is enough for each validation call.
+| Result | Native struct | JSON bytes |
+|---|---|---|
+| Boolean | `request.Check()` | `schema.CheckJSON(body)` |
+| First issue as an error | `request.Validate()` | `schema.ValidateJSON(body)` |
+| Several issues | `request.AppendIssues(dst, 8)` | `schema.AppendIssues(dst, body, 8)` |
 
-**[Usage guide](docs/usage.md)** · **[Runnable examples](examples/README.md)** · [Native rules](#rules-in-this-version) · [Schema subset](#supported-subset) · [Benchmarks](docs/json-schema-baseline.md)
-
-The examples run from a clone of this repository:
-
-```sh
-go run ./examples/native
-go run ./examples/jsonschema
-go run ./examples/http
-```
-
-The HTTP example serves `POST /signup` on `127.0.0.1:8080`. It compiles the schema at startup, limits request size, and returns structured issues. The other two commands print results and exit.
+Use one result mode per call. `Validate` and `ValidateJSON` return nil on success. An empty issue list means success when you pass an empty destination and a positive limit.
 
 ## Generate checks for structs
 
-Put models and their nested types in one Go file:
+Create `models.go` in your module. Put the model and its nested types in this file:
 
 ```go
-package account
+package main
 
 //go:generate go run github.com/happytoolin/velo/cmd/velogen -input models.go -type Signup -output velo.gen.go
 
@@ -47,12 +51,30 @@ type Signup struct {
 }
 ```
 
-Generate once, outside the request path. Use the generated methods:
+Create `main.go`:
 
 ```go
-ok := request.Check()                         // Boolean; stops at the first failure.
-err := request.Validate()                     // First velo.Issue, or nil.
-issues := request.AppendIssues(dst[:0], 16)   // At most 16 new issues.
+package main
+
+import "fmt"
+
+func main() {
+    request := Signup{Name: "Ada123", Age: 17, Email: "ada@example.com"}
+    fmt.Println(request.Validate())
+}
+```
+
+Generate the methods, then run the application:
+
+```sh
+go generate ./...
+go run .
+```
+
+Output:
+
+```text
+/age: min
 ```
 
 An issue contains `Path` and `Rule`. Paths are JSON Pointers, for example `/users/1/address/country`. Field paths use the `json` name, or the Go field name if no JSON name is given. Rejected values are not copied into errors. `Error()` formats text only when requested.
@@ -67,6 +89,103 @@ go test ./...
 go run ./cmd/velogen -input examples/requests/models.go \
   -type Signup,Payload,Config -output examples/requests/velo.gen.go -check
 ```
+
+## JSON Schema
+
+For a JSON-only application, use this complete `main.go`. No generation step is needed:
+
+```go
+package main
+
+import (
+    "fmt"
+    "log"
+
+    "github.com/happytoolin/velo"
+)
+
+func main() {
+    schema, err := velo.Compile([]byte(`{
+      "type": "object",
+      "properties": {
+        "name": {"type": "string", "minLength": 3, "maxLength": 32},
+        "age":  {"type": "integer", "minimum": 18, "maximum": 130}
+      },
+      "required": ["name", "age"],
+      "additionalProperties": false
+    }`))
+    if err != nil {
+        log.Fatal(err)
+    }
+
+    fmt.Println(schema.ValidateJSON([]byte(`{"name":"Ada","age":17}`)))
+    fmt.Println(schema.CheckJSON([]byte(`{"name":"Ada","age":18.0}`)))
+}
+```
+
+Run `go run .`. Output:
+
+```text
+/age: minimum
+true
+```
+
+`18.0` is a mathematical integer. Missing properties, wrong types, and extra properties fail the schema above. Malformed JSON, duplicate keys, and invalid UTF-8 also fail validation.
+
+Compile during startup or when the schema changes. Handle compile errors: unsupported assertions are rejected. Reuse the result across requests. The public API adds one type, `Schema`, and one constructor, `Compile([]byte) (*Schema, error)`. Each validation call owns its parser state. The schema is immutable. Compile does not retain the caller's schema buffer. Validation does not retain the body. Do not mutate either input buffer during its call. A nil or zero `Schema` returns a root `schema` issue.
+
+## Work with issues
+
+Use `AppendIssues` to build a form or API response. With the schema above:
+
+```go
+body := []byte(`{"name":"Al","age":17}`)
+issues := schema.AppendIssues(nil, body, 8)
+for _, issue := range issues {
+    fmt.Printf("%s: %s\n", issue.Path, issue.Rule)
+}
+```
+
+Output:
+
+```text
+/name: minLength
+/age: minimum
+```
+
+Both APIs use `velo.Issue`, with `Path` and `Rule` fields. Read those fields instead of parsing the error text. A slice of issues can be encoded directly as JSON:
+
+```json
+[{"path":"/name","rule":"minLength"},{"path":"/age","rule":"minimum"}]
+```
+
+Use `schema.AppendIssues(issues[:0], nextBody, 8)` to reuse a slice for sequential calls. Each concurrent call must own its destination slice. The limit counts new issues, not the total slice length. A full result can have more failures than the limit. See the [usage guide](docs/usage.md#collect-and-reuse-issues) for buffer ownership and [typed error handling](docs/usage.md#choose-the-result-you-need).
+
+## Try the examples
+
+Run these commands from a clone of this repository:
+
+| Example | Command | Shows |
+|---|---|---|
+| [Native structs](examples/native/main.go) | `go run ./examples/native` | Generated methods, cross-field rules, and typed errors. |
+| [JSON Schema](examples/jsonschema/main.go) | `go run ./examples/jsonschema` | An embedded schema, exact numbers, arrays, and strict JSON. |
+| [HTTP handler](examples/http/main.go) | `go run ./examples/http` | Startup compilation, request limits, and JSON error responses. |
+
+The first two commands print results and exit. The HTTP example serves `POST /signup` on `127.0.0.1:8080`. In another terminal:
+
+```sh
+curl -i http://127.0.0.1:8080/signup \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Ada","age":17}'
+```
+
+Response: status `422`, with this body:
+
+```json
+[{"path":"/age","rule":"minimum"}]
+```
+
+The handler limits bodies to 64 KiB and returns at most eight issues. Valid requests get `204`. Malformed JSON gets `400`. Oversized bodies get `413`. These HTTP choices belong to the example. Velo returns issues and does not set HTTP policy. The example validates input; it does not save accounts.
 
 ## Rules in this version
 
@@ -91,29 +210,7 @@ The generator supports string, int, int64, float64, bool, slices, and nested ord
 
 `ASCIIAlnum` accepts empty input, so combine it with `required` or `min` if needed. `Hex` is nonempty and permits odd lengths and either letter case. `Slug` allows lowercase letters/digits and single internal hyphens, with no implicit length bound. Unicode length counts code points, not displayed characters. `Email` accepts some international addresses and local domains. URL checks do not perform network calls. These policies are explicit; they are not claims of full JSON Schema format support.
 
-## JSON Schema
-
-Compile once. Share the result across concurrent requests:
-
-```go
-schema, err := velo.Compile([]byte(`{
-  "type": "object",
-  "properties": {
-    "name": {"type": "string", "minLength": 3, "maxLength": 32},
-    "age":  {"type": "integer", "minimum": 18, "maximum": 130}
-  },
-  "required": ["name", "age"],
-  "additionalProperties": false
-}`))
-if err != nil {
-    return err
-}
-ok := schema.CheckJSON(body)
-err = schema.ValidateJSON(body)
-issues := schema.AppendIssues(dst[:0], body, 16)
-```
-
-The public API adds one type, `Schema`, and one constructor, `Compile([]byte) (*Schema, error)`. Each validation call owns its parser state. The schema is immutable. Compile does not retain the caller's schema buffer. Validation does not retain the body. Do not mutate either input buffer during its call. A nil or zero `Schema` returns a root `schema` issue.
+## JSON Schema rules
 
 ### Supported subset
 
