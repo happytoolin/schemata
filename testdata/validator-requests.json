@@ -1,0 +1,337 @@
+[
+  {
+    "name": "Text",
+    "valid": {
+      "alpha": "Kamran",
+      "alphanum": "User123",
+      "unicode": "Émilie",
+      "unicode_num": "東京１２",
+      "ascii": "plain text",
+      "printable": "Hello, world!",
+      "digits": "00123456789",
+      "decimal": "-12345.67",
+      "boolean": "True",
+      "lower": "lower-case-123",
+      "upper": "UPPER-CASE-123",
+      "code": "ABCD1234"
+    },
+    "invalid": [
+      {
+        "alpha": "bad123",
+        "alphanum": "User123",
+        "unicode": "Émilie",
+        "unicode_num": "東京１２",
+        "ascii": "plain text",
+        "printable": "Hello, world!",
+        "digits": "00123456789",
+        "decimal": "-12345.67",
+        "boolean": "True",
+        "lower": "lower-case-123",
+        "upper": "UPPER-CASE-123",
+        "code": "ABCD1234"
+      },
+      {
+        "alpha": "Kamran",
+        "alphanum": "User123",
+        "unicode": "Émilie",
+        "unicode_num": "東京１２",
+        "ascii": "plain text",
+        "printable": "Hello, world!",
+        "digits": "00123456789",
+        "decimal": "-12345.67",
+        "boolean": "True",
+        "lower": "lower-case-123",
+        "upper": "UPPER-CASE-123",
+        "code": "short"
+      },
+      {
+        "alpha": "Kamran",
+        "alphanum": "User123",
+        "unicode": "bad1",
+        "unicode_num": "東京１２",
+        "ascii": "plain text",
+        "printable": "Hello, world!",
+        "digits": "00123456789",
+        "decimal": "-12345.67",
+        "boolean": "True",
+        "lower": "lower-case-123",
+        "upper": "UPPER-CASE-123",
+        "code": "ABCD1234"
+      },
+      {
+        "alpha": "bad1",
+        "alphanum": "User123",
+        "unicode": "Émilie",
+        "unicode_num": "東京１２",
+        "ascii": "plain text",
+        "printable": "Hello, world!",
+        "digits": "-1",
+        "decimal": "-12345.67",
+        "boolean": "True",
+        "lower": "lower-case-123",
+        "upper": "UPPER-CASE-123",
+        "code": "short"
+      }
+    ]
+  },
+  {
+    "name": "Bounds",
+    "valid": {
+      "positive": 42,
+      "nonnegative": 5000000000,
+      "below": 12.5,
+      "at_most": 16,
+      "exact": 3,
+      "mode": "production",
+      "secret": "actual-password",
+      "enabled": true,
+      "minimum": 2,
+      "maximum": 20,
+      "different": 3,
+      "strict_below": 19,
+      "within": 20
+    },
+    "invalid": [
+      {
+        "positive": 0,
+        "nonnegative": 5000000000,
+        "below": 12.5,
+        "at_most": 16,
+        "exact": 3,
+        "mode": "production",
+        "secret": "actual-password",
+        "enabled": true,
+        "minimum": 2,
+        "maximum": 20,
+        "different": 3,
+        "strict_below": 19,
+        "within": 20
+      },
+      {
+        "positive": 42,
+        "nonnegative": 5000000000,
+        "below": 12.5,
+        "at_most": 16,
+        "exact": 3,
+        "mode": "production",
+        "secret": "actual-password",
+        "enabled": true,
+        "minimum": 2,
+        "maximum": 20,
+        "different": 3,
+        "strict_below": 19,
+        "within": 21
+      },
+      {
+        "positive": 42,
+        "nonnegative": 5000000000,
+        "below": 100,
+        "at_most": 16,
+        "exact": 3,
+        "mode": "production",
+        "secret": "actual-password",
+        "enabled": true,
+        "minimum": 2,
+        "maximum": 20,
+        "different": 3,
+        "strict_below": 19,
+        "within": 20
+      },
+      {
+        "positive": 0,
+        "nonnegative": 5000000000,
+        "below": 12.5,
+        "at_most": 16,
+        "exact": 3,
+        "mode": "production",
+        "secret": "actual-password",
+        "enabled": false,
+        "minimum": 2,
+        "maximum": 20,
+        "different": 3,
+        "strict_below": 19,
+        "within": 21
+      }
+    ]
+  },
+  {
+    "name": "Batch",
+    "valid": {
+      "id": "REQ00001",
+      "entries": [
+        {
+          "contains": "built with velo",
+          "contains_any": "space",
+          "excludes": "public content",
+          "excludes_all": "plain text",
+          "starts": "api-customer",
+          "ends": "request.json",
+          "starts_not": "customer-123",
+          "ends_not": "document.txt"
+        },
+        {
+          "contains": "built with velo",
+          "contains_any": "space",
+          "excludes": "public content",
+          "excludes_all": "plain text",
+          "starts": "api-customer",
+          "ends": "request.json",
+          "starts_not": "customer-123",
+          "ends_not": "document.txt"
+        },
+        {
+          "contains": "built with velo",
+          "contains_any": "space",
+          "excludes": "public content",
+          "excludes_all": "plain text",
+          "starts": "api-customer",
+          "ends": "request.json",
+          "starts_not": "customer-123",
+          "ends_not": "document.txt"
+        }
+      ]
+    },
+    "invalid": [
+      {
+        "id": "short",
+        "entries": [
+          {
+            "contains": "built with velo",
+            "contains_any": "space",
+            "excludes": "public content",
+            "excludes_all": "plain text",
+            "starts": "api-customer",
+            "ends": "request.json",
+            "starts_not": "customer-123",
+            "ends_not": "document.txt"
+          },
+          {
+            "contains": "built with velo",
+            "contains_any": "space",
+            "excludes": "public content",
+            "excludes_all": "plain text",
+            "starts": "api-customer",
+            "ends": "request.json",
+            "starts_not": "customer-123",
+            "ends_not": "document.txt"
+          },
+          {
+            "contains": "built with velo",
+            "contains_any": "space",
+            "excludes": "public content",
+            "excludes_all": "plain text",
+            "starts": "api-customer",
+            "ends": "request.json",
+            "starts_not": "customer-123",
+            "ends_not": "document.txt"
+          }
+        ]
+      },
+      {
+        "id": "REQ00001",
+        "entries": [
+          {
+            "contains": "built with velo",
+            "contains_any": "space",
+            "excludes": "public content",
+            "excludes_all": "plain text",
+            "starts": "api-customer",
+            "ends": "request.json",
+            "starts_not": "customer-123",
+            "ends_not": "document.txt"
+          },
+          {
+            "contains": "built with velo",
+            "contains_any": "space",
+            "excludes": "public content",
+            "excludes_all": "plain text",
+            "starts": "api-customer",
+            "ends": "request.json",
+            "starts_not": "customer-123",
+            "ends_not": "document.txt"
+          },
+          {
+            "contains": "built with velo",
+            "contains_any": "space",
+            "excludes": "public content",
+            "excludes_all": "plain text",
+            "starts": "api-customer",
+            "ends": "request.json",
+            "starts_not": "customer-123",
+            "ends_not": "setup.exe"
+          }
+        ]
+      },
+      {
+        "id": "REQ00001",
+        "entries": [
+          {
+            "contains": "built with velo",
+            "contains_any": "space",
+            "excludes": "public content",
+            "excludes_all": "plain text",
+            "starts": "api-customer",
+            "ends": "request.json",
+            "starts_not": "customer-123",
+            "ends_not": "document.txt"
+          },
+          {
+            "contains": "other library",
+            "contains_any": "space",
+            "excludes": "public content",
+            "excludes_all": "plain text",
+            "starts": "api-customer",
+            "ends": "request.json",
+            "starts_not": "customer-123",
+            "ends_not": "document.txt"
+          },
+          {
+            "contains": "built with velo",
+            "contains_any": "space",
+            "excludes": "public content",
+            "excludes_all": "plain text",
+            "starts": "api-customer",
+            "ends": "request.json",
+            "starts_not": "customer-123",
+            "ends_not": "document.txt"
+          }
+        ]
+      },
+      {
+        "id": "REQ00001",
+        "entries": [
+          {
+            "contains": "built with velo",
+            "contains_any": "space",
+            "excludes": "public content",
+            "excludes_all": "plain text",
+            "starts": "tmp-file",
+            "ends": "request.json",
+            "starts_not": "customer-123",
+            "ends_not": "document.txt"
+          },
+          {
+            "contains": "built with velo",
+            "contains_any": "space",
+            "excludes": "public content",
+            "excludes_all": "<html>",
+            "starts": "api-customer",
+            "ends": "request.json",
+            "starts_not": "customer-123",
+            "ends_not": "document.txt"
+          },
+          {
+            "contains": "built with velo",
+            "contains_any": "space",
+            "excludes": "public content",
+            "excludes_all": "plain text",
+            "starts": "api-customer",
+            "ends": "request.json",
+            "starts_not": "customer-123",
+            "ends_not": "setup.exe"
+          }
+        ]
+      }
+    ]
+  }
+]

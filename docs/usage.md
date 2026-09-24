@@ -122,6 +122,25 @@ Optional flags:
 
 Put flags before package patterns. Keep one Velo output file per package. When switching from several legacy outputs, remove the old generated files before generating the combined file.
 
+## More native rules
+
+Use familiar tags for common checks:
+
+```go
+type Account struct {
+    Handle   string `json:"handle" velo:"alphanum,min=3,max=32"`
+    Country  string `json:"country" velo:"len=2,uppercase"`
+    Plan     string `json:"plan" velo:"ne=retired"`
+    Route    string `json:"route" velo:"startswith=/api/,excludes=.."`
+    MinSeats int    `json:"min_seats" velo:"gte=1"`
+    MaxSeats int    `json:"max_seats" velo:"lte=1000,gtefield=MinSeats"`
+}
+```
+
+`len` compares string code-point counts, slice lengths, or exact numeric values. `eq` and `ne` compare string content, scalar values, or slice lengths. String matching is case-sensitive. Unicode character rules do not normalize text. For example, a composed `é` passes `alphaunicode`; `e` followed by a combining accent does not.
+
+The [README rule table](../README.md#rules-in-this-version) defines the supported types and empty-value behavior. See the [runnable rule catalog](../examples/rules) and the [go-playground comparison](validator-comparison.md). Existing email, URL, and UUID policies have not changed. Custom callbacks and rule registration remain unsupported.
+
 ## First application: JSON bytes
 
 This is a complete `main.go`. It needs no generated file:

@@ -128,3 +128,33 @@ func TestDiscoveryErrors(t *testing.T) {
 		t.Fatalf("untagged package should produce no code: %s, %v", code, err)
 	}
 }
+
+func TestRejectExtraRuleMisuse(t *testing.T) {
+	for _, field := range []string{
+		`N int ` + "`velo:\"alpha\"`",
+		`N string ` + "`velo:\"alpha=yes\"`",
+		`N string ` + "`velo:\"contains\"`",
+		`N string ` + "`velo:\"contains=\"`",
+		`N int ` + "`velo:\"startswith=x\"`",
+		`N bool ` + "`velo:\"len=1\"`",
+		`N string ` + "`velo:\"len=-1\"`",
+		`N []int ` + "`velo:\"gt=-1\"`",
+		`N string ` + "`velo:\"lt=1.5\"`",
+		`N int ` + "`velo:\"gte=1.5\"`",
+		`N float64 ` + "`velo:\"eq=NaN\"`",
+		`N float64 ` + "`velo:\"ne=Inf\"`",
+		`N bool ` + "`velo:\"eq=yes\"`",
+		`N []int ` + "`velo:\"ne=-1\"`",
+		`N int ` + "`velo:\"eq=9223372036854775808\"`",
+		`N int ` + "`velo:\"nefield=Missing\"`",
+		`N string; Other string ` + "`velo:\"ltfield=N\"`",
+		`N int; Other int64 ` + "`velo:\"ltefield=N\"`",
+	} {
+		t.Run(field, func(t *testing.T) {
+			_, err := Generate([]byte("package sample; type Input struct {"+field+"}"), nil, "velo")
+			if err == nil {
+				t.Fatal("unsupported rule accepted")
+			}
+		})
+	}
+}

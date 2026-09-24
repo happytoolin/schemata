@@ -1,0 +1,109 @@
+package velo
+
+import (
+	"strconv"
+	"strings"
+	"unicode"
+)
+
+// Alpha accepts one or more ASCII letters.
+func Alpha(s string) bool {
+	if s == "" {
+		return false
+	}
+	for i := range len(s) {
+		c := s[i] | 0x20
+		if c < 'a' || c > 'z' {
+			return false
+		}
+	}
+	return true
+}
+
+// Alphanum accepts one or more ASCII letters or digits.
+// Unlike ASCIIAlnum, it rejects empty input.
+func Alphanum(s string) bool { return s != "" && ASCIIAlnum(s) }
+
+// AlphaUnicode accepts one or more Unicode letters (category L).
+// Combining marks and invalid UTF-8 are rejected; no normalization is performed.
+func AlphaUnicode(s string) bool {
+	if s == "" {
+		return false
+	}
+	for _, r := range s {
+		if !unicode.IsLetter(r) {
+			return false
+		}
+	}
+	return true
+}
+
+// AlphanumUnicode accepts one or more Unicode letters or numbers (L or N).
+// Numbers include non-decimal numerals. Combining marks and invalid UTF-8 fail.
+func AlphanumUnicode(s string) bool {
+	if s == "" {
+		return false
+	}
+	for _, r := range s {
+		if !unicode.IsLetter(r) && !unicode.IsNumber(r) {
+			return false
+		}
+	}
+	return true
+}
+
+// ASCII accepts bytes 0 through 127, including controls and empty input.
+func ASCII(s string) bool {
+	for i := range len(s) {
+		if s[i] > 127 {
+			return false
+		}
+	}
+	return true
+}
+
+// PrintASCII accepts bytes 32 through 126, including space and empty input.
+func PrintASCII(s string) bool {
+	for i := range len(s) {
+		if s[i] < 32 || s[i] > 126 {
+			return false
+		}
+	}
+	return true
+}
+
+// Number accepts one or more ASCII decimal digits, without a sign or dot.
+func Number(s string) bool {
+	if s == "" {
+		return false
+	}
+	for i := range len(s) {
+		if s[i] < '0' || s[i] > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+// Numeric accepts an optional sign, decimal digits, and an optional dot followed
+// by more digits. Exponents, whitespace, NaN, infinities, .5 and 1. are rejected.
+// It checks syntax without converting or limiting numeric magnitude.
+func Numeric(s string) bool {
+	if len(s) > 0 && (s[0] == '+' || s[0] == '-') {
+		s = s[1:]
+	}
+	whole, fraction, dot := strings.Cut(s, ".")
+	return Number(whole) && (!dot || Number(fraction))
+}
+
+// Boolean accepts strconv.ParseBool spellings: 1, 0, t, f, T, F,
+// true, false, TRUE, FALSE, True and False. Empty input fails.
+func Boolean(s string) bool { _, err := strconv.ParseBool(s); return err == nil }
+
+// Lowercase requires nonempty input unchanged by strings.ToLower.
+// Digits, punctuation and uncased characters are allowed.
+func Lowercase(s string) bool { return s != "" && s == strings.ToLower(s) }
+
+// Uppercase requires nonempty input unchanged by strings.ToUpper.
+// Digits, punctuation and uncased characters are allowed.
+func Uppercase(s string) bool { return s != "" && s == strings.ToUpper(s) }

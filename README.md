@@ -13,6 +13,18 @@ Velo uses safe Go and the standard library. It requires Go 1.27.1 or later. No e
 
 ## Performance
 
+**1.79–2.77× faster than go-playground/validator v10.30.5** across nine shared-rule cases, including strict JSON decoding and all-issue collection. The cases cover text, bounds, and nested string rules with valid, invalid, and 25%-invalid mixed input. Both return the same ordered `Path` and `Rule` list. Both use a warmed validator and reuse the output buffer.
+
+| Valid request: decode + all issues | Velo ns/op | go-playground ns/op | Speed ratio | Allocations: Velo / go-playground |
+|---|---:|---:|---:|---:|
+| Text, 12 fields | 800.6 | 2,091.0 | 2.61× | 1 / 13 |
+| Bounds, 13 fields | 701.4 | 1,687.0 | 2.41× | 1 / 22 |
+| Batch, 3 nested entries | 1,788.0 | 3,206.0 | 1.79× | 4 / 40 |
+
+Measured on **Apple M4, Go 1.27.1, darwin/arm64**, on 24 September 2026: five rounds, 200 ms per case, one Go execution thread. These are small synthetic workloads. The ratio includes predicate and error representation costs; it does not isolate reflection alone. Go-playground supports a wider feature set. See [all valid, invalid, and mixed results, raw-error costs, contract differences, and reproduction steps](docs/validator-comparison.md).
+
+### Existing native and JSON Schema baselines
+
 **45.4 ns/op and zero allocations** for `Check` on an already-decoded valid configuration. **0.79–1.08 µs/op** for valid native JSON requests, including strict decoding and validation, across the three example workloads.
 
 The JSON Schema path was **1.19–1.66× faster than the test-only ordered-tree reference** across 27 cases: three workloads, valid/invalid/mixed input, and all three result modes. Both implementations use the same strict parser, rules, exact numbers, and issue order. This measures the benefit of validation during parsing for these implementations. It is not a comparison with another library.
@@ -238,13 +250,26 @@ The handler limits bodies to 64 KiB and returns at most eight issues. Valid requ
 |---|---|
 | `required` | Nonzero value: nonempty string/slice, non-nil struct pointer, nonzero number, or true boolean. |
 | `min=N`, `max=N` | Inclusive number bounds, slice length, or valid UTF-8 code-point length. |
+| `len=N` | Exact number value, slice length, or valid UTF-8 code-point length. |
+| `gt=N`, `gte=N`, `lt=N`, `lte=N` | Number bounds or string/slice length comparisons. |
+| `eq=value`, `ne=value` | Exact string, boolean, or number comparison; compares length on slices. |
 | `oneof=a\|b\|c` | Exact string alternatives. |
-| `eqfield=Name` | Equal to a sibling field with the same supported scalar type. |
-| `gtefield=Name`, `gtfield=Name` | Compare sibling numbers of the same type. |
+| `eqfield=Name`, `nefield=Name` | Compare equality with a sibling field of the same supported scalar type. |
+| `gtfield=Name`, `gtefield=Name`, `ltfield=Name`, `ltefield=Name` | Compare sibling numbers of the same type. |
 | `finite` | Reject NaN and infinities in float64. |
 | `unique` | Unique slice elements; strings, int, int64, or bool. Does not sort or mutate input. |
 | `dive` | Apply the following rules to each slice element; nested structs use their own tags. |
-| `ascii_alnum`, `hex`, `slug` | Explicit ASCII character rules. |
+| `ascii_alnum`, `hex`, `slug` | Existing ASCII character rules; see the contracts below. |
+| `alpha`, `alphanum` | Nonempty ASCII letters, or letters and digits. |
+| `alphaunicode`, `alphanumunicode` | Nonempty Unicode letters, or letters and numbers. Combining marks fail. |
+| `ascii`, `printascii` | ASCII bytes 0–127, or printable bytes 32–126. Empty input passes. |
+| `number`, `numeric` | String syntax: ASCII digits, or an optional sign and optional decimal fraction. |
+| `boolean` | String spellings accepted by `strconv.ParseBool`. |
+| `lowercase`, `uppercase` | Nonempty strings unchanged by Go's corresponding case conversion. Uncased characters pass. |
+| `contains=text`, `excludes=text` | Require or forbid a literal substring. |
+| `containsany=chars`, `excludesall=chars` | Require at least one, or forbid all, of the given Unicode characters. |
+| `startswith=text`, `endswith=text` | Require a literal prefix or suffix. |
+| `startsnotwith=text`, `endsnotwith=text` | Forbid a literal prefix or suffix. |
 | `uuid4`, `date`, `datetime` | Canonical UUIDv4, Gregorian YYYY-MM-DD, or Go RFC3339 parser behavior. |
 | `email`, `http_url`, `ipv4`, `ipv6` | The documented parser policies in [checks.go](checks.go). |
 | `-` | Explicitly skip the field, including nested checks. |
@@ -252,6 +277,10 @@ The handler limits bodies to 64 KiB and returns at most eight issues. Valid requ
 Example: `velo:"min=1,max=8,unique,dive,oneof=go|api|simd"` checks the slice before its items. Nested value structs are always visited. Nested struct pointers are visited when non-nil; add `required` to require the pointer. Slices of structs require `dive`.
 
 The generator supports string, int, int64, float64, bool, slices, and nested ordinary structs declared anywhere in the same package. Pointers are supported for nested structs. Unsupported field types, rules, invalid bounds, and recursive models stop generation. A package-tree scan processes each package independently. Nested model types imported from another package are not supported. Embedded fields, aliases, generics, maps, fixed arrays, custom callbacks, regex tags, and JSON inline/unknown or quoted-name tags are not supported yet. Bounds are literals; tag arguments cannot contain a comma or `|` within an enum alternative. Generated methods must not already exist.
+
+The [rule examples](examples/rules) exercise the 29 added rules. Character, case, numeric-text, boolean-text, and substring rules apply to strings only. `numeric` accepts `-12.50` but rejects `.5`, `1.`, exponents, NaN, and infinity. Unicode number checks include all category N characters, not just decimal digits. String length rules reject invalid UTF-8. Length arguments must be nonnegative integers. String arguments must be nonempty literal tag text; there is no `0x2C` or `0x7C` parameter unescaping.
+
+These names ease migration from go-playground/validator; they do not promise full compatibility. In particular, native `required` requires a nonempty slice, string length rules reject invalid UTF-8, and `AppendIssues` reports every failed rule on a field. See the [comparison and contract differences](docs/validator-comparison.md).
 
 `ASCIIAlnum` accepts empty input, so combine it with `required` or `min` if needed. `Hex` is nonempty and permits odd lengths and either letter case. `Slug` allows lowercase letters/digits and single internal hyphens, with no implicit length bound. Unicode length counts code points, not displayed characters. `Email` accepts some international addresses and local domains. URL checks do not perform network calls. These policies are explicit; they are not claims of full JSON Schema format support.
 

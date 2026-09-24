@@ -1,0 +1,2 @@
+ok  	github.com/happytoolin/velo/benchmarks/validator	0.576s
+ok  	github.com/happytoolin/velo/benchmarks/validator	5.674s

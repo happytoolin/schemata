@@ -12,6 +12,7 @@ cd velo
 | [Native structs](native/main.go) | `go run ./examples/native` | Generated methods, typed first errors, cross-field checks, and issue collection. |
 | [JSON Schema](jsonschema/main.go) | `go run ./examples/jsonschema` | An embedded schema, exact integer semantics, nested paths, and strict parsing. |
 | [HTTP handler](http/main.go) | `go run ./examples/http` | Startup compilation, a shared schema, bounded bodies, and JSON error responses. |
+| [Rule catalog](rules/models.go) | `go test -v ./examples/rules` | Character sets, string matching, comparisons, nested issues, and limits. |
 | [Application models](requests) | `go test -v ./examples/requests` | Signup, nested payloads, configuration, and generation checks. |
 
 The application models span [models.go](requests/models.go), [people.go](requests/people.go), and [config.go](requests/config.go). One short directive discovers the tagged structs in that package. Generated files are committed. To rebuild them after a model change, run `go generate ./...`. To scan all packages directly, run `go run ./cmd/velogen ./...`. For a new application, use the [usage guide](../docs/usage.md).
@@ -86,3 +87,7 @@ go test -race ./examples/...
 ```
 
 The native and schema output blocks are checked by executable Go examples. The HTTP test uses `httptest`, so checks do not need a running server or a free port.
+
+## Compare with go-playground/validator
+
+The optional [benchmark module](../benchmarks/validator) pins the comparison dependency separately from Velo. Its tests compare acceptance and complete issue lists before timing. See the [measured comparison](../docs/validator-comparison.md) for results and reproduction commands.
