@@ -395,16 +395,10 @@ func (v *Comparisons) Check() bool {
 			return false
 		}
 	}
-	if !(v.Count == 7) {
+	if !(v.Count == 7) || !(v.Count != 8) {
 		return false
 	}
-	if !(v.Count != 8) {
-		return false
-	}
-	if !(v.Exact == 9007199254740993) {
-		return false
-	}
-	if !(v.Exact != 9007199254740992) {
+	if !(v.Exact == 9007199254740993) || !(v.Exact != 9007199254740992) {
 		return false
 	}
 	if !(v.Fraction == 1.5) {

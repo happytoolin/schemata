@@ -1,0 +1,27 @@
+$ go version
+go version go1.27.1 darwin/arm64
+$ go test ./...
+ok  	github.com/happytoolin/velo	(cached)
+ok  	github.com/happytoolin/velo/cmd/velogen	7.074s
+ok  	github.com/happytoolin/velo/examples/consumer	0.760s
+?   	github.com/happytoolin/velo/examples/consumer/shared	[no test files]
+ok  	github.com/happytoolin/velo/examples/http	(cached)
+ok  	github.com/happytoolin/velo/examples/jsonschema	(cached)
+ok  	github.com/happytoolin/velo/examples/native	1.228s
+ok  	github.com/happytoolin/velo/examples/requests	2.156s
+ok  	github.com/happytoolin/velo/examples/rules	2.616s
+ok  	github.com/happytoolin/velo/internal/gen	3.090s
+$ go test -race ./...
+ok  	github.com/happytoolin/velo	(cached)
+ok  	github.com/happytoolin/velo/cmd/velogen	6.415s
+ok  	github.com/happytoolin/velo/examples/consumer	2.465s
+?   	github.com/happytoolin/velo/examples/consumer/shared	[no test files]
+ok  	github.com/happytoolin/velo/examples/http	(cached)
+ok  	github.com/happytoolin/velo/examples/jsonschema	(cached)
+ok  	github.com/happytoolin/velo/examples/native	1.492s
+ok  	github.com/happytoolin/velo/examples/requests	3.890s
+ok  	github.com/happytoolin/velo/examples/rules	3.375s
+ok  	github.com/happytoolin/velo/internal/gen	2.903s
+$ go vet ./...
+$ go mod tidy -diff
+Runtime module dependencies: none

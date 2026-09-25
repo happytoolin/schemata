@@ -456,6 +456,7 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 	}
 	var lower, upper *float64
 	var lowerInt, upperInt *int64
+	var integerChecks []string
 	for _, r := range before {
 		condition := ""
 		switch r.name {
@@ -627,15 +628,25 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 			}
 			condition = "velo." + fn + "(" + expr + ")"
 		}
+		failure := "!(" + condition + ")"
 		if pointer != "" && r.name != "required" {
-			g.fail(pointer+" != nil && !("+condition+")", path, r.name)
+			failure = pointer + " != nil && " + failure
+		}
+		if g.mode == "Check" && (k == "int" || k == "int64") {
+			integerChecks = append(integerChecks, failure)
 		} else {
-			g.fail("!("+condition+")", path, r.name)
+			g.fail(failure, path, r.name)
 		}
 	}
 	if k == "float64" && lower != nil && upper != nil && *lower > *upper ||
 		lowerInt != nil && upperInt != nil && *lowerInt > *upperInt {
 		return fmt.Errorf("min exceeds max")
+	}
+	if len(integerChecks) > 0 {
+		// A shared failure branch lets Go combine integer bounds into a range
+		// check. Short-circuit evaluation retains tag order and pointer guards.
+		// Diagnostic methods keep separate branches and their original issues.
+		g.fail(strings.Join(integerChecks, " || "), path, "")
 	}
 	switch t := t.(type) {
 	case *ast.StarExpr:

@@ -148,25 +148,13 @@ func (v *Config) Check() bool {
 	if !(veloLength3 >= 0 && veloLength3 <= 64) {
 		return false
 	}
-	if !(v.TimeoutMS >= 1) {
+	if !(v.TimeoutMS >= 1) || !(v.TimeoutMS <= 60000) {
 		return false
 	}
-	if !(v.TimeoutMS <= 60000) {
+	if !(v.MinConnections >= 1) || !(v.MinConnections <= 1000) {
 		return false
 	}
-	if !(v.MinConnections >= 1) {
-		return false
-	}
-	if !(v.MinConnections <= 1000) {
-		return false
-	}
-	if !(v.MaxConnections >= 1) {
-		return false
-	}
-	if !(v.MaxConnections <= 1000) {
-		return false
-	}
-	if !(v.MaxConnections >= v.MinConnections) {
+	if !(v.MaxConnections >= 1) || !(v.MaxConnections <= 1000) || !(v.MaxConnections >= v.MinConnections) {
 		return false
 	}
 	if !(velo.Finite(v.SampleRate)) {
@@ -189,10 +177,7 @@ func (v *Config) Check() bool {
 	}
 	for veloIndex4 := range v.Ports {
 		_ = veloIndex4
-		if !(v.Ports[veloIndex4] >= 1) {
-			return false
-		}
-		if !(v.Ports[veloIndex4] <= 65535) {
+		if !(v.Ports[veloIndex4] >= 1) || !(v.Ports[veloIndex4] <= 65535) {
 			return false
 		}
 	}
@@ -207,10 +192,7 @@ func (v *Config) Check() bool {
 		if !(velo.IPv4(v.Servers[veloIndex5].Address)) {
 			return false
 		}
-		if !(v.Servers[veloIndex5].Weight >= 1) {
-			return false
-		}
-		if !(v.Servers[veloIndex5].Weight <= 100) {
+		if !(v.Servers[veloIndex5].Weight >= 1) || !(v.Servers[veloIndex5].Weight <= 100) {
 			return false
 		}
 	}
@@ -780,10 +762,7 @@ func (v *Server) Check() bool {
 	if !(velo.IPv4(v.Address)) {
 		return false
 	}
-	if !(v.Weight >= 1) {
-		return false
-	}
-	if !(v.Weight <= 100) {
+	if !(v.Weight >= 1) || !(v.Weight <= 100) {
 		return false
 	}
 	return true
@@ -859,10 +838,7 @@ func (v *Signup) Check() bool {
 	if !(velo.ASCIIAlnum(v.Name)) {
 		return false
 	}
-	if !(v.Age >= 18) {
-		return false
-	}
-	if !(v.Age <= 130) {
+	if !(v.Age >= 18) || !(v.Age <= 130) {
 		return false
 	}
 	if !(len(v.Email) > 0) {

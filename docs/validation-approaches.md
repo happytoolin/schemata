@@ -3,6 +3,10 @@
 [Open the interactive HTML comparison](validation-comparison.html) for these results
 and the separately measured Go validator and JSON Schema library comparisons.
 
+The [integer Check follow-up](integer-check-optimization.md) records a later
+generator improvement and separate before/after measurements. The tables below
+retain the original study values.
+
 Measured on 25 September 2026 with Apple M4, Go 1.27.1, and darwin/arm64.
 These measurements use the current checkout, including implementation changes
 that were already present. [The environment and source hashes](bench-approaches-environment.json)

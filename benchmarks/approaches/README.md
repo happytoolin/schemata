@@ -73,3 +73,8 @@ See [the results and limits](../../docs/validation-approaches.md),
 [runtime samples](../../docs/bench-approaches.txt),
 [runtime medians and ranges](../../docs/bench-approaches.json), and
 [build samples](../../docs/bench-approach-builds.json).
+
+The [integer Check follow-up](../../docs/integer-check-optimization.md) compares
+the original and optimized generator with prebuilt test binaries. Its timing
+script alternates before/after order and retains the handwritten control. The
+original approach measurements remain unchanged.

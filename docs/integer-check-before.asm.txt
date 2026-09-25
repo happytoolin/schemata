@@ -1,0 +1,81 @@
+TEXT github.com/happytoolin/velo/benchmarks/approaches/models.(*Bounds).Check(SB) /Users/pacific/Developer/velo/benchmarks/approaches/models/velo.gen.go
+  velo.gen.go:8		0x1001cf150		b4000960		CBZ R0, 75(PC)
+  velo.gen.go:11	0x1001cf154		f9400001		MOVD (R0), R1
+  velo.gen.go:11	0x1001cf158		f100003f		CMP $0, R1
+  velo.gen.go:11	0x1001cf15c		540008cd		BLE 70(PC)
+  velo.gen.go:14	0x1001cf160		f10fa03f		CMP $1000, R1
+  velo.gen.go:14	0x1001cf164		5400084c		BGT 66(PC)
+  velo.gen.go:17	0x1001cf168		f9400401		MOVD 8(R0), R1
+  velo.gen.go:17	0x1001cf16c		f100003f		CMP $0, R1
+  velo.gen.go:17	0x1001cf170		540007ad		BLE 61(PC)
+  velo.gen.go:20	0x1001cf174		f10fa03f		CMP $1000, R1
+  velo.gen.go:20	0x1001cf178		5400072c		BGT 57(PC)
+  velo.gen.go:23	0x1001cf17c		f9400801		MOVD 16(R0), R1
+  velo.gen.go:23	0x1001cf180		f100003f		CMP $0, R1
+  velo.gen.go:23	0x1001cf184		5400068d		BLE 52(PC)
+  velo.gen.go:26	0x1001cf188		f10fa03f		CMP $1000, R1
+  velo.gen.go:26	0x1001cf18c		5400060c		BGT 48(PC)
+  velo.gen.go:29	0x1001cf190		f9400c01		MOVD 24(R0), R1
+  velo.gen.go:29	0x1001cf194		f100003f		CMP $0, R1
+  velo.gen.go:29	0x1001cf198		5400056d		BLE 43(PC)
+  velo.gen.go:32	0x1001cf19c		f10fa03f		CMP $1000, R1
+  velo.gen.go:32	0x1001cf1a0		540004ec		BGT 39(PC)
+  velo.gen.go:35	0x1001cf1a4		f9401001		MOVD 32(R0), R1
+  velo.gen.go:35	0x1001cf1a8		f100003f		CMP $0, R1
+  velo.gen.go:35	0x1001cf1ac		5400044d		BLE 34(PC)
+  velo.gen.go:38	0x1001cf1b0		f10fa03f		CMP $1000, R1
+  velo.gen.go:38	0x1001cf1b4		540003cc		BGT 30(PC)
+  velo.gen.go:41	0x1001cf1b8		f9401401		MOVD 40(R0), R1
+  velo.gen.go:41	0x1001cf1bc		f100003f		CMP $0, R1
+  velo.gen.go:41	0x1001cf1c0		5400032d		BLE 25(PC)
+  velo.gen.go:44	0x1001cf1c4		f10fa03f		CMP $1000, R1
+  velo.gen.go:44	0x1001cf1c8		540002ac		BGT 21(PC)
+  velo.gen.go:47	0x1001cf1cc		f9401801		MOVD 48(R0), R1
+  velo.gen.go:47	0x1001cf1d0		f100003f		CMP $0, R1
+  velo.gen.go:47	0x1001cf1d4		5400020d		BLE 16(PC)
+  velo.gen.go:50	0x1001cf1d8		f10fa03f		CMP $1000, R1
+  velo.gen.go:50	0x1001cf1dc		5400018c		BGT 12(PC)
+  velo.gen.go:53	0x1001cf1e0		f9401c01		MOVD 56(R0), R1
+  velo.gen.go:53	0x1001cf1e4		f100003f		CMP $0, R1
+  velo.gen.go:53	0x1001cf1e8		540000ed		BLE 7(PC)
+  velo.gen.go:56	0x1001cf1ec		f10fa03f		CMP $1000, R1
+  velo.gen.go:56	0x1001cf1f0		5400006c		BGT 3(PC)
+  velo.gen.go:59	0x1001cf1f4		b24003e0		ORR $1, ZR, R0
+  velo.gen.go:59	0x1001cf1f8		d65f03c0		RET
+  velo.gen.go:57	0x1001cf1fc		aa1f03e0		MOVD ZR, R0
+  velo.gen.go:57	0x1001cf200		d65f03c0		RET
+  velo.gen.go:54	0x1001cf204		aa1f03e0		MOVD ZR, R0
+  velo.gen.go:54	0x1001cf208		d65f03c0		RET
+  velo.gen.go:51	0x1001cf20c		aa1f03e0		MOVD ZR, R0
+  velo.gen.go:51	0x1001cf210		d65f03c0		RET
+  velo.gen.go:48	0x1001cf214		aa1f03e0		MOVD ZR, R0
+  velo.gen.go:48	0x1001cf218		d65f03c0		RET
+  velo.gen.go:45	0x1001cf21c		aa1f03e0		MOVD ZR, R0
+  velo.gen.go:45	0x1001cf220		d65f03c0		RET
+  velo.gen.go:42	0x1001cf224		aa1f03e0		MOVD ZR, R0
+  velo.gen.go:42	0x1001cf228		d65f03c0		RET
+  velo.gen.go:39	0x1001cf22c		aa1f03e0		MOVD ZR, R0
+  velo.gen.go:39	0x1001cf230		d65f03c0		RET
+  velo.gen.go:36	0x1001cf234		aa1f03e0		MOVD ZR, R0
+  velo.gen.go:36	0x1001cf238		d65f03c0		RET
+  velo.gen.go:33	0x1001cf23c		aa1f03e0		MOVD ZR, R0
+  velo.gen.go:33	0x1001cf240		d65f03c0		RET
+  velo.gen.go:30	0x1001cf244		aa1f03e0		MOVD ZR, R0
+  velo.gen.go:30	0x1001cf248		d65f03c0		RET
+  velo.gen.go:27	0x1001cf24c		aa1f03e0		MOVD ZR, R0
+  velo.gen.go:27	0x1001cf250		d65f03c0		RET
+  velo.gen.go:24	0x1001cf254		aa1f03e0		MOVD ZR, R0
+  velo.gen.go:24	0x1001cf258		d65f03c0		RET
+  velo.gen.go:21	0x1001cf25c		aa1f03e0		MOVD ZR, R0
+  velo.gen.go:21	0x1001cf260		d65f03c0		RET
+  velo.gen.go:18	0x1001cf264		aa1f03e0		MOVD ZR, R0
+  velo.gen.go:18	0x1001cf268		d65f03c0		RET
+  velo.gen.go:15	0x1001cf26c		aa1f03e0		MOVD ZR, R0
+  velo.gen.go:15	0x1001cf270		d65f03c0		RET
+  velo.gen.go:12	0x1001cf274		aa1f03e0		MOVD ZR, R0
+  velo.gen.go:12	0x1001cf278		d65f03c0		RET
+  velo.gen.go:9		0x1001cf27c		aa1f03e0		MOVD ZR, R0
+  velo.gen.go:9		0x1001cf280		d65f03c0		RET
+  velo.gen.go:9		0x1001cf284		00000000		?
+  velo.gen.go:9		0x1001cf288		00000000		?
+  velo.gen.go:9		0x1001cf28c		00000000		?

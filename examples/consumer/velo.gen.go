@@ -72,23 +72,14 @@ func (v *Checkout) Check() bool {
 		if !(veloLength8 >= 0 && veloLength8 <= 32) {
 			return false
 		}
-		if !(v.Items[veloIndex7].Quantity >= 1) {
+		if !(v.Items[veloIndex7].Quantity >= 1) || !(v.Items[veloIndex7].Quantity <= 999) {
 			return false
 		}
-		if !(v.Items[veloIndex7].Quantity <= 999) {
-			return false
-		}
-		if !(v.Items[veloIndex7].Price >= 0) {
-			return false
-		}
-		if !(v.Items[veloIndex7].Price <= 1000000000) {
+		if !(v.Items[veloIndex7].Price >= 0) || !(v.Items[veloIndex7].Price <= 1000000000) {
 			return false
 		}
 	}
-	if v.Discount != nil && !((*v.Discount) >= 0) {
-		return false
-	}
-	if v.Discount != nil && !((*v.Discount) <= 100) {
+	if v.Discount != nil && !((*v.Discount) >= 0) || v.Discount != nil && !((*v.Discount) <= 100) {
 		return false
 	}
 	if !(v.Confirmed != nil) {
@@ -376,16 +367,10 @@ func (v *Line) Check() bool {
 	if !(veloLength27 >= 0 && veloLength27 <= 32) {
 		return false
 	}
-	if !(v.Quantity >= 1) {
+	if !(v.Quantity >= 1) || !(v.Quantity <= 999) {
 		return false
 	}
-	if !(v.Quantity <= 999) {
-		return false
-	}
-	if !(v.Price >= 0) {
-		return false
-	}
-	if !(v.Price <= 1000000000) {
+	if !(v.Price >= 0) || !(v.Price <= 1000000000) {
 		return false
 	}
 	return true
@@ -487,16 +472,10 @@ func (v *Patch) Check() bool {
 	if v.Name != nil && !(veloLength30 >= 0 && veloLength30 <= 80) {
 		return false
 	}
-	if v.Age != nil && !((*v.Age) >= 0) {
+	if v.Age != nil && !((*v.Age) >= 0) || v.Age != nil && !((*v.Age) <= 130) {
 		return false
 	}
-	if v.Age != nil && !((*v.Age) <= 130) {
-		return false
-	}
-	if v.Budget != nil && !((*v.Budget) >= 0) {
-		return false
-	}
-	if v.Budget != nil && !((*v.Budget) <= 1000000000) {
+	if v.Budget != nil && !((*v.Budget) >= 0) || v.Budget != nil && !((*v.Budget) <= 1000000000) {
 		return false
 	}
 	if v.Ratio != nil && !(velo.Finite((*v.Ratio))) {
@@ -633,13 +612,7 @@ func (v *Window) Check() bool {
 	if !(v.Start != nil) {
 		return false
 	}
-	if v.End != nil && !((*v.End) >= 0) {
-		return false
-	}
-	if !(v.End != nil) {
-		return false
-	}
-	if v.End != nil && !(v.Start != nil && (*v.End) >= (*v.Start)) {
+	if v.End != nil && !((*v.End) >= 0) || !(v.End != nil) || v.End != nil && !(v.Start != nil && (*v.End) >= (*v.Start)) {
 		return false
 	}
 	if !(v.End != nil && v.Cap >= (*v.End)) {

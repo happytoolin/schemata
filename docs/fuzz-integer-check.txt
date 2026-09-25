@@ -1,0 +1,22 @@
+$ (in benchmarks/approaches) go test -run ^$ -fuzz ^FuzzEquivalence$ -fuzztime=15s -parallel=2 .
+fuzz: elapsed: 0s, gathering baseline coverage: 0/172 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 172/172 completed, now fuzzing with 2 workers
+fuzz: elapsed: 3s, execs: 34859 (11605/sec), new interesting: 5 (total: 177)
+fuzz: elapsed: 6s, execs: 73325 (12834/sec), new interesting: 6 (total: 178)
+fuzz: elapsed: 9s, execs: 73325 (0/sec), new interesting: 6 (total: 178)
+fuzz: elapsed: 12s, execs: 73325 (0/sec), new interesting: 6 (total: 178)
+fuzz: elapsed: 15s, execs: 73325 (0/sec), new interesting: 6 (total: 178)
+fuzz: elapsed: 16s, execs: 73325 (0/sec), new interesting: 6 (total: 178)
+PASS
+ok  	github.com/happytoolin/velo/benchmarks/approaches	16.595s
+$ (in .) go test -run ^$ -fuzz ^FuzzConsumer$ -fuzztime=15s -parallel=2 ./examples/consumer
+fuzz: elapsed: 0s, gathering baseline coverage: 0/335 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 335/335 completed, now fuzzing with 2 workers
+fuzz: elapsed: 3s, execs: 103230 (34398/sec), new interesting: 10 (total: 345)
+fuzz: elapsed: 6s, execs: 103230 (0/sec), new interesting: 10 (total: 345)
+fuzz: elapsed: 9s, execs: 103230 (0/sec), new interesting: 10 (total: 345)
+fuzz: elapsed: 12s, execs: 103230 (0/sec), new interesting: 10 (total: 345)
+fuzz: elapsed: 15s, execs: 103230 (0/sec), new interesting: 10 (total: 345)
+fuzz: elapsed: 16s, execs: 103230 (0/sec), new interesting: 10 (total: 345)
+PASS
+ok  	github.com/happytoolin/velo/examples/consumer	16.570s

@@ -15,6 +15,13 @@ Velo uses safe Go and the standard library. It requires Go 1.27.1 or later. No e
 
 ## Performance
 
+**Integer `Check` follow-up:** Combining generated integer conditions reduced
+median time by **31.0% for valid input**, **29.9% for mixed input**, and **7.4%
+for invalid input** in an eight-field fixture. Valid checks fell from 3.430 to
+2.365 ns/op, with zero allocations. This is validation alone; diagnostic and
+JSON request measurements did not establish a gain. See the
+[before/after results, controls, and limits](docs/integer-check-optimization.md).
+
 **1.79–2.77× faster than go-playground/validator v10.30.5** across nine shared-rule cases, including strict JSON decoding and all-issue collection. The cases cover text, bounds, and nested string rules with valid, invalid, and 25%-invalid mixed input. Both return the same ordered `Path` and `Rule` list. Both use a warmed validator and reuse the output buffer.
 
 | Valid request: decode + all issues | Velo ns/op | go-playground ns/op | Speed ratio | Allocations: Velo / go-playground |

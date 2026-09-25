@@ -8,52 +8,28 @@ func (v *Bounds) Check() bool {
 	if v == nil {
 		return false
 	}
-	if !(v.A >= 1) {
+	if !(v.A >= 1) || !(v.A <= 1000) {
 		return false
 	}
-	if !(v.A <= 1000) {
+	if !(v.B >= 1) || !(v.B <= 1000) {
 		return false
 	}
-	if !(v.B >= 1) {
+	if !(v.C >= 1) || !(v.C <= 1000) {
 		return false
 	}
-	if !(v.B <= 1000) {
+	if !(v.D >= 1) || !(v.D <= 1000) {
 		return false
 	}
-	if !(v.C >= 1) {
+	if !(v.E >= 1) || !(v.E <= 1000) {
 		return false
 	}
-	if !(v.C <= 1000) {
+	if !(v.F >= 1) || !(v.F <= 1000) {
 		return false
 	}
-	if !(v.D >= 1) {
+	if !(v.G >= 1) || !(v.G <= 1000) {
 		return false
 	}
-	if !(v.D <= 1000) {
-		return false
-	}
-	if !(v.E >= 1) {
-		return false
-	}
-	if !(v.E <= 1000) {
-		return false
-	}
-	if !(v.F >= 1) {
-		return false
-	}
-	if !(v.F <= 1000) {
-		return false
-	}
-	if !(v.G >= 1) {
-		return false
-	}
-	if !(v.G <= 1000) {
-		return false
-	}
-	if !(v.H >= 1) {
-		return false
-	}
-	if !(v.H <= 1000) {
+	if !(v.H >= 1) || !(v.H <= 1000) {
 		return false
 	}
 	return true
@@ -240,10 +216,7 @@ func (v *Contact) Check() bool {
 	if !(veloLength0 >= 0 && veloLength0 <= 32) {
 		return false
 	}
-	if !(v.Count >= 1) {
-		return false
-	}
-	if !(v.Count <= 1000) {
+	if !(v.Count >= 1) || !(v.Count <= 1000) {
 		return false
 	}
 	return true
@@ -324,10 +297,7 @@ func (v *Nested) Check() bool {
 	if !(veloLength3 >= 0 && veloLength3 <= 32) {
 		return false
 	}
-	if !(v.Shipping.Count >= 1) {
-		return false
-	}
-	if !(v.Shipping.Count <= 1000) {
+	if !(v.Shipping.Count >= 1) || !(v.Shipping.Count <= 1000) {
 		return false
 	}
 	veloLength4 := velo.RuneLength(v.Billing.Name)
@@ -337,10 +307,7 @@ func (v *Nested) Check() bool {
 	if !(veloLength4 >= 0 && veloLength4 <= 32) {
 		return false
 	}
-	if !(v.Billing.Count >= 1) {
-		return false
-	}
-	if !(v.Billing.Count <= 1000) {
+	if !(v.Billing.Count >= 1) || !(v.Billing.Count <= 1000) {
 		return false
 	}
 	return true
