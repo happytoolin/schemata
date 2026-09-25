@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"maps"
+	"net/url"
 	"slices"
 	"strings"
 )
@@ -27,6 +28,7 @@ const (
 )
 
 type schemaNode struct {
+	ref        *schemaNode
 	types      uint8
 	reject     bool
 	enum       []schemaScalar
@@ -60,14 +62,67 @@ type schemaBound struct {
 // keywords and invalid keyword values return an error. See README.md for the
 // complete subset. The result retains no schemaJSON bytes owned by the caller.
 func Compile(schemaJSON []byte) (*Schema, error) {
-	n, err := compileNode(schemaJSON, "", 0)
+	c := schemaCompiler{nodes: map[string]*schemaNode{}, refs: map[string]string{}}
+	n, err := c.compileNode(schemaJSON, "", 0)
 	if err != nil {
+		return nil, err
+	}
+	if err := c.resolve(); err != nil {
 		return nil, err
 	}
 	return &Schema{root: n}, nil
 }
 
-func compileNode(raw []byte, path string, depth int) (*schemaNode, error) {
+type schemaCompiler struct {
+	nodes map[string]*schemaNode
+	refs  map[string]string
+}
+
+func (c *schemaCompiler) resolve() error {
+	paths := slices.Sorted(maps.Keys(c.refs))
+	for _, path := range paths {
+		ref := c.refs[path]
+		fragment, err := url.PathUnescape(strings.TrimPrefix(ref, "#"))
+		if err != nil || !strings.HasPrefix(ref, "#") || fragment != "" && !strings.HasPrefix(fragment, "/") || !jsontext.Pointer(fragment).IsValid() {
+			return fmt.Errorf("schema %s/$ref: expected a local JSON Pointer fragment", path)
+		}
+		target := c.nodes[fragment]
+		if target == nil {
+			return fmt.Errorf("schema %s/$ref: target %q is not a supported schema location", path, ref)
+		}
+		c.nodes[path].ref = target
+	}
+	// A cycle through only $ref edges never consumes an instance value. Cycles
+	// through properties/items are valid recursive data schemas.
+	done := map[*schemaNode]int{}
+	for _, path := range paths {
+		var chain []*schemaNode
+		seen := map[*schemaNode]bool{}
+		n := c.nodes[path]
+		for n != nil && done[n] == 0 {
+			if seen[n] {
+				return fmt.Errorf("schema %s/$ref: reference cycle without a child instance", path)
+			}
+			seen[n] = true
+			chain = append(chain, n)
+			if len(chain) > 257 {
+				return fmt.Errorf("schema %s/$ref: reference chain exceeds 256", path)
+			}
+			n = n.ref
+		}
+		depth := done[n]
+		for i := len(chain) - 1; i >= 0; i-- {
+			depth++
+			if depth > 257 {
+				return fmt.Errorf("schema %s/$ref: reference chain exceeds 256", path)
+			}
+			done[chain[i]] = depth
+		}
+	}
+	return nil
+}
+
+func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schemaNode, error) {
 	bad := func(message string) (*schemaNode, error) {
 		return nil, fmt.Errorf("schema %s: %s", path, message)
 	}
@@ -79,6 +134,7 @@ func compileNode(raw []byte, path string, depth int) (*schemaNode, error) {
 		return bad("invalid JSON")
 	}
 	n := new(schemaNode)
+	c.nodes[path] = n
 	if bytes.Equal(raw, []byte("true")) || bytes.Equal(raw, []byte("false")) {
 		n.reject = raw[0] == 'f'
 		return n, nil
@@ -99,6 +155,25 @@ func compileNode(raw []byte, path string, depth int) (*schemaNode, error) {
 			return nil, fmt.Errorf("schema %s: %s", keywordPath, message)
 		}
 		switch key {
+		case "$ref":
+			var ref string
+			if value.Kind() != '"' || json.Unmarshal(value, &ref) != nil {
+				return invalid("expected a string")
+			}
+			c.refs[path] = ref
+		case "$defs":
+			if value.Kind() != '{' {
+				return invalid("expected an object of schemas")
+			}
+			var defs map[string]jsontext.Value
+			if err := json.Unmarshal(value, &defs); err != nil {
+				return nil, err
+			}
+			for _, name := range slices.Sorted(maps.Keys(defs)) {
+				if _, err := c.compileNode(defs[name], pointerChild(keywordPath, name), depth+1); err != nil {
+					return nil, err
+				}
+			}
 		case "$schema", "$comment", "title", "description":
 			if value.Kind() != '"' {
 				return invalid("expected a string")
@@ -156,7 +231,7 @@ func compileNode(raw []byte, path string, depth int) (*schemaNode, error) {
 			n.properties = make(map[string]schemaProperty, len(props))
 			propNames := slices.Sorted(maps.Keys(props))
 			for _, name := range propNames {
-				child, err := compileNode(props[name], pointerChild(keywordPath, name), depth+1)
+				child, err := c.compileNode(props[name], pointerChild(keywordPath, name), depth+1)
 				if err != nil {
 					return nil, err
 				}
@@ -178,7 +253,7 @@ func compileNode(raw []byte, path string, depth int) (*schemaNode, error) {
 				return invalid("expected unique property names")
 			}
 		case "items":
-			child, err := compileNode(value, keywordPath, depth+1)
+			child, err := c.compileNode(value, keywordPath, depth+1)
 			if err != nil {
 				return nil, err
 			}
@@ -285,11 +360,24 @@ func (s *Schema) evaluate(body []byte, r *jsonResult) {
 	// diagnostics. Existing caller entries remain intact.
 	r.issues = r.issues[:r.start]
 	r.decoder = nil
-	path := ""
-	if e, ok := errors.AsType[*jsontext.SyntacticError](err); ok {
-		path = string(e.JSONPointer)
+	r.add(jsonErrorPath(body), "json")
+}
+
+// Token reads and bulk value reads can place the same malformed delimiter at
+// different pointers. Use token traversal for stable syntax paths, regardless
+// of the schema, result mode, or the point where schema diagnostics stopped.
+func jsonErrorPath(body []byte) string {
+	d := jsontext.NewDecoder(bytes.NewReader(body))
+	for {
+		_, err := d.ReadToken()
+		if err == nil {
+			continue
+		}
+		if e, ok := errors.AsType[*jsontext.SyntacticError](err); ok {
+			return string(e.JSONPointer)
+		}
+		return ""
 	}
-	r.add(path, "json")
 }
 
 func pointerChild(path, name string) string {

@@ -81,6 +81,21 @@ AppendIssues(dst []velo.Issue, limit int) []velo.Issue
 
 Models and their nested types can use different files in the same package. The directive selects structs with `velo` tags automatically. Put the directive in only one file per package. Regenerate after changing fields or tags. Unsupported field types and tags in selected or nested models stop generation. Do not edit `velo.gen.go` by hand. The [request examples](../examples/requests) split models across `models.go`, `people.go`, and `config.go`.
 
+## Optional scalar fields
+
+Use a scalar pointer when zero is a supplied value:
+
+```go
+type Patch struct {
+    Age *int `json:"age" velo:"min=0,max=130"`
+    Enabled *bool `json:"enabled" velo:"required"`
+}
+```
+
+A nil `Age` skips its bounds. A pointer to zero passes them. `Enabled` must be non-nil; a pointer to false passes `required`. Missing and null JSON fields both decode to nil. Use the schema API if those states must differ. The same pointer behavior applies to string, int64, and float64 rules. Rules keep their tag order. Sibling rules compare pointed values; a present left value with a nil sibling fails.
+
+See the [consumer fixtures](../examples/consumer) for checkout, imported addresses, and partial updates.
+
 ## Generate across a package tree
 
 You can also run the generator directly. No directives are needed for this command:
@@ -106,7 +121,7 @@ internal/config/
 
 Every package-level struct with a `velo` field tag is selected, including `velo:""` or `velo:"-"`. Use an empty tag on a nested field to select a wrapper that has no rules of its own. Untagged nested structs are still validated when reached from a selected model. Unrelated untagged structs can use private fields, maps, and other types outside Velo's model subset.
 
-Only active, non-test source files are scanned. Build selection uses `GOFLAGS`, `GOOS`, and `GOARCH`. The generated file reflects that build configuration; regenerate if it changes. Existing methods in another source file are detected as conflicts. Unsupported rules still fail generation. Imported nested model types, aliases, and generics remain unsupported.
+Only active, non-test source files are scanned. Build selection uses `GOFLAGS`, `GOOS`, and `GOARCH`. The generated file reflects that build configuration; regenerate if it changes. Existing methods in another source file are detected as conflicts. Unsupported rules still fail generation. Imported ordinary structs are supported in package mode. Their tags are expanded into the caller's checks; they need no generated methods. Build selection also applies to imported sources. Regenerate callers after imported models change. Aliases, generics, and dot-imported models remain unsupported. Single-file `-input` mode cannot resolve imports.
 
 The generator validates all selected packages and output ownership before it writes any files. Unchanged output is left in place. If all tagged models are removed from a package, the generator removes its old output. `-check` reports that obsolete file as stale and does not remove it. Handwritten files are never replaced or removed.
 
@@ -253,7 +268,7 @@ The handler compiles once, limits bodies to 64 KiB, and returns at most eight is
 | Case | Generated rules | JSON Schema rules |
 |---|---|---|
 | `required` | Requires a nonzero Go value. | Requires the property to exist. |
-| Present `false`, `0`, or `""` | Fails native `required`. | Satisfies schema `required`; other rules can still fail. |
+| Present `false`, `0`, or `""` | Fails scalar `required`; passes pointer `required` when non-nil. | Satisfies schema `required`; other rules can still fail. |
 | JSON `null` | Decoding may produce a zero value. | Is a distinct type, checked by `type`. |
 | Unknown JSON properties | Set `json.RejectUnknownMembers(true)` when decoding into structs. | Use `additionalProperties: false`. |
 | Numeric comparisons | Use the Go field type. | Use exact decimal semantics, including mathematical integers. |
@@ -268,6 +283,8 @@ Commit generated files with their models. This CI command checks every package a
 go run github.com/happytoolin/velo/cmd/velogen -check ./...
 go test ./...
 ```
+
+The [CI workflow](../.github/workflows/ci.yml) runs tests, race tests, vet, and module-file checks in the root and all three benchmark modules. It also checks generated output in the root and the approaches module. A separate job runs bounded fuzz tests, including parity between the validation approaches. Timing is run separately.
 
 For this repository, run `go generate ./...` and `go test ./...`. The request model tests also compare generated output with the generator. Runnable example output is checked by Go example tests. HTTP tests cover valid requests, schema issues, malformed JSON, duplicate keys, and the body limit.
 

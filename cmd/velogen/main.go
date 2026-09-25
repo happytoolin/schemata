@@ -84,24 +84,34 @@ func run(args []string) error {
 		if err != nil {
 			return err
 		}
+		cache := map[string]map[string][]byte{}
+		loader := func(path string) (map[string][]byte, error) {
+			if src, ok := cache[path]; ok {
+				return src, nil
+			}
+			deps, err := listPackages([]string{path})
+			if err != nil {
+				return nil, err
+			}
+			if len(deps) != 1 {
+				return nil, fmt.Errorf("expected one imported package: %s", path)
+			}
+			src, err := packageSources(deps[0], "")
+			if err == nil {
+				cache[path] = src
+			}
+			return src, err
+		}
 		for _, pkg := range packages {
 			if pkg.Module == nil || !pkg.Module.Main {
 				return fmt.Errorf("%s: generation is restricted to the main module or workspace modules", pkg.ImportPath)
 			}
 			out := filepath.Join(pkg.Dir, *output)
-			sources := map[string][]byte{}
-			for _, name := range append(pkg.GoFiles, pkg.CgoFiles...) {
-				path := filepath.Join(pkg.Dir, name)
-				src, err := os.ReadFile(path)
-				if err != nil {
-					return err
-				}
-				if path == out && bytes.HasPrefix(src, []byte(generatedHeader)) {
-					continue
-				}
-				sources[path] = src
+			sources, err := packageSources(pkg, out)
+			if err != nil {
+				return err
 			}
-			code, err := gen.GenerateFiles(sources, names, *runtimeImport)
+			code, err := gen.GeneratePackage(sources, names, *runtimeImport, loader)
 			if err != nil {
 				return fmt.Errorf("%s: %w", pkg.ImportPath, err)
 			}
@@ -140,6 +150,22 @@ type goPackage struct {
 	Dir, ImportPath   string
 	GoFiles, CgoFiles []string
 	Module            *struct{ Main bool }
+}
+
+func packageSources(pkg goPackage, output string) (map[string][]byte, error) {
+	sources := map[string][]byte{}
+	for _, name := range append(pkg.GoFiles, pkg.CgoFiles...) {
+		path := filepath.Join(pkg.Dir, name)
+		src, err := os.ReadFile(path)
+		if err != nil {
+			return nil, err
+		}
+		if (output == "" || path == output) && bytes.HasPrefix(src, []byte(generatedHeader)) {
+			continue
+		}
+		sources[path] = src
+	}
+	return sources, nil
 }
 
 func listPackages(patterns []string) ([]goPackage, error) {

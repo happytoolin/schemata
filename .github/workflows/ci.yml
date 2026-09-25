@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ['.', benchmarks/validator, benchmarks/schema, benchmarks/approaches]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GOWORK: 'off'
+      GOEXPERIMENT: ''
+    defaults:
+      run:
+        working-directory: ${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: ${{ matrix.module }}/go.mod
+          cache-dependency-path: |
+            go.mod
+            benchmarks/*/go.mod
+            benchmarks/*/go.sum
+      - name: Check generated files
+        if: matrix.module == '.' || matrix.module == 'benchmarks/approaches'
+        run: |
+          go run github.com/happytoolin/velo/cmd/velogen -check ./...
+          go generate ./...
+          git diff --exit-code
+      - run: go test ./...
+      - run: go test -race ./...
+      - run: go vet ./...
+      - name: Check module files
+        run: |
+          go mod tidy
+          git diff --exit-code
+      - name: Check runtime dependencies
+        if: matrix.module == '.'
+        run: test "$(go list -m all | wc -l | tr -d ' ')" = 1
+
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GOWORK: 'off'
+      GOEXPERIMENT: ''
+      GOMAXPROCS: '2'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.mod
+            benchmarks/*/go.mod
+            benchmarks/*/go.sum
+      - name: Fuzz public contracts
+        run: |
+          go test -run '^$' -fuzz '^FuzzReferences$' -fuzztime=10s .
+          go test -run '^$' -fuzz '^FuzzCompile$' -fuzztime=10s .
+          go test -run '^$' -fuzz '^FuzzConsumer$' -fuzztime=10s ./examples/consumer
+      - name: Fuzz schema library parity
+        working-directory: benchmarks/schema
+        run: go test -run '^$' -fuzz '^FuzzEquivalentRequests$' -fuzztime=10s .
+      - name: Fuzz validation approach parity
+        working-directory: benchmarks/approaches
+        run: go test -run '^$' -fuzz '^FuzzEquivalence$' -fuzztime=10s .

@@ -1,0 +1,10 @@
++ GOMAXPROCS=4
++ go test -run '^$' -fuzz '^FuzzEquivalentRequests$' -fuzztime=10s -parallel=4 .
+fuzz: elapsed: 0s, gathering baseline coverage: 0/293 completed
+fuzz: elapsed: 1s, gathering baseline coverage: 293/293 completed, now fuzzing with 4 workers
+fuzz: elapsed: 3s, execs: 114372 (38119/sec), new interesting: 43 (total: 336)
+fuzz: elapsed: 6s, execs: 175614 (20414/sec), new interesting: 79 (total: 372)
+fuzz: elapsed: 9s, execs: 203851 (9407/sec), new interesting: 96 (total: 389)
+fuzz: elapsed: 11s, execs: 213752 (4958/sec), new interesting: 99 (total: 392)
+PASS
+ok  	github.com/happytoolin/velo/benchmarks/schema	12.918s

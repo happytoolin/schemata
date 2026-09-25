@@ -1,0 +1,1463 @@
+{
+  "source": "bench-approaches.txt",
+  "rows": [
+    {
+      "name": "BenchmarkApproaches/Bounds/valid/Generated/Check",
+      "ns": 3.522,
+      "min_ns": 3.406,
+      "max_ns": 3.968,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/valid/Generated/FirstIssue",
+      "ns": 6.312,
+      "min_ns": 6.14,
+      "max_ns": 6.518,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/valid/Generated/AllIssues",
+      "ns": 6.28,
+      "min_ns": 6.072,
+      "max_ns": 6.48,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/valid/Generated/DecodeAllIssues",
+      "ns": 371.2,
+      "min_ns": 365.4,
+      "max_ns": 375.7,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/valid/ManualDirect/Check",
+      "ns": 2.305,
+      "min_ns": 2.258,
+      "max_ns": 2.451,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/valid/ManualDirect/FirstIssue",
+      "ns": 5.925,
+      "min_ns": 5.851,
+      "max_ns": 6.197,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/valid/ManualDirect/AllIssues",
+      "ns": 5.999,
+      "min_ns": 5.818,
+      "max_ns": 6.043,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/valid/ManualDirect/DecodeAllIssues",
+      "ns": 377.5,
+      "min_ns": 367.3,
+      "max_ns": 392.1,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/valid/TypedGetters/Check",
+      "ns": 12.01,
+      "min_ns": 11.67,
+      "max_ns": 12.15,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/valid/TypedGetters/FirstIssue",
+      "ns": 16.97,
+      "min_ns": 16.81,
+      "max_ns": 17.02,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/valid/TypedGetters/AllIssues",
+      "ns": 16.96,
+      "min_ns": 16.45,
+      "max_ns": 17.69,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/valid/TypedGetters/DecodeAllIssues",
+      "ns": 388.2,
+      "min_ns": 384.8,
+      "max_ns": 450.7,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/valid/CachedReflect/Check",
+      "ns": 27.61,
+      "min_ns": 27.11,
+      "max_ns": 27.92,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/valid/CachedReflect/FirstIssue",
+      "ns": 34.67,
+      "min_ns": 34.09,
+      "max_ns": 36.3,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/valid/CachedReflect/AllIssues",
+      "ns": 34.58,
+      "min_ns": 33.9,
+      "max_ns": 35.46,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/valid/CachedReflect/DecodeAllIssues",
+      "ns": 399.4,
+      "min_ns": 392.5,
+      "max_ns": 416.5,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/valid/JSONSchema/DecodeAllIssues",
+      "ns": 961.8,
+      "min_ns": 947.7,
+      "max_ns": 1057.0,
+      "bytes": 656.0,
+      "allocs": 17.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/invalid/Generated/Check",
+      "ns": 2.035,
+      "min_ns": 2.023,
+      "max_ns": 2.159,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/invalid/Generated/FirstIssue",
+      "ns": 4.734,
+      "min_ns": 4.526,
+      "max_ns": 4.78,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/invalid/Generated/AllIssues",
+      "ns": 8.634,
+      "min_ns": 8.559,
+      "max_ns": 8.9,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/invalid/Generated/DecodeAllIssues",
+      "ns": 407.6,
+      "min_ns": 405.7,
+      "max_ns": 422.2,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/invalid/ManualDirect/Check",
+      "ns": 1.867,
+      "min_ns": 1.848,
+      "max_ns": 1.899,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/invalid/ManualDirect/FirstIssue",
+      "ns": 4.45,
+      "min_ns": 4.323,
+      "max_ns": 5.162,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/invalid/ManualDirect/AllIssues",
+      "ns": 8.501,
+      "min_ns": 8.288,
+      "max_ns": 9.005,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/invalid/ManualDirect/DecodeAllIssues",
+      "ns": 407.5,
+      "min_ns": 395.2,
+      "max_ns": 447.1,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/invalid/TypedGetters/Check",
+      "ns": 6.497,
+      "min_ns": 6.271,
+      "max_ns": 6.768,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/invalid/TypedGetters/FirstIssue",
+      "ns": 11.17,
+      "min_ns": 11.03,
+      "max_ns": 11.73,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/invalid/TypedGetters/AllIssues",
+      "ns": 20.67,
+      "min_ns": 19.4,
+      "max_ns": 21.84,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/invalid/TypedGetters/DecodeAllIssues",
+      "ns": 427.0,
+      "min_ns": 409.7,
+      "max_ns": 448.1,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/invalid/CachedReflect/Check",
+      "ns": 14.38,
+      "min_ns": 14.13,
+      "max_ns": 14.89,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/invalid/CachedReflect/FirstIssue",
+      "ns": 20.19,
+      "min_ns": 20.0,
+      "max_ns": 21.22,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/invalid/CachedReflect/AllIssues",
+      "ns": 38.9,
+      "min_ns": 37.26,
+      "max_ns": 44.68,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/invalid/CachedReflect/DecodeAllIssues",
+      "ns": 444.4,
+      "min_ns": 426.2,
+      "max_ns": 541.5,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/invalid/JSONSchema/DecodeAllIssues",
+      "ns": 1231.0,
+      "min_ns": 1201.0,
+      "max_ns": 1407.0,
+      "bytes": 710.0,
+      "allocs": 24.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/mixed/Generated/Check",
+      "ns": 2.989,
+      "min_ns": 2.963,
+      "max_ns": 3.423,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/mixed/Generated/FirstIssue",
+      "ns": 6.498,
+      "min_ns": 6.448,
+      "max_ns": 6.706,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/mixed/Generated/AllIssues",
+      "ns": 6.99,
+      "min_ns": 6.875,
+      "max_ns": 8.824,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/mixed/Generated/DecodeAllIssues",
+      "ns": 393.9,
+      "min_ns": 378.9,
+      "max_ns": 409.3,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/mixed/ManualDirect/Check",
+      "ns": 2.174,
+      "min_ns": 2.115,
+      "max_ns": 2.238,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/mixed/ManualDirect/FirstIssue",
+      "ns": 6.164,
+      "min_ns": 6.016,
+      "max_ns": 6.6,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/mixed/ManualDirect/AllIssues",
+      "ns": 6.808,
+      "min_ns": 6.574,
+      "max_ns": 8.999,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/mixed/ManualDirect/DecodeAllIssues",
+      "ns": 409.0,
+      "min_ns": 383.5,
+      "max_ns": 418.3,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/mixed/TypedGetters/Check",
+      "ns": 10.23,
+      "min_ns": 9.973,
+      "max_ns": 13.66,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/mixed/TypedGetters/FirstIssue",
+      "ns": 16.82,
+      "min_ns": 16.48,
+      "max_ns": 17.86,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/mixed/TypedGetters/AllIssues",
+      "ns": 20.21,
+      "min_ns": 19.65,
+      "max_ns": 22.09,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/mixed/TypedGetters/DecodeAllIssues",
+      "ns": 400.0,
+      "min_ns": 395.7,
+      "max_ns": 437.1,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/mixed/CachedReflect/Check",
+      "ns": 26.05,
+      "min_ns": 24.96,
+      "max_ns": 37.07,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/mixed/CachedReflect/FirstIssue",
+      "ns": 31.08,
+      "min_ns": 30.83,
+      "max_ns": 34.77,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/mixed/CachedReflect/AllIssues",
+      "ns": 36.34,
+      "min_ns": 35.05,
+      "max_ns": 38.74,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/mixed/CachedReflect/DecodeAllIssues",
+      "ns": 416.3,
+      "min_ns": 405.0,
+      "max_ns": 431.9,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Bounds/mixed/JSONSchema/DecodeAllIssues",
+      "ns": 1046.0,
+      "min_ns": 1020.0,
+      "max_ns": 1103.0,
+      "bytes": 670.0,
+      "allocs": 18.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/valid/Generated/Check",
+      "ns": 52.89,
+      "min_ns": 51.83,
+      "max_ns": 56.32,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/valid/Generated/FirstIssue",
+      "ns": 53.88,
+      "min_ns": 52.54,
+      "max_ns": 65.98,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/valid/Generated/AllIssues",
+      "ns": 55.18,
+      "min_ns": 52.54,
+      "max_ns": 59.48,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/valid/Generated/DecodeAllIssues",
+      "ns": 340.6,
+      "min_ns": 333.9,
+      "max_ns": 402.3,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/valid/ManualDirect/Check",
+      "ns": 52.27,
+      "min_ns": 51.64,
+      "max_ns": 54.07,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/valid/ManualDirect/FirstIssue",
+      "ns": 54.77,
+      "min_ns": 52.37,
+      "max_ns": 55.6,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/valid/ManualDirect/AllIssues",
+      "ns": 54.17,
+      "min_ns": 52.41,
+      "max_ns": 56.24,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/valid/ManualDirect/DecodeAllIssues",
+      "ns": 336.8,
+      "min_ns": 333.7,
+      "max_ns": 350.6,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/valid/TypedGetters/Check",
+      "ns": 56.45,
+      "min_ns": 55.94,
+      "max_ns": 60.78,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/valid/TypedGetters/FirstIssue",
+      "ns": 57.91,
+      "min_ns": 56.73,
+      "max_ns": 58.55,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/valid/TypedGetters/AllIssues",
+      "ns": 58.62,
+      "min_ns": 56.72,
+      "max_ns": 59.09,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/valid/TypedGetters/DecodeAllIssues",
+      "ns": 347.8,
+      "min_ns": 335.9,
+      "max_ns": 353.9,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/valid/CachedReflect/Check",
+      "ns": 69.46,
+      "min_ns": 66.57,
+      "max_ns": 71.24,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/valid/CachedReflect/FirstIssue",
+      "ns": 71.75,
+      "min_ns": 67.92,
+      "max_ns": 72.85,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/valid/CachedReflect/AllIssues",
+      "ns": 71.51,
+      "min_ns": 67.67,
+      "max_ns": 71.83,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/valid/CachedReflect/DecodeAllIssues",
+      "ns": 356.2,
+      "min_ns": 349.8,
+      "max_ns": 360.4,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/valid/JSONSchema/DecodeAllIssues",
+      "ns": 818.2,
+      "min_ns": 793.0,
+      "max_ns": 858.8,
+      "bytes": 704.0,
+      "allocs": 17.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/invalid/Generated/Check",
+      "ns": 21.14,
+      "min_ns": 20.83,
+      "max_ns": 23.46,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/invalid/Generated/FirstIssue",
+      "ns": 23.01,
+      "min_ns": 22.82,
+      "max_ns": 27.11,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/invalid/Generated/AllIssues",
+      "ns": 50.85,
+      "min_ns": 50.42,
+      "max_ns": 57.93,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/invalid/Generated/DecodeAllIssues",
+      "ns": 348.5,
+      "min_ns": 343.0,
+      "max_ns": 377.1,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/invalid/ManualDirect/Check",
+      "ns": 21.21,
+      "min_ns": 20.76,
+      "max_ns": 21.85,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/invalid/ManualDirect/FirstIssue",
+      "ns": 22.66,
+      "min_ns": 21.83,
+      "max_ns": 23.15,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/invalid/ManualDirect/AllIssues",
+      "ns": 50.68,
+      "min_ns": 50.18,
+      "max_ns": 51.76,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/invalid/ManualDirect/DecodeAllIssues",
+      "ns": 345.5,
+      "min_ns": 342.6,
+      "max_ns": 355.6,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/invalid/TypedGetters/Check",
+      "ns": 23.62,
+      "min_ns": 23.44,
+      "max_ns": 24.04,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/invalid/TypedGetters/FirstIssue",
+      "ns": 25.82,
+      "min_ns": 25.26,
+      "max_ns": 26.96,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/invalid/TypedGetters/AllIssues",
+      "ns": 55.87,
+      "min_ns": 54.12,
+      "max_ns": 56.92,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/invalid/TypedGetters/DecodeAllIssues",
+      "ns": 352.5,
+      "min_ns": 345.5,
+      "max_ns": 383.4,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/invalid/CachedReflect/Check",
+      "ns": 30.17,
+      "min_ns": 29.41,
+      "max_ns": 31.42,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/invalid/CachedReflect/FirstIssue",
+      "ns": 32.23,
+      "min_ns": 30.89,
+      "max_ns": 33.18,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/invalid/CachedReflect/AllIssues",
+      "ns": 65.82,
+      "min_ns": 64.61,
+      "max_ns": 67.17,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/invalid/CachedReflect/DecodeAllIssues",
+      "ns": 372.5,
+      "min_ns": 358.4,
+      "max_ns": 377.6,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/invalid/JSONSchema/DecodeAllIssues",
+      "ns": 917.7,
+      "min_ns": 882.0,
+      "max_ns": 947.6,
+      "bytes": 720.0,
+      "allocs": 18.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/mixed/Generated/Check",
+      "ns": 46.42,
+      "min_ns": 45.56,
+      "max_ns": 57.68,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/mixed/Generated/FirstIssue",
+      "ns": 47.4,
+      "min_ns": 46.64,
+      "max_ns": 53.43,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/mixed/Generated/AllIssues",
+      "ns": 54.91,
+      "min_ns": 52.82,
+      "max_ns": 55.74,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/mixed/Generated/DecodeAllIssues",
+      "ns": 344.2,
+      "min_ns": 334.5,
+      "max_ns": 421.4,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/mixed/ManualDirect/Check",
+      "ns": 47.07,
+      "min_ns": 45.58,
+      "max_ns": 54.84,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/mixed/ManualDirect/FirstIssue",
+      "ns": 47.63,
+      "min_ns": 46.44,
+      "max_ns": 61.97,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/mixed/ManualDirect/AllIssues",
+      "ns": 56.77,
+      "min_ns": 52.77,
+      "max_ns": 68.53,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/mixed/ManualDirect/DecodeAllIssues",
+      "ns": 347.3,
+      "min_ns": 335.8,
+      "max_ns": 365.1,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/mixed/TypedGetters/Check",
+      "ns": 50.69,
+      "min_ns": 48.36,
+      "max_ns": 52.07,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/mixed/TypedGetters/FirstIssue",
+      "ns": 50.99,
+      "min_ns": 49.82,
+      "max_ns": 52.47,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/mixed/TypedGetters/AllIssues",
+      "ns": 59.3,
+      "min_ns": 57.52,
+      "max_ns": 59.48,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/mixed/TypedGetters/DecodeAllIssues",
+      "ns": 354.6,
+      "min_ns": 339.9,
+      "max_ns": 359.1,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/mixed/CachedReflect/Check",
+      "ns": 61.72,
+      "min_ns": 60.4,
+      "max_ns": 62.04,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/mixed/CachedReflect/FirstIssue",
+      "ns": 63.09,
+      "min_ns": 61.43,
+      "max_ns": 65.33,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/mixed/CachedReflect/AllIssues",
+      "ns": 72.01,
+      "min_ns": 71.02,
+      "max_ns": 73.98,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/mixed/CachedReflect/DecodeAllIssues",
+      "ns": 359.7,
+      "min_ns": 355.3,
+      "max_ns": 368.6,
+      "bytes": 64.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Text/mixed/JSONSchema/DecodeAllIssues",
+      "ns": 875.0,
+      "min_ns": 849.6,
+      "max_ns": 882.6,
+      "bytes": 708.0,
+      "allocs": 17.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/valid/Generated/Check",
+      "ns": 18.62,
+      "min_ns": 18.4,
+      "max_ns": 19.23,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/valid/Generated/FirstIssue",
+      "ns": 20.11,
+      "min_ns": 19.62,
+      "max_ns": 20.95,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/valid/Generated/AllIssues",
+      "ns": 20.14,
+      "min_ns": 19.78,
+      "max_ns": 21.18,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/valid/Generated/DecodeAllIssues",
+      "ns": 369.8,
+      "min_ns": 364.2,
+      "max_ns": 384.8,
+      "bytes": 48.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/valid/ManualDirect/Check",
+      "ns": 18.55,
+      "min_ns": 18.3,
+      "max_ns": 19.39,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/valid/ManualDirect/FirstIssue",
+      "ns": 20.17,
+      "min_ns": 19.82,
+      "max_ns": 20.83,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/valid/ManualDirect/AllIssues",
+      "ns": 20.11,
+      "min_ns": 19.88,
+      "max_ns": 29.33,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/valid/ManualDirect/DecodeAllIssues",
+      "ns": 371.4,
+      "min_ns": 354.5,
+      "max_ns": 565.0,
+      "bytes": 48.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/valid/TypedGetters/Check",
+      "ns": 22.54,
+      "min_ns": 21.98,
+      "max_ns": 24.28,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/valid/TypedGetters/FirstIssue",
+      "ns": 25.25,
+      "min_ns": 25.06,
+      "max_ns": 26.26,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/valid/TypedGetters/AllIssues",
+      "ns": 26.14,
+      "min_ns": 25.12,
+      "max_ns": 31.98,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/valid/TypedGetters/DecodeAllIssues",
+      "ns": 382.7,
+      "min_ns": 364.8,
+      "max_ns": 396.4,
+      "bytes": 48.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/valid/CachedReflect/Check",
+      "ns": 41.24,
+      "min_ns": 40.54,
+      "max_ns": 43.96,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/valid/CachedReflect/FirstIssue",
+      "ns": 42.87,
+      "min_ns": 42.39,
+      "max_ns": 46.31,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/valid/CachedReflect/AllIssues",
+      "ns": 42.84,
+      "min_ns": 41.77,
+      "max_ns": 45.49,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/valid/CachedReflect/DecodeAllIssues",
+      "ns": 397.9,
+      "min_ns": 371.2,
+      "max_ns": 426.1,
+      "bytes": 48.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/valid/JSONSchema/DecodeAllIssues",
+      "ns": 944.6,
+      "min_ns": 940.7,
+      "max_ns": 971.5,
+      "bytes": 816.0,
+      "allocs": 23.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/invalid/Generated/Check",
+      "ns": 10.57,
+      "min_ns": 10.41,
+      "max_ns": 10.94,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/invalid/Generated/FirstIssue",
+      "ns": 12.07,
+      "min_ns": 11.83,
+      "max_ns": 15.21,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/invalid/Generated/AllIssues",
+      "ns": 16.75,
+      "min_ns": 16.37,
+      "max_ns": 17.22,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/invalid/Generated/DecodeAllIssues",
+      "ns": 383.4,
+      "min_ns": 376.5,
+      "max_ns": 431.6,
+      "bytes": 48.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/invalid/ManualDirect/Check",
+      "ns": 10.1,
+      "min_ns": 9.847,
+      "max_ns": 12.15,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/invalid/ManualDirect/FirstIssue",
+      "ns": 11.72,
+      "min_ns": 11.3,
+      "max_ns": 13.45,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/invalid/ManualDirect/AllIssues",
+      "ns": 16.61,
+      "min_ns": 15.86,
+      "max_ns": 18.2,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/invalid/ManualDirect/DecodeAllIssues",
+      "ns": 379.2,
+      "min_ns": 372.4,
+      "max_ns": 406.9,
+      "bytes": 48.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/invalid/TypedGetters/Check",
+      "ns": 12.92,
+      "min_ns": 12.51,
+      "max_ns": 13.75,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/invalid/TypedGetters/FirstIssue",
+      "ns": 14.89,
+      "min_ns": 14.68,
+      "max_ns": 15.16,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/invalid/TypedGetters/AllIssues",
+      "ns": 24.01,
+      "min_ns": 22.03,
+      "max_ns": 29.51,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/invalid/TypedGetters/DecodeAllIssues",
+      "ns": 412.9,
+      "min_ns": 372.3,
+      "max_ns": 463.9,
+      "bytes": 48.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/invalid/CachedReflect/Check",
+      "ns": 23.38,
+      "min_ns": 22.47,
+      "max_ns": 46.35,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/invalid/CachedReflect/FirstIssue",
+      "ns": 25.12,
+      "min_ns": 24.6,
+      "max_ns": 31.12,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/invalid/CachedReflect/AllIssues",
+      "ns": 41.72,
+      "min_ns": 39.48,
+      "max_ns": 49.48,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/invalid/CachedReflect/DecodeAllIssues",
+      "ns": 417.9,
+      "min_ns": 392.0,
+      "max_ns": 513.1,
+      "bytes": 48.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/invalid/JSONSchema/DecodeAllIssues",
+      "ns": 1165.0,
+      "min_ns": 1134.0,
+      "max_ns": 1291.0,
+      "bytes": 871.0,
+      "allocs": 27.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/mixed/Generated/Check",
+      "ns": 17.74,
+      "min_ns": 17.5,
+      "max_ns": 18.93,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/mixed/Generated/FirstIssue",
+      "ns": 19.32,
+      "min_ns": 19.11,
+      "max_ns": 37.03,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/mixed/Generated/AllIssues",
+      "ns": 20.61,
+      "min_ns": 20.33,
+      "max_ns": 24.84,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/mixed/Generated/DecodeAllIssues",
+      "ns": 368.2,
+      "min_ns": 365.8,
+      "max_ns": 402.2,
+      "bytes": 48.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/mixed/ManualDirect/Check",
+      "ns": 17.6,
+      "min_ns": 17.49,
+      "max_ns": 17.83,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/mixed/ManualDirect/FirstIssue",
+      "ns": 19.03,
+      "min_ns": 19.0,
+      "max_ns": 20.85,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/mixed/ManualDirect/AllIssues",
+      "ns": 20.68,
+      "min_ns": 20.24,
+      "max_ns": 30.41,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/mixed/ManualDirect/DecodeAllIssues",
+      "ns": 369.8,
+      "min_ns": 354.2,
+      "max_ns": 391.2,
+      "bytes": 48.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/mixed/TypedGetters/Check",
+      "ns": 20.93,
+      "min_ns": 20.82,
+      "max_ns": 22.35,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/mixed/TypedGetters/FirstIssue",
+      "ns": 23.42,
+      "min_ns": 23.34,
+      "max_ns": 24.84,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/mixed/TypedGetters/AllIssues",
+      "ns": 26.04,
+      "min_ns": 25.3,
+      "max_ns": 26.26,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/mixed/TypedGetters/DecodeAllIssues",
+      "ns": 380.6,
+      "min_ns": 363.6,
+      "max_ns": 543.6,
+      "bytes": 48.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/mixed/CachedReflect/Check",
+      "ns": 39.85,
+      "min_ns": 37.98,
+      "max_ns": 44.64,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/mixed/CachedReflect/FirstIssue",
+      "ns": 42.82,
+      "min_ns": 39.88,
+      "max_ns": 47.89,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/mixed/CachedReflect/AllIssues",
+      "ns": 46.53,
+      "min_ns": 43.83,
+      "max_ns": 47.23,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/mixed/CachedReflect/DecodeAllIssues",
+      "ns": 395.9,
+      "min_ns": 381.2,
+      "max_ns": 412.5,
+      "bytes": 48.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkApproaches/Nested/mixed/JSONSchema/DecodeAllIssues",
+      "ns": 1027.0,
+      "min_ns": 980.8,
+      "max_ns": 1091.0,
+      "bytes": 830.0,
+      "allocs": 24.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSetup/Bounds/CachedReflect",
+      "ns": 1314.0,
+      "min_ns": 1250.0,
+      "max_ns": 1383.0,
+      "bytes": 1368.0,
+      "allocs": 29.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSetup/Bounds/JSONSchema",
+      "ns": 18206.0,
+      "min_ns": 17030.0,
+      "max_ns": 20249.0,
+      "bytes": 13433.0,
+      "allocs": 293.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSetup/Text/CachedReflect",
+      "ns": 773.5,
+      "min_ns": 722.3,
+      "max_ns": 807.5,
+      "bytes": 664.0,
+      "allocs": 16.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSetup/Text/JSONSchema",
+      "ns": 9872.0,
+      "min_ns": 9279.0,
+      "max_ns": 10455.0,
+      "bytes": 7456.0,
+      "allocs": 167.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSetup/Nested/CachedReflect",
+      "ns": 1078.0,
+      "min_ns": 1052.0,
+      "max_ns": 1226.0,
+      "bytes": 800.0,
+      "allocs": 24.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSetup/Nested/JSONSchema",
+      "ns": 17255.0,
+      "min_ns": 15838.0,
+      "max_ns": 20207.0,
+      "bytes": 12593.0,
+      "allocs": 256.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSetup/Bounds/TypedGetters",
+      "ns": 57.24,
+      "min_ns": 54.46,
+      "max_ns": 82.01,
+      "bytes": 408.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSetup/Text/TypedGetters",
+      "ns": 39.82,
+      "min_ns": 38.84,
+      "max_ns": 60.13,
+      "bytes": 216.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSetup/Nested/TypedGetters",
+      "ns": 39.84,
+      "min_ns": 37.82,
+      "max_ns": 52.57,
+      "bytes": 216.0,
+      "allocs": 2.0,
+      "samples": 5
+    }
+  ]
+}

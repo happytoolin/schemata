@@ -44,7 +44,7 @@ func TestRejectUnsupported(t *testing.T) {
 		"type Input struct { N float64 `velo:\"unique\"` }",
 		"type Input struct { N []float64 `velo:\"unique\"` }",
 		"type Input struct { N map[string]int }",
-		"type Input struct { N *int }",
+		"type Input struct { N **int }",
 		"type Input struct { N any }",
 		"type Input struct { N *Input }",
 		"type Input struct { N [3]int }",
@@ -156,5 +156,20 @@ func TestRejectExtraRuleMisuse(t *testing.T) {
 				t.Fatal("unsupported rule accepted")
 			}
 		})
+	}
+}
+
+func TestScalarPointerRules(t *testing.T) {
+	for _, field := range []string{
+		`N *int ` + "`velo:\"min=10,max=2\"`",
+		`N *int ` + "`velo:\"email\"`",
+		`N *bool ` + "`velo:\"min=1\"`",
+		`N **string ` + "`velo:\"required\"`",
+		`N *string ` + "`velo:\"required=yes\"`",
+		`N *int; Other *int64 ` + "`velo:\"eqfield=N\"`",
+	} {
+		if _, err := Generate([]byte("package sample; type Input struct {"+field+"}"), []string{"Input"}, "velo"); err == nil {
+			t.Fatal("accepted unsupported pointer rule", field)
+		}
 	}
 }

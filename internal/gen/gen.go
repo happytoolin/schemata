@@ -21,8 +21,10 @@ type field struct {
 	typ                 ast.Expr
 }
 type model struct {
-	fields []field
-	err    error
+	fields  []field
+	err     error
+	scope   string
+	imports []*ast.ImportSpec
 }
 type rule struct{ name, value string }
 type generator struct {
@@ -32,6 +34,8 @@ type generator struct {
 	serial       int
 	needsIndex   bool
 	needsStrings bool
+	loader       SourceLoader
+	packages     map[string]*sourcePackage
 }
 
 // Generate reads one source file. A nil names slice selects structs with velo tags.
@@ -44,69 +48,23 @@ func Generate(src []byte, names []string, runtimeImport string) ([]byte, error) 
 // through a selected model. No selected structs returns nil source and no error.
 // The caller must exclude the output file and select files for the target build.
 func GenerateFiles(sources map[string][]byte, names []string, runtimeImport string) ([]byte, error) {
+	return GeneratePackage(sources, names, runtimeImport, nil)
+}
+
+// SourceLoader reads active, non-generated source files for an imported package.
+type SourceLoader func(importPath string) (map[string][]byte, error)
+
+// GeneratePackage also resolves imported nested structs through loader. It inlines
+// their rules, so those packages do not need generated validation methods.
+func GeneratePackage(sources map[string][]byte, names []string, runtimeImport string, loader SourceLoader) ([]byte, error) {
 	if runtimeImport == "" || strings.ContainsAny(runtimeImport, "\n\r\x00") {
 		return nil, fmt.Errorf("invalid runtime import")
 	}
-	models := map[string]model{}
-	methods := map[string]bool{}
-	declared := map[string]bool{}
-	var tagged []string
-	packageName := ""
-	fset := token.NewFileSet()
-	for _, filename := range slices.Sorted(maps.Keys(sources)) {
-		file, err := parser.ParseFile(fset, filename, sources[filename], 0)
-		if err != nil {
-			return nil, err
-		}
-		if packageName != "" && packageName != file.Name.Name {
-			return nil, fmt.Errorf("%s: package %s does not match %s", filename, file.Name.Name, packageName)
-		}
-		packageName = file.Name.Name
-		for _, decl := range file.Decls {
-			if f, ok := decl.(*ast.FuncDecl); ok && f.Recv != nil && len(f.Recv.List) == 1 {
-				e := f.Recv.List[0].Type
-				if p, ok := e.(*ast.StarExpr); ok {
-					e = p.X
-				}
-				if n, ok := e.(*ast.Ident); ok {
-					methods[n.Name+"."+f.Name.Name] = true
-				}
-			}
-			d, ok := decl.(*ast.GenDecl)
-			if !ok || d.Tok != token.TYPE {
-				continue
-			}
-			for _, spec := range d.Specs {
-				ts := spec.(*ast.TypeSpec)
-				name := ts.Name.Name
-				if declared[name] {
-					return nil, fmt.Errorf("duplicate type %s", name)
-				}
-				declared[name] = true
-				st, ok := ts.Type.(*ast.StructType)
-				if !ok {
-					continue
-				}
-				for _, f := range st.Fields.List {
-					if f.Tag == nil {
-						continue
-					}
-					raw, err := strconv.Unquote(f.Tag.Value)
-					if err != nil {
-						return nil, err
-					}
-					_, found := reflect.StructTag(raw).Lookup("velo")
-					if found || strings.Contains(raw, "velo:") {
-						tagged = append(tagged, name)
-						break
-					}
-				}
-				m, err := readModel(ts, st)
-				m.err = err
-				models[name] = m
-			}
-		}
+	pkg, err := readPackage(sources)
+	if err != nil {
+		return nil, err
 	}
+	models, methods, tagged, packageName := pkg.models, pkg.methods, pkg.tagged, pkg.name
 	if names == nil {
 		slices.Sort(tagged)
 		names = tagged
@@ -114,7 +72,7 @@ func GenerateFiles(sources map[string][]byte, names []string, runtimeImport stri
 	if len(names) == 0 {
 		return nil, nil
 	}
-	g := generator{models: models}
+	g := generator{models: models, loader: loader, packages: map[string]*sourcePackage{}}
 	selected := map[string]bool{}
 	for _, name := range names {
 		if selected[name] {
@@ -172,6 +130,151 @@ func GenerateFiles(sources map[string][]byte, names []string, runtimeImport stri
 	}
 	return result, nil
 }
+
+type sourcePackage struct {
+	name    string
+	models  map[string]model
+	methods map[string]bool
+	tagged  []string
+}
+
+func readPackage(sources map[string][]byte) (*sourcePackage, error) {
+	models := map[string]model{}
+	methods := map[string]bool{}
+	declared := map[string]bool{}
+	var tagged []string
+	packageName := ""
+	fset := token.NewFileSet()
+	for _, filename := range slices.Sorted(maps.Keys(sources)) {
+		file, err := parser.ParseFile(fset, filename, sources[filename], 0)
+		if err != nil {
+			return nil, err
+		}
+		if packageName != "" && packageName != file.Name.Name {
+			return nil, fmt.Errorf("%s: package %s does not match %s", filename, file.Name.Name, packageName)
+		}
+		packageName = file.Name.Name
+		for _, decl := range file.Decls {
+			if f, ok := decl.(*ast.FuncDecl); ok && f.Recv != nil && len(f.Recv.List) == 1 {
+				e := f.Recv.List[0].Type
+				if p, ok := e.(*ast.StarExpr); ok {
+					e = p.X
+				}
+				if n, ok := e.(*ast.Ident); ok {
+					methods[n.Name+"."+f.Name.Name] = true
+				}
+			}
+			d, ok := decl.(*ast.GenDecl)
+			if !ok || d.Tok != token.TYPE {
+				continue
+			}
+			for _, spec := range d.Specs {
+				ts := spec.(*ast.TypeSpec)
+				name := ts.Name.Name
+				if declared[name] {
+					return nil, fmt.Errorf("duplicate type %s", name)
+				}
+				declared[name] = true
+				st, ok := ts.Type.(*ast.StructType)
+				if !ok {
+					continue
+				}
+				for _, f := range st.Fields.List {
+					if f.Tag == nil {
+						continue
+					}
+					raw, err := strconv.Unquote(f.Tag.Value)
+					if err != nil {
+						return nil, err
+					}
+					_, found := reflect.StructTag(raw).Lookup("velo")
+					if found || strings.Contains(raw, "velo:") {
+						tagged = append(tagged, name)
+						break
+					}
+				}
+				m, err := readModel(ts, st)
+				m.err = err
+				m.imports = file.Imports
+				models[name] = m
+			}
+		}
+	}
+	return &sourcePackage{packageName, models, methods, tagged}, nil
+}
+
+func (g *generator) loadPackage(path string) (*sourcePackage, error) {
+	if pkg := g.packages[path]; pkg != nil {
+		return pkg, nil
+	}
+	if g.loader == nil {
+		return nil, fmt.Errorf("imported model %s needs package discovery", path)
+	}
+	sources, err := g.loader(path)
+	if err != nil {
+		return nil, err
+	}
+	pkg, err := readPackage(sources)
+	if err != nil {
+		return nil, err
+	}
+	g.packages[path] = pkg
+	for name, m := range pkg.models {
+		m.scope = path + "."
+		g.models[m.scope+name] = m
+	}
+	return pkg, nil
+}
+
+func scalarKind(k string) bool {
+	return k == "string" || k == "int" || k == "int64" || k == "float64" || k == "bool"
+}
+
+// qualify keeps names from different packages distinct. Generated expressions
+// only access fields, so the generated file needs no model package imports.
+func (g *generator) qualify(t ast.Expr, m model) (ast.Expr, error) {
+	switch t := t.(type) {
+	case *ast.Ident:
+		if scalarKind(t.Name) {
+			return t, nil
+		}
+		return ast.NewIdent(m.scope + t.Name), nil
+	case *ast.StarExpr:
+		x, err := g.qualify(t.X, m)
+		return &ast.StarExpr{X: x}, err
+	case *ast.ArrayType:
+		x, err := g.qualify(t.Elt, m)
+		return &ast.ArrayType{Len: t.Len, Elt: x}, err
+	case *ast.SelectorExpr:
+		alias, ok := t.X.(*ast.Ident)
+		if !ok {
+			return nil, fmt.Errorf("unsupported qualified type")
+		}
+		for _, imp := range m.imports {
+			if imp.Name != nil && imp.Name.Name != alias.Name {
+				continue
+			}
+			path, err := strconv.Unquote(imp.Path.Value)
+			if err != nil {
+				return nil, err
+			}
+			pkg, err := g.loadPackage(path)
+			if err != nil {
+				return nil, err
+			}
+			if imp.Name == nil && pkg.name != alias.Name {
+				continue
+			}
+			if !ast.IsExported(t.Sel.Name) {
+				return nil, fmt.Errorf("unexported imported type %s", t.Sel.Name)
+			}
+			return ast.NewIdent(path + "." + t.Sel.Name), nil
+		}
+		return nil, fmt.Errorf("unknown import %s", alias.Name)
+	}
+	return t, nil
+}
+
 func readModel(ts *ast.TypeSpec, st *ast.StructType) (model, error) {
 	if ts.Assign.IsValid() || ts.TypeParams != nil {
 		return model{}, fmt.Errorf("%s: aliases and generic structs are not supported", ts.Name.Name)
@@ -290,7 +393,11 @@ func (g *generator) walkStruct(name, expr, path string, stack []string) error {
 			return fmt.Errorf("%s.%s: %w", name, f.name, err)
 		}
 		part := strings.ReplaceAll(strings.ReplaceAll(f.jsonName, "~", "~0"), "/", "~1")
-		if err := g.walk(f.typ, expr+"."+f.name, path+"+"+strconv.Quote("/"+part), rules, m, expr, stack); err != nil {
+		typ, err := g.qualify(f.typ, m)
+		if err != nil {
+			return err
+		}
+		if err := g.walk(typ, expr+"."+f.name, path+"+"+strconv.Quote("/"+part), rules, m, expr, stack); err != nil {
 			return fmt.Errorf("%s.%s: %w", name, f.name, err)
 		}
 	}
@@ -311,7 +418,11 @@ func kind(t ast.Expr) string {
 }
 func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent model, parentExpr string, stack []string) error {
 	k := kind(t)
-	scalar := k == "string" || k == "int" || k == "int64" || k == "float64" || k == "bool"
+	pointer := ""
+	if p, ok := t.(*ast.StarExpr); ok && scalarKind(kind(p.X)) {
+		pointer, k, expr = expr, kind(p.X), "(*"+expr+")"
+	}
+	scalar := scalarKind(k)
 	if !scalar && k != "slice" && k != "pointer" {
 		if _, ok := g.models[k]; !ok {
 			return fmt.Errorf("unsupported field type %s", k)
@@ -334,7 +445,11 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 			if slices.Contains([]string{"min", "max", "len", "gt", "gte", "lt", "lte"}, r.name) {
 				length = fmt.Sprintf("veloLength%d", g.serial)
 				g.serial++
-				g.line("%s := velo.RuneLength(%s)", length, expr)
+				if pointer != "" {
+					g.line("var %s int; if %s != nil { %s = velo.RuneLength(%s) }", length, pointer, length, expr)
+				} else {
+					g.line("%s := velo.RuneLength(%s)", length, expr)
+				}
 				break
 			}
 		}
@@ -347,6 +462,10 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 		case "required":
 			if r.value != "" {
 				return fmt.Errorf("required takes no argument")
+			}
+			if pointer != "" {
+				condition = pointer + " != nil"
+				break
 			}
 			switch k {
 			case "string", "slice":
@@ -473,17 +592,25 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 			}
 			condition = "velo.Unique(" + expr + ")"
 		case "eqfield", "nefield", "gtefield", "gtfield", "ltefield", "ltfield":
-			other := ""
+			other, otherPointer := "", false
 			for _, f := range parent.fields {
 				if f.name == r.value {
 					other = kind(f.typ)
+					if p, ok := f.typ.(*ast.StarExpr); ok {
+						other, otherPointer = kind(p.X), true
+					}
 				}
 			}
 			if other != k || !scalar || (r.name != "eqfield" && r.name != "nefield" && k != "int" && k != "int64" && k != "float64") {
 				return fmt.Errorf("%s needs a compatible sibling field", r.name)
 			}
 			op := map[string]string{"eqfield": "==", "nefield": "!=", "gtefield": ">=", "gtfield": ">", "ltefield": "<=", "ltfield": "<"}[r.name]
-			condition = expr + " " + op + " " + parentExpr + "." + r.value
+			right := parentExpr + "." + r.value
+			if otherPointer {
+				condition = right + " != nil && " + expr + " " + op + " (*" + right + ")"
+			} else {
+				condition = expr + " " + op + " " + right
+			}
 		case "finite":
 			if k != "float64" || r.value != "" {
 				return fmt.Errorf("finite requires float64 and no argument")
@@ -500,7 +627,11 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 			}
 			condition = "velo." + fn + "(" + expr + ")"
 		}
-		g.fail("!("+condition+")", path, r.name)
+		if pointer != "" && r.name != "required" {
+			g.fail(pointer+" != nil && !("+condition+")", path, r.name)
+		} else {
+			g.fail("!("+condition+")", path, r.name)
+		}
 	}
 	if k == "float64" && lower != nil && upper != nil && *lower > *upper ||
 		lowerInt != nil && upperInt != nil && *lowerInt > *upperInt {
@@ -508,12 +639,15 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 	}
 	switch t := t.(type) {
 	case *ast.StarExpr:
+		if scalar {
+			return nil
+		}
 		n, ok := t.X.(*ast.Ident)
 		if !ok {
-			return fmt.Errorf("only pointers to local structs are supported")
+			return fmt.Errorf("only pointers to supported scalars or ordinary structs are supported")
 		}
 		if _, ok := g.models[n.Name]; !ok {
-			return fmt.Errorf("only pointers to local structs are supported")
+			return fmt.Errorf("only pointers to supported scalars or ordinary structs are supported")
 		}
 		g.line("if %s != nil {", expr)
 		if err := g.walkStruct(n.Name, expr, path, stack); err != nil {

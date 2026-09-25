@@ -11,6 +11,8 @@ Velo uses safe Go and the standard library. It requires Go 1.27.1 or later. No e
 
 **[Usage guide](docs/usage.md)** · **[Runnable examples](examples/README.md)** · **[Performance](#performance)** · [Native rules](#rules-in-this-version) · [Schema subset](#supported-subset)
 
+[Interactive benchmark comparison](docs/validation-comparison.html) · [Generation and runtime approach study](docs/validation-approaches.md)
+
 ## Performance
 
 **1.79–2.77× faster than go-playground/validator v10.30.5** across nine shared-rule cases, including strict JSON decoding and all-issue collection. The cases cover text, bounds, and nested string rules with valid, invalid, and 25%-invalid mixed input. Both return the same ordered `Path` and `Rule` list. Both use a warmed validator and reuse the output buffer.
@@ -22,6 +24,8 @@ Velo uses safe Go and the standard library. It requires Go 1.27.1 or later. No e
 | Batch, 3 nested entries | 1,788.0 | 3,206.0 | 1.79× | 4 / 40 |
 
 Measured on **Apple M4, Go 1.27.1, darwin/arm64**, on 24 September 2026: five rounds, 200 ms per case, one Go execution thread. These are small synthetic workloads. The ratio includes predicate and error representation costs; it does not isolate reflection alone. Go-playground supports a wider feature set. See [all valid, invalid, and mixed results, raw-error costs, contract differences, and reproduction steps](docs/validator-comparison.md).
+
+**Consumer follow-up:** Checkout and partial-update requests were **2.00–2.97× faster than go-playground**. Across five schema workloads with valid, invalid, and mixed input, Velo was **2.88–3.72× faster than Tekuri v6.0.3** and **2.35–6.10× faster than GoJSONSchema v1.2.0**. These measurements include strict parsing and equivalent complete diagnostics. Measured on Apple M4 with Go 1.27.1, using five 200 ms samples per case. See the [fixtures, contracts, complete results, and limits](docs/consumer-validation.md).
 
 ### Existing native and JSON Schema baselines
 
@@ -248,7 +252,7 @@ The handler limits bodies to 64 KiB and returns at most eight issues. Valid requ
 
 | Rule | Meaning |
 |---|---|
-| `required` | Nonzero value: nonempty string/slice, non-nil struct pointer, nonzero number, or true boolean. |
+| `required` | Nonzero value: nonempty string/slice, non-nil scalar or struct pointer, nonzero number, or true boolean. |
 | `min=N`, `max=N` | Inclusive number bounds, slice length, or valid UTF-8 code-point length. |
 | `len=N` | Exact number value, slice length, or valid UTF-8 code-point length. |
 | `gt=N`, `gte=N`, `lt=N`, `lte=N` | Number bounds or string/slice length comparisons. |
@@ -274,9 +278,11 @@ The handler limits bodies to 64 KiB and returns at most eight issues. Valid requ
 | `email`, `http_url`, `ipv4`, `ipv6` | The documented parser policies in [checks.go](checks.go). |
 | `-` | Explicitly skip the field, including nested checks. |
 
+Scalar pointers skip value rules when nil. `required` tests pointer presence, so pointers to `0`, `false`, or `""` satisfy it. Other rules check the pointed value. For example, `*int` with `velo:"required,min=0,max=130"` requires a value and accepts zero. Sibling comparisons use values, with matching underlying scalar types. A nil left pointer skips the comparison; a non-nil left value fails when its sibling pointer is nil. Slice elements can be scalar pointers when `dive` is set. Pointers to pointers remain unsupported.
+
 Example: `velo:"min=1,max=8,unique,dive,oneof=go|api|simd"` checks the slice before its items. Nested value structs are always visited. Nested struct pointers are visited when non-nil; add `required` to require the pointer. Slices of structs require `dive`.
 
-The generator supports string, int, int64, float64, bool, slices, and nested ordinary structs declared anywhere in the same package. Pointers are supported for nested structs. Unsupported field types, rules, invalid bounds, and recursive models stop generation. A package-tree scan processes each package independently. Nested model types imported from another package are not supported. Embedded fields, aliases, generics, maps, fixed arrays, custom callbacks, regex tags, and JSON inline/unknown or quoted-name tags are not supported yet. Bounds are literals; tag arguments cannot contain a comma or `|` within an enum alternative. Generated methods must not already exist.
+The generator supports string, int, int64, float64, bool, slices, and nested ordinary structs. Pointers are supported for these scalars and structs. Unsupported field types, rules, invalid bounds, and recursive models stop generation. Package discovery can read nested model types from imported packages, including explicit import aliases. It expands their field rules into the caller's generated code. Imported models need no generated methods. It does not write into dependencies. Regenerate callers when imported models or tags change. Single-file `-input` mode cannot resolve imported models. Embedded fields, aliases, generics, maps, fixed arrays, custom callbacks, regex tags, and JSON inline/unknown or quoted-name tags are not supported yet. Bounds are literals; tag arguments cannot contain a comma or `|` within an enum alternative. Generated methods must not already exist.
 
 The [rule examples](examples/rules) exercise the 29 added rules. Character, case, numeric-text, boolean-text, and substring rules apply to strings only. `numeric` accepts `-12.50` but rejects `.5`, `1.`, exponents, NaN, and infinity. Unicode number checks include all category N characters, not just decimal digits. String length rules reject invalid UTF-8. Length arguments must be nonnegative integers. String arguments must be nonempty literal tag text; there is no `0x2C` or `0x7C` parameter unescaping.
 
@@ -292,6 +298,8 @@ Rules follow JSON Schema 2020-12 for the features below. This is not a complete 
 
 | Keyword | Supported behavior |
 |---|---|
+| `$defs` | Named schemas for reuse. Every definition is checked at compile time, including unused definitions. |
+| `$ref` | Local JSON Pointer fragments such as `#/$defs/address`, including percent escapes. References can target the root, `$defs`, `properties`, or `items` schema locations. Sibling assertions also apply. |
 | Boolean schemas | `true` accepts any strict JSON value. `false` rejects every value. |
 | `type` | `object`, `array`, `string`, `number`, `integer`, `boolean`, `null`; or a nonempty array of distinct type names. |
 | `properties` | Named child schemas. Names compare after JSON decoding, with case preserved. |
@@ -309,7 +317,25 @@ Length and count bounds must be nonnegative mathematical integers. Decimal spell
 
 The compiler accepts these annotations: `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, and `writeOnly`. They do not change acceptance. `$schema`, when present, must be `https://json-schema.org/draft/2020-12/schema`.
 
-**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$ref`, `$defs`, `$id`, composition and conditional rules, regex, `format`, `multipleOf`, `uniqueItems`, tuple arrays, and unevaluated-member rules. Schema-valued `additionalProperties` and object/array enum alternatives also cause compile errors. Unsupported assertions are rejected even below `items` or an optional property. The native format predicates have different contracts and are not substituted for JSON Schema formats.
+**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$id`, `$anchor`, `$dynamicRef`, composition and conditional rules, regex, `format`, `multipleOf`, `uniqueItems`, tuple arrays, and unevaluated-member rules. Schema-valued `additionalProperties` and object/array enum alternatives also cause compile errors. Unsupported assertions are rejected even below `items` or an optional property. The native format predicates have different contracts and are not substituted for JSON Schema formats.
+
+### Local references
+
+```json
+{
+  "$defs": {
+    "count": {"type": "integer", "minimum": 0}
+  },
+  "type": "object",
+  "properties": {
+    "quantity": {"$ref": "#/$defs/count", "maximum": 999}
+  }
+}
+```
+
+References never read files or use the network. Remote references, named anchors, missing targets, and targets outside supported schema locations cause a compile error. Recursive data schemas are supported through `properties` and `items`. A cycle made only of `$ref` edges is rejected because it does not advance into a child instance. Reference chains are limited to 256 edges.
+
+Reference assertions run before sibling assertions. Each schema keeps its own `additionalProperties` scope. Definitions do not declare properties. When a reference has assertion siblings, validation reads that value for each schema; it does not merge their rules. This can add work for large nested values. References with no assertion siblings use the normal streaming path.
 
 ### Exact numbers and strict input
 
@@ -327,7 +353,7 @@ Paths are JSON Pointers. Rules use the schema keyword, such as `type`, `minimum`
 
 The traversal order is fixed:
 
-1. Check a boolean schema or `type`. A type failure stops rules at that value.
+1. Apply `$ref`, if present, then check the sibling boolean schema or `type`. A type failure stops the remaining rules within that schema. Reference siblings remain independent.
 2. Check `enum`, then scalar bounds in keyword name order.
 3. Visit object members in input order, or array items in index order. An undeclared member of a closed object reports `additionalProperties` at the member path.
 4. Report missing properties in `required` array order, at the missing member path.
@@ -349,7 +375,7 @@ if err := json.Unmarshal(body, &request, json.RejectUnknownMembers(true)); err !
 return request.Validate()
 ```
 
-The fresh pointer preserves a root `null` as nil, which the validator rejects. Unknown fields are rejected by the explicit option; duplicate names and invalid UTF-8 are rejected by the default parser settings. Native `required` checks a nonzero value, not JSON property presence. Decoding can map a missing or null scalar to zero. Choose the schema API when those states must differ; this version does not offer scalar-pointer rules. Integer decoding follows Go's decoder, not JSON Schema's mathematical integer semantics.
+The fresh pointer preserves a root `null` as nil, which the validator rejects. Unknown fields are rejected by the explicit option; duplicate names and invalid UTF-8 are rejected by the default parser settings. Native `required` checks a nonzero value, not JSON property presence. Decoding can map a missing or null scalar to zero. Choose the schema API when those states must differ; scalar pointers preserve a supplied zero value but still map both missing and null to nil. Integer decoding follows Go's decoder, not JSON Schema's mathematical integer semantics.
 
 ## Examples and evidence
 
@@ -366,13 +392,15 @@ GOMAXPROCS=1 go test -run '^$' -bench '^BenchmarkRequests' \
   -benchmem -benchtime=200ms -count=5 -cpu=1 ./examples/requests
 ```
 
+The [consumer validation report](docs/consumer-validation.md) covers checkout and partial-update requests, imported models, scalar pointers, local references, CI, and comparisons with two external schema libraries.
+
 The earlier [research report](docs/research/validator-study.html), its data, and the complete lab source archive are preserved in `docs/research`. Those numbers describe the lab, not this implementation. New measurements are recorded separately in [docs/baseline.md](docs/baseline.md).
 
 ## Next milestone
 
-1. Test both APIs with actual consumer models and review the rule contracts.
-2. Add schema features only with complete semantics and tests; local references are a possible next step.
-3. Compare complete requests and equivalent diagnostics with general schema libraries. The current schema benchmark compares streaming with a test-only tree reference.
+1. Extend the checked consumer corpus when an application adds a new request shape.
+2. Add further schema features only with complete semantics and tests. Local references are now supported.
+3. Repeat the external-library comparisons on deployment hardware. See the [consumer and schema comparison](docs/consumer-validation.md).
 4. Add generated byte checks or SIMD only where complete-request measurements justify them. The new schema path uses portable safe Go. Existing native character predicates retain their measured SWAR checks.
 
 No production-readiness, full dialect support, or general speed multiplier is claimed.

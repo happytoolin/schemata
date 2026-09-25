@@ -13,6 +13,7 @@ cd velo
 | [JSON Schema](jsonschema/main.go) | `go run ./examples/jsonschema` | An embedded schema, exact integer semantics, nested paths, and strict parsing. |
 | [HTTP handler](http/main.go) | `go run ./examples/http` | Startup compilation, a shared schema, bounded bodies, and JSON error responses. |
 | [Rule catalog](rules/models.go) | `go test -v ./examples/rules` | Character sets, string matching, comparisons, nested issues, and limits. |
+| [Consumer requests](consumer) | `go test -v ./examples/consumer` | Checkout, partial updates, scalar pointers, imported addresses, and both validation APIs. |
 | [Application models](requests) | `go test -v ./examples/requests` | Signup, nested payloads, configuration, and generation checks. |
 
 The application models span [models.go](requests/models.go), [people.go](requests/people.go), and [config.go](requests/config.go). One short directive discovers the tagged structs in that package. Generated files are committed. To rebuild them after a model change, run `go generate ./...`. To scan all packages directly, run `go run ./cmd/velogen ./...`. For a new application, use the [usage guide](../docs/usage.md).

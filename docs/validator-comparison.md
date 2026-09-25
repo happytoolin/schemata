@@ -90,7 +90,7 @@ This is a shared subset comparison, not a drop-in replacement claim:
 - Existing email and URL policies differ. For example, Velo accepts `a@localhost` and rejects URL credentials. These formats are tested as known differences and excluded from the timed comparison.
 - New character, case, numeric-text, boolean-text, and substring rules support strings only in Velo. Go-playground supports more Go types for some of these names.
 - Velo length parameters are nonnegative integers. String parameters must be nonempty literal tag text. Velo does not interpret go-playground's `0x2C` and `0x7C` parameter escapes.
-- Go-playground supports many features outside Velo's current scope, including more Go types, imported model types, conditional rules, custom callbacks, translations, and richer error metadata. Velo rejects unsupported generation features.
+- Go-playground supports many features outside Velo's current scope, including more Go types, conditional rules, custom callbacks, translations, and richer error metadata. Velo rejects unsupported generation features.
 
 The checked definitions are in the pinned [go-playground implementation](https://github.com/go-playground/validator/blob/v10.30.5/baked_in.go) and [character patterns](https://github.com/go-playground/validator/blob/v10.30.5/regexes.go). Velo's existing acceptance contracts were preserved; the original request validators regenerate without a byte change.
 
@@ -151,3 +151,7 @@ python3 scripts/bench-summary.py /tmp/velo-native-extra-rules.txt
 ## Remaining limits
 
 The measurements cover one Apple M4 workstation, one Go version, and three small synthetic workloads. They do not measure AMD64, cold caches, parallel throughput, HTTP service latency, schema validation, or go-playground's wider feature set. Workstation load affects timing. A caller that needs only the first issue has a different task from this all-issues comparison.
+
+## Consumer follow-up
+
+The new checkout and partial-update comparison covers scalar pointers and imported structs. See [consumer validation](consumer-validation.md) for its separate measurements and limits.
