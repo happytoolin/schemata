@@ -8,7 +8,7 @@ import (
 
 func timeComparison(rule, left, right string) string {
 	comparison := "(" + left + ").Compare(" + right + ")"
-	op := map[string]string{"eq": "==", "ne": "!=", "gt": ">", "gte": ">=", "lt": "<", "lte": "<="}[rule]
+	op := comparisonOperator(rule)
 	return comparison + " " + op + " 0"
 }
 

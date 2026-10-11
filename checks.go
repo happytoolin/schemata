@@ -250,8 +250,6 @@ func DateTime(s string) bool { _, err := time.Parse(time.RFC3339, s); return err
 // Unique reports whether all elements differ, without modifying the slice.
 // Small lists use pairwise comparisons; larger lists use a temporary map.
 func Unique[T comparable](values []T) bool {
-	// ponytail: 32 is a conservative measured cutoff; tune with representative
-	// values if a workload is dominated by medium-sized uniqueness checks.
 	if len(values) <= 32 {
 		for i, x := range values {
 			for _, y := range values[:i] {

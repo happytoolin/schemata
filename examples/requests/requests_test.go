@@ -39,7 +39,7 @@ func TestGeneratedCurrent(t *testing.T) {
 		}
 		sources[name] = src
 	}
-	want, err := gen.GenerateFiles(sources, nil, "github.com/happytoolin/velo")
+	want, err := gen.GeneratePackage(sources, nil, "github.com/happytoolin/velo", nil)
 	if err != nil {
 		t.Fatal(err)
 	}

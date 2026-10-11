@@ -1,0 +1,155 @@
+package gen
+
+import (
+	"fmt"
+	"go/ast"
+	"math"
+	"strconv"
+	"strings"
+)
+
+var comparisonOperators = map[string]string{
+	"min": ">=", "max": "<=", "len": "==",
+	"eq": "==", "ne": "!=", "gt": ">", "gte": ">=", "lt": "<", "lte": "<=",
+}
+
+func comparisonOperator(name string) string {
+	return comparisonOperators[strings.TrimSuffix(strings.TrimSuffix(name, "csfield"), "field")]
+}
+
+func lengthRule(name string) bool {
+	return name != "eq" && name != "ne" && comparisonOperators[name] != ""
+}
+
+type numberBound struct {
+	literal string
+	integer int64
+	float   float64
+}
+
+func parseBound(kind, text string) (numberBound, error) {
+	var b numberBound
+	var err error
+	if kind == "time.Duration" {
+		text, err = durationBound(text)
+		if err != nil {
+			return b, err
+		}
+	}
+	if kind == "float64" {
+		b.float, err = strconv.ParseFloat(text, 64)
+		if err == nil && (math.IsNaN(b.float) || math.IsInf(b.float, 0)) {
+			err = fmt.Errorf("bound must be finite")
+		}
+		b.literal = strconv.FormatFloat(b.float, 'g', -1, 64)
+	} else {
+		b.integer, err = strconv.ParseInt(text, 10, 64)
+		b.literal = strconv.FormatInt(b.integer, 10)
+		if (kind == "string" || kind == "slice" || kind == "map") && b.integer < 0 {
+			err = fmt.Errorf("length bounds must be nonnegative")
+		}
+	}
+	if err != nil {
+		return b, fmt.Errorf("invalid bound %q: %w", text, err)
+	}
+	return b, nil
+}
+
+func (c *ruleContext) bound(g *generator, r rule) (string, error) {
+	if c.kind == "time.Time" {
+		if r.value != "" || r.name == "min" || r.name == "max" || r.name == "len" {
+			return "", fmt.Errorf("time.Time supports only gt/gte/lt/lte without a bound")
+		}
+		g.needsTime = true
+		return timeComparison(r.name, c.expr, "time.Now().UTC()"), nil
+	}
+	if c.kind != "string" && c.kind != "slice" && c.kind != "map" && !integerKind(c.kind) && c.kind != "float64" {
+		return "", fmt.Errorf("%s not supported on %s", r.name, c.kind)
+	}
+	b, err := parseBound(c.kind, r.value)
+	if err != nil {
+		return "", err
+	}
+	if r.name == "min" {
+		c.lower = new(b)
+	}
+	if r.name == "max" {
+		c.upper = new(b)
+	}
+	left, guard := c.expr, ""
+	switch c.kind {
+	case "string":
+		left, guard = c.length, c.length+" >= 0 && "
+	case "slice", "map":
+		left = "len(" + left + ")"
+	}
+	return guard + left + " " + comparisonOperator(r.name) + " " + b.literal, nil
+}
+
+func (c *ruleContext) equality(r rule) (string, error) {
+	left, right := c.expr, ""
+	switch c.kind {
+	case "string":
+		right = strconv.Quote(r.value)
+	case "bool":
+		v, err := strconv.ParseBool(r.value)
+		if err != nil {
+			return "", fmt.Errorf("%s needs a boolean value", r.name)
+		}
+		right = strconv.FormatBool(v)
+	case "int", "int64", "time.Duration", "float64", "slice", "map":
+		b, err := parseBound(c.kind, r.value)
+		if err != nil {
+			return "", err
+		}
+		right = b.literal
+		if c.kind == "slice" || c.kind == "map" {
+			left = "len(" + left + ")"
+		}
+	default:
+		return "", fmt.Errorf("%s not supported on %s", r.name, c.kind)
+	}
+	return left + " " + comparisonOperator(r.name) + " " + right, nil
+}
+
+func (c *ruleContext) sibling(g *generator, r rule) (string, error) {
+	siblings := c.parent.fields
+	if c.kind == "time.Time" {
+		siblings = c.parent.contextFields
+	}
+	var other ast.Expr
+	for _, f := range siblings {
+		if f.name == r.value {
+			var err error
+			other, err = g.qualify(f.typ, c.parent)
+			if err != nil {
+				return "", err
+			}
+			break
+		}
+	}
+	right, guard := c.parentExpr+"."+r.value, ""
+	if p, ok := other.(*ast.StarExpr); ok {
+		other = p.X
+		guard = right + " != nil && "
+		right = "(*" + right + ")"
+	}
+	if kind(other) != c.kind || !scalarKind(c.kind) ||
+		(r.name != "eqfield" && r.name != "nefield" && !integerKind(c.kind) && c.kind != "float64" && c.kind != "time.Time") {
+		return "", fmt.Errorf("%s needs a compatible sibling field", r.name)
+	}
+	if c.kind == "time.Time" {
+		return guard + timeComparison(r.name, c.expr, right), nil
+	}
+	return guard + c.expr + " " + comparisonOperator(r.name) + " " + right, nil
+}
+
+func (c *ruleContext) inconsistentBounds() bool {
+	if c.lower == nil || c.upper == nil {
+		return false
+	}
+	if c.kind == "float64" {
+		return c.lower.float > c.upper.float
+	}
+	return c.lower.integer > c.upper.integer
+}

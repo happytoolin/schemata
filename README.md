@@ -349,7 +349,7 @@ Generation fails for unsupported field types, rules, invalid bounds, or recursiv
 - Pointers to pointers, slices, or maps.
 - Custom callbacks, rule registration, and regex tags.
 - JSON `inline`, `unknown`, and quoted-name tags.
-- Dot-imported models or imported models in single-file `-input` mode.
+- Dot-imported models.
 
 Selected models must not already define `Check`, `Validate`, `ValidateAll`, `AppendIssues`, or `DecodeJSON` methods. Unsupported assertions are never silently skipped.
 
@@ -380,10 +380,9 @@ Place flags before package patterns. With no package pattern, the generator uses
 | `-check` | Reports missing, stale, or obsolete output without writing files. |
 | `-type Signup,Payload` | Selects named roots explicitly. Each name must exist in each selected package. |
 | `-output validation.gen.go` | Sets the output filename in each package. Default: `velo.gen.go`. |
-| `-input models.go` | Uses legacy single-file mode. Cannot be combined with package patterns. |
 | `-runtime import/path` | Overrides the runtime import for a fork. Default: `github.com/happytoolin/velo`. |
 
-Keep one generated output file per package. See the [generation guide](docs/usage.md#generate-across-a-package-tree) for build selection and migration from separate output files.
+Keep one generated output file per package. See the [generation guide](docs/usage.md#generate-across-a-package-tree) for build selection.
 
 ### Check generated files in CI
 
@@ -551,5 +550,7 @@ go test ./...
 go test -race ./...
 go vet ./...
 ```
+
+The [code map](docs/code-map.md) explains the generator, schema runtime, and upstream comparison files.
 
 The [CI workflow](.github/workflows/ci.yml) checks the root module and all three benchmark modules. It also checks generated output and runs bounded fuzz tests. Run correctness and fuzz checks separately from timing. See the [release checks](docs/release-checks.md) for recorded results and the benchmark reports for timing commands.

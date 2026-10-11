@@ -5,9 +5,9 @@ import (
 	"encoding/hex"
 	json "encoding/json/v2"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"time"
 
@@ -133,7 +133,11 @@ func (i *importer) addCaptured(c capturedCall) {
 	if r.Reason == "" && r.Struct && c.Method != "Struct" && c.Method != "StructCtx" {
 		r.Reason = "partial, excluded, and filtered struct APIs need a separate Velo model"
 	}
-	b := &captureBuilder{base: len(i.models), types: map[string]string{}}
+	types := maps.Clone(i.types)
+	if types == nil {
+		types = map[string]string{}
+	}
+	b := &captureBuilder{types: types}
 	if c.Context != nil {
 		r.Context = true
 		if tag, err := translate(r.Tag, false); err != nil {
@@ -185,13 +189,15 @@ func (i *importer) addCaptured(c capturedCall) {
 			if !strings.HasPrefix(r.Kind, "*") {
 				r.modelExpr = "new(" + r.Value + ")"
 			}
-			key := strings.Join(b.definitions, "\n")
-			_, err := gen.GenerateFiles(map[string][]byte{"models.go": []byte("package upstream\n" + b.header() + key)}, []string{name}, "github.com/happytoolin/velo")
+			key := "struct:" + name
+			var err error
+			if i.models[key] == "" {
+				err = i.checkModel(name, b, "")
+			}
 			if err != nil {
 				r.Reason = "Velo generation rejects this struct: " + err.Error()
 			} else {
 				i.models[key] = name
-				i.definitions = append(i.definitions, b.definitions...)
 			}
 		} else {
 			tag, err := translate(r.Tag, r.cross)
@@ -204,6 +210,8 @@ func (i *importer) addCaptured(c capturedCall) {
 		}
 	}
 	if r.Reason == "" {
+		i.types = b.types
+		i.definitions = append(i.definitions, b.definitions...)
 		i.needsTime = i.needsTime || b.needsTime
 		r.Maps = b.maps
 		r.Times = b.times
@@ -223,158 +231,23 @@ func (i *importer) installScalar(r *record, b *captureBuilder) {
 			definition += fmt.Sprintf("; Other %s `json:\"other\"`", r.Kind)
 		}
 		definition += " }\n"
-		source := "package upstream\n" + b.header() + strings.Join(b.definitions, "\n") + definition
-		_, err := gen.GenerateFiles(map[string][]byte{"models.go": []byte(source)}, []string{name}, "github.com/happytoolin/velo")
+		err := i.checkModel(name, b, definition)
 		if err != nil {
 			r.Reason = "Velo generation rejects this type or tag: " + err.Error()
 			return
 		}
 		i.models[key] = name
-		i.definitions = append(i.definitions, b.definitions...)
-		i.definitions = append(i.definitions, definition)
+		b.definitions = append(b.definitions, definition)
 	}
 	r.model = name
 }
 
-type captureBuilder struct {
-	base        int
-	types       map[string]string
-	definitions []string
-	needsTime   bool
-	maps        bool
-	times       bool
-	timeOrigin  string
-}
-
-func (b *captureBuilder) render(n capturedNode) (value, error) {
-	if n.Reason != "" {
-		return value{}, fmt.Errorf("%s: %s", n.Type, n.Reason)
+func (i *importer) checkModel(name string, b *captureBuilder, definition string) error {
+	header := "package upstream\n"
+	if i.needsTime || b.needsTime {
+		header += "import \"time\"\n"
 	}
-	if n.Type == "time.Duration" {
-		b.needsTime = true
-		return value{"time.Duration", "time.Duration(" + n.Literal + ")"}, nil
-	}
-	if n.Kind == "time" && n.Type == "time.Time" {
-		b.needsTime, b.times = true, true
-		expr := n.Literal
-		if b.timeOrigin != "" {
-			expr = "replayTime(" + expr + "," + b.timeOrigin + ")"
-		}
-		return value{"time.Time", expr}, nil
-	}
-	switch n.Kind {
-	case "string", "int", "int64", "float64", "bool":
-		return value{n.Kind, n.Kind + "(" + n.Literal + ")"}, nil
-	case "ptr", "pointer", "slice":
-		if n.Element == nil {
-			return value{}, fmt.Errorf("missing element type")
-		}
-		e, err := b.render(*n.Element)
-		if err != nil {
-			return value{}, err
-		}
-		kind := "*" + e.kind
-		if n.Kind == "slice" {
-			kind = "[]" + e.kind
-		}
-		if n.Nil {
-			return value{kind, "(" + kind + ")(nil)"}, nil
-		}
-		if n.Kind != "slice" {
-			return value{kind, "new(" + e.expr + ")"}, nil
-		}
-		var values []string
-		for _, child := range n.Elements {
-			v, err := b.render(child)
-			if err != nil {
-				return value{}, err
-			}
-			if v.kind != e.kind {
-				return value{}, fmt.Errorf("heterogeneous slice")
-			}
-			values = append(values, v.expr)
-		}
-		return value{kind, kind + "{" + strings.Join(values, ",") + "}"}, nil
-	case "struct":
-		var fields, values []string
-		for _, f := range n.Fields {
-			if f.Embedded {
-				return value{}, fmt.Errorf("embedded fields are not supported")
-			}
-			if f.Tag == "-" && !f.KeepType {
-				fields = append(fields, f.Name+" any `velo:\"-\" validate:\"-\"`")
-				continue
-			}
-			v, err := b.render(f.Value)
-			if err != nil {
-				return value{}, err
-			}
-			tag := ""
-			if f.Tag != "" {
-				tag, err = translate(f.Tag, false)
-				if err != nil {
-					return value{}, err
-				}
-			}
-			jsonName, _, _ := strings.Cut(f.JSON, ",")
-			if jsonName == "" {
-				jsonName = f.Name
-			}
-			fields = append(fields, fmt.Sprintf("%s %s `json:%q validate:%q velo:%q`", f.Name, v.kind, jsonName, f.Tag, tag))
-			values = append(values, f.Name+":"+v.expr)
-		}
-		key := strings.Join(fields, ";")
-		name, exists := b.types[key]
-		if !exists {
-			name = "Captured" + strconv.Itoa(b.base) + "Nested" + strconv.Itoa(len(b.types))
-			b.types[key] = name
-			b.definitions = append(b.definitions, "type "+name+" struct {"+key+"}\n")
-		}
-		return value{name, name + "{" + strings.Join(values, ",") + "}"}, nil
-	case "map":
-		b.maps = true
-		if n.Key == nil || n.Element == nil {
-			return value{}, fmt.Errorf("missing map key or value type")
-		}
-		key, err := b.render(*n.Key)
-		if err != nil {
-			return value{}, err
-		}
-		element, err := b.render(*n.Element)
-		if n.Element.Kind == "interface" && n.Element.Type == "interface {}" {
-			element, err = value{"any", "nil"}, nil
-		}
-		if err != nil {
-			return value{}, err
-		}
-		kind := "map[" + key.kind + "]" + element.kind
-		if n.Nil {
-			return value{kind, "(" + kind + ")(nil)"}, nil
-		}
-		var entries []string
-		for _, entry := range n.Entries {
-			k, err := b.render(entry.Key)
-			if err != nil {
-				return value{}, err
-			}
-			v, err := b.render(entry.Value)
-			if err != nil {
-				return value{}, err
-			}
-			if k.kind != key.kind || element.kind != "any" && v.kind != element.kind {
-				return value{}, fmt.Errorf("map entries must preserve their declared key and value types")
-			}
-			entries = append(entries, k.expr+":"+v.expr)
-		}
-		return value{kind, kind + "{" + strings.Join(entries, ",") + "}"}, nil
-	default:
-		return value{}, fmt.Errorf("Velo does not support captured type %s", n.Type)
-	}
-}
-
-func (b *captureBuilder) header() string {
-	if b.needsTime {
-		return "import \"time\"\n"
-	}
-	return ""
+	source := header + strings.Join(i.definitions, "\n") + strings.Join(b.definitions, "\n") + definition
+	_, err := gen.GeneratePackage(map[string][]byte{"models.go": []byte(source)}, []string{name}, "github.com/happytoolin/velo", nil)
+	return err
 }

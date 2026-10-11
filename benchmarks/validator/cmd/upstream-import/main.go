@@ -58,6 +58,7 @@ type importer struct {
 	fset        *token.FileSet
 	data        inventory
 	models      map[string]string
+	types       map[string]string
 	definitions []string
 	needsTime   bool
 }
