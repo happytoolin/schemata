@@ -6,7 +6,7 @@ Recorded 2026-10-12 on Go 1.27.1 and Apple M4. PR #1 merged into `feat/upstream-
 
 URL scheme matching also checks the ASCII byte length. Its regression tests cover every Unicode simple-fold variant of `http` and `https`.
 
-The public contracts are unchanged. The saved corpus still has 1,685 cases. It retains the same 22 acceptance differences and four issue-list differences. Runtime statement coverage is 97.33%, or 620 of 637 statements.
+The public contracts are unchanged. The saved corpus still has 1,685 cases. It retains the same 22 acceptance differences and four issue-list differences. Runtime statement coverage is 97.34%, or 623 of 640 statements.
 
 ## Paired results
 
@@ -95,7 +95,7 @@ The first candidate is preserved in `2856370`. Its paired, confirmation and inpu
 
 ## Validation
 
-All four modules passed `go test ./...`, `go test -race ./...`, and `go vet ./...`. Generator and importer checks passed. Byte mutation tests compare email and URL results directly with the Go parsers. The email helper fuzz run tested 1,200,787 inputs. The final URL helper fuzz run tested 1,878,019 inputs. The final upstream mode fuzz run tested 345,290 inputs. None found a new difference. Root runtime dependencies remain limited to the standard library.
+All four modules passed `go test ./...`, `go test -race ./...`, and `go vet ./...`. Generator and importer checks passed. Byte mutation tests compare email and URL results directly with the Go parsers. The email helper fuzz run tested 1,200,787 inputs. The final URL helper fuzz run tested 1,878,019 inputs. The upstream mode fuzz run tested 345,290 inputs before the ASCII scheme guard. The final copied-case tests passed after that guard. None found a new difference. Root runtime dependencies remain limited to the standard library.
 
 ## Reproduce
 
