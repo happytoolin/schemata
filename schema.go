@@ -330,6 +330,11 @@ func (s *Schema) ValidateJSON(body []byte) error {
 	return nil
 }
 
+// ValidateAllJSON returns every issue for body in validation order.
+func (s *Schema) ValidateAllJSON(body []byte) []Issue {
+	return s.AppendIssues(nil, body, 0)
+}
+
 // AppendIssues appends at most limit new issues, preserving dst. Zero means
 // unlimited; a negative limit returns dst without reading body. Paths are JSON
 // Pointers. Rules are schema keywords, "false", "json", or "schema".

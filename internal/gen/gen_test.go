@@ -21,10 +21,26 @@ func TestGenerate(t *testing.T) {
 	if _, err := parser.ParseFile(token.NewFileSet(), "generated.go", a, 0); err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Check() bool", "Validate() error", "AppendIssues(dst []velo.Issue, limit int)", "/a~0~1b", "strconv.Itoa", "!= nil"} {
+	for _, s := range []string{"Check() bool", "Validate() error", "ValidateAll() []velo.Issue", "return v.AppendIssues(nil, 0)", "AppendIssues(dst []velo.Issue, limit int)", "DecodeJSON(body []byte) error", "/a~0~1b", "strconv.Itoa", "!= nil"} {
 		if !strings.Contains(string(a), s) {
 			t.Errorf("missing %s", s)
 		}
+	}
+}
+
+func TestCheckASCIIOnlyLength(t *testing.T) {
+	src := []byte("package sample; type Input struct { ASCII string `velo:\"max=4,slug\"`; Unicode string `velo:\"max=4,alphaunicode\"` }")
+	code, err := Generate(src, []string{"Input"}, "velo")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, after, ok := strings.Cut(string(code), "func (v *Input) Check() bool {")
+	if !ok {
+		t.Fatal("missing Check")
+	}
+	check, _, ok := strings.Cut(after, "func (v *Input) Validate() error {")
+	if !ok || !strings.Contains(check, "len(v.ASCII)") || !strings.Contains(check, "velo.RuneLength(v.Unicode)") || strings.Contains(check, "velo.RuneLength(v.ASCII)") {
+		t.Fatal("incorrect length checks", check)
 	}
 }
 func TestRejectUnsupported(t *testing.T) {
@@ -54,6 +70,8 @@ func TestRejectUnsupported(t *testing.T) {
 		"type Input struct { A, B string }",
 		"type Input struct { hidden string }",
 		"type Input struct { Name string };func (*Input) Check() bool {return true}",
+		"type Input struct { Name string };func (*Input) ValidateAll() []velo.Issue {return nil}",
+		"type Input struct { Name string };func (*Input) DecodeJSON([]byte) error {return nil}",
 		"type Input[T any] struct { Name string }",
 	}
 	for _, src := range cases {
@@ -68,6 +86,25 @@ func TestRejectUnsupported(t *testing.T) {
 	}
 	if _, err := Generate([]byte("package sample;type Input struct{ Data map[string]int `velo:\"-\"` }"), []string{"Input"}, "velo"); err != nil {
 		t.Fatal("explicit skip failed", err)
+	}
+}
+
+func TestGeneratedDecodeSelection(t *testing.T) {
+	src := []byte("package sample; type Input struct { Name string `json:\"name\" velo:\"required\"`; Age int `json:\"age\"` }")
+	code, err := Generate(src, []string{"Input"}, "velo")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(code), "func veloJSONDecodeInput(") || !strings.Contains(string(code), "veloJSON.Unmarshal(body, v") {
+		t.Fatal("missing fast and strict fallback decoders")
+	}
+	withOption := []byte("package sample; type Input struct { Age int `json:\"age,string\" velo:\"min=0\"` }")
+	code, err = Generate(withOption, []string{"Input"}, "velo")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(code), "func veloJSONDecodeInput(") || !strings.Contains(string(code), "veloJSON.Unmarshal(body, v") {
+		t.Fatal("JSON tag option must use the standard decoder")
 	}
 }
 

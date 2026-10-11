@@ -6,6 +6,7 @@ import (
 	"net/mail"
 	"net/netip"
 	"net/url"
+	"strings"
 	"time"
 	"unicode/utf8"
 	"uuid"
@@ -87,6 +88,23 @@ func Slug(s string) bool {
 // RuneLength counts Unicode code points. It returns -1 for invalid UTF-8.
 // Code points are not grapheme clusters. No normalization is performed.
 func RuneLength(s string) int {
+	if len(s) <= 64 {
+		count := 0
+		for i := 0; i < len(s); {
+			if s[i] < utf8.RuneSelf {
+				i++
+				count++
+				continue
+			}
+			_, size := utf8.DecodeRuneInString(s[i:])
+			if size == 1 {
+				return -1
+			}
+			i += size
+			count++
+		}
+		return count
+	}
 	if !utf8.ValidString(s) {
 		return -1
 	}
@@ -103,23 +121,96 @@ func UUIDv4(s string) bool {
 	return err == nil && u[6]>>4 == 4 && u[8]&0xc0 == 0x80
 }
 
-// Email uses mail.ParseAddress, forbids display names, and requires the parsed
-// address to equal the input. Local domains and international addresses may
-// pass. This does not verify that the mailbox exists.
+// Email accepts mail.ParseAddress input with no display name and an address
+// equal to the input. Local domains and international addresses may pass.
+// This does not verify that the mailbox exists.
 func Email(s string) bool {
+	// Dot-separated ASCII alphanumeric atoms are accepted unchanged by
+	// mail.ParseAddress. Handle this common subset without parser allocation.
+	local, domain, found := strings.Cut(s, "@")
+	if found && asciiDotAtoms(local) && asciiDotAtoms(domain) {
+		return true
+	}
 	a, err := mail.ParseAddress(s)
 	return err == nil && a.Name == "" && a.Address == s
 }
 
-// HTTPURL requires a URL parsed by net/url with http or https, a nonempty
-// hostname, and no user credentials. It does not perform network checks.
+func asciiDotAtoms(s string) bool {
+	if s == "" || s[0] == '.' || s[len(s)-1] == '.' {
+		return false
+	}
+	previousDot := false
+	for i := range len(s) {
+		c := s[i]
+		if c == '.' {
+			if previousDot {
+				return false
+			}
+			previousDot = true
+			continue
+		}
+		if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9') {
+			return false
+		}
+		previousDot = false
+	}
+	return true
+}
+
+// HTTPURL follows net/url.Parse acceptance for http or https URLs with a
+// nonempty hostname and no user credentials. It does not perform network checks.
 func HTTPURL(s string) bool {
+	// URLs with an ASCII host and an unescaped path need no URL object.
+	rest, found := strings.CutPrefix(s, "http://")
+	if !found {
+		rest, found = strings.CutPrefix(s, "https://")
+	}
+	if found {
+		host, path, _ := strings.Cut(rest, "/")
+		if asciiDotAtoms(host) && simpleURLPath(path) {
+			return true
+		}
+	}
 	u, err := url.Parse(s)
 	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != "" && u.User == nil
 }
 
+func simpleURLPath(path string) bool {
+	for i := range len(path) {
+		c := path[i]
+		if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '/' || c == '-' || c == '_' || c == '.' || c == '~') {
+			return false
+		}
+	}
+	return true
+}
+
 // IPv4 accepts dotted decimal IPv4, with no leading zeroes or mapped IPv6.
-func IPv4(s string) bool { a, err := netip.ParseAddr(s); return err == nil && a.Is4() }
+func IPv4(s string) bool {
+	i := 0
+	for part := range 4 {
+		start := i
+		value := 0
+		for i < len(s) && s[i] >= '0' && s[i] <= '9' {
+			if i-start == 3 || i > start && s[start] == '0' {
+				return false
+			}
+			value = value*10 + int(s[i]-'0')
+			i++
+		}
+		if i == start || value > 255 {
+			return false
+		}
+		if part == 3 {
+			return i == len(s)
+		}
+		if i >= len(s) || s[i] != '.' {
+			return false
+		}
+		i++
+	}
+	return false
+}
 
 // IPv6 rejects scoped zones and IPv4-mapped addresses.
 func IPv6(s string) bool {

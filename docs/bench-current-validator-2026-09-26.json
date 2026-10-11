@@ -1,0 +1,410 @@
+{
+  "source": "bench-current-validator-2026-09-26.txt",
+  "rows": [
+    {
+      "name": "BenchmarkValidator/Text/valid/Velo/AllIssues",
+      "ns": 117.7,
+      "min_ns": 105.3,
+      "max_ns": 132.8,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Text/valid/Velo/DecodeAllIssues",
+      "ns": 976.5,
+      "min_ns": 948.5,
+      "max_ns": 1156.0,
+      "bytes": 192.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Text/valid/GoPlayground/AllIssues",
+      "ns": 1678.0,
+      "min_ns": 1661.0,
+      "max_ns": 1800.0,
+      "bytes": 192.0,
+      "allocs": 12.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Text/valid/GoPlayground/DecodeAllIssues",
+      "ns": 2791.0,
+      "min_ns": 2522.0,
+      "max_ns": 2939.0,
+      "bytes": 384.0,
+      "allocs": 13.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Text/valid/GoPlayground/RawStruct",
+      "ns": 1767.0,
+      "min_ns": 1679.0,
+      "max_ns": 2212.0,
+      "bytes": 192.0,
+      "allocs": 12.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Text/invalid/Velo/AllIssues",
+      "ns": 113.2,
+      "min_ns": 112.0,
+      "max_ns": 120.6,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Text/invalid/Velo/DecodeAllIssues",
+      "ns": 1055.0,
+      "min_ns": 1037.0,
+      "max_ns": 1103.0,
+      "bytes": 200.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Text/invalid/GoPlayground/AllIssues",
+      "ns": 1990.0,
+      "min_ns": 1911.0,
+      "max_ns": 2305.0,
+      "bytes": 552.0,
+      "allocs": 22.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Text/invalid/GoPlayground/DecodeAllIssues",
+      "ns": 3100.0,
+      "min_ns": 3003.0,
+      "max_ns": 3294.0,
+      "bytes": 752.0,
+      "allocs": 24.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Text/invalid/GoPlayground/RawStruct",
+      "ns": 1898.0,
+      "min_ns": 1777.0,
+      "max_ns": 2160.0,
+      "bytes": 544.0,
+      "allocs": 20.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Text/mixed/Velo/AllIssues",
+      "ns": 111.4,
+      "min_ns": 108.4,
+      "max_ns": 128.1,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Text/mixed/Velo/DecodeAllIssues",
+      "ns": 1017.0,
+      "min_ns": 980.1,
+      "max_ns": 1197.0,
+      "bytes": 194.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Text/mixed/GoPlayground/AllIssues",
+      "ns": 1756.0,
+      "min_ns": 1691.0,
+      "max_ns": 2107.0,
+      "bytes": 282.0,
+      "allocs": 14.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Text/mixed/GoPlayground/DecodeAllIssues",
+      "ns": 2853.0,
+      "min_ns": 2536.0,
+      "max_ns": 3427.0,
+      "bytes": 476.0,
+      "allocs": 15.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Text/mixed/GoPlayground/RawStruct",
+      "ns": 1828.0,
+      "min_ns": 1729.0,
+      "max_ns": 2213.0,
+      "bytes": 280.0,
+      "allocs": 14.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Bounds/valid/Velo/AllIssues",
+      "ns": 6.291,
+      "min_ns": 5.943,
+      "max_ns": 7.287,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Bounds/valid/Velo/DecodeAllIssues",
+      "ns": 956.9,
+      "min_ns": 900.0,
+      "max_ns": 1041.0,
+      "bytes": 128.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Bounds/valid/GoPlayground/AllIssues",
+      "ns": 1290.0,
+      "min_ns": 1205.0,
+      "max_ns": 1620.0,
+      "bytes": 664.0,
+      "allocs": 21.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Bounds/valid/GoPlayground/DecodeAllIssues",
+      "ns": 2269.0,
+      "min_ns": 2157.0,
+      "max_ns": 2737.0,
+      "bytes": 792.0,
+      "allocs": 22.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Bounds/valid/GoPlayground/RawStruct",
+      "ns": 1238.0,
+      "min_ns": 1165.0,
+      "max_ns": 1414.0,
+      "bytes": 664.0,
+      "allocs": 21.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Bounds/invalid/Velo/AllIssues",
+      "ns": 7.873,
+      "min_ns": 7.566,
+      "max_ns": 8.324,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Bounds/invalid/Velo/DecodeAllIssues",
+      "ns": 956.0,
+      "min_ns": 890.0,
+      "max_ns": 976.7,
+      "bytes": 128.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Bounds/invalid/GoPlayground/AllIssues",
+      "ns": 1610.0,
+      "min_ns": 1505.0,
+      "max_ns": 1695.0,
+      "bytes": 1016.0,
+      "allocs": 31.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Bounds/invalid/GoPlayground/DecodeAllIssues",
+      "ns": 2648.0,
+      "min_ns": 2503.0,
+      "max_ns": 2796.0,
+      "bytes": 1144.0,
+      "allocs": 32.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Bounds/invalid/GoPlayground/RawStruct",
+      "ns": 1514.0,
+      "min_ns": 1426.0,
+      "max_ns": 2022.0,
+      "bytes": 1000.0,
+      "allocs": 29.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Bounds/mixed/Velo/AllIssues",
+      "ns": 7.318,
+      "min_ns": 6.362,
+      "max_ns": 8.437,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Bounds/mixed/Velo/DecodeAllIssues",
+      "ns": 953.9,
+      "min_ns": 919.1,
+      "max_ns": 1156.0,
+      "bytes": 128.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Bounds/mixed/GoPlayground/AllIssues",
+      "ns": 1429.0,
+      "min_ns": 1207.0,
+      "max_ns": 2762.0,
+      "bytes": 752.0,
+      "allocs": 23.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Bounds/mixed/GoPlayground/DecodeAllIssues",
+      "ns": 2427.0,
+      "min_ns": 2194.0,
+      "max_ns": 2506.0,
+      "bytes": 880.0,
+      "allocs": 24.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Bounds/mixed/GoPlayground/RawStruct",
+      "ns": 1277.0,
+      "min_ns": 1207.0,
+      "max_ns": 1527.0,
+      "bytes": 748.0,
+      "allocs": 23.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Batch/valid/Velo/AllIssues",
+      "ns": 131.5,
+      "min_ns": 125.6,
+      "max_ns": 146.3,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Batch/valid/Velo/DecodeAllIssues",
+      "ns": 2191.0,
+      "min_ns": 2111.0,
+      "max_ns": 2425.0,
+      "bytes": 944.0,
+      "allocs": 4.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Batch/valid/GoPlayground/AllIssues",
+      "ns": 2041.0,
+      "min_ns": 1632.0,
+      "max_ns": 2128.0,
+      "bytes": 968.0,
+      "allocs": 36.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Batch/valid/GoPlayground/DecodeAllIssues",
+      "ns": 4160.0,
+      "min_ns": 3925.0,
+      "max_ns": 9209.0,
+      "bytes": 1912.0,
+      "allocs": 40.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Batch/valid/GoPlayground/RawStruct",
+      "ns": 1959.0,
+      "min_ns": 1759.0,
+      "max_ns": 2208.0,
+      "bytes": 968.0,
+      "allocs": 36.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Batch/invalid/Velo/AllIssues",
+      "ns": 168.2,
+      "min_ns": 154.1,
+      "max_ns": 190.3,
+      "bytes": 29.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Batch/invalid/Velo/DecodeAllIssues",
+      "ns": 2467.0,
+      "min_ns": 2220.0,
+      "max_ns": 2840.0,
+      "bytes": 978.0,
+      "allocs": 5.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Batch/invalid/GoPlayground/AllIssues",
+      "ns": 2323.0,
+      "min_ns": 1953.0,
+      "max_ns": 2967.0,
+      "bytes": 1406.0,
+      "allocs": 47.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Batch/invalid/GoPlayground/DecodeAllIssues",
+      "ns": 4669.0,
+      "min_ns": 4325.0,
+      "max_ns": 5412.0,
+      "bytes": 2354.0,
+      "allocs": 51.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Batch/invalid/GoPlayground/RawStruct",
+      "ns": 2126.0,
+      "min_ns": 2054.0,
+      "max_ns": 2833.0,
+      "bytes": 1348.0,
+      "allocs": 44.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Batch/mixed/Velo/AllIssues",
+      "ns": 141.3,
+      "min_ns": 137.9,
+      "max_ns": 158.9,
+      "bytes": 7.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Batch/mixed/Velo/DecodeAllIssues",
+      "ns": 2464.0,
+      "min_ns": 2301.0,
+      "max_ns": 2680.0,
+      "bytes": 952.0,
+      "allocs": 4.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Batch/mixed/GoPlayground/AllIssues",
+      "ns": 2118.0,
+      "min_ns": 1989.0,
+      "max_ns": 2572.0,
+      "bytes": 1077.0,
+      "allocs": 38.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Batch/mixed/GoPlayground/DecodeAllIssues",
+      "ns": 4480.0,
+      "min_ns": 4222.0,
+      "max_ns": 5590.0,
+      "bytes": 2022.0,
+      "allocs": 42.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkValidator/Batch/mixed/GoPlayground/RawStruct",
+      "ns": 1964.0,
+      "min_ns": 1890.0,
+      "max_ns": 2656.0,
+      "bytes": 1063.0,
+      "allocs": 38.0,
+      "samples": 5
+    }
+  ]
+}

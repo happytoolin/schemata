@@ -3,6 +3,9 @@ package requests
 
 import velo "github.com/happytoolin/velo"
 import "strconv"
+import "strings"
+import veloJSON "encoding/json/v2"
+import "unicode/utf8"
 
 // Check reports whether every rule passes.
 func (v *Address) Check() bool {
@@ -44,6 +47,11 @@ func (v *Address) Validate() error {
 		return velo.Issue{Path: "" + "/country", Rule: "oneof"}
 	}
 	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *Address) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
 }
 
 // AppendIssues preserves dst and appends up to limit new issues.
@@ -88,6 +96,80 @@ func (v *Address) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	return dst
 }
 
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Address) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	if len(body) <= 1024 {
+		var decoded Address
+		if veloJSONDecodeAddress(body, &decoded) {
+			*v = decoded
+			return nil
+		}
+	}
+	previous := *v
+	*v = Address{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+func veloJSONDecodeAddress(body []byte, dst *Address) bool {
+	p := veloJSONScanner{src: string(body)}
+	if !p.take('{') {
+		return false
+	}
+	if p.take('}') {
+		return p.end()
+	}
+	var seen uint64
+	for {
+		name, ok := p.name()
+		if !ok {
+			return false
+		}
+		switch name {
+		case "city":
+			if seen&(uint64(1)<<0) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 0
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.City = value
+			}
+		case "country":
+			if seen&(uint64(1)<<1) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 1
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.Country = value
+			}
+		default:
+			return false
+		}
+		switch p.separator() {
+		case ',':
+			continue
+		case '}':
+			return p.end()
+		default:
+			return false
+		}
+	}
+}
+
 // Check reports whether every rule passes.
 func (v *Callback) Check() bool {
 	if v == nil {
@@ -108,6 +190,11 @@ func (v *Callback) Validate() error {
 		return velo.Issue{Path: "" + "/url", Rule: "http_url"}
 	}
 	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *Callback) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
 }
 
 // AppendIssues preserves dst and appends up to limit new issues.
@@ -133,12 +220,74 @@ func (v *Callback) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	return dst
 }
 
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Callback) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	if len(body) <= 1024 {
+		var decoded Callback
+		if veloJSONDecodeCallback(body, &decoded) {
+			*v = decoded
+			return nil
+		}
+	}
+	previous := *v
+	*v = Callback{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+func veloJSONDecodeCallback(body []byte, dst *Callback) bool {
+	p := veloJSONScanner{src: string(body)}
+	if !p.take('{') {
+		return false
+	}
+	if p.take('}') {
+		return p.end()
+	}
+	var seen uint64
+	for {
+		name, ok := p.name()
+		if !ok {
+			return false
+		}
+		switch name {
+		case "url":
+			if seen&(uint64(1)<<0) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 0
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.URL = value
+			}
+		default:
+			return false
+		}
+		switch p.separator() {
+		case ',':
+			continue
+		case '}':
+			return p.end()
+		default:
+			return false
+		}
+	}
+}
+
 // Check reports whether every rule passes.
 func (v *Config) Check() bool {
 	if v == nil {
 		return false
 	}
-	veloLength3 := velo.RuneLength(v.Service)
+	veloLength3 := len(v.Service)
 	if !(len(v.Service) > 0) {
 		return false
 	}
@@ -281,6 +430,11 @@ func (v *Config) Validate() error {
 		}
 	}
 	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *Config) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
 }
 
 // AppendIssues preserves dst and appends up to limit new issues.
@@ -445,6 +599,21 @@ func (v *Config) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	return dst
 }
 
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Config) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = Config{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+
 // Check reports whether every rule passes.
 func (v *Payload) Check() bool {
 	if v == nil {
@@ -541,6 +710,11 @@ func (v *Payload) Validate() error {
 	return nil
 }
 
+// ValidateAll returns every failed rule in validation order.
+func (v *Payload) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
 // AppendIssues preserves dst and appends up to limit new issues.
 // A limit of zero is unlimited. A negative limit appends nothing.
 func (v *Payload) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
@@ -631,6 +805,21 @@ func (v *Payload) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	return dst
 }
 
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Payload) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = Payload{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+
 // Check reports whether every rule passes.
 func (v *Person) Check() bool {
 	if v == nil {
@@ -691,6 +880,11 @@ func (v *Person) Validate() error {
 		return velo.Issue{Path: "" + "/address" + "/country", Rule: "oneof"}
 	}
 	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *Person) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
 }
 
 // AppendIssues preserves dst and appends up to limit new issues.
@@ -754,6 +948,21 @@ func (v *Person) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	return dst
 }
 
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Person) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = Person{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+
 // Check reports whether every rule passes.
 func (v *Server) Check() bool {
 	if v == nil {
@@ -783,6 +992,11 @@ func (v *Server) Validate() error {
 		return velo.Issue{Path: "" + "/weight", Rule: "max"}
 	}
 	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *Server) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
 }
 
 // AppendIssues preserves dst and appends up to limit new issues.
@@ -820,12 +1034,91 @@ func (v *Server) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	return dst
 }
 
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Server) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	if len(body) <= 1024 {
+		var decoded Server
+		if veloJSONDecodeServer(body, &decoded) {
+			*v = decoded
+			return nil
+		}
+	}
+	previous := *v
+	*v = Server{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+func veloJSONDecodeServer(body []byte, dst *Server) bool {
+	p := veloJSONScanner{src: string(body)}
+	if !p.take('{') {
+		return false
+	}
+	if p.take('}') {
+		return p.end()
+	}
+	var seen uint64
+	for {
+		name, ok := p.name()
+		if !ok {
+			return false
+		}
+		switch name {
+		case "address":
+			if seen&(uint64(1)<<0) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 0
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.Address = value
+			}
+		case "weight":
+			if seen&(uint64(1)<<1) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 1
+			if !p.null() {
+				raw, ok := p.number()
+				if !ok {
+					return false
+				}
+				parsed, err := strconv.ParseInt(raw, 10, 0)
+				if err != nil {
+					return false
+				}
+				value := int(parsed)
+				dst.Weight = value
+			}
+		default:
+			return false
+		}
+		switch p.separator() {
+		case ',':
+			continue
+		case '}':
+			return p.end()
+		default:
+			return false
+		}
+	}
+}
+
 // Check reports whether every rule passes.
 func (v *Signup) Check() bool {
 	if v == nil {
 		return false
 	}
-	veloLength27 := velo.RuneLength(v.Name)
+	veloLength27 := len(v.Name)
 	if !(len(v.Name) > 0) {
 		return false
 	}
@@ -937,6 +1230,11 @@ func (v *Signup) Validate() error {
 		}
 	}
 	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *Signup) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
 }
 
 // AppendIssues preserves dst and appends up to limit new issues.
@@ -1055,4 +1353,175 @@ func (v *Signup) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		}
 	}
 	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Signup) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = Signup{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+
+type veloJSONScanner struct {
+	src string
+	pos int
+}
+
+func (p *veloJSONScanner) space() {
+	for p.pos < len(p.src) {
+		switch p.src[p.pos] {
+		case ' ', '\n', '\r', '\t':
+			p.pos++
+		default:
+			return
+		}
+	}
+}
+
+func (p *veloJSONScanner) take(c byte) bool {
+	p.space()
+	if p.pos >= len(p.src) || p.src[p.pos] != c {
+		return false
+	}
+	p.pos++
+	return true
+}
+
+func (p *veloJSONScanner) end() bool {
+	p.space()
+	return p.pos == len(p.src)
+}
+
+func (p *veloJSONScanner) string() (string, bool) {
+	if p.pos >= len(p.src) || p.src[p.pos] != '"' {
+		return "", false
+	}
+	p.pos++
+	start := p.pos
+	end := strings.IndexByte(p.src[start:], '"')
+	if end < 0 {
+		return "", false
+	}
+	end += start
+	ASCII := true
+	for i := start; i < end; i++ {
+		c := p.src[i]
+		if c == '\\' || c < 0x20 {
+			return "", false
+		}
+		if c >= 0x80 {
+			ASCII = false
+		}
+	}
+	p.pos = end + 1
+	value := p.src[start:end]
+	return value, ASCII || utf8.ValidString(value)
+}
+
+func (p *veloJSONScanner) name() (string, bool) {
+	p.space()
+	name, ok := p.string()
+	return name, ok && p.take(':')
+}
+
+func (p *veloJSONScanner) field(name string) bool {
+	p.space()
+	if len(p.src)-p.pos < len(name)+2 || p.src[p.pos] != '"' {
+		return false
+	}
+	start := p.pos + 1
+	if p.src[start:start+len(name)] != name || p.src[start+len(name)] != '"' {
+		return false
+	}
+	p.pos = start + len(name) + 1
+	return p.take(':')
+}
+
+func (p *veloJSONScanner) separator() byte {
+	p.space()
+	if p.pos >= len(p.src) {
+		return 0
+	}
+	c := p.src[p.pos]
+	if c != ',' && c != '}' {
+		return 0
+	}
+	p.pos++
+	return c
+}
+
+func (p *veloJSONScanner) null() bool {
+	p.space()
+	if len(p.src)-p.pos < 4 || p.src[p.pos:p.pos+4] != "null" {
+		return false
+	}
+	p.pos += 4
+	return true
+}
+
+func (p *veloJSONScanner) boolean() (bool, bool) {
+	if len(p.src)-p.pos >= 4 && p.src[p.pos:p.pos+4] == "true" {
+		p.pos += 4
+		return true, true
+	}
+	if len(p.src)-p.pos >= 5 && p.src[p.pos:p.pos+5] == "false" {
+		p.pos += 5
+		return false, true
+	}
+	return false, false
+}
+
+func (p *veloJSONScanner) number() (string, bool) {
+	start := p.pos
+	if p.pos < len(p.src) && p.src[p.pos] == '-' {
+		p.pos++
+	}
+	if p.pos >= len(p.src) {
+		return "", false
+	}
+	if p.src[p.pos] == '0' {
+		p.pos++
+		if p.pos < len(p.src) && '0' <= p.src[p.pos] && p.src[p.pos] <= '9' {
+			return "", false
+		}
+	} else {
+		if p.src[p.pos] < '1' || p.src[p.pos] > '9' {
+			return "", false
+		}
+		for p.pos < len(p.src) && '0' <= p.src[p.pos] && p.src[p.pos] <= '9' {
+			p.pos++
+		}
+	}
+	if p.pos < len(p.src) && p.src[p.pos] == '.' {
+		p.pos++
+		digits := p.pos
+		for p.pos < len(p.src) && '0' <= p.src[p.pos] && p.src[p.pos] <= '9' {
+			p.pos++
+		}
+		if p.pos == digits {
+			return "", false
+		}
+	}
+	if p.pos < len(p.src) && (p.src[p.pos] == 'e' || p.src[p.pos] == 'E') {
+		p.pos++
+		if p.pos < len(p.src) && (p.src[p.pos] == '+' || p.src[p.pos] == '-') {
+			p.pos++
+		}
+		digits := p.pos
+		for p.pos < len(p.src) && '0' <= p.src[p.pos] && p.src[p.pos] <= '9' {
+			p.pos++
+		}
+		if p.pos == digits {
+			return "", false
+		}
+	}
+	return p.src[start:p.pos], true
 }

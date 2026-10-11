@@ -3,11 +3,15 @@ package velo
 import (
 	"fmt"
 	"math"
+	"net/mail"
+	"net/netip"
+	"net/url"
 	"regexp"
 	"slices"
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 )
 
 func TestChecks(t *testing.T) {
@@ -100,6 +104,136 @@ func TestChecks(t *testing.T) {
 		}
 	}
 }
+
+func TestEmailParity(t *testing.T) {
+	parts := []string{""}
+	for length := range 4 {
+		if length == 0 {
+			continue
+		}
+		for n := range 1 << (2 * length) {
+			v := n
+			var part [4]byte
+			for i := range length {
+				part[i] = "aA0."[v&3]
+				v >>= 2
+			}
+			parts = append(parts, string(part[:length]))
+		}
+	}
+	for _, local := range parts {
+		for _, domain := range parts {
+			s := local + "@" + domain
+			a, err := mail.ParseAddress(s)
+			want := err == nil && a.Name == "" && a.Address == s
+			if got := Email(s); got != want {
+				t.Fatalf("Email(%q)=%t, mail.ParseAddress=%t", s, got, want)
+			}
+		}
+	}
+	for _, s := range []string{"first.last@example.com", "user+tag@example.com", "a@localhost", "用户@example.com", "Name <a@example.com>", "a..b@example.com", "a@example-.com", "a@a_b", "a@a@b", "a\xff@example.com"} {
+		a, err := mail.ParseAddress(s)
+		want := err == nil && a.Name == "" && a.Address == s
+		if got := Email(s); got != want {
+			t.Fatalf("Email(%q)=%t, mail.ParseAddress=%t", s, got, want)
+		}
+	}
+}
+
+func FuzzEmailParity(f *testing.F) {
+	for _, s := range []string{"user@example.com", "first.last@example.com", "a@localhost", "用户@example.com", "Name <a@example.com>", "a..b@example.com", "a\xff@example.com"} {
+		f.Add(s)
+	}
+	f.Fuzz(func(t *testing.T, s string) {
+		a, err := mail.ParseAddress(s)
+		want := err == nil && a.Name == "" && a.Address == s
+		if got := Email(s); got != want {
+			t.Fatalf("Email(%q)=%t, mail.ParseAddress=%t", s, got, want)
+		}
+	})
+}
+
+func TestHTTPURLParity(t *testing.T) {
+	for _, scheme := range []string{"http://", "https://", "HTTP://", "ftp://"} {
+		for _, host := range []string{"a", "localhost", "example.com", "A0.b2", "192.0.2.1", "a..b", ".a", "a.", "a-b", "a:80", "user@a", "[::1]", ""} {
+			for _, path := range []string{"", "/", "/hook", "/a-b_0.~", "/a/b", "/a?x=1", "/a#fragment", "/%xx", "/a\n"} {
+				s := scheme + host + path
+				u, err := url.Parse(s)
+				want := err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != "" && u.User == nil
+				if got := HTTPURL(s); got != want {
+					t.Fatalf("HTTPURL(%q)=%t, url.Parse=%t", s, got, want)
+				}
+			}
+		}
+	}
+}
+
+func FuzzHTTPURLParity(f *testing.F) {
+	for _, s := range []string{"https://example.com/hook", "http://localhost", "https://example.com/a?q=b#c", "https://user@example.com", "https://[2001:db8::1]/", "https://example.com/%xx"} {
+		f.Add(s)
+	}
+	f.Fuzz(func(t *testing.T, s string) {
+		u, err := url.Parse(s)
+		want := err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != "" && u.User == nil
+		if got := HTTPURL(s); got != want {
+			t.Fatalf("HTTPURL(%q)=%t, url.Parse=%t", s, got, want)
+		}
+	})
+}
+
+func FuzzRuneLengthParity(f *testing.F) {
+	for _, s := range []string{"", "User0001", "東京チーム", "🙂界a", "abc\xffdef", strings.Repeat("a", 64), strings.Repeat("a", 65), strings.Repeat("界", 256)} {
+		f.Add(s)
+	}
+	f.Fuzz(func(t *testing.T, s string) {
+		want := -1
+		if utf8.ValidString(s) {
+			want = utf8.RuneCountInString(s)
+		}
+		if got := RuneLength(s); got != want {
+			t.Fatalf("RuneLength(%q)=%d, want %d", s, got, want)
+		}
+	})
+}
+
+func TestIPv4Parity(t *testing.T) {
+	parts := []string{"", "0", "1", "9", "10", "99", "100", "255", "256", "00", "01", "001", "-1", "+1", "999", "1000"}
+	for _, a := range parts {
+		for _, b := range parts {
+			for _, c := range parts {
+				for _, d := range parts {
+					s := a + "." + b + "." + c + "." + d
+					addr, err := netip.ParseAddr(s)
+					want := err == nil && addr.Is4()
+					if got := IPv4(s); got != want {
+						t.Fatalf("IPv4(%q)=%t, netip.ParseAddr=%t", s, got, want)
+					}
+				}
+			}
+		}
+	}
+	for _, s := range []string{"192.0.2.1", "0.0.0.0", "255.255.255.255", "::ffff:192.0.2.1", "1.2.3.4:80", "1.2.3.4%zone", "1.2.3.4\n", "1.2.3.\xff"} {
+		addr, err := netip.ParseAddr(s)
+		want := err == nil && addr.Is4()
+		if got := IPv4(s); got != want {
+			t.Fatalf("IPv4(%q)=%t, netip.ParseAddr=%t", s, got, want)
+		}
+	}
+}
+
+func FuzzIPv4Parity(f *testing.F) {
+	for _, s := range []string{"192.0.2.1", "0.0.0.0", "255.255.255.255", "01.2.3.4", "256.1.1.1", "::ffff:192.0.2.1", "1.2.3.4:80"} {
+		f.Add(s)
+	}
+	f.Fuzz(func(t *testing.T, s string) {
+		addr, err := netip.ParseAddr(s)
+		want := err == nil && addr.Is4()
+		if got := IPv4(s); got != want {
+			t.Fatalf("IPv4(%q)=%t, netip.ParseAddr=%t", s, got, want)
+		}
+	})
+}
+
 func FuzzPredicates(f *testing.F) {
 	alnum := regexp.MustCompile(`^[A-Za-z0-9]*$`)
 	hex := regexp.MustCompile(`^[a-fA-F0-9]+$`)

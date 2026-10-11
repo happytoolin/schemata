@@ -1,0 +1,262 @@
+2026-09-26T12:36:41Z
+go version go1.27.1 darwin/arm64
+darwin
+arm64
+
+github.com/go-playground/validator/v10 v10.30.5
+Darwin arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkValidator/Text/valid/Velo/AllIssues         	 2004964	       113.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Text/valid/Velo/DecodeAllIssues   	  287906	       976.5 ns/op	     192 B/op	       1 allocs/op
+BenchmarkValidator/Text/valid/GoPlayground/AllIssues 	  172839	      1677 ns/op	     192 B/op	      12 allocs/op
+BenchmarkValidator/Text/valid/GoPlayground/DecodeAllIssues         	   88177	      2939 ns/op	     384 B/op	      13 allocs/op
+BenchmarkValidator/Text/valid/GoPlayground/RawStruct               	  169924	      1770 ns/op	     192 B/op	      12 allocs/op
+BenchmarkValidator/Text/invalid/Velo/AllIssues                     	 2019708	       116.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Text/invalid/Velo/DecodeAllIssues               	  278434	      1037 ns/op	     200 B/op	       2 allocs/op
+BenchmarkValidator/Text/invalid/GoPlayground/AllIssues             	  110655	      2009 ns/op	     552 B/op	      22 allocs/op
+BenchmarkValidator/Text/invalid/GoPlayground/DecodeAllIssues       	   79825	      3104 ns/op	     752 B/op	      24 allocs/op
+BenchmarkValidator/Text/invalid/GoPlayground/RawStruct             	  134834	      2047 ns/op	     544 B/op	      20 allocs/op
+BenchmarkValidator/Text/mixed/Velo/AllIssues                       	 2112297	       114.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Text/mixed/Velo/DecodeAllIssues                 	  226501	      1143 ns/op	     194 B/op	       1 allocs/op
+BenchmarkValidator/Text/mixed/GoPlayground/AllIssues               	  133851	      2107 ns/op	     282 B/op	      14 allocs/op
+BenchmarkValidator/Text/mixed/GoPlayground/DecodeAllIssues         	   77667	      3427 ns/op	     476 B/op	      15 allocs/op
+BenchmarkValidator/Text/mixed/GoPlayground/RawStruct               	  126511	      2213 ns/op	     280 B/op	      14 allocs/op
+BenchmarkValidator/Bounds/valid/Velo/AllIssues                     	35418472	         6.968 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Bounds/valid/Velo/DecodeAllIssues               	  285956	      1041 ns/op	     128 B/op	       1 allocs/op
+BenchmarkValidator/Bounds/valid/GoPlayground/AllIssues             	  157546	      1620 ns/op	     664 B/op	      21 allocs/op
+BenchmarkValidator/Bounds/valid/GoPlayground/DecodeAllIssues       	   88550	      2737 ns/op	     792 B/op	      22 allocs/op
+BenchmarkValidator/Bounds/valid/GoPlayground/RawStruct             	  199208	      1414 ns/op	     664 B/op	      21 allocs/op
+BenchmarkValidator/Bounds/invalid/Velo/AllIssues                   	28465390	         8.324 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Bounds/invalid/Velo/DecodeAllIssues             	  304088	       976.7 ns/op	     128 B/op	       1 allocs/op
+BenchmarkValidator/Bounds/invalid/GoPlayground/AllIssues           	  158200	      1681 ns/op	    1016 B/op	      31 allocs/op
+BenchmarkValidator/Bounds/invalid/GoPlayground/DecodeAllIssues     	   91596	      2796 ns/op	    1144 B/op	      32 allocs/op
+BenchmarkValidator/Bounds/invalid/GoPlayground/RawStruct           	  141399	      1608 ns/op	    1000 B/op	      29 allocs/op
+BenchmarkValidator/Bounds/mixed/Velo/AllIssues                     	35305368	         7.565 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Bounds/mixed/Velo/DecodeAllIssues               	  218846	      1034 ns/op	     128 B/op	       1 allocs/op
+BenchmarkValidator/Bounds/mixed/GoPlayground/AllIssues             	  203240	      1429 ns/op	     752 B/op	      23 allocs/op
+BenchmarkValidator/Bounds/mixed/GoPlayground/DecodeAllIssues       	   97154	      2427 ns/op	     880 B/op	      24 allocs/op
+BenchmarkValidator/Bounds/mixed/GoPlayground/RawStruct             	  160036	      1277 ns/op	     748 B/op	      23 allocs/op
+BenchmarkValidator/Batch/valid/Velo/AllIssues                      	 1805487	       131.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Batch/valid/Velo/DecodeAllIssues                	  119055	      2111 ns/op	     944 B/op	       4 allocs/op
+BenchmarkValidator/Batch/valid/GoPlayground/AllIssues              	  139371	      2041 ns/op	     968 B/op	      36 allocs/op
+BenchmarkValidator/Batch/valid/GoPlayground/DecodeAllIssues        	   59220	      4055 ns/op	    1912 B/op	      40 allocs/op
+BenchmarkValidator/Batch/valid/GoPlayground/RawStruct              	  139020	      1959 ns/op	     968 B/op	      36 allocs/op
+BenchmarkValidator/Batch/invalid/Velo/AllIssues                    	 1305057	       190.3 ns/op	      29 B/op	       1 allocs/op
+BenchmarkValidator/Batch/invalid/Velo/DecodeAllIssues              	  108925	      2840 ns/op	     978 B/op	       5 allocs/op
+BenchmarkValidator/Batch/invalid/GoPlayground/AllIssues            	   88788	      2786 ns/op	    1406 B/op	      47 allocs/op
+BenchmarkValidator/Batch/invalid/GoPlayground/DecodeAllIssues      	   40282	      5412 ns/op	    2354 B/op	      51 allocs/op
+BenchmarkValidator/Batch/invalid/GoPlayground/RawStruct            	  111876	      2248 ns/op	    1348 B/op	      44 allocs/op
+BenchmarkValidator/Batch/mixed/Velo/AllIssues                      	 1738113	       137.9 ns/op	       7 B/op	       0 allocs/op
+BenchmarkValidator/Batch/mixed/Velo/DecodeAllIssues                	   99996	      2464 ns/op	     952 B/op	       4 allocs/op
+BenchmarkValidator/Batch/mixed/GoPlayground/AllIssues              	  115690	      2182 ns/op	    1077 B/op	      38 allocs/op
+BenchmarkValidator/Batch/mixed/GoPlayground/DecodeAllIssues        	   49536	      5590 ns/op	    2022 B/op	      42 allocs/op
+BenchmarkValidator/Batch/mixed/GoPlayground/RawStruct              	   89143	      2656 ns/op	    1063 B/op	      38 allocs/op
+PASS
+ok  	github.com/happytoolin/velo/benchmarks/validator	11.854s
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkValidator/Text/valid/Velo/AllIssues         	 2054253	       117.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Text/valid/Velo/DecodeAllIssues   	  199329	      1156 ns/op	     192 B/op	       1 allocs/op
+BenchmarkValidator/Text/valid/GoPlayground/AllIssues 	  143996	      1800 ns/op	     192 B/op	      12 allocs/op
+BenchmarkValidator/Text/valid/GoPlayground/DecodeAllIssues         	   86299	      2791 ns/op	     384 B/op	      13 allocs/op
+BenchmarkValidator/Text/valid/GoPlayground/RawStruct               	  183534	      1679 ns/op	     192 B/op	      12 allocs/op
+BenchmarkValidator/Text/invalid/Velo/AllIssues                     	 2032500	       120.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Text/invalid/Velo/DecodeAllIssues               	  282458	      1103 ns/op	     200 B/op	       2 allocs/op
+BenchmarkValidator/Text/invalid/GoPlayground/AllIssues             	  106514	      2305 ns/op	     552 B/op	      22 allocs/op
+BenchmarkValidator/Text/invalid/GoPlayground/DecodeAllIssues       	   78015	      3294 ns/op	     752 B/op	      24 allocs/op
+BenchmarkValidator/Text/invalid/GoPlayground/RawStruct             	  122110	      2160 ns/op	     544 B/op	      20 allocs/op
+BenchmarkValidator/Text/mixed/Velo/AllIssues                       	 1888332	       128.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Text/mixed/Velo/DecodeAllIssues                 	  214404	      1197 ns/op	     194 B/op	       1 allocs/op
+BenchmarkValidator/Text/mixed/GoPlayground/AllIssues               	  135949	      2064 ns/op	     282 B/op	      14 allocs/op
+BenchmarkValidator/Text/mixed/GoPlayground/DecodeAllIssues         	   85087	      3342 ns/op	     476 B/op	      15 allocs/op
+BenchmarkValidator/Text/mixed/GoPlayground/RawStruct               	  113062	      2195 ns/op	     280 B/op	      14 allocs/op
+BenchmarkValidator/Bounds/valid/Velo/AllIssues                     	32197839	         7.287 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Bounds/valid/Velo/DecodeAllIssues               	  277287	       976.0 ns/op	     128 B/op	       1 allocs/op
+BenchmarkValidator/Bounds/valid/GoPlayground/AllIssues             	  196836	      1401 ns/op	     664 B/op	      21 allocs/op
+BenchmarkValidator/Bounds/valid/GoPlayground/DecodeAllIssues       	  107020	      2536 ns/op	     792 B/op	      22 allocs/op
+BenchmarkValidator/Bounds/valid/GoPlayground/RawStruct             	  202059	      1300 ns/op	     664 B/op	      21 allocs/op
+BenchmarkValidator/Bounds/invalid/Velo/AllIssues                   	33508830	         7.873 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Bounds/invalid/Velo/DecodeAllIssues             	  262149	       969.7 ns/op	     128 B/op	       1 allocs/op
+BenchmarkValidator/Bounds/invalid/GoPlayground/AllIssues           	  183649	      1610 ns/op	    1016 B/op	      31 allocs/op
+BenchmarkValidator/Bounds/invalid/GoPlayground/DecodeAllIssues     	  100140	      2648 ns/op	    1144 B/op	      32 allocs/op
+BenchmarkValidator/Bounds/invalid/GoPlayground/RawStruct           	  153392	      2022 ns/op	    1000 B/op	      29 allocs/op
+BenchmarkValidator/Bounds/mixed/Velo/AllIssues                     	30825712	         8.437 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Bounds/mixed/Velo/DecodeAllIssues               	  235987	      1156 ns/op	     128 B/op	       1 allocs/op
+BenchmarkValidator/Bounds/mixed/GoPlayground/AllIssues             	   73808	      2762 ns/op	     752 B/op	      23 allocs/op
+BenchmarkValidator/Bounds/mixed/GoPlayground/DecodeAllIssues       	   87525	      2498 ns/op	     880 B/op	      24 allocs/op
+BenchmarkValidator/Bounds/mixed/GoPlayground/RawStruct             	  189415	      1348 ns/op	     748 B/op	      23 allocs/op
+BenchmarkValidator/Batch/valid/Velo/AllIssues                      	 1827121	       134.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Batch/valid/Velo/DecodeAllIssues                	  101601	      2425 ns/op	     944 B/op	       4 allocs/op
+BenchmarkValidator/Batch/valid/GoPlayground/AllIssues              	  122190	      2073 ns/op	     968 B/op	      36 allocs/op
+BenchmarkValidator/Batch/valid/GoPlayground/DecodeAllIssues        	   59451	      4518 ns/op	    1912 B/op	      40 allocs/op
+BenchmarkValidator/Batch/valid/GoPlayground/RawStruct              	  112762	      2138 ns/op	     968 B/op	      36 allocs/op
+BenchmarkValidator/Batch/invalid/Velo/AllIssues                    	 1426717	       168.2 ns/op	      29 B/op	       1 allocs/op
+BenchmarkValidator/Batch/invalid/Velo/DecodeAllIssues              	  103846	      2467 ns/op	     978 B/op	       5 allocs/op
+BenchmarkValidator/Batch/invalid/GoPlayground/AllIssues            	  106030	      2323 ns/op	    1406 B/op	      47 allocs/op
+BenchmarkValidator/Batch/invalid/GoPlayground/DecodeAllIssues      	   46800	      4817 ns/op	    2354 B/op	      51 allocs/op
+BenchmarkValidator/Batch/invalid/GoPlayground/RawStruct            	  112905	      2126 ns/op	    1348 B/op	      44 allocs/op
+BenchmarkValidator/Batch/mixed/Velo/AllIssues                      	 1550140	       158.9 ns/op	       7 B/op	       0 allocs/op
+BenchmarkValidator/Batch/mixed/Velo/DecodeAllIssues                	   89635	      2478 ns/op	     952 B/op	       4 allocs/op
+BenchmarkValidator/Batch/mixed/GoPlayground/AllIssues              	  107632	      2572 ns/op	    1077 B/op	      38 allocs/op
+BenchmarkValidator/Batch/mixed/GoPlayground/DecodeAllIssues        	   48264	      4801 ns/op	    2022 B/op	      42 allocs/op
+BenchmarkValidator/Batch/mixed/GoPlayground/RawStruct              	   92616	      2410 ns/op	    1063 B/op	      38 allocs/op
+PASS
+ok  	github.com/happytoolin/velo/benchmarks/validator	11.760s
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkValidator/Text/valid/Velo/AllIssues         	 1777758	       126.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Text/valid/Velo/DecodeAllIssues   	  281929	      1009 ns/op	     192 B/op	       1 allocs/op
+BenchmarkValidator/Text/valid/GoPlayground/AllIssues 	  134352	      1760 ns/op	     192 B/op	      12 allocs/op
+BenchmarkValidator/Text/valid/GoPlayground/DecodeAllIssues         	   88041	      2619 ns/op	     384 B/op	      13 allocs/op
+BenchmarkValidator/Text/valid/GoPlayground/RawStruct               	  144946	      1767 ns/op	     192 B/op	      12 allocs/op
+BenchmarkValidator/Text/invalid/Velo/AllIssues                     	 2090617	       113.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Text/invalid/Velo/DecodeAllIssues               	  239874	      1060 ns/op	     200 B/op	       2 allocs/op
+BenchmarkValidator/Text/invalid/GoPlayground/AllIssues             	  127170	      1947 ns/op	     552 B/op	      22 allocs/op
+BenchmarkValidator/Text/invalid/GoPlayground/DecodeAllIssues       	   83451	      3100 ns/op	     752 B/op	      24 allocs/op
+BenchmarkValidator/Text/invalid/GoPlayground/RawStruct             	  144988	      1898 ns/op	     544 B/op	      20 allocs/op
+BenchmarkValidator/Text/mixed/Velo/AllIssues                       	 2169922	       111.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Text/mixed/Velo/DecodeAllIssues                 	  243877	      1017 ns/op	     194 B/op	       1 allocs/op
+BenchmarkValidator/Text/mixed/GoPlayground/AllIssues               	  145293	      1756 ns/op	     282 B/op	      14 allocs/op
+BenchmarkValidator/Text/mixed/GoPlayground/DecodeAllIssues         	   94059	      2710 ns/op	     476 B/op	      15 allocs/op
+BenchmarkValidator/Text/mixed/GoPlayground/RawStruct               	  119948	      1806 ns/op	     280 B/op	      14 allocs/op
+BenchmarkValidator/Bounds/valid/Velo/AllIssues                     	38188180	         5.943 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Bounds/valid/Velo/DecodeAllIssues               	  262455	       956.9 ns/op	     128 B/op	       1 allocs/op
+BenchmarkValidator/Bounds/valid/GoPlayground/AllIssues             	  193344	      1290 ns/op	     664 B/op	      21 allocs/op
+BenchmarkValidator/Bounds/valid/GoPlayground/DecodeAllIssues       	  120276	      2269 ns/op	     792 B/op	      22 allocs/op
+BenchmarkValidator/Bounds/valid/GoPlayground/RawStruct             	  193947	      1238 ns/op	     664 B/op	      21 allocs/op
+BenchmarkValidator/Bounds/invalid/Velo/AllIssues                   	28540424	         8.114 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Bounds/invalid/Velo/DecodeAllIssues             	  290806	       956.0 ns/op	     128 B/op	       1 allocs/op
+BenchmarkValidator/Bounds/invalid/GoPlayground/AllIssues           	  124075	      1695 ns/op	    1016 B/op	      31 allocs/op
+BenchmarkValidator/Bounds/invalid/GoPlayground/DecodeAllIssues     	   88645	      2602 ns/op	    1144 B/op	      32 allocs/op
+BenchmarkValidator/Bounds/invalid/GoPlayground/RawStruct           	  179382	      1476 ns/op	    1000 B/op	      29 allocs/op
+BenchmarkValidator/Bounds/mixed/Velo/AllIssues                     	33875773	         6.412 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Bounds/mixed/Velo/DecodeAllIssues               	  280240	       953.9 ns/op	     128 B/op	       1 allocs/op
+BenchmarkValidator/Bounds/mixed/GoPlayground/AllIssues             	  200349	      1446 ns/op	     752 B/op	      23 allocs/op
+BenchmarkValidator/Bounds/mixed/GoPlayground/DecodeAllIssues       	  100075	      2506 ns/op	     880 B/op	      24 allocs/op
+BenchmarkValidator/Bounds/mixed/GoPlayground/RawStruct             	  177542	      1527 ns/op	     748 B/op	      23 allocs/op
+BenchmarkValidator/Batch/valid/Velo/AllIssues                      	 1596165	       146.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Batch/valid/Velo/DecodeAllIssues                	   97513	      2400 ns/op	     944 B/op	       4 allocs/op
+BenchmarkValidator/Batch/valid/GoPlayground/AllIssues              	  116917	      2128 ns/op	     968 B/op	      36 allocs/op
+BenchmarkValidator/Batch/valid/GoPlayground/DecodeAllIssues        	   39970	      9209 ns/op	    1912 B/op	      40 allocs/op
+BenchmarkValidator/Batch/valid/GoPlayground/RawStruct              	  106951	      2208 ns/op	     968 B/op	      36 allocs/op
+BenchmarkValidator/Batch/invalid/Velo/AllIssues                    	 1354005	       179.1 ns/op	      29 B/op	       1 allocs/op
+BenchmarkValidator/Batch/invalid/Velo/DecodeAllIssues              	  101599	      2498 ns/op	     978 B/op	       5 allocs/op
+BenchmarkValidator/Batch/invalid/GoPlayground/AllIssues            	   94084	      2967 ns/op	    1406 B/op	      47 allocs/op
+BenchmarkValidator/Batch/invalid/GoPlayground/DecodeAllIssues      	   49058	      4669 ns/op	    2354 B/op	      51 allocs/op
+BenchmarkValidator/Batch/invalid/GoPlayground/RawStruct            	   75596	      2833 ns/op	    1348 B/op	      44 allocs/op
+BenchmarkValidator/Batch/mixed/Velo/AllIssues                      	 1544355	       150.4 ns/op	       7 B/op	       0 allocs/op
+BenchmarkValidator/Batch/mixed/Velo/DecodeAllIssues                	  114325	      2680 ns/op	     952 B/op	       4 allocs/op
+BenchmarkValidator/Batch/mixed/GoPlayground/AllIssues              	  121494	      2118 ns/op	    1077 B/op	      38 allocs/op
+BenchmarkValidator/Batch/mixed/GoPlayground/DecodeAllIssues        	   54990	      4480 ns/op	    2022 B/op	      42 allocs/op
+BenchmarkValidator/Batch/mixed/GoPlayground/RawStruct              	  138614	      1964 ns/op	    1063 B/op	      38 allocs/op
+PASS
+ok  	github.com/happytoolin/velo/benchmarks/validator	11.638s
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkValidator/Text/valid/Velo/AllIssues         	 1651234	       132.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Text/valid/Velo/DecodeAllIssues   	  282171	       953.9 ns/op	     192 B/op	       1 allocs/op
+BenchmarkValidator/Text/valid/GoPlayground/AllIssues 	  159752	      1678 ns/op	     192 B/op	      12 allocs/op
+BenchmarkValidator/Text/valid/GoPlayground/DecodeAllIssues         	   95980	      2825 ns/op	     384 B/op	      13 allocs/op
+BenchmarkValidator/Text/valid/GoPlayground/RawStruct               	  162608	      1688 ns/op	     192 B/op	      12 allocs/op
+BenchmarkValidator/Text/invalid/Velo/AllIssues                     	 2101192	       112.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Text/invalid/Velo/DecodeAllIssues               	  240169	      1055 ns/op	     200 B/op	       2 allocs/op
+BenchmarkValidator/Text/invalid/GoPlayground/AllIssues             	  112456	      1990 ns/op	     552 B/op	      22 allocs/op
+BenchmarkValidator/Text/invalid/GoPlayground/DecodeAllIssues       	   80578	      3003 ns/op	     752 B/op	      24 allocs/op
+BenchmarkValidator/Text/invalid/GoPlayground/RawStruct             	  124376	      1777 ns/op	     544 B/op	      20 allocs/op
+BenchmarkValidator/Text/mixed/Velo/AllIssues                       	 2123702	       110.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Text/mixed/Velo/DecodeAllIssues                 	  258607	       980.1 ns/op	     194 B/op	       1 allocs/op
+BenchmarkValidator/Text/mixed/GoPlayground/AllIssues               	  163681	      1691 ns/op	     282 B/op	      14 allocs/op
+BenchmarkValidator/Text/mixed/GoPlayground/DecodeAllIssues         	   94112	      2853 ns/op	     476 B/op	      15 allocs/op
+BenchmarkValidator/Text/mixed/GoPlayground/RawStruct               	  160539	      1729 ns/op	     280 B/op	      14 allocs/op
+BenchmarkValidator/Bounds/valid/Velo/AllIssues                     	43222153	         6.291 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Bounds/valid/Velo/DecodeAllIssues               	  215853	       928.6 ns/op	     128 B/op	       1 allocs/op
+BenchmarkValidator/Bounds/valid/GoPlayground/AllIssues             	  208191	      1205 ns/op	     664 B/op	      21 allocs/op
+BenchmarkValidator/Bounds/valid/GoPlayground/DecodeAllIssues       	  105516	      2265 ns/op	     792 B/op	      22 allocs/op
+BenchmarkValidator/Bounds/valid/GoPlayground/RawStruct             	  208730	      1189 ns/op	     664 B/op	      21 allocs/op
+BenchmarkValidator/Bounds/invalid/Velo/AllIssues                   	31691710	         7.741 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Bounds/invalid/Velo/DecodeAllIssues             	  273912	       890.0 ns/op	     128 B/op	       1 allocs/op
+BenchmarkValidator/Bounds/invalid/GoPlayground/AllIssues           	  171444	      1545 ns/op	    1016 B/op	      31 allocs/op
+BenchmarkValidator/Bounds/invalid/GoPlayground/DecodeAllIssues     	   80022	      2713 ns/op	    1144 B/op	      32 allocs/op
+BenchmarkValidator/Bounds/invalid/GoPlayground/RawStruct           	  179162	      1426 ns/op	    1000 B/op	      29 allocs/op
+BenchmarkValidator/Bounds/mixed/Velo/AllIssues                     	40310158	         6.362 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Bounds/mixed/Velo/DecodeAllIssues               	  253502	       926.6 ns/op	     128 B/op	       1 allocs/op
+BenchmarkValidator/Bounds/mixed/GoPlayground/AllIssues             	  167968	      1323 ns/op	     752 B/op	      23 allocs/op
+BenchmarkValidator/Bounds/mixed/GoPlayground/DecodeAllIssues       	  107278	      2309 ns/op	     880 B/op	      24 allocs/op
+BenchmarkValidator/Bounds/mixed/GoPlayground/RawStruct             	  222422	      1225 ns/op	     748 B/op	      23 allocs/op
+BenchmarkValidator/Batch/valid/Velo/AllIssues                      	 1893331	       125.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Batch/valid/Velo/DecodeAllIssues                	   92473	      2182 ns/op	     944 B/op	       4 allocs/op
+BenchmarkValidator/Batch/valid/GoPlayground/AllIssues              	  158516	      1632 ns/op	     968 B/op	      36 allocs/op
+BenchmarkValidator/Batch/valid/GoPlayground/DecodeAllIssues        	   63902	      3925 ns/op	    1912 B/op	      40 allocs/op
+BenchmarkValidator/Batch/valid/GoPlayground/RawStruct              	  143670	      1805 ns/op	     968 B/op	      36 allocs/op
+BenchmarkValidator/Batch/invalid/Velo/AllIssues                    	 1446298	       166.3 ns/op	      29 B/op	       1 allocs/op
+BenchmarkValidator/Batch/invalid/Velo/DecodeAllIssues              	  100189	      2326 ns/op	     978 B/op	       5 allocs/op
+BenchmarkValidator/Batch/invalid/GoPlayground/AllIssues            	  107546	      2283 ns/op	    1406 B/op	      47 allocs/op
+BenchmarkValidator/Batch/invalid/GoPlayground/DecodeAllIssues      	   54390	      4325 ns/op	    2354 B/op	      51 allocs/op
+BenchmarkValidator/Batch/invalid/GoPlayground/RawStruct            	  118168	      2054 ns/op	    1348 B/op	      44 allocs/op
+BenchmarkValidator/Batch/mixed/Velo/AllIssues                      	 1750368	       141.3 ns/op	       7 B/op	       0 allocs/op
+BenchmarkValidator/Batch/mixed/Velo/DecodeAllIssues                	   94789	      2434 ns/op	     952 B/op	       4 allocs/op
+BenchmarkValidator/Batch/mixed/GoPlayground/AllIssues              	  135591	      1989 ns/op	    1077 B/op	      38 allocs/op
+BenchmarkValidator/Batch/mixed/GoPlayground/DecodeAllIssues        	   55882	      4468 ns/op	    2022 B/op	      42 allocs/op
+BenchmarkValidator/Batch/mixed/GoPlayground/RawStruct              	  116730	      1890 ns/op	    1063 B/op	      38 allocs/op
+PASS
+ok  	github.com/happytoolin/velo/benchmarks/validator	11.659s
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkValidator/Text/valid/Velo/AllIssues         	 2296047	       105.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Text/valid/Velo/DecodeAllIssues   	  249189	       948.5 ns/op	     192 B/op	       1 allocs/op
+BenchmarkValidator/Text/valid/GoPlayground/AllIssues 	  138952	      1661 ns/op	     192 B/op	      12 allocs/op
+BenchmarkValidator/Text/valid/GoPlayground/DecodeAllIssues         	   97238	      2522 ns/op	     384 B/op	      13 allocs/op
+BenchmarkValidator/Text/valid/GoPlayground/RawStruct               	  177538	      2212 ns/op	     192 B/op	      12 allocs/op
+BenchmarkValidator/Text/invalid/Velo/AllIssues                     	 2115580	       112.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Text/invalid/Velo/DecodeAllIssues               	  270451	      1049 ns/op	     200 B/op	       2 allocs/op
+BenchmarkValidator/Text/invalid/GoPlayground/AllIssues             	  121172	      1911 ns/op	     552 B/op	      22 allocs/op
+BenchmarkValidator/Text/invalid/GoPlayground/DecodeAllIssues       	   77552	      3036 ns/op	     752 B/op	      24 allocs/op
+BenchmarkValidator/Text/invalid/GoPlayground/RawStruct             	  133287	      1809 ns/op	     544 B/op	      20 allocs/op
+BenchmarkValidator/Text/mixed/Velo/AllIssues                       	 2139073	       108.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Text/mixed/Velo/DecodeAllIssues                 	  275787	       998.4 ns/op	     194 B/op	       1 allocs/op
+BenchmarkValidator/Text/mixed/GoPlayground/AllIssues               	  150982	      1692 ns/op	     282 B/op	      14 allocs/op
+BenchmarkValidator/Text/mixed/GoPlayground/DecodeAllIssues         	  104631	      2536 ns/op	     476 B/op	      15 allocs/op
+BenchmarkValidator/Text/mixed/GoPlayground/RawStruct               	  134118	      1828 ns/op	     280 B/op	      14 allocs/op
+BenchmarkValidator/Bounds/valid/Velo/AllIssues                     	41910416	         5.952 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Bounds/valid/Velo/DecodeAllIssues               	  289410	       900.0 ns/op	     128 B/op	       1 allocs/op
+BenchmarkValidator/Bounds/valid/GoPlayground/AllIssues             	  209002	      1225 ns/op	     664 B/op	      21 allocs/op
+BenchmarkValidator/Bounds/valid/GoPlayground/DecodeAllIssues       	  111081	      2157 ns/op	     792 B/op	      22 allocs/op
+BenchmarkValidator/Bounds/valid/GoPlayground/RawStruct             	  222978	      1165 ns/op	     664 B/op	      21 allocs/op
+BenchmarkValidator/Bounds/invalid/Velo/AllIssues                   	31763888	         7.566 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Bounds/invalid/Velo/DecodeAllIssues             	  310851	       912.3 ns/op	     128 B/op	       1 allocs/op
+BenchmarkValidator/Bounds/invalid/GoPlayground/AllIssues           	  147370	      1505 ns/op	    1016 B/op	      31 allocs/op
+BenchmarkValidator/Bounds/invalid/GoPlayground/DecodeAllIssues     	  103176	      2503 ns/op	    1144 B/op	      32 allocs/op
+BenchmarkValidator/Bounds/invalid/GoPlayground/RawStruct           	  173388	      1514 ns/op	    1000 B/op	      29 allocs/op
+BenchmarkValidator/Bounds/mixed/Velo/AllIssues                     	35071069	         7.318 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Bounds/mixed/Velo/DecodeAllIssues               	  255945	       919.1 ns/op	     128 B/op	       1 allocs/op
+BenchmarkValidator/Bounds/mixed/GoPlayground/AllIssues             	  214660	      1207 ns/op	     752 B/op	      23 allocs/op
+BenchmarkValidator/Bounds/mixed/GoPlayground/DecodeAllIssues       	  115966	      2194 ns/op	     880 B/op	      24 allocs/op
+BenchmarkValidator/Bounds/mixed/GoPlayground/RawStruct             	  196398	      1207 ns/op	     748 B/op	      23 allocs/op
+BenchmarkValidator/Batch/valid/Velo/AllIssues                      	 1914114	       126.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidator/Batch/valid/Velo/DecodeAllIssues                	  119106	      2191 ns/op	     944 B/op	       4 allocs/op
+BenchmarkValidator/Batch/valid/GoPlayground/AllIssues              	  144759	      1737 ns/op	     968 B/op	      36 allocs/op
+BenchmarkValidator/Batch/valid/GoPlayground/DecodeAllIssues        	   58004	      4160 ns/op	    1912 B/op	      40 allocs/op
+BenchmarkValidator/Batch/valid/GoPlayground/RawStruct              	  122491	      1759 ns/op	     968 B/op	      36 allocs/op
+BenchmarkValidator/Batch/invalid/Velo/AllIssues                    	 1568262	       154.1 ns/op	      29 B/op	       1 allocs/op
+BenchmarkValidator/Batch/invalid/Velo/DecodeAllIssues              	  116631	      2220 ns/op	     978 B/op	       5 allocs/op
+BenchmarkValidator/Batch/invalid/GoPlayground/AllIssues            	  128150	      1953 ns/op	    1406 B/op	      47 allocs/op
+BenchmarkValidator/Batch/invalid/GoPlayground/DecodeAllIssues      	   52980	      4457 ns/op	    2354 B/op	      51 allocs/op
+BenchmarkValidator/Batch/invalid/GoPlayground/RawStruct            	  109628	      2064 ns/op	    1348 B/op	      44 allocs/op
+BenchmarkValidator/Batch/mixed/Velo/AllIssues                      	 1735998	       138.0 ns/op	       7 B/op	       0 allocs/op
+BenchmarkValidator/Batch/mixed/Velo/DecodeAllIssues                	  108780	      2301 ns/op	     952 B/op	       4 allocs/op
+BenchmarkValidator/Batch/mixed/GoPlayground/AllIssues              	  123988	      2042 ns/op	    1077 B/op	      38 allocs/op
+BenchmarkValidator/Batch/mixed/GoPlayground/DecodeAllIssues        	   56872	      4222 ns/op	    2022 B/op	      42 allocs/op
+BenchmarkValidator/Batch/mixed/GoPlayground/RawStruct              	  130471	      1957 ns/op	    1063 B/op	      38 allocs/op
+PASS
+ok  	github.com/happytoolin/velo/benchmarks/validator	11.532s

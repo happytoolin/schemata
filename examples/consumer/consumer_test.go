@@ -15,6 +15,7 @@ import (
 type checked interface {
 	Check() bool
 	Validate() error
+	ValidateAll() []velo.Issue
 	AppendIssues([]velo.Issue, int) []velo.Issue
 }
 
@@ -23,6 +24,9 @@ func modes(t testing.TB, value checked, want []velo.Issue) {
 	got := value.AppendIssues(nil, 0)
 	if !slices.Equal(got, want) {
 		t.Fatalf("got %v; want %v", got, want)
+	}
+	if all := value.ValidateAll(); !slices.Equal(all, want) {
+		t.Fatalf("ValidateAll: got %v; want %v", all, want)
 	}
 	if value.Check() != (len(want) == 0) || (value.Validate() == nil) != (len(want) == 0) {
 		t.Fatal("acceptance differs")

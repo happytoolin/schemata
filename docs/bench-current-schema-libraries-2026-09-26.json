@@ -1,0 +1,410 @@
+{
+  "source": "bench-current-schema-libraries-2026-09-26.txt",
+  "rows": [
+    {
+      "name": "BenchmarkSchemaLibraries/SignupSubset/valid/Velo/DecodeAllIssues",
+      "ns": 1223.0,
+      "min_ns": 1151.0,
+      "max_ns": 1870.0,
+      "bytes": 772.0,
+      "allocs": 19.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/SignupSubset/valid/Tekuri/DecodeAllIssues",
+      "ns": 4166.0,
+      "min_ns": 3393.0,
+      "max_ns": 4407.0,
+      "bytes": 2679.0,
+      "allocs": 66.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/SignupSubset/valid/GoJSONSchema/DecodeAllIssues",
+      "ns": 4841.0,
+      "min_ns": 4664.0,
+      "max_ns": 5106.0,
+      "bytes": 2148.0,
+      "allocs": 107.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/SignupSubset/invalid/Velo/DecodeAllIssues",
+      "ns": 1458.0,
+      "min_ns": 1226.0,
+      "max_ns": 1533.0,
+      "bytes": 764.0,
+      "allocs": 21.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/SignupSubset/invalid/Tekuri/DecodeAllIssues",
+      "ns": 4610.0,
+      "min_ns": 3857.0,
+      "max_ns": 5127.0,
+      "bytes": 2995.0,
+      "allocs": 75.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/SignupSubset/invalid/GoJSONSchema/DecodeAllIssues",
+      "ns": 7340.0,
+      "min_ns": 6717.0,
+      "max_ns": 10918.0,
+      "bytes": 4002.0,
+      "allocs": 142.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/SignupSubset/mixed/Velo/DecodeAllIssues",
+      "ns": 1204.0,
+      "min_ns": 1144.0,
+      "max_ns": 1321.0,
+      "bytes": 769.0,
+      "allocs": 19.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/SignupSubset/mixed/Tekuri/DecodeAllIssues",
+      "ns": 4143.0,
+      "min_ns": 3710.0,
+      "max_ns": 4719.0,
+      "bytes": 2758.0,
+      "allocs": 68.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/SignupSubset/mixed/GoJSONSchema/DecodeAllIssues",
+      "ns": 5835.0,
+      "min_ns": 5459.0,
+      "max_ns": 7191.0,
+      "bytes": 2610.0,
+      "allocs": 115.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/NestedPayloadSubset/valid/Velo/DecodeAllIssues",
+      "ns": 4422.0,
+      "min_ns": 3728.0,
+      "max_ns": 5749.0,
+      "bytes": 2208.0,
+      "allocs": 46.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/NestedPayloadSubset/valid/Tekuri/DecodeAllIssues",
+      "ns": 13426.0,
+      "min_ns": 11196.0,
+      "max_ns": 13962.0,
+      "bytes": 9352.0,
+      "allocs": 172.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/NestedPayloadSubset/valid/GoJSONSchema/DecodeAllIssues",
+      "ns": 12329.0,
+      "min_ns": 12184.0,
+      "max_ns": 13704.0,
+      "bytes": 6328.0,
+      "allocs": 218.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/NestedPayloadSubset/invalid/Velo/DecodeAllIssues",
+      "ns": 4078.0,
+      "min_ns": 3911.0,
+      "max_ns": 4297.0,
+      "bytes": 2291.0,
+      "allocs": 50.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/NestedPayloadSubset/invalid/Tekuri/DecodeAllIssues",
+      "ns": 13446.0,
+      "min_ns": 12814.0,
+      "max_ns": 14181.0,
+      "bytes": 9844.0,
+      "allocs": 189.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/NestedPayloadSubset/invalid/GoJSONSchema/DecodeAllIssues",
+      "ns": 14625.0,
+      "min_ns": 13577.0,
+      "max_ns": 15456.0,
+      "bytes": 7905.0,
+      "allocs": 245.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/NestedPayloadSubset/mixed/Velo/DecodeAllIssues",
+      "ns": 3875.0,
+      "min_ns": 3803.0,
+      "max_ns": 4154.0,
+      "bytes": 2229.0,
+      "allocs": 47.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/NestedPayloadSubset/mixed/Tekuri/DecodeAllIssues",
+      "ns": 12041.0,
+      "min_ns": 11322.0,
+      "max_ns": 12802.0,
+      "bytes": 9476.0,
+      "allocs": 176.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/NestedPayloadSubset/mixed/GoJSONSchema/DecodeAllIssues",
+      "ns": 12847.0,
+      "min_ns": 11812.0,
+      "max_ns": 20379.0,
+      "bytes": 6723.0,
+      "allocs": 224.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/ConfigSubset/valid/Velo/DecodeAllIssues",
+      "ns": 2346.0,
+      "min_ns": 2250.0,
+      "max_ns": 2490.0,
+      "bytes": 1428.0,
+      "allocs": 35.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/ConfigSubset/valid/Tekuri/DecodeAllIssues",
+      "ns": 9792.0,
+      "min_ns": 8713.0,
+      "max_ns": 10011.0,
+      "bytes": 7080.0,
+      "allocs": 198.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/ConfigSubset/valid/GoJSONSchema/DecodeAllIssues",
+      "ns": 7848.0,
+      "min_ns": 6851.0,
+      "max_ns": 9096.0,
+      "bytes": 5216.0,
+      "allocs": 208.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/ConfigSubset/invalid/Velo/DecodeAllIssues",
+      "ns": 2570.0,
+      "min_ns": 2382.0,
+      "max_ns": 2885.0,
+      "bytes": 1476.0,
+      "allocs": 37.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/ConfigSubset/invalid/Tekuri/DecodeAllIssues",
+      "ns": 9765.0,
+      "min_ns": 8545.0,
+      "max_ns": 10727.0,
+      "bytes": 7291.0,
+      "allocs": 202.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/ConfigSubset/invalid/GoJSONSchema/DecodeAllIssues",
+      "ns": 12088.0,
+      "min_ns": 10420.0,
+      "max_ns": 13339.0,
+      "bytes": 7446.0,
+      "allocs": 250.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/ConfigSubset/mixed/Velo/DecodeAllIssues",
+      "ns": 2347.0,
+      "min_ns": 2294.0,
+      "max_ns": 2690.0,
+      "bytes": 1443.0,
+      "allocs": 36.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/ConfigSubset/mixed/Tekuri/DecodeAllIssues",
+      "ns": 9961.0,
+      "min_ns": 8795.0,
+      "max_ns": 10572.0,
+      "bytes": 7133.0,
+      "allocs": 199.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/ConfigSubset/mixed/GoJSONSchema/DecodeAllIssues",
+      "ns": 9500.0,
+      "min_ns": 7889.0,
+      "max_ns": 9667.0,
+      "bytes": 5776.0,
+      "allocs": 218.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/Checkout/valid/Velo/DecodeAllIssues",
+      "ns": 3661.0,
+      "min_ns": 3152.0,
+      "max_ns": 4256.0,
+      "bytes": 2032.0,
+      "allocs": 40.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/Checkout/valid/Tekuri/DecodeAllIssues",
+      "ns": 13386.0,
+      "min_ns": 11297.0,
+      "max_ns": 16708.0,
+      "bytes": 9561.0,
+      "allocs": 223.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/Checkout/valid/GoJSONSchema/DecodeAllIssues",
+      "ns": 11081.0,
+      "min_ns": 8976.0,
+      "max_ns": 12278.0,
+      "bytes": 5672.0,
+      "allocs": 217.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/Checkout/invalid/Velo/DecodeAllIssues",
+      "ns": 4063.0,
+      "min_ns": 3634.0,
+      "max_ns": 4288.0,
+      "bytes": 2034.0,
+      "allocs": 44.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/Checkout/invalid/Tekuri/DecodeAllIssues",
+      "ns": 15983.0,
+      "min_ns": 14697.0,
+      "max_ns": 17884.0,
+      "bytes": 10012.0,
+      "allocs": 241.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/Checkout/invalid/GoJSONSchema/DecodeAllIssues",
+      "ns": 14145.0,
+      "min_ns": 13648.0,
+      "max_ns": 14584.0,
+      "bytes": 7206.0,
+      "allocs": 246.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/Checkout/mixed/Velo/DecodeAllIssues",
+      "ns": 3776.0,
+      "min_ns": 3627.0,
+      "max_ns": 4115.0,
+      "bytes": 2044.0,
+      "allocs": 40.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/Checkout/mixed/Tekuri/DecodeAllIssues",
+      "ns": 14021.0,
+      "min_ns": 13619.0,
+      "max_ns": 16410.0,
+      "bytes": 9681.0,
+      "allocs": 227.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/Checkout/mixed/GoJSONSchema/DecodeAllIssues",
+      "ns": 11697.0,
+      "min_ns": 10633.0,
+      "max_ns": 12383.0,
+      "bytes": 6033.0,
+      "allocs": 224.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/Patch/valid/Velo/DecodeAllIssues",
+      "ns": 816.4,
+      "min_ns": 750.9,
+      "max_ns": 881.2,
+      "bytes": 647.0,
+      "allocs": 12.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/Patch/valid/Tekuri/DecodeAllIssues",
+      "ns": 2542.0,
+      "min_ns": 2263.0,
+      "max_ns": 2641.0,
+      "bytes": 1727.0,
+      "allocs": 37.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/Patch/valid/GoJSONSchema/DecodeAllIssues",
+      "ns": 1914.0,
+      "min_ns": 1818.0,
+      "max_ns": 2109.0,
+      "bytes": 960.0,
+      "allocs": 36.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/Patch/invalid/Velo/DecodeAllIssues",
+      "ns": 728.9,
+      "min_ns": 667.7,
+      "max_ns": 858.3,
+      "bytes": 585.0,
+      "allocs": 14.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/Patch/invalid/Tekuri/DecodeAllIssues",
+      "ns": 2458.0,
+      "min_ns": 2035.0,
+      "max_ns": 2557.0,
+      "bytes": 1850.0,
+      "allocs": 50.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/Patch/invalid/GoJSONSchema/DecodeAllIssues",
+      "ns": 4693.0,
+      "min_ns": 3814.0,
+      "max_ns": 4789.0,
+      "bytes": 2728.0,
+      "allocs": 73.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/Patch/mixed/Velo/DecodeAllIssues",
+      "ns": 748.9,
+      "min_ns": 676.8,
+      "max_ns": 797.3,
+      "bytes": 621.0,
+      "allocs": 12.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/Patch/mixed/Tekuri/DecodeAllIssues",
+      "ns": 2104.0,
+      "min_ns": 2041.0,
+      "max_ns": 2957.0,
+      "bytes": 1614.0,
+      "allocs": 35.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkSchemaLibraries/Patch/mixed/GoJSONSchema/DecodeAllIssues",
+      "ns": 2859.0,
+      "min_ns": 2180.0,
+      "max_ns": 3291.0,
+      "bytes": 1151.0,
+      "allocs": 38.0,
+      "samples": 5
+    }
+  ]
+}

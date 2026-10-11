@@ -2,6 +2,9 @@
 package shared
 
 import velo "github.com/happytoolin/velo"
+import "strings"
+import veloJSON "encoding/json/v2"
+import "unicode/utf8"
 
 // Check reports whether every rule passes.
 func (v *Address) Check() bool {
@@ -55,6 +58,11 @@ func (v *Address) Validate() error {
 	return nil
 }
 
+// ValidateAll returns every failed rule in validation order.
+func (v *Address) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
 // AppendIssues preserves dst and appends up to limit new issues.
 // A limit of zero is unlimited. A negative limit appends nothing.
 func (v *Address) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
@@ -103,4 +111,246 @@ func (v *Address) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		}
 	}
 	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Address) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	if len(body) <= 1024 {
+		var decoded Address
+		if veloJSONDecodeAddress(body, &decoded) {
+			*v = decoded
+			return nil
+		}
+	}
+	previous := *v
+	*v = Address{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+func veloJSONDecodeAddress(body []byte, dst *Address) bool {
+	p := veloJSONScanner{src: string(body)}
+	if !p.take('{') {
+		return false
+	}
+	if p.take('}') {
+		return p.end()
+	}
+	var seen uint64
+	for {
+		name, ok := p.name()
+		if !ok {
+			return false
+		}
+		switch name {
+		case "street":
+			if seen&(uint64(1)<<0) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 0
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.Street = value
+			}
+		case "city":
+			if seen&(uint64(1)<<1) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 1
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.City = value
+			}
+		case "country":
+			if seen&(uint64(1)<<2) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 2
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.Country = value
+			}
+		default:
+			return false
+		}
+		switch p.separator() {
+		case ',':
+			continue
+		case '}':
+			return p.end()
+		default:
+			return false
+		}
+	}
+}
+
+type veloJSONScanner struct {
+	src string
+	pos int
+}
+
+func (p *veloJSONScanner) space() {
+	for p.pos < len(p.src) {
+		switch p.src[p.pos] {
+		case ' ', '\n', '\r', '\t':
+			p.pos++
+		default:
+			return
+		}
+	}
+}
+
+func (p *veloJSONScanner) take(c byte) bool {
+	p.space()
+	if p.pos >= len(p.src) || p.src[p.pos] != c {
+		return false
+	}
+	p.pos++
+	return true
+}
+
+func (p *veloJSONScanner) end() bool {
+	p.space()
+	return p.pos == len(p.src)
+}
+
+func (p *veloJSONScanner) string() (string, bool) {
+	if p.pos >= len(p.src) || p.src[p.pos] != '"' {
+		return "", false
+	}
+	p.pos++
+	start := p.pos
+	end := strings.IndexByte(p.src[start:], '"')
+	if end < 0 {
+		return "", false
+	}
+	end += start
+	ASCII := true
+	for i := start; i < end; i++ {
+		c := p.src[i]
+		if c == '\\' || c < 0x20 {
+			return "", false
+		}
+		if c >= 0x80 {
+			ASCII = false
+		}
+	}
+	p.pos = end + 1
+	value := p.src[start:end]
+	return value, ASCII || utf8.ValidString(value)
+}
+
+func (p *veloJSONScanner) name() (string, bool) {
+	p.space()
+	name, ok := p.string()
+	return name, ok && p.take(':')
+}
+
+func (p *veloJSONScanner) field(name string) bool {
+	p.space()
+	if len(p.src)-p.pos < len(name)+2 || p.src[p.pos] != '"' {
+		return false
+	}
+	start := p.pos + 1
+	if p.src[start:start+len(name)] != name || p.src[start+len(name)] != '"' {
+		return false
+	}
+	p.pos = start + len(name) + 1
+	return p.take(':')
+}
+
+func (p *veloJSONScanner) separator() byte {
+	p.space()
+	if p.pos >= len(p.src) {
+		return 0
+	}
+	c := p.src[p.pos]
+	if c != ',' && c != '}' {
+		return 0
+	}
+	p.pos++
+	return c
+}
+
+func (p *veloJSONScanner) null() bool {
+	p.space()
+	if len(p.src)-p.pos < 4 || p.src[p.pos:p.pos+4] != "null" {
+		return false
+	}
+	p.pos += 4
+	return true
+}
+
+func (p *veloJSONScanner) boolean() (bool, bool) {
+	if len(p.src)-p.pos >= 4 && p.src[p.pos:p.pos+4] == "true" {
+		p.pos += 4
+		return true, true
+	}
+	if len(p.src)-p.pos >= 5 && p.src[p.pos:p.pos+5] == "false" {
+		p.pos += 5
+		return false, true
+	}
+	return false, false
+}
+
+func (p *veloJSONScanner) number() (string, bool) {
+	start := p.pos
+	if p.pos < len(p.src) && p.src[p.pos] == '-' {
+		p.pos++
+	}
+	if p.pos >= len(p.src) {
+		return "", false
+	}
+	if p.src[p.pos] == '0' {
+		p.pos++
+		if p.pos < len(p.src) && '0' <= p.src[p.pos] && p.src[p.pos] <= '9' {
+			return "", false
+		}
+	} else {
+		if p.src[p.pos] < '1' || p.src[p.pos] > '9' {
+			return "", false
+		}
+		for p.pos < len(p.src) && '0' <= p.src[p.pos] && p.src[p.pos] <= '9' {
+			p.pos++
+		}
+	}
+	if p.pos < len(p.src) && p.src[p.pos] == '.' {
+		p.pos++
+		digits := p.pos
+		for p.pos < len(p.src) && '0' <= p.src[p.pos] && p.src[p.pos] <= '9' {
+			p.pos++
+		}
+		if p.pos == digits {
+			return "", false
+		}
+	}
+	if p.pos < len(p.src) && (p.src[p.pos] == 'e' || p.src[p.pos] == 'E') {
+		p.pos++
+		if p.pos < len(p.src) && (p.src[p.pos] == '+' || p.src[p.pos] == '-') {
+			p.pos++
+		}
+		digits := p.pos
+		for p.pos < len(p.src) && '0' <= p.src[p.pos] && p.src[p.pos] <= '9' {
+			p.pos++
+		}
+		if p.pos == digits {
+			return "", false
+		}
+	}
+	return p.src[start:p.pos], true
 }

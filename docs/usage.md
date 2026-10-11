@@ -76,8 +76,12 @@ The generator adds these methods to `Signup`:
 ```go
 Check() bool
 Validate() error
+ValidateAll() []velo.Issue
 AppendIssues(dst []velo.Issue, limit int) []velo.Issue
+DecodeJSON(body []byte) error
 ```
+
+`DecodeJSON` reads strict JSON into the model. It rejects unknown members, duplicate names, and invalid UTF-8. It replaces the model on success and leaves it unchanged on error. Call a validation method after it. For small, flat models, it can avoid the standard decoder's struct field lookup. It may use more memory because one decoded string can keep a copy of the whole small input alive. See the [measured cost](native-generated-json-decode-2026-09-26.md).
 
 Models and their nested types can use different files in the same package. The directive selects structs with `velo` tags automatically. Put the directive in only one file per package. Regenerate after changing fields or tags. Unsupported field types and tags in selected or nested models stop generation. Do not edit `velo.gen.go` by hand. The [request examples](../examples/requests) split models across `models.go`, `people.go`, and `config.go`.
 
@@ -201,7 +205,8 @@ Compile during startup or when a schema changes. A compile error means the schem
 |---|---|---|
 | Boolean | `request.Check()` | `schema.CheckJSON(body)` |
 | First issue as an error | `request.Validate()` | `schema.ValidateJSON(body)` |
-| Several issues | `request.AppendIssues(dst, 8)` | `schema.AppendIssues(dst, body, 8)` |
+| All issues | `request.ValidateAll()` | `schema.ValidateAllJSON(body)` |
+| Up to eight issues in a reusable slice | `request.AppendIssues(dst, 8)` | `schema.AppendIssues(dst, body, 8)` |
 
 For typed error handling, use the issue fields. Do not parse the error text:
 
@@ -270,7 +275,7 @@ The handler compiles once, limits bodies to 64 KiB, and returns at most eight is
 | `required` | Requires a nonzero Go value. | Requires the property to exist. |
 | Present `false`, `0`, or `""` | Fails scalar `required`; passes pointer `required` when non-nil. | Satisfies schema `required`; other rules can still fail. |
 | JSON `null` | Decoding may produce a zero value. | Is a distinct type, checked by `type`. |
-| Unknown JSON properties | Set `json.RejectUnknownMembers(true)` when decoding into structs. | Use `additionalProperties: false`. |
+| Unknown JSON properties | Call generated `DecodeJSON`, or set `json.RejectUnknownMembers(true)` with the standard decoder. | Use `additionalProperties: false`. |
 | Numeric comparisons | Use the Go field type. | Use exact decimal semantics, including mathematical integers. |
 
 The native API checks already-decoded structs. The schema API checks syntax and values together. Choose the schema API when property presence or exact JSON numbers are part of the input contract. Neither API performs coercion or inserts defaults.

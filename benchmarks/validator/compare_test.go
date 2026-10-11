@@ -68,6 +68,7 @@ type native[T any] interface {
 	Check() bool
 	Validate() error
 	AppendIssues([]velo.Issue, int) []velo.Issue
+	DecodeJSON([]byte) error
 }
 
 func compareCorpus[T any, P native[T]](t *testing.T, w workload) {
@@ -75,6 +76,10 @@ func compareCorpus[T any, P native[T]](t *testing.T, w workload) {
 		value := P(new(T))
 		if err := json.Unmarshal(body, value, json.RejectUnknownMembers(true)); err != nil {
 			t.Fatal(err)
+		}
+		decoded := P(new(T))
+		if err := decoded.DecodeJSON(body); err != nil || !reflect.DeepEqual(decoded, value) {
+			t.Fatalf("%s/%d: generated decode mismatch: %v", w.Name, i, err)
 		}
 		got := value.AppendIssues(nil, 0)
 		want := playgroundIssues(nil, value)
@@ -203,17 +208,27 @@ func benchmarkWorkload[T any, P native[T]](b *testing.B, w workload) {
 			}
 		}
 		for _, engine := range []string{"Velo", "GoPlayground"} {
-			for _, mode := range []string{"AllIssues", "DecodeAllIssues"} {
+			modes := []string{"AllIssues", "DecodeAllIssues"}
+			if engine == "Velo" {
+				modes = append(modes, "GeneratedDecodeAllIssues")
+			}
+			for _, mode := range modes {
 				b.Run(w.Name+"/"+state+"/"+engine+"/"+mode, func(b *testing.B) {
 					dst := make([]velo.Issue, 0, 32)
 					i := 0
 					b.ReportAllocs()
 					for b.Loop() {
 						value := values[i&15]
-						if mode == "DecodeAllIssues" {
+						if mode == "DecodeAllIssues" || mode == "GeneratedDecodeAllIssues" {
 							value = P(new(T))
-							if err := json.Unmarshal(raw[i&15], value, json.RejectUnknownMembers(true)); err != nil {
-								b.Fatal(err)
+							if mode == "GeneratedDecodeAllIssues" {
+								if err := value.DecodeJSON(raw[i&15]); err != nil {
+									b.Fatal(err)
+								}
+							} else {
+								if err := json.Unmarshal(raw[i&15], value, json.RejectUnknownMembers(true)); err != nil {
+									b.Fatal(err)
+								}
 							}
 						}
 						if engine == "Velo" {

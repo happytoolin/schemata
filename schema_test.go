@@ -27,6 +27,9 @@ func mustCompile(t testing.TB, text string) *Schema {
 func assertJSONModes(t testing.TB, s *Schema, body []byte, valid bool) []Issue {
 	t.Helper()
 	issues := s.AppendIssues(nil, body, 0)
+	if all := s.ValidateAllJSON(body); !slices.Equal(all, issues) {
+		t.Fatalf("ValidateAllJSON: got %v; want %v", all, issues)
+	}
 	err := s.ValidateJSON(body)
 	if s.CheckJSON(body) != valid || (err == nil) != valid || (len(issues) == 0) != valid {
 		t.Fatalf("body %q: want valid=%v; error=%v, issues=%v", body, valid, err, issues)

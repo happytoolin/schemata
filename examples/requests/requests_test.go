@@ -88,6 +88,11 @@ func TestSignupModes(t *testing.T) {
 	if nilValue.Check() || nilValue.Validate() == nil || len(nilValue.AppendIssues(nil, 0)) != 1 {
 		t.Fatal("nil root mishandled")
 	}
+	v = signup()
+	v.Name = strings.Repeat("é", 20) // 20 runes and 40 bytes.
+	if v.Check() || v.Validate() != (velo.Issue{Path: "/name", Rule: "ascii_alnum"}) || !reflect.DeepEqual(v.ValidateAll(), []velo.Issue{{Path: "/name", Rule: "ascii_alnum"}}) {
+		t.Fatal("ASCII length check disagrees with diagnostics", v.ValidateAll())
+	}
 }
 func TestNestedAndConfig(t *testing.T) {
 	var p Payload

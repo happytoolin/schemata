@@ -1,0 +1,263 @@
+2026-09-26T12:38:45Z
+go version go1.27.1 darwin/arm64
+darwin
+arm64
+
+github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+github.com/xeipuuv/gojsonschema v1.2.0
+Darwin arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/schema
+cpu: Apple M4
+BenchmarkSchemaLibraries/SignupSubset/valid/Velo/DecodeAllIssues         	  212594	      1151 ns/op	     772 B/op	      19 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/valid/Tekuri/DecodeAllIssues       	   73356	      3393 ns/op	    2679 B/op	      66 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/valid/GoJSONSchema/DecodeAllIssues 	   44871	      5036 ns/op	    2148 B/op	     107 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/invalid/Velo/DecodeAllIssues       	  208978	      1327 ns/op	     764 B/op	      21 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/invalid/Tekuri/DecodeAllIssues     	   49998	      4445 ns/op	    2995 B/op	      75 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/invalid/GoJSONSchema/DecodeAllIssues         	   35269	      6717 ns/op	    4002 B/op	     142 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/mixed/Velo/DecodeAllIssues                   	  221436	      1204 ns/op	     769 B/op	      19 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/mixed/Tekuri/DecodeAllIssues                 	   59655	      4143 ns/op	    2758 B/op	      68 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/mixed/GoJSONSchema/DecodeAllIssues           	   36037	      6569 ns/op	    2610 B/op	     115 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/valid/Velo/DecodeAllIssues            	   48561	      4704 ns/op	    2208 B/op	      46 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/valid/Tekuri/DecodeAllIssues          	   17648	     13516 ns/op	    9352 B/op	     172 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/valid/GoJSONSchema/DecodeAllIssues    	   19398	     12184 ns/op	    6328 B/op	     218 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/invalid/Velo/DecodeAllIssues          	   59869	      4179 ns/op	    2291 B/op	      50 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/invalid/Tekuri/DecodeAllIssues        	   18435	     13047 ns/op	    9844 B/op	     189 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/invalid/GoJSONSchema/DecodeAllIssues  	   15532	     15456 ns/op	    7905 B/op	     245 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/mixed/Velo/DecodeAllIssues            	   57262	      4147 ns/op	    2229 B/op	      47 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/mixed/Tekuri/DecodeAllIssues          	   17725	     12713 ns/op	    9476 B/op	     176 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/mixed/GoJSONSchema/DecodeAllIssues    	   19332	     12622 ns/op	    6723 B/op	     224 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/valid/Velo/DecodeAllIssues                   	  103310	      2463 ns/op	    1428 B/op	      35 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/valid/Tekuri/DecodeAllIssues                 	   23920	      9792 ns/op	    7080 B/op	     198 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/valid/GoJSONSchema/DecodeAllIssues           	   30955	      7848 ns/op	    5216 B/op	     208 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/invalid/Velo/DecodeAllIssues                 	   97696	      2885 ns/op	    1476 B/op	      38 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/invalid/Tekuri/DecodeAllIssues               	   21490	     10727 ns/op	    7291 B/op	     202 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/invalid/GoJSONSchema/DecodeAllIssues         	   17767	     13339 ns/op	    7446 B/op	     250 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/mixed/Velo/DecodeAllIssues                   	   89173	      2690 ns/op	    1443 B/op	      36 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/mixed/Tekuri/DecodeAllIssues                 	   22098	     10294 ns/op	    7133 B/op	     199 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/mixed/GoJSONSchema/DecodeAllIssues           	   26563	      9667 ns/op	    5776 B/op	     218 allocs/op
+BenchmarkSchemaLibraries/Checkout/valid/Velo/DecodeAllIssues                       	   57302	      4256 ns/op	    2032 B/op	      40 allocs/op
+BenchmarkSchemaLibraries/Checkout/valid/Tekuri/DecodeAllIssues                     	   15273	     15209 ns/op	    9561 B/op	     223 allocs/op
+BenchmarkSchemaLibraries/Checkout/valid/GoJSONSchema/DecodeAllIssues               	   19572	     12278 ns/op	    5672 B/op	     217 allocs/op
+BenchmarkSchemaLibraries/Checkout/invalid/Velo/DecodeAllIssues                     	   53769	      4288 ns/op	    2034 B/op	      44 allocs/op
+BenchmarkSchemaLibraries/Checkout/invalid/Tekuri/DecodeAllIssues                   	   14488	     15983 ns/op	   10012 B/op	     241 allocs/op
+BenchmarkSchemaLibraries/Checkout/invalid/GoJSONSchema/DecodeAllIssues             	   17114	     13650 ns/op	    7206 B/op	     246 allocs/op
+BenchmarkSchemaLibraries/Checkout/mixed/Velo/DecodeAllIssues                       	   67981	      3952 ns/op	    2044 B/op	      40 allocs/op
+BenchmarkSchemaLibraries/Checkout/mixed/Tekuri/DecodeAllIssues                     	   17229	     13695 ns/op	    9681 B/op	     227 allocs/op
+BenchmarkSchemaLibraries/Checkout/mixed/GoJSONSchema/DecodeAllIssues               	   20174	     11967 ns/op	    6033 B/op	     224 allocs/op
+BenchmarkSchemaLibraries/Patch/valid/Velo/DecodeAllIssues                          	  257150	       846.2 ns/op	     647 B/op	      12 allocs/op
+BenchmarkSchemaLibraries/Patch/valid/Tekuri/DecodeAllIssues                        	  105534	      2641 ns/op	    1727 B/op	      37 allocs/op
+BenchmarkSchemaLibraries/Patch/valid/GoJSONSchema/DecodeAllIssues                  	  114970	      1932 ns/op	     960 B/op	      36 allocs/op
+BenchmarkSchemaLibraries/Patch/invalid/Velo/DecodeAllIssues                        	  344449	       728.9 ns/op	     585 B/op	      14 allocs/op
+BenchmarkSchemaLibraries/Patch/invalid/Tekuri/DecodeAllIssues                      	  112634	      2092 ns/op	    1850 B/op	      50 allocs/op
+BenchmarkSchemaLibraries/Patch/invalid/GoJSONSchema/DecodeAllIssues                	   46594	      4766 ns/op	    2728 B/op	      73 allocs/op
+BenchmarkSchemaLibraries/Patch/mixed/Velo/DecodeAllIssues                          	  297220	       755.8 ns/op	     621 B/op	      12 allocs/op
+BenchmarkSchemaLibraries/Patch/mixed/Tekuri/DecodeAllIssues                        	  124034	      2255 ns/op	    1614 B/op	      35 allocs/op
+BenchmarkSchemaLibraries/Patch/mixed/GoJSONSchema/DecodeAllIssues                  	   96739	      2320 ns/op	    1151 B/op	      38 allocs/op
+PASS
+ok  	github.com/happytoolin/velo/benchmarks/schema	11.153s
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/schema
+cpu: Apple M4
+BenchmarkSchemaLibraries/SignupSubset/valid/Velo/DecodeAllIssues         	  230486	      1223 ns/op	     772 B/op	      19 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/valid/Tekuri/DecodeAllIssues       	   69975	      3763 ns/op	    2679 B/op	      66 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/valid/GoJSONSchema/DecodeAllIssues 	   47464	      4815 ns/op	    2148 B/op	     107 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/invalid/Velo/DecodeAllIssues       	  187004	      1226 ns/op	     764 B/op	      21 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/invalid/Tekuri/DecodeAllIssues     	   67714	      3857 ns/op	    2995 B/op	      75 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/invalid/GoJSONSchema/DecodeAllIssues         	   31476	      7173 ns/op	    4002 B/op	     142 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/mixed/Velo/DecodeAllIssues                   	  205212	      1189 ns/op	     769 B/op	      19 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/mixed/Tekuri/DecodeAllIssues                 	   62203	      4214 ns/op	    2758 B/op	      68 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/mixed/GoJSONSchema/DecodeAllIssues           	   33289	      7191 ns/op	    2610 B/op	     115 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/valid/Velo/DecodeAllIssues            	   57159	      4272 ns/op	    2208 B/op	      46 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/valid/Tekuri/DecodeAllIssues          	   16352	     13962 ns/op	    9352 B/op	     172 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/valid/GoJSONSchema/DecodeAllIssues    	   19768	     12329 ns/op	    6328 B/op	     218 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/invalid/Velo/DecodeAllIssues          	   59439	      4297 ns/op	    2291 B/op	      50 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/invalid/Tekuri/DecodeAllIssues        	   18976	     12814 ns/op	    9844 B/op	     189 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/invalid/GoJSONSchema/DecodeAllIssues  	   16462	     14625 ns/op	    7905 B/op	     245 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/mixed/Velo/DecodeAllIssues            	   61024	      3834 ns/op	    2229 B/op	      47 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/mixed/Tekuri/DecodeAllIssues          	   20491	     12041 ns/op	    9476 B/op	     176 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/mixed/GoJSONSchema/DecodeAllIssues    	   19137	     12993 ns/op	    6723 B/op	     224 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/valid/Velo/DecodeAllIssues                   	  103940	      2490 ns/op	    1428 B/op	      35 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/valid/Tekuri/DecodeAllIssues                 	   24120	      9788 ns/op	    7080 B/op	     198 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/valid/GoJSONSchema/DecodeAllIssues           	   26859	      9096 ns/op	    5216 B/op	     208 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/invalid/Velo/DecodeAllIssues                 	  101510	      2486 ns/op	    1476 B/op	      37 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/invalid/Tekuri/DecodeAllIssues               	   24132	     10010 ns/op	    7291 B/op	     202 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/invalid/GoJSONSchema/DecodeAllIssues         	   19807	     12333 ns/op	    7446 B/op	     250 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/mixed/Velo/DecodeAllIssues                   	  108507	      2590 ns/op	    1443 B/op	      35 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/mixed/Tekuri/DecodeAllIssues                 	   25666	      9961 ns/op	    7133 B/op	     199 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/mixed/GoJSONSchema/DecodeAllIssues           	   26439	      9500 ns/op	    5776 B/op	     218 allocs/op
+BenchmarkSchemaLibraries/Checkout/valid/Velo/DecodeAllIssues                       	   57364	      4042 ns/op	    2032 B/op	      40 allocs/op
+BenchmarkSchemaLibraries/Checkout/valid/Tekuri/DecodeAllIssues                     	   14353	     16708 ns/op	    9561 B/op	     223 allocs/op
+BenchmarkSchemaLibraries/Checkout/valid/GoJSONSchema/DecodeAllIssues               	   20196	     11834 ns/op	    5672 B/op	     217 allocs/op
+BenchmarkSchemaLibraries/Checkout/invalid/Velo/DecodeAllIssues                     	   54914	      4229 ns/op	    2034 B/op	      44 allocs/op
+BenchmarkSchemaLibraries/Checkout/invalid/Tekuri/DecodeAllIssues                   	   15673	     16053 ns/op	   10012 B/op	     241 allocs/op
+BenchmarkSchemaLibraries/Checkout/invalid/GoJSONSchema/DecodeAllIssues             	   16500	     14584 ns/op	    7205 B/op	     246 allocs/op
+BenchmarkSchemaLibraries/Checkout/mixed/Velo/DecodeAllIssues                       	   63922	      3776 ns/op	    2044 B/op	      40 allocs/op
+BenchmarkSchemaLibraries/Checkout/mixed/Tekuri/DecodeAllIssues                     	   15823	     16410 ns/op	    9681 B/op	     227 allocs/op
+BenchmarkSchemaLibraries/Checkout/mixed/GoJSONSchema/DecodeAllIssues               	   19722	     12383 ns/op	    6033 B/op	     224 allocs/op
+BenchmarkSchemaLibraries/Patch/valid/Velo/DecodeAllIssues                          	  283495	       881.2 ns/op	     647 B/op	      13 allocs/op
+BenchmarkSchemaLibraries/Patch/valid/Tekuri/DecodeAllIssues                        	   92362	      2542 ns/op	    1727 B/op	      37 allocs/op
+BenchmarkSchemaLibraries/Patch/valid/GoJSONSchema/DecodeAllIssues                  	  129260	      2109 ns/op	     960 B/op	      36 allocs/op
+BenchmarkSchemaLibraries/Patch/invalid/Velo/DecodeAllIssues                        	  306882	       858.3 ns/op	     585 B/op	      14 allocs/op
+BenchmarkSchemaLibraries/Patch/invalid/Tekuri/DecodeAllIssues                      	   93703	      2557 ns/op	    1850 B/op	      50 allocs/op
+BenchmarkSchemaLibraries/Patch/invalid/GoJSONSchema/DecodeAllIssues                	   58078	      4497 ns/op	    2728 B/op	      73 allocs/op
+BenchmarkSchemaLibraries/Patch/mixed/Velo/DecodeAllIssues                          	  374282	       748.9 ns/op	     621 B/op	      12 allocs/op
+BenchmarkSchemaLibraries/Patch/mixed/Tekuri/DecodeAllIssues                        	  120757	      2104 ns/op	    1614 B/op	      35 allocs/op
+BenchmarkSchemaLibraries/Patch/mixed/GoJSONSchema/DecodeAllIssues                  	   95838	      2859 ns/op	    1151 B/op	      38 allocs/op
+PASS
+ok  	github.com/happytoolin/velo/benchmarks/schema	11.490s
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/schema
+cpu: Apple M4
+BenchmarkSchemaLibraries/SignupSubset/valid/Velo/DecodeAllIssues         	  205972	      1159 ns/op	     772 B/op	      19 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/valid/Tekuri/DecodeAllIssues       	   49194	      4407 ns/op	    2679 B/op	      66 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/valid/GoJSONSchema/DecodeAllIssues 	   47872	      5106 ns/op	    2148 B/op	     107 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/invalid/Velo/DecodeAllIssues       	  160328	      1533 ns/op	     764 B/op	      21 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/invalid/Tekuri/DecodeAllIssues     	   52430	      4610 ns/op	    2995 B/op	      75 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/invalid/GoJSONSchema/DecodeAllIssues         	   29752	      7340 ns/op	    4002 B/op	     142 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/mixed/Velo/DecodeAllIssues                   	  249723	      1144 ns/op	     769 B/op	      19 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/mixed/Tekuri/DecodeAllIssues                 	   59742	      4039 ns/op	    2758 B/op	      68 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/mixed/GoJSONSchema/DecodeAllIssues           	   40401	      5508 ns/op	    2610 B/op	     115 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/valid/Velo/DecodeAllIssues            	   60568	      5749 ns/op	    2208 B/op	      46 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/valid/Tekuri/DecodeAllIssues          	   18807	     12781 ns/op	    9352 B/op	     172 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/valid/GoJSONSchema/DecodeAllIssues    	   18066	     12659 ns/op	    6328 B/op	     218 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/invalid/Velo/DecodeAllIssues          	   64389	      3911 ns/op	    2291 B/op	      50 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/invalid/Tekuri/DecodeAllIssues        	   16716	     14181 ns/op	    9844 B/op	     189 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/invalid/GoJSONSchema/DecodeAllIssues  	   15862	     14975 ns/op	    7905 B/op	     245 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/mixed/Velo/DecodeAllIssues            	   63956	      4154 ns/op	    2228 B/op	      47 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/mixed/Tekuri/DecodeAllIssues          	   18906	     12802 ns/op	    9476 B/op	     176 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/mixed/GoJSONSchema/DecodeAllIssues    	   10000	     20379 ns/op	    6723 B/op	     224 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/valid/Velo/DecodeAllIssues                   	   96390	      2346 ns/op	    1428 B/op	      35 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/valid/Tekuri/DecodeAllIssues                 	   25808	     10011 ns/op	    7080 B/op	     198 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/valid/GoJSONSchema/DecodeAllIssues           	   35116	      7294 ns/op	    5216 B/op	     208 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/invalid/Velo/DecodeAllIssues                 	  100375	      2570 ns/op	    1476 B/op	      37 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/invalid/Tekuri/DecodeAllIssues               	   26432	      9033 ns/op	    7291 B/op	     202 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/invalid/GoJSONSchema/DecodeAllIssues         	   20668	     11422 ns/op	    7446 B/op	     250 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/mixed/Velo/DecodeAllIssues                   	  105390	      2294 ns/op	    1443 B/op	      36 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/mixed/Tekuri/DecodeAllIssues                 	   26828	      9430 ns/op	    7133 B/op	     199 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/mixed/GoJSONSchema/DecodeAllIssues           	   25166	      9245 ns/op	    5776 B/op	     218 allocs/op
+BenchmarkSchemaLibraries/Checkout/valid/Velo/DecodeAllIssues                       	   76747	      3569 ns/op	    2032 B/op	      40 allocs/op
+BenchmarkSchemaLibraries/Checkout/valid/Tekuri/DecodeAllIssues                     	   17348	     13386 ns/op	    9561 B/op	     223 allocs/op
+BenchmarkSchemaLibraries/Checkout/valid/GoJSONSchema/DecodeAllIssues               	   25401	     11081 ns/op	    5672 B/op	     217 allocs/op
+BenchmarkSchemaLibraries/Checkout/invalid/Velo/DecodeAllIssues                     	   57938	      4063 ns/op	    2034 B/op	      44 allocs/op
+BenchmarkSchemaLibraries/Checkout/invalid/Tekuri/DecodeAllIssues                   	   13110	     17884 ns/op	   10012 B/op	     241 allocs/op
+BenchmarkSchemaLibraries/Checkout/invalid/GoJSONSchema/DecodeAllIssues             	   17107	     13648 ns/op	    7206 B/op	     246 allocs/op
+BenchmarkSchemaLibraries/Checkout/mixed/Velo/DecodeAllIssues                       	   67423	      3627 ns/op	    2044 B/op	      40 allocs/op
+BenchmarkSchemaLibraries/Checkout/mixed/Tekuri/DecodeAllIssues                     	   16552	     14021 ns/op	    9681 B/op	     227 allocs/op
+BenchmarkSchemaLibraries/Checkout/mixed/GoJSONSchema/DecodeAllIssues               	   22176	     10713 ns/op	    6033 B/op	     224 allocs/op
+BenchmarkSchemaLibraries/Patch/valid/Velo/DecodeAllIssues                          	  337496	       750.9 ns/op	     647 B/op	      12 allocs/op
+BenchmarkSchemaLibraries/Patch/valid/Tekuri/DecodeAllIssues                        	  107908	      2263 ns/op	    1727 B/op	      37 allocs/op
+BenchmarkSchemaLibraries/Patch/valid/GoJSONSchema/DecodeAllIssues                  	  144987	      1835 ns/op	     960 B/op	      36 allocs/op
+BenchmarkSchemaLibraries/Patch/invalid/Velo/DecodeAllIssues                        	  355803	       667.7 ns/op	     585 B/op	      14 allocs/op
+BenchmarkSchemaLibraries/Patch/invalid/Tekuri/DecodeAllIssues                      	  111801	      2035 ns/op	    1850 B/op	      50 allocs/op
+BenchmarkSchemaLibraries/Patch/invalid/GoJSONSchema/DecodeAllIssues                	   59889	      3814 ns/op	    2728 B/op	      73 allocs/op
+BenchmarkSchemaLibraries/Patch/mixed/Velo/DecodeAllIssues                          	  381501	       676.8 ns/op	     621 B/op	      12 allocs/op
+BenchmarkSchemaLibraries/Patch/mixed/Tekuri/DecodeAllIssues                        	  122592	      2041 ns/op	    1614 B/op	      35 allocs/op
+BenchmarkSchemaLibraries/Patch/mixed/GoJSONSchema/DecodeAllIssues                  	  109498	      2180 ns/op	    1151 B/op	      38 allocs/op
+PASS
+ok  	github.com/happytoolin/velo/benchmarks/schema	11.313s
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/schema
+cpu: Apple M4
+BenchmarkSchemaLibraries/SignupSubset/valid/Velo/DecodeAllIssues         	  178600	      1358 ns/op	     772 B/op	      19 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/valid/Tekuri/DecodeAllIssues       	   61428	      4166 ns/op	    2679 B/op	      66 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/valid/GoJSONSchema/DecodeAllIssues 	   50355	      4664 ns/op	    2148 B/op	     107 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/invalid/Velo/DecodeAllIssues       	  202827	      1513 ns/op	     764 B/op	      21 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/invalid/Tekuri/DecodeAllIssues     	   49804	      4877 ns/op	    2995 B/op	      75 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/invalid/GoJSONSchema/DecodeAllIssues         	   34579	      7710 ns/op	    4002 B/op	     142 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/mixed/Velo/DecodeAllIssues                   	  195998	      1321 ns/op	     769 B/op	      19 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/mixed/Tekuri/DecodeAllIssues                 	   58942	      4719 ns/op	    2758 B/op	      68 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/mixed/GoJSONSchema/DecodeAllIssues           	   39421	      5835 ns/op	    2611 B/op	     115 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/valid/Velo/DecodeAllIssues            	   61069	      4422 ns/op	    2208 B/op	      46 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/valid/Tekuri/DecodeAllIssues          	   17966	     13426 ns/op	    9352 B/op	     172 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/valid/GoJSONSchema/DecodeAllIssues    	   17538	     13704 ns/op	    6328 B/op	     218 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/invalid/Velo/DecodeAllIssues          	   61134	      4078 ns/op	    2291 B/op	      50 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/invalid/Tekuri/DecodeAllIssues        	   18207	     13811 ns/op	    9844 B/op	     189 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/invalid/GoJSONSchema/DecodeAllIssues  	   17719	     13577 ns/op	    7905 B/op	     245 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/mixed/Velo/DecodeAllIssues            	   66302	      3803 ns/op	    2229 B/op	      47 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/mixed/Tekuri/DecodeAllIssues          	   21606	     11322 ns/op	    9476 B/op	     176 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/mixed/GoJSONSchema/DecodeAllIssues    	   21212	     11812 ns/op	    6723 B/op	     224 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/valid/Velo/DecodeAllIssues                   	  112452	      2286 ns/op	    1428 B/op	      35 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/valid/Tekuri/DecodeAllIssues                 	   23761	      9931 ns/op	    7080 B/op	     198 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/valid/GoJSONSchema/DecodeAllIssues           	   31153	      8088 ns/op	    5216 B/op	     208 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/invalid/Velo/DecodeAllIssues                 	   86778	      2693 ns/op	    1476 B/op	      37 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/invalid/Tekuri/DecodeAllIssues               	   24182	      9765 ns/op	    7291 B/op	     202 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/invalid/GoJSONSchema/DecodeAllIssues         	   20119	     12088 ns/op	    7446 B/op	     250 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/mixed/Velo/DecodeAllIssues                   	  100221	      2347 ns/op	    1443 B/op	      36 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/mixed/Tekuri/DecodeAllIssues                 	   22708	     10572 ns/op	    7133 B/op	     199 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/mixed/GoJSONSchema/DecodeAllIssues           	   25910	      9591 ns/op	    5776 B/op	     218 allocs/op
+BenchmarkSchemaLibraries/Checkout/valid/Velo/DecodeAllIssues                       	   60270	      3661 ns/op	    2032 B/op	      40 allocs/op
+BenchmarkSchemaLibraries/Checkout/valid/Tekuri/DecodeAllIssues                     	   18301	     13351 ns/op	    9561 B/op	     223 allocs/op
+BenchmarkSchemaLibraries/Checkout/valid/GoJSONSchema/DecodeAllIssues               	   22068	     10625 ns/op	    5672 B/op	     217 allocs/op
+BenchmarkSchemaLibraries/Checkout/invalid/Velo/DecodeAllIssues                     	   68750	      3861 ns/op	    2034 B/op	      44 allocs/op
+BenchmarkSchemaLibraries/Checkout/invalid/Tekuri/DecodeAllIssues                   	   16333	     14697 ns/op	   10012 B/op	     241 allocs/op
+BenchmarkSchemaLibraries/Checkout/invalid/GoJSONSchema/DecodeAllIssues             	   17073	     14145 ns/op	    7205 B/op	     246 allocs/op
+BenchmarkSchemaLibraries/Checkout/mixed/Velo/DecodeAllIssues                       	   61862	      4115 ns/op	    2044 B/op	      40 allocs/op
+BenchmarkSchemaLibraries/Checkout/mixed/Tekuri/DecodeAllIssues                     	   15116	     15191 ns/op	    9681 B/op	     227 allocs/op
+BenchmarkSchemaLibraries/Checkout/mixed/GoJSONSchema/DecodeAllIssues               	   22213	     10633 ns/op	    6033 B/op	     224 allocs/op
+BenchmarkSchemaLibraries/Patch/valid/Velo/DecodeAllIssues                          	  328722	       816.4 ns/op	     647 B/op	      12 allocs/op
+BenchmarkSchemaLibraries/Patch/valid/Tekuri/DecodeAllIssues                        	   94740	      2368 ns/op	    1727 B/op	      37 allocs/op
+BenchmarkSchemaLibraries/Patch/valid/GoJSONSchema/DecodeAllIssues                  	  130892	      1818 ns/op	     960 B/op	      36 allocs/op
+BenchmarkSchemaLibraries/Patch/invalid/Velo/DecodeAllIssues                        	  282232	       728.1 ns/op	     585 B/op	      14 allocs/op
+BenchmarkSchemaLibraries/Patch/invalid/Tekuri/DecodeAllIssues                      	  125258	      2477 ns/op	    1850 B/op	      50 allocs/op
+BenchmarkSchemaLibraries/Patch/invalid/GoJSONSchema/DecodeAllIssues                	   49410	      4789 ns/op	    2728 B/op	      73 allocs/op
+BenchmarkSchemaLibraries/Patch/mixed/Velo/DecodeAllIssues                          	  311103	       797.3 ns/op	     621 B/op	      12 allocs/op
+BenchmarkSchemaLibraries/Patch/mixed/Tekuri/DecodeAllIssues                        	  108072	      2957 ns/op	    1614 B/op	      35 allocs/op
+BenchmarkSchemaLibraries/Patch/mixed/GoJSONSchema/DecodeAllIssues                  	  100820	      3291 ns/op	    1151 B/op	      38 allocs/op
+PASS
+ok  	github.com/happytoolin/velo/benchmarks/schema	11.589s
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/schema
+cpu: Apple M4
+BenchmarkSchemaLibraries/SignupSubset/valid/Velo/DecodeAllIssues         	  129428	      1870 ns/op	     772 B/op	      19 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/valid/Tekuri/DecodeAllIssues       	   50238	      4267 ns/op	    2679 B/op	      66 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/valid/GoJSONSchema/DecodeAllIssues 	   56406	      4841 ns/op	    2148 B/op	     107 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/invalid/Velo/DecodeAllIssues       	  178182	      1458 ns/op	     764 B/op	      21 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/invalid/Tekuri/DecodeAllIssues     	   54504	      5127 ns/op	    2995 B/op	      75 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/invalid/GoJSONSchema/DecodeAllIssues         	   21019	     10918 ns/op	    4002 B/op	     142 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/mixed/Velo/DecodeAllIssues                   	  186180	      1247 ns/op	     769 B/op	      19 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/mixed/Tekuri/DecodeAllIssues                 	   61285	      3710 ns/op	    2758 B/op	      68 allocs/op
+BenchmarkSchemaLibraries/SignupSubset/mixed/GoJSONSchema/DecodeAllIssues           	   48051	      5459 ns/op	    2610 B/op	     115 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/valid/Velo/DecodeAllIssues            	   62298	      3728 ns/op	    2208 B/op	      46 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/valid/Tekuri/DecodeAllIssues          	   20274	     11196 ns/op	    9352 B/op	     172 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/valid/GoJSONSchema/DecodeAllIssues    	   19177	     12248 ns/op	    6328 B/op	     218 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/invalid/Velo/DecodeAllIssues          	   66734	      4014 ns/op	    2291 B/op	      50 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/invalid/Tekuri/DecodeAllIssues        	   17001	     13446 ns/op	    9844 B/op	     189 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/invalid/GoJSONSchema/DecodeAllIssues  	   16676	     14168 ns/op	    7905 B/op	     245 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/mixed/Velo/DecodeAllIssues            	   57030	      3875 ns/op	    2229 B/op	      47 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/mixed/Tekuri/DecodeAllIssues          	   21598	     11657 ns/op	    9476 B/op	     176 allocs/op
+BenchmarkSchemaLibraries/NestedPayloadSubset/mixed/GoJSONSchema/DecodeAllIssues    	   20680	     12847 ns/op	    6723 B/op	     224 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/valid/Velo/DecodeAllIssues                   	   97393	      2250 ns/op	    1427 B/op	      34 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/valid/Tekuri/DecodeAllIssues                 	   26274	      8713 ns/op	    7080 B/op	     198 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/valid/GoJSONSchema/DecodeAllIssues           	   34984	      6851 ns/op	    5216 B/op	     208 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/invalid/Velo/DecodeAllIssues                 	   94484	      2382 ns/op	    1476 B/op	      38 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/invalid/Tekuri/DecodeAllIssues               	   27313	      8545 ns/op	    7291 B/op	     202 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/invalid/GoJSONSchema/DecodeAllIssues         	   22406	     10420 ns/op	    7446 B/op	     250 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/mixed/Velo/DecodeAllIssues                   	   99667	      2298 ns/op	    1443 B/op	      35 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/mixed/Tekuri/DecodeAllIssues                 	   30590	      8795 ns/op	    7133 B/op	     199 allocs/op
+BenchmarkSchemaLibraries/ConfigSubset/mixed/GoJSONSchema/DecodeAllIssues           	   29284	      7889 ns/op	    5776 B/op	     218 allocs/op
+BenchmarkSchemaLibraries/Checkout/valid/Velo/DecodeAllIssues                       	   79309	      3152 ns/op	    2032 B/op	      40 allocs/op
+BenchmarkSchemaLibraries/Checkout/valid/Tekuri/DecodeAllIssues                     	   20689	     11297 ns/op	    9561 B/op	     223 allocs/op
+BenchmarkSchemaLibraries/Checkout/valid/GoJSONSchema/DecodeAllIssues               	   29094	      8976 ns/op	    5672 B/op	     217 allocs/op
+BenchmarkSchemaLibraries/Checkout/invalid/Velo/DecodeAllIssues                     	   70032	      3634 ns/op	    2034 B/op	      44 allocs/op
+BenchmarkSchemaLibraries/Checkout/invalid/Tekuri/DecodeAllIssues                   	   15602	     15606 ns/op	   10012 B/op	     241 allocs/op
+BenchmarkSchemaLibraries/Checkout/invalid/GoJSONSchema/DecodeAllIssues             	   16687	     14486 ns/op	    7206 B/op	     246 allocs/op
+BenchmarkSchemaLibraries/Checkout/mixed/Velo/DecodeAllIssues                       	   64484	      3713 ns/op	    2044 B/op	      40 allocs/op
+BenchmarkSchemaLibraries/Checkout/mixed/Tekuri/DecodeAllIssues                     	   18162	     13619 ns/op	    9681 B/op	     227 allocs/op
+BenchmarkSchemaLibraries/Checkout/mixed/GoJSONSchema/DecodeAllIssues               	   21535	     11697 ns/op	    6033 B/op	     224 allocs/op
+BenchmarkSchemaLibraries/Patch/valid/Velo/DecodeAllIssues                          	  312670	       806.7 ns/op	     647 B/op	      12 allocs/op
+BenchmarkSchemaLibraries/Patch/valid/Tekuri/DecodeAllIssues                        	   88323	      2584 ns/op	    1727 B/op	      37 allocs/op
+BenchmarkSchemaLibraries/Patch/valid/GoJSONSchema/DecodeAllIssues                  	  148422	      1914 ns/op	     960 B/op	      36 allocs/op
+BenchmarkSchemaLibraries/Patch/invalid/Velo/DecodeAllIssues                        	  280432	       823.5 ns/op	     585 B/op	      14 allocs/op
+BenchmarkSchemaLibraries/Patch/invalid/Tekuri/DecodeAllIssues                      	   99970	      2458 ns/op	    1850 B/op	      50 allocs/op
+BenchmarkSchemaLibraries/Patch/invalid/GoJSONSchema/DecodeAllIssues                	   55426	      4693 ns/op	    2728 B/op	      73 allocs/op
+BenchmarkSchemaLibraries/Patch/mixed/Velo/DecodeAllIssues                          	  372092	       724.6 ns/op	     621 B/op	      12 allocs/op
+BenchmarkSchemaLibraries/Patch/mixed/Tekuri/DecodeAllIssues                        	  118719	      2070 ns/op	    1614 B/op	      35 allocs/op
+BenchmarkSchemaLibraries/Patch/mixed/GoJSONSchema/DecodeAllIssues                  	  132157	      3034 ns/op	    1151 B/op	      38 allocs/op
+PASS
+ok  	github.com/happytoolin/velo/benchmarks/schema	11.635s
