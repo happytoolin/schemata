@@ -75,7 +75,8 @@ func HTTPURL(s string) bool {
 	if !found {
 		var scheme string
 		scheme, rest, found = strings.Cut(s, "://")
-		if !found || !(strings.EqualFold(scheme, "http") || strings.EqualFold(scheme, "https")) {
+		// EqualFold also matches Unicode long s. URL schemes contain only ASCII.
+		if !found || !(len(scheme) == 4 && strings.EqualFold(scheme, "http") || len(scheme) == 5 && strings.EqualFold(scheme, "https")) {
 			return false
 		}
 	}
