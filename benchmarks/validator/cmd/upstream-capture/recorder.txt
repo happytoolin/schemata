@@ -34,6 +34,7 @@ type veloField struct {
 	Tag      string   `json:"tag"`
 	Value    veloNode `json:"value"`
 	Embedded bool     `json:"embedded,omitempty"`
+	KeepType bool     `json:"keep_type,omitempty"`
 }
 type veloCapture struct {
 	Function       string    `json:"function"`
@@ -48,6 +49,7 @@ type veloCapture struct {
 	RequiredStruct bool      `json:"required_struct"`
 	Value          veloNode  `json:"value"`
 	Other          *veloNode `json:"other,omitempty"`
+	Context        *veloNode `json:"context,omitempty"`
 }
 
 var veloRecords struct {
@@ -189,7 +191,7 @@ func veloEncode(v reflect.Value, tagName string, depth int) veloNode {
 				n.Reason = "unexported struct field"
 				continue
 			}
-			n.Fields = append(n.Fields, veloField{f.Name, f.Tag.Get("json"), f.Tag.Get(tagName), veloEncode(v.Field(i), tagName, depth+1), f.Anonymous})
+			n.Fields = append(n.Fields, veloField{Name: f.Name, JSON: f.Tag.Get("json"), Tag: f.Tag.Get(tagName), Value: veloEncode(v.Field(i), tagName, depth+1), Embedded: f.Anonymous})
 		}
 	default:
 		n.Reason = "unsupported kind: " + t.Kind().String()
@@ -299,7 +301,38 @@ func veloProjectField(v *Validate, fn string, line int, field, parent reflect.Va
 	}()
 	var err error
 	name, param, has := strings.Cut(tag, "=")
-	if has && slices.Contains([]string{"eqfield", "nefield", "gtfield", "gtefield", "ltfield", "ltefield"}, name) && !strings.Contains(param, ",") {
+	if roots := veloConditionalRoots(tag); len(roots) > 0 && parent.IsValid() && parent.Kind() == reflect.Struct {
+		var fields []reflect.StructField
+		var values []reflect.Value
+		node := veloNode{Kind: "struct", Type: "conditional field context"}
+		for _, root := range roots {
+			f, ok := parent.Type().FieldByName(root)
+			if !ok {
+				continue
+			}
+			if f.PkgPath != "" || f.Anonymous {
+				r.Reason = "conditional dependency is not an ordinary exported field"
+				return
+			}
+			value := parent.FieldByIndex(f.Index)
+			fields = append(fields, reflect.StructField{Name: root, Type: f.Type, Tag: reflect.StructTag(fmt.Sprintf("%s:%q", v.tagName, "-"))})
+			values = append(values, value)
+			node.Fields = append(node.Fields, veloField{Name: root, JSON: "context_" + root, Tag: "-", KeepType: true, Value: veloEncode(value, v.tagName, 0)})
+		}
+		target := "VeloCapturedValue"
+		for i := 0; slices.Contains(roots, target); i++ {
+			target = fmt.Sprintf("VeloCapturedValue%d", i)
+		}
+		fields = append(fields, reflect.StructField{Name: target, Type: field.Type(), Tag: reflect.StructTag(fmt.Sprintf("json:%q %s:%q", "value", v.tagName, tag))})
+		values = append(values, field)
+		node.Fields = append(node.Fields, veloField{Name: target, JSON: "value", Tag: tag, Value: r.Value})
+		r.Context = &node
+		proxy := reflect.New(reflect.StructOf(fields)).Elem()
+		for i, value := range values {
+			proxy.Field(i).Set(value)
+		}
+		err = v.Struct(proxy.Interface())
+	} else if has && slices.Contains([]string{"eqfield", "nefield", "gtfield", "gtefield", "ltfield", "ltefield"}, name) && !strings.Contains(param, ",") {
 		other := parent.FieldByName(param)
 		if !other.IsValid() || !other.CanInterface() {
 			r.Reason = "sibling field is not transferable"
@@ -318,6 +351,38 @@ func veloProjectField(v *Validate, fn string, line int, field, parent reflect.Va
 			r.Reason = "field assertion returns InvalidValidationError"
 		}
 	}
+}
+
+func veloConditionalRoots(tag string) []string {
+	var roots []string
+	conditional := false
+	for part := range strings.SplitSeq(tag, ",") {
+		name, param, _ := strings.Cut(part, "=")
+		paired := slices.Contains([]string{"required_if", "required_unless", "excluded_if", "excluded_unless", "skip_unless"}, name)
+		listed := slices.Contains([]string{"required_with", "required_with_all", "required_without", "required_without_all", "excluded_with", "excluded_with_all", "excluded_without", "excluded_without_all"}, name)
+		if !paired && !listed {
+			if slices.Contains([]string{"eqfield", "nefield", "gtfield", "gtefield", "ltfield", "ltefield"}, name) {
+				root, _, _ := strings.Cut(param, ".")
+				roots = append(roots, root)
+			}
+			continue
+		}
+		conditional = true
+		params := parseOneOfParam2(param)
+		stride := 1
+		if paired {
+			stride = 2
+		}
+		for i := 0; i < len(params); i += stride {
+			root, _, _ := strings.Cut(params[i], ".")
+			roots = append(roots, root)
+		}
+	}
+	if !conditional {
+		return nil
+	}
+	slices.Sort(roots)
+	return slices.Compact(roots)
 }
 
 func veloSplit(v *Validate, fn string, line int, field, parent reflect.Value, tag, path string) {

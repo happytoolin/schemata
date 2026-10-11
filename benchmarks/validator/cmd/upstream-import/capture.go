@@ -29,6 +29,7 @@ type capturedField struct {
 	Tag      string       `json:"tag"`
 	Value    capturedNode `json:"value"`
 	Embedded bool         `json:"embedded"`
+	KeepType bool         `json:"keep_type"`
 }
 type capturedCall struct {
 	Function       string        `json:"function"`
@@ -43,6 +44,7 @@ type capturedCall struct {
 	RequiredStruct bool          `json:"required_struct"`
 	Value          capturedNode  `json:"value"`
 	Other          *capturedNode `json:"other"`
+	Context        *capturedNode `json:"context"`
 }
 
 func (i *importer) captured(source string) error {
@@ -122,8 +124,20 @@ func (i *importer) addCaptured(c capturedCall) {
 		r.Reason = "partial, excluded, and filtered struct APIs need a separate Velo model"
 	}
 	b := &captureBuilder{base: len(i.models), types: map[string]string{}}
+	if c.Context != nil {
+		r.Context = true
+		if tag, err := translate(r.Tag, false); err != nil {
+			r.Reason = err.Error()
+		} else {
+			r.VeloTag = tag
+		}
+	}
 	if r.Reason == "" {
-		v, err := b.render(c.Value)
+		n := c.Value
+		if r.Context {
+			n = *c.Context
+		}
+		v, err := b.render(n)
 		if err != nil {
 			r.Reason = err.Error()
 		} else {
@@ -139,7 +153,7 @@ func (i *importer) addCaptured(c capturedCall) {
 		}
 	}
 	if r.Reason == "" {
-		if r.Struct {
+		if r.Struct || r.Context {
 			name := strings.TrimPrefix(r.Kind, "*")
 			r.model = name
 			r.modelExpr = r.Value
@@ -248,7 +262,7 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 			if f.Embedded {
 				return value{}, fmt.Errorf("embedded fields are not supported")
 			}
-			if f.Tag == "-" {
+			if f.Tag == "-" && !f.KeepType {
 				fields = append(fields, f.Name+" any `velo:\"-\" validate:\"-\"`")
 				continue
 			}

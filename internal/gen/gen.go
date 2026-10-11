@@ -22,10 +22,11 @@ type field struct {
 	fastJSON            bool
 }
 type model struct {
-	fields  []field
-	err     error
-	scope   string
-	imports []*ast.ImportSpec
+	fields        []field
+	contextFields []field
+	err           error
+	scope         string
+	imports       []*ast.ImportSpec
 }
 type rule struct{ name, value string }
 type generator struct {
@@ -343,6 +344,7 @@ func readModel(ts *ast.TypeSpec, st *ast.StructType) (model, error) {
 		if !found && strings.Contains(string(tag), "velo:") {
 			return model{}, fmt.Errorf("%s.%s: malformed velo tag", ts.Name.Name, name)
 		}
+		m.contextFields = append(m.contextFields, field{name: name, typ: f.Type})
 		if vt == "-" {
 			continue
 		}
@@ -459,6 +461,7 @@ func kind(t ast.Expr) string {
 	return "unsupported"
 }
 func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent model, parentExpr string, stack []string) error {
+	valueExpr := expr
 	k := kind(t)
 	pointer := ""
 	if p, ok := t.(*ast.StarExpr); ok && scalarKind(kind(p.X)) {
@@ -526,6 +529,12 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 	for _, r := range before {
 		condition := ""
 		switch r.name {
+		case "required_if", "required_unless", "required_with", "required_with_all", "required_without", "required_without_all", "excluded_if", "excluded_unless", "excluded_with", "excluded_with_all", "excluded_without", "excluded_without_all", "skip_unless":
+			var err error
+			condition, err = g.conditionalCondition(r, t, valueExpr, parent, parentExpr)
+			if err != nil {
+				return err
+			}
 		case "omitempty", "omitzero", "omitnil":
 			if r.value != "" {
 				return fmt.Errorf("%s takes no argument", r.name)
@@ -729,7 +738,7 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 			condition = "velo." + fn + "(" + expr + ")"
 		}
 		failure := "!(" + condition + ")"
-		if pointer != "" && r.name != "required" {
+		if pointer != "" && r.name != "required" && !conditionalRule(r.name) {
 			failure = pointer + " != nil && " + failure
 		}
 		if g.mode == "Check" && integerKind(k) {
@@ -776,7 +785,7 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 		}
 		g.line("for %s := range %s {", index, expr)
 		g.line("_ = %s", index)
-		if err := g.walk(t.Elt, expr+"["+index+"]", nextPath, after, model{}, "", stack); err != nil {
+		if err := g.walk(t.Elt, expr+"["+index+"]", nextPath, after, parent, parentExpr, stack); err != nil {
 			return err
 		}
 		g.line("}")

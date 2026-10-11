@@ -83,7 +83,7 @@ func upstreamError(c upstream.Case) error {
 	if !c.RequiredStruct {
 		peer = legacyValidate
 	}
-	if c.Struct {
+	if c.Struct || c.Context {
 		return peer.Struct(c.Value)
 	}
 	if c.Cross {
@@ -114,7 +114,7 @@ func upstreamIssues(dst []velo.Issue, c upstream.Case) []velo.Issue {
 		if namespace != "" && typ.Kind() == reflect.Struct {
 			path = "/value/" + pointerParts.Replace(namespace)
 		}
-		if c.Struct {
+		if c.Struct || c.Context {
 			_, namespace, _ := strings.Cut(failure.Namespace(), ".")
 			path = "/" + pointerParts.Replace(namespace)
 		}
@@ -165,6 +165,7 @@ func verifyModes(t *testing.T, model upstream.Model) []velo.Issue {
 }
 
 type caseResult struct {
+	Context         bool                `json:"context,omitempty"`
 	Source          string              `json:"source"`
 	SourcePath      string              `json:"source_path,omitempty"`
 	SourceTag       string              `json:"source_tag,omitempty"`
@@ -199,7 +200,7 @@ func TestUpstreamCases(t *testing.T) {
 			issues := verifyModes(t, c.Model)
 			accepted := len(issues) == 0
 			peer := upstreamIssues(nil, c)
-			r := caseResult{Source: c.Source, SourcePath: c.SourcePath, SourceTag: c.SourceTag, ID: c.ID, Rule: c.Rule, Tag: c.Tag, VeloTag: c.VeloTag, Kind: c.Kind, Function: c.Function, Line: c.Line, Expected: c.Expected, VeloAccepted: accepted, IssuesEqual: slices.Equal(issues, peer), VeloIssues: issues, PeerIssues: peer}
+			r := caseResult{Context: c.Context, Source: c.Source, SourcePath: c.SourcePath, SourceTag: c.SourceTag, ID: c.ID, Rule: c.Rule, Tag: c.Tag, VeloTag: c.VeloTag, Kind: c.Kind, Function: c.Function, Line: c.Line, Expected: c.Expected, VeloAccepted: accepted, IssuesEqual: slices.Equal(issues, peer), VeloIssues: issues, PeerIssues: peer}
 			if difference, ok := upstreamDifferences[c.ID]; ok {
 				r.Difference = &difference
 				if accepted == c.Expected || accepted != difference.Accepted {
@@ -368,6 +369,58 @@ func FuzzUpstreamModes(f *testing.F) {
 
 var upstreamBool bool
 
+func FuzzUpstreamConditionals(f *testing.F) {
+	for _, mode := range []string{"", "active user", "other", "red green", "nil"} {
+		for _, mask := range []uint16{0, 1, 0x1555, 0x2aaa, 0xffff} {
+			f.Add(mode, mask, false)
+			f.Add(mode, mask, true)
+		}
+	}
+	f.Fuzz(func(t *testing.T, mode string, mask uint16, enabled bool) {
+		if len(mode) > 4096 {
+			t.Skip()
+		}
+		model := &rules.ConditionalRules{Mode: mode, Enabled: enabled}
+		for i, field := range []**string{
+			&model.RequiredIf, &model.RequiredUnless, &model.RequiredWith, &model.RequiredWithAll,
+			&model.RequiredWithout, &model.RequiredWithoutAll, &model.ExcludedIf, &model.ExcludedUnless,
+			&model.ExcludedWith, &model.ExcludedWithAll, &model.ExcludedWithout, &model.ExcludedWithoutAll, &model.SkipUnless,
+		} {
+			if mask&(1<<i) != 0 {
+				*field = new(mode)
+			}
+		}
+		if got, peer := verifyModes(t, model), playgroundIssues(nil, model); !slices.Equal(got, peer) {
+			t.Fatalf("conditional issues differ: mode=%q mask=%x enabled=%t Velo=%v peer=%v", mode, mask, enabled, got, peer)
+		}
+		path := &rules.ConditionalPath{}
+		nilText := &rules.ConditionalNilText{}
+		nilFlag := &rules.ConditionalNilFlag{}
+		if mask&8 != 0 {
+			nilFlag.Flag = new(enabled)
+		}
+		if mask&1 != 0 {
+			path.Parent = &rules.ConditionalParent{}
+			if mask&2 != 0 {
+				path.Parent.Text = new(mode)
+				nilText.Text = new(mode)
+			}
+			if mask&4 != 0 {
+				path.Parent.Pointer = new(0)
+			}
+		}
+		if enabled {
+			path.Value, nilText.Value, nilFlag.Value = mode, mode, mode
+		}
+		for _, candidate := range []upstream.Model{path, nilText, nilFlag} {
+			got, peer := verifyModes(t, candidate), playgroundIssues(nil, candidate)
+			if (len(got) == 0) != (len(peer) == 0) || len(got) > 0 && got[0] != peer[0] {
+				t.Fatalf("conditional path acceptance or first issue differs: %T Velo=%v peer=%v", candidate, got, peer)
+			}
+		}
+	})
+}
+
 func FuzzUpstreamDurations(f *testing.F) {
 	for _, value := range []int64{-1 << 63, -1, 0, 500_000_000, 1_500_000_000, 1<<63 - 1} {
 		f.Add(value, int64(0), true)
@@ -404,11 +457,13 @@ func BenchmarkUpstreamStructs(b *testing.B) { benchmarkCaptured(b, "structs") }
 
 func BenchmarkUpstreamDurations(b *testing.B) { benchmarkCaptured(b, "durations") }
 
+func BenchmarkUpstreamConditionals(b *testing.B) { benchmarkCaptured(b, "conditionals") }
+
 func benchmarkCaptured(b *testing.B, group string) {
 	groups := map[string][]upstream.Case{}
 	for _, c := range upstream.Cases {
 		duration := strings.Contains(c.Kind, "time.Duration")
-		if c.Struct != (group == "structs") || group == "rules" && duration || group == "durations" && !duration {
+		if c.Struct != (group == "structs") || c.Context != (group == "conditionals") || group == "rules" && duration || group == "durations" && !duration {
 			continue
 		}
 		if _, different := upstreamDifferences[c.ID]; different {

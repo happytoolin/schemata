@@ -259,6 +259,29 @@ Duration bounds accept Go duration text, such as `min=500ms,max=2h`, or signed i
 
 String length rules count Unicode code points and reject invalid UTF-8. They do not count displayed characters or normalize text. Length arguments must be nonnegative integers. All bounds are literal values.
 
+### Conditional presence
+
+These rules test the presence of a field when other fields match a condition.
+
+| Rule | Condition that activates the presence check |
+|---|---|
+| `required_if=Field value ...`, `excluded_if=Field value ...` | All field/value pairs match. |
+| `required_unless=Field value ...`, `excluded_unless=Field value ...` | No field/value pair matches. |
+| `required_with=Field ...`, `excluded_with=Field ...` | At least one named field is present. |
+| `required_with_all=Field ...`, `excluded_with_all=Field ...` | All named fields are present. |
+| `required_without=Field ...` | At least one named field is absent. |
+| `excluded_without=Field` | The named field is absent. This rule accepts one field. |
+| `required_without_all=Field ...`, `excluded_without_all=Field ...` | All named fields are absent. |
+| `skip_unless=Field value ...` | All field/value pairs match. This rule has the same presence check as `required_if`. It does not skip later rules. |
+
+An active `required_` rule requires a present value. An active `excluded_` rule requires an absent value. A nonzero scalar, non-nil pointer, or non-nil slice is present. An empty non-nil slice is present for these conditional rules. The plain `required` rule still requires a nonempty slice. A value struct is present when any of its declared fields is nonzero, including fields with `velo:"-"`.
+
+Field names refer to the parent struct. Dot paths can cross ordinary structs and struct pointers, such as `required_if=Parent.Mode active`. A nil intermediate pointer makes the referenced field absent and prevents an equality match. Fields with `velo:"-"` can supply conditions. Rules after `dive` can refer to fields of the slice's parent struct.
+
+Put strings with spaces in single quotes: `required_if=Mode 'active user'`. Use `''` for an empty string. Boolean values must be `true` or `false`. Integer and duration comparisons use signed integer literals; durations use nanoseconds. Float comparisons use finite numeric literals. Slice comparisons accept a nonnegative length or `nil`. Pointer comparisons accept `nil` or a value of the underlying scalar type. For string pointers, `nil` matches both a nil pointer and the text `"nil"`. For boolean pointers, `nil` matches a nil pointer or `false`. These two cases follow the peer library. Numeric pointer checks against `nil` safely test pointer absence, including when the peer library would panic on a non-nil value.
+
+Generation rejects missing fields, map or index paths, unsupported types, malformed arguments, and repeated field names in `required_if`. The other pair rules permit repeated names, so `required_unless=Mode one Mode two` permits either value. Conditional checks run in tag order, including for nil target pointers. An earlier omission control can skip them.
+
 ### Text and formats
 
 These rules apply to strings, including non-nil string pointers. The [helper table](#helper-functions) defines their exact acceptance and empty-input behavior.

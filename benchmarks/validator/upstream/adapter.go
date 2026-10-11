@@ -12,6 +12,7 @@ type Model interface {
 
 type Case struct {
 	Struct         bool
+	Context        bool
 	Source         string
 	SourceTag      string
 	SourcePath     string
@@ -36,6 +37,7 @@ type Record struct {
 	SourcePath     string `json:"source_path,omitempty"`
 	SourceTag      string `json:"source_tag,omitempty"`
 	Struct         bool   `json:"struct"`
+	Context        bool   `json:"context,omitempty"`
 	RequiredStruct bool   `json:"required_struct"`
 	ID             string `json:"id"`
 	Function       string `json:"function"`

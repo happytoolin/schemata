@@ -96,3 +96,25 @@ func TestCaptureChecksum(t *testing.T) {
 		t.Fatalf("changed capture accepted: %v", err)
 	}
 }
+
+func TestCapturedConditionalContext(t *testing.T) {
+	context := capturedNode{Kind: "struct", Fields: []capturedField{
+		{Name: "Mode", Tag: "-", KeepType: true, Value: capturedNode{Kind: "string", Literal: `"active user"`}},
+		{Name: "Value", JSON: "value", Tag: "required_if=Mode 'active user'", Value: capturedNode{Kind: "string", Literal: `""`}},
+	}}
+	i := &importer{models: map[string]string{}}
+	i.addCaptured(capturedCall{Method: "Field", Tag: "required_if=Mode 'active user'", Context: &context})
+	r := i.data.Records[0]
+	if !r.Imported || !r.Context || r.Struct || r.Source != "field" || r.VeloTag != r.Tag {
+		t.Fatalf("conditional projection metadata: %#v", r)
+	}
+	if source := strings.Join(i.definitions, "\n"); !strings.Contains(source, `Mode string`) || !strings.Contains(source, `velo:"-"`) {
+		t.Fatalf("lost typed sibling: %s", source)
+	}
+	context.Fields[1].Tag = "required_if=Missing active"
+	i = &importer{models: map[string]string{}}
+	i.addCaptured(capturedCall{Method: "Rule", Tag: context.Fields[1].Tag, Context: &context})
+	if r := i.data.Records[0]; r.Imported || !strings.Contains(r.Reason, "unknown conditional field") {
+		t.Fatalf("missing context accepted: %#v", r)
+	}
+}
