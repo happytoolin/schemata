@@ -1,0 +1,149 @@
+{
+  "source": "bench-simplify-trial-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkUpstreamMaps/dive/invalid/Check/Velo/Before",
+      "ns": 39.66,
+      "min_ns": 36.84,
+      "max_ns": 58.6,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamMaps/dive/invalid/AllIssues/Velo/Before",
+      "ns": 187.3,
+      "min_ns": 170.1,
+      "max_ns": 348.7,
+      "bytes": 115.0,
+      "allocs": 5.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamMaps/dive/valid/Check/Velo/Before",
+      "ns": 52.61,
+      "min_ns": 43.49,
+      "max_ns": 90.25,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamMaps/dive/valid/AllIssues/Velo/Before",
+      "ns": 145.2,
+      "min_ns": 125.4,
+      "max_ns": 326.7,
+      "bytes": 94.0,
+      "allocs": 4.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamMaps/dive/invalid/Check/Velo/After",
+      "ns": 33.61,
+      "min_ns": 33.4,
+      "max_ns": 51.23,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamMaps/dive/invalid/AllIssues/Velo/After",
+      "ns": 198.9,
+      "min_ns": 169.3,
+      "max_ns": 257.3,
+      "bytes": 115.0,
+      "allocs": 5.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamMaps/dive/valid/Check/Velo/After",
+      "ns": 42.93,
+      "min_ns": 37.8,
+      "max_ns": 83.92,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamMaps/dive/valid/AllIssues/Velo/After",
+      "ns": 144.7,
+      "min_ns": 126.9,
+      "max_ns": 183.3,
+      "bytes": 94.0,
+      "allocs": 4.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkTextProbe/numeric/integer/Before",
+      "ns": 7.527,
+      "min_ns": 7.424,
+      "max_ns": 10.55,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkTextProbe/numeric/decimal/Before",
+      "ns": 8.019,
+      "min_ns": 7.96,
+      "max_ns": 12.07,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkTextProbe/numeric/long/Before",
+      "ns": 25.98,
+      "min_ns": 25.88,
+      "max_ns": 26.95,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkTextProbe/numeric/invalid-late/Before",
+      "ns": 7.958,
+      "min_ns": 7.932,
+      "max_ns": 8.233,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkTextProbe/numeric/integer/After",
+      "ns": 10.42,
+      "min_ns": 9.982,
+      "max_ns": 11.12,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkTextProbe/numeric/decimal/After",
+      "ns": 9.929,
+      "min_ns": 9.802,
+      "max_ns": 10.44,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkTextProbe/numeric/long/After",
+      "ns": 28.99,
+      "min_ns": 28.78,
+      "max_ns": 29.76,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkTextProbe/numeric/invalid-late/After",
+      "ns": 9.805,
+      "min_ns": 9.608,
+      "max_ns": 10.76,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

@@ -516,6 +516,7 @@ Further comparisons include checkout and partial-update requests, JSON Schema li
 |---|---|
 | [Generated JSON decoding](docs/native-generated-json-decode-2026-09-26.md) | Complete native request speed, allocation cost, and strict decode checks. |
 | [Upstream rule matrix](docs/upstream-matrix.md) | Pinned go-playground input cases, core checks, support gaps, per-rule speed and allocations. |
+| [Simplification and map speed](docs/simplification-2026-10-12.md) | Code counts, retained upstream cases, paired map timings, and rejected changes. |
 | [Current Velo comparison](docs/current-comparison-2026-09-26.md) | Fresh native and schema request measurements, feature limits, and next steps. |
 | [Interactive comparison](docs/validation-comparison.html) | Charts and tables for the recorded measurements. |
 | [Consumer and schema comparison](docs/consumer-validation.md) | Request fixtures, go-playground, Tekuri v6.0.3, and GoJSONSchema v1.2.0. |
