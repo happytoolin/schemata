@@ -29,16 +29,18 @@ type model struct {
 }
 type rule struct{ name, value string }
 type generator struct {
-	out             bytes.Buffer
-	models          map[string]model
-	mode            string
-	serial          int
-	needsIndex      bool
-	needsStrings    bool
-	needsFastJSON   bool
-	needsFastNumber bool
-	loader          SourceLoader
-	packages        map[string]*sourcePackage
+	out               bytes.Buffer
+	models            map[string]model
+	mode              string
+	serial            int
+	needsIndex        bool
+	needsStrings      bool
+	needsFastJSON     bool
+	needsFastNumber   bool
+	needsDurationJSON bool
+	durationJSON      bool
+	loader            SourceLoader
+	packages          map[string]*sourcePackage
 }
 
 // Generate reads one source file. A nil names slice selects structs with velo tags.
@@ -78,6 +80,7 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 	g := generator{models: models, loader: loader, packages: map[string]*sourcePackage{}}
 	selected := map[string]bool{}
 	for _, name := range names {
+		g.durationJSON = false
 		if selected[name] {
 			return nil, fmt.Errorf("duplicate selected type %s", name)
 		}
@@ -137,6 +140,9 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 		out.WriteString("import \"strings\"\n")
 	}
 	out.WriteString("import veloJSON \"encoding/json/v2\"\n")
+	if g.needsDurationJSON {
+		out.WriteString("import veloJSONOptions \"encoding/json\"\n")
+	}
 	if g.needsFastJSON {
 		out.WriteString("import \"unicode/utf8\"\n")
 	}
@@ -247,7 +253,7 @@ func (g *generator) loadPackage(path string) (*sourcePackage, error) {
 }
 
 func scalarKind(k string) bool {
-	return k == "string" || k == "int" || k == "int64" || k == "float64" || k == "bool"
+	return k == "string" || integerKind(k) || k == "float64" || k == "bool"
 }
 
 // qualify keeps names from different packages distinct. Generated expressions
@@ -277,6 +283,13 @@ func (g *generator) qualify(t ast.Expr, m model) (ast.Expr, error) {
 			path, err := strconv.Unquote(imp.Path.Value)
 			if err != nil {
 				return nil, err
+			}
+			if path == "time" && t.Sel.Name == "Duration" {
+				if imp.Name == nil && alias.Name != "time" {
+					continue
+				}
+				g.durationJSON = true
+				return ast.NewIdent("time.Duration"), nil
 			}
 			pkg, err := g.loadPackage(path)
 			if err != nil {
@@ -507,7 +520,7 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 				condition = expr + " != nil"
 			case "bool":
 				condition = expr
-			case "int", "int64", "float64":
+			case "int", "int64", "time.Duration", "float64":
 				condition = expr + " != 0"
 			default:
 				return fmt.Errorf("required is not supported on a value struct")
@@ -516,12 +529,20 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 			if r.value == "" {
 				return fmt.Errorf("%s needs a bound", r.name)
 			}
-			value, err := strconv.ParseFloat(r.value, 64)
+			boundText := r.value
+			if k == "time.Duration" {
+				var err error
+				boundText, err = durationBound(boundText)
+				if err != nil {
+					return err
+				}
+			}
+			value, err := strconv.ParseFloat(boundText, 64)
 			if err != nil || math.IsNaN(value) || math.IsInf(value, 0) {
 				return fmt.Errorf("invalid bound %q", r.value)
 			}
 			if k != "float64" {
-				iv, err := strconv.ParseInt(r.value, 10, 64)
+				iv, err := strconv.ParseInt(boundText, 10, 64)
 				if err != nil {
 					return fmt.Errorf("integer bound required")
 				}
@@ -543,7 +564,7 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 			op := map[string]string{"min": ">=", "max": "<=", "len": "==", "gt": ">", "gte": ">=", "lt": "<", "lte": "<="}[r.name]
 			bound := strconv.FormatFloat(value, 'g', -1, 64)
 			if k != "float64" {
-				iv, _ := strconv.ParseInt(r.value, 10, 64)
+				iv, _ := strconv.ParseInt(boundText, 10, 64)
 				bound = strconv.FormatInt(iv, 10)
 			}
 			switch k {
@@ -551,7 +572,7 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 				condition = length + " >= 0 && " + length + " " + op + " " + bound
 			case "slice":
 				condition = "len(" + expr + ") " + op + " " + bound
-			case "int", "int64", "float64":
+			case "int", "int64", "time.Duration", "float64":
 				condition = expr + " " + op + " " + bound
 			default:
 				return fmt.Errorf("%s not supported on %s", r.name, k)
@@ -570,8 +591,16 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 					return fmt.Errorf("%s needs a boolean value", r.name)
 				}
 				right = strconv.FormatBool(value)
-			case "int", "int64", "slice":
-				value, err := strconv.ParseInt(r.value, 10, 64)
+			case "int", "int64", "time.Duration", "slice":
+				boundText := r.value
+				if k == "time.Duration" {
+					var err error
+					boundText, err = durationBound(boundText)
+					if err != nil {
+						return err
+					}
+				}
+				value, err := strconv.ParseInt(boundText, 10, 64)
 				if err != nil || k == "slice" && value < 0 {
 					return fmt.Errorf("%s needs an integer value (nonnegative for lengths)", r.name)
 				}
@@ -620,7 +649,7 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 				return fmt.Errorf("unique requires a slice and no argument")
 			}
 			ek := kind(t.(*ast.ArrayType).Elt)
-			if ek != "string" && ek != "int" && ek != "int64" && ek != "bool" {
+			if ek != "string" && !integerKind(ek) && ek != "bool" {
 				return fmt.Errorf("unique supports slices of strings, integers, or bools")
 			}
 			condition = "velo.Unique(" + expr + ")"
@@ -628,13 +657,17 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 			other, otherPointer := "", false
 			for _, f := range parent.fields {
 				if f.name == r.value {
-					other = kind(f.typ)
-					if p, ok := f.typ.(*ast.StarExpr); ok {
+					typ, err := g.qualify(f.typ, parent)
+					if err != nil {
+						return err
+					}
+					other = kind(typ)
+					if p, ok := typ.(*ast.StarExpr); ok {
 						other, otherPointer = kind(p.X), true
 					}
 				}
 			}
-			if other != k || !scalar || (r.name != "eqfield" && r.name != "nefield" && k != "int" && k != "int64" && k != "float64") {
+			if other != k || !scalar || (r.name != "eqfield" && r.name != "nefield" && !integerKind(k) && k != "float64") {
 				return fmt.Errorf("%s needs a compatible sibling field", r.name)
 			}
 			op := map[string]string{"eqfield": "==", "nefield": "!=", "gtefield": ">=", "gtfield": ">", "ltefield": "<=", "ltfield": "<"}[r.name]
@@ -664,7 +697,7 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 		if pointer != "" && r.name != "required" {
 			failure = pointer + " != nil && " + failure
 		}
-		if g.mode == "Check" && (k == "int" || k == "int64") {
+		if g.mode == "Check" && integerKind(k) {
 			integerChecks = append(integerChecks, failure)
 		} else {
 			g.fail(failure, path, r.name)
@@ -700,7 +733,7 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 	case *ast.ArrayType:
 		if !dived {
 			ek := kind(t.Elt)
-			if ek != "string" && ek != "int" && ek != "int64" && ek != "float64" && ek != "bool" {
+			if !scalarKind(ek) {
 				return fmt.Errorf("nested slice elements require dive")
 			}
 			return nil

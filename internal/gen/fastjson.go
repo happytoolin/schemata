@@ -53,7 +53,12 @@ func (g *generator) emitDecodeJSON(name string, m model) {
 	}
 	g.line("previous := *v")
 	g.line("*v = %s{}", name)
-	g.line("if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil { *v = previous; return err }")
+	options := "veloJSON.RejectUnknownMembers(true)"
+	if g.durationJSON {
+		g.needsDurationJSON = true
+		options += ", veloJSONOptions.FormatDurationAsNano(true)"
+	}
+	g.line("if err := veloJSON.Unmarshal(body, v, %s); err != nil { *v = previous; return err }", options)
 	g.line("return nil")
 	g.line("}")
 	if !fast {

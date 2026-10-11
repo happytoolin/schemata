@@ -33,7 +33,7 @@ The unmodified [source snapshot](testdata/upstream) contains the complete go-pla
 
 `cmd/upstream-import` reads the frozen capture. It generates typed [models](upstream/models.go), [cases](upstream/cases.go) and an [inventory](upstream/inventory.json). `velogen` generates the Velo methods. Normal generation does not run upstream filesystem or socket tests.
 
-The adapter now runs 680 cases: 242 variable calls, 78 complete structs, 177 field groups and 183 individual rules. The 2,844 original validation calls are all in the inventory. Unsupported cases have a reason. Derived checks keep their source path. Individual rules keep the original combined tag. Sibling checks keep both input values. They use separate peer expectations. They do not prove that Velo supports an original combined tag or whole struct.
+The adapter now runs 882 cases: 292 variable calls, 130 complete structs, 229 field groups and 231 individual rules. The 2,844 original validation calls are all in the inventory. Unsupported cases have a reason. Derived checks keep their source path. Individual rules keep the original combined tag. Sibling checks keep both input values. They use separate peer expectations. They do not prove that Velo supports an original combined tag or whole struct.
 
 All Velo result modes must agree. Tests check first-error order, issue limits and retained destination entries. Known contract differences have fixed outcomes. A new difference fails the tests. The 29 local core cases are separate from upstream cases.
 

@@ -225,7 +225,7 @@ The remaining helpers have these signatures:
 | `velo.Finite(value float64) bool` | Rejects NaN and positive or negative infinity. Used by the `finite` tag. |
 | `velo.Unique[T comparable](values []T) bool` | Checks uniqueness using Go equality without changing the slice. Small slices use pairwise comparisons; larger slices use a temporary map. |
 
-The `Unique` helper accepts comparable element types. The generated `unique` rule supports only slices of `string`, `int`, `int64`, or `bool`.
+The `Unique` helper accepts comparable element types. The generated `unique` rule supports slices of `string`, `int`, `int64`, `time.Duration`, or `bool`.
 
 <a id="rules-in-this-version"></a>
 
@@ -246,11 +246,13 @@ Use comma-separated rules in a `velo` field tag. Rules before `dive` apply to th
 | `eqfield=Name`, `nefield=Name` | Scalars | Compares values with a sibling field of the same scalar type. |
 | `gtfield=Name`, `gtefield=Name`, `ltfield=Name`, `ltefield=Name` | Numbers | Compares values with a sibling field of the same numeric type. |
 | `finite` | `float64` | Rejects NaN and infinities. |
-| `unique` | Slices of `string`, `int`, `int64`, or `bool` | Requires distinct elements without changing their order. |
+| `unique` | Slices of `string`, `int`, `int64`, `time.Duration`, or `bool` | Requires distinct elements without changing their order. |
 | `dive` | Slices | Applies the following rules to elements. Nested structs use their own tags. |
 | `-` | Fields | Skips the field, including nested checks. Use as the complete tag. |
 
-Here, scalars are `string`, `int`, `int64`, `float64`, and `bool`. Numbers are `int`, `int64`, and `float64`. Scalar pointers use the same value rules when non-nil.
+Here, scalars are `string`, `int`, `int64`, `time.Duration`, `float64`, and `bool`. Numbers are `int`, `int64`, `time.Duration`, and `float64`. Scalar pointers use the same value rules when non-nil.
+
+Duration bounds accept Go duration text, such as `min=500ms,max=2h`, or signed integer nanoseconds. Comparisons use exact integer nanoseconds. Sibling duration fields must have the same type. For models with duration checks, `DecodeJSON` selects the standard nanosecond option. Duration JSON values are signed integers without fractions or exponents.
 
 String length rules count Unicode code points and reject invalid UTF-8. They do not count displayed characters or normalize text. Length arguments must be nonnegative integers. All bounds are literal values.
 
@@ -291,7 +293,7 @@ For example, `velo:"min=1,max=8,unique,dive,oneof=go|api|simd"` checks the slice
 
 ### Supported models and limits
 
-The generator supports ordinary structs, the five scalar types listed above, slices, and pointers to scalars or structs. Nested models can be in the current package or an imported package. Imported rules are expanded into the caller's generated code. Imported models need no generated methods, and the generator does not write into dependencies. Regenerate callers when imported models or tags change.
+The generator supports ordinary structs, the scalar types listed above, slices, and pointers to scalars or structs. Nested models can be in the current package or an imported package. Imported rules are expanded into the caller's generated code. Imported models need no generated methods, and the generator does not write into dependencies. Regenerate callers when imported models or tags change.
 
 Generation fails for unsupported field types, rules, invalid bounds, or recursive models. The following features are not supported:
 

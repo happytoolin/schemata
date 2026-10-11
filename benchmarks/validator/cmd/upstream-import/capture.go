@@ -147,7 +147,7 @@ func (i *importer) addCaptured(c capturedCall) {
 				r.modelExpr = "new(" + r.Value + ")"
 			}
 			key := strings.Join(b.definitions, "\n")
-			_, err := gen.GenerateFiles(map[string][]byte{"models.go": []byte("package upstream\n" + key)}, []string{name}, "github.com/happytoolin/velo")
+			_, err := gen.GenerateFiles(map[string][]byte{"models.go": []byte("package upstream\n" + b.header() + key)}, []string{name}, "github.com/happytoolin/velo")
 			if err != nil {
 				r.Reason = "Velo generation rejects this struct: " + err.Error()
 			} else {
@@ -160,17 +160,18 @@ func (i *importer) addCaptured(c capturedCall) {
 				r.Reason = err.Error()
 			} else {
 				r.VeloTag = tag
-				i.installScalar(&r, b.definitions)
+				i.installScalar(&r, b)
 			}
 		}
 	}
 	if r.Reason == "" {
+		i.needsTime = i.needsTime || b.needsTime
 		r.Imported = true
 	}
 	i.data.Records = append(i.data.Records, r)
 }
 
-func (i *importer) installScalar(r *record, extra []string) {
+func (i *importer) installScalar(r *record, b *captureBuilder) {
 	key := r.Kind + "\x00" + r.VeloTag
 	name, exists := i.models[key]
 	if !exists {
@@ -180,14 +181,14 @@ func (i *importer) installScalar(r *record, extra []string) {
 			definition += fmt.Sprintf("; Other %s `json:\"other\"`", r.Kind)
 		}
 		definition += " }\n"
-		source := "package upstream\n" + strings.Join(extra, "\n") + definition
+		source := "package upstream\n" + b.header() + strings.Join(b.definitions, "\n") + definition
 		_, err := gen.GenerateFiles(map[string][]byte{"models.go": []byte(source)}, []string{name}, "github.com/happytoolin/velo")
 		if err != nil {
 			r.Reason = "Velo generation rejects this type or tag: " + err.Error()
 			return
 		}
 		i.models[key] = name
-		i.definitions = append(i.definitions, extra...)
+		i.definitions = append(i.definitions, b.definitions...)
 		i.definitions = append(i.definitions, definition)
 	}
 	r.model = name
@@ -197,11 +198,16 @@ type captureBuilder struct {
 	base        int
 	types       map[string]string
 	definitions []string
+	needsTime   bool
 }
 
 func (b *captureBuilder) render(n capturedNode) (value, error) {
 	if n.Reason != "" {
 		return value{}, fmt.Errorf("%s: %s", n.Type, n.Reason)
+	}
+	if n.Type == "time.Duration" {
+		b.needsTime = true
+		return value{"time.Duration", "time.Duration(" + n.Literal + ")"}, nil
 	}
 	switch n.Kind {
 	case "string", "int", "int64", "float64", "bool":
@@ -278,4 +284,11 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 	default:
 		return value{}, fmt.Errorf("Velo does not support captured type %s", n.Type)
 	}
+}
+
+func (b *captureBuilder) header() string {
+	if b.needsTime {
+		return "import \"time\"\n"
+	}
+	return ""
 }

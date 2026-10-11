@@ -3,172 +3,345 @@
 package validator
 
 import (
- "context"
- "encoding/json/jsontext"
- json "encoding/json/v2"
- "fmt"
- "math"
- "os"
- "reflect"
- "slices"
- "strconv"
- "strings"
- "sync"
- "testing"
+	"context"
+	"encoding/json/jsontext"
+	json "encoding/json/v2"
+	"fmt"
+	"math"
+	"os"
+	"reflect"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+	"time"
 )
 
 type veloNode struct {
- Kind string `json:"kind"`
- Type string `json:"type"`
- Literal string `json:"literal,omitempty"`
- Nil bool `json:"nil,omitempty"`
- Element *veloNode `json:"element,omitempty"`
- Elements []veloNode `json:"elements,omitempty"`
- Fields []veloField `json:"fields,omitempty"`
- Reason string `json:"reason,omitempty"`
+	Kind     string      `json:"kind"`
+	Type     string      `json:"type"`
+	Literal  string      `json:"literal,omitempty"`
+	Nil      bool        `json:"nil,omitempty"`
+	Element  *veloNode   `json:"element,omitempty"`
+	Elements []veloNode  `json:"elements,omitempty"`
+	Fields   []veloField `json:"fields,omitempty"`
+	Reason   string      `json:"reason,omitempty"`
 }
 type veloField struct {
- Name string `json:"name"`
- JSON string `json:"json"`
- Tag string `json:"tag"`
- Value veloNode `json:"value"`
- Embedded bool `json:"embedded,omitempty"`
+	Name     string   `json:"name"`
+	JSON     string   `json:"json"`
+	Tag      string   `json:"tag"`
+	Value    veloNode `json:"value"`
+	Embedded bool     `json:"embedded,omitempty"`
 }
 type veloCapture struct {
- Function string `json:"function"`
- Line int `json:"line"`
- Sequence int `json:"sequence"`
- Path string `json:"path,omitempty"`
- OriginTag string `json:"origin_tag,omitempty"`
- Method string `json:"method"`
- Tag string `json:"tag"`
- Expected bool `json:"expected"`
- Reason string `json:"reason,omitempty"`
- RequiredStruct bool `json:"required_struct"`
- Value veloNode `json:"value"`
- Other *veloNode `json:"other,omitempty"`
+	Function       string    `json:"function"`
+	Line           int       `json:"line"`
+	Sequence       int       `json:"sequence"`
+	Path           string    `json:"path,omitempty"`
+	OriginTag      string    `json:"origin_tag,omitempty"`
+	Method         string    `json:"method"`
+	Tag            string    `json:"tag"`
+	Expected       bool      `json:"expected"`
+	Reason         string    `json:"reason,omitempty"`
+	RequiredStruct bool      `json:"required_struct"`
+	Value          veloNode  `json:"value"`
+	Other          *veloNode `json:"other,omitempty"`
 }
-var veloRecords struct { sync.Mutex; Calls []veloCapture; Counts map[string]int }
+
+var veloRecords struct {
+	sync.Mutex
+	Calls  []veloCapture
+	Counts map[string]int
+}
 
 func TestMain(m *testing.M) {
- code := m.Run()
- slices.SortFunc(veloRecords.Calls, func(a,b veloCapture) int {
-  if a.Function != b.Function { return strings.Compare(a.Function,b.Function) }
-  if a.Line != b.Line { return a.Line-b.Line }
-  return a.Sequence-b.Sequence
- })
- result := struct { Version string `json:"version"`; Passed bool `json:"passed"`; Calls []veloCapture `json:"calls"` }{
-  os.Getenv("VELO_CAPTURE_VERSION"),code==0,veloRecords.Calls,
- }
- data,err := json.Marshal(result,jsontext.WithIndent("  "))
- if err==nil { err=os.WriteFile(os.Getenv("VELO_CAPTURE_OUTPUT"),append(data,'\n'),0644) }
- if err!=nil { fmt.Fprintln(os.Stderr,err);code=1 }
- os.Exit(code)
+	code := m.Run()
+	slices.SortFunc(veloRecords.Calls, func(a, b veloCapture) int {
+		if a.Function != b.Function {
+			return strings.Compare(a.Function, b.Function)
+		}
+		if a.Line != b.Line {
+			return a.Line - b.Line
+		}
+		return a.Sequence - b.Sequence
+	})
+	result := struct {
+		Version string        `json:"version"`
+		Passed  bool          `json:"passed"`
+		Calls   []veloCapture `json:"calls"`
+	}{
+		os.Getenv("VELO_CAPTURE_VERSION"), code == 0, veloRecords.Calls,
+	}
+	data, err := json.Marshal(result, jsontext.WithIndent("  "))
+	if err == nil {
+		err = os.WriteFile(os.Getenv("VELO_CAPTURE_OUTPUT"), append(data, '\n'), 0644)
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		code = 1
+	}
+	os.Exit(code)
 }
 
-func veloRecord(v *Validate, fn string,line int,method,tag string,input,other any,err error,panicked bool) {
- r:=veloCapture{Function:fn,Line:line,Method:method,Tag:tag,Expected:err==nil && !panicked,RequiredStruct:v.requiredStructEnabled}
- r.Value=veloEncode(reflect.ValueOf(input),v.tagName,0)
- if strings.Contains(method,"WithValue") { n:=veloEncode(reflect.ValueOf(other),v.tagName,0);r.Other=&n }
- if panicked { r.Reason="upstream call expects a panic" } else if err!=nil {
-  if _,ok:=err.(ValidationErrors);!ok { r.Reason="upstream call returns InvalidValidationError" }
- }
- if len(v.customFuncs)>0 || len(v.structLevelFuncs)>0 || len(v.rules)>0 || v.privateFieldValidation {
-  r.Reason="custom type, struct callback, registered struct rule, or private-field configuration"
- }
- if len(v.aliases)!=len(bakedInAliases) || len(v.validations)!=len(bakedInValidators) {
-  r.Reason="custom validator or alias registration"
- }
- for k,value:=range bakedInAliases { if v.aliases[k]!=value {r.Reason="custom alias registration"} }
- veloRecords.Lock()
- if veloRecords.Counts==nil { veloRecords.Counts=map[string]int{} }
- key:=fmt.Sprintf("%s:%d",fn,line);veloRecords.Counts[key]++;r.Sequence=veloRecords.Counts[key]
- veloRecords.Calls=append(veloRecords.Calls,r)
- veloRecords.Unlock()
- if (method=="Struct" || method=="StructCtx") && r.Reason=="" {veloProject(v,fn,line,reflect.ValueOf(input),"",0)}
- if (method=="Var" || method=="VarCtx") && r.Reason=="" {veloSplit(v,fn,line,reflect.ValueOf(input),reflect.Value{},tag,"/value")}
+func veloRecord(v *Validate, fn string, line int, method, tag string, input, other any, err error, panicked bool) {
+	r := veloCapture{Function: fn, Line: line, Method: method, Tag: tag, Expected: err == nil && !panicked, RequiredStruct: v.requiredStructEnabled}
+	r.Value = veloEncode(reflect.ValueOf(input), v.tagName, 0)
+	if strings.Contains(method, "WithValue") {
+		n := veloEncode(reflect.ValueOf(other), v.tagName, 0)
+		r.Other = &n
+	}
+	if panicked {
+		r.Reason = "upstream call expects a panic"
+	} else if err != nil {
+		if _, ok := err.(ValidationErrors); !ok {
+			r.Reason = "upstream call returns InvalidValidationError"
+		}
+	}
+	if len(v.customFuncs) > 0 || len(v.structLevelFuncs) > 0 || len(v.rules) > 0 || v.privateFieldValidation {
+		r.Reason = "custom type, struct callback, registered struct rule, or private-field configuration"
+	}
+	if len(v.aliases) != len(bakedInAliases) || len(v.validations) != len(bakedInValidators) {
+		r.Reason = "custom validator or alias registration"
+	}
+	for k, value := range bakedInAliases {
+		if v.aliases[k] != value {
+			r.Reason = "custom alias registration"
+		}
+	}
+	veloRecords.Lock()
+	if veloRecords.Counts == nil {
+		veloRecords.Counts = map[string]int{}
+	}
+	key := fmt.Sprintf("%s:%d", fn, line)
+	veloRecords.Counts[key]++
+	r.Sequence = veloRecords.Counts[key]
+	veloRecords.Calls = append(veloRecords.Calls, r)
+	veloRecords.Unlock()
+	if (method == "Struct" || method == "StructCtx") && r.Reason == "" {
+		veloProject(v, fn, line, reflect.ValueOf(input), "", 0)
+	}
+	if (method == "Var" || method == "VarCtx") && r.Reason == "" {
+		veloSplit(v, fn, line, reflect.ValueOf(input), reflect.Value{}, tag, "/value")
+	}
 }
 
-func veloEncode(v reflect.Value,tagName string,depth int) veloNode {
- if !v.IsValid() { return veloNode{Kind:"invalid",Reason:"untyped nil"} }
- t:=v.Type();n:=veloNode{Kind:t.Kind().String(),Type:t.String()}
- if depth>12 {n.Reason="recursive or deeply nested type";return n}
- if t.PkgPath()!="" && t.Kind()!=reflect.Struct {n.Reason="named non-struct type";return n}
- switch t.Kind() {
- case reflect.Interface:
-  if v.IsNil() { n.Reason="nil interface";return n };return veloEncode(v.Elem(),tagName,depth+1)
- case reflect.String:n.Literal=strconv.Quote(v.String())
- case reflect.Bool:n.Literal=strconv.FormatBool(v.Bool())
- case reflect.Int,reflect.Int8,reflect.Int16,reflect.Int32,reflect.Int64:n.Literal=strconv.FormatInt(v.Int(),10)
- case reflect.Uint,reflect.Uint8,reflect.Uint16,reflect.Uint32,reflect.Uint64:n.Literal=strconv.FormatUint(v.Uint(),10)
- case reflect.Float32,reflect.Float64:
-  f:=v.Float();if math.IsNaN(f)||math.IsInf(f,0){n.Reason="nonfinite float literal"}else{n.Literal=strconv.FormatFloat(f,'g',-1,t.Bits())}
- case reflect.Pointer:
-  n.Nil=v.IsNil();child:=reflect.Zero(t.Elem());if !n.Nil {child=v.Elem()};e:=veloEncode(child,tagName,depth+1);n.Element=&e
- case reflect.Slice,reflect.Array:
-  n.Nil=t.Kind()==reflect.Slice && v.IsNil();e:=veloEncode(reflect.Zero(t.Elem()),tagName,depth+1);n.Element=&e
-  for i:=range v.Len(){n.Elements=append(n.Elements,veloEncode(v.Index(i),tagName,depth+1))}
- case reflect.Struct:
-  if t.PkgPath()!="" && !strings.Contains(t.PkgPath(),"go-playground/validator") {n.Reason="external struct type";return n}
-  for i:=range t.NumField(){f:=t.Field(i);if f.PkgPath!="" {n.Reason="unexported struct field";continue};n.Fields=append(n.Fields,veloField{f.Name,f.Tag.Get("json"),f.Tag.Get(tagName),veloEncode(v.Field(i),tagName,depth+1),f.Anonymous})}
- default:n.Reason="unsupported kind: "+t.Kind().String()
- }
- return n
+func veloEncode(v reflect.Value, tagName string, depth int) veloNode {
+	if !v.IsValid() {
+		return veloNode{Kind: "invalid", Reason: "untyped nil"}
+	}
+	t := v.Type()
+	n := veloNode{Kind: t.Kind().String(), Type: t.String()}
+	if depth > 12 {
+		n.Reason = "recursive or deeply nested type"
+		return n
+	}
+	if t.PkgPath() != "" && t.Kind() != reflect.Struct && t != reflect.TypeFor[time.Duration]() {
+		n.Reason = "named non-struct type"
+		return n
+	}
+	switch t.Kind() {
+	case reflect.Interface:
+		if v.IsNil() {
+			n.Reason = "nil interface"
+			return n
+		}
+		return veloEncode(v.Elem(), tagName, depth+1)
+	case reflect.String:
+		n.Literal = strconv.Quote(v.String())
+	case reflect.Bool:
+		n.Literal = strconv.FormatBool(v.Bool())
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+		n.Literal = strconv.FormatInt(v.Int(), 10)
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+		n.Literal = strconv.FormatUint(v.Uint(), 10)
+	case reflect.Float32, reflect.Float64:
+		f := v.Float()
+		if math.IsNaN(f) || math.IsInf(f, 0) {
+			n.Reason = "nonfinite float literal"
+		} else {
+			n.Literal = strconv.FormatFloat(f, 'g', -1, t.Bits())
+		}
+	case reflect.Pointer:
+		n.Nil = v.IsNil()
+		child := reflect.Zero(t.Elem())
+		if !n.Nil {
+			child = v.Elem()
+		}
+		e := veloEncode(child, tagName, depth+1)
+		n.Element = &e
+	case reflect.Slice, reflect.Array:
+		n.Nil = t.Kind() == reflect.Slice && v.IsNil()
+		e := veloEncode(reflect.Zero(t.Elem()), tagName, depth+1)
+		n.Element = &e
+		for i := range v.Len() {
+			n.Elements = append(n.Elements, veloEncode(v.Index(i), tagName, depth+1))
+		}
+	case reflect.Struct:
+		if t.PkgPath() != "" && !strings.Contains(t.PkgPath(), "go-playground/validator") {
+			n.Reason = "external struct type"
+			return n
+		}
+		for i := range t.NumField() {
+			f := t.Field(i)
+			if f.PkgPath != "" {
+				n.Reason = "unexported struct field"
+				continue
+			}
+			n.Fields = append(n.Fields, veloField{f.Name, f.Tag.Get("json"), f.Tag.Get(tagName), veloEncode(v.Field(i), tagName, depth+1), f.Anonymous})
+		}
+	default:
+		n.Reason = "unsupported kind: " + t.Kind().String()
+	}
+	return n
 }
 
-func veloInvoke(v *Validate,fn string,line int,method,tag string,input,other any,call func()error)(err error) {
- defer func(){if p:=recover();p!=nil{veloRecord(v,fn,line,method,tag,input,other,nil,true);panic(p)}}()
- err=call();veloRecord(v,fn,line,method,tag,input,other,err,false);return
+func veloInvoke(v *Validate, fn string, line int, method, tag string, input, other any, call func() error) (err error) {
+	defer func() {
+		if p := recover(); p != nil {
+			veloRecord(v, fn, line, method, tag, input, other, nil, true)
+			panic(p)
+		}
+	}()
+	err = call()
+	veloRecord(v, fn, line, method, tag, input, other, err, false)
+	return
 }
-func veloCaptureVar(v *Validate,fn string,line int,input any,tag string)error{return veloInvoke(v,fn,line,"Var",tag,input,nil,func()error{return v.Var(input,tag)})}
-func veloCaptureVarCtx(v *Validate,fn string,line int,ctx context.Context,input any,tag string)error{return veloInvoke(v,fn,line,"VarCtx",tag,input,nil,func()error{return v.VarCtx(ctx,input,tag)})}
-func veloCaptureVarWithValue(v *Validate,fn string,line int,input,other any,tag string)error{return veloInvoke(v,fn,line,"VarWithValue",tag,input,other,func()error{return v.VarWithValue(input,other,tag)})}
-func veloCaptureVarWithValueCtx(v *Validate,fn string,line int,ctx context.Context,input,other any,tag string)error{return veloInvoke(v,fn,line,"VarWithValueCtx",tag,input,other,func()error{return v.VarWithValueCtx(ctx,input,other,tag)})}
-func veloCaptureStruct(v *Validate,fn string,line int,input any)error{return veloInvoke(v,fn,line,"Struct","",input,nil,func()error{return v.Struct(input)})}
-func veloCaptureStructCtx(v *Validate,fn string,line int,ctx context.Context,input any)error{return veloInvoke(v,fn,line,"StructCtx","",input,nil,func()error{return v.StructCtx(ctx,input)})}
-func veloCaptureStructPartial(v *Validate,fn string,line int,input any,fields ...string)error{return veloInvoke(v,fn,line,"StructPartial","",input,nil,func()error{return v.StructPartial(input,fields...)})}
-func veloCaptureStructPartialCtx(v *Validate,fn string,line int,ctx context.Context,input any,fields ...string)error{return veloInvoke(v,fn,line,"StructPartialCtx","",input,nil,func()error{return v.StructPartialCtx(ctx,input,fields...)})}
-func veloCaptureStructExcept(v *Validate,fn string,line int,input any,fields ...string)error{return veloInvoke(v,fn,line,"StructExcept","",input,nil,func()error{return v.StructExcept(input,fields...)})}
-func veloCaptureStructExceptCtx(v *Validate,fn string,line int,ctx context.Context,input any,fields ...string)error{return veloInvoke(v,fn,line,"StructExceptCtx","",input,nil,func()error{return v.StructExceptCtx(ctx,input,fields...)})}
-func veloCaptureStructFiltered(v *Validate,fn string,line int,input any,filter FilterFunc)error{return veloInvoke(v,fn,line,"StructFiltered","",input,nil,func()error{return v.StructFiltered(input,filter)})}
-func veloCaptureStructFilteredCtx(v *Validate,fn string,line int,ctx context.Context,input any,filter FilterFunc)error{return veloInvoke(v,fn,line,"StructFilteredCtx","",input,nil,func()error{return v.StructFilteredCtx(ctx,input,filter)})}
+func veloCaptureVar(v *Validate, fn string, line int, input any, tag string) error {
+	return veloInvoke(v, fn, line, "Var", tag, input, nil, func() error { return v.Var(input, tag) })
+}
+func veloCaptureVarCtx(v *Validate, fn string, line int, ctx context.Context, input any, tag string) error {
+	return veloInvoke(v, fn, line, "VarCtx", tag, input, nil, func() error { return v.VarCtx(ctx, input, tag) })
+}
+func veloCaptureVarWithValue(v *Validate, fn string, line int, input, other any, tag string) error {
+	return veloInvoke(v, fn, line, "VarWithValue", tag, input, other, func() error { return v.VarWithValue(input, other, tag) })
+}
+func veloCaptureVarWithValueCtx(v *Validate, fn string, line int, ctx context.Context, input, other any, tag string) error {
+	return veloInvoke(v, fn, line, "VarWithValueCtx", tag, input, other, func() error { return v.VarWithValueCtx(ctx, input, other, tag) })
+}
+func veloCaptureStruct(v *Validate, fn string, line int, input any) error {
+	return veloInvoke(v, fn, line, "Struct", "", input, nil, func() error { return v.Struct(input) })
+}
+func veloCaptureStructCtx(v *Validate, fn string, line int, ctx context.Context, input any) error {
+	return veloInvoke(v, fn, line, "StructCtx", "", input, nil, func() error { return v.StructCtx(ctx, input) })
+}
+func veloCaptureStructPartial(v *Validate, fn string, line int, input any, fields ...string) error {
+	return veloInvoke(v, fn, line, "StructPartial", "", input, nil, func() error { return v.StructPartial(input, fields...) })
+}
+func veloCaptureStructPartialCtx(v *Validate, fn string, line int, ctx context.Context, input any, fields ...string) error {
+	return veloInvoke(v, fn, line, "StructPartialCtx", "", input, nil, func() error { return v.StructPartialCtx(ctx, input, fields...) })
+}
+func veloCaptureStructExcept(v *Validate, fn string, line int, input any, fields ...string) error {
+	return veloInvoke(v, fn, line, "StructExcept", "", input, nil, func() error { return v.StructExcept(input, fields...) })
+}
+func veloCaptureStructExceptCtx(v *Validate, fn string, line int, ctx context.Context, input any, fields ...string) error {
+	return veloInvoke(v, fn, line, "StructExceptCtx", "", input, nil, func() error { return v.StructExceptCtx(ctx, input, fields...) })
+}
+func veloCaptureStructFiltered(v *Validate, fn string, line int, input any, filter FilterFunc) error {
+	return veloInvoke(v, fn, line, "StructFiltered", "", input, nil, func() error { return v.StructFiltered(input, filter) })
+}
+func veloCaptureStructFilteredCtx(v *Validate, fn string, line int, ctx context.Context, input any, filter FilterFunc) error {
+	return veloInvoke(v, fn, line, "StructFilteredCtx", "", input, nil, func() error { return v.StructFilteredCtx(ctx, input, filter) })
+}
 
-func veloProject(v *Validate,fn string,line int,x reflect.Value,path string,depth int) {
- if depth>12 || !x.IsValid(){return}
- for x.Kind()==reflect.Pointer || x.Kind()==reflect.Interface {if x.IsNil(){return};x=x.Elem()}
- if x.Kind()!=reflect.Struct {return}
- for i:=range x.NumField(){
-  f:=x.Type().Field(i);if f.PkgPath!=""{continue};field:=x.Field(i);tag:=f.Tag.Get(v.tagName);p:=path+"/"+f.Name
-  if tag=="-"{continue}
-  if tag!="" {veloProjectField(v,fn,line,field,x,tag,p,"Field","");veloSplit(v,fn,line,field,x,tag,p)}
-  if !strings.Contains(tag,"structonly") && !strings.Contains(tag,"nostructlevel") {
-   if strings.Contains(tag,"dive") && (field.Kind()==reflect.Slice || field.Kind()==reflect.Array){for k:=range field.Len(){veloProject(v,fn,line,field.Index(k),fmt.Sprintf("%s/%d",p,k),depth+1)}}else{veloProject(v,fn,line,field,p,depth+1)}
-  }
- }
+func veloProject(v *Validate, fn string, line int, x reflect.Value, path string, depth int) {
+	if depth > 12 || !x.IsValid() {
+		return
+	}
+	for x.Kind() == reflect.Pointer || x.Kind() == reflect.Interface {
+		if x.IsNil() {
+			return
+		}
+		x = x.Elem()
+	}
+	if x.Kind() != reflect.Struct {
+		return
+	}
+	for i := range x.NumField() {
+		f := x.Type().Field(i)
+		if f.PkgPath != "" {
+			continue
+		}
+		field := x.Field(i)
+		tag := f.Tag.Get(v.tagName)
+		p := path + "/" + f.Name
+		if tag == "-" {
+			continue
+		}
+		if tag != "" {
+			veloProjectField(v, fn, line, field, x, tag, p, "Field", tag)
+			veloSplit(v, fn, line, field, x, tag, p)
+		}
+		if !strings.Contains(tag, "structonly") && !strings.Contains(tag, "nostructlevel") {
+			if strings.Contains(tag, "dive") && (field.Kind() == reflect.Slice || field.Kind() == reflect.Array) {
+				for k := range field.Len() {
+					veloProject(v, fn, line, field.Index(k), fmt.Sprintf("%s/%d", p, k), depth+1)
+				}
+			} else {
+				veloProject(v, fn, line, field, p, depth+1)
+			}
+		}
+	}
 }
-func veloProjectField(v *Validate,fn string,line int,field,parent reflect.Value,tag,path,method,origin string) {
- r:=veloCapture{Function:fn,Line:line,Method:method,Tag:tag,OriginTag:origin,Path:path,RequiredStruct:v.requiredStructEnabled,Value:veloEncode(field,v.tagName,0)}
- defer func(){if recover()!=nil{r.Reason="field assertion needs original struct context or expects a panic"};veloRecords.Lock();defer veloRecords.Unlock();key:=fmt.Sprintf("%s:%d",fn,line);veloRecords.Counts[key]++;r.Sequence=veloRecords.Counts[key];veloRecords.Calls=append(veloRecords.Calls,r)}()
- var err error
- name,param,has:=strings.Cut(tag,"=")
- if has && slices.Contains([]string{"eqfield","nefield","gtfield","gtefield","ltfield","ltefield"},name) && !strings.Contains(param,",") {
-  other:=parent.FieldByName(param)
-  if !other.IsValid() || !other.CanInterface(){r.Reason="sibling field is not transferable";return}
-  n:=veloEncode(other,v.tagName,0);r.Other=&n;r.Tag=name
-  err=v.VarWithValue(field.Interface(),other.Interface(),name)
- }else{err=v.Var(field.Interface(),tag)}
- r.Expected=err==nil
- if err!=nil {if _,ok:=err.(ValidationErrors);!ok{r.Reason="field assertion returns InvalidValidationError"}}
+func veloProjectField(v *Validate, fn string, line int, field, parent reflect.Value, tag, path, method, origin string) {
+	r := veloCapture{Function: fn, Line: line, Method: method, Tag: tag, OriginTag: origin, Path: path, RequiredStruct: v.requiredStructEnabled, Value: veloEncode(field, v.tagName, 0)}
+	defer func() {
+		if recover() != nil {
+			r.Reason = "field assertion needs original struct context or expects a panic"
+		}
+		veloRecords.Lock()
+		defer veloRecords.Unlock()
+		key := fmt.Sprintf("%s:%d", fn, line)
+		veloRecords.Counts[key]++
+		r.Sequence = veloRecords.Counts[key]
+		veloRecords.Calls = append(veloRecords.Calls, r)
+	}()
+	var err error
+	name, param, has := strings.Cut(tag, "=")
+	if has && slices.Contains([]string{"eqfield", "nefield", "gtfield", "gtefield", "ltfield", "ltefield"}, name) && !strings.Contains(param, ",") {
+		other := parent.FieldByName(param)
+		if !other.IsValid() || !other.CanInterface() {
+			r.Reason = "sibling field is not transferable"
+			return
+		}
+		n := veloEncode(other, v.tagName, 0)
+		r.Other = &n
+		r.Tag = name
+		err = v.VarWithValue(field.Interface(), other.Interface(), name)
+	} else {
+		err = v.Var(field.Interface(), tag)
+	}
+	r.Expected = err == nil
+	if err != nil {
+		if _, ok := err.(ValidationErrors); !ok {
+			r.Reason = "field assertion returns InvalidValidationError"
+		}
+	}
 }
 
-func veloSplit(v *Validate,fn string,line int,field,parent reflect.Value,tag,path string) {
- parts:=strings.Split(tag,",");if len(parts)<2{return}
- dive:=false
- for _,part:=range parts {
-  if part=="dive"{dive=true;continue}
-  if slices.Contains([]string{"omitempty","omitzero","omitnil","keys","endkeys","-","structonly","nostructlevel"},part){continue}
-  if dive {
-   if field.Kind()==reflect.Slice || field.Kind()==reflect.Array {for k:=range field.Len(){veloProjectField(v,fn,line,field.Index(k),parent,part,fmt.Sprintf("%s/%d",path,k),"Rule",tag)}}
-  }else{veloProjectField(v,fn,line,field,parent,part,path,"Rule",tag)}
- }
+func veloSplit(v *Validate, fn string, line int, field, parent reflect.Value, tag, path string) {
+	parts := strings.Split(tag, ",")
+	if len(parts) < 2 {
+		return
+	}
+	dive := false
+	for _, part := range parts {
+		if part == "dive" {
+			dive = true
+			continue
+		}
+		if slices.Contains([]string{"omitempty", "omitzero", "omitnil", "keys", "endkeys", "-", "structonly", "nostructlevel"}, part) {
+			continue
+		}
+		if dive {
+			if field.Kind() == reflect.Slice || field.Kind() == reflect.Array {
+				for k := range field.Len() {
+					veloProjectField(v, fn, line, field.Index(k), parent, part, fmt.Sprintf("%s/%d", path, k), "Rule", tag)
+				}
+			}
+		} else {
+			veloProjectField(v, fn, line, field, parent, part, path, "Rule", tag)
+		}
+	}
 }
