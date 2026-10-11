@@ -1,0 +1,142 @@
+package gen
+
+import (
+	"fmt"
+	"go/ast"
+	"slices"
+)
+
+func (g *generator) mapTypes(t *ast.MapType, stack []string) error {
+	key := kind(t.Key)
+	if key != "string" && key != "int" && key != "int64" && key != "time.Duration" && key != "bool" {
+		return fmt.Errorf("unsupported map key type %s", key)
+	}
+	return g.mapValueType(t.Value, stack)
+}
+
+func (g *generator) mapValueType(t ast.Expr, stack []string) error {
+	if scalarKind(kind(t)) || kind(t) == "any" {
+		return nil
+	}
+	switch t := t.(type) {
+	case *ast.MapType:
+		return g.mapTypes(t, stack)
+	case *ast.ArrayType:
+		if t.Len == nil {
+			return g.mapValueType(t.Elt, stack)
+		}
+	case *ast.StarExpr:
+		if scalarKind(kind(t.X)) {
+			return nil
+		}
+		if _, ok := t.X.(*ast.Ident); ok {
+			return g.mapValueType(t.X, stack)
+		}
+	case *ast.Ident:
+		m, ok := g.models[t.Name]
+		if !ok {
+			break
+		}
+		if m.err != nil {
+			return m.err
+		}
+		if slices.Contains(stack, t.Name) {
+			return fmt.Errorf("recursive map value type %s", t.Name)
+		}
+		for _, f := range m.fields {
+			typ, err := g.qualify(f.typ, m)
+			if err != nil {
+				return err
+			}
+			if err := g.mapValueType(typ, append(stack, t.Name)); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	return fmt.Errorf("unsupported map value type %s", kind(t))
+}
+
+func mapUnique(t *ast.MapType, expr string) (string, error) {
+	value, fn := t.Value, "UniqueMapValues"
+	if pointer, ok := value.(*ast.StarExpr); ok {
+		value, fn = pointer.X, "UniqueMapPointers"
+	}
+	if !scalarKind(kind(value)) {
+		return "", fmt.Errorf("unique requires scalar or scalar-pointer map values")
+	}
+	return "velo." + fn + "(" + expr + ")", nil
+}
+
+func mapRules(after []rule) (keys, values []rule, keyOnly bool, err error) {
+	if len(after) == 0 || after[0].name != "keys" {
+		return nil, after, false, nil
+	}
+	if after[0].value != "" {
+		return nil, nil, false, fmt.Errorf("keys takes no argument")
+	}
+	for i, r := range after[1:] {
+		if r.name == "endkeys" {
+			if r.value != "" {
+				return nil, nil, false, fmt.Errorf("endkeys takes no argument")
+			}
+			return after[1 : i+1], after[i+2:], i+2 == len(after), nil
+		}
+	}
+	return nil, nil, false, fmt.Errorf("keys requires endkeys")
+}
+
+func (g *generator) walkMap(t *ast.MapType, expr, path string, after []rule, dived bool, parent model, parentExpr string, stack []string) error {
+	if !dived {
+		return nil
+	}
+	keys, values, keyOnly, err := mapRules(after)
+	if err != nil {
+		return err
+	}
+	key := fmt.Sprintf("veloKey%d", g.serial)
+	value := fmt.Sprintf("veloValue%d", g.serial)
+	g.serial++
+	if g.mode == "Check" {
+		g.line("for %s := range %s {", key, expr)
+	} else {
+		g.needsMapOrder = true
+		if kind(t.Key) == "bool" {
+			g.line("for _, %s := range slices.SortedFunc(maps.Keys(%s), func(a, b bool) int { if a == b { return 0 }; if !a { return -1 }; return 1 }) {", key, expr)
+		} else {
+			g.line("for _, %s := range slices.Sorted(maps.Keys(%s)) {", key, expr)
+		}
+	}
+	g.line("_ = %s", key)
+	nextPath := path
+	if g.mode != "Check" {
+		part := key
+		switch kind(t.Key) {
+		case "string":
+			g.needsStrings = true
+			part = "strings.ReplaceAll(strings.ReplaceAll(" + key + `, "~", "~0"), "/", "~1")`
+		case "bool":
+			g.needsIndex = true
+			part = "strconv.FormatBool(" + key + ")"
+		default:
+			g.needsIndex = true
+			part = "strconv.FormatInt(int64(" + key + "), 10)"
+		}
+		nextPath = path + `+"/"+` + part
+	}
+	if err := g.walk(t.Key, key, nextPath, keys, parent, parentExpr, stack); err != nil {
+		return err
+	}
+	valueKind := kind(t.Value)
+	if keyOnly && (scalarKind(valueKind) || valueKind == "slice" || valueKind == "map" || valueKind == "any") {
+		g.line("}")
+		return nil
+	}
+	g.line("%s := %s[%s]", value, expr, key)
+	g.line("_ = %s", value)
+	if err := g.walk(t.Value, value, nextPath, values, parent, parentExpr, stack); err != nil {
+		return err
+	}
+	g.line("}")
+	return nil
+}

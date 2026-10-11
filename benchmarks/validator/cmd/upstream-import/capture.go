@@ -21,7 +21,13 @@ type capturedNode struct {
 	Element  *capturedNode   `json:"element"`
 	Elements []capturedNode  `json:"elements"`
 	Fields   []capturedField `json:"fields"`
+	Key      *capturedNode   `json:"key"`
+	Entries  []capturedEntry `json:"entries"`
 	Reason   string          `json:"reason"`
+}
+type capturedEntry struct {
+	Key   capturedNode `json:"key"`
+	Value capturedNode `json:"value"`
 }
 type capturedField struct {
 	Name     string       `json:"name"`
@@ -137,6 +143,13 @@ func (i *importer) addCaptured(c capturedCall) {
 		if r.Context {
 			n = *c.Context
 		}
+		root := n
+		for root.Kind == "ptr" && root.Element != nil {
+			root = *root.Element
+		}
+		if r.Struct && root.Kind == "struct" && len(root.Fields) == 0 {
+			r.Reason = "empty struct has no transferable assertions"
+		}
 		v, err := b.render(n)
 		if err != nil {
 			r.Reason = err.Error()
@@ -180,6 +193,7 @@ func (i *importer) addCaptured(c capturedCall) {
 	}
 	if r.Reason == "" {
 		i.needsTime = i.needsTime || b.needsTime
+		r.Maps = b.maps
 		r.Imported = true
 	}
 	i.data.Records = append(i.data.Records, r)
@@ -213,6 +227,7 @@ type captureBuilder struct {
 	types       map[string]string
 	definitions []string
 	needsTime   bool
+	maps        bool
 }
 
 func (b *captureBuilder) render(n capturedNode) (value, error) {
@@ -291,10 +306,43 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 			b.types[key] = name
 			b.definitions = append(b.definitions, "type "+name+" struct {"+key+"}\n")
 		}
-		if len(fields) == 0 {
-			return value{}, fmt.Errorf("empty struct has no transferable assertions")
-		}
 		return value{name, name + "{" + strings.Join(values, ",") + "}"}, nil
+	case "map":
+		b.maps = true
+		if n.Key == nil || n.Element == nil {
+			return value{}, fmt.Errorf("missing map key or value type")
+		}
+		key, err := b.render(*n.Key)
+		if err != nil {
+			return value{}, err
+		}
+		element, err := b.render(*n.Element)
+		if n.Element.Kind == "interface" && n.Element.Type == "interface {}" {
+			element, err = value{"any", "nil"}, nil
+		}
+		if err != nil {
+			return value{}, err
+		}
+		kind := "map[" + key.kind + "]" + element.kind
+		if n.Nil {
+			return value{kind, "(" + kind + ")(nil)"}, nil
+		}
+		var entries []string
+		for _, entry := range n.Entries {
+			k, err := b.render(entry.Key)
+			if err != nil {
+				return value{}, err
+			}
+			v, err := b.render(entry.Value)
+			if err != nil {
+				return value{}, err
+			}
+			if k.kind != key.kind || element.kind != "any" && v.kind != element.kind {
+				return value{}, fmt.Errorf("map entries must preserve their declared key and value types")
+			}
+			entries = append(entries, k.expr+":"+v.expr)
+		}
+		return value{kind, kind + "{" + strings.Join(entries, ",") + "}"}, nil
 	default:
 		return value{}, fmt.Errorf("Velo does not support captured type %s", n.Type)
 	}

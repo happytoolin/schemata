@@ -15,7 +15,7 @@ func TestConditionalGenerationErrors(t *testing.T) {
 			t.Fatalf("unsupported conditional assertion was skipped: %s", tag)
 		}
 	}
-	src := []byte("package fixture;type Input struct{Value Hidden `velo:\"excluded_if=Flag true\"`;Flag bool};type Hidden struct{Ignored map[string]int `velo:\"-\"`}")
+	src := []byte("package fixture;type Input struct{Value Hidden `velo:\"excluded_if=Flag true\"`;Flag bool};type Hidden struct{Ignored chan int `velo:\"-\"`}")
 	if _, err := Generate(src, nil, "velo"); err == nil {
 		t.Fatal("struct presence ignored an unsupported field")
 	}

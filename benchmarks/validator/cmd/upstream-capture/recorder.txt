@@ -26,7 +26,13 @@ type veloNode struct {
 	Element  *veloNode   `json:"element,omitempty"`
 	Elements []veloNode  `json:"elements,omitempty"`
 	Fields   []veloField `json:"fields,omitempty"`
+	Key      *veloNode   `json:"key,omitempty"`
+	Entries  []veloEntry `json:"entries,omitempty"`
 	Reason   string      `json:"reason,omitempty"`
+}
+type veloEntry struct {
+	Key   veloNode `json:"key"`
+	Value veloNode `json:"value"`
 }
 type veloField struct {
 	Name     string   `json:"name"`
@@ -180,6 +186,19 @@ func veloEncode(v reflect.Value, tagName string, depth int) veloNode {
 		for i := range v.Len() {
 			n.Elements = append(n.Elements, veloEncode(v.Index(i), tagName, depth+1))
 		}
+	case reflect.Map:
+		n.Nil = v.IsNil()
+		key := veloEncode(reflect.Zero(t.Key()), tagName, depth+1)
+		value := veloEncode(reflect.Zero(t.Elem()), tagName, depth+1)
+		n.Key, n.Element = &key, &value
+		for iterator := v.MapRange(); iterator.Next(); {
+			n.Entries = append(n.Entries, veloEntry{Key: veloEncode(iterator.Key(), tagName, depth+1), Value: veloEncode(iterator.Value(), tagName, depth+1)})
+		}
+		slices.SortFunc(n.Entries, func(a, b veloEntry) int {
+			left, _ := json.Marshal(a)
+			right, _ := json.Marshal(b)
+			return strings.Compare(string(left), string(right))
+		})
 	case reflect.Struct:
 		if t.PkgPath() != "" && !strings.Contains(t.PkgPath(), "go-playground/validator") {
 			n.Reason = "external struct type"

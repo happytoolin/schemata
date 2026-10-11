@@ -30,6 +30,11 @@ type issueDifference struct {
 }
 
 var upstreamIssueDifferences = map[string]issueDifference{
+	"TestMapDiveValidation:3525:run-1": {
+		[]velo.Issue{{Path: "/value", Rule: "len"}, {Path: "/value/3", Rule: "required"}},
+		[]velo.Issue{{Path: "/value", Rule: "len"}},
+		"Velo continues into the map after its length failure; go-playground stops the field.",
+	},
 	"TestArrayDiveValidation:3658:run-1": {
 		[]velo.Issue{{Path: "/value", Rule: "len"}, {Path: "/value/1", Rule: "required"}},
 		[]velo.Issue{{Path: "/value", Rule: "len"}},
@@ -101,6 +106,9 @@ func upstreamIssues(dst []velo.Issue, c upstream.Case) []velo.Issue {
 	if !ok {
 		panic(err)
 	}
+	if c.Maps {
+		return appendMapIssues(dst, c, failures)
+	}
 	for _, failure := range failures {
 		namespace := failure.Namespace()
 		typ := reflect.TypeOf(c.Value)
@@ -166,6 +174,8 @@ func verifyModes(t *testing.T, model upstream.Model) []velo.Issue {
 
 type caseResult struct {
 	Context         bool                `json:"context,omitempty"`
+	Maps            bool                `json:"maps,omitzero"`
+	PeerMapOrder    bool                `json:"peer_map_order_normalized,omitzero"`
 	Source          string              `json:"source"`
 	SourcePath      string              `json:"source_path,omitempty"`
 	SourceTag       string              `json:"source_tag,omitempty"`
@@ -200,7 +210,7 @@ func TestUpstreamCases(t *testing.T) {
 			issues := verifyModes(t, c.Model)
 			accepted := len(issues) == 0
 			peer := upstreamIssues(nil, c)
-			r := caseResult{Context: c.Context, Source: c.Source, SourcePath: c.SourcePath, SourceTag: c.SourceTag, ID: c.ID, Rule: c.Rule, Tag: c.Tag, VeloTag: c.VeloTag, Kind: c.Kind, Function: c.Function, Line: c.Line, Expected: c.Expected, VeloAccepted: accepted, IssuesEqual: slices.Equal(issues, peer), VeloIssues: issues, PeerIssues: peer}
+			r := caseResult{Context: c.Context, Maps: c.Maps, PeerMapOrder: c.Maps, Source: c.Source, SourcePath: c.SourcePath, SourceTag: c.SourceTag, ID: c.ID, Rule: c.Rule, Tag: c.Tag, VeloTag: c.VeloTag, Kind: c.Kind, Function: c.Function, Line: c.Line, Expected: c.Expected, VeloAccepted: accepted, IssuesEqual: slices.Equal(issues, peer), VeloIssues: issues, PeerIssues: peer}
 			if difference, ok := upstreamDifferences[c.ID]; ok {
 				r.Difference = &difference
 				if accepted == c.Expected || accepted != difference.Accepted {
@@ -459,11 +469,28 @@ func BenchmarkUpstreamDurations(b *testing.B) { benchmarkCaptured(b, "durations"
 
 func BenchmarkUpstreamConditionals(b *testing.B) { benchmarkCaptured(b, "conditionals") }
 
+func BenchmarkUpstreamMaps(b *testing.B) { benchmarkCaptured(b, "maps") }
+
+func capturedBenchmarkGroup(c upstream.Case) string {
+	if c.Struct {
+		return "structs"
+	}
+	if c.Maps {
+		return "maps"
+	}
+	if c.Context {
+		return "conditionals"
+	}
+	if strings.Contains(c.Kind, "time.Duration") {
+		return "durations"
+	}
+	return "rules"
+}
+
 func benchmarkCaptured(b *testing.B, group string) {
 	groups := map[string][]upstream.Case{}
 	for _, c := range upstream.Cases {
-		duration := strings.Contains(c.Kind, "time.Duration")
-		if c.Struct != (group == "structs") || c.Context != (group == "conditionals") || group == "rules" && duration || group == "durations" && !duration {
+		if capturedBenchmarkGroup(c) != group {
 			continue
 		}
 		if _, different := upstreamDifferences[c.ID]; different {

@@ -59,7 +59,7 @@ func TestRejectUnsupported(t *testing.T) {
 		"type Input struct { Name string `velo:\"eqfield=Missing\"` }",
 		"type Input struct { N float64 `velo:\"unique\"` }",
 		"type Input struct { N []float64 `velo:\"unique\"` }",
-		"type Input struct { N map[string]int }",
+		"type Input struct { N map[float64]int }",
 		"type Input struct { N **int }",
 		"type Input struct { N any }",
 		"type Input struct { N *Input }",

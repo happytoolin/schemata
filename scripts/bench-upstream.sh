@@ -59,7 +59,7 @@ PY
       export VELO_UPSTREAM_PEER_FIRST=0
     fi
     "$bench_tmp/validator.test" -test.run '^$' \
-      -test.bench '^BenchmarkUpstream(Rules|Core|Structs|Durations|Conditionals)$' \
+      -test.bench '^BenchmarkUpstream(Rules|Core|Structs|Durations|Conditionals|Maps)$' \
       -test.benchmem -test.benchtime "$bench_duration" -test.count=1 -test.cpu=1
   done
 } > "$output" 2>&1

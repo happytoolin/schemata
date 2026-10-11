@@ -118,3 +118,35 @@ func TestCapturedConditionalContext(t *testing.T) {
 		t.Fatalf("missing context accepted: %#v", r)
 	}
 }
+
+func TestCapturedMapStorage(t *testing.T) {
+	key := capturedNode{Kind: "string", Literal: `""`}
+	element := capturedNode{Kind: "interface", Type: "interface {}", Reason: "nil interface"}
+	node := capturedNode{Kind: "map", Key: &key, Element: &element, Entries: []capturedEntry{
+		{Key: capturedNode{Kind: "string", Literal: `"text"`}, Value: capturedNode{Kind: "string", Literal: `"value"`}},
+		{Key: capturedNode{Kind: "string", Literal: `"number"`}, Value: capturedNode{Kind: "int", Literal: "1"}},
+	}}
+	i := &importer{models: map[string]string{}}
+	i.addCaptured(capturedCall{Method: "Var", Tag: "required,min=1", Value: node})
+	if r := i.data.Records[0]; !r.Imported || !r.Maps || r.Kind != "map[string]any" {
+		t.Fatalf("opaque map storage lost types: %#v", r)
+	}
+	for _, tag := range []string{"dive,required", "unique"} {
+		i = &importer{models: map[string]string{}}
+		i.addCaptured(capturedCall{Method: "Var", Tag: tag, Value: node})
+		if r := i.data.Records[0]; r.Imported || r.Reason == "" {
+			t.Fatalf("dynamic assertion was skipped: %#v", r)
+		}
+	}
+	element = capturedNode{Kind: "int", Literal: "0"}
+	if _, err := (&captureBuilder{types: map[string]string{}}).render(node); err == nil {
+		t.Fatal("typed map accepted a value of a different type")
+	}
+	element = capturedNode{Kind: "struct", Type: "Empty"}
+	node.Entries = []capturedEntry{{Key: capturedNode{Kind: "string", Literal: `"key"`}, Value: element}}
+	i = &importer{models: map[string]string{}}
+	i.addCaptured(capturedCall{Method: "Var", Tag: "dive,keys,required,endkeys", Value: node})
+	if r := i.data.Records[0]; !r.Imported {
+		t.Fatalf("empty struct map value rejected: %#v", r)
+	}
+}

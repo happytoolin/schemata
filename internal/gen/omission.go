@@ -6,7 +6,7 @@ func omissionCondition(rule, kind, expr, pointer string) (string, error) {
 	if pointer != "" && rule != "omitzero" {
 		return pointer + " != nil", nil
 	}
-	if kind == "slice" {
+	if kind == "slice" || kind == "map" {
 		if rule == "omitzero" {
 			return "len(" + expr + ") > 0", nil
 		}

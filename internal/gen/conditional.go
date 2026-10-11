@@ -147,7 +147,7 @@ func (g *generator) conditionalPresence(typ ast.Expr, expr string, stack []strin
 		return expr, nil
 	case "int", "int64", "time.Duration", "float64":
 		return expr + " != 0", nil
-	case "slice", "pointer":
+	case "slice", "map", "pointer":
 		return expr + " != nil", nil
 	}
 	name := kind(typ)
@@ -203,16 +203,17 @@ func conditionalValue(typ ast.Expr, expr, text string) (string, error) {
 			return "", fmt.Errorf("conditional boolean value must be true or false")
 		}
 		literal = text
-	case "int", "int64", "time.Duration", "slice":
-		if kind(typ) == "slice" && text == "nil" {
+	case "int", "int64", "time.Duration", "slice", "map":
+		collection := kind(typ) == "slice" || kind(typ) == "map"
+		if collection && text == "nil" {
 			return expr + " == nil", nil
 		}
 		value, err := strconv.ParseInt(text, 0, 64)
-		if err != nil || kind(typ) == "slice" && value < 0 {
+		if err != nil || collection && value < 0 {
 			return "", fmt.Errorf("invalid conditional integer value %q", text)
 		}
 		literal = strconv.FormatInt(value, 10)
-		if kind(typ) == "slice" {
+		if collection {
 			expr = "len(" + expr + ")"
 		}
 	case "float64":

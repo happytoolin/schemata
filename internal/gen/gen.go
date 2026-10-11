@@ -39,6 +39,7 @@ type generator struct {
 	needsFastJSON     bool
 	needsFastNumber   bool
 	needsDurationJSON bool
+	needsMapOrder     bool
 	durationJSON      bool
 	loader            SourceLoader
 	packages          map[string]*sourcePackage
@@ -139,6 +140,9 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 	}
 	if g.needsStrings || g.needsFastJSON {
 		out.WriteString("import \"strings\"\n")
+	}
+	if g.needsMapOrder {
+		out.WriteString("import \"maps\"\nimport \"slices\"\n")
 	}
 	out.WriteString("import veloJSON \"encoding/json/v2\"\n")
 	if g.needsDurationJSON {
@@ -262,7 +266,7 @@ func scalarKind(k string) bool {
 func (g *generator) qualify(t ast.Expr, m model) (ast.Expr, error) {
 	switch t := t.(type) {
 	case *ast.Ident:
-		if scalarKind(t.Name) {
+		if scalarKind(t.Name) || t.Name == "any" {
 			return t, nil
 		}
 		return ast.NewIdent(m.scope + t.Name), nil
@@ -272,6 +276,13 @@ func (g *generator) qualify(t ast.Expr, m model) (ast.Expr, error) {
 	case *ast.ArrayType:
 		x, err := g.qualify(t.Elt, m)
 		return &ast.ArrayType{Len: t.Len, Elt: x}, err
+	case *ast.MapType:
+		key, err := g.qualify(t.Key, m)
+		if err != nil {
+			return nil, err
+		}
+		value, err := g.qualify(t.Value, m)
+		return &ast.MapType{Key: key, Value: value}, err
 	case *ast.SelectorExpr:
 		alias, ok := t.X.(*ast.Ident)
 		if !ok {
@@ -405,7 +416,7 @@ func parseRules(tag string) ([]rule, error) {
 		if name == "" || strings.TrimSpace(text) != text || has && value == "" {
 			return nil, fmt.Errorf("invalid rule %q", text)
 		}
-		if name == "dive" {
+		if name == "dive" || name == "keys" || name == "endkeys" {
 			seen = map[string]bool{}
 		} else {
 			if seen[name] {
@@ -457,6 +468,12 @@ func kind(t ast.Expr) string {
 		if t.Len == nil {
 			return "slice"
 		}
+	case *ast.MapType:
+		return "map"
+	case *ast.InterfaceType:
+		if len(t.Methods.List) == 0 {
+			return "any"
+		}
 	}
 	return "unsupported"
 }
@@ -468,7 +485,12 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 		pointer, k, expr = expr, kind(p.X), "(*"+expr+")"
 	}
 	scalar := scalarKind(k)
-	if !scalar && k != "slice" && k != "pointer" {
+	if k == "map" {
+		if err := g.mapTypes(t.(*ast.MapType), nil); err != nil {
+			return err
+		}
+	}
+	if !scalar && k != "slice" && k != "map" && k != "pointer" {
 		if _, ok := g.models[k]; !ok {
 			return fmt.Errorf("unsupported field type %s", k)
 		}
@@ -477,8 +499,8 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 	dived := false
 	for i, r := range rules {
 		if r.name == "dive" {
-			if r.value != "" || k != "slice" {
-				return fmt.Errorf("dive requires a slice and no argument")
+			if r.value != "" || k != "slice" && k != "map" {
+				return fmt.Errorf("dive requires a slice or map and no argument")
 			}
 			before, after, dived = rules[:i], rules[i+1:], true
 			break
@@ -562,6 +584,8 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 				condition = "len(" + expr + ") > 0"
 			case "pointer":
 				condition = expr + " != nil"
+			case "map":
+				condition = expr + " != nil"
 			case "bool":
 				condition = expr
 			case "int", "int64", "time.Duration", "float64":
@@ -597,7 +621,7 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 					upperInt = new(iv)
 				}
 			}
-			if (k == "string" || k == "slice") && value < 0 {
+			if (k == "string" || k == "slice" || k == "map") && value < 0 {
 				return fmt.Errorf("length bounds must be nonnegative")
 			}
 			if r.name == "min" {
@@ -614,7 +638,7 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 			switch k {
 			case "string":
 				condition = length + " >= 0 && " + length + " " + op + " " + bound
-			case "slice":
+			case "slice", "map":
 				condition = "len(" + expr + ") " + op + " " + bound
 			case "int", "int64", "time.Duration", "float64":
 				condition = expr + " " + op + " " + bound
@@ -635,7 +659,7 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 					return fmt.Errorf("%s needs a boolean value", r.name)
 				}
 				right = strconv.FormatBool(value)
-			case "int", "int64", "time.Duration", "slice":
+			case "int", "int64", "time.Duration", "slice", "map":
 				boundText := r.value
 				if k == "time.Duration" {
 					var err error
@@ -645,11 +669,11 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 					}
 				}
 				value, err := strconv.ParseInt(boundText, 10, 64)
-				if err != nil || k == "slice" && value < 0 {
+				if err != nil || (k == "slice" || k == "map") && value < 0 {
 					return fmt.Errorf("%s needs an integer value (nonnegative for lengths)", r.name)
 				}
 				right = strconv.FormatInt(value, 10)
-				if k == "slice" {
+				if k == "slice" || k == "map" {
 					left = "len(" + expr + ")"
 				}
 			case "float64":
@@ -689,6 +713,14 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 			}
 			condition = strings.Join(parts, " || ")
 		case "unique":
+			if k == "map" && r.value == "" {
+				var err error
+				condition, err = mapUnique(t.(*ast.MapType), expr)
+				if err != nil {
+					return err
+				}
+				break
+			}
 			if r.value != "" || k != "slice" {
 				return fmt.Errorf("unique requires a slice and no argument")
 			}
@@ -789,6 +821,8 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 			return err
 		}
 		g.line("}")
+	case *ast.MapType:
+		return g.walkMap(t, expr, path, after, dived, parent, parentExpr, stack)
 	case *ast.Ident:
 		if !scalar {
 			return g.walkStruct(t.Name, expr, path, stack)

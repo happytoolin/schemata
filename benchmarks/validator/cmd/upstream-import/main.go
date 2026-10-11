@@ -28,6 +28,7 @@ type record struct {
 	SourceTag      string `json:"source_tag,omitempty"`
 	Struct         bool   `json:"struct"`
 	Context        bool   `json:"context,omitempty"`
+	Maps           bool   `json:"maps,omitzero"`
 	RequiredStruct bool   `json:"required_struct"`
 	modelExpr      string
 	ID             string `json:"id"`
@@ -168,7 +169,7 @@ func run(source, output string, check bool) error {
 			model = r.modelExpr
 			boxed = model
 		}
-		fmt.Fprintf(&cases, "{ID:%q, Function:%q, Line:%d, Rule:%q, Tag:%q, VeloTag:%q, Kind:%q, Expected:%t, Value:%s, Other:%s, Cross:%t, Model:%s, NewString:%s, Struct:%t, Context:%t, Source:%q, SourcePath:%q, SourceTag:%q, RequiredStruct:%t},\n", r.ID, r.Function, r.Line, r.Rule, r.Tag, r.VeloTag, r.Kind, r.Expected, boxed, other, r.cross, model, constructor, r.Struct, r.Context, r.Source, r.SourcePath, r.SourceTag, r.RequiredStruct)
+		fmt.Fprintf(&cases, "{ID:%q, Function:%q, Line:%d, Rule:%q, Tag:%q, VeloTag:%q, Kind:%q, Expected:%t, Value:%s, Other:%s, Cross:%t, Model:%s, NewString:%s, Struct:%t, Context:%t, Maps:%t, Source:%q, SourcePath:%q, SourceTag:%q, RequiredStruct:%t},\n", r.ID, r.Function, r.Line, r.Rule, r.Tag, r.VeloTag, r.Kind, r.Expected, boxed, other, r.cross, model, constructor, r.Struct, r.Context, r.Maps, r.Source, r.SourcePath, r.SourceTag, r.RequiredStruct)
 	}
 	cases.WriteString("}\n")
 	encoded, err := json.Marshal(i.data, jsontext.WithIndent("  "))
