@@ -70,7 +70,7 @@ func TestCapturedModels(t *testing.T) {
 func TestCapturedExclusions(t *testing.T) {
 	for _, c := range []capturedCall{
 		{Method: "Var", Tag: "required", Value: capturedNode{Kind: "uint", Type: "uint", Literal: "1"}},
-		{Method: "Var", Tag: "omitempty,min=1", Value: capturedNode{Kind: "string", Literal: `"a"`}},
+		{Method: "Var", Tag: "omitempty,future_rule", Value: capturedNode{Kind: "string", Literal: `""`}},
 		{Method: "Var", Tag: "eq=red|eq=blue", Value: capturedNode{Kind: "string", Literal: `"blue"`}},
 		{Method: "StructPartial", Value: capturedNode{Kind: "struct"}},
 		{Method: "Struct", Value: capturedNode{Kind: "struct", Fields: []capturedField{{Name: "Value", Tag: "future_rule", Value: capturedNode{Kind: "int", Literal: "1"}}}}},

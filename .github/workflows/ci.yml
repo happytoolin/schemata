@@ -87,4 +87,6 @@ jobs:
         run: go test -run '^$' -fuzz '^FuzzEquivalence$' -fuzztime=10s .
       - name: Fuzz imported validator cases
         working-directory: benchmarks/validator
-        run: go test -run '^$' -fuzz '^FuzzUpstreamModes$' -fuzztime=10s .
+        run: |
+          go test -run '^$' -fuzz '^FuzzUpstreamModes$' -fuzztime=10s .
+          go test -run '^$' -fuzz '^FuzzUpstreamDurations$' -fuzztime=10s .

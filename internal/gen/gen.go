@@ -502,9 +502,35 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 	var lower, upper *float64
 	var lowerInt, upperInt *int64
 	var integerChecks []string
+	flushIntegerChecks := func() {
+		if len(integerChecks) > 0 {
+			g.fail(strings.Join(integerChecks, " || "), path, "")
+			integerChecks = nil
+		}
+	}
+	guards := 0
+	defer func() {
+		for range guards {
+			g.line("}")
+		}
+	}()
 	for _, r := range before {
 		condition := ""
 		switch r.name {
+		case "omitempty", "omitzero", "omitnil":
+			if r.value != "" {
+				return fmt.Errorf("%s takes no argument", r.name)
+			}
+			condition, err := omissionCondition(r.name, k, expr, pointer)
+			if err != nil {
+				return err
+			}
+			flushIntegerChecks()
+			if condition != "" {
+				g.line("if %s {", condition)
+				guards++
+			}
+			continue
 		case "required":
 			if r.value != "" {
 				return fmt.Errorf("required takes no argument")
@@ -707,12 +733,7 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 		lowerInt != nil && upperInt != nil && *lowerInt > *upperInt {
 		return fmt.Errorf("min exceeds max")
 	}
-	if len(integerChecks) > 0 {
-		// A shared failure branch lets Go combine integer bounds into a range
-		// check. Short-circuit evaluation retains tag order and pointer guards.
-		// Diagnostic methods keep separate branches and their original issues.
-		g.fail(strings.Join(integerChecks, " || "), path, "")
-	}
+	flushIntegerChecks()
 	switch t := t.(type) {
 	case *ast.StarExpr:
 		if scalar {

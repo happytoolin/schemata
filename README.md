@@ -248,6 +248,9 @@ Use comma-separated rules in a `velo` field tag. Rules before `dive` apply to th
 | `finite` | `float64` | Rejects NaN and infinities. |
 | `unique` | Slices of `string`, `int`, `int64`, `time.Duration`, or `bool` | Requires distinct elements without changing their order. |
 | `dive` | Slices | Applies the following rules to elements. Nested structs use their own tags. |
+| `omitempty` | Scalars, scalar pointers, slices, struct pointers | Skips later checks for a zero scalar or nil pointer/slice. A non-nil scalar pointer is present, even when it points to zero. |
+| `omitzero` | Scalars, scalar pointers, slices | Skips later checks for a zero scalar, a nil pointer, a pointer to a zero scalar, or an empty slice. |
+| `omitnil` | Supported values | Skips later checks for a nil pointer or slice. Has no effect on value scalars or value structs. |
 | `-` | Fields | Skips the field, including nested checks. Use as the complete tag. |
 
 Here, scalars are `string`, `int`, `int64`, `time.Duration`, `float64`, and `bool`. Numbers are `int`, `int64`, `time.Duration`, and `float64`. Scalar pointers use the same value rules when non-nil.
@@ -286,6 +289,8 @@ See the [rule examples](examples/rules) for models that use these tags. Similar 
 Nil scalar pointers skip value rules. `required` checks pointer presence, so pointers to `0`, `false`, or `""` satisfy it. A `*int` with `velo:"required,min=0,max=130"` requires a value and accepts zero.
 
 Sibling comparisons use the underlying scalar values. A nil left pointer skips the comparison. A non-nil left value fails when the sibling pointer is nil. Both fields must have the same underlying scalar type.
+
+Omission controls take effect at their position in the tag. Earlier failures remain. Later rules, `dive`, and nested traversal are skipped when the control matches. For example, `omitempty,required,min=2` accepts an empty string; `required,omitempty,min=2` rejects it with `required`. A non-nil empty slice is still checked after `omitempty` or `omitnil`. It is skipped after `omitzero`. Value structs do not support `omitempty` or `omitzero`. Struct pointers do not support `omitzero`. Generation rejects unsupported assertions even when an omission control could skip their runtime checks.
 
 Nested value structs are always visited. Nested struct pointers are visited when non-nil; add `required` to require the pointer. Slices of structs require `dive`. Scalar pointer elements are also supported with `dive`.
 

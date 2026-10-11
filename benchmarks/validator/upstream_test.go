@@ -10,10 +10,12 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	playground "github.com/go-playground/validator/v10"
 	"github.com/happytoolin/velo"
 	"github.com/happytoolin/velo/benchmarks/validator/upstream"
+	"github.com/happytoolin/velo/examples/rules"
 )
 
 type contractDifference struct {
@@ -32,6 +34,16 @@ var upstreamIssueDifferences = map[string]issueDifference{
 		[]velo.Issue{{Path: "/value", Rule: "len"}, {Path: "/value/1", Rule: "required"}},
 		[]velo.Issue{{Path: "/value", Rule: "len"}},
 		"Velo continues into the slice after its length failure; go-playground stops the field.",
+	},
+	"TestOmitNilAndRequired:15764:run-2": {
+		[]velo.Issue{{Path: "/value", Rule: "required"}, {Path: "/value", Rule: "min"}},
+		[]velo.Issue{{Path: "/value", Rule: "required"}},
+		"Velo reports every failed rule after omitnil; go-playground stops at required.",
+	},
+	"TestOmitNilAndRequired:15772:run-8": {
+		[]velo.Issue{{Path: "/value", Rule: "required"}, {Path: "/value", Rule: "min"}},
+		[]velo.Issue{{Path: "/value", Rule: "required"}},
+		"Velo reports every failed rule after omitnil; go-playground stops at required.",
 	},
 }
 
@@ -356,6 +368,29 @@ func FuzzUpstreamModes(f *testing.F) {
 
 var upstreamBool bool
 
+func FuzzUpstreamDurations(f *testing.F) {
+	for _, value := range []int64{-1 << 63, -1, 0, 500_000_000, 1_500_000_000, 1<<63 - 1} {
+		f.Add(value, int64(0), true)
+		f.Add(value, int64(1), false)
+	}
+	f.Fuzz(func(t *testing.T, value, other int64, present bool) {
+		sequence := &rules.DurationSequence{Values: []time.Duration{0, time.Duration(value)}}
+		if present {
+			sequence.Start = new(time.Duration(other))
+			sequence.End = new(time.Duration(value))
+		}
+		for _, model := range []upstream.Model{
+			&rules.DurationWindow{Value: time.Duration(value)},
+			&rules.DurationExact{Value: time.Duration(value)}, sequence,
+		} {
+			got, peer := verifyModes(t, model), playgroundIssues(nil, model)
+			if (len(got) == 0) != (len(peer) == 0) || len(got) > 0 && got[0] != peer[0] {
+				t.Fatalf("duration acceptance or first issue differs: %T Velo=%v peer=%v", model, got, peer)
+			}
+		}
+	})
+}
+
 func upstreamEngineOrder() []string {
 	if os.Getenv("VELO_UPSTREAM_PEER_FIRST") == "1" {
 		return []string{"GoPlayground", "Velo"}
@@ -363,14 +398,17 @@ func upstreamEngineOrder() []string {
 	return []string{"Velo", "GoPlayground"}
 }
 
-func BenchmarkUpstreamRules(b *testing.B) { benchmarkCaptured(b, false) }
+func BenchmarkUpstreamRules(b *testing.B) { benchmarkCaptured(b, "rules") }
 
-func BenchmarkUpstreamStructs(b *testing.B) { benchmarkCaptured(b, true) }
+func BenchmarkUpstreamStructs(b *testing.B) { benchmarkCaptured(b, "structs") }
 
-func benchmarkCaptured(b *testing.B, structs bool) {
+func BenchmarkUpstreamDurations(b *testing.B) { benchmarkCaptured(b, "durations") }
+
+func benchmarkCaptured(b *testing.B, group string) {
 	groups := map[string][]upstream.Case{}
 	for _, c := range upstream.Cases {
-		if c.Struct != structs {
+		duration := strings.Contains(c.Kind, "time.Duration")
+		if c.Struct != (group == "structs") || group == "rules" && duration || group == "durations" && !duration {
 			continue
 		}
 		if _, different := upstreamDifferences[c.ID]; different {
@@ -387,7 +425,7 @@ func benchmarkCaptured(b *testing.B, structs bool) {
 			state = "valid"
 		}
 		name := c.Rule
-		if structs {
+		if group == "structs" {
 			name = c.Function
 		}
 		groups[name+"/"+state] = append(groups[name+"/"+state], c)
