@@ -97,7 +97,11 @@ func (g *generator) walkMap(t *ast.MapType, expr, path string, after []rule, div
 	key := fmt.Sprintf("veloKey%d", g.serial)
 	value := fmt.Sprintf("veloValue%d", g.serial)
 	g.serial++
-	if g.mode == "Check" {
+	valueKind := kind(t.Value)
+	skipValue := keyOnly && (scalarKind(valueKind) || valueKind == "slice" || valueKind == "map" || valueKind == "any")
+	if g.mode == "Check" && !skipValue {
+		g.line("for %s, %s := range %s {", key, value, expr)
+	} else if g.mode == "Check" {
 		g.line("for %s := range %s {", key, expr)
 	} else {
 		g.needsMapOrder = true
@@ -127,12 +131,13 @@ func (g *generator) walkMap(t *ast.MapType, expr, path string, after []rule, div
 	if err := g.walk(t.Key, key, nextPath, keys, parent, parentExpr, stack); err != nil {
 		return err
 	}
-	valueKind := kind(t.Value)
-	if keyOnly && (scalarKind(valueKind) || valueKind == "slice" || valueKind == "map" || valueKind == "any") {
+	if skipValue {
 		g.line("}")
 		return nil
 	}
-	g.line("%s := %s[%s]", value, expr, key)
+	if g.mode != "Check" {
+		g.line("%s := %s[%s]", value, expr, key)
+	}
 	g.line("_ = %s", value)
 	if err := g.walk(t.Value, value, nextPath, values, parent, parentExpr, stack); err != nil {
 		return err

@@ -5121,12 +5121,11 @@ func (v *Captured149) Check() bool {
 	if !(len(v.Test1) > 0) {
 		return false
 	}
-	for veloKey15 := range v.Test1 {
+	for veloKey15, veloValue15 := range v.Test1 {
 		_ = veloKey15
 		if !(veloKey15 == "testkey") {
 			return false
 		}
-		veloValue15 := v.Test1[veloKey15]
 		_ = veloValue15
 		if !(veloValue15 == "testval") {
 			return false
@@ -5135,12 +5134,11 @@ func (v *Captured149) Check() bool {
 	if !(len(v.Test2) > 0) {
 		return false
 	}
-	for veloKey16 := range v.Test2 {
+	for veloKey16, veloValue16 := range v.Test2 {
 		_ = veloKey16
 		if !(veloKey16 == 3) {
 			return false
 		}
-		veloValue16 := v.Test2[veloKey16]
 		_ = veloValue16
 		if !(veloValue16 == 4) {
 			return false
@@ -7354,9 +7352,8 @@ func (v *Captured167) Check() bool {
 	if !(len(v.Errs) > 0) {
 		return false
 	}
-	for veloKey27 := range v.Errs {
+	for veloKey27, veloValue27 := range v.Errs {
 		_ = veloKey27
-		veloValue27 := v.Errs[veloKey27]
 		_ = veloValue27
 		if !(len(veloValue27.Name) > 0) {
 			return false
@@ -7446,9 +7443,8 @@ func (v *Captured168) Check() bool {
 	if !(len(v.Errs) > 0) {
 		return false
 	}
-	for veloKey30 := range v.Errs {
+	for veloKey30, veloValue30 := range v.Errs {
 		_ = veloKey30
-		veloValue30 := v.Errs[veloKey30]
 		_ = veloValue30
 		if !(veloValue30 != nil) {
 			return false
@@ -7538,9 +7534,8 @@ func (v *Captured169) Check() bool {
 	if !(len(v.Errs) > 0) {
 		return false
 	}
-	for veloKey33 := range v.Errs {
+	for veloKey33, veloValue33 := range v.Errs {
 		_ = veloKey33
-		veloValue33 := v.Errs[veloKey33]
 		_ = veloValue33
 		if !(veloValue33 != nil) {
 			return false
@@ -7784,9 +7779,8 @@ func (v *Captured170) Check() bool {
 	if !(len(v.Errs) > 0) {
 		return false
 	}
-	for veloKey36 := range v.Errs {
+	for veloKey36, veloValue36 := range v.Errs {
 		_ = veloKey36
-		veloValue36 := v.Errs[veloKey36]
 		_ = veloValue36
 		if veloValue36 != nil {
 			if !(veloValue36 != nil) {
@@ -7903,9 +7897,8 @@ func (v *Captured171) Check() bool {
 	if !(len(v.Map) >= 1) {
 		return false
 	}
-	for veloKey39 := range v.Map {
+	for veloKey39, veloValue39 := range v.Map {
 		_ = veloKey39
-		veloValue39 := v.Map[veloKey39]
 		_ = veloValue39
 		veloLength40 := velo.RuneLength(veloValue39)
 		if !(veloLength40 >= 0 && veloLength40 >= 1) {
@@ -8004,13 +7997,12 @@ func (v *Captured173) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey45 := range v.Data {
+	for veloKey45, veloValue45 := range v.Data {
 		_ = veloKey45
 		veloLength46 := velo.RuneLength(veloKey45)
 		if !(veloLength46 >= 0 && veloLength46 <= 3) {
 			return false
 		}
-		veloValue45 := v.Data[veloKey45]
 		_ = veloValue45
 		if veloValue45 != nil {
 		}
@@ -8093,13 +8085,12 @@ func (v *Captured174) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey51 := range v.Data {
+	for veloKey51, veloValue51 := range v.Data {
 		_ = veloKey51
 		veloLength52 := velo.RuneLength(veloKey51)
 		if !(veloLength52 >= 0 && veloLength52 <= 3) {
 			return false
 		}
-		veloValue51 := v.Data[veloKey51]
 		_ = veloValue51
 	}
 	return true
@@ -8288,13 +8279,12 @@ func (v *Captured176) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey57 := range v.Data {
+	for veloKey57, veloValue57 := range v.Data {
 		_ = veloKey57
 		veloLength58 := velo.RuneLength(veloKey57)
 		if !(veloLength58 >= 0 && veloLength58 <= 3) {
 			return false
 		}
-		veloValue57 := v.Data[veloKey57]
 		_ = veloValue57
 		if !(len(veloValue57.Value) > 0) {
 			return false
@@ -8383,13 +8373,12 @@ func (v *Captured177) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey63 := range v.Items {
+	for veloKey63, veloValue63 := range v.Items {
 		_ = veloKey63
 		veloLength64 := velo.RuneLength(veloKey63)
 		if !(veloLength64 >= 0 && veloLength64 <= 2) {
 			return false
 		}
-		veloValue63 := v.Items[veloKey63]
 		_ = veloValue63
 	}
 	return true
@@ -8466,21 +8455,19 @@ func (v *Captured178) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey69 := range v.Levels {
+	for veloKey69, veloValue69 := range v.Levels {
 		_ = veloKey69
 		veloLength70 := velo.RuneLength(veloKey69)
 		if !(veloLength70 >= 0 && veloLength70 <= 2) {
 			return false
 		}
-		veloValue69 := v.Levels[veloKey69]
 		_ = veloValue69
-		for veloKey71 := range veloValue69.Items {
+		for veloKey71, veloValue71 := range veloValue69.Items {
 			_ = veloKey71
 			veloLength72 := velo.RuneLength(veloKey71)
 			if !(veloLength72 >= 0 && veloLength72 <= 2) {
 				return false
 			}
-			veloValue71 := veloValue69.Items[veloKey71]
 			_ = veloValue71
 		}
 	}
@@ -8826,13 +8813,12 @@ func (v *Captured181) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey87 := range v.Data {
+	for veloKey87, veloValue87 := range v.Data {
 		_ = veloKey87
 		veloLength88 := velo.RuneLength(veloKey87)
 		if !(veloLength88 >= 0 && veloLength88 <= 3) {
 			return false
 		}
-		veloValue87 := v.Data[veloKey87]
 		_ = veloValue87
 		if veloValue87 != nil {
 			if !(veloValue87.Count > 0) {
@@ -9044,9 +9030,8 @@ func (v *Captured183) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey93 := range v.Items {
+	for veloKey93, veloValue93 := range v.Items {
 		_ = veloKey93
-		veloValue93 := v.Items[veloKey93]
 		_ = veloValue93
 		if veloValue93 != nil {
 			if !(veloValue93.Count >= 1) {
@@ -9322,9 +9307,8 @@ func (v *Captured186) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey105 := range v.Data {
+	for veloKey105, veloValue105 := range v.Data {
 		_ = veloKey105
-		veloValue105 := v.Data[veloKey105]
 		_ = veloValue105
 		veloLength106 := velo.RuneLength(veloValue105.Value)
 		if !(veloLength106 >= 0 && veloLength106 <= 5) {
@@ -9520,13 +9504,12 @@ func (v *Captured188) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey114 := range v.Data {
+	for veloKey114, veloValue114 := range v.Data {
 		_ = veloKey114
 		veloLength115 := velo.RuneLength(veloKey114)
 		if !(veloLength115 >= 0 && veloLength115 <= 2) {
 			return false
 		}
-		veloValue114 := v.Data[veloKey114]
 		_ = veloValue114
 		veloLength116 := velo.RuneLength(veloValue114.Value)
 		if !(veloLength116 >= 0 && veloLength116 <= 3) {
@@ -9624,9 +9607,8 @@ func (v *Captured189) Check() bool {
 	if !(len(v.Children) > 0) {
 		return false
 	}
-	for veloKey123 := range v.Children {
+	for veloKey123, veloValue123 := range v.Children {
 		_ = veloKey123
-		veloValue123 := v.Children[veloKey123]
 		_ = veloValue123
 		if !(len(veloValue123.Name) > 0) {
 			return false
@@ -9910,9 +9892,8 @@ func (v *Captured191) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey126 := range v.Items {
+	for veloKey126, veloValue126 := range v.Items {
 		_ = veloKey126
-		veloValue126 := v.Items[veloKey126]
 		_ = veloValue126
 		if veloValue126 != nil {
 			if !(veloValue126.Count > 10) {
@@ -10111,13 +10092,12 @@ func (v *Captured193) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey132 := range v.Stuff {
+	for veloKey132, veloValue132 := range v.Stuff {
 		_ = veloKey132
 		veloLength133 := velo.RuneLength(veloKey132)
 		if !(veloLength133 >= 0 && veloLength133 >= 2) {
 			return false
 		}
-		veloValue132 := v.Stuff[veloKey132]
 		_ = veloValue132
 		veloLength134 := velo.RuneLength(veloValue132.Name)
 		if !(veloLength134 >= 0 && veloLength134 >= 3) {
@@ -10209,13 +10189,12 @@ func (v *Captured194) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey141 := range v.Things {
+	for veloKey141, veloValue141 := range v.Things {
 		_ = veloKey141
 		veloLength142 := velo.RuneLength(veloKey141)
 		if !(veloLength142 >= 0 && veloLength142 >= 3) {
 			return false
 		}
-		veloValue141 := v.Things[veloKey141]
 		_ = veloValue141
 		if !(len(veloValue141.Name) > 0) {
 			return false
@@ -26020,12 +25999,11 @@ func (v *Captured330) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey192 := range v.Items {
+	for veloKey192, veloValue192 := range v.Items {
 		_ = veloKey192
 		if !(len(veloKey192) > 0) {
 			return false
 		}
-		veloValue192 := v.Items[veloKey192]
 		_ = veloValue192
 		veloLength193 := velo.RuneLength(veloValue192.Code)
 		if !(veloLength193 >= 0 && veloLength193 == 3) {
@@ -26115,19 +26093,17 @@ func (v *Captured331) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey198 := range v.Levels {
+	for veloKey198, veloValue198 := range v.Levels {
 		_ = veloKey198
 		if !(len(veloKey198) > 0) {
 			return false
 		}
-		veloValue198 := v.Levels[veloKey198]
 		_ = veloValue198
-		for veloKey199 := range veloValue198.Items {
+		for veloKey199, veloValue199 := range veloValue198.Items {
 			_ = veloKey199
 			if !(len(veloKey199) > 0) {
 				return false
 			}
-			veloValue199 := veloValue198.Items[veloKey199]
 			_ = veloValue199
 			veloLength200 := velo.RuneLength(veloValue199.Code)
 			if !(veloLength200 >= 0 && veloLength200 == 3) {
@@ -46094,12 +46070,11 @@ func (v *Rule263) Check() bool {
 	if !(len(v.Value) > 0) {
 		return false
 	}
-	for veloKey300 := range v.Value {
+	for veloKey300, veloValue300 := range v.Value {
 		_ = veloKey300
 		if !(veloKey300 == "testkey") {
 			return false
 		}
-		veloValue300 := v.Value[veloKey300]
 		_ = veloValue300
 		if !(veloValue300 == "testval") {
 			return false
@@ -46198,12 +46173,11 @@ func (v *Rule264) Check() bool {
 	if !(len(v.Value) > 0) {
 		return false
 	}
-	for veloKey303 := range v.Value {
+	for veloKey303, veloValue303 := range v.Value {
 		_ = veloKey303
 		if !(veloKey303 == 3) {
 			return false
 		}
-		veloValue303 := v.Value[veloKey303]
 		_ = veloValue303
 		if !(veloValue303 == 4) {
 			return false
@@ -47647,9 +47621,8 @@ func (v *Rule297) Check() bool {
 	if !(len(v.Value) == 3) {
 		return false
 	}
-	for veloKey309 := range v.Value {
+	for veloKey309, veloValue309 := range v.Value {
 		_ = veloKey309
-		veloValue309 := v.Value[veloKey309]
 		_ = veloValue309
 		if !(len(veloValue309) > 0) {
 			return false
@@ -47804,9 +47777,8 @@ func (v *Rule299) Check() bool {
 	if !(len(v.Value) == 2) {
 		return false
 	}
-	for veloKey312 := range v.Value {
+	for veloKey312, veloValue312 := range v.Value {
 		_ = veloKey312
-		veloValue312 := v.Value[veloKey312]
 		_ = veloValue312
 		if !(len(veloValue312) > 0) {
 			return false
@@ -47961,9 +47933,8 @@ func (v *Rule302) Check() bool {
 	if !(len(v.Value) > 0) {
 		return false
 	}
-	for veloKey315 := range v.Value {
+	for veloKey315, veloValue315 := range v.Value {
 		_ = veloKey315
-		veloValue315 := v.Value[veloKey315]
 		_ = veloValue315
 		if !(len(veloValue315.Name) > 0) {
 			return false
@@ -48118,9 +48089,8 @@ func (v *Rule305) Check() bool {
 	if !(len(v.Value) > 0) {
 		return false
 	}
-	for veloKey318 := range v.Value {
+	for veloKey318, veloValue318 := range v.Value {
 		_ = veloKey318
-		veloValue318 := v.Value[veloKey318]
 		_ = veloValue318
 		if !(veloValue318 != nil) {
 			return false
@@ -48275,9 +48245,8 @@ func (v *Rule308) Check() bool {
 	if !(len(v.Value) > 0) {
 		return false
 	}
-	for veloKey321 := range v.Value {
+	for veloKey321, veloValue321 := range v.Value {
 		_ = veloKey321
-		veloValue321 := v.Value[veloKey321]
 		_ = veloValue321
 		if !(veloValue321 != nil) {
 			return false
@@ -48450,9 +48419,8 @@ func (v *Rule311) Check() bool {
 	if !(len(v.Value) > 0) {
 		return false
 	}
-	for veloKey324 := range v.Value {
+	for veloKey324, veloValue324 := range v.Value {
 		_ = veloKey324
-		veloValue324 := v.Value[veloKey324]
 		_ = veloValue324
 		if veloValue324 != nil {
 			if !(veloValue324 != nil) {
@@ -48569,9 +48537,8 @@ func (v *Rule313) Check() bool {
 	if !(len(v.Value) >= 1) {
 		return false
 	}
-	for veloKey327 := range v.Value {
+	for veloKey327, veloValue327 := range v.Value {
 		_ = veloKey327
-		veloValue327 := v.Value[veloKey327]
 		_ = veloValue327
 		veloLength328 := velo.RuneLength(veloValue327)
 		if !(veloLength328 >= 0 && veloLength328 >= 1) {
@@ -48735,13 +48702,12 @@ func (v *Rule316) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey333 := range v.Value {
+	for veloKey333, veloValue333 := range v.Value {
 		_ = veloKey333
 		veloLength334 := velo.RuneLength(veloKey333)
 		if !(veloLength334 >= 0 && veloLength334 <= 3) {
 			return false
 		}
-		veloValue333 := v.Value[veloKey333]
 		_ = veloValue333
 		if veloValue333 != nil {
 		}
@@ -48824,13 +48790,12 @@ func (v *Rule318) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey339 := range v.Value {
+	for veloKey339, veloValue339 := range v.Value {
 		_ = veloKey339
 		veloLength340 := velo.RuneLength(veloKey339)
 		if !(veloLength340 >= 0 && veloLength340 <= 3) {
 			return false
 		}
-		veloValue339 := v.Value[veloKey339]
 		_ = veloValue339
 	}
 	return true
@@ -48907,13 +48872,12 @@ func (v *Rule320) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey345 := range v.Value {
+	for veloKey345, veloValue345 := range v.Value {
 		_ = veloKey345
 		veloLength346 := velo.RuneLength(veloKey345)
 		if !(veloLength346 >= 0 && veloLength346 <= 3) {
 			return false
 		}
-		veloValue345 := v.Value[veloKey345]
 		_ = veloValue345
 		if !(len(veloValue345.Value) > 0) {
 			return false
@@ -49002,21 +48966,19 @@ func (v *Rule322) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey351 := range v.Value {
+	for veloKey351, veloValue351 := range v.Value {
 		_ = veloKey351
 		veloLength352 := velo.RuneLength(veloKey351)
 		if !(veloLength352 >= 0 && veloLength352 <= 2) {
 			return false
 		}
-		veloValue351 := v.Value[veloKey351]
 		_ = veloValue351
-		for veloKey353 := range veloValue351.Items {
+		for veloKey353, veloValue353 := range veloValue351.Items {
 			_ = veloKey353
 			veloLength354 := velo.RuneLength(veloKey353)
 			if !(veloLength354 >= 0 && veloLength354 <= 2) {
 				return false
 			}
-			veloValue353 := veloValue351.Items[veloKey353]
 			_ = veloValue353
 		}
 	}
@@ -49192,13 +49154,12 @@ func (v *Rule326) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey369 := range v.Value {
+	for veloKey369, veloValue369 := range v.Value {
 		_ = veloKey369
 		veloLength370 := velo.RuneLength(veloKey369)
 		if !(veloLength370 >= 0 && veloLength370 <= 3) {
 			return false
 		}
-		veloValue369 := v.Value[veloKey369]
 		_ = veloValue369
 		if veloValue369 != nil {
 			if !(veloValue369.Count > 0) {
@@ -49293,9 +49254,8 @@ func (v *Rule328) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey375 := range v.Value {
+	for veloKey375, veloValue375 := range v.Value {
 		_ = veloKey375
-		veloValue375 := v.Value[veloKey375]
 		_ = veloValue375
 		if veloValue375 != nil {
 			if !(veloValue375.Count >= 1) {
@@ -49456,9 +49416,8 @@ func (v *Rule332) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey384 := range v.Value {
+	for veloKey384, veloValue384 := range v.Value {
 		_ = veloKey384
-		veloValue384 := v.Value[veloKey384]
 		_ = veloValue384
 		veloLength385 := velo.RuneLength(veloValue384.Value)
 		if !(veloLength385 >= 0 && veloLength385 <= 5) {
@@ -49539,13 +49498,12 @@ func (v *Rule334) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey390 := range v.Value {
+	for veloKey390, veloValue390 := range v.Value {
 		_ = veloKey390
 		veloLength391 := velo.RuneLength(veloKey390)
 		if !(veloLength391 >= 0 && veloLength391 <= 2) {
 			return false
 		}
-		veloValue390 := v.Value[veloKey390]
 		_ = veloValue390
 		veloLength392 := velo.RuneLength(veloValue390.Value)
 		if !(veloLength392 >= 0 && veloLength392 <= 3) {
@@ -49643,9 +49601,8 @@ func (v *Rule336) Check() bool {
 	if !(len(v.Value) > 0) {
 		return false
 	}
-	for veloKey399 := range v.Value {
+	for veloKey399, veloValue399 := range v.Value {
 		_ = veloKey399
-		veloValue399 := v.Value[veloKey399]
 		_ = veloValue399
 		if !(len(veloValue399.Name) > 0) {
 			return false
@@ -49871,9 +49828,8 @@ func (v *Rule340) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey402 := range v.Value {
+	for veloKey402, veloValue402 := range v.Value {
 		_ = veloKey402
-		veloValue402 := v.Value[veloKey402]
 		_ = veloValue402
 		if veloValue402 != nil {
 			if !(veloValue402.Count > 10) {
@@ -49957,13 +49913,12 @@ func (v *Rule342) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey405 := range v.Value {
+	for veloKey405, veloValue405 := range v.Value {
 		_ = veloKey405
 		veloLength406 := velo.RuneLength(veloKey405)
 		if !(veloLength406 >= 0 && veloLength406 >= 2) {
 			return false
 		}
-		veloValue405 := v.Value[veloKey405]
 		_ = veloValue405
 		veloLength407 := velo.RuneLength(veloValue405.Name)
 		if !(veloLength407 >= 0 && veloLength407 >= 3) {
@@ -50055,13 +50010,12 @@ func (v *Rule344) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey414 := range v.Value {
+	for veloKey414, veloValue414 := range v.Value {
 		_ = veloKey414
 		veloLength415 := velo.RuneLength(veloKey414)
 		if !(veloLength415 >= 0 && veloLength415 >= 3) {
 			return false
 		}
-		veloValue414 := v.Value[veloKey414]
 		_ = veloValue414
 		if !(len(veloValue414.Name) > 0) {
 			return false
@@ -57884,19 +57838,17 @@ func (v *Rule549) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey489 := range v.Value {
+	for veloKey489, veloValue489 := range v.Value {
 		_ = veloKey489
 		if !(len(veloKey489) > 0) {
 			return false
 		}
-		veloValue489 := v.Value[veloKey489]
 		_ = veloValue489
-		for veloKey490 := range veloValue489.Items {
+		for veloKey490, veloValue490 := range veloValue489.Items {
 			_ = veloKey490
 			if !(len(veloKey490) > 0) {
 				return false
 			}
-			veloValue490 := veloValue489.Items[veloKey490]
 			_ = veloValue490
 			veloLength491 := velo.RuneLength(veloValue490.Code)
 			if !(veloLength491 >= 0 && veloLength491 == 3) {
