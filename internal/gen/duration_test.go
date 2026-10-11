@@ -9,7 +9,7 @@ func TestDurationGenerationContracts(t *testing.T) {
 		"Value []clock.Duration `velo:\"dive,ne=0\"`",
 		"Value clock.Duration `velo:\"gtfield=Other\"`;Other *clock.Duration",
 	} {
-		source := []byte("package fixture;import clock \"time\";type Input struct{" + field + "}")
+		source := []byte("package fixture;import (\"fmt\";clock \"time\");var _ = fmt.Sprint;type Input struct{" + field + "}")
 		if _, err := Generate(source, nil, "velo"); err != nil {
 			t.Fatalf("duration generation: %s: %v", field, err)
 		}

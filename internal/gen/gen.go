@@ -276,6 +276,22 @@ func (g *generator) qualify(t ast.Expr, m model) (ast.Expr, error) {
 		if !ok {
 			return nil, fmt.Errorf("unsupported qualified type")
 		}
+		if t.Sel.Name == "Duration" {
+			for _, imp := range m.imports {
+				path, err := strconv.Unquote(imp.Path.Value)
+				if err != nil {
+					return nil, err
+				}
+				name := "time"
+				if imp.Name != nil {
+					name = imp.Name.Name
+				}
+				if path == "time" && alias.Name == name {
+					g.durationJSON = true
+					return ast.NewIdent("time.Duration"), nil
+				}
+			}
+		}
 		for _, imp := range m.imports {
 			if imp.Name != nil && imp.Name.Name != alias.Name {
 				continue
@@ -283,13 +299,6 @@ func (g *generator) qualify(t ast.Expr, m model) (ast.Expr, error) {
 			path, err := strconv.Unquote(imp.Path.Value)
 			if err != nil {
 				return nil, err
-			}
-			if path == "time" && t.Sel.Name == "Duration" {
-				if imp.Name == nil && alias.Name != "time" {
-					continue
-				}
-				g.durationJSON = true
-				return ast.NewIdent("time.Duration"), nil
 			}
 			pkg, err := g.loadPackage(path)
 			if err != nil {
