@@ -1,0 +1,98 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestTagTranslation(t *testing.T) {
+	for _, test := range []struct {
+		tag, want string
+		cross     bool
+	}{
+		{"hexadecimal", "hex", false},
+		{"oneof='red green' blue", "oneof=red green|blue", false},
+		{"datetime=2006-01-02", "date", false},
+		{"eqfield", "eqfield=Other", true},
+		{"excludesall=0x7C", "excludesall=|", false},
+	} {
+		got, err := translate(test.tag, test.cross)
+		if err != nil || got != test.want {
+			t.Fatalf("%s: %s, %v", test.tag, got, err)
+		}
+	}
+	for _, tag := range []string{"datetime=January", "oneof='unterminated", "oneof='a|b' c", "contains=0x2C"} {
+		if _, err := translate(tag, false); err == nil {
+			t.Fatalf("untransferable tag %s", tag)
+		}
+	}
+}
+
+func TestPinnedImportReproduces(t *testing.T) {
+	source := "../../testdata/upstream"
+	if err := run(source, "../../upstream", true); err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	if err := os.CopyFS(dir, os.DirFS(source)); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "validator_test.go"), []byte("changed"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := run(dir, t.TempDir(), false); err == nil || !strings.Contains(err.Error(), "checksum mismatch") {
+		t.Fatalf("changed upstream source accepted: %v", err)
+	}
+}
+
+func TestCapturedModels(t *testing.T) {
+	cases := []capturedCall{
+		{Function: "Fixture", Line: 10, Sequence: 1, Method: "Var", Tag: "alpha", Expected: true, Value: capturedNode{Kind: "string", Literal: `"abc"`}},
+		{Function: "Fixture", Line: 11, Sequence: 1, Method: "Field", Path: "/Age", Tag: "required", Value: capturedNode{Kind: "ptr", Nil: true, Element: &capturedNode{Kind: "int", Literal: "0"}}},
+		{Function: "Fixture", Line: 12, Sequence: 1, Method: "Struct", Value: capturedNode{Kind: "struct", Fields: []capturedField{{Name: "Age", Tag: "min=1", Value: capturedNode{Kind: "int", Literal: "0"}}}}},
+	}
+	i := &importer{models: map[string]string{}}
+	for _, c := range cases {
+		i.addCaptured(c)
+	}
+	for _, r := range i.data.Records {
+		if !r.Imported || r.Line == 0 {
+			t.Fatalf("case not transferred: %#v", r)
+		}
+	}
+	if i.data.Records[1].Value != "(*int)(nil)" || !i.data.Records[2].Struct {
+		t.Fatal(i.data.Records)
+	}
+}
+
+func TestCapturedExclusions(t *testing.T) {
+	for _, c := range []capturedCall{
+		{Method: "Var", Tag: "required", Value: capturedNode{Kind: "uint", Type: "uint", Literal: "1"}},
+		{Method: "Var", Tag: "omitempty,min=1", Value: capturedNode{Kind: "string", Literal: `"a"`}},
+		{Method: "Var", Tag: "eq=red|eq=blue", Value: capturedNode{Kind: "string", Literal: `"blue"`}},
+		{Method: "StructPartial", Value: capturedNode{Kind: "struct"}},
+		{Method: "Struct", Value: capturedNode{Kind: "struct", Fields: []capturedField{{Name: "Value", Tag: "future_rule", Value: capturedNode{Kind: "int", Literal: "1"}}}}},
+	} {
+		i := &importer{models: map[string]string{}}
+		i.addCaptured(c)
+		r := i.data.Records[0]
+		if r.Imported || r.Reason == "" || len(i.definitions) > 0 {
+			t.Fatalf("assertion was skipped: %#v", r)
+		}
+	}
+}
+
+func TestCaptureChecksum(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.CopyFS(dir, os.DirFS("../../testdata")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "captures.json"), []byte("changed"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := run(filepath.Join(dir, "upstream"), t.TempDir(), false); err == nil || !strings.Contains(err.Error(), "capture checksum mismatch") {
+		t.Fatalf("changed capture accepted: %v", err)
+	}
+}

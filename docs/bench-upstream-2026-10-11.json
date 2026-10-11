@@ -1,0 +1,3353 @@
+{
+  "source": "bench-upstream-2026-10-11.txt",
+  "rows": [
+    {
+      "name": "BenchmarkUpstreamRules/-/valid/Check/Velo",
+      "ns": 3.277,
+      "min_ns": 3.258,
+      "max_ns": 3.378,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/-/valid/Check/GoPlayground",
+      "ns": 9.909,
+      "min_ns": 9.694,
+      "max_ns": 9.986,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/-/valid/AllIssues/Velo",
+      "ns": 4.283,
+      "min_ns": 4.214,
+      "max_ns": 4.423,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/-/valid/AllIssues/GoPlayground",
+      "ns": 13.95,
+      "min_ns": 13.86,
+      "max_ns": 14.44,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alpha/invalid/Check/Velo",
+      "ns": 4.059,
+      "min_ns": 4.051,
+      "max_ns": 4.086,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alpha/invalid/Check/GoPlayground",
+      "ns": 200.5,
+      "min_ns": 192.9,
+      "max_ns": 210.0,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alpha/invalid/AllIssues/Velo",
+      "ns": 5.55,
+      "min_ns": 5.468,
+      "max_ns": 5.598,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alpha/invalid/AllIssues/GoPlayground",
+      "ns": 214.8,
+      "min_ns": 209.5,
+      "max_ns": 219.1,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alpha/valid/Check/Velo",
+      "ns": 4.014,
+      "min_ns": 3.996,
+      "max_ns": 4.137,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alpha/valid/Check/GoPlayground",
+      "ns": 88.11,
+      "min_ns": 87.7,
+      "max_ns": 89.86,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alpha/valid/AllIssues/Velo",
+      "ns": 4.729,
+      "min_ns": 4.702,
+      "max_ns": 4.816,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alpha/valid/AllIssues/GoPlayground",
+      "ns": 94.77,
+      "min_ns": 93.18,
+      "max_ns": 96.83,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphanum/invalid/Check/Velo",
+      "ns": 5.107,
+      "min_ns": 4.987,
+      "max_ns": 5.379,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphanum/invalid/Check/GoPlayground",
+      "ns": 190.6,
+      "min_ns": 187.1,
+      "max_ns": 199.0,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphanum/invalid/AllIssues/Velo",
+      "ns": 6.235,
+      "min_ns": 6.168,
+      "max_ns": 6.673,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphanum/invalid/AllIssues/GoPlayground",
+      "ns": 207.5,
+      "min_ns": 205.8,
+      "max_ns": 212.2,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphanum/valid/Check/Velo",
+      "ns": 5.948,
+      "min_ns": 5.881,
+      "max_ns": 5.999,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphanum/valid/Check/GoPlayground",
+      "ns": 113.7,
+      "min_ns": 110.8,
+      "max_ns": 115.1,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphanum/valid/AllIssues/Velo",
+      "ns": 6.38,
+      "min_ns": 6.305,
+      "max_ns": 6.487,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphanum/valid/AllIssues/GoPlayground",
+      "ns": 118.5,
+      "min_ns": 116.1,
+      "max_ns": 119.7,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphanumunicode/invalid/Check/Velo",
+      "ns": 17.2,
+      "min_ns": 16.68,
+      "max_ns": 17.69,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphanumunicode/invalid/Check/GoPlayground",
+      "ns": 220.1,
+      "min_ns": 215.4,
+      "max_ns": 230.3,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphanumunicode/invalid/AllIssues/Velo",
+      "ns": 18.69,
+      "min_ns": 18.43,
+      "max_ns": 19.01,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphanumunicode/invalid/AllIssues/GoPlayground",
+      "ns": 239.9,
+      "min_ns": 231.2,
+      "max_ns": 245.7,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphanumunicode/valid/Check/Velo",
+      "ns": 27.27,
+      "min_ns": 27.02,
+      "max_ns": 28.33,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphanumunicode/valid/Check/GoPlayground",
+      "ns": 196.8,
+      "min_ns": 195.0,
+      "max_ns": 308.8,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphanumunicode/valid/AllIssues/Velo",
+      "ns": 27.7,
+      "min_ns": 27.59,
+      "max_ns": 28.45,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphanumunicode/valid/AllIssues/GoPlayground",
+      "ns": 200.6,
+      "min_ns": 198.8,
+      "max_ns": 201.3,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphaunicode/invalid/Check/Velo",
+      "ns": 12.75,
+      "min_ns": 12.45,
+      "max_ns": 13.01,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphaunicode/invalid/Check/GoPlayground",
+      "ns": 200.7,
+      "min_ns": 196.2,
+      "max_ns": 204.8,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphaunicode/invalid/AllIssues/Velo",
+      "ns": 14.11,
+      "min_ns": 13.52,
+      "max_ns": 14.26,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphaunicode/invalid/AllIssues/GoPlayground",
+      "ns": 221.5,
+      "min_ns": 212.2,
+      "max_ns": 237.6,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphaunicode/valid/Check/Velo",
+      "ns": 41.12,
+      "min_ns": 40.78,
+      "max_ns": 42.28,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphaunicode/valid/Check/GoPlayground",
+      "ns": 191.3,
+      "min_ns": 187.0,
+      "max_ns": 192.0,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphaunicode/valid/AllIssues/Velo",
+      "ns": 41.16,
+      "min_ns": 40.67,
+      "max_ns": 42.18,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/alphaunicode/valid/AllIssues/GoPlayground",
+      "ns": 196.1,
+      "min_ns": 192.2,
+      "max_ns": 202.8,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ascii/invalid/Check/Velo",
+      "ns": 3.545,
+      "min_ns": 3.469,
+      "max_ns": 3.563,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ascii/invalid/Check/GoPlayground",
+      "ns": 166.9,
+      "min_ns": 165.4,
+      "max_ns": 167.7,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ascii/invalid/AllIssues/Velo",
+      "ns": 5.352,
+      "min_ns": 5.319,
+      "max_ns": 5.44,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ascii/invalid/AllIssues/GoPlayground",
+      "ns": 185.6,
+      "min_ns": 183.7,
+      "max_ns": 188.5,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ascii/valid/Check/Velo",
+      "ns": 4.854,
+      "min_ns": 4.749,
+      "max_ns": 4.878,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ascii/valid/Check/GoPlayground",
+      "ns": 117.4,
+      "min_ns": 116.5,
+      "max_ns": 121.3,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ascii/valid/AllIssues/Velo",
+      "ns": 5.462,
+      "min_ns": 5.41,
+      "max_ns": 5.511,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ascii/valid/AllIssues/GoPlayground",
+      "ns": 123.2,
+      "min_ns": 122.1,
+      "max_ns": 126.4,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/boolean/invalid/Check/Velo",
+      "ns": 28.34,
+      "min_ns": 28.01,
+      "max_ns": 28.94,
+      "bytes": 51.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/boolean/invalid/Check/GoPlayground",
+      "ns": 166.1,
+      "min_ns": 158.0,
+      "max_ns": 169.2,
+      "bytes": 235.0,
+      "allocs": 5.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/boolean/invalid/AllIssues/Velo",
+      "ns": 31.71,
+      "min_ns": 31.23,
+      "max_ns": 32.42,
+      "bytes": 51.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/boolean/invalid/AllIssues/GoPlayground",
+      "ns": 181.4,
+      "min_ns": 177.1,
+      "max_ns": 188.6,
+      "bytes": 235.0,
+      "allocs": 5.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/boolean/valid/Check/Velo",
+      "ns": 4.652,
+      "min_ns": 4.647,
+      "max_ns": 4.757,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/boolean/valid/Check/GoPlayground",
+      "ns": 36.47,
+      "min_ns": 35.92,
+      "max_ns": 37.8,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/boolean/valid/AllIssues/Velo",
+      "ns": 5.666,
+      "min_ns": 5.638,
+      "max_ns": 5.723,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/boolean/valid/AllIssues/GoPlayground",
+      "ns": 41.15,
+      "min_ns": 40.63,
+      "max_ns": 41.26,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/contains/invalid/Check/Velo",
+      "ns": 5.541,
+      "min_ns": 5.45,
+      "max_ns": 5.743,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/contains/invalid/Check/GoPlayground",
+      "ns": 137.2,
+      "min_ns": 134.6,
+      "max_ns": 141.8,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/contains/invalid/AllIssues/Velo",
+      "ns": 7.054,
+      "min_ns": 6.879,
+      "max_ns": 7.244,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/contains/invalid/AllIssues/GoPlayground",
+      "ns": 155.5,
+      "min_ns": 152.8,
+      "max_ns": 163.2,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/contains/valid/Check/Velo",
+      "ns": 5.565,
+      "min_ns": 5.524,
+      "max_ns": 5.639,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/contains/valid/Check/GoPlayground",
+      "ns": 37.55,
+      "min_ns": 37.3,
+      "max_ns": 71.6,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/contains/valid/AllIssues/Velo",
+      "ns": 6.57,
+      "min_ns": 6.381,
+      "max_ns": 6.659,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/contains/valid/AllIssues/GoPlayground",
+      "ns": 42.42,
+      "min_ns": 41.69,
+      "max_ns": 44.92,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/containsany/invalid/Check/Velo",
+      "ns": 23.69,
+      "min_ns": 23.31,
+      "max_ns": 24.09,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/containsany/invalid/Check/GoPlayground",
+      "ns": 152.9,
+      "min_ns": 151.7,
+      "max_ns": 154.0,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/containsany/invalid/AllIssues/Velo",
+      "ns": 24.46,
+      "min_ns": 24.19,
+      "max_ns": 24.82,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/containsany/invalid/AllIssues/GoPlayground",
+      "ns": 172.2,
+      "min_ns": 169.5,
+      "max_ns": 174.5,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/containsany/valid/Check/Velo",
+      "ns": 12.89,
+      "min_ns": 12.82,
+      "max_ns": 13.14,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/containsany/valid/Check/GoPlayground",
+      "ns": 48.23,
+      "min_ns": 47.19,
+      "max_ns": 48.97,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/containsany/valid/AllIssues/Velo",
+      "ns": 14.31,
+      "min_ns": 14.13,
+      "max_ns": 14.55,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/containsany/valid/AllIssues/GoPlayground",
+      "ns": 53.59,
+      "min_ns": 52.83,
+      "max_ns": 55.12,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/datetime/invalid/Check/Velo",
+      "ns": 4.443,
+      "min_ns": 4.382,
+      "max_ns": 4.646,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/datetime/invalid/Check/GoPlayground",
+      "ns": 195.2,
+      "min_ns": 190.8,
+      "max_ns": 200.8,
+      "bytes": 288.0,
+      "allocs": 6.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/datetime/invalid/AllIssues/Velo",
+      "ns": 6.071,
+      "min_ns": 6.025,
+      "max_ns": 6.124,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/datetime/invalid/AllIssues/GoPlayground",
+      "ns": 219.7,
+      "min_ns": 214.5,
+      "max_ns": 222.0,
+      "bytes": 288.0,
+      "allocs": 6.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/datetime/valid/Check/Velo",
+      "ns": 9.317,
+      "min_ns": 9.238,
+      "max_ns": 9.36,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/datetime/valid/Check/GoPlayground",
+      "ns": 71.2,
+      "min_ns": 70.27,
+      "max_ns": 73.02,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/datetime/valid/AllIssues/Velo",
+      "ns": 9.346,
+      "min_ns": 9.186,
+      "max_ns": 9.457,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/datetime/valid/AllIssues/GoPlayground",
+      "ns": 75.93,
+      "min_ns": 75.67,
+      "max_ns": 79.22,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/email/invalid/Check/Velo",
+      "ns": 254.8,
+      "min_ns": 249.2,
+      "max_ns": 284.3,
+      "bytes": 165.0,
+      "allocs": 9.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/email/invalid/Check/GoPlayground",
+      "ns": 401.5,
+      "min_ns": 394.0,
+      "max_ns": 937.9,
+      "bytes": 349.0,
+      "allocs": 12.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/email/invalid/AllIssues/Velo",
+      "ns": 260.6,
+      "min_ns": 258.5,
+      "max_ns": 455.4,
+      "bytes": 165.0,
+      "allocs": 9.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/email/invalid/AllIssues/GoPlayground",
+      "ns": 435.2,
+      "min_ns": 422.0,
+      "max_ns": 1053.0,
+      "bytes": 349.0,
+      "allocs": 12.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/email/valid/Check/Velo",
+      "ns": 168.5,
+      "min_ns": 162.0,
+      "max_ns": 441.3,
+      "bytes": 90.0,
+      "allocs": 4.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/email/valid/Check/GoPlayground",
+      "ns": 634.4,
+      "min_ns": 621.3,
+      "max_ns": 1950.0,
+      "bytes": 105.0,
+      "allocs": 5.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/email/valid/AllIssues/Velo",
+      "ns": 166.4,
+      "min_ns": 162.6,
+      "max_ns": 302.5,
+      "bytes": 90.0,
+      "allocs": 4.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/email/valid/AllIssues/GoPlayground",
+      "ns": 619.7,
+      "min_ns": 616.8,
+      "max_ns": 1167.0,
+      "bytes": 105.0,
+      "allocs": 5.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/endsnotwith/invalid/Check/Velo",
+      "ns": 3.786,
+      "min_ns": 3.687,
+      "max_ns": 7.86,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/endsnotwith/invalid/Check/GoPlayground",
+      "ns": 136.7,
+      "min_ns": 135.2,
+      "max_ns": 375.5,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/endsnotwith/invalid/AllIssues/Velo",
+      "ns": 5.267,
+      "min_ns": 5.244,
+      "max_ns": 12.28,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/endsnotwith/invalid/AllIssues/GoPlayground",
+      "ns": 158.6,
+      "min_ns": 156.6,
+      "max_ns": 393.7,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/endsnotwith/valid/Check/Velo",
+      "ns": 3.745,
+      "min_ns": 3.689,
+      "max_ns": 16.02,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/endsnotwith/valid/Check/GoPlayground",
+      "ns": 37.28,
+      "min_ns": 36.49,
+      "max_ns": 109.0,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/endsnotwith/valid/AllIssues/Velo",
+      "ns": 4.706,
+      "min_ns": 4.673,
+      "max_ns": 7.654,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/endsnotwith/valid/AllIssues/GoPlayground",
+      "ns": 42.08,
+      "min_ns": 41.48,
+      "max_ns": 50.02,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/endswith/invalid/Check/Velo",
+      "ns": 3.755,
+      "min_ns": 3.694,
+      "max_ns": 5.063,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/endswith/invalid/Check/GoPlayground",
+      "ns": 136.3,
+      "min_ns": 134.1,
+      "max_ns": 142.7,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/endswith/invalid/AllIssues/Velo",
+      "ns": 5.255,
+      "min_ns": 5.2,
+      "max_ns": 5.5,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/endswith/invalid/AllIssues/GoPlayground",
+      "ns": 153.0,
+      "min_ns": 151.3,
+      "max_ns": 163.1,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/endswith/valid/Check/Velo",
+      "ns": 3.743,
+      "min_ns": 3.647,
+      "max_ns": 4.074,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/endswith/valid/Check/GoPlayground",
+      "ns": 36.7,
+      "min_ns": 36.28,
+      "max_ns": 40.51,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/endswith/valid/AllIssues/Velo",
+      "ns": 4.72,
+      "min_ns": 4.659,
+      "max_ns": 4.789,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/endswith/valid/AllIssues/GoPlayground",
+      "ns": 41.44,
+      "min_ns": 41.25,
+      "max_ns": 41.64,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/eq/invalid/Check/Velo",
+      "ns": 3.437,
+      "min_ns": 3.374,
+      "max_ns": 3.45,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/eq/invalid/Check/GoPlayground",
+      "ns": 139.4,
+      "min_ns": 138.4,
+      "max_ns": 143.4,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/eq/invalid/AllIssues/Velo",
+      "ns": 4.95,
+      "min_ns": 4.909,
+      "max_ns": 5.015,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/eq/invalid/AllIssues/GoPlayground",
+      "ns": 159.4,
+      "min_ns": 152.5,
+      "max_ns": 163.1,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/eq/valid/Check/Velo",
+      "ns": 3.495,
+      "min_ns": 3.434,
+      "max_ns": 3.627,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/eq/valid/Check/GoPlayground",
+      "ns": 41.4,
+      "min_ns": 41.14,
+      "max_ns": 42.27,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/eq/valid/AllIssues/Velo",
+      "ns": 4.708,
+      "min_ns": 4.679,
+      "max_ns": 4.919,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/eq/valid/AllIssues/GoPlayground",
+      "ns": 46.31,
+      "min_ns": 45.87,
+      "max_ns": 47.8,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/eqfield/valid/Check/Velo",
+      "ns": 3.741,
+      "min_ns": 3.631,
+      "max_ns": 3.837,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/eqfield/valid/Check/GoPlayground",
+      "ns": 45.82,
+      "min_ns": 45.45,
+      "max_ns": 47.11,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/eqfield/valid/AllIssues/Velo",
+      "ns": 4.815,
+      "min_ns": 4.809,
+      "max_ns": 4.877,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/eqfield/valid/AllIssues/GoPlayground",
+      "ns": 50.22,
+      "min_ns": 49.62,
+      "max_ns": 51.62,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/excludes/invalid/Check/Velo",
+      "ns": 5.48,
+      "min_ns": 5.476,
+      "max_ns": 5.576,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/excludes/invalid/Check/GoPlayground",
+      "ns": 137.8,
+      "min_ns": 136.0,
+      "max_ns": 137.9,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/excludes/invalid/AllIssues/Velo",
+      "ns": 7.339,
+      "min_ns": 7.178,
+      "max_ns": 7.505,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/excludes/invalid/AllIssues/GoPlayground",
+      "ns": 157.7,
+      "min_ns": 154.7,
+      "max_ns": 160.2,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/excludes/valid/Check/Velo",
+      "ns": 5.54,
+      "min_ns": 5.397,
+      "max_ns": 5.715,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/excludes/valid/Check/GoPlayground",
+      "ns": 38.07,
+      "min_ns": 37.65,
+      "max_ns": 39.45,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/excludes/valid/AllIssues/Velo",
+      "ns": 6.475,
+      "min_ns": 6.387,
+      "max_ns": 6.654,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/excludes/valid/AllIssues/GoPlayground",
+      "ns": 42.99,
+      "min_ns": 42.73,
+      "max_ns": 43.84,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/excludesall/invalid/Check/Velo",
+      "ns": 8.812,
+      "min_ns": 8.672,
+      "max_ns": 9.439,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/excludesall/invalid/Check/GoPlayground",
+      "ns": 148.3,
+      "min_ns": 143.5,
+      "max_ns": 151.3,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/excludesall/invalid/AllIssues/Velo",
+      "ns": 11.04,
+      "min_ns": 10.89,
+      "max_ns": 12.66,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/excludesall/invalid/AllIssues/GoPlayground",
+      "ns": 164.7,
+      "min_ns": 163.5,
+      "max_ns": 196.4,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/excludesall/valid/Check/Velo",
+      "ns": 24.1,
+      "min_ns": 22.15,
+      "max_ns": 25.11,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/excludesall/valid/Check/GoPlayground",
+      "ns": 52.96,
+      "min_ns": 52.58,
+      "max_ns": 55.75,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/excludesall/valid/AllIssues/Velo",
+      "ns": 23.99,
+      "min_ns": 22.73,
+      "max_ns": 26.11,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/excludesall/valid/AllIssues/GoPlayground",
+      "ns": 57.39,
+      "min_ns": 57.32,
+      "max_ns": 62.85,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gt/invalid/Check/Velo",
+      "ns": 3.424,
+      "min_ns": 3.326,
+      "max_ns": 3.5,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gt/invalid/Check/GoPlayground",
+      "ns": 143.4,
+      "min_ns": 141.9,
+      "max_ns": 154.7,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gt/invalid/AllIssues/Velo",
+      "ns": 5.026,
+      "min_ns": 4.99,
+      "max_ns": 5.074,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gt/invalid/AllIssues/GoPlayground",
+      "ns": 161.5,
+      "min_ns": 159.9,
+      "max_ns": 162.3,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gte/invalid/Check/Velo",
+      "ns": 3.423,
+      "min_ns": 3.361,
+      "max_ns": 3.615,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gte/invalid/Check/GoPlayground",
+      "ns": 145.2,
+      "min_ns": 141.1,
+      "max_ns": 148.1,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gte/invalid/AllIssues/Velo",
+      "ns": 5.014,
+      "min_ns": 4.926,
+      "max_ns": 5.154,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gte/invalid/AllIssues/GoPlayground",
+      "ns": 162.8,
+      "min_ns": 159.5,
+      "max_ns": 165.7,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gtefield/invalid/Check/Velo",
+      "ns": 3.435,
+      "min_ns": 3.353,
+      "max_ns": 3.47,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gtefield/invalid/Check/GoPlayground",
+      "ns": 140.6,
+      "min_ns": 139.2,
+      "max_ns": 147.1,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gtefield/invalid/AllIssues/Velo",
+      "ns": 4.995,
+      "min_ns": 4.982,
+      "max_ns": 5.031,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gtefield/invalid/AllIssues/GoPlayground",
+      "ns": 161.9,
+      "min_ns": 157.2,
+      "max_ns": 164.6,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gtefield/valid/Check/Velo",
+      "ns": 3.432,
+      "min_ns": 3.377,
+      "max_ns": 3.723,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gtefield/valid/Check/GoPlayground",
+      "ns": 43.61,
+      "min_ns": 42.7,
+      "max_ns": 44.81,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gtefield/valid/AllIssues/Velo",
+      "ns": 4.454,
+      "min_ns": 4.425,
+      "max_ns": 4.7,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gtefield/valid/AllIssues/GoPlayground",
+      "ns": 47.67,
+      "min_ns": 47.0,
+      "max_ns": 187.5,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gtfield/invalid/Check/Velo",
+      "ns": 3.461,
+      "min_ns": 3.399,
+      "max_ns": 3.639,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gtfield/invalid/Check/GoPlayground",
+      "ns": 143.5,
+      "min_ns": 141.6,
+      "max_ns": 147.0,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gtfield/invalid/AllIssues/Velo",
+      "ns": 5.008,
+      "min_ns": 4.99,
+      "max_ns": 5.242,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gtfield/invalid/AllIssues/GoPlayground",
+      "ns": 170.4,
+      "min_ns": 161.5,
+      "max_ns": 175.2,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gtfield/valid/Check/Velo",
+      "ns": 3.523,
+      "min_ns": 3.369,
+      "max_ns": 3.618,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gtfield/valid/Check/GoPlayground",
+      "ns": 44.24,
+      "min_ns": 42.99,
+      "max_ns": 46.77,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gtfield/valid/AllIssues/Velo",
+      "ns": 4.442,
+      "min_ns": 4.392,
+      "max_ns": 4.847,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/gtfield/valid/AllIssues/GoPlayground",
+      "ns": 48.98,
+      "min_ns": 47.22,
+      "max_ns": 51.21,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/hexadecimal/invalid/Check/Velo",
+      "ns": 6.764,
+      "min_ns": 6.67,
+      "max_ns": 7.391,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/hexadecimal/invalid/Check/GoPlayground",
+      "ns": 254.9,
+      "min_ns": 253.0,
+      "max_ns": 316.1,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/hexadecimal/invalid/AllIssues/Velo",
+      "ns": 7.565,
+      "min_ns": 7.479,
+      "max_ns": 7.691,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/hexadecimal/invalid/AllIssues/GoPlayground",
+      "ns": 282.9,
+      "min_ns": 272.5,
+      "max_ns": 291.8,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/hexadecimal/valid/Check/Velo",
+      "ns": 5.22,
+      "min_ns": 5.104,
+      "max_ns": 5.337,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/hexadecimal/valid/Check/GoPlayground",
+      "ns": 117.6,
+      "min_ns": 114.2,
+      "max_ns": 120.0,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/hexadecimal/valid/AllIssues/Velo",
+      "ns": 5.986,
+      "min_ns": 5.757,
+      "max_ns": 6.061,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/hexadecimal/valid/AllIssues/GoPlayground",
+      "ns": 126.1,
+      "min_ns": 121.2,
+      "max_ns": 129.0,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/http_url/invalid/Check/Velo",
+      "ns": 94.94,
+      "min_ns": 93.52,
+      "max_ns": 109.9,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/http_url/invalid/Check/GoPlayground",
+      "ns": 320.2,
+      "min_ns": 310.4,
+      "max_ns": 358.0,
+      "bytes": 403.0,
+      "allocs": 4.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/http_url/invalid/AllIssues/Velo",
+      "ns": 100.5,
+      "min_ns": 98.83,
+      "max_ns": 103.4,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/http_url/invalid/AllIssues/GoPlayground",
+      "ns": 344.9,
+      "min_ns": 330.3,
+      "max_ns": 409.1,
+      "bytes": 403.0,
+      "allocs": 4.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/http_url/valid/Check/Velo",
+      "ns": 111.3,
+      "min_ns": 108.2,
+      "max_ns": 144.3,
+      "bytes": 101.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/http_url/valid/Check/GoPlayground",
+      "ns": 367.6,
+      "min_ns": 355.9,
+      "max_ns": 434.4,
+      "bytes": 295.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/http_url/valid/AllIssues/Velo",
+      "ns": 111.3,
+      "min_ns": 110.7,
+      "max_ns": 119.8,
+      "bytes": 101.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/http_url/valid/AllIssues/GoPlayground",
+      "ns": 362.5,
+      "min_ns": 360.0,
+      "max_ns": 475.3,
+      "bytes": 295.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ipv4/invalid/Check/Velo",
+      "ns": 10.79,
+      "min_ns": 10.71,
+      "max_ns": 18.71,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ipv4/invalid/Check/GoPlayground",
+      "ns": 179.9,
+      "min_ns": 175.3,
+      "max_ns": 228.4,
+      "bytes": 203.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ipv4/invalid/AllIssues/Velo",
+      "ns": 11.64,
+      "min_ns": 11.44,
+      "max_ns": 16.85,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ipv4/invalid/AllIssues/GoPlayground",
+      "ns": 204.5,
+      "min_ns": 190.0,
+      "max_ns": 519.6,
+      "bytes": 203.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ipv4/valid/Check/Velo",
+      "ns": 16.35,
+      "min_ns": 16.13,
+      "max_ns": 22.13,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ipv4/valid/Check/GoPlayground",
+      "ns": 52.39,
+      "min_ns": 51.63,
+      "max_ns": 68.97,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ipv4/valid/AllIssues/Velo",
+      "ns": 16.74,
+      "min_ns": 16.47,
+      "max_ns": 19.46,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ipv4/valid/AllIssues/GoPlayground",
+      "ns": 60.18,
+      "min_ns": 58.34,
+      "max_ns": 70.49,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ipv6/invalid/Check/Velo",
+      "ns": 24.31,
+      "min_ns": 24.14,
+      "max_ns": 27.22,
+      "bytes": 13.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ipv6/invalid/Check/GoPlayground",
+      "ns": 167.5,
+      "min_ns": 164.1,
+      "max_ns": 275.0,
+      "bytes": 197.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ipv6/invalid/AllIssues/Velo",
+      "ns": 28.47,
+      "min_ns": 26.93,
+      "max_ns": 51.79,
+      "bytes": 13.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ipv6/invalid/AllIssues/GoPlayground",
+      "ns": 186.6,
+      "min_ns": 182.2,
+      "max_ns": 343.1,
+      "bytes": 197.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ipv6/valid/Check/Velo",
+      "ns": 38.84,
+      "min_ns": 37.76,
+      "max_ns": 40.7,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ipv6/valid/Check/GoPlayground",
+      "ns": 74.23,
+      "min_ns": 71.6,
+      "max_ns": 78.49,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ipv6/valid/AllIssues/Velo",
+      "ns": 41.96,
+      "min_ns": 39.44,
+      "max_ns": 51.05,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ipv6/valid/AllIssues/GoPlayground",
+      "ns": 79.32,
+      "min_ns": 75.79,
+      "max_ns": 84.76,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/len/invalid/Check/Velo",
+      "ns": 3.715,
+      "min_ns": 3.547,
+      "max_ns": 5.391,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/len/invalid/Check/GoPlayground",
+      "ns": 386.9,
+      "min_ns": 361.8,
+      "max_ns": 740.1,
+      "bytes": 328.0,
+      "allocs": 13.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/len/invalid/AllIssues/Velo",
+      "ns": 21.11,
+      "min_ns": 20.95,
+      "max_ns": 30.74,
+      "bytes": 8.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/len/invalid/AllIssues/GoPlayground",
+      "ns": 425.3,
+      "min_ns": 406.0,
+      "max_ns": 515.7,
+      "bytes": 344.0,
+      "allocs": 15.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/lowercase/invalid/Check/Velo",
+      "ns": 4.676,
+      "min_ns": 4.586,
+      "max_ns": 4.724,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/lowercase/invalid/Check/GoPlayground",
+      "ns": 157.2,
+      "min_ns": 149.1,
+      "max_ns": 209.8,
+      "bytes": 188.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/lowercase/invalid/AllIssues/Velo",
+      "ns": 6.789,
+      "min_ns": 6.638,
+      "max_ns": 8.45,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/lowercase/invalid/AllIssues/GoPlayground",
+      "ns": 177.1,
+      "min_ns": 169.2,
+      "max_ns": 179.6,
+      "bytes": 188.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/lowercase/valid/Check/Velo",
+      "ns": 5.818,
+      "min_ns": 5.684,
+      "max_ns": 5.883,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/lowercase/valid/Check/GoPlayground",
+      "ns": 37.35,
+      "min_ns": 36.93,
+      "max_ns": 38.37,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/lowercase/valid/AllIssues/Velo",
+      "ns": 6.107,
+      "min_ns": 6.021,
+      "max_ns": 8.294,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/lowercase/valid/AllIssues/GoPlayground",
+      "ns": 43.29,
+      "min_ns": 41.95,
+      "max_ns": 50.08,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/lt/invalid/Check/Velo",
+      "ns": 3.483,
+      "min_ns": 3.361,
+      "max_ns": 3.757,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/lt/invalid/Check/GoPlayground",
+      "ns": 141.7,
+      "min_ns": 136.6,
+      "max_ns": 148.1,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/lt/invalid/AllIssues/Velo",
+      "ns": 5.11,
+      "min_ns": 5.014,
+      "max_ns": 5.477,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/lt/invalid/AllIssues/GoPlayground",
+      "ns": 163.6,
+      "min_ns": 154.5,
+      "max_ns": 180.4,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/lte/invalid/Check/Velo",
+      "ns": 3.439,
+      "min_ns": 3.427,
+      "max_ns": 3.838,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/lte/invalid/Check/GoPlayground",
+      "ns": 143.9,
+      "min_ns": 141.0,
+      "max_ns": 168.6,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/lte/invalid/AllIssues/Velo",
+      "ns": 5.031,
+      "min_ns": 4.997,
+      "max_ns": 5.084,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/lte/invalid/AllIssues/GoPlayground",
+      "ns": 161.1,
+      "min_ns": 157.9,
+      "max_ns": 163.2,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ltefield/invalid/Check/Velo",
+      "ns": 3.548,
+      "min_ns": 3.387,
+      "max_ns": 3.847,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ltefield/invalid/Check/GoPlayground",
+      "ns": 143.3,
+      "min_ns": 140.5,
+      "max_ns": 184.0,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ltefield/invalid/AllIssues/Velo",
+      "ns": 5.004,
+      "min_ns": 4.981,
+      "max_ns": 6.182,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ltefield/invalid/AllIssues/GoPlayground",
+      "ns": 164.1,
+      "min_ns": 160.2,
+      "max_ns": 175.0,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ltefield/valid/Check/Velo",
+      "ns": 3.444,
+      "min_ns": 3.377,
+      "max_ns": 3.523,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ltefield/valid/Check/GoPlayground",
+      "ns": 44.8,
+      "min_ns": 42.92,
+      "max_ns": 45.54,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ltefield/valid/AllIssues/Velo",
+      "ns": 4.458,
+      "min_ns": 4.408,
+      "max_ns": 4.621,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ltefield/valid/AllIssues/GoPlayground",
+      "ns": 48.58,
+      "min_ns": 46.52,
+      "max_ns": 50.46,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ltfield/invalid/Check/Velo",
+      "ns": 3.415,
+      "min_ns": 3.355,
+      "max_ns": 3.459,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ltfield/invalid/Check/GoPlayground",
+      "ns": 142.9,
+      "min_ns": 136.4,
+      "max_ns": 148.4,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ltfield/invalid/AllIssues/Velo",
+      "ns": 5.013,
+      "min_ns": 4.946,
+      "max_ns": 5.036,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ltfield/invalid/AllIssues/GoPlayground",
+      "ns": 165.9,
+      "min_ns": 161.2,
+      "max_ns": 168.4,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ltfield/valid/Check/Velo",
+      "ns": 3.46,
+      "min_ns": 3.36,
+      "max_ns": 3.557,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ltfield/valid/Check/GoPlayground",
+      "ns": 43.69,
+      "min_ns": 42.93,
+      "max_ns": 45.15,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ltfield/valid/AllIssues/Velo",
+      "ns": 4.442,
+      "min_ns": 4.436,
+      "max_ns": 7.276,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ltfield/valid/AllIssues/GoPlayground",
+      "ns": 48.94,
+      "min_ns": 47.12,
+      "max_ns": 56.56,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ne/invalid/Check/Velo",
+      "ns": 3.419,
+      "min_ns": 3.338,
+      "max_ns": 3.437,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ne/invalid/Check/GoPlayground",
+      "ns": 143.8,
+      "min_ns": 138.7,
+      "max_ns": 147.4,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ne/invalid/AllIssues/Velo",
+      "ns": 4.969,
+      "min_ns": 4.941,
+      "max_ns": 5.108,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ne/invalid/AllIssues/GoPlayground",
+      "ns": 159.2,
+      "min_ns": 156.7,
+      "max_ns": 178.1,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ne/valid/Check/Velo",
+      "ns": 3.495,
+      "min_ns": 3.442,
+      "max_ns": 3.981,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ne/valid/Check/GoPlayground",
+      "ns": 45.12,
+      "min_ns": 42.17,
+      "max_ns": 45.38,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ne/valid/AllIssues/Velo",
+      "ns": 4.797,
+      "min_ns": 4.639,
+      "max_ns": 4.918,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/ne/valid/AllIssues/GoPlayground",
+      "ns": 48.06,
+      "min_ns": 46.75,
+      "max_ns": 49.25,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/nefield/valid/Check/Velo",
+      "ns": 3.76,
+      "min_ns": 3.699,
+      "max_ns": 3.861,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/nefield/valid/Check/GoPlayground",
+      "ns": 47.57,
+      "min_ns": 46.17,
+      "max_ns": 48.23,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/nefield/valid/AllIssues/Velo",
+      "ns": 4.793,
+      "min_ns": 4.722,
+      "max_ns": 4.876,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/nefield/valid/AllIssues/GoPlayground",
+      "ns": 51.63,
+      "min_ns": 50.42,
+      "max_ns": 53.24,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/number/invalid/Check/Velo",
+      "ns": 3.634,
+      "min_ns": 3.616,
+      "max_ns": 4.226,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/number/invalid/Check/GoPlayground",
+      "ns": 170.1,
+      "min_ns": 168.0,
+      "max_ns": 175.8,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/number/invalid/AllIssues/Velo",
+      "ns": 5.436,
+      "min_ns": 5.348,
+      "max_ns": 5.465,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/number/invalid/AllIssues/GoPlayground",
+      "ns": 195.7,
+      "min_ns": 187.7,
+      "max_ns": 198.7,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/number/valid/Check/Velo",
+      "ns": 3.599,
+      "min_ns": 3.497,
+      "max_ns": 3.623,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/number/valid/Check/GoPlayground",
+      "ns": 64.26,
+      "min_ns": 63.53,
+      "max_ns": 65.89,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/number/valid/AllIssues/Velo",
+      "ns": 4.57,
+      "min_ns": 4.557,
+      "max_ns": 4.798,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/number/valid/AllIssues/GoPlayground",
+      "ns": 70.4,
+      "min_ns": 69.88,
+      "max_ns": 74.4,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/numeric/invalid/Check/Velo",
+      "ns": 4.96,
+      "min_ns": 4.838,
+      "max_ns": 5.109,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/numeric/invalid/Check/GoPlayground",
+      "ns": 187.7,
+      "min_ns": 179.2,
+      "max_ns": 190.5,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/numeric/invalid/AllIssues/Velo",
+      "ns": 6.686,
+      "min_ns": 6.598,
+      "max_ns": 6.789,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/numeric/invalid/AllIssues/GoPlayground",
+      "ns": 204.0,
+      "min_ns": 200.3,
+      "max_ns": 208.9,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/numeric/valid/Check/Velo",
+      "ns": 5.041,
+      "min_ns": 5.011,
+      "max_ns": 5.168,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/numeric/valid/Check/GoPlayground",
+      "ns": 94.25,
+      "min_ns": 92.54,
+      "max_ns": 95.71,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/numeric/valid/AllIssues/Velo",
+      "ns": 5.835,
+      "min_ns": 5.823,
+      "max_ns": 5.998,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/numeric/valid/AllIssues/GoPlayground",
+      "ns": 98.56,
+      "min_ns": 97.63,
+      "max_ns": 100.8,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/oneof/invalid/Check/Velo",
+      "ns": 3.529,
+      "min_ns": 3.398,
+      "max_ns": 3.545,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/oneof/invalid/Check/GoPlayground",
+      "ns": 146.6,
+      "min_ns": 142.4,
+      "max_ns": 162.1,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/oneof/invalid/AllIssues/Velo",
+      "ns": 5.366,
+      "min_ns": 5.274,
+      "max_ns": 5.454,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/oneof/invalid/AllIssues/GoPlayground",
+      "ns": 163.9,
+      "min_ns": 159.4,
+      "max_ns": 165.6,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/oneof/valid/Check/Velo",
+      "ns": 3.681,
+      "min_ns": 3.564,
+      "max_ns": 3.76,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/oneof/valid/Check/GoPlayground",
+      "ns": 42.44,
+      "min_ns": 41.72,
+      "max_ns": 44.79,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/oneof/valid/AllIssues/Velo",
+      "ns": 4.826,
+      "min_ns": 4.757,
+      "max_ns": 5.002,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/oneof/valid/AllIssues/GoPlayground",
+      "ns": 47.61,
+      "min_ns": 46.58,
+      "max_ns": 48.93,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/printascii/invalid/Check/Velo",
+      "ns": 3.72,
+      "min_ns": 3.632,
+      "max_ns": 3.794,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/printascii/invalid/Check/GoPlayground",
+      "ns": 180.5,
+      "min_ns": 177.7,
+      "max_ns": 186.3,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/printascii/invalid/AllIssues/Velo",
+      "ns": 5.406,
+      "min_ns": 5.367,
+      "max_ns": 6.768,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/printascii/invalid/AllIssues/GoPlayground",
+      "ns": 200.3,
+      "min_ns": 197.3,
+      "max_ns": 212.4,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/printascii/valid/Check/Velo",
+      "ns": 6.397,
+      "min_ns": 6.306,
+      "max_ns": 9.79,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/printascii/valid/Check/GoPlayground",
+      "ns": 126.8,
+      "min_ns": 125.0,
+      "max_ns": 186.8,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/printascii/valid/AllIssues/Velo",
+      "ns": 6.761,
+      "min_ns": 6.678,
+      "max_ns": 7.732,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/printascii/valid/AllIssues/GoPlayground",
+      "ns": 132.1,
+      "min_ns": 131.3,
+      "max_ns": 160.1,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/required/invalid/Check/Velo",
+      "ns": 3.43,
+      "min_ns": 3.409,
+      "max_ns": 4.928,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/required/invalid/Check/GoPlayground",
+      "ns": 124.2,
+      "min_ns": 121.8,
+      "max_ns": 151.6,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/required/invalid/AllIssues/Velo",
+      "ns": 5.369,
+      "min_ns": 5.298,
+      "max_ns": 6.257,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/required/invalid/AllIssues/GoPlayground",
+      "ns": 143.3,
+      "min_ns": 137.1,
+      "max_ns": 188.0,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/required/valid/Check/Velo",
+      "ns": 3.487,
+      "min_ns": 3.453,
+      "max_ns": 4.029,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/required/valid/Check/GoPlayground",
+      "ns": 72.45,
+      "min_ns": 67.17,
+      "max_ns": 89.59,
+      "bytes": 16.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/required/valid/AllIssues/Velo",
+      "ns": 4.491,
+      "min_ns": 4.417,
+      "max_ns": 4.692,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/required/valid/AllIssues/GoPlayground",
+      "ns": 74.21,
+      "min_ns": 73.78,
+      "max_ns": 92.22,
+      "bytes": 16.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/startsnotwith/invalid/Check/Velo",
+      "ns": 3.617,
+      "min_ns": 3.604,
+      "max_ns": 4.421,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/startsnotwith/invalid/Check/GoPlayground",
+      "ns": 141.0,
+      "min_ns": 138.8,
+      "max_ns": 180.8,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/startsnotwith/invalid/AllIssues/Velo",
+      "ns": 5.178,
+      "min_ns": 5.172,
+      "max_ns": 8.768,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/startsnotwith/invalid/AllIssues/GoPlayground",
+      "ns": 159.7,
+      "min_ns": 157.5,
+      "max_ns": 273.0,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/startsnotwith/valid/Check/Velo",
+      "ns": 3.512,
+      "min_ns": 3.393,
+      "max_ns": 4.859,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/startsnotwith/valid/Check/GoPlayground",
+      "ns": 37.96,
+      "min_ns": 37.62,
+      "max_ns": 56.14,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/startsnotwith/valid/AllIssues/Velo",
+      "ns": 4.458,
+      "min_ns": 4.418,
+      "max_ns": 6.268,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/startsnotwith/valid/AllIssues/GoPlayground",
+      "ns": 42.56,
+      "min_ns": 42.25,
+      "max_ns": 57.1,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/startswith/invalid/Check/Velo",
+      "ns": 3.447,
+      "min_ns": 3.41,
+      "max_ns": 5.648,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/startswith/invalid/Check/GoPlayground",
+      "ns": 135.2,
+      "min_ns": 131.5,
+      "max_ns": 205.1,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/startswith/invalid/AllIssues/Velo",
+      "ns": 5.049,
+      "min_ns": 5.032,
+      "max_ns": 5.596,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/startswith/invalid/AllIssues/GoPlayground",
+      "ns": 155.8,
+      "min_ns": 153.7,
+      "max_ns": 283.7,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/startswith/valid/Check/Velo",
+      "ns": 3.655,
+      "min_ns": 3.597,
+      "max_ns": 4.012,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/startswith/valid/Check/GoPlayground",
+      "ns": 36.89,
+      "min_ns": 36.34,
+      "max_ns": 38.91,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/startswith/valid/AllIssues/Velo",
+      "ns": 4.64,
+      "min_ns": 4.632,
+      "max_ns": 5.202,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/startswith/valid/AllIssues/GoPlayground",
+      "ns": 41.71,
+      "min_ns": 41.33,
+      "max_ns": 46.49,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/unique/invalid/Check/Velo",
+      "ns": 5.152,
+      "min_ns": 5.126,
+      "max_ns": 5.878,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/unique/invalid/Check/GoPlayground",
+      "ns": 197.5,
+      "min_ns": 196.2,
+      "max_ns": 240.9,
+      "bytes": 208.0,
+      "allocs": 5.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/unique/invalid/AllIssues/Velo",
+      "ns": 7.045,
+      "min_ns": 6.934,
+      "max_ns": 7.665,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/unique/invalid/AllIssues/GoPlayground",
+      "ns": 217.5,
+      "min_ns": 211.7,
+      "max_ns": 315.0,
+      "bytes": 208.0,
+      "allocs": 5.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/unique/valid/Check/Velo",
+      "ns": 5.332,
+      "min_ns": 5.28,
+      "max_ns": 5.98,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/unique/valid/Check/GoPlayground",
+      "ns": 122.1,
+      "min_ns": 117.6,
+      "max_ns": 129.0,
+      "bytes": 24.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/unique/valid/AllIssues/Velo",
+      "ns": 6.468,
+      "min_ns": 6.382,
+      "max_ns": 10.27,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/unique/valid/AllIssues/GoPlayground",
+      "ns": 126.7,
+      "min_ns": 122.2,
+      "max_ns": 160.9,
+      "bytes": 24.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uppercase/invalid/Check/Velo",
+      "ns": 4.592,
+      "min_ns": 4.53,
+      "max_ns": 4.974,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uppercase/invalid/Check/GoPlayground",
+      "ns": 153.5,
+      "min_ns": 144.6,
+      "max_ns": 222.3,
+      "bytes": 188.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uppercase/invalid/AllIssues/Velo",
+      "ns": 6.726,
+      "min_ns": 6.649,
+      "max_ns": 7.503,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uppercase/invalid/AllIssues/GoPlayground",
+      "ns": 169.9,
+      "min_ns": 167.8,
+      "max_ns": 219.1,
+      "bytes": 188.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uppercase/valid/Check/Velo",
+      "ns": 5.773,
+      "min_ns": 5.673,
+      "max_ns": 5.812,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uppercase/valid/Check/GoPlayground",
+      "ns": 37.94,
+      "min_ns": 37.46,
+      "max_ns": 41.98,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uppercase/valid/AllIssues/Velo",
+      "ns": 6.09,
+      "min_ns": 6.002,
+      "max_ns": 8.631,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uppercase/valid/AllIssues/GoPlayground",
+      "ns": 42.84,
+      "min_ns": 42.56,
+      "max_ns": 43.98,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uuid4/invalid/Check/Velo",
+      "ns": 7.753,
+      "min_ns": 7.62,
+      "max_ns": 7.798,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uuid4/invalid/Check/GoPlayground",
+      "ns": 175.1,
+      "min_ns": 171.7,
+      "max_ns": 186.9,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uuid4/invalid/AllIssues/Velo",
+      "ns": 9.21,
+      "min_ns": 8.89,
+      "max_ns": 9.956,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uuid4/invalid/AllIssues/GoPlayground",
+      "ns": 195.0,
+      "min_ns": 189.9,
+      "max_ns": 269.2,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uuid4/valid/Check/Velo",
+      "ns": 19.73,
+      "min_ns": 19.69,
+      "max_ns": 20.34,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uuid4/valid/Check/GoPlayground",
+      "ns": 217.8,
+      "min_ns": 215.8,
+      "max_ns": 224.7,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uuid4/valid/AllIssues/Velo",
+      "ns": 20.28,
+      "min_ns": 19.92,
+      "max_ns": 21.87,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uuid4/valid/AllIssues/GoPlayground",
+      "ns": 224.6,
+      "min_ns": 220.0,
+      "max_ns": 225.6,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uuid4_rfc4122/invalid/Check/Velo",
+      "ns": 7.739,
+      "min_ns": 7.679,
+      "max_ns": 8.213,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uuid4_rfc4122/invalid/Check/GoPlayground",
+      "ns": 176.1,
+      "min_ns": 172.3,
+      "max_ns": 198.3,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uuid4_rfc4122/invalid/AllIssues/Velo",
+      "ns": 8.963,
+      "min_ns": 8.882,
+      "max_ns": 9.672,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uuid4_rfc4122/invalid/AllIssues/GoPlayground",
+      "ns": 196.7,
+      "min_ns": 194.5,
+      "max_ns": 202.3,
+      "bytes": 184.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uuid4_rfc4122/valid/Check/Velo",
+      "ns": 19.74,
+      "min_ns": 19.66,
+      "max_ns": 20.53,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uuid4_rfc4122/valid/Check/GoPlayground",
+      "ns": 224.3,
+      "min_ns": 218.5,
+      "max_ns": 235.8,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uuid4_rfc4122/valid/AllIssues/Velo",
+      "ns": 20.03,
+      "min_ns": 19.67,
+      "max_ns": 20.12,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamRules/uuid4_rfc4122/valid/AllIssues/GoPlayground",
+      "ns": 226.4,
+      "min_ns": 222.8,
+      "max_ns": 237.1,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/empty/Velo",
+      "ns": 1.904,
+      "min_ns": 1.896,
+      "max_ns": 1.938,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/empty/GoPlayground",
+      "ns": 31.98,
+      "min_ns": 31.75,
+      "max_ns": 33.18,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/required_values/valid/Velo",
+      "ns": 2.111,
+      "min_ns": 2.046,
+      "max_ns": 2.146,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/required_values/valid/GoPlayground",
+      "ns": 150.2,
+      "min_ns": 145.4,
+      "max_ns": 154.5,
+      "bytes": 32.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/required_values/invalid/Velo",
+      "ns": 3.537,
+      "min_ns": 3.486,
+      "max_ns": 3.687,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/required_values/invalid/GoPlayground",
+      "ns": 565.9,
+      "min_ns": 548.6,
+      "max_ns": 603.2,
+      "bytes": 784.0,
+      "allocs": 22.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/required_pointers/zero/Velo",
+      "ns": 2.297,
+      "min_ns": 2.273,
+      "max_ns": 2.308,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/required_pointers/zero/GoPlayground",
+      "ns": 197.9,
+      "min_ns": 196.6,
+      "max_ns": 208.1,
+      "bytes": 56.0,
+      "allocs": 6.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/required_pointers/nil/Velo",
+      "ns": 3.83,
+      "min_ns": 3.601,
+      "max_ns": 4.025,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/required_pointers/nil/GoPlayground",
+      "ns": 462.1,
+      "min_ns": 450.1,
+      "max_ns": 464.4,
+      "bytes": 736.0,
+      "allocs": 16.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/integer_bounds/valid/Velo",
+      "ns": 1.904,
+      "min_ns": 1.881,
+      "max_ns": 2.08,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/integer_bounds/valid/GoPlayground",
+      "ns": 100.5,
+      "min_ns": 89.02,
+      "max_ns": 103.4,
+      "bytes": 8.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/integer_bounds/low/Velo",
+      "ns": 2.323,
+      "min_ns": 2.261,
+      "max_ns": 2.621,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/integer_bounds/low/GoPlayground",
+      "ns": 218.8,
+      "min_ns": 213.7,
+      "max_ns": 247.4,
+      "bytes": 256.0,
+      "allocs": 8.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/integer_bounds/high/Velo",
+      "ns": 2.326,
+      "min_ns": 2.292,
+      "max_ns": 2.374,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/integer_bounds/high/GoPlayground",
+      "ns": 244.8,
+      "min_ns": 241.4,
+      "max_ns": 250.9,
+      "bytes": 256.0,
+      "allocs": 8.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/string_bounds/valid/Velo",
+      "ns": 5.169,
+      "min_ns": 5.052,
+      "max_ns": 5.295,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/string_bounds/valid/GoPlayground",
+      "ns": 102.2,
+      "min_ns": 101.9,
+      "max_ns": 104.5,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/string_bounds/empty/Velo",
+      "ns": 3.717,
+      "min_ns": 3.539,
+      "max_ns": 3.76,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/string_bounds/empty/GoPlayground",
+      "ns": 227.8,
+      "min_ns": 222.1,
+      "max_ns": 237.8,
+      "bytes": 272.0,
+      "allocs": 8.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/string_bounds/long/Velo",
+      "ns": 6.594,
+      "min_ns": 6.535,
+      "max_ns": 6.658,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/string_bounds/long/GoPlayground",
+      "ns": 259.5,
+      "min_ns": 256.0,
+      "max_ns": 263.9,
+      "bytes": 272.0,
+      "allocs": 8.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/slice_bounds/valid/Velo",
+      "ns": 1.895,
+      "min_ns": 1.877,
+      "max_ns": 2.0,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/slice_bounds/valid/GoPlayground",
+      "ns": 104.7,
+      "min_ns": 104.1,
+      "max_ns": 107.4,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/slice_bounds/empty/Velo",
+      "ns": 2.34,
+      "min_ns": 2.301,
+      "max_ns": 2.388,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/slice_bounds/empty/GoPlayground",
+      "ns": 235.2,
+      "min_ns": 229.2,
+      "max_ns": 241.7,
+      "bytes": 288.0,
+      "allocs": 8.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/slice_bounds/long/Velo",
+      "ns": 2.314,
+      "min_ns": 2.261,
+      "max_ns": 2.365,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/slice_bounds/long/GoPlayground",
+      "ns": 255.6,
+      "min_ns": 245.2,
+      "max_ns": 258.6,
+      "bytes": 288.0,
+      "allocs": 8.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/length/valid/Velo",
+      "ns": 5.381,
+      "min_ns": 5.304,
+      "max_ns": 5.457,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/length/valid/GoPlayground",
+      "ns": 81.77,
+      "min_ns": 80.65,
+      "max_ns": 84.86,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/length/invalid/Velo",
+      "ns": 3.822,
+      "min_ns": 3.507,
+      "max_ns": 3.951,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/length/invalid/GoPlayground",
+      "ns": 231.2,
+      "min_ns": 225.0,
+      "max_ns": 238.4,
+      "bytes": 272.0,
+      "allocs": 8.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/required_slice/nil/Velo",
+      "ns": 2.469,
+      "min_ns": 2.428,
+      "max_ns": 2.505,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/required_slice/nil/GoPlayground",
+      "ns": 225.7,
+      "min_ns": 216.3,
+      "max_ns": 233.0,
+      "bytes": 288.0,
+      "allocs": 8.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/required_slice/valid/Velo",
+      "ns": 1.876,
+      "min_ns": 1.865,
+      "max_ns": 1.91,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/required_slice/valid/GoPlayground",
+      "ns": 77.04,
+      "min_ns": 76.17,
+      "max_ns": 78.44,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/siblings/valid/Velo",
+      "ns": 1.868,
+      "min_ns": 1.86,
+      "max_ns": 1.913,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/siblings/valid/GoPlayground",
+      "ns": 159.8,
+      "min_ns": 158.3,
+      "max_ns": 162.6,
+      "bytes": 40.0,
+      "allocs": 4.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/siblings/invalid/Velo",
+      "ns": 2.487,
+      "min_ns": 2.454,
+      "max_ns": 2.562,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/siblings/invalid/GoPlayground",
+      "ns": 300.8,
+      "min_ns": 298.0,
+      "max_ns": 306.3,
+      "bytes": 288.0,
+      "allocs": 11.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/nested/valid/Velo",
+      "ns": 2.266,
+      "min_ns": 2.244,
+      "max_ns": 2.366,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/nested/valid/GoPlayground",
+      "ns": 304.6,
+      "min_ns": 290.9,
+      "max_ns": 308.7,
+      "bytes": 104.0,
+      "allocs": 8.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/nested/nil/Velo",
+      "ns": 2.443,
+      "min_ns": 2.422,
+      "max_ns": 2.645,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/nested/nil/GoPlayground",
+      "ns": 183.1,
+      "min_ns": 181.5,
+      "max_ns": 190.1,
+      "bytes": 224.0,
+      "allocs": 6.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/nested/invalid/Velo",
+      "ns": 3.798,
+      "min_ns": 3.749,
+      "max_ns": 3.864,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/nested/invalid/GoPlayground",
+      "ns": 640.7,
+      "min_ns": 605.7,
+      "max_ns": 689.6,
+      "bytes": 856.0,
+      "allocs": 21.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/dive/valid/Velo",
+      "ns": 2.817,
+      "min_ns": 2.781,
+      "max_ns": 2.868,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/dive/valid/GoPlayground",
+      "ns": 324.5,
+      "min_ns": 312.4,
+      "max_ns": 331.2,
+      "bytes": 184.0,
+      "allocs": 11.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/dive/invalid/Velo",
+      "ns": 20.29,
+      "min_ns": 19.92,
+      "max_ns": 20.47,
+      "bytes": 8.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/dive/invalid/GoPlayground",
+      "ns": 493.1,
+      "min_ns": 490.6,
+      "max_ns": 509.9,
+      "bytes": 432.0,
+      "allocs": 19.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/multiple_rules/valid/Velo",
+      "ns": 4.348,
+      "min_ns": 4.317,
+      "max_ns": 4.429,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkUpstreamCore/multiple_rules/valid/GoPlayground",
+      "ns": 140.3,
+      "min_ns": 137.9,
+      "max_ns": 150.2,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    }
+  ]
+}
