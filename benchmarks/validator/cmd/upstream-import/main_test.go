@@ -150,3 +150,33 @@ func TestCapturedMapStorage(t *testing.T) {
 		t.Fatalf("empty struct map value rejected: %#v", r)
 	}
 }
+
+func TestSharedCapturedTypes(t *testing.T) {
+	child := func(tag, literal string) capturedNode {
+		return capturedNode{Kind: "struct", Fields: []capturedField{{Name: "Value", Tag: tag, Value: capturedNode{Kind: "int", Literal: literal}}}}
+	}
+	call := func(node capturedNode) capturedCall {
+		return capturedCall{Method: "Struct", Value: capturedNode{Kind: "struct", Fields: []capturedField{{Name: "Child", Value: node}}}}
+	}
+	i := &importer{models: map[string]string{}}
+	i.addCaptured(call(child("min=1", "1")))
+	i.addCaptured(call(child("min=1", "2")))
+	if len(i.definitions) != 2 || !i.data.Records[0].Imported || !i.data.Records[1].Imported {
+		t.Fatalf("nested model was not shared: %v", i.data.Records)
+	}
+	if i.data.Records[0].model != i.data.Records[1].model || i.data.Records[0].modelExpr == i.data.Records[1].modelExpr {
+		t.Fatal("sharing must preserve each input value")
+	}
+	i.addCaptured(call(child("min=2", "2")))
+	if len(i.definitions) != 4 || i.data.Records[2].model == i.data.Records[0].model {
+		t.Fatal("models with different assertions must remain distinct")
+	}
+	i.addCaptured(call(child("future_rule", "0")))
+	if i.data.Records[3].Imported || len(i.definitions) != 4 || len(i.types) != 4 {
+		t.Fatal("a rejected model changed the shared type cache")
+	}
+	i.addCaptured(call(child("min=1", "3")))
+	if !i.data.Records[4].Imported || len(i.definitions) != 4 {
+		t.Fatal("a rejected model affected a later valid input")
+	}
+}

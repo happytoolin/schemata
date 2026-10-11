@@ -125,7 +125,7 @@ internal/config/
 
 Every package-level struct with a `velo` field tag is selected, including `velo:""` or `velo:"-"`. Use an empty tag on a nested field to select a wrapper that has no rules of its own. Untagged nested structs are still validated when reached from a selected model. Unrelated untagged structs can use private fields, maps, and other types outside Velo's model subset.
 
-Only active, non-test source files are scanned. Build selection uses `GOFLAGS`, `GOOS`, and `GOARCH`. The generated file reflects that build configuration; regenerate if it changes. Existing methods in another source file are detected as conflicts. Unsupported rules still fail generation. Imported ordinary structs are supported in package mode. Their tags are expanded into the caller's checks; they need no generated methods. Build selection also applies to imported sources. Regenerate callers after imported models change. Aliases, generics, and dot-imported models remain unsupported. Single-file `-input` mode cannot resolve imports.
+Only active, non-test source files are scanned. Build selection uses `GOFLAGS`, `GOOS`, and `GOARCH`. The generated file reflects that build configuration; regenerate if it changes. Existing methods in another source file are detected as conflicts. Unsupported rules still fail generation. Imported ordinary structs are supported in package mode. Their tags are expanded into the caller's checks; they need no generated methods. Build selection also applies to imported sources. Regenerate callers after imported models change. Aliases, generics, and dot-imported models remain unsupported.
 
 The generator validates all selected packages and output ownership before it writes any files. Unchanged output is left in place. If all tagged models are removed from a package, the generator removes its old output. `-check` reports that obsolete file as stale and does not remove it. Handwritten files are never replaced or removed.
 
@@ -136,10 +136,9 @@ Optional flags:
 | `-check` | Fail if output is missing, stale, or obsolete; write nothing. |
 | `-type Signup,Payload` | Select named roots explicitly instead of discovering tagged structs. Each name must exist in each selected package. |
 | `-output validation.gen.go` | Change the output filename in each package. |
-| `-input models.go` | Use the original single-file mode; cannot be combined with package patterns. |
 | `-runtime import/path` | Override the Velo runtime import for a fork. |
 
-Put flags before package patterns. Keep one Velo output file per package. When switching from several legacy outputs, remove the old generated files before generating the combined file.
+Put flags before package patterns. Keep one Velo output file per package.
 
 ## More native rules
 

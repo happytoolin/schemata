@@ -31,20 +31,20 @@ type Rule005 struct {
 	Value string `json:"value" velo:"required"`
 }
 
-type Captured6Nested0 struct {
+type Captured0 struct {
 	A string `json:"A" validate:"required" velo:"required"`
 }
 
-type Captured6Nested1 struct {
-	A Captured6Nested0 `json:"A" validate:"" velo:""`
+type Captured1 struct {
+	A Captured0 `json:"A" validate:"" velo:""`
 }
 
-type Captured7Nested0 struct {
+type Captured2 struct {
 	A string `json:"A" validate:"omitempty,required" velo:"omitempty,required"`
 }
 
-type Captured7Nested1 struct {
-	A Captured7Nested0 `json:"A" validate:"" velo:""`
+type Captured3 struct {
+	A Captured2 `json:"A" validate:"" velo:""`
 }
 
 type Rule008 struct {
@@ -67,7 +67,7 @@ type Rule012 struct {
 	Value []string `json:"value" velo:"len=2"`
 }
 
-type Captured13Nested0 struct {
+type Captured4 struct {
 	Errs []string `json:"Errs" validate:"gt=0,dive,required" velo:"gt=0,dive,required"`
 }
 
@@ -79,4601 +79,2492 @@ type Rule015 struct {
 	Value []string `json:"value" velo:"gt=0"`
 }
 
-type Captured16Nested0 struct {
-	Errs []string `json:"Errs" validate:"gt=0,dive,required" velo:"gt=0,dive,required"`
-}
-
-type Captured17Nested0 struct {
+type Captured5 struct {
 	Errs [][]string `json:"Errs" validate:"gt=0,dive,dive,required" velo:"gt=0,dive,dive,required"`
 }
 
-type Rule018 struct {
+type Rule017 struct {
 	Value [][]string `json:"value" velo:"gt=0,dive,dive,required"`
 }
 
-type Rule019 struct {
+type Rule018 struct {
 	Value []string `json:"value" velo:"required"`
 }
 
-type Captured20Nested0 struct {
+type Captured6 struct {
 	Name string `json:"Name" validate:"required" velo:"required"`
 }
 
-type Captured20Nested1 struct {
-	Errs [][]Captured20Nested0 `json:"Errs" validate:"gt=0,dive,dive" velo:"gt=0,dive,dive"`
+type Captured7 struct {
+	Errs [][]Captured6 `json:"Errs" validate:"gt=0,dive,dive" velo:"gt=0,dive,dive"`
 }
 
-type Captured21Nested0 struct {
-	Name string `json:"Name" validate:"required" velo:"required"`
+type Rule020 struct {
+	Value [][]Captured6 `json:"value" velo:"gt=0,dive,dive"`
 }
 
-type Rule021 struct {
-	Value [][]Captured21Nested0 `json:"value" velo:"gt=0,dive,dive"`
+type Captured8 struct {
+	Errs [][]*Captured6 `json:"Errs" validate:"gt=0,dive,dive" velo:"gt=0,dive,dive"`
 }
 
-type Captured22Nested0 struct {
-	Name string `json:"Name" validate:"required" velo:"required"`
+type Rule022 struct {
+	Value [][]*Captured6 `json:"value" velo:"gt=0,dive,dive"`
 }
 
-type Captured22Nested1 struct {
-	Errs [][]*Captured22Nested0 `json:"Errs" validate:"gt=0,dive,dive" velo:"gt=0,dive,dive"`
+type Captured9 struct {
+	Errs [][]*Captured6 `json:"Errs" validate:"gt=0,dive,dive,required" velo:"gt=0,dive,dive,required"`
 }
 
-type Captured23Nested0 struct {
-	Name string `json:"Name" validate:"required" velo:"required"`
+type Rule024 struct {
+	Value [][]*Captured6 `json:"value" velo:"gt=0,dive,dive,required"`
 }
 
-type Rule023 struct {
-	Value [][]*Captured23Nested0 `json:"value" velo:"gt=0,dive,dive"`
+type Captured10 struct {
+	Errs [][]*Captured6 `json:"Errs" validate:"gt=0,dive,dive,omitempty" velo:"gt=0,dive,dive,omitempty"`
 }
 
-type Captured24Nested0 struct {
-	Name string `json:"Name" validate:"required" velo:"required"`
+type Rule026 struct {
+	Value [][]*Captured6 `json:"value" velo:"gt=0,dive,dive,omitempty"`
 }
 
-type Captured24Nested1 struct {
-	Errs [][]*Captured24Nested0 `json:"Errs" validate:"gt=0,dive,dive,required" velo:"gt=0,dive,dive,required"`
-}
-
-type Captured25Nested0 struct {
-	Name string `json:"Name" validate:"required" velo:"required"`
-}
-
-type Rule025 struct {
-	Value [][]*Captured25Nested0 `json:"value" velo:"gt=0,dive,dive,required"`
-}
-
-type Captured26Nested0 struct {
-	Name string `json:"Name" validate:"required" velo:"required"`
-}
-
-type Captured26Nested1 struct {
-	Errs [][]*Captured26Nested0 `json:"Errs" validate:"gt=0,dive,dive,omitempty" velo:"gt=0,dive,dive,omitempty"`
-}
-
-type Captured27Nested0 struct {
-	Name string `json:"Name" validate:"required" velo:"required"`
-}
-
-type Rule027 struct {
-	Value [][]*Captured27Nested0 `json:"value" velo:"gt=0,dive,dive,omitempty"`
-}
-
-type Captured28Nested0 struct {
+type Captured11 struct {
 	Errs [][]*time.Time `json:"Errs" validate:"gt=0,dive,dive,required" velo:"gt=0,dive,dive,required"`
 }
 
-type Rule029 struct {
+type Rule028 struct {
 	Value [][]*time.Time `json:"value" velo:"gt=0,dive,dive,required"`
 }
 
-type Rule030 struct {
+type Rule029 struct {
 	Value [][]*time.Time `json:"value" velo:"gt=0"`
 }
 
-type Rule031 struct {
+type Rule030 struct {
 	Value []*time.Time `json:"value" velo:"required"`
 }
 
-type Captured32Nested0 struct {
-	Errs [][]*time.Time `json:"Errs" validate:"gt=0,dive,dive,required" velo:"gt=0,dive,dive,required"`
-}
-
-type Captured33Nested0 struct {
+type Captured12 struct {
 	Name string `json:"name" validate:"required" velo:"required"`
 }
 
-type Captured33Nested1 struct {
-	Children []Captured33Nested0 `json:"children" validate:"required,gt=0,dive" velo:"required,gt=0,dive"`
+type Captured13 struct {
+	Children []Captured12 `json:"children" validate:"required,gt=0,dive" velo:"required,gt=0,dive"`
 }
 
-type Captured34Nested0 struct {
-	Name string `json:"name" validate:"required" velo:"required"`
+type Rule032 struct {
+	Value []Captured12 `json:"value" velo:"required,gt=0,dive"`
 }
 
-type Rule034 struct {
-	Value []Captured34Nested0 `json:"value" velo:"required,gt=0,dive"`
-}
-
-type Rule035 struct {
+type Rule033 struct {
 	Value int `json:"value" velo:"-"`
 }
 
-type Captured36Nested0 struct {
+type Captured14 struct {
 	Value bool `json:"Value" validate:"eq=true" velo:"eq=true"`
 }
 
-type Rule037 struct {
+type Rule035 struct {
 	Value bool `json:"value" velo:"eq=true"`
 }
 
-type Captured38Nested0 struct {
-	Value bool `json:"Value" validate:"eq=true" velo:"eq=true"`
-}
-
-type Rule039 struct {
+type Rule036 struct {
 	Value string `json:"value" velo:"boolean"`
 }
 
-type Captured40Nested0 struct {
+type Captured15 struct {
 	Name string `json:"Name" validate:"len=4" velo:"len=4"`
 }
 
-type Rule041 struct {
+type Rule038 struct {
 	Value string `json:"value" velo:"len=4"`
 }
 
-type Captured42Nested0 struct {
-	Name string `json:"Name" validate:"len=4" velo:"len=4"`
-}
-
-type Rule043 struct {
+type Rule039 struct {
 	Value string `json:"value" velo:"excludesall=|"`
 }
 
-type Rule044 struct {
+type Rule040 struct {
 	Value string `json:"value" velo:"containsany=@!{}[]"`
 }
 
-type Captured45Nested0 struct {
+type Captured16 struct {
 	Value       string `json:"Value" validate:"containsany=@!{}[]" velo:"containsany=@!{}[]"`
 	Tag         string `json:"Tag" validate:"" velo:""`
 	ExpectedNil bool   `json:"ExpectedNil" validate:"" velo:""`
 }
 
-type Captured46Nested0 struct {
-	Value       string `json:"Value" validate:"containsany=@!{}[]" velo:"containsany=@!{}[]"`
-	Tag         string `json:"Tag" validate:"" velo:""`
-	ExpectedNil bool   `json:"ExpectedNil" validate:"" velo:""`
-}
-
-type Rule047 struct {
+type Rule042 struct {
 	Value string `json:"value" velo:"contains=@"`
 }
 
-type Captured48Nested0 struct {
+type Captured17 struct {
 	Value       string `json:"Value" validate:"contains=@" velo:"contains=@"`
 	Tag         string `json:"Tag" validate:"" velo:""`
 	ExpectedNil bool   `json:"ExpectedNil" validate:"" velo:""`
 }
 
-type Captured49Nested0 struct {
-	Value       string `json:"Value" validate:"contains=@" velo:"contains=@"`
-	Tag         string `json:"Tag" validate:"" velo:""`
-	ExpectedNil bool   `json:"ExpectedNil" validate:"" velo:""`
-}
-
-type Captured50Nested0 struct {
+type Captured18 struct {
 	CreatedAt *time.Time `json:"CreatedAt" validate:"" velo:""`
 }
 
-type Captured50Nested1 struct {
-	Inner     *Captured50Nested0 `json:"Inner" validate:"" velo:""`
-	CreatedAt *time.Time         `json:"CreatedAt" validate:"eqcsfield=Inner.CreatedAt" velo:"eqcsfield=Inner.CreatedAt"`
+type Captured19 struct {
+	Inner     *Captured18 `json:"Inner" validate:"" velo:""`
+	CreatedAt *time.Time  `json:"CreatedAt" validate:"eqcsfield=Inner.CreatedAt" velo:"eqcsfield=Inner.CreatedAt"`
 }
 
-type Captured51Nested0 struct {
-	CreatedAt *time.Time `json:"CreatedAt" validate:"" velo:""`
+type Captured20 struct {
+	Inner             *Captured18 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue *time.Time  `json:"value" validate:"eqcsfield=Inner.CreatedAt" velo:"eqcsfield=Inner.CreatedAt"`
 }
 
-type Captured51Nested1 struct {
-	Inner             *Captured51Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue *time.Time         `json:"value" validate:"eqcsfield=Inner.CreatedAt" velo:"eqcsfield=Inner.CreatedAt"`
-}
-
-type Captured52Nested0 struct {
-	CreatedAt *time.Time `json:"CreatedAt" validate:"" velo:""`
-}
-
-type Captured52Nested1 struct {
-	Inner     *Captured52Nested0 `json:"Inner" validate:"" velo:""`
-	CreatedAt *time.Time         `json:"CreatedAt" validate:"eqcsfield=Inner.CreatedAt" velo:"eqcsfield=Inner.CreatedAt"`
-}
-
-type Captured53Nested0 struct {
-	CreatedAt *time.Time `json:"CreatedAt" validate:"" velo:""`
-}
-
-type Captured53Nested1 struct {
-	Inner             *Captured53Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue *time.Time         `json:"value" validate:"eqcsfield=Inner.CreatedAt" velo:"eqcsfield=Inner.CreatedAt"`
-}
-
-type Rule054 struct {
+type Rule046 struct {
 	Value time.Time `json:"value" velo:"eqcsfield=Other"`
 	Other time.Time `json:"other"`
 }
 
-type Captured55Nested0 struct {
-	CreatedAt *time.Time `json:"CreatedAt" validate:"" velo:""`
+type Captured21 struct {
+	Inner             *Captured18 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue *time.Time  `json:"value" validate:"gtcsfield=Inner.CreatedAt" velo:"gtcsfield=Inner.CreatedAt"`
 }
 
-type Captured55Nested1 struct {
-	Inner             *Captured55Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue *time.Time         `json:"value" validate:"gtcsfield=Inner.CreatedAt" velo:"gtcsfield=Inner.CreatedAt"`
+type Captured22 struct {
+	Inner             *Captured18 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue *time.Time  `json:"value" validate:"gtecsfield=Inner.CreatedAt" velo:"gtecsfield=Inner.CreatedAt"`
 }
 
-type Captured56Nested0 struct {
-	CreatedAt *time.Time `json:"CreatedAt" validate:"" velo:""`
+type Captured23 struct {
+	Inner             *Captured18 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue *time.Time  `json:"value" validate:"ltcsfield=Inner.CreatedAt" velo:"ltcsfield=Inner.CreatedAt"`
 }
 
-type Captured56Nested1 struct {
-	Inner             *Captured56Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue *time.Time         `json:"value" validate:"gtcsfield=Inner.CreatedAt" velo:"gtcsfield=Inner.CreatedAt"`
+type Captured24 struct {
+	Inner             *Captured18 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue *time.Time  `json:"value" validate:"ltecsfield=Inner.CreatedAt" velo:"ltecsfield=Inner.CreatedAt"`
 }
 
-type Captured57Nested0 struct {
-	CreatedAt *time.Time `json:"CreatedAt" validate:"" velo:""`
+type Captured25 struct {
+	Inner     *Captured18 `json:"Inner" validate:"" velo:""`
+	CreatedAt *time.Time  `json:"CreatedAt" validate:"necsfield=Inner.CreatedAt" velo:"necsfield=Inner.CreatedAt"`
 }
 
-type Captured57Nested1 struct {
-	Inner             *Captured57Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue *time.Time         `json:"value" validate:"gtecsfield=Inner.CreatedAt" velo:"gtecsfield=Inner.CreatedAt"`
+type Captured26 struct {
+	Inner             *Captured18 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue *time.Time  `json:"value" validate:"necsfield=Inner.CreatedAt" velo:"necsfield=Inner.CreatedAt"`
 }
 
-type Captured58Nested0 struct {
-	CreatedAt *time.Time `json:"CreatedAt" validate:"" velo:""`
-}
-
-type Captured58Nested1 struct {
-	Inner             *Captured58Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue *time.Time         `json:"value" validate:"gtecsfield=Inner.CreatedAt" velo:"gtecsfield=Inner.CreatedAt"`
-}
-
-type Captured59Nested0 struct {
-	CreatedAt *time.Time `json:"CreatedAt" validate:"" velo:""`
-}
-
-type Captured59Nested1 struct {
-	Inner             *Captured59Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue *time.Time         `json:"value" validate:"gtecsfield=Inner.CreatedAt" velo:"gtecsfield=Inner.CreatedAt"`
-}
-
-type Captured60Nested0 struct {
-	CreatedAt *time.Time `json:"CreatedAt" validate:"" velo:""`
-}
-
-type Captured60Nested1 struct {
-	Inner             *Captured60Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue *time.Time         `json:"value" validate:"ltcsfield=Inner.CreatedAt" velo:"ltcsfield=Inner.CreatedAt"`
-}
-
-type Captured61Nested0 struct {
-	CreatedAt *time.Time `json:"CreatedAt" validate:"" velo:""`
-}
-
-type Captured61Nested1 struct {
-	Inner             *Captured61Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue *time.Time         `json:"value" validate:"ltcsfield=Inner.CreatedAt" velo:"ltcsfield=Inner.CreatedAt"`
-}
-
-type Captured62Nested0 struct {
-	CreatedAt *time.Time `json:"CreatedAt" validate:"" velo:""`
-}
-
-type Captured62Nested1 struct {
-	Inner             *Captured62Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue *time.Time         `json:"value" validate:"ltecsfield=Inner.CreatedAt" velo:"ltecsfield=Inner.CreatedAt"`
-}
-
-type Captured63Nested0 struct {
-	CreatedAt *time.Time `json:"CreatedAt" validate:"" velo:""`
-}
-
-type Captured63Nested1 struct {
-	Inner             *Captured63Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue *time.Time         `json:"value" validate:"ltecsfield=Inner.CreatedAt" velo:"ltecsfield=Inner.CreatedAt"`
-}
-
-type Captured64Nested0 struct {
-	CreatedAt *time.Time `json:"CreatedAt" validate:"" velo:""`
-}
-
-type Captured64Nested1 struct {
-	Inner             *Captured64Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue *time.Time         `json:"value" validate:"ltecsfield=Inner.CreatedAt" velo:"ltecsfield=Inner.CreatedAt"`
-}
-
-type Captured65Nested0 struct {
-	CreatedAt *time.Time `json:"CreatedAt" validate:"" velo:""`
-}
-
-type Captured65Nested1 struct {
-	Inner     *Captured65Nested0 `json:"Inner" validate:"" velo:""`
-	CreatedAt *time.Time         `json:"CreatedAt" validate:"necsfield=Inner.CreatedAt" velo:"necsfield=Inner.CreatedAt"`
-}
-
-type Captured66Nested0 struct {
-	CreatedAt *time.Time `json:"CreatedAt" validate:"" velo:""`
-}
-
-type Captured66Nested1 struct {
-	Inner             *Captured66Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue *time.Time         `json:"value" validate:"necsfield=Inner.CreatedAt" velo:"necsfield=Inner.CreatedAt"`
-}
-
-type Captured67Nested0 struct {
-	CreatedAt *time.Time `json:"CreatedAt" validate:"" velo:""`
-}
-
-type Captured67Nested1 struct {
-	Inner     *Captured67Nested0 `json:"Inner" validate:"" velo:""`
-	CreatedAt *time.Time         `json:"CreatedAt" validate:"necsfield=Inner.CreatedAt" velo:"necsfield=Inner.CreatedAt"`
-}
-
-type Captured68Nested0 struct {
-	CreatedAt *time.Time `json:"CreatedAt" validate:"" velo:""`
-}
-
-type Captured68Nested1 struct {
-	Inner             *Captured68Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue *time.Time         `json:"value" validate:"necsfield=Inner.CreatedAt" velo:"necsfield=Inner.CreatedAt"`
-}
-
-type Rule069 struct {
+type Rule053 struct {
 	Value time.Time `json:"value" velo:"necsfield=Other"`
 	Other time.Time `json:"other"`
 }
 
-type Captured70Nested0 struct {
+type Captured27 struct {
 	B string `json:"B" validate:"required" velo:"required"`
 	C string `json:"C" validate:"required" velo:"required"`
 	D []bool `json:"D" validate:"required" velo:"required"`
 	E string `json:"E" validate:"required" velo:"required"`
 }
 
-type Rule071 struct {
+type Rule055 struct {
 	Value []bool `json:"value" velo:"required"`
 }
 
-type Captured72Nested0 struct {
-	B string `json:"B" validate:"required" velo:"required"`
-	C string `json:"C" validate:"required" velo:"required"`
-	D []bool `json:"D" validate:"required" velo:"required"`
-	E string `json:"E" validate:"required" velo:"required"`
-}
-
-type Captured73Nested0 struct {
+type Captured28 struct {
 	LastViewed *time.Time `json:"LastViewed" validate:"" velo:""`
 	Reminder   *time.Time `json:"Reminder" validate:"" velo:""`
 }
 
-type Rule074 struct {
+type Rule057 struct {
 	Value string `json:"value" velo:"date"`
 }
 
-type Captured75Nested0 struct {
+type Captured29 struct {
 	Value time.Duration `json:"Value" validate:"gte=500ns" velo:"gte=500ns"`
 }
 
-type Rule076 struct {
+type Rule059 struct {
 	Value time.Duration `json:"value" velo:"gte=500ns"`
 }
 
-type Captured77Nested0 struct {
+type Captured30 struct {
 	Value time.Duration `json:"Value" validate:"gte=500" velo:"gte=500"`
 }
 
-type Rule078 struct {
+type Rule061 struct {
 	Value time.Duration `json:"value" velo:"gte=500"`
 }
 
-type Rule079 struct {
+type Rule062 struct {
 	Value string `json:"value" velo:"email"`
 }
 
-type Rule080 struct {
+type Rule063 struct {
 	Value string `json:"value" velo:"endsnotwith=(/^ヮ^)/*:・ﾟ✧"`
 }
 
-type Captured81Nested0 struct {
+type Captured31 struct {
 	Value       string `json:"Value" validate:"endsnotwith=(/^ヮ^)/*:・ﾟ✧" velo:"endsnotwith=(/^ヮ^)/*:・ﾟ✧"`
 	Tag         string `json:"Tag" validate:"" velo:""`
 	ExpectedNil bool   `json:"ExpectedNil" validate:"" velo:""`
 }
 
-type Captured82Nested0 struct {
-	Value       string `json:"Value" validate:"endsnotwith=(/^ヮ^)/*:・ﾟ✧" velo:"endsnotwith=(/^ヮ^)/*:・ﾟ✧"`
-	Tag         string `json:"Tag" validate:"" velo:""`
-	ExpectedNil bool   `json:"ExpectedNil" validate:"" velo:""`
-}
-
-type Rule083 struct {
+type Rule065 struct {
 	Value string `json:"value" velo:"endswith=(/^ヮ^)/*:・ﾟ✧"`
 }
 
-type Captured84Nested0 struct {
+type Captured32 struct {
 	Value       string `json:"Value" validate:"endswith=(/^ヮ^)/*:・ﾟ✧" velo:"endswith=(/^ヮ^)/*:・ﾟ✧"`
 	Tag         string `json:"Tag" validate:"" velo:""`
 	ExpectedNil bool   `json:"ExpectedNil" validate:"" velo:""`
 }
 
-type Captured85Nested0 struct {
-	Value       string `json:"Value" validate:"endswith=(/^ヮ^)/*:・ﾟ✧" velo:"endswith=(/^ヮ^)/*:・ﾟ✧"`
-	Tag         string `json:"Tag" validate:"" velo:""`
-	ExpectedNil bool   `json:"ExpectedNil" validate:"" velo:""`
-}
-
-type Captured86Nested0 struct {
+type Captured33 struct {
 	FieldE  string  `json:"field_e" validate:"omitempty" velo:"omitempty"`
 	FieldER *string `json:"field_er" validate:"excluded_if=FieldE exclude" velo:"excluded_if=FieldE exclude"`
 }
 
-type Rule087 struct {
+type Rule068 struct {
 	Value string `json:"value" velo:"omitempty"`
 }
 
-type Captured88Nested0 struct {
+type Captured34 struct {
 	FieldE            string  `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"excluded_if=FieldE exclude" velo:"excluded_if=FieldE exclude"`
 }
 
-type Captured89Nested0 struct {
+type Captured35 struct {
 	FieldE  string `json:"field_e" validate:"omitempty" velo:"omitempty"`
 	FieldER string `json:"field_er" validate:"excluded_if=FieldE exclude" velo:"excluded_if=FieldE exclude"`
 }
 
-type Captured90Nested0 struct {
+type Captured36 struct {
 	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"excluded_if=FieldE exclude" velo:"excluded_if=FieldE exclude"`
 }
 
-type Captured91Nested0 struct {
+type Captured37 struct {
 	FieldE  string `json:"field_e" validate:"omitempty" velo:"omitempty"`
 	FieldF  string `json:"field_f" validate:"omitempty" velo:"omitempty"`
 	FieldER string `json:"field_er" validate:"excluded_if=FieldE exclude FieldF exclude" velo:"excluded_if=FieldE exclude FieldF exclude"`
 }
 
-type Captured92Nested0 struct {
+type Captured38 struct {
 	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
 	FieldF            string `json:"context_FieldF" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"excluded_if=FieldE exclude FieldF exclude" velo:"excluded_if=FieldE exclude FieldF exclude"`
 }
 
-type Captured93Nested0 struct {
-	FieldE  string `json:"field_e" validate:"omitempty" velo:"omitempty"`
-	FieldF  string `json:"field_f" validate:"omitempty" velo:"omitempty"`
-	FieldER string `json:"field_er" validate:"excluded_if=FieldE exclude FieldF exclude" velo:"excluded_if=FieldE exclude FieldF exclude"`
-}
-
-type Captured94Nested0 struct {
-	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
-	FieldF            string `json:"context_FieldF" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"excluded_if=FieldE exclude FieldF exclude" velo:"excluded_if=FieldE exclude FieldF exclude"`
-}
-
-type Captured95Nested0 struct {
-	FieldE  string `json:"field_e" validate:"omitempty" velo:"omitempty"`
-	FieldER string `json:"field_er" validate:"excluded_if=FieldE exclude" velo:"excluded_if=FieldE exclude"`
-}
-
-type Captured96Nested0 struct {
-	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"excluded_if=FieldE exclude" velo:"excluded_if=FieldE exclude"`
-}
-
-type Captured97Nested0 struct {
-	FieldE  string `json:"field_e" validate:"omitempty" velo:"omitempty"`
-	FieldER string `json:"field_er" validate:"excluded_if=FieldE exclude" velo:"excluded_if=FieldE exclude"`
-}
-
-type Captured98Nested0 struct {
-	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"excluded_if=FieldE exclude" velo:"excluded_if=FieldE exclude"`
-}
-
-type Captured99Nested0 struct {
+type Captured39 struct {
 	Field *string `json:"Field" validate:"" velo:""`
 }
 
-type Captured99Nested1 struct {
-	Inner  *Captured99Nested0 `json:"Inner" validate:"" velo:""`
-	FieldE string             `json:"field_e" validate:"omitempty" velo:"omitempty"`
-	Field1 int                `json:"field_1" validate:"excluded_if=Inner.Field exclude" velo:"excluded_if=Inner.Field exclude"`
+type Captured40 struct {
+	Inner  *Captured39 `json:"Inner" validate:"" velo:""`
+	FieldE string      `json:"field_e" validate:"omitempty" velo:"omitempty"`
+	Field1 int         `json:"field_1" validate:"excluded_if=Inner.Field exclude" velo:"excluded_if=Inner.Field exclude"`
 }
 
-type Captured100Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
+type Captured41 struct {
+	Inner             *Captured39 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue int         `json:"value" validate:"excluded_if=Inner.Field exclude" velo:"excluded_if=Inner.Field exclude"`
 }
 
-type Captured100Nested1 struct {
-	Inner             *Captured100Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue int                 `json:"value" validate:"excluded_if=Inner.Field exclude" velo:"excluded_if=Inner.Field exclude"`
-}
-
-type Captured101Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured101Nested1 struct {
-	Inner  *Captured101Nested0 `json:"Inner" validate:"" velo:""`
-	FieldE string              `json:"field_e" validate:"omitempty" velo:"omitempty"`
-	Field1 int                 `json:"field_1" validate:"excluded_if=Inner.Field exclude" velo:"excluded_if=Inner.Field exclude"`
-}
-
-type Captured102Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured102Nested1 struct {
-	Inner             *Captured102Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue int                 `json:"value" validate:"excluded_if=Inner.Field exclude" velo:"excluded_if=Inner.Field exclude"`
-}
-
-type Captured103Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured103Nested1 struct {
-	Inner  *Captured103Nested0 `json:"Inner" validate:"" velo:""`
-	FieldE string              `json:"field_e" validate:"omitempty" velo:"omitempty"`
-	Field1 int                 `json:"field_1" validate:"excluded_if=Inner.Field exclude" velo:"excluded_if=Inner.Field exclude"`
-}
-
-type Captured104Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured104Nested1 struct {
-	Inner             *Captured104Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue int                 `json:"value" validate:"excluded_if=Inner.Field exclude" velo:"excluded_if=Inner.Field exclude"`
-}
-
-type Captured105Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured105Nested1 struct {
-	Inner  *Captured105Nested0 `json:"Inner" validate:"" velo:""`
-	FieldE string              `json:"field_e" validate:"omitempty" velo:"omitempty"`
-	Field1 int                 `json:"field_1" validate:"excluded_if=Inner.Field exclude" velo:"excluded_if=Inner.Field exclude"`
-}
-
-type Captured106Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured106Nested1 struct {
-	Inner             *Captured106Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue int                 `json:"value" validate:"excluded_if=Inner.Field exclude" velo:"excluded_if=Inner.Field exclude"`
-}
-
-type Captured107Nested0 struct {
+type Captured42 struct {
 	Field1 bool    `json:"Field1" validate:"" velo:""`
 	Field2 *string `json:"Field2" validate:"excluded_if=Field1 false" velo:"excluded_if=Field1 false"`
 }
 
-type Captured108Nested0 struct {
+type Captured43 struct {
 	Field1            bool    `json:"context_Field1" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"excluded_if=Field1 false" velo:"excluded_if=Field1 false"`
 }
 
-type Captured109Nested0 struct {
+type Captured44 struct {
 	FieldE  string `json:"field_e" validate:"omitempty" velo:"omitempty"`
 	FieldER string `json:"field_er" validate:"excluded_unless=FieldE test" velo:"excluded_unless=FieldE test"`
 }
 
-type Captured110Nested0 struct {
+type Captured45 struct {
 	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"excluded_unless=FieldE test" velo:"excluded_unless=FieldE test"`
 }
 
-type Captured111Nested0 struct {
-	FieldE  string `json:"field_e" validate:"omitempty" velo:"omitempty"`
-	FieldER string `json:"field_er" validate:"excluded_unless=FieldE test" velo:"excluded_unless=FieldE test"`
+type Captured46 struct {
+	Inner  *Captured39 `json:"Inner" validate:"" velo:""`
+	Field1 string      `json:"field_1" validate:"excluded_unless=Inner.Field test" velo:"excluded_unless=Inner.Field test"`
 }
 
-type Captured112Nested0 struct {
-	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"excluded_unless=FieldE test" velo:"excluded_unless=FieldE test"`
+type Captured47 struct {
+	Inner             *Captured39 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"excluded_unless=Inner.Field test" velo:"excluded_unless=Inner.Field test"`
 }
 
-type Captured113Nested0 struct {
-	FieldE  string `json:"field_e" validate:"omitempty" velo:"omitempty"`
-	FieldER string `json:"field_er" validate:"excluded_unless=FieldE test" velo:"excluded_unless=FieldE test"`
+type Captured48 struct {
+	Inner  *Captured39 `json:"Inner" validate:"" velo:""`
+	FieldE string      `json:"field_e" validate:"omitempty" velo:"omitempty"`
+	Field1 string      `json:"field_1" validate:"excluded_unless=Inner.Field test" velo:"excluded_unless=Inner.Field test"`
 }
 
-type Captured114Nested0 struct {
-	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"excluded_unless=FieldE test" velo:"excluded_unless=FieldE test"`
+type Captured49 struct {
+	Inner   *Captured39 `json:"Inner" validate:"" velo:""`
+	FieldE  string      `json:"field_e" validate:"omitempty" velo:"omitempty"`
+	FieldER string      `json:"field_er" validate:"excluded_unless=Inner.Field test" velo:"excluded_unless=Inner.Field test"`
 }
 
-type Captured115Nested0 struct {
-	FieldE  string `json:"field_e" validate:"omitempty" velo:"omitempty"`
-	FieldER string `json:"field_er" validate:"excluded_unless=FieldE test" velo:"excluded_unless=FieldE test"`
-}
-
-type Captured116Nested0 struct {
-	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"excluded_unless=FieldE test" velo:"excluded_unless=FieldE test"`
-}
-
-type Captured117Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured117Nested1 struct {
-	Inner  *Captured117Nested0 `json:"Inner" validate:"" velo:""`
-	Field1 string              `json:"field_1" validate:"excluded_unless=Inner.Field test" velo:"excluded_unless=Inner.Field test"`
-}
-
-type Captured118Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured118Nested1 struct {
-	Inner             *Captured118Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_unless=Inner.Field test" velo:"excluded_unless=Inner.Field test"`
-}
-
-type Captured119Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured119Nested1 struct {
-	Inner  *Captured119Nested0 `json:"Inner" validate:"" velo:""`
-	FieldE string              `json:"field_e" validate:"omitempty" velo:"omitempty"`
-	Field1 string              `json:"field_1" validate:"excluded_unless=Inner.Field test" velo:"excluded_unless=Inner.Field test"`
-}
-
-type Captured120Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured120Nested1 struct {
-	Inner             *Captured120Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_unless=Inner.Field test" velo:"excluded_unless=Inner.Field test"`
-}
-
-type Captured121Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured121Nested1 struct {
-	Inner   *Captured121Nested0 `json:"Inner" validate:"" velo:""`
-	FieldE  string              `json:"field_e" validate:"omitempty" velo:"omitempty"`
-	FieldER string              `json:"field_er" validate:"excluded_unless=Inner.Field test" velo:"excluded_unless=Inner.Field test"`
-}
-
-type Captured122Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured122Nested1 struct {
-	Inner             *Captured122Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_unless=Inner.Field test" velo:"excluded_unless=Inner.Field test"`
-}
-
-type Captured123Nested0 struct {
+type Captured50 struct {
 	FieldE string  `json:"FieldE" validate:"" velo:""`
 	Field  *string `json:"Field" validate:"" velo:""`
 }
 
-type Captured123Nested1 struct {
-	Inner  *Captured123Nested0 `json:"Inner" validate:"" velo:""`
-	Inner2 *Captured123Nested0 `json:"Inner2" validate:"" velo:""`
-	Field  string              `json:"field" validate:"omitempty" velo:"omitempty"`
-	FieldE string              `json:"field_e" validate:"omitempty" velo:"omitempty"`
-	Field1 string              `json:"field_1" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
-	Field2 *string             `json:"field_2" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
-	Field3 map[string]string   `json:"field_3" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
-	Field4 string              `json:"field_4" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
-	Field5 string              `json:"field_5" validate:"excluded_with=Inner.FieldE" velo:"excluded_with=Inner.FieldE"`
-	Field6 string              `json:"field_6" validate:"excluded_with=Inner2.FieldE" velo:"excluded_with=Inner2.FieldE"`
-	Field7 Captured123Nested0  `json:"field_7" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
-	Field8 *Captured123Nested0 `json:"field_8" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
+type Captured51 struct {
+	Inner  *Captured50       `json:"Inner" validate:"" velo:""`
+	Inner2 *Captured50       `json:"Inner2" validate:"" velo:""`
+	Field  string            `json:"field" validate:"omitempty" velo:"omitempty"`
+	FieldE string            `json:"field_e" validate:"omitempty" velo:"omitempty"`
+	Field1 string            `json:"field_1" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
+	Field2 *string           `json:"field_2" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
+	Field3 map[string]string `json:"field_3" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
+	Field4 string            `json:"field_4" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
+	Field5 string            `json:"field_5" validate:"excluded_with=Inner.FieldE" velo:"excluded_with=Inner.FieldE"`
+	Field6 string            `json:"field_6" validate:"excluded_with=Inner2.FieldE" velo:"excluded_with=Inner2.FieldE"`
+	Field7 Captured50        `json:"field_7" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
+	Field8 *Captured50       `json:"field_8" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
 }
 
-type Captured124Nested0 struct {
+type Captured52 struct {
 	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
 }
 
-type Captured125Nested0 struct {
+type Captured53 struct {
 	FieldE            string  `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
 }
 
-type Captured126Nested0 struct {
+type Captured54 struct {
 	FieldE            string            `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue map[string]string `json:"value" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
 }
 
-type Captured127Nested0 struct {
-	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
+type Captured55 struct {
+	Inner             *Captured50 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"excluded_with=Inner.FieldE" velo:"excluded_with=Inner.FieldE"`
 }
 
-type Captured128Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
+type Captured56 struct {
+	Inner2            *Captured50 `json:"context_Inner2" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"excluded_with=Inner2.FieldE" velo:"excluded_with=Inner2.FieldE"`
 }
 
-type Captured128Nested1 struct {
-	Inner             *Captured128Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_with=Inner.FieldE" velo:"excluded_with=Inner.FieldE"`
+type Captured57 struct {
+	FieldE            string     `json:"context_FieldE" validate:"-" velo:"-"`
+	VeloCapturedValue Captured50 `json:"value" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
 }
 
-type Captured129Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
+type Captured58 struct {
+	FieldE            string      `json:"context_FieldE" validate:"-" velo:"-"`
+	VeloCapturedValue *Captured50 `json:"value" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
 }
 
-type Captured129Nested1 struct {
-	Inner2            *Captured129Nested0 `json:"context_Inner2" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_with=Inner2.FieldE" velo:"excluded_with=Inner2.FieldE"`
+type Captured59 struct {
+	Inner  *Captured50       `json:"Inner" validate:"" velo:""`
+	Inner2 *Captured50       `json:"Inner2" validate:"" velo:""`
+	Field  string            `json:"field" validate:"omitempty" velo:"omitempty"`
+	FieldE string            `json:"field_e" validate:"omitempty" velo:"omitempty"`
+	Field1 string            `json:"field_1" validate:"excluded_with=Field" velo:"excluded_with=Field"`
+	Field2 *string           `json:"field_2" validate:"excluded_with=Field" velo:"excluded_with=Field"`
+	Field3 map[string]string `json:"field_3" validate:"excluded_with=Field" velo:"excluded_with=Field"`
+	Field4 string            `json:"field_4" validate:"excluded_with=Field" velo:"excluded_with=Field"`
+	Field5 string            `json:"field_5" validate:"excluded_with=Inner.Field" velo:"excluded_with=Inner.Field"`
+	Field6 string            `json:"field_6" validate:"excluded_with=Inner2.Field" velo:"excluded_with=Inner2.Field"`
+	Field7 Captured50        `json:"field_7" validate:"excluded_with=Field" velo:"excluded_with=Field"`
+	Field8 *Captured50       `json:"field_8" validate:"excluded_with=Field" velo:"excluded_with=Field"`
 }
 
-type Captured130Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured130Nested1 struct {
-	FieldE            string             `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue Captured130Nested0 `json:"value" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
-}
-
-type Captured131Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured131Nested1 struct {
-	FieldE            string              `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured131Nested0 `json:"value" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
-}
-
-type Captured132Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured132Nested1 struct {
-	Inner  *Captured132Nested0 `json:"Inner" validate:"" velo:""`
-	Inner2 *Captured132Nested0 `json:"Inner2" validate:"" velo:""`
-	Field  string              `json:"field" validate:"omitempty" velo:"omitempty"`
-	FieldE string              `json:"field_e" validate:"omitempty" velo:"omitempty"`
-	Field1 string              `json:"field_1" validate:"excluded_with=Field" velo:"excluded_with=Field"`
-	Field2 *string             `json:"field_2" validate:"excluded_with=Field" velo:"excluded_with=Field"`
-	Field3 map[string]string   `json:"field_3" validate:"excluded_with=Field" velo:"excluded_with=Field"`
-	Field4 string              `json:"field_4" validate:"excluded_with=Field" velo:"excluded_with=Field"`
-	Field5 string              `json:"field_5" validate:"excluded_with=Inner.Field" velo:"excluded_with=Inner.Field"`
-	Field6 string              `json:"field_6" validate:"excluded_with=Inner2.Field" velo:"excluded_with=Inner2.Field"`
-	Field7 Captured132Nested0  `json:"field_7" validate:"excluded_with=Field" velo:"excluded_with=Field"`
-	Field8 *Captured132Nested0 `json:"field_8" validate:"excluded_with=Field" velo:"excluded_with=Field"`
-}
-
-type Captured133Nested0 struct {
+type Captured60 struct {
 	Field             string `json:"context_Field" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"excluded_with=Field" velo:"excluded_with=Field"`
 }
 
-type Captured134Nested0 struct {
+type Captured61 struct {
 	Field             string  `json:"context_Field" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"excluded_with=Field" velo:"excluded_with=Field"`
 }
 
-type Captured135Nested0 struct {
+type Captured62 struct {
 	Field             string            `json:"context_Field" validate:"-" velo:"-"`
 	VeloCapturedValue map[string]string `json:"value" validate:"excluded_with=Field" velo:"excluded_with=Field"`
 }
 
-type Captured136Nested0 struct {
-	Field             string `json:"context_Field" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"excluded_with=Field" velo:"excluded_with=Field"`
+type Captured63 struct {
+	Inner             *Captured50 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"excluded_with=Inner.Field" velo:"excluded_with=Inner.Field"`
 }
 
-type Captured137Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
+type Captured64 struct {
+	Inner2            *Captured50 `json:"context_Inner2" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"excluded_with=Inner2.Field" velo:"excluded_with=Inner2.Field"`
 }
 
-type Captured137Nested1 struct {
-	Inner             *Captured137Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_with=Inner.Field" velo:"excluded_with=Inner.Field"`
+type Captured65 struct {
+	Field             string     `json:"context_Field" validate:"-" velo:"-"`
+	VeloCapturedValue Captured50 `json:"value" validate:"excluded_with=Field" velo:"excluded_with=Field"`
 }
 
-type Captured138Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
+type Captured66 struct {
+	Field             string      `json:"context_Field" validate:"-" velo:"-"`
+	VeloCapturedValue *Captured50 `json:"value" validate:"excluded_with=Field" velo:"excluded_with=Field"`
 }
 
-type Captured138Nested1 struct {
-	Inner2            *Captured138Nested0 `json:"context_Inner2" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_with=Inner2.Field" velo:"excluded_with=Inner2.Field"`
+type Captured67 struct {
+	Inner  *Captured50       `json:"Inner" validate:"" velo:""`
+	Inner2 *Captured50       `json:"Inner2" validate:"" velo:""`
+	Field  string            `json:"field" validate:"omitempty" velo:"omitempty"`
+	FieldE string            `json:"field_e" validate:"omitempty" velo:"omitempty"`
+	Field1 string            `json:"field_1" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
+	Field2 *string           `json:"field_2" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
+	Field3 map[string]string `json:"field_3" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
+	Field4 string            `json:"field_4" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
+	Field5 string            `json:"field_5" validate:"excluded_with_all=Inner.FieldE" velo:"excluded_with_all=Inner.FieldE"`
+	Field6 string            `json:"field_6" validate:"excluded_with_all=Inner2.FieldE" velo:"excluded_with_all=Inner2.FieldE"`
+	Field7 Captured50        `json:"field_7" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
+	Field8 *Captured50       `json:"field_8" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
 }
 
-type Captured139Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured139Nested1 struct {
-	Field             string             `json:"context_Field" validate:"-" velo:"-"`
-	VeloCapturedValue Captured139Nested0 `json:"value" validate:"excluded_with=Field" velo:"excluded_with=Field"`
-}
-
-type Captured140Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured140Nested1 struct {
-	Field             string              `json:"context_Field" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured140Nested0 `json:"value" validate:"excluded_with=Field" velo:"excluded_with=Field"`
-}
-
-type Captured141Nested0 struct {
-	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
-}
-
-type Captured142Nested0 struct {
-	FieldE            string  `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue *string `json:"value" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
-}
-
-type Captured143Nested0 struct {
-	FieldE            string            `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue map[string]string `json:"value" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
-}
-
-type Captured144Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured144Nested1 struct {
-	Inner             *Captured144Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_with=Inner.FieldE" velo:"excluded_with=Inner.FieldE"`
-}
-
-type Captured145Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured145Nested1 struct {
-	Inner2            *Captured145Nested0 `json:"context_Inner2" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_with=Inner2.FieldE" velo:"excluded_with=Inner2.FieldE"`
-}
-
-type Captured146Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured146Nested1 struct {
-	FieldE            string             `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue Captured146Nested0 `json:"value" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
-}
-
-type Captured147Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured147Nested1 struct {
-	FieldE            string              `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured147Nested0 `json:"value" validate:"excluded_with=FieldE" velo:"excluded_with=FieldE"`
-}
-
-type Captured148Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured148Nested1 struct {
-	Inner  *Captured148Nested0 `json:"Inner" validate:"" velo:""`
-	Inner2 *Captured148Nested0 `json:"Inner2" validate:"" velo:""`
-	Field  string              `json:"field" validate:"omitempty" velo:"omitempty"`
-	FieldE string              `json:"field_e" validate:"omitempty" velo:"omitempty"`
-	Field1 string              `json:"field_1" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
-	Field2 *string             `json:"field_2" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
-	Field3 map[string]string   `json:"field_3" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
-	Field4 string              `json:"field_4" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
-	Field5 string              `json:"field_5" validate:"excluded_with_all=Inner.FieldE" velo:"excluded_with_all=Inner.FieldE"`
-	Field6 string              `json:"field_6" validate:"excluded_with_all=Inner2.FieldE" velo:"excluded_with_all=Inner2.FieldE"`
-	Field7 Captured148Nested0  `json:"field_7" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
-	Field8 *Captured148Nested0 `json:"field_8" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
-}
-
-type Captured149Nested0 struct {
+type Captured68 struct {
 	Field             string `json:"context_Field" validate:"-" velo:"-"`
 	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
 }
 
-type Captured150Nested0 struct {
+type Captured69 struct {
 	Field             string  `json:"context_Field" validate:"-" velo:"-"`
 	FieldE            string  `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
 }
 
-type Captured151Nested0 struct {
+type Captured70 struct {
 	Field             string            `json:"context_Field" validate:"-" velo:"-"`
 	FieldE            string            `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue map[string]string `json:"value" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
 }
 
-type Captured152Nested0 struct {
-	Field             string `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
+type Captured71 struct {
+	Inner             *Captured50 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"excluded_with_all=Inner.FieldE" velo:"excluded_with_all=Inner.FieldE"`
 }
 
-type Captured153Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
+type Captured72 struct {
+	Inner2            *Captured50 `json:"context_Inner2" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"excluded_with_all=Inner2.FieldE" velo:"excluded_with_all=Inner2.FieldE"`
 }
 
-type Captured153Nested1 struct {
-	Inner             *Captured153Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_with_all=Inner.FieldE" velo:"excluded_with_all=Inner.FieldE"`
+type Captured73 struct {
+	Field             string     `json:"context_Field" validate:"-" velo:"-"`
+	FieldE            string     `json:"context_FieldE" validate:"-" velo:"-"`
+	VeloCapturedValue Captured50 `json:"value" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
 }
 
-type Captured154Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
+type Captured74 struct {
+	Field             string      `json:"context_Field" validate:"-" velo:"-"`
+	FieldE            string      `json:"context_FieldE" validate:"-" velo:"-"`
+	VeloCapturedValue *Captured50 `json:"value" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
 }
 
-type Captured154Nested1 struct {
-	Inner2            *Captured154Nested0 `json:"context_Inner2" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_with_all=Inner2.FieldE" velo:"excluded_with_all=Inner2.FieldE"`
+type Captured75 struct {
+	Inner  *Captured50       `json:"Inner" validate:"" velo:""`
+	Inner2 *Captured50       `json:"Inner2" validate:"" velo:""`
+	Field  string            `json:"field" validate:"omitempty" velo:"omitempty"`
+	FieldE string            `json:"field_e" validate:"omitempty" velo:"omitempty"`
+	Field1 string            `json:"field_1" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
+	Field2 *string           `json:"field_2" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
+	Field3 map[string]string `json:"field_3" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
+	Field4 string            `json:"field_4" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
+	Field5 string            `json:"field_5" validate:"excluded_with_all=Inner.Field" velo:"excluded_with_all=Inner.Field"`
+	Field6 string            `json:"field_6" validate:"excluded_with_all=Inner2.Field" velo:"excluded_with_all=Inner2.Field"`
+	Field7 Captured50        `json:"field_7" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
+	Field8 *Captured50       `json:"field_8" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
 }
 
-type Captured155Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured155Nested1 struct {
-	Field             string             `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string             `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue Captured155Nested0 `json:"value" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
-}
-
-type Captured156Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured156Nested1 struct {
-	Field             string              `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string              `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured156Nested0 `json:"value" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
-}
-
-type Captured157Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured157Nested1 struct {
-	Inner  *Captured157Nested0 `json:"Inner" validate:"" velo:""`
-	Inner2 *Captured157Nested0 `json:"Inner2" validate:"" velo:""`
-	Field  string              `json:"field" validate:"omitempty" velo:"omitempty"`
-	FieldE string              `json:"field_e" validate:"omitempty" velo:"omitempty"`
-	Field1 string              `json:"field_1" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
-	Field2 *string             `json:"field_2" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
-	Field3 map[string]string   `json:"field_3" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
-	Field4 string              `json:"field_4" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
-	Field5 string              `json:"field_5" validate:"excluded_with_all=Inner.Field" velo:"excluded_with_all=Inner.Field"`
-	Field6 string              `json:"field_6" validate:"excluded_with_all=Inner2.Field" velo:"excluded_with_all=Inner2.Field"`
-	Field7 Captured157Nested0  `json:"field_7" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
-	Field8 *Captured157Nested0 `json:"field_8" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
-}
-
-type Captured158Nested0 struct {
+type Captured76 struct {
 	Field             string `json:"context_Field" validate:"-" velo:"-"`
 	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
 }
 
-type Captured159Nested0 struct {
+type Captured77 struct {
 	Field             string  `json:"context_Field" validate:"-" velo:"-"`
 	FieldE            string  `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
 }
 
-type Captured160Nested0 struct {
+type Captured78 struct {
 	Field             string            `json:"context_Field" validate:"-" velo:"-"`
 	FieldE            string            `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue map[string]string `json:"value" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
 }
 
-type Captured161Nested0 struct {
-	Field             string `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
+type Captured79 struct {
+	Inner             *Captured50 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"excluded_with_all=Inner.Field" velo:"excluded_with_all=Inner.Field"`
 }
 
-type Captured162Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
+type Captured80 struct {
+	Inner2            *Captured50 `json:"context_Inner2" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"excluded_with_all=Inner2.Field" velo:"excluded_with_all=Inner2.Field"`
 }
 
-type Captured162Nested1 struct {
-	Inner             *Captured162Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_with_all=Inner.Field" velo:"excluded_with_all=Inner.Field"`
+type Captured81 struct {
+	Field             string     `json:"context_Field" validate:"-" velo:"-"`
+	FieldE            string     `json:"context_FieldE" validate:"-" velo:"-"`
+	VeloCapturedValue Captured50 `json:"value" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
 }
 
-type Captured163Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
+type Captured82 struct {
+	Field             string      `json:"context_Field" validate:"-" velo:"-"`
+	FieldE            string      `json:"context_FieldE" validate:"-" velo:"-"`
+	VeloCapturedValue *Captured50 `json:"value" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
 }
 
-type Captured163Nested1 struct {
-	Inner2            *Captured163Nested0 `json:"context_Inner2" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_with_all=Inner2.Field" velo:"excluded_with_all=Inner2.Field"`
+type Captured83 struct {
+	Inner  *Captured50       `json:"Inner" validate:"" velo:""`
+	Inner2 *Captured50       `json:"Inner2" validate:"" velo:""`
+	Field  string            `json:"field" validate:"omitempty" velo:"omitempty"`
+	FieldE string            `json:"field_e" validate:"omitempty" velo:"omitempty"`
+	Field1 string            `json:"field_1" validate:"excluded_without=Field" velo:"excluded_without=Field"`
+	Field2 *string           `json:"field_2" validate:"excluded_without=Field" velo:"excluded_without=Field"`
+	Field3 map[string]string `json:"field_3" validate:"excluded_without=Field" velo:"excluded_without=Field"`
+	Field4 string            `json:"field_4" validate:"excluded_without=Field" velo:"excluded_without=Field"`
+	Field5 string            `json:"field_5" validate:"excluded_without=Inner.Field" velo:"excluded_without=Inner.Field"`
+	Field6 Captured50        `json:"field_6" validate:"excluded_without=Field" velo:"excluded_without=Field"`
+	Field7 *Captured50       `json:"field_7" validate:"excluded_without=Field" velo:"excluded_without=Field"`
 }
 
-type Captured164Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured164Nested1 struct {
-	Field             string             `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string             `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue Captured164Nested0 `json:"value" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
-}
-
-type Captured165Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured165Nested1 struct {
-	Field             string              `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string              `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured165Nested0 `json:"value" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
-}
-
-type Captured166Nested0 struct {
-	Field             string `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
-}
-
-type Captured167Nested0 struct {
-	Field             string  `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string  `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue *string `json:"value" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
-}
-
-type Captured168Nested0 struct {
-	Field             string            `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string            `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue map[string]string `json:"value" validate:"excluded_with_all=FieldE Field" velo:"excluded_with_all=FieldE Field"`
-}
-
-type Captured169Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured169Nested1 struct {
-	Inner             *Captured169Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_with_all=Inner.FieldE" velo:"excluded_with_all=Inner.FieldE"`
-}
-
-type Captured170Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured170Nested1 struct {
-	Inner2            *Captured170Nested0 `json:"context_Inner2" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_with_all=Inner2.FieldE" velo:"excluded_with_all=Inner2.FieldE"`
-}
-
-type Captured171Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured171Nested1 struct {
-	Field             string             `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string             `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue Captured171Nested0 `json:"value" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
-}
-
-type Captured172Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured172Nested1 struct {
-	Field             string              `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string              `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured172Nested0 `json:"value" validate:"excluded_with_all=Field FieldE" velo:"excluded_with_all=Field FieldE"`
-}
-
-type Captured173Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured173Nested1 struct {
-	Inner  *Captured173Nested0 `json:"Inner" validate:"" velo:""`
-	Inner2 *Captured173Nested0 `json:"Inner2" validate:"" velo:""`
-	Field  string              `json:"field" validate:"omitempty" velo:"omitempty"`
-	FieldE string              `json:"field_e" validate:"omitempty" velo:"omitempty"`
-	Field1 string              `json:"field_1" validate:"excluded_without=Field" velo:"excluded_without=Field"`
-	Field2 *string             `json:"field_2" validate:"excluded_without=Field" velo:"excluded_without=Field"`
-	Field3 map[string]string   `json:"field_3" validate:"excluded_without=Field" velo:"excluded_without=Field"`
-	Field4 string              `json:"field_4" validate:"excluded_without=Field" velo:"excluded_without=Field"`
-	Field5 string              `json:"field_5" validate:"excluded_without=Inner.Field" velo:"excluded_without=Inner.Field"`
-	Field6 Captured173Nested0  `json:"field_6" validate:"excluded_without=Field" velo:"excluded_without=Field"`
-	Field7 *Captured173Nested0 `json:"field_7" validate:"excluded_without=Field" velo:"excluded_without=Field"`
-}
-
-type Captured174Nested0 struct {
+type Captured84 struct {
 	Field             string `json:"context_Field" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"excluded_without=Field" velo:"excluded_without=Field"`
 }
 
-type Captured175Nested0 struct {
+type Captured85 struct {
 	Field             string  `json:"context_Field" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"excluded_without=Field" velo:"excluded_without=Field"`
 }
 
-type Captured176Nested0 struct {
+type Captured86 struct {
 	Field             string            `json:"context_Field" validate:"-" velo:"-"`
 	VeloCapturedValue map[string]string `json:"value" validate:"excluded_without=Field" velo:"excluded_without=Field"`
 }
 
-type Captured177Nested0 struct {
-	Field             string `json:"context_Field" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"excluded_without=Field" velo:"excluded_without=Field"`
+type Captured87 struct {
+	Inner             *Captured50 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"excluded_without=Inner.Field" velo:"excluded_without=Inner.Field"`
 }
 
-type Captured178Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
+type Captured88 struct {
+	Field             string     `json:"context_Field" validate:"-" velo:"-"`
+	VeloCapturedValue Captured50 `json:"value" validate:"excluded_without=Field" velo:"excluded_without=Field"`
 }
 
-type Captured178Nested1 struct {
-	Inner             *Captured178Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_without=Inner.Field" velo:"excluded_without=Inner.Field"`
+type Captured89 struct {
+	Field             string      `json:"context_Field" validate:"-" velo:"-"`
+	VeloCapturedValue *Captured50 `json:"value" validate:"excluded_without=Field" velo:"excluded_without=Field"`
 }
 
-type Captured179Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
+type Captured90 struct {
+	Inner  *Captured50       `json:"Inner" validate:"" velo:""`
+	Inner2 *Captured50       `json:"Inner2" validate:"" velo:""`
+	Field  string            `json:"field" validate:"omitempty" velo:"omitempty"`
+	FieldE string            `json:"field_e" validate:"omitempty" velo:"omitempty"`
+	Field1 string            `json:"field_1" validate:"excluded_without=FieldE" velo:"excluded_without=FieldE"`
+	Field2 *string           `json:"field_2" validate:"excluded_without=FieldE" velo:"excluded_without=FieldE"`
+	Field3 map[string]string `json:"field_3" validate:"excluded_without=FieldE" velo:"excluded_without=FieldE"`
+	Field4 string            `json:"field_4" validate:"excluded_without=FieldE" velo:"excluded_without=FieldE"`
+	Field5 string            `json:"field_5" validate:"excluded_without=Inner.FieldE" velo:"excluded_without=Inner.FieldE"`
+	Field6 string            `json:"field_6" validate:"excluded_without=Inner2.FieldE" velo:"excluded_without=Inner2.FieldE"`
+	Field7 Captured50        `json:"field_7" validate:"excluded_without=FieldE" velo:"excluded_without=FieldE"`
+	Field8 *Captured50       `json:"field_8" validate:"excluded_without=FieldE" velo:"excluded_without=FieldE"`
 }
 
-type Captured179Nested1 struct {
-	Field             string             `json:"context_Field" validate:"-" velo:"-"`
-	VeloCapturedValue Captured179Nested0 `json:"value" validate:"excluded_without=Field" velo:"excluded_without=Field"`
-}
-
-type Captured180Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured180Nested1 struct {
-	Field             string              `json:"context_Field" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured180Nested0 `json:"value" validate:"excluded_without=Field" velo:"excluded_without=Field"`
-}
-
-type Captured181Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured181Nested1 struct {
-	Inner  *Captured181Nested0 `json:"Inner" validate:"" velo:""`
-	Inner2 *Captured181Nested0 `json:"Inner2" validate:"" velo:""`
-	Field  string              `json:"field" validate:"omitempty" velo:"omitempty"`
-	FieldE string              `json:"field_e" validate:"omitempty" velo:"omitempty"`
-	Field1 string              `json:"field_1" validate:"excluded_without=FieldE" velo:"excluded_without=FieldE"`
-	Field2 *string             `json:"field_2" validate:"excluded_without=FieldE" velo:"excluded_without=FieldE"`
-	Field3 map[string]string   `json:"field_3" validate:"excluded_without=FieldE" velo:"excluded_without=FieldE"`
-	Field4 string              `json:"field_4" validate:"excluded_without=FieldE" velo:"excluded_without=FieldE"`
-	Field5 string              `json:"field_5" validate:"excluded_without=Inner.FieldE" velo:"excluded_without=Inner.FieldE"`
-	Field6 string              `json:"field_6" validate:"excluded_without=Inner2.FieldE" velo:"excluded_without=Inner2.FieldE"`
-	Field7 Captured181Nested0  `json:"field_7" validate:"excluded_without=FieldE" velo:"excluded_without=FieldE"`
-	Field8 *Captured181Nested0 `json:"field_8" validate:"excluded_without=FieldE" velo:"excluded_without=FieldE"`
-}
-
-type Captured182Nested0 struct {
+type Captured91 struct {
 	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"excluded_without=FieldE" velo:"excluded_without=FieldE"`
 }
 
-type Captured183Nested0 struct {
+type Captured92 struct {
 	FieldE            string  `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"excluded_without=FieldE" velo:"excluded_without=FieldE"`
 }
 
-type Captured184Nested0 struct {
+type Captured93 struct {
 	FieldE            string            `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue map[string]string `json:"value" validate:"excluded_without=FieldE" velo:"excluded_without=FieldE"`
 }
 
-type Captured185Nested0 struct {
-	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"excluded_without=FieldE" velo:"excluded_without=FieldE"`
+type Captured94 struct {
+	Inner             *Captured50 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"excluded_without=Inner.FieldE" velo:"excluded_without=Inner.FieldE"`
 }
 
-type Captured186Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
+type Captured95 struct {
+	Inner2            *Captured50 `json:"context_Inner2" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"excluded_without=Inner2.FieldE" velo:"excluded_without=Inner2.FieldE"`
 }
 
-type Captured186Nested1 struct {
-	Inner             *Captured186Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_without=Inner.FieldE" velo:"excluded_without=Inner.FieldE"`
+type Captured96 struct {
+	FieldE            string     `json:"context_FieldE" validate:"-" velo:"-"`
+	VeloCapturedValue Captured50 `json:"value" validate:"excluded_without=FieldE" velo:"excluded_without=FieldE"`
 }
 
-type Captured187Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
+type Captured97 struct {
+	FieldE            string      `json:"context_FieldE" validate:"-" velo:"-"`
+	VeloCapturedValue *Captured50 `json:"value" validate:"excluded_without=FieldE" velo:"excluded_without=FieldE"`
 }
 
-type Captured187Nested1 struct {
-	Inner2            *Captured187Nested0 `json:"context_Inner2" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_without=Inner2.FieldE" velo:"excluded_without=Inner2.FieldE"`
+type Captured98 struct {
+	Inner  *Captured50       `json:"Inner" validate:"" velo:""`
+	Inner2 *Captured50       `json:"Inner2" validate:"" velo:""`
+	Field  string            `json:"field" validate:"omitempty" velo:"omitempty"`
+	FieldE string            `json:"field_e" validate:"omitempty" velo:"omitempty"`
+	Field1 string            `json:"field_1" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
+	Field2 *string           `json:"field_2" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
+	Field3 map[string]string `json:"field_3" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
+	Field4 string            `json:"field_4" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
+	Field5 string            `json:"field_5" validate:"excluded_without_all=Inner.Field Inner2.Field" velo:"excluded_without_all=Inner.Field Inner2.Field"`
+	Field6 Captured50        `json:"field_6" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
+	Field7 *Captured50       `json:"field_7" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
 }
 
-type Captured188Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured188Nested1 struct {
-	FieldE            string             `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue Captured188Nested0 `json:"value" validate:"excluded_without=FieldE" velo:"excluded_without=FieldE"`
-}
-
-type Captured189Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured189Nested1 struct {
-	FieldE            string              `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured189Nested0 `json:"value" validate:"excluded_without=FieldE" velo:"excluded_without=FieldE"`
-}
-
-type Captured190Nested0 struct {
-	Field             string `json:"context_Field" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"excluded_without=Field" velo:"excluded_without=Field"`
-}
-
-type Captured191Nested0 struct {
-	Field             string  `json:"context_Field" validate:"-" velo:"-"`
-	VeloCapturedValue *string `json:"value" validate:"excluded_without=Field" velo:"excluded_without=Field"`
-}
-
-type Captured192Nested0 struct {
-	Field             string            `json:"context_Field" validate:"-" velo:"-"`
-	VeloCapturedValue map[string]string `json:"value" validate:"excluded_without=Field" velo:"excluded_without=Field"`
-}
-
-type Captured193Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured193Nested1 struct {
-	Inner             *Captured193Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_without=Inner.Field" velo:"excluded_without=Inner.Field"`
-}
-
-type Captured194Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured194Nested1 struct {
-	Field             string             `json:"context_Field" validate:"-" velo:"-"`
-	VeloCapturedValue Captured194Nested0 `json:"value" validate:"excluded_without=Field" velo:"excluded_without=Field"`
-}
-
-type Captured195Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured195Nested1 struct {
-	Field             string              `json:"context_Field" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured195Nested0 `json:"value" validate:"excluded_without=Field" velo:"excluded_without=Field"`
-}
-
-type Captured196Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured196Nested1 struct {
-	Inner  *Captured196Nested0 `json:"Inner" validate:"" velo:""`
-	Inner2 *Captured196Nested0 `json:"Inner2" validate:"" velo:""`
-	Field  string              `json:"field" validate:"omitempty" velo:"omitempty"`
-	FieldE string              `json:"field_e" validate:"omitempty" velo:"omitempty"`
-	Field1 string              `json:"field_1" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
-	Field2 *string             `json:"field_2" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
-	Field3 map[string]string   `json:"field_3" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
-	Field4 string              `json:"field_4" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
-	Field5 string              `json:"field_5" validate:"excluded_without_all=Inner.Field Inner2.Field" velo:"excluded_without_all=Inner.Field Inner2.Field"`
-	Field6 Captured196Nested0  `json:"field_6" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
-	Field7 *Captured196Nested0 `json:"field_7" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
-}
-
-type Captured197Nested0 struct {
+type Captured99 struct {
 	Field             string `json:"context_Field" validate:"-" velo:"-"`
 	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
 }
 
-type Captured198Nested0 struct {
+type Captured100 struct {
 	Field             string  `json:"context_Field" validate:"-" velo:"-"`
 	FieldE            string  `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
 }
 
-type Captured199Nested0 struct {
+type Captured101 struct {
 	Field             string            `json:"context_Field" validate:"-" velo:"-"`
 	FieldE            string            `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue map[string]string `json:"value" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
 }
 
-type Captured200Nested0 struct {
-	Field             string `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
+type Captured102 struct {
+	Inner             *Captured50 `json:"context_Inner" validate:"-" velo:"-"`
+	Inner2            *Captured50 `json:"context_Inner2" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"excluded_without_all=Inner.Field Inner2.Field" velo:"excluded_without_all=Inner.Field Inner2.Field"`
 }
 
-type Captured201Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
+type Captured103 struct {
+	Field             string     `json:"context_Field" validate:"-" velo:"-"`
+	FieldE            string     `json:"context_FieldE" validate:"-" velo:"-"`
+	VeloCapturedValue Captured50 `json:"value" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
 }
 
-type Captured201Nested1 struct {
-	Inner             *Captured201Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	Inner2            *Captured201Nested0 `json:"context_Inner2" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_without_all=Inner.Field Inner2.Field" velo:"excluded_without_all=Inner.Field Inner2.Field"`
+type Captured104 struct {
+	Field             string      `json:"context_Field" validate:"-" velo:"-"`
+	FieldE            string      `json:"context_FieldE" validate:"-" velo:"-"`
+	VeloCapturedValue *Captured50 `json:"value" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
 }
 
-type Captured202Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
+type Captured105 struct {
+	Inner  *Captured50       `json:"Inner" validate:"" velo:""`
+	Inner2 *Captured50       `json:"Inner2" validate:"" velo:""`
+	Field  string            `json:"field" validate:"omitempty" velo:"omitempty"`
+	FieldE string            `json:"field_e" validate:"omitempty" velo:"omitempty"`
+	Field1 string            `json:"field_1" validate:"excluded_without_all=FieldE Field" velo:"excluded_without_all=FieldE Field"`
+	Field2 *string           `json:"field_2" validate:"excluded_without_all=FieldE Field" velo:"excluded_without_all=FieldE Field"`
+	Field3 map[string]string `json:"field_3" validate:"excluded_without_all=FieldE Field" velo:"excluded_without_all=FieldE Field"`
+	Field4 string            `json:"field_4" validate:"excluded_without_all=FieldE Field" velo:"excluded_without_all=FieldE Field"`
+	Field5 string            `json:"field_5" validate:"excluded_without_all=Inner.FieldE" velo:"excluded_without_all=Inner.FieldE"`
+	Field6 string            `json:"field_6" validate:"excluded_without_all=Inner2.FieldE" velo:"excluded_without_all=Inner2.FieldE"`
+	Field7 Captured50        `json:"field_7" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
+	Field8 *Captured50       `json:"field_8" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
 }
 
-type Captured202Nested1 struct {
-	Field             string             `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string             `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue Captured202Nested0 `json:"value" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
-}
-
-type Captured203Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured203Nested1 struct {
-	Field             string              `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string              `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured203Nested0 `json:"value" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
-}
-
-type Captured204Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured204Nested1 struct {
-	Inner  *Captured204Nested0 `json:"Inner" validate:"" velo:""`
-	Inner2 *Captured204Nested0 `json:"Inner2" validate:"" velo:""`
-	Field  string              `json:"field" validate:"omitempty" velo:"omitempty"`
-	FieldE string              `json:"field_e" validate:"omitempty" velo:"omitempty"`
-	Field1 string              `json:"field_1" validate:"excluded_without_all=FieldE Field" velo:"excluded_without_all=FieldE Field"`
-	Field2 *string             `json:"field_2" validate:"excluded_without_all=FieldE Field" velo:"excluded_without_all=FieldE Field"`
-	Field3 map[string]string   `json:"field_3" validate:"excluded_without_all=FieldE Field" velo:"excluded_without_all=FieldE Field"`
-	Field4 string              `json:"field_4" validate:"excluded_without_all=FieldE Field" velo:"excluded_without_all=FieldE Field"`
-	Field5 string              `json:"field_5" validate:"excluded_without_all=Inner.FieldE" velo:"excluded_without_all=Inner.FieldE"`
-	Field6 string              `json:"field_6" validate:"excluded_without_all=Inner2.FieldE" velo:"excluded_without_all=Inner2.FieldE"`
-	Field7 Captured204Nested0  `json:"field_7" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
-	Field8 *Captured204Nested0 `json:"field_8" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
-}
-
-type Captured205Nested0 struct {
+type Captured106 struct {
 	Field             string `json:"context_Field" validate:"-" velo:"-"`
 	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"excluded_without_all=FieldE Field" velo:"excluded_without_all=FieldE Field"`
 }
 
-type Captured206Nested0 struct {
+type Captured107 struct {
 	Field             string  `json:"context_Field" validate:"-" velo:"-"`
 	FieldE            string  `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"excluded_without_all=FieldE Field" velo:"excluded_without_all=FieldE Field"`
 }
 
-type Captured207Nested0 struct {
+type Captured108 struct {
 	Field             string            `json:"context_Field" validate:"-" velo:"-"`
 	FieldE            string            `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue map[string]string `json:"value" validate:"excluded_without_all=FieldE Field" velo:"excluded_without_all=FieldE Field"`
 }
 
-type Captured208Nested0 struct {
-	Field             string `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"excluded_without_all=FieldE Field" velo:"excluded_without_all=FieldE Field"`
+type Captured109 struct {
+	Inner             *Captured50 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"excluded_without_all=Inner.FieldE" velo:"excluded_without_all=Inner.FieldE"`
 }
 
-type Captured209Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
+type Captured110 struct {
+	Inner2            *Captured50 `json:"context_Inner2" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"excluded_without_all=Inner2.FieldE" velo:"excluded_without_all=Inner2.FieldE"`
 }
 
-type Captured209Nested1 struct {
-	Inner             *Captured209Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_without_all=Inner.FieldE" velo:"excluded_without_all=Inner.FieldE"`
-}
-
-type Captured210Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured210Nested1 struct {
-	Inner2            *Captured210Nested0 `json:"context_Inner2" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_without_all=Inner2.FieldE" velo:"excluded_without_all=Inner2.FieldE"`
-}
-
-type Captured211Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured211Nested1 struct {
-	Field             string             `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string             `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue Captured211Nested0 `json:"value" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
-}
-
-type Captured212Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured212Nested1 struct {
-	Field             string              `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string              `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured212Nested0 `json:"value" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
-}
-
-type Captured213Nested0 struct {
-	Field             string `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
-}
-
-type Captured214Nested0 struct {
-	Field             string  `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string  `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue *string `json:"value" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
-}
-
-type Captured215Nested0 struct {
-	Field             string            `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string            `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue map[string]string `json:"value" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
-}
-
-type Captured216Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured216Nested1 struct {
-	Inner             *Captured216Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	Inner2            *Captured216Nested0 `json:"context_Inner2" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"excluded_without_all=Inner.Field Inner2.Field" velo:"excluded_without_all=Inner.Field Inner2.Field"`
-}
-
-type Captured217Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured217Nested1 struct {
-	Field             string             `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string             `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue Captured217Nested0 `json:"value" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
-}
-
-type Captured218Nested0 struct {
-	FieldE string  `json:"FieldE" validate:"" velo:""`
-	Field  *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured218Nested1 struct {
-	Field             string              `json:"context_Field" validate:"-" velo:"-"`
-	FieldE            string              `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured218Nested0 `json:"value" validate:"excluded_without_all=Field FieldE" velo:"excluded_without_all=Field FieldE"`
-}
-
-type Rule219 struct {
+type Rule144 struct {
 	Value string `json:"value" velo:"excludesall=@!{}[]"`
 }
 
-type Captured220Nested0 struct {
+type Captured111 struct {
 	Value       string `json:"Value" validate:"excludesall=@!{}[]" velo:"excludesall=@!{}[]"`
 	Tag         string `json:"Tag" validate:"" velo:""`
 	ExpectedNil bool   `json:"ExpectedNil" validate:"" velo:""`
 }
 
-type Captured221Nested0 struct {
-	Value       string `json:"Value" validate:"excludesall=@!{}[]" velo:"excludesall=@!{}[]"`
-	Tag         string `json:"Tag" validate:"" velo:""`
-	ExpectedNil bool   `json:"ExpectedNil" validate:"" velo:""`
-}
-
-type Rule222 struct {
+type Rule146 struct {
 	Value string `json:"value" velo:"excludes=@"`
 }
 
-type Captured223Nested0 struct {
+type Captured112 struct {
 	Value       string `json:"Value" validate:"excludes=@" velo:"excludes=@"`
 	Tag         string `json:"Tag" validate:"" velo:""`
 	ExpectedNil bool   `json:"ExpectedNil" validate:"" velo:""`
 }
 
-type Captured224Nested0 struct {
-	Value       string `json:"Value" validate:"excludes=@" velo:"excludes=@"`
-	Tag         string `json:"Tag" validate:"" velo:""`
-	ExpectedNil bool   `json:"ExpectedNil" validate:"" velo:""`
-}
-
-type Captured225Nested0 struct {
+type Captured113 struct {
 	Truthiness *bool `json:"truthiness" validate:"required" velo:"required"`
 }
 
-type Rule226 struct {
+type Rule149 struct {
 	Value *bool `json:"value" velo:"required"`
 }
 
-type Captured227Nested0 struct {
-	Truthiness *bool `json:"truthiness" validate:"required" velo:"required"`
-}
-
-type Captured228Nested0 struct {
+type Captured114 struct {
 	Start *time.Time `json:"Start" validate:"required,gt" velo:"required,gt"`
 	End   *time.Time `json:"End" validate:"required,gt,gtfield=Start" velo:"required,gt,gtfield=Start"`
 }
 
-type Rule229 struct {
+type Rule151 struct {
 	Value *time.Time `json:"value" velo:"required,gt"`
 }
 
-type Rule230 struct {
+type Rule152 struct {
 	Value *time.Time `json:"value" velo:"required"`
 }
 
-type Rule231 struct {
+type Rule153 struct {
 	Value *time.Time `json:"value" velo:"gt"`
 }
 
-type Captured232Nested0 struct {
+type Captured115 struct {
 	Start             *time.Time `json:"context_Start" validate:"-" velo:"-"`
 	VeloCapturedValue *time.Time `json:"value" validate:"required,gt,gtfield=Start" velo:"required,gt,gtfield=Start"`
 }
 
-type Rule233 struct {
+type Rule155 struct {
 	Value *time.Time `json:"value" velo:"gtfield=Other"`
 	Other *time.Time `json:"other"`
 }
 
-type Captured234Nested0 struct {
-	Start *time.Time `json:"Start" validate:"required,gt" velo:"required,gt"`
-	End   *time.Time `json:"End" validate:"required,gt,gtfield=Start" velo:"required,gt,gtfield=Start"`
-}
-
-type Captured235Nested0 struct {
-	Start             *time.Time `json:"context_Start" validate:"-" velo:"-"`
-	VeloCapturedValue *time.Time `json:"value" validate:"required,gt,gtfield=Start" velo:"required,gt,gtfield=Start"`
-}
-
-type Rule236 struct {
+type Rule156 struct {
 	Value time.Duration `json:"value" velo:"gtfield=Other"`
 	Other time.Duration `json:"other"`
 }
 
-type Captured237Nested0 struct {
+type Captured116 struct {
 	First  time.Duration `json:"First" validate:"gtfield=Second" velo:"gtfield=Second"`
 	Second time.Duration `json:"Second" validate:"" velo:""`
 }
 
-type Captured238Nested0 struct {
-	First  time.Duration `json:"First" validate:"gtfield=Second" velo:"gtfield=Second"`
-	Second time.Duration `json:"Second" validate:"" velo:""`
-}
-
-type Captured239Nested0 struct {
-	First  time.Duration `json:"First" validate:"gtfield=Second" velo:"gtfield=Second"`
-	Second time.Duration `json:"Second" validate:"" velo:""`
-}
-
-type Captured240Nested0 struct {
+type Captured117 struct {
 	First  time.Duration `json:"First" validate:"omitempty,gtfield=Second" velo:"omitempty,gtfield=Second"`
 	Second time.Duration `json:"Second" validate:"" velo:""`
 }
 
-type Captured241Nested0 struct {
+type Captured118 struct {
 	Val1 int `json:"Val1" validate:"required" velo:"required"`
 	Val2 int `json:"Val2" validate:"required,gtfield=Val1" velo:"required,gtfield=Val1"`
 }
 
-type Rule242 struct {
+type Rule160 struct {
 	Value int `json:"value" velo:"required"`
 }
 
-type Rule243 struct {
+type Rule161 struct {
 	Value int `json:"value" velo:"gtfield=Other"`
 	Other int `json:"other"`
 }
 
-type Captured244Nested0 struct {
-	Val1 int `json:"Val1" validate:"required" velo:"required"`
-	Val2 int `json:"Val2" validate:"required,gtfield=Val1" velo:"required,gtfield=Val1"`
-}
-
-type Captured245Nested0 struct {
+type Captured119 struct {
 	Val1 float64 `json:"Val1" validate:"required" velo:"required"`
 	Val2 float64 `json:"Val2" validate:"required,gtfield=Val1" velo:"required,gtfield=Val1"`
 }
 
-type Rule246 struct {
+type Rule163 struct {
 	Value float64 `json:"value" velo:"required"`
 }
 
-type Rule247 struct {
+type Rule164 struct {
 	Value float64 `json:"value" velo:"gtfield=Other"`
 	Other float64 `json:"other"`
 }
 
-type Captured248Nested0 struct {
-	Val1 float64 `json:"Val1" validate:"required" velo:"required"`
-	Val2 float64 `json:"Val2" validate:"required,gtfield=Val1" velo:"required,gtfield=Val1"`
-}
-
-type Captured249Nested0 struct {
+type Captured120 struct {
 	Start *time.Time `json:"Start" validate:"required,gte" velo:"required,gte"`
 	End   *time.Time `json:"End" validate:"required,gte,gtefield=Start" velo:"required,gte,gtefield=Start"`
 }
 
-type Rule250 struct {
+type Rule166 struct {
 	Value *time.Time `json:"value" velo:"required,gte"`
 }
 
-type Rule251 struct {
+type Rule167 struct {
 	Value *time.Time `json:"value" velo:"gte"`
 }
 
-type Captured252Nested0 struct {
+type Captured121 struct {
 	Start             *time.Time `json:"context_Start" validate:"-" velo:"-"`
 	VeloCapturedValue *time.Time `json:"value" validate:"required,gte,gtefield=Start" velo:"required,gte,gtefield=Start"`
 }
 
-type Rule253 struct {
+type Rule169 struct {
 	Value *time.Time `json:"value" velo:"gtefield=Other"`
 	Other *time.Time `json:"other"`
 }
 
-type Captured254Nested0 struct {
-	Start *time.Time `json:"Start" validate:"required,gte" velo:"required,gte"`
-	End   *time.Time `json:"End" validate:"required,gte,gtefield=Start" velo:"required,gte,gtefield=Start"`
-}
-
-type Captured255Nested0 struct {
-	Start             *time.Time `json:"context_Start" validate:"-" velo:"-"`
-	VeloCapturedValue *time.Time `json:"value" validate:"required,gte,gtefield=Start" velo:"required,gte,gtefield=Start"`
-}
-
-type Rule256 struct {
+type Rule170 struct {
 	Value time.Duration `json:"value" velo:"gtefield=Other"`
 	Other time.Duration `json:"other"`
 }
 
-type Captured257Nested0 struct {
+type Captured122 struct {
 	First  time.Duration `json:"First" validate:"gtefield=Second" velo:"gtefield=Second"`
 	Second time.Duration `json:"Second" validate:"" velo:""`
 }
 
-type Captured258Nested0 struct {
-	First  time.Duration `json:"First" validate:"gtefield=Second" velo:"gtefield=Second"`
-	Second time.Duration `json:"Second" validate:"" velo:""`
-}
-
-type Captured259Nested0 struct {
-	First  time.Duration `json:"First" validate:"gtefield=Second" velo:"gtefield=Second"`
-	Second time.Duration `json:"Second" validate:"" velo:""`
-}
-
-type Captured260Nested0 struct {
+type Captured123 struct {
 	First  time.Duration `json:"First" validate:"omitempty,gtefield=Second" velo:"omitempty,gtefield=Second"`
 	Second time.Duration `json:"Second" validate:"" velo:""`
 }
 
-type Captured261Nested0 struct {
+type Captured124 struct {
 	Val1 int `json:"Val1" validate:"required" velo:"required"`
 	Val2 int `json:"Val2" validate:"required,gtefield=Val1" velo:"required,gtefield=Val1"`
 }
 
-type Rule262 struct {
+type Rule174 struct {
 	Value int `json:"value" velo:"gtefield=Other"`
 	Other int `json:"other"`
 }
 
-type Captured263Nested0 struct {
-	Val1 int `json:"Val1" validate:"required" velo:"required"`
-	Val2 int `json:"Val2" validate:"required,gtefield=Val1" velo:"required,gtefield=Val1"`
-}
-
-type Captured264Nested0 struct {
+type Captured125 struct {
 	Val1 float64 `json:"Val1" validate:"required" velo:"required"`
 	Val2 float64 `json:"Val2" validate:"required,gtefield=Val1" velo:"required,gtefield=Val1"`
 }
 
-type Rule265 struct {
+type Rule176 struct {
 	Value float64 `json:"value" velo:"gtefield=Other"`
 	Other float64 `json:"other"`
 }
 
-type Captured266Nested0 struct {
-	Val1 float64 `json:"Val1" validate:"required" velo:"required"`
-	Val2 float64 `json:"Val2" validate:"required,gtefield=Val1" velo:"required,gtefield=Val1"`
-}
-
-type Rule267 struct {
+type Rule177 struct {
 	Value string `json:"value" velo:"hex"`
 }
 
-type Rule268 struct {
+type Rule178 struct {
 	Value string `json:"value" velo:"http_url"`
 }
 
-type Rule269 struct {
+type Rule179 struct {
 	Value string `json:"value" velo:"ipv4"`
 }
 
-type Rule270 struct {
+type Rule180 struct {
 	Value string `json:"value" velo:"ipv6"`
 }
 
-type Rule271 struct {
+type Rule181 struct {
 	Value int `json:"value" velo:"len=1"`
 }
 
-type Captured272Nested0 struct {
-	Name string `json:"Name" validate:"required" velo:"required"`
+type Rule182 struct {
+	Value *Captured6 `json:"value" velo:"required"`
 }
 
-type Rule272 struct {
-	Value *Captured272Nested0 `json:"value" velo:"required"`
-}
-
-type Captured273Nested0 struct {
-	Name string `json:"Name" validate:"required" velo:"required"`
-}
-
-type Captured273Nested1 struct {
-	Errs [][]*Captured273Nested0 `json:"Errs" validate:"gt=0,dive,dive,required" velo:"gt=0,dive,dive,required"`
-}
-
-type Captured274Nested0 struct {
-	Name string `json:"Name" validate:"required" velo:"required"`
-}
-
-type Rule274 struct {
-	Value [][]*Captured274Nested0 `json:"value" velo:"gt=0,dive,dive,required"`
-}
-
-type Rule275 struct {
+type Rule183 struct {
 	Value map[int]any `json:"value" velo:"len=3"`
 }
 
-type Rule276 struct {
+type Rule184 struct {
 	Value map[int]any `json:"value" velo:"len=2"`
 }
 
-type Rule277 struct {
+type Rule185 struct {
 	Value string `json:"value" velo:"len=2"`
 }
 
-type Captured278Nested0 struct {
+type Captured126 struct {
 	A string `json:"A" validate:"" velo:""`
 	B string `json:"B" validate:"" velo:""`
 	C string `json:"C" validate:"" velo:""`
 }
 
-type Rule279 struct {
+type Rule187 struct {
 	Value string `json:"value" velo:"eqfield=Other"`
 	Other string `json:"other"`
 }
 
-type Rule280 struct {
+type Rule188 struct {
 	Value int `json:"value" velo:"eqfield=Other"`
 	Other int `json:"other"`
 }
 
-type Rule281 struct {
+type Rule189 struct {
 	Value float64 `json:"value" velo:"eqfield=Other"`
 	Other float64 `json:"other"`
 }
 
-type Rule282 struct {
+type Rule190 struct {
 	Value bool `json:"value" velo:"eqfield=Other"`
 	Other bool `json:"other"`
 }
 
-type Rule283 struct {
+type Rule191 struct {
 	Value time.Time `json:"value" velo:"eqfield=Other"`
 	Other time.Time `json:"other"`
 }
 
-type Captured284Nested0 struct {
+type Captured127 struct {
 	Start *time.Time `json:"Start" validate:"eqfield=End" velo:"eqfield=End"`
 	End   *time.Time `json:"End" validate:"" velo:""`
 }
 
-type Rule285 struct {
+type Rule193 struct {
 	Value *time.Time `json:"value" velo:"eqfield=Other"`
 	Other *time.Time `json:"other"`
 }
 
-type Captured286Nested0 struct {
-	Start *time.Time `json:"Start" validate:"eqfield=End" velo:"eqfield=End"`
-	End   *time.Time `json:"End" validate:"" velo:""`
-}
-
-type Rule287 struct {
+type Rule194 struct {
 	Value time.Duration `json:"value" velo:"eqfield=Other"`
 	Other time.Duration `json:"other"`
 }
 
-type Captured288Nested0 struct {
+type Captured128 struct {
 	First  time.Duration `json:"First" validate:"eqfield=Second" velo:"eqfield=Second"`
 	Second time.Duration `json:"Second" validate:"" velo:""`
 }
 
-type Captured289Nested0 struct {
-	First  time.Duration `json:"First" validate:"eqfield=Second" velo:"eqfield=Second"`
-	Second time.Duration `json:"Second" validate:"" velo:""`
-}
-
-type Captured290Nested0 struct {
-	First  time.Duration `json:"First" validate:"eqfield=Second" velo:"eqfield=Second"`
-	Second time.Duration `json:"Second" validate:"" velo:""`
-}
-
-type Captured291Nested0 struct {
+type Captured129 struct {
 	First  time.Duration `json:"First" validate:"omitempty,eqfield=Second" velo:"omitempty,eqfield=Second"`
 	Second time.Duration `json:"Second" validate:"" velo:""`
 }
 
-type Rule292 struct {
+type Rule197 struct {
 	Value string `json:"value" velo:"eq=abcd"`
 }
 
-type Rule293 struct {
+type Rule198 struct {
 	Value int `json:"value" velo:"eq=1"`
 }
 
-type Rule294 struct {
+type Rule199 struct {
 	Value float64 `json:"value" velo:"eq=1.543"`
 }
 
-type Rule295 struct {
+type Rule200 struct {
 	Value []string `json:"value" velo:"eq=1"`
 }
 
-type Rule296 struct {
+type Rule201 struct {
 	Value []string `json:"value" velo:"eq=2"`
 }
 
-type Rule297 struct {
+type Rule202 struct {
 	Value time.Duration `json:"value" velo:"eq=1h"`
 }
 
-type Rule298 struct {
+type Rule203 struct {
 	Value time.Duration `json:"value" velo:"omitempty,eq=1h"`
 }
 
-type Captured299Nested0 struct {
+type Captured130 struct {
 	Duration time.Duration `json:"Duration" validate:"eq=1h" velo:"eq=1h"`
 }
 
-type Captured300Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"eq=1h" velo:"eq=1h"`
-}
-
-type Captured301Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"eq=1h" velo:"eq=1h"`
-}
-
-type Captured302Nested0 struct {
+type Captured131 struct {
 	Duration time.Duration `json:"Duration" validate:"omitempty,eq=1h" velo:"omitempty,eq=1h"`
 }
 
-type Rule303 struct {
+type Rule206 struct {
 	Value map[string]string `json:"value" velo:"gt=0"`
 }
 
-type Rule304 struct {
+type Rule207 struct {
 	Value float64 `json:"value" velo:"gt=5"`
 }
 
-type Rule305 struct {
+type Rule208 struct {
 	Value time.Time `json:"value" velo:"gt"`
 }
 
-type Captured306Nested0 struct {
+type Captured132 struct {
 	Now *time.Time `json:"Now" validate:"gt" velo:"gt"`
 }
 
-type Captured307Nested0 struct {
-	Now *time.Time `json:"Now" validate:"gt" velo:"gt"`
-}
-
-type Rule308 struct {
+type Rule210 struct {
 	Value time.Duration `json:"value" velo:"gt=59m"`
 }
 
-type Rule309 struct {
+type Rule211 struct {
 	Value time.Duration `json:"value" velo:"omitempty,gt=59m"`
 }
 
-type Captured310Nested0 struct {
+type Captured133 struct {
 	Duration time.Duration `json:"Duration" validate:"gt=59m" velo:"gt=59m"`
 }
 
-type Captured311Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"gt=59m" velo:"gt=59m"`
-}
-
-type Captured312Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"gt=59m" velo:"gt=59m"`
-}
-
-type Captured313Nested0 struct {
+type Captured134 struct {
 	Duration time.Duration `json:"Duration" validate:"omitempty,gt=59m" velo:"omitempty,gt=59m"`
 }
 
-type Rule314 struct {
+type Rule214 struct {
 	Value map[string]string `json:"value" velo:"gte=1"`
 }
 
-type Rule315 struct {
+type Rule215 struct {
 	Value float64 `json:"value" velo:"gte=5"`
 }
 
-type Rule316 struct {
+type Rule216 struct {
 	Value time.Time `json:"value" velo:"gte"`
 }
 
-type Captured317Nested0 struct {
+type Captured135 struct {
 	Now *time.Time `json:"Now" validate:"gte" velo:"gte"`
 }
 
-type Captured318Nested0 struct {
-	Now *time.Time `json:"Now" validate:"gte" velo:"gte"`
-}
-
-type Rule319 struct {
+type Rule218 struct {
 	Value time.Duration `json:"value" velo:"gte=59m"`
 }
 
-type Rule320 struct {
+type Rule219 struct {
 	Value time.Duration `json:"value" velo:"omitempty,gte=59m"`
 }
 
-type Captured321Nested0 struct {
+type Captured136 struct {
 	Duration time.Duration `json:"Duration" validate:"gte=59m" velo:"gte=59m"`
 }
 
-type Captured322Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"gte=59m" velo:"gte=59m"`
-}
-
-type Captured323Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"gte=59m" velo:"gte=59m"`
-}
-
-type Captured324Nested0 struct {
+type Captured137 struct {
 	Duration time.Duration `json:"Duration" validate:"omitempty,gte=59m" velo:"omitempty,gte=59m"`
 }
 
-type Rule325 struct {
+type Rule222 struct {
 	Value map[string]string `json:"value" velo:"lt=0"`
 }
 
-type Rule326 struct {
+type Rule223 struct {
 	Value float64 `json:"value" velo:"lt=0"`
 }
 
-type Rule327 struct {
+type Rule224 struct {
 	Value time.Time `json:"value" velo:"lt"`
 }
 
-type Captured328Nested0 struct {
+type Captured138 struct {
 	Now *time.Time `json:"Now" validate:"lt" velo:"lt"`
 }
 
-type Rule329 struct {
+type Rule226 struct {
 	Value *time.Time `json:"value" velo:"lt"`
 }
 
-type Captured330Nested0 struct {
-	Now *time.Time `json:"Now" validate:"lt" velo:"lt"`
-}
-
-type Rule331 struct {
+type Rule227 struct {
 	Value time.Duration `json:"value" velo:"lt=1h1m"`
 }
 
-type Rule332 struct {
+type Rule228 struct {
 	Value time.Duration `json:"value" velo:"omitempty,lt=0"`
 }
 
-type Rule333 struct {
+type Rule229 struct {
 	Value time.Duration `json:"value" velo:"lt=0"`
 }
 
-type Captured334Nested0 struct {
+type Captured139 struct {
 	Duration time.Duration `json:"Duration" validate:"lt=1h1m" velo:"lt=1h1m"`
 }
 
-type Captured335Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"lt=1h1m" velo:"lt=1h1m"`
-}
-
-type Captured336Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"lt=1h1m" velo:"lt=1h1m"`
-}
-
-type Captured337Nested0 struct {
+type Captured140 struct {
 	Duration time.Duration `json:"Duration" validate:"omitempty,lt=0" velo:"omitempty,lt=0"`
 }
 
-type Rule338 struct {
+type Rule232 struct {
 	Value map[string]string `json:"value" velo:"lte=0"`
 }
 
-type Rule339 struct {
+type Rule233 struct {
 	Value float64 `json:"value" velo:"lte=0"`
 }
 
-type Rule340 struct {
+type Rule234 struct {
 	Value time.Time `json:"value" velo:"lte"`
 }
 
-type Captured341Nested0 struct {
+type Captured141 struct {
 	Now *time.Time `json:"Now" validate:"lte" velo:"lte"`
 }
 
-type Rule342 struct {
+type Rule236 struct {
 	Value *time.Time `json:"value" velo:"lte"`
 }
 
-type Captured343Nested0 struct {
-	Now *time.Time `json:"Now" validate:"lte" velo:"lte"`
-}
-
-type Rule344 struct {
+type Rule237 struct {
 	Value time.Duration `json:"value" velo:"lte=1h1m"`
 }
 
-type Rule345 struct {
+type Rule238 struct {
 	Value time.Duration `json:"value" velo:"omitempty,lte=-1s"`
 }
 
-type Rule346 struct {
+type Rule239 struct {
 	Value time.Duration `json:"value" velo:"lte=-1s"`
 }
 
-type Captured347Nested0 struct {
+type Captured142 struct {
 	Duration time.Duration `json:"Duration" validate:"lte=1h1m" velo:"lte=1h1m"`
 }
 
-type Captured348Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"lte=1h1m" velo:"lte=1h1m"`
-}
-
-type Captured349Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"lte=1h1m" velo:"lte=1h1m"`
-}
-
-type Captured350Nested0 struct {
+type Captured143 struct {
 	Duration time.Duration `json:"Duration" validate:"omitempty,lte=-1s" velo:"omitempty,lte=-1s"`
 }
 
-type Rule351 struct {
+type Rule242 struct {
 	Value string `json:"value" velo:"nefield=Other"`
 	Other string `json:"other"`
 }
 
-type Rule352 struct {
+type Rule243 struct {
 	Value int `json:"value" velo:"nefield=Other"`
 	Other int `json:"other"`
 }
 
-type Rule353 struct {
+type Rule244 struct {
 	Value float64 `json:"value" velo:"nefield=Other"`
 	Other float64 `json:"other"`
 }
 
-type Rule354 struct {
+type Rule245 struct {
 	Value bool `json:"value" velo:"nefield=Other"`
 	Other bool `json:"other"`
 }
 
-type Rule355 struct {
+type Rule246 struct {
 	Value time.Time `json:"value" velo:"nefield=Other"`
 	Other time.Time `json:"other"`
 }
 
-type Captured356Nested0 struct {
+type Captured144 struct {
 	Start *time.Time `json:"Start" validate:"nefield=End" velo:"nefield=End"`
 	End   *time.Time `json:"End" validate:"" velo:""`
 }
 
-type Rule357 struct {
+type Rule248 struct {
 	Value *time.Time `json:"value" velo:"nefield=Other"`
 	Other *time.Time `json:"other"`
 }
 
-type Captured358Nested0 struct {
-	Start *time.Time `json:"Start" validate:"nefield=End" velo:"nefield=End"`
-	End   *time.Time `json:"End" validate:"" velo:""`
-}
-
-type Rule359 struct {
+type Rule249 struct {
 	Value time.Duration `json:"value" velo:"nefield=Other"`
 	Other time.Duration `json:"other"`
 }
 
-type Captured360Nested0 struct {
+type Captured145 struct {
 	First  time.Duration `json:"First" validate:"nefield=Second" velo:"nefield=Second"`
 	Second time.Duration `json:"Second" validate:"" velo:""`
 }
 
-type Captured361Nested0 struct {
-	First  time.Duration `json:"First" validate:"nefield=Second" velo:"nefield=Second"`
-	Second time.Duration `json:"Second" validate:"" velo:""`
-}
-
-type Captured362Nested0 struct {
-	First  time.Duration `json:"First" validate:"nefield=Second" velo:"nefield=Second"`
-	Second time.Duration `json:"Second" validate:"" velo:""`
-}
-
-type Captured363Nested0 struct {
+type Captured146 struct {
 	First  time.Duration `json:"First" validate:"omitempty,nefield=Second" velo:"omitempty,nefield=Second"`
 	Second time.Duration `json:"Second" validate:"" velo:""`
 }
 
-type Rule364 struct {
+type Rule252 struct {
 	Value string `json:"value" velo:"ne=abcd"`
 }
 
-type Rule365 struct {
+type Rule253 struct {
 	Value int `json:"value" velo:"ne=1"`
 }
 
-type Rule366 struct {
+type Rule254 struct {
 	Value float64 `json:"value" velo:"ne=1.543"`
 }
 
-type Rule367 struct {
+type Rule255 struct {
 	Value []string `json:"value" velo:"ne=2"`
 }
 
-type Rule368 struct {
+type Rule256 struct {
 	Value []string `json:"value" velo:"ne=1"`
 }
 
-type Rule369 struct {
+type Rule257 struct {
 	Value time.Duration `json:"value" velo:"ne=1h"`
 }
 
-type Rule370 struct {
+type Rule258 struct {
 	Value time.Duration `json:"value" velo:"omitempty,ne=0"`
 }
 
-type Rule371 struct {
+type Rule259 struct {
 	Value time.Duration `json:"value" velo:"ne=0"`
 }
 
-type Captured372Nested0 struct {
+type Captured147 struct {
 	Duration time.Duration `json:"Duration" validate:"ne=1h" velo:"ne=1h"`
 }
 
-type Captured373Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"ne=1h" velo:"ne=1h"`
-}
-
-type Captured374Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"ne=1h" velo:"ne=1h"`
-}
-
-type Captured375Nested0 struct {
+type Captured148 struct {
 	Duration time.Duration `json:"Duration" validate:"omitempty,ne=0" velo:"omitempty,ne=0"`
 }
 
-type Captured376Nested0 struct {
+type Captured149 struct {
 	Test1 map[string]string `json:"test1" validate:"gt=0,dive,keys,eq=testkey,endkeys,eq=testval" velo:"gt=0,dive,keys,eq=testkey,endkeys,eq=testval"`
 	Test2 map[int]int       `json:"test2" validate:"gt=0,dive,keys,eq=3,endkeys,eq=4" velo:"gt=0,dive,keys,eq=3,endkeys,eq=4"`
 	Test3 map[int]int       `json:"test3" validate:"gt=0,dive,keys,eq=3,endkeys" velo:"gt=0,dive,keys,eq=3,endkeys"`
 }
 
-type Rule377 struct {
+type Rule263 struct {
 	Value map[string]string `json:"value" velo:"gt=0,dive,keys,eq=testkey,endkeys,eq=testval"`
 }
 
-type Rule378 struct {
+type Rule264 struct {
 	Value map[int]int `json:"value" velo:"gt=0,dive,keys,eq=3,endkeys,eq=4"`
 }
 
-type Rule379 struct {
+type Rule265 struct {
 	Value map[int]int `json:"value" velo:"gt=0"`
 }
 
-type Rule380 struct {
+type Rule266 struct {
 	Value map[int]int `json:"value" velo:"gt=0,dive,keys,eq=3,endkeys"`
 }
 
-type Captured381Nested0 struct {
-	Test1 map[string]string `json:"test1" validate:"gt=0,dive,keys,eq=testkey,endkeys,eq=testval" velo:"gt=0,dive,keys,eq=testkey,endkeys,eq=testval"`
-	Test2 map[int]int       `json:"test2" validate:"gt=0,dive,keys,eq=3,endkeys,eq=4" velo:"gt=0,dive,keys,eq=3,endkeys,eq=4"`
-	Test3 map[int]int       `json:"test3" validate:"gt=0,dive,keys,eq=3,endkeys" velo:"gt=0,dive,keys,eq=3,endkeys"`
-}
-
-type Captured382Nested0 struct {
-	Test1 map[string]string `json:"test1" validate:"gt=0,dive,keys,eq=testkey,endkeys,eq=testval" velo:"gt=0,dive,keys,eq=testkey,endkeys,eq=testval"`
-	Test2 map[int]int       `json:"test2" validate:"gt=0,dive,keys,eq=3,endkeys,eq=4" velo:"gt=0,dive,keys,eq=3,endkeys,eq=4"`
-	Test3 map[int]int       `json:"test3" validate:"gt=0,dive,keys,eq=3,endkeys" velo:"gt=0,dive,keys,eq=3,endkeys"`
-}
-
-type Captured383Nested0 struct {
-	Test1 map[string]string `json:"test1" validate:"gt=0,dive,keys,eq=testkey,endkeys,eq=testval" velo:"gt=0,dive,keys,eq=testkey,endkeys,eq=testval"`
-	Test2 map[int]int       `json:"test2" validate:"gt=0,dive,keys,eq=3,endkeys,eq=4" velo:"gt=0,dive,keys,eq=3,endkeys,eq=4"`
-	Test3 map[int]int       `json:"test3" validate:"gt=0,dive,keys,eq=3,endkeys" velo:"gt=0,dive,keys,eq=3,endkeys"`
-}
-
-type Rule384 struct {
+type Rule267 struct {
 	Value time.Duration `json:"value" velo:"len=1h"`
 }
 
-type Rule385 struct {
+type Rule268 struct {
 	Value time.Duration `json:"value" velo:"omitempty,len=1h"`
 }
 
-type Captured386Nested0 struct {
+type Captured150 struct {
 	Duration time.Duration `json:"Duration" validate:"len=1h" velo:"len=1h"`
 }
 
-type Captured387Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"len=1h" velo:"len=1h"`
-}
-
-type Captured388Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"len=1h" velo:"len=1h"`
-}
-
-type Captured389Nested0 struct {
+type Captured151 struct {
 	Duration time.Duration `json:"Duration" validate:"omitempty,len=1h" velo:"omitempty,len=1h"`
 }
 
-type Captured390Nested0 struct {
+type Captured152 struct {
 	FieldA *string `json:"fieldA" validate:"required_without=FieldB" velo:"required_without=FieldB"`
 	FieldB *string `json:"fieldB" validate:"required_without=FieldA" velo:"required_without=FieldA"`
 }
 
-type Captured391Nested0 struct {
+type Captured153 struct {
 	FieldB            *string `json:"context_FieldB" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"required_without=FieldB" velo:"required_without=FieldB"`
 }
 
-type Captured392Nested0 struct {
+type Captured154 struct {
 	FieldA            *string `json:"context_FieldA" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"required_without=FieldA" velo:"required_without=FieldA"`
 }
 
-type Rule393 struct {
+type Rule274 struct {
 	Value string `json:"value" velo:"lowercase"`
 }
 
-type Captured394Nested0 struct {
+type Captured155 struct {
 	Start *time.Time `json:"Start" validate:"required,lt,ltfield=End" velo:"required,lt,ltfield=End"`
 	End   *time.Time `json:"End" validate:"required,lt" velo:"required,lt"`
 }
 
-type Captured395Nested0 struct {
+type Captured156 struct {
 	End               *time.Time `json:"context_End" validate:"-" velo:"-"`
 	VeloCapturedValue *time.Time `json:"value" validate:"required,lt,ltfield=End" velo:"required,lt,ltfield=End"`
 }
 
-type Rule396 struct {
+type Rule277 struct {
 	Value *time.Time `json:"value" velo:"ltfield=Other"`
 	Other *time.Time `json:"other"`
 }
 
-type Rule397 struct {
+type Rule278 struct {
 	Value *time.Time `json:"value" velo:"required,lt"`
 }
 
-type Captured398Nested0 struct {
-	Start *time.Time `json:"Start" validate:"required,lt,ltfield=End" velo:"required,lt,ltfield=End"`
-	End   *time.Time `json:"End" validate:"required,lt" velo:"required,lt"`
-}
-
-type Captured399Nested0 struct {
-	End               *time.Time `json:"context_End" validate:"-" velo:"-"`
-	VeloCapturedValue *time.Time `json:"value" validate:"required,lt,ltfield=End" velo:"required,lt,ltfield=End"`
-}
-
-type Rule400 struct {
+type Rule279 struct {
 	Value time.Duration `json:"value" velo:"ltfield=Other"`
 	Other time.Duration `json:"other"`
 }
 
-type Captured401Nested0 struct {
+type Captured157 struct {
 	First  time.Duration `json:"First" validate:"ltfield=Second" velo:"ltfield=Second"`
 	Second time.Duration `json:"Second" validate:"" velo:""`
 }
 
-type Captured402Nested0 struct {
-	First  time.Duration `json:"First" validate:"ltfield=Second" velo:"ltfield=Second"`
-	Second time.Duration `json:"Second" validate:"" velo:""`
-}
-
-type Captured403Nested0 struct {
-	First  time.Duration `json:"First" validate:"ltfield=Second" velo:"ltfield=Second"`
-	Second time.Duration `json:"Second" validate:"" velo:""`
-}
-
-type Captured404Nested0 struct {
+type Captured158 struct {
 	First  time.Duration `json:"First" validate:"omitempty,ltfield=Second" velo:"omitempty,ltfield=Second"`
 	Second time.Duration `json:"Second" validate:"" velo:""`
 }
 
-type Captured405Nested0 struct {
+type Captured159 struct {
 	Val1 int `json:"Val1" validate:"required" velo:"required"`
 	Val2 int `json:"Val2" validate:"required,ltfield=Val1" velo:"required,ltfield=Val1"`
 }
 
-type Rule406 struct {
+type Rule283 struct {
 	Value int `json:"value" velo:"ltfield=Other"`
 	Other int `json:"other"`
 }
 
-type Captured407Nested0 struct {
-	Val1 int `json:"Val1" validate:"required" velo:"required"`
-	Val2 int `json:"Val2" validate:"required,ltfield=Val1" velo:"required,ltfield=Val1"`
-}
-
-type Captured408Nested0 struct {
+type Captured160 struct {
 	Val1 float64 `json:"Val1" validate:"required" velo:"required"`
 	Val2 float64 `json:"Val2" validate:"required,ltfield=Val1" velo:"required,ltfield=Val1"`
 }
 
-type Rule409 struct {
+type Rule285 struct {
 	Value float64 `json:"value" velo:"ltfield=Other"`
 	Other float64 `json:"other"`
 }
 
-type Captured410Nested0 struct {
-	Val1 float64 `json:"Val1" validate:"required" velo:"required"`
-	Val2 float64 `json:"Val2" validate:"required,ltfield=Val1" velo:"required,ltfield=Val1"`
-}
-
-type Captured411Nested0 struct {
+type Captured161 struct {
 	Start *time.Time `json:"Start" validate:"required,lte,ltefield=End" velo:"required,lte,ltefield=End"`
 	End   *time.Time `json:"End" validate:"required,lte" velo:"required,lte"`
 }
 
-type Captured412Nested0 struct {
+type Captured162 struct {
 	End               *time.Time `json:"context_End" validate:"-" velo:"-"`
 	VeloCapturedValue *time.Time `json:"value" validate:"required,lte,ltefield=End" velo:"required,lte,ltefield=End"`
 }
 
-type Rule413 struct {
+type Rule288 struct {
 	Value *time.Time `json:"value" velo:"ltefield=Other"`
 	Other *time.Time `json:"other"`
 }
 
-type Rule414 struct {
+type Rule289 struct {
 	Value *time.Time `json:"value" velo:"required,lte"`
 }
 
-type Captured415Nested0 struct {
-	Start *time.Time `json:"Start" validate:"required,lte,ltefield=End" velo:"required,lte,ltefield=End"`
-	End   *time.Time `json:"End" validate:"required,lte" velo:"required,lte"`
-}
-
-type Captured416Nested0 struct {
-	End               *time.Time `json:"context_End" validate:"-" velo:"-"`
-	VeloCapturedValue *time.Time `json:"value" validate:"required,lte,ltefield=End" velo:"required,lte,ltefield=End"`
-}
-
-type Rule417 struct {
+type Rule290 struct {
 	Value time.Duration `json:"value" velo:"ltefield=Other"`
 	Other time.Duration `json:"other"`
 }
 
-type Captured418Nested0 struct {
+type Captured163 struct {
 	First  time.Duration `json:"First" validate:"ltefield=Second" velo:"ltefield=Second"`
 	Second time.Duration `json:"Second" validate:"" velo:""`
 }
 
-type Captured419Nested0 struct {
-	First  time.Duration `json:"First" validate:"ltefield=Second" velo:"ltefield=Second"`
-	Second time.Duration `json:"Second" validate:"" velo:""`
-}
-
-type Captured420Nested0 struct {
-	First  time.Duration `json:"First" validate:"ltefield=Second" velo:"ltefield=Second"`
-	Second time.Duration `json:"Second" validate:"" velo:""`
-}
-
-type Captured421Nested0 struct {
+type Captured164 struct {
 	First  time.Duration `json:"First" validate:"omitempty,ltefield=Second" velo:"omitempty,ltefield=Second"`
 	Second time.Duration `json:"Second" validate:"" velo:""`
 }
 
-type Captured422Nested0 struct {
+type Captured165 struct {
 	Val1 int `json:"Val1" validate:"required" velo:"required"`
 	Val2 int `json:"Val2" validate:"required,ltefield=Val1" velo:"required,ltefield=Val1"`
 }
 
-type Rule423 struct {
+type Rule294 struct {
 	Value int `json:"value" velo:"ltefield=Other"`
 	Other int `json:"other"`
 }
 
-type Captured424Nested0 struct {
-	Val1 int `json:"Val1" validate:"required" velo:"required"`
-	Val2 int `json:"Val2" validate:"required,ltefield=Val1" velo:"required,ltefield=Val1"`
-}
-
-type Captured425Nested0 struct {
+type Captured166 struct {
 	Val1 float64 `json:"Val1" validate:"required" velo:"required"`
 	Val2 float64 `json:"Val2" validate:"required,ltefield=Val1" velo:"required,ltefield=Val1"`
 }
 
-type Rule426 struct {
+type Rule296 struct {
 	Value float64 `json:"value" velo:"ltefield=Other"`
 	Other float64 `json:"other"`
 }
 
-type Captured427Nested0 struct {
-	Val1 float64 `json:"Val1" validate:"required" velo:"required"`
-	Val2 float64 `json:"Val2" validate:"required,ltefield=Val1" velo:"required,ltefield=Val1"`
-}
-
-type Rule428 struct {
+type Rule297 struct {
 	Value map[int]string `json:"value" velo:"len=3,dive,required"`
 }
 
-type Rule429 struct {
+type Rule298 struct {
 	Value map[int]string `json:"value" velo:"len=3"`
 }
 
-type Rule430 struct {
+type Rule299 struct {
 	Value map[int]string `json:"value" velo:"len=2,dive,required"`
 }
 
-type Rule431 struct {
+type Rule300 struct {
 	Value map[int]string `json:"value" velo:"len=2"`
 }
 
-type Captured432Nested0 struct {
-	Name string `json:"Name" validate:"required" velo:"required"`
+type Captured167 struct {
+	Errs map[int]Captured6 `json:"Errs" validate:"gt=0,dive" velo:"gt=0,dive"`
 }
 
-type Captured432Nested1 struct {
-	Errs map[int]Captured432Nested0 `json:"Errs" validate:"gt=0,dive" velo:"gt=0,dive"`
+type Rule302 struct {
+	Value map[int]Captured6 `json:"value" velo:"gt=0,dive"`
 }
 
-type Captured433Nested0 struct {
-	Name string `json:"Name" validate:"required" velo:"required"`
+type Rule303 struct {
+	Value map[int]Captured6 `json:"value" velo:"gt=0"`
 }
 
-type Rule433 struct {
-	Value map[int]Captured433Nested0 `json:"value" velo:"gt=0,dive"`
-}
-
-type Captured434Nested0 struct {
-	Name string `json:"Name" validate:"required" velo:"required"`
-}
-
-type Rule434 struct {
-	Value map[int]Captured434Nested0 `json:"value" velo:"gt=0"`
-}
-
-type Captured435Nested0 struct {
+type Captured168 struct {
 	Errs map[int]*time.Time `json:"Errs" validate:"gt=0,dive,required" velo:"gt=0,dive,required"`
 }
 
-type Rule436 struct {
+type Rule305 struct {
 	Value map[int]*time.Time `json:"value" velo:"gt=0,dive,required"`
 }
 
-type Rule437 struct {
+type Rule306 struct {
 	Value map[int]*time.Time `json:"value" velo:"gt=0"`
 }
 
-type Captured438Nested0 struct {
-	Name string `json:"Name" validate:"required" velo:"required"`
+type Captured169 struct {
+	Errs map[int]*Captured6 `json:"Errs" validate:"gt=0,dive,required" velo:"gt=0,dive,required"`
 }
 
-type Captured438Nested1 struct {
-	Errs map[int]*Captured438Nested0 `json:"Errs" validate:"gt=0,dive,required" velo:"gt=0,dive,required"`
+type Rule308 struct {
+	Value map[int]*Captured6 `json:"value" velo:"gt=0,dive,required"`
 }
 
-type Captured439Nested0 struct {
-	Name string `json:"Name" validate:"required" velo:"required"`
+type Rule309 struct {
+	Value map[int]*Captured6 `json:"value" velo:"gt=0"`
 }
 
-type Rule439 struct {
-	Value map[int]*Captured439Nested0 `json:"value" velo:"gt=0,dive,required"`
+type Captured170 struct {
+	Errs map[int]*Captured6 `json:"Errs" validate:"gt=0,dive,omitempty,required" velo:"gt=0,dive,omitempty,required"`
 }
 
-type Captured440Nested0 struct {
-	Name string `json:"Name" validate:"required" velo:"required"`
+type Rule311 struct {
+	Value map[int]*Captured6 `json:"value" velo:"gt=0,dive,omitempty,required"`
 }
 
-type Rule440 struct {
-	Value map[int]*Captured440Nested0 `json:"value" velo:"gt=0"`
-}
-
-type Captured441Nested0 struct {
-	Name string `json:"Name" validate:"required" velo:"required"`
-}
-
-type Captured441Nested1 struct {
-	Errs map[int]*Captured441Nested0 `json:"Errs" validate:"gt=0,dive,omitempty,required" velo:"gt=0,dive,omitempty,required"`
-}
-
-type Captured442Nested0 struct {
-	Name string `json:"Name" validate:"required" velo:"required"`
-}
-
-type Rule442 struct {
-	Value map[int]*Captured442Nested0 `json:"value" velo:"gt=0,dive,omitempty,required"`
-}
-
-type Captured443Nested0 struct {
-	Name string `json:"Name" validate:"required" velo:"required"`
-}
-
-type Rule443 struct {
-	Value map[int]*Captured443Nested0 `json:"value" velo:"gt=0"`
-}
-
-type Captured444Nested0 struct {
+type Captured171 struct {
 	Map map[string]string `json:"MyName" validate:"required,gte=1,dive,gte=1" velo:"required,gte=1,dive,gte=1"`
 }
 
-type Rule445 struct {
+type Rule313 struct {
 	Value map[string]string `json:"value" velo:"required,gte=1,dive,gte=1"`
 }
 
-type Rule446 struct {
+type Rule314 struct {
 	Value map[string]string `json:"value" velo:"required"`
 }
 
-type Captured447Nested0 struct{}
+type Captured172 struct{}
 
-type Captured447Nested1 struct {
-	Data map[string]*Captured447Nested0 `json:"Data" validate:"dive,keys,max=3,endkeys" velo:"dive,keys,max=3,endkeys"`
+type Captured173 struct {
+	Data map[string]*Captured172 `json:"Data" validate:"dive,keys,max=3,endkeys" velo:"dive,keys,max=3,endkeys"`
 }
 
-type Captured448Nested0 struct{}
-
-type Rule448 struct {
-	Value map[string]*Captured448Nested0 `json:"value" velo:"dive,keys,max=3,endkeys"`
+type Rule316 struct {
+	Value map[string]*Captured172 `json:"value" velo:"dive,keys,max=3,endkeys"`
 }
 
-type Captured449Nested0 struct{}
-
-type Captured449Nested1 struct {
-	Data map[string]*Captured449Nested0 `json:"Data" validate:"dive,keys,max=3,endkeys" velo:"dive,keys,max=3,endkeys"`
+type Captured174 struct {
+	Data map[string]Captured172 `json:"Data" validate:"dive,keys,max=3,endkeys" velo:"dive,keys,max=3,endkeys"`
 }
 
-type Captured450Nested0 struct{}
-
-type Rule450 struct {
-	Value map[string]*Captured450Nested0 `json:"value" velo:"dive,keys,max=3,endkeys"`
+type Rule318 struct {
+	Value map[string]Captured172 `json:"value" velo:"dive,keys,max=3,endkeys"`
 }
 
-type Captured451Nested0 struct{}
-
-type Captured451Nested1 struct {
-	Data map[string]Captured451Nested0 `json:"Data" validate:"dive,keys,max=3,endkeys" velo:"dive,keys,max=3,endkeys"`
-}
-
-type Captured452Nested0 struct{}
-
-type Rule452 struct {
-	Value map[string]Captured452Nested0 `json:"value" velo:"dive,keys,max=3,endkeys"`
-}
-
-type Captured453Nested0 struct{}
-
-type Captured453Nested1 struct {
-	Data map[string]Captured453Nested0 `json:"Data" validate:"dive,keys,max=3,endkeys" velo:"dive,keys,max=3,endkeys"`
-}
-
-type Captured454Nested0 struct{}
-
-type Rule454 struct {
-	Value map[string]Captured454Nested0 `json:"value" velo:"dive,keys,max=3,endkeys"`
-}
-
-type Captured455Nested0 struct {
+type Captured175 struct {
 	Value string `json:"Value" validate:"required" velo:"required"`
 }
 
-type Captured455Nested1 struct {
-	Data map[string]Captured455Nested0 `json:"Data" validate:"dive,keys,max=3,endkeys" velo:"dive,keys,max=3,endkeys"`
+type Captured176 struct {
+	Data map[string]Captured175 `json:"Data" validate:"dive,keys,max=3,endkeys" velo:"dive,keys,max=3,endkeys"`
 }
 
-type Captured456Nested0 struct {
-	Value string `json:"Value" validate:"required" velo:"required"`
+type Rule320 struct {
+	Value map[string]Captured175 `json:"value" velo:"dive,keys,max=3,endkeys"`
 }
 
-type Rule456 struct {
-	Value map[string]Captured456Nested0 `json:"value" velo:"dive,keys,max=3,endkeys"`
+type Captured177 struct {
+	Items map[string]Captured172 `json:"Items" validate:"dive,keys,max=2,endkeys" velo:"dive,keys,max=2,endkeys"`
 }
 
-type Captured457Nested0 struct{}
-
-type Captured457Nested1 struct {
-	Items map[string]Captured457Nested0 `json:"Items" validate:"dive,keys,max=2,endkeys" velo:"dive,keys,max=2,endkeys"`
+type Captured178 struct {
+	Levels map[string]Captured177 `json:"Levels" validate:"dive,keys,max=2,endkeys" velo:"dive,keys,max=2,endkeys"`
 }
 
-type Captured457Nested2 struct {
-	Levels map[string]Captured457Nested1 `json:"Levels" validate:"dive,keys,max=2,endkeys" velo:"dive,keys,max=2,endkeys"`
+type Rule322 struct {
+	Value map[string]Captured177 `json:"value" velo:"dive,keys,max=2,endkeys"`
 }
 
-type Captured458Nested0 struct{}
-
-type Captured458Nested1 struct {
-	Items map[string]Captured458Nested0 `json:"Items" validate:"dive,keys,max=2,endkeys" velo:"dive,keys,max=2,endkeys"`
-}
-
-type Rule458 struct {
-	Value map[string]Captured458Nested1 `json:"value" velo:"dive,keys,max=2,endkeys"`
-}
-
-type Captured459Nested0 struct{}
-
-type Captured459Nested1 struct {
-	Items map[string]Captured459Nested0 `json:"Items" validate:"dive,keys,max=2,endkeys" velo:"dive,keys,max=2,endkeys"`
-}
-
-type Captured459Nested2 struct {
-	Levels map[string]Captured459Nested1 `json:"Levels" validate:"dive,keys,max=2,endkeys" velo:"dive,keys,max=2,endkeys"`
-}
-
-type Captured460Nested0 struct{}
-
-type Captured460Nested1 struct {
-	Items map[string]Captured460Nested0 `json:"Items" validate:"dive,keys,max=2,endkeys" velo:"dive,keys,max=2,endkeys"`
-}
-
-type Rule460 struct {
-	Value map[string]Captured460Nested1 `json:"value" velo:"dive,keys,max=2,endkeys"`
-}
-
-type Captured461Nested0 struct {
+type Captured179 struct {
 	Data map[string]int `json:"Data" validate:"dive,keys,min=1,endkeys" velo:"dive,keys,min=1,endkeys"`
 }
 
-type Rule462 struct {
+type Rule324 struct {
 	Value map[string]int `json:"value" velo:"dive,keys,min=1,endkeys"`
 }
 
-type Captured463Nested0 struct {
-	Data map[string]int `json:"Data" validate:"dive,keys,min=1,endkeys" velo:"dive,keys,min=1,endkeys"`
-}
-
-type Captured464Nested0 struct {
+type Captured180 struct {
 	Count int `json:"Count" validate:"gt=0" velo:"gt=0"`
 }
 
-type Captured464Nested1 struct {
-	Data map[string]*Captured464Nested0 `json:"Data" validate:"dive,keys,max=3,endkeys" velo:"dive,keys,max=3,endkeys"`
+type Captured181 struct {
+	Data map[string]*Captured180 `json:"Data" validate:"dive,keys,max=3,endkeys" velo:"dive,keys,max=3,endkeys"`
 }
 
-type Captured465Nested0 struct {
-	Count int `json:"Count" validate:"gt=0" velo:"gt=0"`
+type Rule326 struct {
+	Value map[string]*Captured180 `json:"value" velo:"dive,keys,max=3,endkeys"`
 }
 
-type Rule465 struct {
-	Value map[string]*Captured465Nested0 `json:"value" velo:"dive,keys,max=3,endkeys"`
-}
-
-type Captured466Nested0 struct {
-	Count int `json:"Count" validate:"gt=0" velo:"gt=0"`
-}
-
-type Captured466Nested1 struct {
-	Data map[string]*Captured466Nested0 `json:"Data" validate:"dive,keys,max=3,endkeys" velo:"dive,keys,max=3,endkeys"`
-}
-
-type Captured467Nested0 struct {
-	Count int `json:"Count" validate:"gt=0" velo:"gt=0"`
-}
-
-type Rule467 struct {
-	Value map[string]*Captured467Nested0 `json:"value" velo:"dive,keys,max=3,endkeys"`
-}
-
-type Captured468Nested0 struct {
-	Count int `json:"Count" validate:"gt=0" velo:"gt=0"`
-}
-
-type Captured468Nested1 struct {
-	Data map[string]*Captured468Nested0 `json:"Data" validate:"dive,keys,max=3,endkeys" velo:"dive,keys,max=3,endkeys"`
-}
-
-type Captured469Nested0 struct {
-	Count int `json:"Count" validate:"gt=0" velo:"gt=0"`
-}
-
-type Rule469 struct {
-	Value map[string]*Captured469Nested0 `json:"value" velo:"dive,keys,max=3,endkeys"`
-}
-
-type Captured470Nested0 struct {
+type Captured182 struct {
 	Count int `json:"Count" validate:"min=1" velo:"min=1"`
 }
 
-type Captured470Nested1 struct {
-	Items map[string]*Captured470Nested0 `json:"Items" validate:"dive" velo:"dive"`
+type Captured183 struct {
+	Items map[string]*Captured182 `json:"Items" validate:"dive" velo:"dive"`
 }
 
-type Captured471Nested0 struct {
-	Count int `json:"Count" validate:"min=1" velo:"min=1"`
+type Rule328 struct {
+	Value map[string]*Captured182 `json:"value" velo:"dive"`
 }
 
-type Rule471 struct {
-	Value map[string]*Captured471Nested0 `json:"value" velo:"dive"`
-}
-
-type Captured472Nested0 struct {
+type Captured184 struct {
 	Data map[string][]string `json:"Data" validate:"dive,keys,max=1,endkeys" velo:"dive,keys,max=1,endkeys"`
 }
 
-type Rule473 struct {
+type Rule330 struct {
 	Value map[string][]string `json:"value" velo:"dive,keys,max=1,endkeys"`
 }
 
-type Captured474Nested0 struct {
-	Data map[string][]string `json:"Data" validate:"dive,keys,max=1,endkeys" velo:"dive,keys,max=1,endkeys"`
-}
-
-type Captured475Nested0 struct {
+type Captured185 struct {
 	Value string `json:"Value" validate:"max=5" velo:"max=5"`
 }
 
-type Captured475Nested1 struct {
-	Data map[string]Captured475Nested0 `json:"Data" validate:"dive" velo:"dive"`
+type Captured186 struct {
+	Data map[string]Captured185 `json:"Data" validate:"dive" velo:"dive"`
 }
 
-type Captured476Nested0 struct {
-	Value string `json:"Value" validate:"max=5" velo:"max=5"`
+type Rule332 struct {
+	Value map[string]Captured185 `json:"value" velo:"dive"`
 }
 
-type Rule476 struct {
-	Value map[string]Captured476Nested0 `json:"value" velo:"dive"`
-}
-
-type Captured477Nested0 struct {
+type Captured187 struct {
 	Value string `json:"Value" validate:"max=3" velo:"max=3"`
 }
 
-type Captured477Nested1 struct {
-	Data map[string]Captured477Nested0 `json:"Data" validate:"dive,keys,max=2,endkeys" velo:"dive,keys,max=2,endkeys"`
+type Captured188 struct {
+	Data map[string]Captured187 `json:"Data" validate:"dive,keys,max=2,endkeys" velo:"dive,keys,max=2,endkeys"`
 }
 
-type Captured478Nested0 struct {
-	Value string `json:"Value" validate:"max=3" velo:"max=3"`
+type Rule334 struct {
+	Value map[string]Captured187 `json:"value" velo:"dive,keys,max=2,endkeys"`
 }
 
-type Rule478 struct {
-	Value map[string]Captured478Nested0 `json:"value" velo:"dive,keys,max=2,endkeys"`
+type Captured189 struct {
+	Children map[int]Captured12 `json:"children" validate:"required,gt=0,dive" velo:"required,gt=0,dive"`
 }
 
-type Captured479Nested0 struct {
-	Value string `json:"Value" validate:"max=3" velo:"max=3"`
+type Rule336 struct {
+	Value map[int]Captured12 `json:"value" velo:"required,gt=0,dive"`
 }
 
-type Captured479Nested1 struct {
-	Data map[string]Captured479Nested0 `json:"Data" validate:"dive,keys,max=2,endkeys" velo:"dive,keys,max=2,endkeys"`
+type Rule337 struct {
+	Value map[int]Captured12 `json:"value" velo:"required"`
 }
 
-type Captured480Nested0 struct {
-	Value string `json:"Value" validate:"max=3" velo:"max=3"`
+type Rule338 struct {
+	Value map[int]Captured12 `json:"value" velo:"gt=0"`
 }
 
-type Rule480 struct {
-	Value map[string]Captured480Nested0 `json:"value" velo:"dive,keys,max=2,endkeys"`
-}
-
-type Captured481Nested0 struct {
-	Value string `json:"Value" validate:"max=3" velo:"max=3"`
-}
-
-type Captured481Nested1 struct {
-	Data map[string]Captured481Nested0 `json:"Data" validate:"dive,keys,max=2,endkeys" velo:"dive,keys,max=2,endkeys"`
-}
-
-type Captured482Nested0 struct {
-	Value string `json:"Value" validate:"max=3" velo:"max=3"`
-}
-
-type Rule482 struct {
-	Value map[string]Captured482Nested0 `json:"value" velo:"dive,keys,max=2,endkeys"`
-}
-
-type Captured483Nested0 struct {
-	Name string `json:"name" validate:"required" velo:"required"`
-}
-
-type Captured483Nested1 struct {
-	Children map[int]Captured483Nested0 `json:"children" validate:"required,gt=0,dive" velo:"required,gt=0,dive"`
-}
-
-type Captured484Nested0 struct {
-	Name string `json:"name" validate:"required" velo:"required"`
-}
-
-type Rule484 struct {
-	Value map[int]Captured484Nested0 `json:"value" velo:"required,gt=0,dive"`
-}
-
-type Captured485Nested0 struct {
-	Name string `json:"name" validate:"required" velo:"required"`
-}
-
-type Rule485 struct {
-	Value map[int]Captured485Nested0 `json:"value" velo:"required"`
-}
-
-type Captured486Nested0 struct {
-	Name string `json:"name" validate:"required" velo:"required"`
-}
-
-type Rule486 struct {
-	Value map[int]Captured486Nested0 `json:"value" velo:"gt=0"`
-}
-
-type Captured487Nested0 struct {
+type Captured190 struct {
 	Count int `json:"Count" validate:"gt=10" velo:"gt=10"`
 }
 
-type Captured487Nested1 struct {
-	Items map[string]*Captured487Nested0 `json:"Items" validate:"dive" velo:"dive"`
+type Captured191 struct {
+	Items map[string]*Captured190 `json:"Items" validate:"dive" velo:"dive"`
 }
 
-type Captured488Nested0 struct {
-	Count int `json:"Count" validate:"gt=10" velo:"gt=10"`
+type Rule340 struct {
+	Value map[string]*Captured190 `json:"value" velo:"dive"`
 }
 
-type Rule488 struct {
-	Value map[string]*Captured488Nested0 `json:"value" velo:"dive"`
-}
-
-type Captured489Nested0 struct {
+type Captured192 struct {
 	Name string `json:"Name" validate:"min=3" velo:"min=3"`
 }
 
-type Captured489Nested1 struct {
-	Stuff map[string]Captured489Nested0 `json:"Stuff" validate:"dive,keys,min=2,endkeys" velo:"dive,keys,min=2,endkeys"`
+type Captured193 struct {
+	Stuff map[string]Captured192 `json:"Stuff" validate:"dive,keys,min=2,endkeys" velo:"dive,keys,min=2,endkeys"`
 }
 
-type Captured490Nested0 struct {
-	Name string `json:"Name" validate:"min=3" velo:"min=3"`
+type Rule342 struct {
+	Value map[string]Captured192 `json:"value" velo:"dive,keys,min=2,endkeys"`
 }
 
-type Rule490 struct {
-	Value map[string]Captured490Nested0 `json:"value" velo:"dive,keys,min=2,endkeys"`
+type Captured194 struct {
+	Things map[string]Captured6 `json:"Things" validate:"dive,keys,min=3,endkeys" velo:"dive,keys,min=3,endkeys"`
 }
 
-type Captured491Nested0 struct {
-	Name string `json:"Name" validate:"required" velo:"required"`
+type Rule344 struct {
+	Value map[string]Captured6 `json:"value" velo:"dive,keys,min=3,endkeys"`
 }
 
-type Captured491Nested1 struct {
-	Things map[string]Captured491Nested0 `json:"Things" validate:"dive,keys,min=3,endkeys" velo:"dive,keys,min=3,endkeys"`
-}
-
-type Captured492Nested0 struct {
-	Name string `json:"Name" validate:"required" velo:"required"`
-}
-
-type Rule492 struct {
-	Value map[string]Captured492Nested0 `json:"value" velo:"dive,keys,min=3,endkeys"`
-}
-
-type Rule493 struct {
+type Rule345 struct {
 	Value time.Duration `json:"value" velo:"max=1h1m"`
 }
 
-type Rule494 struct {
+type Rule346 struct {
 	Value time.Duration `json:"value" velo:"omitempty,max=-1s"`
 }
 
-type Rule495 struct {
+type Rule347 struct {
 	Value time.Duration `json:"value" velo:"max=-1s"`
 }
 
-type Captured496Nested0 struct {
+type Captured195 struct {
 	Duration time.Duration `json:"Duration" validate:"max=1h1m" velo:"max=1h1m"`
 }
 
-type Captured497Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"max=1h1m" velo:"max=1h1m"`
-}
-
-type Captured498Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"max=1h1m" velo:"max=1h1m"`
-}
-
-type Captured499Nested0 struct {
+type Captured196 struct {
 	Duration time.Duration `json:"Duration" validate:"omitempty,max=-1s" velo:"omitempty,max=-1s"`
 }
 
-type Rule500 struct {
+type Rule350 struct {
 	Value time.Duration `json:"value" velo:"min=59m,max=1h1m"`
 }
 
-type Rule501 struct {
+type Rule351 struct {
 	Value time.Duration `json:"value" velo:"min=59m"`
 }
 
-type Rule502 struct {
+type Rule352 struct {
 	Value time.Duration `json:"value" velo:"omitempty,min=59m,max=1h1m"`
 }
 
-type Captured503Nested0 struct {
+type Captured197 struct {
 	Duration time.Duration `json:"Duration" validate:"min=59m,max=1h1m" velo:"min=59m,max=1h1m"`
 }
 
-type Captured504Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"min=59m,max=1h1m" velo:"min=59m,max=1h1m"`
-}
-
-type Captured505Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"min=59m,max=1h1m" velo:"min=59m,max=1h1m"`
-}
-
-type Captured506Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"min=59m,max=1h1m" velo:"min=59m,max=1h1m"`
-}
-
-type Captured507Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"min=59m,max=1h1m" velo:"min=59m,max=1h1m"`
-}
-
-type Captured508Nested0 struct {
+type Captured198 struct {
 	Duration time.Duration `json:"Duration" validate:"omitempty,min=59m,max=1h1m" velo:"omitempty,min=59m,max=1h1m"`
 }
 
-type Rule509 struct {
+type Rule355 struct {
 	Value time.Duration `json:"value" velo:"omitempty,min=59m"`
 }
 
-type Captured510Nested0 struct {
+type Captured199 struct {
 	Duration time.Duration `json:"Duration" validate:"min=59m" velo:"min=59m"`
 }
 
-type Captured511Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"min=59m" velo:"min=59m"`
-}
-
-type Captured512Nested0 struct {
-	Duration time.Duration `json:"Duration" validate:"min=59m" velo:"min=59m"`
-}
-
-type Captured513Nested0 struct {
+type Captured200 struct {
 	Duration time.Duration `json:"Duration" validate:"omitempty,min=59m" velo:"omitempty,min=59m"`
 }
 
-type Captured514Nested0 struct {
+type Captured201 struct {
 	String []string `json:"JSONString" validate:"dive,required" velo:"dive,required"`
 }
 
-type Captured514Nested1 struct {
-	Inner2 *Captured514Nested0 `json:"Inner2JSON" validate:"" velo:""`
+type Captured202 struct {
+	Inner2 *Captured201 `json:"Inner2JSON" validate:"" velo:""`
 }
 
-type Captured514Nested2 struct {
-	Inner1 *Captured514Nested1 `json:"Inner1JSON" validate:"" velo:""`
+type Captured203 struct {
+	Inner1 *Captured202 `json:"Inner1JSON" validate:"" velo:""`
 }
 
-type Rule515 struct {
+type Rule359 struct {
 	Value []string `json:"value" velo:"dive,required"`
 }
 
-type Captured516Nested0 struct {
-	String []string `json:"JSONString" validate:"dive,required" velo:"dive,required"`
-}
-
-type Captured516Nested1 struct {
-	Inner2 *Captured516Nested0 `json:"Inner2JSON" validate:"" velo:""`
-}
-
-type Captured516Nested2 struct {
-	Inner1 *Captured516Nested1 `json:"Inner1JSON" validate:"" velo:""`
-}
-
-type Captured517Nested0 struct {
+type Captured204 struct {
 	Field string `json:"Field" validate:"" velo:""`
 }
 
-type Captured517Nested1 struct {
-	Field  string             `json:"Field" validate:"" velo:""`
-	Nested Captured517Nested0 `json:"Nested" validate:"excluded_if=Field potato" velo:"excluded_if=Field potato"`
+type Captured205 struct {
+	Field  string      `json:"Field" validate:"" velo:""`
+	Nested Captured204 `json:"Nested" validate:"excluded_if=Field potato" velo:"excluded_if=Field potato"`
 }
 
-type Captured518Nested0 struct {
-	Field string `json:"Field" validate:"" velo:""`
+type Captured206 struct {
+	Field             string      `json:"context_Field" validate:"-" velo:"-"`
+	VeloCapturedValue Captured204 `json:"value" validate:"excluded_if=Field potato" velo:"excluded_if=Field potato"`
 }
 
-type Captured518Nested1 struct {
-	Field             string             `json:"context_Field" validate:"-" velo:"-"`
-	VeloCapturedValue Captured518Nested0 `json:"value" validate:"excluded_if=Field potato" velo:"excluded_if=Field potato"`
+type Captured207 struct {
+	Field  string      `json:"Field" validate:"" velo:""`
+	Nested Captured204 `json:"Nested" validate:"excluded_unless=Field potato" velo:"excluded_unless=Field potato"`
 }
 
-type Captured519Nested0 struct {
-	Field string `json:"Field" validate:"" velo:""`
+type Captured208 struct {
+	Field             string      `json:"context_Field" validate:"-" velo:"-"`
+	VeloCapturedValue Captured204 `json:"value" validate:"excluded_unless=Field potato" velo:"excluded_unless=Field potato"`
 }
 
-type Captured519Nested1 struct {
-	Field  string             `json:"Field" validate:"" velo:""`
-	Nested Captured519Nested0 `json:"Nested" validate:"excluded_if=Field potato" velo:"excluded_if=Field potato"`
-}
-
-type Captured520Nested0 struct {
-	Field string `json:"Field" validate:"" velo:""`
-}
-
-type Captured520Nested1 struct {
-	Field             string             `json:"context_Field" validate:"-" velo:"-"`
-	VeloCapturedValue Captured520Nested0 `json:"value" validate:"excluded_if=Field potato" velo:"excluded_if=Field potato"`
-}
-
-type Captured521Nested0 struct {
-	Field string `json:"Field" validate:"" velo:""`
-}
-
-type Captured521Nested1 struct {
-	Field  string             `json:"Field" validate:"" velo:""`
-	Nested Captured521Nested0 `json:"Nested" validate:"excluded_if=Field potato" velo:"excluded_if=Field potato"`
-}
-
-type Captured522Nested0 struct {
-	Field string `json:"Field" validate:"" velo:""`
-}
-
-type Captured522Nested1 struct {
-	Field             string             `json:"context_Field" validate:"-" velo:"-"`
-	VeloCapturedValue Captured522Nested0 `json:"value" validate:"excluded_if=Field potato" velo:"excluded_if=Field potato"`
-}
-
-type Captured523Nested0 struct {
-	Field string `json:"Field" validate:"" velo:""`
-}
-
-type Captured523Nested1 struct {
-	Field  string             `json:"Field" validate:"" velo:""`
-	Nested Captured523Nested0 `json:"Nested" validate:"excluded_unless=Field potato" velo:"excluded_unless=Field potato"`
-}
-
-type Captured524Nested0 struct {
-	Field string `json:"Field" validate:"" velo:""`
-}
-
-type Captured524Nested1 struct {
-	Field             string             `json:"context_Field" validate:"-" velo:"-"`
-	VeloCapturedValue Captured524Nested0 `json:"value" validate:"excluded_unless=Field potato" velo:"excluded_unless=Field potato"`
-}
-
-type Captured525Nested0 struct {
-	Field string `json:"Field" validate:"" velo:""`
-}
-
-type Captured525Nested1 struct {
-	Field  string             `json:"Field" validate:"" velo:""`
-	Nested Captured525Nested0 `json:"Nested" validate:"excluded_unless=Field potato" velo:"excluded_unless=Field potato"`
-}
-
-type Captured526Nested0 struct {
-	Field string `json:"Field" validate:"" velo:""`
-}
-
-type Captured526Nested1 struct {
-	Field             string             `json:"context_Field" validate:"-" velo:"-"`
-	VeloCapturedValue Captured526Nested0 `json:"value" validate:"excluded_unless=Field potato" velo:"excluded_unless=Field potato"`
-}
-
-type Captured527Nested0 struct {
-	Field string `json:"Field" validate:"" velo:""`
-}
-
-type Captured527Nested1 struct {
-	Field  string             `json:"Field" validate:"" velo:""`
-	Nested Captured527Nested0 `json:"Nested" validate:"excluded_unless=Field potato" velo:"excluded_unless=Field potato"`
-}
-
-type Captured528Nested0 struct {
-	Field string `json:"Field" validate:"" velo:""`
-}
-
-type Captured528Nested1 struct {
-	Field             string             `json:"context_Field" validate:"-" velo:"-"`
-	VeloCapturedValue Captured528Nested0 `json:"value" validate:"excluded_unless=Field potato" velo:"excluded_unless=Field potato"`
-}
-
-type Captured529Nested0 struct {
+type Captured209 struct {
 	Data string `json:"Data" validate:"" velo:""`
 }
 
-type Captured529Nested1 struct {
-	Inner *Captured529Nested0 `json:"Inner" validate:"omitempty" velo:"omitempty"`
+type Captured210 struct {
+	Inner *Captured209 `json:"Inner" validate:"omitempty" velo:"omitempty"`
 }
 
-type Captured530Nested0 struct {
-	Data string `json:"Data" validate:"" velo:""`
+type Rule365 struct {
+	Value *Captured209 `json:"value" velo:"omitempty"`
 }
 
-type Rule530 struct {
-	Value *Captured530Nested0 `json:"value" velo:"omitempty"`
+type Captured211 struct {
+	Inner2 *Captured209 `json:"Inner2" validate:"required" velo:"required"`
 }
 
-type Captured531Nested0 struct {
-	Data string `json:"Data" validate:"" velo:""`
+type Rule367 struct {
+	Value *Captured209 `json:"value" velo:"required"`
 }
 
-type Captured531Nested1 struct {
-	Inner *Captured531Nested0 `json:"Inner" validate:"omitempty" velo:"omitempty"`
+type Captured212 struct {
+	Inner3 *Captured209 `json:"Inner3" validate:"" velo:""`
 }
 
-type Captured532Nested0 struct {
-	Data string `json:"Data" validate:"" velo:""`
-}
-
-type Rule532 struct {
-	Value *Captured532Nested0 `json:"value" velo:"omitempty"`
-}
-
-type Captured533Nested0 struct {
-	Data string `json:"Data" validate:"" velo:""`
-}
-
-type Captured533Nested1 struct {
-	Inner2 *Captured533Nested0 `json:"Inner2" validate:"required" velo:"required"`
-}
-
-type Captured534Nested0 struct {
-	Data string `json:"Data" validate:"" velo:""`
-}
-
-type Rule534 struct {
-	Value *Captured534Nested0 `json:"value" velo:"required"`
-}
-
-type Captured535Nested0 struct {
-	Data string `json:"Data" validate:"" velo:""`
-}
-
-type Captured535Nested1 struct {
-	Inner2 *Captured535Nested0 `json:"Inner2" validate:"required" velo:"required"`
-}
-
-type Captured536Nested0 struct {
-	Data string `json:"Data" validate:"" velo:""`
-}
-
-type Rule536 struct {
-	Value *Captured536Nested0 `json:"value" velo:"required"`
-}
-
-type Captured537Nested0 struct {
-	Data string `json:"Data" validate:"" velo:""`
-}
-
-type Captured537Nested1 struct {
-	Inner3 *Captured537Nested0 `json:"Inner3" validate:"" velo:""`
-}
-
-type Captured538Nested0 struct {
+type Captured213 struct {
 	Inner4 any `velo:"-" validate:"-"`
 }
 
-type Captured539Nested0 struct {
+type Captured214 struct {
 	Test string `json:"Test" validate:"len=5" velo:"len=5"`
 }
 
-type Rule539 struct {
-	Value *Captured539Nested0 `json:"value" velo:"required"`
+type Rule370 struct {
+	Value *Captured214 `json:"value" velo:"required"`
 }
 
-type Captured540Nested0 struct {
-	Test string `json:"Test" validate:"len=5" velo:"len=5"`
-}
-
-type Rule540 struct {
-	Value *Captured540Nested0 `json:"value" velo:"required"`
-}
-
-type Captured541Nested0 struct {
-	Test string `json:"Test" validate:"len=5" velo:"len=5"`
-}
-
-type Rule541 struct {
-	Value *Captured541Nested0 `json:"value" velo:"required"`
-}
-
-type Captured542Nested0 struct {
-	Test string `json:"Test" validate:"len=5" velo:"len=5"`
-}
-
-type Rule542 struct {
-	Value *Captured542Nested0 `json:"value" velo:"required"`
-}
-
-type Rule543 struct {
+type Rule371 struct {
 	Value string `json:"value" velo:"number"`
 }
 
-type Rule544 struct {
+type Rule372 struct {
 	Value string `json:"value" velo:"numeric"`
 }
 
-type Rule545 struct {
+type Rule373 struct {
 	Value string `json:"value" velo:"omitempty,required,min=10"`
 }
 
-type Rule546 struct {
+type Rule374 struct {
 	Value string `json:"value" velo:"min=10"`
 }
 
-type Rule547 struct {
+type Rule375 struct {
 	Value *string `json:"value" velo:"omitempty,required,min=10"`
 }
 
-type Rule548 struct {
+type Rule376 struct {
 	Value *string `json:"value" velo:"required"`
 }
 
-type Rule549 struct {
+type Rule377 struct {
 	Value *string `json:"value" velo:"min=10"`
 }
 
-type Rule550 struct {
+type Rule378 struct {
 	Value string `json:"value" velo:"omitnil,required,min=10"`
 }
 
-type Rule551 struct {
+type Rule379 struct {
 	Value *string `json:"value" velo:"omitnil,required,min=10"`
 }
 
-type Captured552Nested0 struct {
+type Captured215 struct {
 	Str    string  `json:"Str" validate:"omitempty,min=10" velo:"omitempty,min=10"`
 	StrPtr *string `json:"StrPtr" validate:"omitempty,min=10" velo:"omitempty,min=10"`
 }
 
-type Rule553 struct {
+type Rule381 struct {
 	Value string `json:"value" velo:"omitempty,min=10"`
 }
 
-type Rule554 struct {
+type Rule382 struct {
 	Value *string `json:"value" velo:"omitempty,min=10"`
 }
 
-type Captured555Nested0 struct {
+type Captured216 struct {
 	Str    string  `json:"Str" validate:"omitzero,min=10" velo:"omitzero,min=10"`
 	StrPtr *string `json:"StrPtr" validate:"omitzero,min=10" velo:"omitzero,min=10"`
 }
 
-type Rule556 struct {
+type Rule384 struct {
 	Value string `json:"value" velo:"omitzero,min=10"`
 }
 
-type Rule557 struct {
+type Rule385 struct {
 	Value *string `json:"value" velo:"omitzero,min=10"`
 }
 
-type Captured558Nested0 struct {
-	Str    string  `json:"Str" validate:"omitempty,min=10" velo:"omitempty,min=10"`
-	StrPtr *string `json:"StrPtr" validate:"omitempty,min=10" velo:"omitempty,min=10"`
-}
-
-type Captured559Nested0 struct {
-	Str    string  `json:"Str" validate:"omitzero,min=10" velo:"omitzero,min=10"`
-	StrPtr *string `json:"StrPtr" validate:"omitzero,min=10" velo:"omitzero,min=10"`
-}
-
-type Captured560Nested0 struct {
-	Str    string  `json:"Str" validate:"omitempty,min=10" velo:"omitempty,min=10"`
-	StrPtr *string `json:"StrPtr" validate:"omitempty,min=10" velo:"omitempty,min=10"`
-}
-
-type Captured561Nested0 struct {
-	Str    string  `json:"Str" validate:"omitzero,min=10" velo:"omitzero,min=10"`
-	StrPtr *string `json:"StrPtr" validate:"omitzero,min=10" velo:"omitzero,min=10"`
-}
-
-type Captured562Nested0 struct {
-	Str    string  `json:"Str" validate:"omitempty,min=10" velo:"omitempty,min=10"`
-	StrPtr *string `json:"StrPtr" validate:"omitempty,min=10" velo:"omitempty,min=10"`
-}
-
-type Captured563Nested0 struct {
-	Str    string  `json:"Str" validate:"omitzero,min=10" velo:"omitzero,min=10"`
-	StrPtr *string `json:"StrPtr" validate:"omitzero,min=10" velo:"omitzero,min=10"`
-}
-
-type Captured564Nested0 struct {
+type Captured217 struct {
 	Data map[string]string `json:"Data" validate:"omitempty,min=2" velo:"omitempty,min=2"`
 }
 
-type Rule565 struct {
+type Rule387 struct {
 	Value map[string]string `json:"value" velo:"omitempty,min=2"`
 }
 
-type Rule566 struct {
+type Rule388 struct {
 	Value map[string]string `json:"value" velo:"min=2"`
 }
 
-type Captured567Nested0 struct {
+type Captured218 struct {
 	Data map[string]string `json:"Data" validate:"omitzero,min=2" velo:"omitzero,min=2"`
 }
 
-type Rule568 struct {
+type Rule390 struct {
 	Value map[string]string `json:"value" velo:"omitzero,min=2"`
 }
 
-type Captured569Nested0 struct {
-	Data map[string]string `json:"Data" validate:"omitempty,min=2" velo:"omitempty,min=2"`
-}
-
-type Captured570Nested0 struct {
-	Data map[string]string `json:"Data" validate:"omitzero,min=2" velo:"omitzero,min=2"`
-}
-
-type Captured571Nested0 struct {
-	Data map[string]string `json:"Data" validate:"omitempty,min=2" velo:"omitempty,min=2"`
-}
-
-type Captured572Nested0 struct {
-	Data map[string]string `json:"Data" validate:"omitzero,min=2" velo:"omitzero,min=2"`
-}
-
-type Captured573Nested0 struct {
-	Data map[string]string `json:"Data" validate:"omitempty,min=2" velo:"omitempty,min=2"`
-}
-
-type Captured574Nested0 struct {
-	Data map[string]string `json:"Data" validate:"omitzero,min=2" velo:"omitzero,min=2"`
-}
-
-type Captured575Nested0 struct {
+type Captured219 struct {
 	Data []string `json:"Data" validate:"omitempty,min=2" velo:"omitempty,min=2"`
 }
 
-type Rule576 struct {
+type Rule392 struct {
 	Value []string `json:"value" velo:"omitempty,min=2"`
 }
 
-type Rule577 struct {
+type Rule393 struct {
 	Value []string `json:"value" velo:"min=2"`
 }
 
-type Captured578Nested0 struct {
+type Captured220 struct {
 	Data []string `json:"Data" validate:"omitzero,min=2" velo:"omitzero,min=2"`
 }
 
-type Rule579 struct {
+type Rule395 struct {
 	Value []string `json:"value" velo:"omitzero,min=2"`
 }
 
-type Captured580Nested0 struct {
-	Data []string `json:"Data" validate:"omitempty,min=2" velo:"omitempty,min=2"`
-}
-
-type Captured581Nested0 struct {
-	Data []string `json:"Data" validate:"omitzero,min=2" velo:"omitzero,min=2"`
-}
-
-type Captured582Nested0 struct {
-	Data []string `json:"Data" validate:"omitempty,min=2" velo:"omitempty,min=2"`
-}
-
-type Captured583Nested0 struct {
-	Data []string `json:"Data" validate:"omitzero,min=2" velo:"omitzero,min=2"`
-}
-
-type Captured584Nested0 struct {
-	Data []string `json:"Data" validate:"omitempty,min=2" velo:"omitempty,min=2"`
-}
-
-type Captured585Nested0 struct {
-	Data []string `json:"Data" validate:"omitzero,min=2" velo:"omitzero,min=2"`
-}
-
-type Rule586 struct {
+type Rule396 struct {
 	Value string `json:"value" velo:"oneof=red|green"`
 }
 
-type Rule587 struct {
+type Rule397 struct {
 	Value string `json:"value" velo:"oneof=red green|blue"`
 }
 
-type Captured588Nested0 struct {
+type Captured221 struct {
 	MyInt *int `json:"MyInt" validate:"omitempty,gte=2,lte=255" velo:"omitempty,gte=2,lte=255"`
 }
 
-type Rule589 struct {
+type Rule399 struct {
 	Value *int `json:"value" velo:"omitempty,gte=2,lte=255"`
 }
 
-type Rule590 struct {
+type Rule400 struct {
 	Value *int `json:"value" velo:"gte=2"`
 }
 
-type Rule591 struct {
+type Rule401 struct {
 	Value *int `json:"value" velo:"lte=255"`
 }
 
-type Captured592Nested0 struct {
-	MyInt *int `json:"MyInt" validate:"omitempty,gte=2,lte=255" velo:"omitempty,gte=2,lte=255"`
-}
-
-type Captured593Nested0 struct {
-	MyInt *int `json:"MyInt" validate:"omitempty,gte=2,lte=255" velo:"omitempty,gte=2,lte=255"`
-}
-
-type Captured594Nested0 struct {
-	MyInt *int `json:"MyInt" validate:"omitempty,gte=2,lte=255" velo:"omitempty,gte=2,lte=255"`
-}
-
-type Captured595Nested0 struct {
-	MyInt *int `json:"MyInt" validate:"omitempty,gte=2,lte=255" velo:"omitempty,gte=2,lte=255"`
-}
-
-type Rule596 struct {
+type Rule402 struct {
 	Value string `json:"value" velo:"printascii"`
 }
 
-type Captured597Nested0 struct {
+type Captured222 struct {
 	Name string `json:"Name" validate:"required" velo:"required"`
 	Age  int    `json:"Age" validate:"" velo:""`
 }
 
-type Captured598Nested0 struct {
+type Captured223 struct {
 	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"required_if=FieldE test" velo:"required_if=FieldE test"`
 }
 
-type Captured599Nested0 struct {
+type Captured224 struct {
 	Field1            string  `json:"context_Field1" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"required_if=Field1 test" velo:"required_if=Field1 test"`
 }
 
-type Captured600Nested0 struct {
+type Captured225 struct {
 	Field2            *string           `json:"context_Field2" validate:"-" velo:"-"`
 	VeloCapturedValue map[string]string `json:"value" validate:"required_if=Field2 test" velo:"required_if=Field2 test"`
 }
 
-type Captured601Nested0 struct {
+type Captured226 struct {
 	Field3            map[string]string `json:"context_Field3" validate:"-" velo:"-"`
 	VeloCapturedValue string            `json:"value" validate:"required_if=Field3 1" velo:"required_if=Field3 1"`
 }
 
-type Captured602Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
+type Captured227 struct {
+	Inner             *Captured39 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue int         `json:"value" validate:"required_if=Inner.Field test" velo:"required_if=Inner.Field test"`
 }
 
-type Captured602Nested1 struct {
-	Inner             *Captured602Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue int                 `json:"value" validate:"required_if=Inner.Field test" velo:"required_if=Inner.Field test"`
+type Captured228 struct {
+	Field1            string     `json:"context_Field1" validate:"-" velo:"-"`
+	VeloCapturedValue Captured39 `json:"value" validate:"required_if=Field1 test" velo:"required_if=Field1 test"`
 }
 
-type Captured603Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
+type Captured229 struct {
+	Field1            string      `json:"context_Field1" validate:"-" velo:"-"`
+	VeloCapturedValue *Captured39 `json:"value" validate:"required_if=Field1 test" velo:"required_if=Field1 test"`
 }
 
-type Captured603Nested1 struct {
-	Field1            string             `json:"context_Field1" validate:"-" velo:"-"`
-	VeloCapturedValue Captured603Nested0 `json:"value" validate:"required_if=Field1 test" velo:"required_if=Field1 test"`
+type Captured230 struct {
+	Inner             *Captured39 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"required_if=Inner.Field test" velo:"required_if=Inner.Field test"`
 }
 
-type Captured604Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
+type Captured231 struct {
+	Inner2            *Captured39 `json:"context_Inner2" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"required_if=Inner2.Field test" velo:"required_if=Inner2.Field test"`
 }
 
-type Captured604Nested1 struct {
-	Field1            string              `json:"context_Field1" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured604Nested0 `json:"value" validate:"required_if=Field1 test" velo:"required_if=Field1 test"`
+type Captured232 struct {
+	Field2            *string    `json:"context_Field2" validate:"-" velo:"-"`
+	VeloCapturedValue Captured39 `json:"value" validate:"required_if=Field2 test" velo:"required_if=Field2 test"`
 }
 
-type Captured605Nested0 struct {
-	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"required_if=FieldE test" velo:"required_if=FieldE test"`
+type Captured233 struct {
+	Field2            *string     `json:"context_Field2" validate:"-" velo:"-"`
+	VeloCapturedValue *Captured39 `json:"value" validate:"required_if=Field2 test" velo:"required_if=Field2 test"`
 }
 
-type Captured606Nested0 struct {
-	Field1            string  `json:"context_Field1" validate:"-" velo:"-"`
-	VeloCapturedValue *string `json:"value" validate:"required_if=Field1 test" velo:"required_if=Field1 test"`
-}
-
-type Captured607Nested0 struct {
-	Field2            *string           `json:"context_Field2" validate:"-" velo:"-"`
-	VeloCapturedValue map[string]string `json:"value" validate:"required_if=Field2 test" velo:"required_if=Field2 test"`
-}
-
-type Captured608Nested0 struct {
-	Field3            map[string]string `json:"context_Field3" validate:"-" velo:"-"`
-	VeloCapturedValue string            `json:"value" validate:"required_if=Field3 1" velo:"required_if=Field3 1"`
-}
-
-type Captured609Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured609Nested1 struct {
-	Inner             *Captured609Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"required_if=Inner.Field test" velo:"required_if=Inner.Field test"`
-}
-
-type Captured610Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured610Nested1 struct {
-	Inner2            *Captured610Nested0 `json:"context_Inner2" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"required_if=Inner2.Field test" velo:"required_if=Inner2.Field test"`
-}
-
-type Captured611Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured611Nested1 struct {
-	Field2            *string            `json:"context_Field2" validate:"-" velo:"-"`
-	VeloCapturedValue Captured611Nested0 `json:"value" validate:"required_if=Field2 test" velo:"required_if=Field2 test"`
-}
-
-type Captured612Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured612Nested1 struct {
-	Field2            *string             `json:"context_Field2" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured612Nested0 `json:"value" validate:"required_if=Field2 test" velo:"required_if=Field2 test"`
-}
-
-type Captured613Nested0 struct {
+type Captured234 struct {
 	Field1 string `json:"Field1" validate:"required_if=Field2 val1 Field3 val2" velo:"required_if=Field2 val1 Field3 val2"`
 	Field2 string `json:"Field2" validate:"" velo:""`
 	Field3 string `json:"Field3" validate:"" velo:""`
 }
 
-type Captured614Nested0 struct {
+type Captured235 struct {
 	Field2            string `json:"context_Field2" validate:"-" velo:"-"`
 	Field3            string `json:"context_Field3" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"required_if=Field2 val1 Field3 val2" velo:"required_if=Field2 val1 Field3 val2"`
 }
 
-type Captured615Nested0 struct {
+type Captured236 struct {
 	Text string         `json:"Text" validate:"required_if=Data nil" velo:"required_if=Data nil"`
 	Data map[string]any `json:"Data" validate:"required_if=Text nil" velo:"required_if=Text nil"`
 }
 
-type Captured616Nested0 struct {
+type Captured237 struct {
 	Data              map[string]any `json:"context_Data" validate:"-" velo:"-"`
 	VeloCapturedValue string         `json:"value" validate:"required_if=Data nil" velo:"required_if=Data nil"`
 }
 
-type Captured617Nested0 struct {
+type Captured238 struct {
 	Text              string         `json:"context_Text" validate:"-" velo:"-"`
 	VeloCapturedValue map[string]any `json:"value" validate:"required_if=Text nil" velo:"required_if=Text nil"`
 }
 
-type Captured618Nested0 struct {
-	Text string         `json:"Text" validate:"required_if=Data nil" velo:"required_if=Data nil"`
-	Data map[string]any `json:"Data" validate:"required_if=Text nil" velo:"required_if=Text nil"`
-}
-
-type Captured619Nested0 struct {
-	Data              map[string]any `json:"context_Data" validate:"-" velo:"-"`
-	VeloCapturedValue string         `json:"value" validate:"required_if=Data nil" velo:"required_if=Data nil"`
-}
-
-type Captured620Nested0 struct {
-	Text              string         `json:"context_Text" validate:"-" velo:"-"`
-	VeloCapturedValue map[string]any `json:"value" validate:"required_if=Text nil" velo:"required_if=Text nil"`
-}
-
-type Captured621Nested0 struct {
-	Text string         `json:"Text" validate:"required_if=Data nil" velo:"required_if=Data nil"`
-	Data map[string]any `json:"Data" validate:"required_if=Text nil" velo:"required_if=Text nil"`
-}
-
-type Captured622Nested0 struct {
-	Data              map[string]any `json:"context_Data" validate:"-" velo:"-"`
-	VeloCapturedValue string         `json:"value" validate:"required_if=Data nil" velo:"required_if=Data nil"`
-}
-
-type Captured623Nested0 struct {
-	Text              string         `json:"context_Text" validate:"-" velo:"-"`
-	VeloCapturedValue map[string]any `json:"value" validate:"required_if=Text nil" velo:"required_if=Text nil"`
-}
-
-type Captured624Nested0 struct {
-	Text string         `json:"Text" validate:"required_if=Data nil" velo:"required_if=Data nil"`
-	Data map[string]any `json:"Data" validate:"required_if=Text nil" velo:"required_if=Text nil"`
-}
-
-type Captured625Nested0 struct {
-	Data              map[string]any `json:"context_Data" validate:"-" velo:"-"`
-	VeloCapturedValue string         `json:"value" validate:"required_if=Data nil" velo:"required_if=Data nil"`
-}
-
-type Captured626Nested0 struct {
-	Text              string         `json:"context_Text" validate:"-" velo:"-"`
-	VeloCapturedValue map[string]any `json:"value" validate:"required_if=Text nil" velo:"required_if=Text nil"`
-}
-
-type Captured627Nested0 struct {
-	Text string         `json:"Text" validate:"required_if=Data nil" velo:"required_if=Data nil"`
-	Data map[string]any `json:"Data" validate:"required_if=Text nil" velo:"required_if=Text nil"`
-}
-
-type Captured628Nested0 struct {
-	Data              map[string]any `json:"context_Data" validate:"-" velo:"-"`
-	VeloCapturedValue string         `json:"value" validate:"required_if=Data nil" velo:"required_if=Data nil"`
-}
-
-type Captured629Nested0 struct {
-	Text              string         `json:"context_Text" validate:"-" velo:"-"`
-	VeloCapturedValue map[string]any `json:"value" validate:"required_if=Text nil" velo:"required_if=Text nil"`
-}
-
-type Captured630Nested0 struct {
-	Text string         `json:"Text" validate:"required_if=Data nil" velo:"required_if=Data nil"`
-	Data map[string]any `json:"Data" validate:"required_if=Text nil" velo:"required_if=Text nil"`
-}
-
-type Captured631Nested0 struct {
-	Data              map[string]any `json:"context_Data" validate:"-" velo:"-"`
-	VeloCapturedValue string         `json:"value" validate:"required_if=Data nil" velo:"required_if=Data nil"`
-}
-
-type Captured632Nested0 struct {
-	Text              string         `json:"context_Text" validate:"-" velo:"-"`
-	VeloCapturedValue map[string]any `json:"value" validate:"required_if=Text nil" velo:"required_if=Text nil"`
-}
-
-type Captured633Nested0 struct {
+type Captured239 struct {
 	Bool *bool `json:"Bool" validate:"required" velo:"required"`
 }
 
-type Captured634Nested0 struct {
-	Bool *bool `json:"Bool" validate:"required" velo:"required"`
-}
-
-type Captured635Nested0 struct {
-	Bool *bool `json:"Bool" validate:"required" velo:"required"`
-}
-
-type Captured636Nested0 struct {
+type Captured240 struct {
 	Bool bool `json:"Bool" validate:"required" velo:"required"`
 }
 
-type Rule637 struct {
+type Rule422 struct {
 	Value bool `json:"value" velo:"required"`
 }
 
-type Captured638Nested0 struct {
-	Bool bool `json:"Bool" validate:"required" velo:"required"`
-}
-
-type Captured639Nested0 struct {
+type Captured241 struct {
 	Arr []string `json:"Arr" validate:"required" velo:"required"`
 }
 
-type Captured640Nested0 struct {
-	Arr []string `json:"Arr" validate:"required" velo:"required"`
-}
-
-type Captured641Nested0 struct {
+type Captured242 struct {
 	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"required_unless=FieldE test" velo:"required_unless=FieldE test"`
 }
 
-type Captured642Nested0 struct {
+type Captured243 struct {
 	Field1            string  `json:"context_Field1" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"required_unless=Field1 test" velo:"required_unless=Field1 test"`
 }
 
-type Captured643Nested0 struct {
+type Captured244 struct {
 	Field2            *string           `json:"context_Field2" validate:"-" velo:"-"`
 	VeloCapturedValue map[string]string `json:"value" validate:"required_unless=Field2 test" velo:"required_unless=Field2 test"`
 }
 
-type Captured644Nested0 struct {
+type Captured245 struct {
 	Field3            map[string]string `json:"context_Field3" validate:"-" velo:"-"`
 	VeloCapturedValue string            `json:"value" validate:"required_unless=Field3 1" velo:"required_unless=Field3 1"`
 }
 
-type Captured645Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
+type Captured246 struct {
+	Inner             *Captured39 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue int         `json:"value" validate:"required_unless=Inner.Field test" velo:"required_unless=Inner.Field test"`
 }
 
-type Captured645Nested1 struct {
-	Inner             *Captured645Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue int                 `json:"value" validate:"required_unless=Inner.Field test" velo:"required_unless=Inner.Field test"`
-}
-
-type Rule646 struct {
+type Rule429 struct {
 	Value bool `json:"value" velo:"omitempty"`
 }
 
-type Captured647Nested0 struct {
+type Captured247 struct {
 	Field9            bool   `json:"context_Field9" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"required_unless=Field9 true" velo:"required_unless=Field9 true"`
 }
 
-type Captured648Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
+type Captured248 struct {
+	Field9            bool       `json:"context_Field9" validate:"-" velo:"-"`
+	VeloCapturedValue Captured39 `json:"value" validate:"required_unless=Field9 true" velo:"required_unless=Field9 true"`
 }
 
-type Captured648Nested1 struct {
-	Field9            bool               `json:"context_Field9" validate:"-" velo:"-"`
-	VeloCapturedValue Captured648Nested0 `json:"value" validate:"required_unless=Field9 true" velo:"required_unless=Field9 true"`
+type Captured249 struct {
+	Field9            bool        `json:"context_Field9" validate:"-" velo:"-"`
+	VeloCapturedValue *Captured39 `json:"value" validate:"required_unless=Field9 true" velo:"required_unless=Field9 true"`
 }
 
-type Captured649Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured649Nested1 struct {
-	Field9            bool                `json:"context_Field9" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured649Nested0 `json:"value" validate:"required_unless=Field9 true" velo:"required_unless=Field9 true"`
-}
-
-type Captured650Nested0 struct {
-	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"required_unless=FieldE test" velo:"required_unless=FieldE test"`
-}
-
-type Captured651Nested0 struct {
-	Field1            string  `json:"context_Field1" validate:"-" velo:"-"`
-	VeloCapturedValue *string `json:"value" validate:"required_unless=Field1 test" velo:"required_unless=Field1 test"`
-}
-
-type Captured652Nested0 struct {
-	Field2            *string           `json:"context_Field2" validate:"-" velo:"-"`
-	VeloCapturedValue map[string]string `json:"value" validate:"required_unless=Field2 test" velo:"required_unless=Field2 test"`
-}
-
-type Captured653Nested0 struct {
+type Captured250 struct {
 	Field3            map[string]string `json:"context_Field3" validate:"-" velo:"-"`
 	VeloCapturedValue string            `json:"value" validate:"required_unless=Field3 0" velo:"required_unless=Field3 0"`
 }
 
-type Captured654Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
+type Captured251 struct {
+	Inner             *Captured39 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"required_unless=Inner.Field test" velo:"required_unless=Inner.Field test"`
 }
 
-type Captured654Nested1 struct {
-	Inner             *Captured654Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"required_unless=Inner.Field test" velo:"required_unless=Inner.Field test"`
+type Captured252 struct {
+	Inner2            *Captured39 `json:"context_Inner2" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"required_unless=Inner2.Field test" velo:"required_unless=Inner2.Field test"`
 }
 
-type Captured655Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured655Nested1 struct {
-	Inner2            *Captured655Nested0 `json:"context_Inner2" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"required_unless=Inner2.Field test" velo:"required_unless=Inner2.Field test"`
-}
-
-type Captured656Nested0 struct {
+type Captured253 struct {
 	Field8            bool   `json:"context_Field8" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"required_unless=Field8 true" velo:"required_unless=Field8 true"`
 }
 
-type Captured657Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
+type Captured254 struct {
+	Field9            string     `json:"context_Field9" validate:"-" velo:"-"`
+	VeloCapturedValue Captured39 `json:"value" validate:"required_unless=Field9 true" velo:"required_unless=Field9 true"`
 }
 
-type Captured657Nested1 struct {
-	Field9            string             `json:"context_Field9" validate:"-" velo:"-"`
-	VeloCapturedValue Captured657Nested0 `json:"value" validate:"required_unless=Field9 true" velo:"required_unless=Field9 true"`
+type Captured255 struct {
+	Field9            string      `json:"context_Field9" validate:"-" velo:"-"`
+	VeloCapturedValue *Captured39 `json:"value" validate:"required_unless=Field9 true" velo:"required_unless=Field9 true"`
 }
 
-type Captured658Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured658Nested1 struct {
-	Field9            string              `json:"context_Field9" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured658Nested0 `json:"value" validate:"required_unless=Field9 true" velo:"required_unless=Field9 true"`
-}
-
-type Captured659Nested0 struct {
+type Captured256 struct {
 	Field1 string `json:"Field1" validate:"required_unless=Field2 value1 Field2 value2" velo:"required_unless=Field2 value1 Field2 value2"`
 	Field2 string `json:"Field2" validate:"" velo:""`
 }
 
-type Captured660Nested0 struct {
+type Captured257 struct {
 	Field2            string `json:"context_Field2" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"required_unless=Field2 value1 Field2 value2" velo:"required_unless=Field2 value1 Field2 value2"`
 }
 
-type Captured661Nested0 struct {
-	Field1 string `json:"Field1" validate:"required_unless=Field2 value1 Field2 value2" velo:"required_unless=Field2 value1 Field2 value2"`
-	Field2 string `json:"Field2" validate:"" velo:""`
-}
-
-type Captured662Nested0 struct {
-	Field2            string `json:"context_Field2" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"required_unless=Field2 value1 Field2 value2" velo:"required_unless=Field2 value1 Field2 value2"`
-}
-
-type Captured663Nested0 struct {
-	Field1 string `json:"Field1" validate:"required_unless=Field2 value1 Field2 value2" velo:"required_unless=Field2 value1 Field2 value2"`
-	Field2 string `json:"Field2" validate:"" velo:""`
-}
-
-type Captured664Nested0 struct {
-	Field2            string `json:"context_Field2" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"required_unless=Field2 value1 Field2 value2" velo:"required_unless=Field2 value1 Field2 value2"`
-}
-
-type Captured665Nested0 struct {
+type Captured258 struct {
 	Field1 int    `json:"Field1" validate:"" velo:""`
 	Field2 string `json:"Field2" validate:"required_unless=Field1 1 Field1 2" velo:"required_unless=Field1 1 Field1 2"`
 	Field3 int    `json:"Field3" validate:"" velo:""`
 	Field4 string `json:"Field4" validate:"required_unless=Field3 1 Field3 2" velo:"required_unless=Field3 1 Field3 2"`
 }
 
-type Captured666Nested0 struct {
+type Captured259 struct {
 	Field1            int    `json:"context_Field1" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"required_unless=Field1 1 Field1 2" velo:"required_unless=Field1 1 Field1 2"`
 }
 
-type Captured667Nested0 struct {
+type Captured260 struct {
 	Field3            int    `json:"context_Field3" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"required_unless=Field3 1 Field3 2" velo:"required_unless=Field3 1 Field3 2"`
 }
 
-type Captured668Nested0 struct {
+type Captured261 struct {
 	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"required_with=FieldE" velo:"required_with=FieldE"`
 }
 
-type Captured669Nested0 struct {
+type Captured262 struct {
 	Field1            string  `json:"context_Field1" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"required_with=Field1" velo:"required_with=Field1"`
 }
 
-type Captured670Nested0 struct {
+type Captured263 struct {
 	Field2            *string           `json:"context_Field2" validate:"-" velo:"-"`
 	VeloCapturedValue map[string]string `json:"value" validate:"required_with=Field2" velo:"required_with=Field2"`
 }
 
-type Captured671Nested0 struct {
+type Captured264 struct {
 	Field3            map[string]string `json:"context_Field3" validate:"-" velo:"-"`
 	VeloCapturedValue string            `json:"value" validate:"required_with=Field3" velo:"required_with=Field3"`
 }
 
-type Captured672Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
+type Captured265 struct {
+	Field2            *string    `json:"context_Field2" validate:"-" velo:"-"`
+	VeloCapturedValue Captured39 `json:"value" validate:"required_with=Field2" velo:"required_with=Field2"`
 }
 
-type Captured672Nested1 struct {
-	Field2            *string            `json:"context_Field2" validate:"-" velo:"-"`
-	VeloCapturedValue Captured672Nested0 `json:"value" validate:"required_with=Field2" velo:"required_with=Field2"`
+type Captured266 struct {
+	Field2            *string     `json:"context_Field2" validate:"-" velo:"-"`
+	VeloCapturedValue *Captured39 `json:"value" validate:"required_with=Field2" velo:"required_with=Field2"`
 }
 
-type Captured673Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
+type Captured267 struct {
+	Inner             *Captured39 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"required_with=Inner.Field" velo:"required_with=Inner.Field"`
 }
 
-type Captured673Nested1 struct {
-	Field2            *string             `json:"context_Field2" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured673Nested0 `json:"value" validate:"required_with=Field2" velo:"required_with=Field2"`
+type Captured268 struct {
+	Inner2            *Captured39 `json:"context_Inner2" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"required_with=Inner2.Field" velo:"required_with=Inner2.Field"`
 }
 
-type Captured674Nested0 struct {
-	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"required_with=FieldE" velo:"required_with=FieldE"`
+type Captured269 struct {
+	Inner   *Captured39       `json:"Inner" validate:"" velo:""`
+	FieldE  string            `json:"field_e" validate:"omitempty" velo:"omitempty"`
+	FieldER string            `json:"field_er" validate:"required_with_all=FieldE" velo:"required_with_all=FieldE"`
+	Field1  string            `json:"field_1" validate:"omitempty" velo:"omitempty"`
+	Field2  *string           `json:"field_2" validate:"required_with_all=Field1" velo:"required_with_all=Field1"`
+	Field3  map[string]string `json:"field_3" validate:"required_with_all=Field2" velo:"required_with_all=Field2"`
+	Field4  string            `json:"field_4" validate:"required_with_all=Field3" velo:"required_with_all=Field3"`
+	Field5  string            `json:"field_5" validate:"required_with_all=Inner.Field" velo:"required_with_all=Inner.Field"`
+	Field6  Captured39        `json:"field_6" validate:"required_with_all=Field1 Field2" velo:"required_with_all=Field1 Field2"`
+	Field7  *Captured39       `json:"field_7" validate:"required_with_all=Field1 Field2" velo:"required_with_all=Field1 Field2"`
 }
 
-type Captured675Nested0 struct {
-	Field1            string  `json:"context_Field1" validate:"-" velo:"-"`
-	VeloCapturedValue *string `json:"value" validate:"required_with=Field1" velo:"required_with=Field1"`
-}
-
-type Captured676Nested0 struct {
-	Field2            *string           `json:"context_Field2" validate:"-" velo:"-"`
-	VeloCapturedValue map[string]string `json:"value" validate:"required_with=Field2" velo:"required_with=Field2"`
-}
-
-type Captured677Nested0 struct {
-	Field3            map[string]string `json:"context_Field3" validate:"-" velo:"-"`
-	VeloCapturedValue string            `json:"value" validate:"required_with=Field3" velo:"required_with=Field3"`
-}
-
-type Captured678Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured678Nested1 struct {
-	Inner             *Captured678Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"required_with=Inner.Field" velo:"required_with=Inner.Field"`
-}
-
-type Captured679Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured679Nested1 struct {
-	Inner2            *Captured679Nested0 `json:"context_Inner2" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"required_with=Inner2.Field" velo:"required_with=Inner2.Field"`
-}
-
-type Captured680Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured680Nested1 struct {
-	Field2            *string            `json:"context_Field2" validate:"-" velo:"-"`
-	VeloCapturedValue Captured680Nested0 `json:"value" validate:"required_with=Field2" velo:"required_with=Field2"`
-}
-
-type Captured681Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured681Nested1 struct {
-	Field2            *string             `json:"context_Field2" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured681Nested0 `json:"value" validate:"required_with=Field2" velo:"required_with=Field2"`
-}
-
-type Captured682Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured682Nested1 struct {
-	Inner   *Captured682Nested0 `json:"Inner" validate:"" velo:""`
-	FieldE  string              `json:"field_e" validate:"omitempty" velo:"omitempty"`
-	FieldER string              `json:"field_er" validate:"required_with_all=FieldE" velo:"required_with_all=FieldE"`
-	Field1  string              `json:"field_1" validate:"omitempty" velo:"omitempty"`
-	Field2  *string             `json:"field_2" validate:"required_with_all=Field1" velo:"required_with_all=Field1"`
-	Field3  map[string]string   `json:"field_3" validate:"required_with_all=Field2" velo:"required_with_all=Field2"`
-	Field4  string              `json:"field_4" validate:"required_with_all=Field3" velo:"required_with_all=Field3"`
-	Field5  string              `json:"field_5" validate:"required_with_all=Inner.Field" velo:"required_with_all=Inner.Field"`
-	Field6  Captured682Nested0  `json:"field_6" validate:"required_with_all=Field1 Field2" velo:"required_with_all=Field1 Field2"`
-	Field7  *Captured682Nested0 `json:"field_7" validate:"required_with_all=Field1 Field2" velo:"required_with_all=Field1 Field2"`
-}
-
-type Captured683Nested0 struct {
+type Captured270 struct {
 	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"required_with_all=FieldE" velo:"required_with_all=FieldE"`
 }
 
-type Captured684Nested0 struct {
+type Captured271 struct {
 	Field1            string  `json:"context_Field1" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"required_with_all=Field1" velo:"required_with_all=Field1"`
 }
 
-type Captured685Nested0 struct {
+type Captured272 struct {
 	Field2            *string           `json:"context_Field2" validate:"-" velo:"-"`
 	VeloCapturedValue map[string]string `json:"value" validate:"required_with_all=Field2" velo:"required_with_all=Field2"`
 }
 
-type Captured686Nested0 struct {
+type Captured273 struct {
 	Field3            map[string]string `json:"context_Field3" validate:"-" velo:"-"`
 	VeloCapturedValue string            `json:"value" validate:"required_with_all=Field3" velo:"required_with_all=Field3"`
 }
 
-type Captured687Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
+type Captured274 struct {
+	Inner             *Captured39 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"required_with_all=Inner.Field" velo:"required_with_all=Inner.Field"`
 }
 
-type Captured687Nested1 struct {
-	Inner             *Captured687Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"required_with_all=Inner.Field" velo:"required_with_all=Inner.Field"`
+type Captured275 struct {
+	Field1            string     `json:"context_Field1" validate:"-" velo:"-"`
+	Field2            *string    `json:"context_Field2" validate:"-" velo:"-"`
+	VeloCapturedValue Captured39 `json:"value" validate:"required_with_all=Field1 Field2" velo:"required_with_all=Field1 Field2"`
 }
 
-type Captured688Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
+type Captured276 struct {
+	Field1            string      `json:"context_Field1" validate:"-" velo:"-"`
+	Field2            *string     `json:"context_Field2" validate:"-" velo:"-"`
+	VeloCapturedValue *Captured39 `json:"value" validate:"required_with_all=Field1 Field2" velo:"required_with_all=Field1 Field2"`
 }
 
-type Captured688Nested1 struct {
-	Field1            string             `json:"context_Field1" validate:"-" velo:"-"`
-	Field2            *string            `json:"context_Field2" validate:"-" velo:"-"`
-	VeloCapturedValue Captured688Nested0 `json:"value" validate:"required_with_all=Field1 Field2" velo:"required_with_all=Field1 Field2"`
+type Captured277 struct {
+	Field2            *string     `json:"context_Field2" validate:"-" velo:"-"`
+	Inner             *Captured39 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"required_with_all=Inner.Field Field2" velo:"required_with_all=Inner.Field Field2"`
 }
 
-type Captured689Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
+type Captured278 struct {
+	Field2            *string     `json:"context_Field2" validate:"-" velo:"-"`
+	Inner2            *Captured39 `json:"context_Inner2" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"required_with_all=Inner2.Field Field2" velo:"required_with_all=Inner2.Field Field2"`
 }
 
-type Captured689Nested1 struct {
-	Field1            string              `json:"context_Field1" validate:"-" velo:"-"`
-	Field2            *string             `json:"context_Field2" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured689Nested0 `json:"value" validate:"required_with_all=Field1 Field2" velo:"required_with_all=Field1 Field2"`
+type Captured279 struct {
+	Field2            *string     `json:"context_Field2" validate:"-" velo:"-"`
+	Inner             *Captured39 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue Captured39  `json:"value" validate:"required_with_all=Inner.Field Field2" velo:"required_with_all=Inner.Field Field2"`
 }
 
-type Captured690Nested0 struct {
-	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"required_with_all=FieldE" velo:"required_with_all=FieldE"`
+type Captured280 struct {
+	Field2            *string     `json:"context_Field2" validate:"-" velo:"-"`
+	Inner             *Captured39 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue *Captured39 `json:"value" validate:"required_with_all=Inner.Field Field2" velo:"required_with_all=Inner.Field Field2"`
 }
 
-type Captured691Nested0 struct {
-	Field1            string  `json:"context_Field1" validate:"-" velo:"-"`
-	VeloCapturedValue *string `json:"value" validate:"required_with_all=Field1" velo:"required_with_all=Field1"`
+type Captured281 struct {
+	Inner  *Captured39       `json:"Inner" validate:"" velo:""`
+	Field1 string            `json:"field_1" validate:"omitempty" velo:"omitempty"`
+	Field2 *string           `json:"field_2" validate:"required_without=Field1" velo:"required_without=Field1"`
+	Field3 map[string]string `json:"field_3" validate:"required_without=Field2" velo:"required_without=Field2"`
+	Field4 string            `json:"field_4" validate:"required_without=Field3" velo:"required_without=Field3"`
+	Field5 string            `json:"field_5" validate:"required_without=Field3" velo:"required_without=Field3"`
+	Field6 Captured39        `json:"field_6" validate:"required_without=Field1" velo:"required_without=Field1"`
+	Field7 *Captured39       `json:"field_7" validate:"required_without=Field1" velo:"required_without=Field1"`
 }
 
-type Captured692Nested0 struct {
-	Field2            *string           `json:"context_Field2" validate:"-" velo:"-"`
-	VeloCapturedValue map[string]string `json:"value" validate:"required_with_all=Field2" velo:"required_with_all=Field2"`
-}
-
-type Captured693Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured693Nested1 struct {
-	Field2            *string             `json:"context_Field2" validate:"-" velo:"-"`
-	Inner             *Captured693Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"required_with_all=Inner.Field Field2" velo:"required_with_all=Inner.Field Field2"`
-}
-
-type Captured694Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured694Nested1 struct {
-	Field2            *string             `json:"context_Field2" validate:"-" velo:"-"`
-	Inner2            *Captured694Nested0 `json:"context_Inner2" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"required_with_all=Inner2.Field Field2" velo:"required_with_all=Inner2.Field Field2"`
-}
-
-type Captured695Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured695Nested1 struct {
-	Field2            *string             `json:"context_Field2" validate:"-" velo:"-"`
-	Inner             *Captured695Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue Captured695Nested0  `json:"value" validate:"required_with_all=Inner.Field Field2" velo:"required_with_all=Inner.Field Field2"`
-}
-
-type Captured696Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured696Nested1 struct {
-	Field2            *string             `json:"context_Field2" validate:"-" velo:"-"`
-	Inner             *Captured696Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured696Nested0 `json:"value" validate:"required_with_all=Inner.Field Field2" velo:"required_with_all=Inner.Field Field2"`
-}
-
-type Captured697Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured697Nested1 struct {
-	Inner  *Captured697Nested0 `json:"Inner" validate:"" velo:""`
-	Field1 string              `json:"field_1" validate:"omitempty" velo:"omitempty"`
-	Field2 *string             `json:"field_2" validate:"required_without=Field1" velo:"required_without=Field1"`
-	Field3 map[string]string   `json:"field_3" validate:"required_without=Field2" velo:"required_without=Field2"`
-	Field4 string              `json:"field_4" validate:"required_without=Field3" velo:"required_without=Field3"`
-	Field5 string              `json:"field_5" validate:"required_without=Field3" velo:"required_without=Field3"`
-	Field6 Captured697Nested0  `json:"field_6" validate:"required_without=Field1" velo:"required_without=Field1"`
-	Field7 *Captured697Nested0 `json:"field_7" validate:"required_without=Field1" velo:"required_without=Field1"`
-}
-
-type Captured698Nested0 struct {
+type Captured282 struct {
 	Field1            string  `json:"context_Field1" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"required_without=Field1" velo:"required_without=Field1"`
 }
 
-type Captured699Nested0 struct {
+type Captured283 struct {
 	Field2            *string           `json:"context_Field2" validate:"-" velo:"-"`
 	VeloCapturedValue map[string]string `json:"value" validate:"required_without=Field2" velo:"required_without=Field2"`
 }
 
-type Captured700Nested0 struct {
+type Captured284 struct {
 	Field3            map[string]string `json:"context_Field3" validate:"-" velo:"-"`
 	VeloCapturedValue string            `json:"value" validate:"required_without=Field3" velo:"required_without=Field3"`
 }
 
-type Captured701Nested0 struct {
-	Field3            map[string]string `json:"context_Field3" validate:"-" velo:"-"`
-	VeloCapturedValue string            `json:"value" validate:"required_without=Field3" velo:"required_without=Field3"`
+type Captured285 struct {
+	Field1            string     `json:"context_Field1" validate:"-" velo:"-"`
+	VeloCapturedValue Captured39 `json:"value" validate:"required_without=Field1" velo:"required_without=Field1"`
 }
 
-type Captured702Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
+type Captured286 struct {
+	Field1            string      `json:"context_Field1" validate:"-" velo:"-"`
+	VeloCapturedValue *Captured39 `json:"value" validate:"required_without=Field1" velo:"required_without=Field1"`
 }
 
-type Captured702Nested1 struct {
-	Field1            string             `json:"context_Field1" validate:"-" velo:"-"`
-	VeloCapturedValue Captured702Nested0 `json:"value" validate:"required_without=Field1" velo:"required_without=Field1"`
+type Captured287 struct {
+	Inner   *Captured39       `json:"Inner" validate:"" velo:""`
+	Inner2  *Captured39       `json:"Inner2" validate:"" velo:""`
+	Field1  string            `json:"field_1" validate:"" velo:""`
+	Field2  *string           `json:"field_2" validate:"required_without=Field1" velo:"required_without=Field1"`
+	Field3  map[string]string `json:"field_3" validate:"required_without=Field2" velo:"required_without=Field2"`
+	Field4  string            `json:"field_4" validate:"required_without=Field3" velo:"required_without=Field3"`
+	Field5  string            `json:"field_5" validate:"required_without=Field3" velo:"required_without=Field3"`
+	Field6  string            `json:"field_6" validate:"required_without=Field1" velo:"required_without=Field1"`
+	Field7  string            `json:"field_7" validate:"required_without=Inner.Field" velo:"required_without=Inner.Field"`
+	Field8  string            `json:"field_8" validate:"required_without=Inner.Field" velo:"required_without=Inner.Field"`
+	Field9  Captured39        `json:"field_9" validate:"required_without=Field1" velo:"required_without=Field1"`
+	Field10 *Captured39       `json:"field_10" validate:"required_without=Field1" velo:"required_without=Field1"`
 }
 
-type Captured703Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured703Nested1 struct {
-	Field1            string              `json:"context_Field1" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured703Nested0 `json:"value" validate:"required_without=Field1" velo:"required_without=Field1"`
-}
-
-type Captured704Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured704Nested1 struct {
-	Inner   *Captured704Nested0 `json:"Inner" validate:"" velo:""`
-	Inner2  *Captured704Nested0 `json:"Inner2" validate:"" velo:""`
-	Field1  string              `json:"field_1" validate:"" velo:""`
-	Field2  *string             `json:"field_2" validate:"required_without=Field1" velo:"required_without=Field1"`
-	Field3  map[string]string   `json:"field_3" validate:"required_without=Field2" velo:"required_without=Field2"`
-	Field4  string              `json:"field_4" validate:"required_without=Field3" velo:"required_without=Field3"`
-	Field5  string              `json:"field_5" validate:"required_without=Field3" velo:"required_without=Field3"`
-	Field6  string              `json:"field_6" validate:"required_without=Field1" velo:"required_without=Field1"`
-	Field7  string              `json:"field_7" validate:"required_without=Inner.Field" velo:"required_without=Inner.Field"`
-	Field8  string              `json:"field_8" validate:"required_without=Inner.Field" velo:"required_without=Inner.Field"`
-	Field9  Captured704Nested0  `json:"field_9" validate:"required_without=Field1" velo:"required_without=Field1"`
-	Field10 *Captured704Nested0 `json:"field_10" validate:"required_without=Field1" velo:"required_without=Field1"`
-}
-
-type Captured705Nested0 struct {
-	Field1            string  `json:"context_Field1" validate:"-" velo:"-"`
-	VeloCapturedValue *string `json:"value" validate:"required_without=Field1" velo:"required_without=Field1"`
-}
-
-type Captured706Nested0 struct {
-	Field2            *string           `json:"context_Field2" validate:"-" velo:"-"`
-	VeloCapturedValue map[string]string `json:"value" validate:"required_without=Field2" velo:"required_without=Field2"`
-}
-
-type Captured707Nested0 struct {
-	Field3            map[string]string `json:"context_Field3" validate:"-" velo:"-"`
-	VeloCapturedValue string            `json:"value" validate:"required_without=Field3" velo:"required_without=Field3"`
-}
-
-type Captured708Nested0 struct {
-	Field3            map[string]string `json:"context_Field3" validate:"-" velo:"-"`
-	VeloCapturedValue string            `json:"value" validate:"required_without=Field3" velo:"required_without=Field3"`
-}
-
-type Captured709Nested0 struct {
+type Captured288 struct {
 	Field1            string `json:"context_Field1" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"required_without=Field1" velo:"required_without=Field1"`
 }
 
-type Captured710Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
+type Captured289 struct {
+	Inner             *Captured39 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"required_without=Inner.Field" velo:"required_without=Inner.Field"`
 }
 
-type Captured710Nested1 struct {
-	Inner             *Captured710Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"required_without=Inner.Field" velo:"required_without=Inner.Field"`
-}
-
-type Captured711Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured711Nested1 struct {
-	Inner             *Captured711Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"required_without=Inner.Field" velo:"required_without=Inner.Field"`
-}
-
-type Captured712Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured712Nested1 struct {
-	Field1            string             `json:"context_Field1" validate:"-" velo:"-"`
-	VeloCapturedValue Captured712Nested0 `json:"value" validate:"required_without=Field1" velo:"required_without=Field1"`
-}
-
-type Captured713Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured713Nested1 struct {
-	Field1            string              `json:"context_Field1" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured713Nested0 `json:"value" validate:"required_without=Field1" velo:"required_without=Field1"`
-}
-
-type Captured714Nested0 struct {
+type Captured290 struct {
 	Field1 *string `json:"field_1" validate:"required_without=Field2,omitempty,min=1" velo:"required_without=Field2,omitempty,min=1"`
 	Field2 *string `json:"field_2" validate:"required_without=Field1,omitempty,min=1" velo:"required_without=Field1,omitempty,min=1"`
 }
 
-type Captured715Nested0 struct {
+type Captured291 struct {
 	Field2            *string `json:"context_Field2" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"required_without=Field2,omitempty,min=1" velo:"required_without=Field2,omitempty,min=1"`
 }
 
-type Captured716Nested0 struct {
+type Captured292 struct {
 	Field2            *string `json:"context_Field2" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"required_without=Field2" velo:"required_without=Field2"`
 }
 
-type Rule717 struct {
+type Rule476 struct {
 	Value *string `json:"value" velo:"min=1"`
 }
 
-type Captured718Nested0 struct {
+type Captured293 struct {
 	Field1            *string `json:"context_Field1" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"required_without=Field1,omitempty,min=1" velo:"required_without=Field1,omitempty,min=1"`
 }
 
-type Captured719Nested0 struct {
+type Captured294 struct {
 	Field1            *string `json:"context_Field1" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"required_without=Field1" velo:"required_without=Field1"`
 }
 
-type Captured720Nested0 struct {
+type Captured295 struct {
 	Field1 string `json:"field_1" validate:"required_without=Field2 Field3,omitempty,min=1" velo:"required_without=Field2 Field3,omitempty,min=1"`
 	Field2 string `json:"field_2" validate:"" velo:""`
 	Field3 string `json:"field_3" validate:"" velo:""`
 }
 
-type Captured721Nested0 struct {
+type Captured296 struct {
 	Field2            string `json:"context_Field2" validate:"-" velo:"-"`
 	Field3            string `json:"context_Field3" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"required_without=Field2 Field3,omitempty,min=1" velo:"required_without=Field2 Field3,omitempty,min=1"`
 }
 
-type Captured722Nested0 struct {
+type Captured297 struct {
 	Field2            string `json:"context_Field2" validate:"-" velo:"-"`
 	Field3            string `json:"context_Field3" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"required_without=Field2 Field3" velo:"required_without=Field2 Field3"`
 }
 
-type Rule723 struct {
+type Rule482 struct {
 	Value string `json:"value" velo:"min=1"`
 }
 
-type Captured724Nested0 struct {
-	Field1 string `json:"field_1" validate:"required_without=Field2 Field3,omitempty,min=1" velo:"required_without=Field2 Field3,omitempty,min=1"`
-	Field2 string `json:"field_2" validate:"" velo:""`
-	Field3 string `json:"field_3" validate:"" velo:""`
-}
-
-type Captured725Nested0 struct {
-	Field2            string `json:"context_Field2" validate:"-" velo:"-"`
-	Field3            string `json:"context_Field3" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"required_without=Field2 Field3,omitempty,min=1" velo:"required_without=Field2 Field3,omitempty,min=1"`
-}
-
-type Captured726Nested0 struct {
-	Field2            string `json:"context_Field2" validate:"-" velo:"-"`
-	Field3            string `json:"context_Field3" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"required_without=Field2 Field3" velo:"required_without=Field2 Field3"`
-}
-
-type Captured727Nested0 struct {
+type Captured298 struct {
 	Field1            string  `json:"context_Field1" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"required_without_all=Field1" velo:"required_without_all=Field1"`
 }
 
-type Captured728Nested0 struct {
+type Captured299 struct {
 	Field2            *string           `json:"context_Field2" validate:"-" velo:"-"`
 	VeloCapturedValue map[string]string `json:"value" validate:"required_without_all=Field2" velo:"required_without_all=Field2"`
 }
 
-type Captured729Nested0 struct {
+type Captured300 struct {
 	Field3            map[string]string `json:"context_Field3" validate:"-" velo:"-"`
 	VeloCapturedValue string            `json:"value" validate:"required_without_all=Field3" velo:"required_without_all=Field3"`
 }
 
-type Captured730Nested0 struct {
-	Field3            map[string]string `json:"context_Field3" validate:"-" velo:"-"`
-	VeloCapturedValue string            `json:"value" validate:"required_without_all=Field3" velo:"required_without_all=Field3"`
-}
-
-type Captured731Nested0 struct {
-	Field1            string  `json:"context_Field1" validate:"-" velo:"-"`
-	VeloCapturedValue *string `json:"value" validate:"required_without_all=Field1" velo:"required_without_all=Field1"`
-}
-
-type Captured732Nested0 struct {
-	Field2            *string           `json:"context_Field2" validate:"-" velo:"-"`
-	VeloCapturedValue map[string]string `json:"value" validate:"required_without_all=Field2" velo:"required_without_all=Field2"`
-}
-
-type Captured733Nested0 struct {
-	Field3            map[string]string `json:"context_Field3" validate:"-" velo:"-"`
-	VeloCapturedValue string            `json:"value" validate:"required_without_all=Field3" velo:"required_without_all=Field3"`
-}
-
-type Captured734Nested0 struct {
-	Field3            map[string]string `json:"context_Field3" validate:"-" velo:"-"`
-	VeloCapturedValue string            `json:"value" validate:"required_without_all=Field3" velo:"required_without_all=Field3"`
-}
-
-type Captured735Nested0 struct {
+type Captured301 struct {
 	Field1            string            `json:"context_Field1" validate:"-" velo:"-"`
 	Field3            map[string]string `json:"context_Field3" validate:"-" velo:"-"`
 	VeloCapturedValue string            `json:"value" validate:"required_without_all=Field1 Field3" velo:"required_without_all=Field1 Field3"`
 }
 
-type Captured736Nested0 struct {
+type Captured302 struct {
 	FieldA *bool `json:"fieldA" validate:"required_without_all=FieldB" velo:"required_without_all=FieldB"`
 	FieldB *bool `json:"fieldB" validate:"required_without_all=FieldA" velo:"required_without_all=FieldA"`
 }
 
-type Captured737Nested0 struct {
+type Captured303 struct {
 	FieldB            *bool `json:"context_FieldB" validate:"-" velo:"-"`
 	VeloCapturedValue *bool `json:"value" validate:"required_without_all=FieldB" velo:"required_without_all=FieldB"`
 }
 
-type Captured738Nested0 struct {
+type Captured304 struct {
 	FieldA            *bool `json:"context_FieldA" validate:"-" velo:"-"`
 	VeloCapturedValue *bool `json:"value" validate:"required_without_all=FieldA" velo:"required_without_all=FieldA"`
 }
 
-type Captured739Nested0 struct {
-	FieldA *bool `json:"fieldA" validate:"required_without_all=FieldB" velo:"required_without_all=FieldB"`
-	FieldB *bool `json:"fieldB" validate:"required_without_all=FieldA" velo:"required_without_all=FieldA"`
-}
-
-type Captured740Nested0 struct {
-	FieldB            *bool `json:"context_FieldB" validate:"-" velo:"-"`
-	VeloCapturedValue *bool `json:"value" validate:"required_without_all=FieldB" velo:"required_without_all=FieldB"`
-}
-
-type Captured741Nested0 struct {
-	FieldA            *bool `json:"context_FieldA" validate:"-" velo:"-"`
-	VeloCapturedValue *bool `json:"value" validate:"required_without_all=FieldA" velo:"required_without_all=FieldA"`
-}
-
-type Captured742Nested0 struct {
+type Captured305 struct {
 	FieldA *bool `json:"fieldA" validate:"required_without=FieldB" velo:"required_without=FieldB"`
 	FieldB *bool `json:"fieldB" validate:"required_without=FieldA" velo:"required_without=FieldA"`
 }
 
-type Captured743Nested0 struct {
+type Captured306 struct {
 	FieldB            *bool `json:"context_FieldB" validate:"-" velo:"-"`
 	VeloCapturedValue *bool `json:"value" validate:"required_without=FieldB" velo:"required_without=FieldB"`
 }
 
-type Captured744Nested0 struct {
+type Captured307 struct {
 	FieldA            *bool `json:"context_FieldA" validate:"-" velo:"-"`
 	VeloCapturedValue *bool `json:"value" validate:"required_without=FieldA" velo:"required_without=FieldA"`
 }
 
-type Captured745Nested0 struct {
-	FieldA *bool `json:"fieldA" validate:"required_without=FieldB" velo:"required_without=FieldB"`
-	FieldB *bool `json:"fieldB" validate:"required_without=FieldA" velo:"required_without=FieldA"`
-}
-
-type Captured746Nested0 struct {
-	FieldB            *bool `json:"context_FieldB" validate:"-" velo:"-"`
-	VeloCapturedValue *bool `json:"value" validate:"required_without=FieldB" velo:"required_without=FieldB"`
-}
-
-type Captured747Nested0 struct {
-	FieldA            *bool `json:"context_FieldA" validate:"-" velo:"-"`
-	VeloCapturedValue *bool `json:"value" validate:"required_without=FieldA" velo:"required_without=FieldA"`
-}
-
-type Captured748Nested0 struct {
+type Captured308 struct {
 	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"skip_unless=FieldE test" velo:"skip_unless=FieldE test"`
 }
 
-type Captured749Nested0 struct {
+type Captured309 struct {
 	Field1            string  `json:"context_Field1" validate:"-" velo:"-"`
 	VeloCapturedValue *string `json:"value" validate:"skip_unless=Field1 test" velo:"skip_unless=Field1 test"`
 }
 
-type Captured750Nested0 struct {
+type Captured310 struct {
 	Field2            *string           `json:"context_Field2" validate:"-" velo:"-"`
 	VeloCapturedValue map[string]string `json:"value" validate:"skip_unless=Field2 test" velo:"skip_unless=Field2 test"`
 }
 
-type Captured751Nested0 struct {
+type Captured311 struct {
 	Field3            map[string]string `json:"context_Field3" validate:"-" velo:"-"`
 	VeloCapturedValue string            `json:"value" validate:"skip_unless=Field3 1" velo:"skip_unless=Field3 1"`
 }
 
-type Captured752Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
+type Captured312 struct {
+	Inner             *Captured39 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue int         `json:"value" validate:"skip_unless=Inner.Field test" velo:"skip_unless=Inner.Field test"`
 }
 
-type Captured752Nested1 struct {
-	Inner             *Captured752Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue int                 `json:"value" validate:"skip_unless=Inner.Field test" velo:"skip_unless=Inner.Field test"`
-}
-
-type Captured753Nested0 struct {
+type Captured313 struct {
 	Field9            bool   `json:"context_Field9" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"skip_unless=Field9 false" velo:"skip_unless=Field9 false"`
 }
 
-type Captured754Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
+type Captured314 struct {
+	Field9            bool       `json:"context_Field9" validate:"-" velo:"-"`
+	VeloCapturedValue Captured39 `json:"value" validate:"skip_unless=Field9 false" velo:"skip_unless=Field9 false"`
 }
 
-type Captured754Nested1 struct {
-	Field9            bool               `json:"context_Field9" validate:"-" velo:"-"`
-	VeloCapturedValue Captured754Nested0 `json:"value" validate:"skip_unless=Field9 false" velo:"skip_unless=Field9 false"`
+type Captured315 struct {
+	Field9            bool        `json:"context_Field9" validate:"-" velo:"-"`
+	VeloCapturedValue *Captured39 `json:"value" validate:"skip_unless=Field9 false" velo:"skip_unless=Field9 false"`
 }
 
-type Captured755Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured755Nested1 struct {
-	Field9            bool                `json:"context_Field9" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured755Nested0 `json:"value" validate:"skip_unless=Field9 false" velo:"skip_unless=Field9 false"`
-}
-
-type Captured756Nested0 struct {
-	FieldE            string `json:"context_FieldE" validate:"-" velo:"-"`
-	VeloCapturedValue string `json:"value" validate:"skip_unless=FieldE test" velo:"skip_unless=FieldE test"`
-}
-
-type Captured757Nested0 struct {
-	Field1            string  `json:"context_Field1" validate:"-" velo:"-"`
-	VeloCapturedValue *string `json:"value" validate:"skip_unless=Field1 test" velo:"skip_unless=Field1 test"`
-}
-
-type Captured758Nested0 struct {
-	Field2            *string           `json:"context_Field2" validate:"-" velo:"-"`
-	VeloCapturedValue map[string]string `json:"value" validate:"skip_unless=Field2 test" velo:"skip_unless=Field2 test"`
-}
-
-type Captured759Nested0 struct {
+type Captured316 struct {
 	Field3            map[string]string `json:"context_Field3" validate:"-" velo:"-"`
 	VeloCapturedValue string            `json:"value" validate:"skip_unless=Field3 0" velo:"skip_unless=Field3 0"`
 }
 
-type Captured760Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
+type Captured317 struct {
+	Inner             *Captured39 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"skip_unless=Inner.Field test" velo:"skip_unless=Inner.Field test"`
 }
 
-type Captured760Nested1 struct {
-	Inner             *Captured760Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"skip_unless=Inner.Field test" velo:"skip_unless=Inner.Field test"`
+type Captured318 struct {
+	Inner2            *Captured39 `json:"context_Inner2" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"skip_unless=Inner2.Field test" velo:"skip_unless=Inner2.Field test"`
 }
 
-type Captured761Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured761Nested1 struct {
-	Inner2            *Captured761Nested0 `json:"context_Inner2" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"skip_unless=Inner2.Field test" velo:"skip_unless=Inner2.Field test"`
-}
-
-type Captured762Nested0 struct {
+type Captured319 struct {
 	Field8            bool   `json:"context_Field8" validate:"-" velo:"-"`
 	VeloCapturedValue string `json:"value" validate:"skip_unless=Field8 true" velo:"skip_unless=Field8 true"`
 }
 
-type Captured763Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
+type Captured320 struct {
+	Field8            bool       `json:"context_Field8" validate:"-" velo:"-"`
+	VeloCapturedValue Captured39 `json:"value" validate:"skip_unless=Field8 false" velo:"skip_unless=Field8 false"`
 }
 
-type Captured763Nested1 struct {
-	Field8            bool               `json:"context_Field8" validate:"-" velo:"-"`
-	VeloCapturedValue Captured763Nested0 `json:"value" validate:"skip_unless=Field8 false" velo:"skip_unless=Field8 false"`
+type Captured321 struct {
+	Field8            bool        `json:"context_Field8" validate:"-" velo:"-"`
+	VeloCapturedValue *Captured39 `json:"value" validate:"skip_unless=Field8 false" velo:"skip_unless=Field8 false"`
 }
 
-type Captured764Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
+type Captured322 struct {
+	Inner  *Captured39 `json:"Inner" validate:"" velo:""`
+	Field1 string      `json:"field_1" validate:"skip_unless=Inner.Field test1" velo:"skip_unless=Inner.Field test1"`
 }
 
-type Captured764Nested1 struct {
-	Field8            bool                `json:"context_Field8" validate:"-" velo:"-"`
-	VeloCapturedValue *Captured764Nested0 `json:"value" validate:"skip_unless=Field8 false" velo:"skip_unless=Field8 false"`
+type Captured323 struct {
+	Inner             *Captured39 `json:"context_Inner" validate:"-" velo:"-"`
+	VeloCapturedValue string      `json:"value" validate:"skip_unless=Inner.Field test1" velo:"skip_unless=Inner.Field test1"`
 }
 
-type Captured765Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured765Nested1 struct {
-	Inner  *Captured765Nested0 `json:"Inner" validate:"" velo:""`
-	Field1 string              `json:"field_1" validate:"skip_unless=Inner.Field test1" velo:"skip_unless=Inner.Field test1"`
-}
-
-type Captured766Nested0 struct {
-	Field *string `json:"Field" validate:"" velo:""`
-}
-
-type Captured766Nested1 struct {
-	Inner             *Captured766Nested0 `json:"context_Inner" validate:"-" velo:"-"`
-	VeloCapturedValue string              `json:"value" validate:"skip_unless=Inner.Field test1" velo:"skip_unless=Inner.Field test1"`
-}
-
-type Rule767 struct {
+type Rule509 struct {
 	Value *int `json:"value" velo:"required"`
 }
 
-type Rule768 struct {
+type Rule510 struct {
 	Value string `json:"value" velo:"startsnotwith=(/^ヮ^)/*:・ﾟ✧"`
 }
 
-type Captured769Nested0 struct {
+type Captured324 struct {
 	Value       string `json:"Value" validate:"startsnotwith=(/^ヮ^)/*:・ﾟ✧" velo:"startsnotwith=(/^ヮ^)/*:・ﾟ✧"`
 	Tag         string `json:"Tag" validate:"" velo:""`
 	ExpectedNil bool   `json:"ExpectedNil" validate:"" velo:""`
 }
 
-type Captured770Nested0 struct {
-	Value       string `json:"Value" validate:"startsnotwith=(/^ヮ^)/*:・ﾟ✧" velo:"startsnotwith=(/^ヮ^)/*:・ﾟ✧"`
-	Tag         string `json:"Tag" validate:"" velo:""`
-	ExpectedNil bool   `json:"ExpectedNil" validate:"" velo:""`
-}
-
-type Rule771 struct {
+type Rule512 struct {
 	Value string `json:"value" velo:"startswith=(/^ヮ^)/*:・ﾟ✧"`
 }
 
-type Captured772Nested0 struct {
+type Captured325 struct {
 	Value       string `json:"Value" validate:"startswith=(/^ヮ^)/*:・ﾟ✧" velo:"startswith=(/^ヮ^)/*:・ﾟ✧"`
 	Tag         string `json:"Tag" validate:"" velo:""`
 	ExpectedNil bool   `json:"ExpectedNil" validate:"" velo:""`
 }
 
-type Captured773Nested0 struct {
-	Value       string `json:"Value" validate:"startswith=(/^ヮ^)/*:・ﾟ✧" velo:"startswith=(/^ヮ^)/*:・ﾟ✧"`
-	Tag         string `json:"Tag" validate:"" velo:""`
-	ExpectedNil bool   `json:"ExpectedNil" validate:"" velo:""`
-}
-
-type Captured774Nested0 struct {
+type Captured326 struct {
 	Required  float64 `json:"Required" validate:"required" velo:"required"`
 	Len       float64 `json:"Len" validate:"len=10" velo:"len=10"`
 	Min       float64 `json:"Min" validate:"min=1" velo:"min=1"`
@@ -4683,41 +2574,31 @@ type Captured774Nested0 struct {
 	OmitEmpty float64 `json:"OmitEmpty" validate:"omitempty,min=1,max=10" velo:"omitempty,min=1,max=10"`
 }
 
-type Rule775 struct {
+type Rule515 struct {
 	Value float64 `json:"value" velo:"len=10"`
 }
 
-type Rule776 struct {
+type Rule516 struct {
 	Value float64 `json:"value" velo:"min=1"`
 }
 
-type Rule777 struct {
+type Rule517 struct {
 	Value float64 `json:"value" velo:"max=10"`
 }
 
-type Rule778 struct {
+type Rule518 struct {
 	Value float64 `json:"value" velo:"min=1,max=10"`
 }
 
-type Rule779 struct {
+type Rule519 struct {
 	Value float64 `json:"value" velo:"lte=10"`
 }
 
-type Rule780 struct {
+type Rule520 struct {
 	Value float64 `json:"value" velo:"omitempty,min=1,max=10"`
 }
 
-type Captured781Nested0 struct {
-	Required  float64 `json:"Required" validate:"required" velo:"required"`
-	Len       float64 `json:"Len" validate:"len=10" velo:"len=10"`
-	Min       float64 `json:"Min" validate:"min=1" velo:"min=1"`
-	Max       float64 `json:"Max" validate:"max=10" velo:"max=10"`
-	MinMax    float64 `json:"MinMax" validate:"min=1,max=10" velo:"min=1,max=10"`
-	Lte       float64 `json:"Lte" validate:"lte=10" velo:"lte=10"`
-	OmitEmpty float64 `json:"OmitEmpty" validate:"omitempty,min=1,max=10" velo:"omitempty,min=1,max=10"`
-}
-
-type Captured782Nested0 struct {
+type Captured327 struct {
 	Required  int `json:"Required" validate:"required" velo:"required"`
 	Len       int `json:"Len" validate:"len=10" velo:"len=10"`
 	Min       int `json:"Min" validate:"min=1" velo:"min=1"`
@@ -4730,84 +2611,47 @@ type Captured782Nested0 struct {
 	OmitEmpty int `json:"OmitEmpty" validate:"omitempty,min=1,max=10" velo:"omitempty,min=1,max=10"`
 }
 
-type Rule783 struct {
+type Rule522 struct {
 	Value int `json:"value" velo:"len=10"`
 }
 
-type Rule784 struct {
+type Rule523 struct {
 	Value int `json:"value" velo:"min=1"`
 }
 
-type Rule785 struct {
+type Rule524 struct {
 	Value int `json:"value" velo:"max=10"`
 }
 
-type Rule786 struct {
+type Rule525 struct {
 	Value int `json:"value" velo:"min=1,max=10"`
 }
 
-type Rule787 struct {
+type Rule526 struct {
 	Value int `json:"value" velo:"lt=10"`
 }
 
-type Rule788 struct {
+type Rule527 struct {
 	Value int `json:"value" velo:"lte=10"`
 }
 
-type Rule789 struct {
+type Rule528 struct {
 	Value int `json:"value" velo:"gt=10"`
 }
 
-type Rule790 struct {
+type Rule529 struct {
 	Value int `json:"value" velo:"gte=10"`
 }
 
-type Rule791 struct {
+type Rule530 struct {
 	Value int `json:"value" velo:"omitempty,min=1,max=10"`
 }
 
-type Captured792Nested0 struct {
-	Required  int `json:"Required" validate:"required" velo:"required"`
-	Len       int `json:"Len" validate:"len=10" velo:"len=10"`
-	Min       int `json:"Min" validate:"min=1" velo:"min=1"`
-	Max       int `json:"Max" validate:"max=10" velo:"max=10"`
-	MinMax    int `json:"MinMax" validate:"min=1,max=10" velo:"min=1,max=10"`
-	Lt        int `json:"Lt" validate:"lt=10" velo:"lt=10"`
-	Lte       int `json:"Lte" validate:"lte=10" velo:"lte=10"`
-	Gt        int `json:"Gt" validate:"gt=10" velo:"gt=10"`
-	Gte       int `json:"Gte" validate:"gte=10" velo:"gte=10"`
-	OmitEmpty int `json:"OmitEmpty" validate:"omitempty,min=1,max=10" velo:"omitempty,min=1,max=10"`
-}
-
-type Captured793Nested0 struct {
-	Test string `json:"Test" validate:"len=5" velo:"len=5"`
-}
-
-type Rule793 struct {
-	Value *Captured793Nested0 `json:"value" velo:"required"`
-}
-
-type Captured794Nested0 struct {
-	Test string `json:"Test" validate:"len=5" velo:"len=5"`
-}
-
-type Rule794 struct {
-	Value *Captured794Nested0 `json:"value" velo:"required"`
-}
-
-type Captured795Nested0 struct {
-	Test string `json:"Test" validate:"len=5" velo:"len=5"`
-}
-
-type Rule795 struct {
-	Value *Captured795Nested0 `json:"value" velo:"required"`
-}
-
-type Rule796 struct {
+type Rule531 struct {
 	Value string `json:"value" velo:"required,email"`
 }
 
-type Captured797Nested0 struct {
+type Captured328 struct {
 	Required  []int `json:"Required" validate:"required" velo:"required"`
 	Len       []int `json:"Len" validate:"len=10" velo:"len=10"`
 	Min       []int `json:"Min" validate:"min=1" velo:"min=1"`
@@ -4816,471 +2660,150 @@ type Captured797Nested0 struct {
 	OmitEmpty []int `json:"OmitEmpty" validate:"omitempty,min=1,max=10" velo:"omitempty,min=1,max=10"`
 }
 
-type Rule798 struct {
+type Rule533 struct {
 	Value []int `json:"value" velo:"required"`
 }
 
-type Rule799 struct {
+type Rule534 struct {
 	Value []int `json:"value" velo:"len=10"`
 }
 
-type Rule800 struct {
+type Rule535 struct {
 	Value []int `json:"value" velo:"min=1"`
 }
 
-type Rule801 struct {
+type Rule536 struct {
 	Value []int `json:"value" velo:"max=10"`
 }
 
-type Rule802 struct {
+type Rule537 struct {
 	Value []int `json:"value" velo:"min=1,max=10"`
 }
 
-type Rule803 struct {
+type Rule538 struct {
 	Value []int `json:"value" velo:"omitempty,min=1,max=10"`
 }
 
-type Captured804Nested0 struct {
-	Required  []int `json:"Required" validate:"required" velo:"required"`
-	Len       []int `json:"Len" validate:"len=10" velo:"len=10"`
-	Min       []int `json:"Min" validate:"min=1" velo:"min=1"`
-	Max       []int `json:"Max" validate:"max=10" velo:"max=10"`
-	MinMax    []int `json:"MinMax" validate:"min=1,max=10" velo:"min=1,max=10"`
-	OmitEmpty []int `json:"OmitEmpty" validate:"omitempty,min=1,max=10" velo:"omitempty,min=1,max=10"`
-}
-
-type Rule805 struct {
+type Rule539 struct {
 	Value string `json:"value" velo:"len=10"`
 }
 
-type Rule806 struct {
+type Rule540 struct {
 	Value string `json:"value" velo:"max=10"`
 }
 
-type Rule807 struct {
+type Rule541 struct {
 	Value string `json:"value" velo:"min=1,max=10"`
 }
 
-type Rule808 struct {
+type Rule542 struct {
 	Value string `json:"value" velo:"lt=10"`
 }
 
-type Rule809 struct {
+type Rule543 struct {
 	Value string `json:"value" velo:"lte=10"`
 }
 
-type Rule810 struct {
+type Rule544 struct {
 	Value string `json:"value" velo:"gt=10"`
 }
 
-type Rule811 struct {
+type Rule545 struct {
 	Value string `json:"value" velo:"gte=10"`
 }
 
-type Rule812 struct {
+type Rule546 struct {
 	Value string `json:"value" velo:"omitempty,min=1,max=10"`
 }
 
-type Rule813 struct {
+type Rule547 struct {
 	Value string `json:"value" velo:"len=3"`
 }
 
-type Captured814Nested0 struct {
+type Captured329 struct {
 	Code string `json:"Code" validate:"len=3" velo:"len=3"`
 }
 
-type Captured814Nested1 struct {
-	Items map[string]Captured814Nested0 `json:"Items" validate:"dive,keys,required,endkeys" velo:"dive,keys,required,endkeys"`
+type Captured330 struct {
+	Items map[string]Captured329 `json:"Items" validate:"dive,keys,required,endkeys" velo:"dive,keys,required,endkeys"`
 }
 
-type Captured814Nested2 struct {
-	Levels map[string]Captured814Nested1 `json:"Levels" validate:"dive,keys,required,endkeys" velo:"dive,keys,required,endkeys"`
+type Captured331 struct {
+	Levels map[string]Captured330 `json:"Levels" validate:"dive,keys,required,endkeys" velo:"dive,keys,required,endkeys"`
 }
 
-type Captured815Nested0 struct {
-	Code string `json:"Code" validate:"len=3" velo:"len=3"`
+type Rule549 struct {
+	Value map[string]Captured330 `json:"value" velo:"dive,keys,required,endkeys"`
 }
 
-type Captured815Nested1 struct {
-	Items map[string]Captured815Nested0 `json:"Items" validate:"dive,keys,required,endkeys" velo:"dive,keys,required,endkeys"`
-}
-
-type Rule815 struct {
-	Value map[string]Captured815Nested1 `json:"value" velo:"dive,keys,required,endkeys"`
-}
-
-type Captured816Nested0 struct {
-	Code string `json:"Code" validate:"len=3" velo:"len=3"`
-}
-
-type Captured816Nested1 struct {
-	Items map[string]Captured816Nested0 `json:"Items" validate:"dive,keys,required,endkeys" velo:"dive,keys,required,endkeys"`
-}
-
-type Captured816Nested2 struct {
-	Levels map[string]Captured816Nested1 `json:"Levels" validate:"dive,keys,required,endkeys" velo:"dive,keys,required,endkeys"`
-}
-
-type Captured817Nested0 struct {
-	Code string `json:"Code" validate:"len=3" velo:"len=3"`
-}
-
-type Captured817Nested1 struct {
-	Items map[string]Captured817Nested0 `json:"Items" validate:"dive,keys,required,endkeys" velo:"dive,keys,required,endkeys"`
-}
-
-type Rule817 struct {
-	Value map[string]Captured817Nested1 `json:"value" velo:"dive,keys,required,endkeys"`
-}
-
-type Captured818Nested0 struct {
+type Captured332 struct {
 	Time time.Time `json:"Time" validate:"required" velo:"required"`
 }
 
-type Rule819 struct {
+type Rule551 struct {
 	Value time.Time `json:"value" velo:"required"`
 }
 
-type Captured820Nested0 struct {
+type Captured333 struct {
 	Value string `json:"Value" validate:"gt=1" velo:"gt=1"`
 }
 
-type Rule821 struct {
+type Rule553 struct {
 	Value string `json:"value" velo:"gt=1"`
 }
 
-type Rule822 struct {
+type Rule554 struct {
 	Value string `json:"value" velo:"uuid4"`
 }
 
-type Rule823 struct {
+type Rule555 struct {
 	Value []string `json:"value" velo:"unique"`
 }
 
-type Rule824 struct {
+type Rule556 struct {
 	Value []int `json:"value" velo:"unique"`
 }
 
-type Rule825 struct {
+type Rule557 struct {
 	Value map[string]string `json:"value" velo:"unique"`
 }
 
-type Rule826 struct {
+type Rule558 struct {
 	Value map[string]int `json:"value" velo:"unique"`
 }
 
-type Rule827 struct {
+type Rule559 struct {
 	Value map[string]float64 `json:"value" velo:"unique"`
 }
 
-type Rule828 struct {
+type Rule560 struct {
 	Value map[string]*string `json:"value" velo:"unique"`
 }
 
-type Rule829 struct {
+type Rule561 struct {
 	Value map[string]*int `json:"value" velo:"unique"`
 }
 
-type Rule830 struct {
+type Rule562 struct {
 	Value map[string]*float64 `json:"value" velo:"unique"`
 }
 
-type Rule831 struct {
+type Rule563 struct {
 	Value string `json:"value" velo:"uppercase"`
 }
 
-type Captured832Nested0 struct {
+type Captured334 struct {
 	Test string `json:"Test" validate:"required" velo:"required"`
 }
 
-type Captured832Nested1 struct {
-	Data Captured832Nested0 `json:"Data" validate:"" velo:""`
+type Captured335 struct {
+	Data Captured334 `json:"Data" validate:"" velo:""`
 }
 
-type Captured833Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
+type Captured336 struct {
+	Nested *Captured335 `json:"Nested" validate:"required" velo:"required"`
 }
 
-type Captured833Nested1 struct {
-	Data Captured833Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Captured833Nested2 struct {
-	Nested *Captured833Nested1 `json:"Nested" validate:"required" velo:"required"`
-}
-
-type Captured834Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured834Nested1 struct {
-	Data Captured834Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Rule834 struct {
-	Value *Captured834Nested1 `json:"value" velo:"required"`
-}
-
-type Captured835Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured835Nested1 struct {
-	Data Captured835Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Captured835Nested2 struct {
-	Nested *Captured835Nested1 `json:"Nested" validate:"required" velo:"required"`
-}
-
-type Captured836Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured836Nested1 struct {
-	Data Captured836Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Rule836 struct {
-	Value *Captured836Nested1 `json:"value" velo:"required"`
-}
-
-type Captured837Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured837Nested1 struct {
-	Data Captured837Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Captured837Nested2 struct {
-	Nested *Captured837Nested1 `json:"Nested" validate:"required" velo:"required"`
-}
-
-type Captured838Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured838Nested1 struct {
-	Data Captured838Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Rule838 struct {
-	Value *Captured838Nested1 `json:"value" velo:"required"`
-}
-
-type Captured839Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured839Nested1 struct {
-	Data Captured839Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Captured839Nested2 struct {
-	Nested *Captured839Nested1 `json:"Nested" validate:"required" velo:"required"`
-}
-
-type Captured840Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured840Nested1 struct {
-	Data Captured840Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Rule840 struct {
-	Value *Captured840Nested1 `json:"value" velo:"required"`
-}
-
-type Captured841Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured841Nested1 struct {
-	Data Captured841Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Captured841Nested2 struct {
-	Nested *Captured841Nested1 `json:"Nested" validate:"required" velo:"required"`
-}
-
-type Captured842Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured842Nested1 struct {
-	Data Captured842Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Rule842 struct {
-	Value *Captured842Nested1 `json:"value" velo:"required"`
-}
-
-type Captured843Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured843Nested1 struct {
-	Data Captured843Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Captured843Nested2 struct {
-	Nested *Captured843Nested1 `json:"Nested" validate:"required" velo:"required"`
-}
-
-type Captured844Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured844Nested1 struct {
-	Data Captured844Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Rule844 struct {
-	Value *Captured844Nested1 `json:"value" velo:"required"`
-}
-
-type Captured845Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured845Nested1 struct {
-	Data Captured845Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Captured845Nested2 struct {
-	Nested *Captured845Nested1 `json:"Nested" validate:"required" velo:"required"`
-}
-
-type Captured846Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured846Nested1 struct {
-	Data Captured846Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Rule846 struct {
-	Value *Captured846Nested1 `json:"value" velo:"required"`
-}
-
-type Captured847Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured847Nested1 struct {
-	Data Captured847Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Captured847Nested2 struct {
-	Nested *Captured847Nested1 `json:"Nested" validate:"required" velo:"required"`
-}
-
-type Captured848Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured848Nested1 struct {
-	Data Captured848Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Rule848 struct {
-	Value *Captured848Nested1 `json:"value" velo:"required"`
-}
-
-type Captured849Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured849Nested1 struct {
-	Data Captured849Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Captured849Nested2 struct {
-	Nested *Captured849Nested1 `json:"Nested" validate:"required" velo:"required"`
-}
-
-type Captured850Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured850Nested1 struct {
-	Data Captured850Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Rule850 struct {
-	Value *Captured850Nested1 `json:"value" velo:"required"`
-}
-
-type Captured851Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured851Nested1 struct {
-	Data Captured851Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Captured851Nested2 struct {
-	Nested *Captured851Nested1 `json:"Nested" validate:"required" velo:"required"`
-}
-
-type Captured852Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured852Nested1 struct {
-	Data Captured852Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Rule852 struct {
-	Value *Captured852Nested1 `json:"value" velo:"required"`
-}
-
-type Captured853Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured853Nested1 struct {
-	Data Captured853Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Captured853Nested2 struct {
-	Nested *Captured853Nested1 `json:"Nested" validate:"required" velo:"required"`
-}
-
-type Captured854Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured854Nested1 struct {
-	Data Captured854Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Rule854 struct {
-	Value *Captured854Nested1 `json:"value" velo:"required"`
-}
-
-type Captured855Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured855Nested1 struct {
-	Data Captured855Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Captured855Nested2 struct {
-	Nested *Captured855Nested1 `json:"Nested" validate:"required" velo:"required"`
-}
-
-type Captured856Nested0 struct {
-	Test string `json:"Test" validate:"required" velo:"required"`
-}
-
-type Captured856Nested1 struct {
-	Data Captured856Nested0 `json:"Data" validate:"" velo:""`
-}
-
-type Rule856 struct {
-	Value *Captured856Nested1 `json:"value" velo:"required"`
+type Rule566 struct {
+	Value *Captured335 `json:"value" velo:"required"`
 }

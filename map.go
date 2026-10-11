@@ -2,6 +2,15 @@ package velo
 
 // UniqueMapValues reports whether map values are distinct.
 func UniqueMapValues[K, V comparable](values map[K]V) bool {
+	if len(values) <= 8 {
+		var small [8]V
+		n := 0
+		for _, value := range values {
+			small[n] = value
+			n++
+		}
+		return Unique(small[:n])
+	}
 	seen := make(map[V]struct{}, len(values))
 	for _, value := range values {
 		if _, exists := seen[value]; exists {

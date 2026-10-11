@@ -3150,9 +3150,8 @@ func (v *MapBoolKeys) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey21 := range v.Values {
+	for veloKey21, veloValue21 := range v.Values {
 		_ = veloKey21
-		veloValue21 := v.Values[veloKey21]
 		_ = veloValue21
 		if !(veloValue21 >= 1) {
 			return false
@@ -3548,13 +3547,12 @@ func (v *MapEntries) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey24 := range v.Values {
+	for veloKey24, veloValue24 := range v.Values {
 		_ = veloKey24
 		veloLength25 := velo.RuneLength(veloKey24)
 		if !(veloLength25 >= 0 && veloLength25 >= 1) {
 			return false
 		}
-		veloValue24 := v.Values[veloKey24]
 		_ = veloValue24
 		if !(len(veloValue24) > 0) {
 			return false
@@ -3655,13 +3653,11 @@ func (v *MapNestedValues) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey30 := range v.Values {
+	for veloKey30, veloValue30 := range v.Values {
 		_ = veloKey30
-		veloValue30 := v.Values[veloKey30]
 		_ = veloValue30
-		for veloKey31 := range veloValue30 {
+		for veloKey31, veloValue31 := range veloValue30 {
 			_ = veloKey31
-			veloValue31 := veloValue30[veloKey31]
 			_ = veloValue31
 			for veloIndex32 := range veloValue31 {
 				_ = veloIndex32
@@ -3884,13 +3880,12 @@ func (v *MapStructValues) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey39 := range v.Values {
+	for veloKey39, veloValue39 := range v.Values {
 		_ = veloKey39
 		veloLength40 := velo.RuneLength(veloKey39)
 		if !(veloLength40 >= 0 && veloLength40 <= 3) {
 			return false
 		}
-		veloValue39 := v.Values[veloKey39]
 		_ = veloValue39
 		if veloValue39 != nil {
 			if !(len(veloValue39.Name) > 0) {
@@ -6158,9 +6153,8 @@ func (v *TimeTraversal) Check() bool {
 			return false
 		}
 	}
-	for veloKey70 := range v.Values {
+	for veloKey70, veloValue70 := range v.Values {
 		_ = veloKey70
-		veloValue70 := v.Values[veloKey70]
 		_ = veloValue70
 		if !(veloValue70 != nil) {
 			return false

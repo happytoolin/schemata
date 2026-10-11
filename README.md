@@ -224,7 +224,7 @@ The remaining helpers have these signatures:
 | `velo.RuneLength(s string) int` | Counts Unicode code points. Returns `-1` for invalid UTF-8. Does not normalize text or count grapheme clusters. |
 | `velo.Finite(value float64) bool` | Rejects NaN and positive or negative infinity. Used by the `finite` tag. |
 | `velo.Unique[T comparable](values []T) bool` | Checks uniqueness using Go equality without changing the slice. Small slices use pairwise comparisons; larger slices use a temporary map. |
-| `velo.UniqueMapValues[K, V comparable](values map[K]V) bool` | Checks uniqueness of values using Go equality. Uses a temporary map and does not change the input. |
+| `velo.UniqueMapValues[K, V comparable](values map[K]V) bool` | Checks uniqueness of values using Go equality. Maps of up to eight entries use the slice uniqueness helper. Larger maps use a temporary map. Does not change the input. |
 | `velo.UniqueMapPointers[K, V comparable](values map[K]*V) bool` | Checks uniqueness of pointed-to values. Duplicate nil pointers fail; nil is distinct from a zero value. Does not change the input. |
 
 The uniqueness helpers accept comparable value types. The generated `unique` rule supports slices of `string`, `int`, `int64`, `time.Duration`, or `bool`. Maps support scalar or scalar-pointer values, including `float64`. NaN values do not compare equal.
@@ -349,7 +349,7 @@ Generation fails for unsupported field types, rules, invalid bounds, or recursiv
 - Pointers to pointers, slices, or maps.
 - Custom callbacks, rule registration, and regex tags.
 - JSON `inline`, `unknown`, and quoted-name tags.
-- Dot-imported models or imported models in single-file `-input` mode.
+- Dot-imported models.
 
 Selected models must not already define `Check`, `Validate`, `ValidateAll`, `AppendIssues`, or `DecodeJSON` methods. Unsupported assertions are never silently skipped.
 
@@ -380,10 +380,9 @@ Place flags before package patterns. With no package pattern, the generator uses
 | `-check` | Reports missing, stale, or obsolete output without writing files. |
 | `-type Signup,Payload` | Selects named roots explicitly. Each name must exist in each selected package. |
 | `-output validation.gen.go` | Sets the output filename in each package. Default: `velo.gen.go`. |
-| `-input models.go` | Uses legacy single-file mode. Cannot be combined with package patterns. |
 | `-runtime import/path` | Overrides the runtime import for a fork. Default: `github.com/happytoolin/velo`. |
 
-Keep one generated output file per package. See the [generation guide](docs/usage.md#generate-across-a-package-tree) for build selection and migration from separate output files.
+Keep one generated output file per package. See the [generation guide](docs/usage.md#generate-across-a-package-tree) for build selection.
 
 ### Check generated files in CI
 
@@ -517,6 +516,7 @@ Further comparisons include checkout and partial-update requests, JSON Schema li
 |---|---|
 | [Generated JSON decoding](docs/native-generated-json-decode-2026-09-26.md) | Complete native request speed, allocation cost, and strict decode checks. |
 | [Upstream rule matrix](docs/upstream-matrix.md) | Pinned go-playground input cases, core checks, support gaps, per-rule speed and allocations. |
+| [Simplification and map speed](docs/simplification-2026-10-12.md) | Code counts, retained upstream cases, paired map timings, and rejected changes. |
 | [Current Velo comparison](docs/current-comparison-2026-09-26.md) | Fresh native and schema request measurements, feature limits, and next steps. |
 | [Interactive comparison](docs/validation-comparison.html) | Charts and tables for the recorded measurements. |
 | [Consumer and schema comparison](docs/consumer-validation.md) | Request fixtures, go-playground, Tekuri v6.0.3, and GoJSONSchema v1.2.0. |
@@ -551,5 +551,7 @@ go test ./...
 go test -race ./...
 go vet ./...
 ```
+
+The [code map](docs/code-map.md) explains the generator, schema runtime, and upstream comparison files.
 
 The [CI workflow](.github/workflows/ci.yml) checks the root module and all three benchmark modules. It also checks generated output and runs bounded fuzz tests. Run correctness and fuzz checks separately from timing. See the [release checks](docs/release-checks.md) for recorded results and the benchmark reports for timing commands.

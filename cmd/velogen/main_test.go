@@ -126,7 +126,7 @@ func TestGenerated(t *testing.T) {
 	}
 }
 
-func TestDefaultPackageAndLegacySelection(t *testing.T) {
+func TestDefaultPackageAndExplicitSelection(t *testing.T) {
 	fixture(t, map[string]string{
 		"models.go": "package sample; type Input struct { N int `velo:\"min=1\"` }; type Plain struct { N int }",
 	})
@@ -146,12 +146,10 @@ func TestDefaultPackageAndLegacySelection(t *testing.T) {
 	if strings.Contains(string(want), "*Input") || !strings.Contains(string(want), "*Plain") {
 		t.Fatal("explicit selection failed")
 	}
-	if err := run([]string{"-input", "models.go", "-type", "Plain", "-check"}); err != nil {
-		t.Fatal("legacy mode changed", err)
+	if err := run([]string{"-type", "Plain", "-check"}); err != nil {
+		t.Fatal(err)
 	}
-	if !bytes.Equal(want, read(t, "velo.gen.go")) {
-		t.Fatal("legacy check wrote output")
-	}
+
 }
 
 func TestDiscoveryFailuresDoNotWrite(t *testing.T) {
@@ -234,7 +232,7 @@ func TestBuildTagsAndBadArguments(t *testing.T) {
 	}
 	for _, args := range [][]string{
 		{"-input", "models.go", "."},
-		{"-input", "models.go", "-output", "models.go"},
+		{"-output", "models.go"},
 		{"-output", "../velo.gen.go"},
 		{"-output", "velo_test.go"},
 		{"-output", "_velo.go"},

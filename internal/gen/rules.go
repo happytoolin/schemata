@@ -1,0 +1,147 @@
+package gen
+
+import (
+	"fmt"
+	"go/ast"
+	"strconv"
+	"strings"
+)
+
+func parseRules(tag string) ([]rule, error) {
+	if tag == "" {
+		return nil, nil
+	}
+	var rules []rule
+	seen := map[string]bool{}
+	for text := range strings.SplitSeq(tag, ",") {
+		name, value, has := strings.Cut(text, "=")
+		if name == "" || strings.TrimSpace(text) != text || has && value == "" {
+			return nil, fmt.Errorf("invalid rule %q", text)
+		}
+		if name == "dive" || name == "keys" || name == "endkeys" {
+			clear(seen)
+		} else {
+			if seen[name] {
+				return nil, fmt.Errorf("duplicate rule %s", name)
+			}
+			seen[name] = true
+		}
+		rules = append(rules, rule{name, value})
+	}
+	return rules, nil
+}
+
+var stringRules = map[string]struct {
+	function string
+	ascii    bool
+}{
+	"ascii_alnum": {"ASCIIAlnum", true}, "hex": {"Hex", true}, "slug": {"Slug", true}, "uuid4": {"UUIDv4", true},
+	"email": {"Email", false}, "http_url": {"HTTPURL", false}, "ipv4": {"IPv4", true}, "ipv6": {"IPv6", false},
+	"date": {"Date", false}, "datetime": {"DateTime", false}, "alpha": {"Alpha", true}, "alphanum": {"Alphanum", true},
+	"alphaunicode": {"AlphaUnicode", false}, "alphanumunicode": {"AlphanumUnicode", false}, "ascii": {"ASCII", true},
+	"printascii": {"PrintASCII", true}, "number": {"Number", true}, "numeric": {"Numeric", true}, "boolean": {"Boolean", true},
+	"lowercase": {"Lowercase", false}, "uppercase": {"Uppercase", false},
+}
+
+var stringMatchers = map[string]struct {
+	function string
+	negate   bool
+}{
+	"contains": {"Contains", false}, "containsany": {"ContainsAny", false},
+	"excludes": {"Contains", true}, "excludesall": {"ContainsAny", true},
+	"startswith": {"HasPrefix", false}, "endswith": {"HasSuffix", false},
+	"startsnotwith": {"HasPrefix", true}, "endsnotwith": {"HasSuffix", true},
+}
+
+type ruleContext struct {
+	typ                                    ast.Expr
+	kind, expr, length, pointer, valueExpr string
+	parent                                 model
+	parentExpr                             string
+	lower, upper                           *numberBound
+}
+
+func (c *ruleContext) condition(g *generator, r rule) (string, error) {
+	if conditionalRule(r.name) {
+		return g.conditionalCondition(r, c.typ, c.valueExpr, c.parent, c.parentExpr)
+	}
+	if lengthRule(r.name) {
+		return c.bound(g, r)
+	}
+	if matcher, ok := stringMatchers[r.name]; ok {
+		if c.kind != "string" || r.value == "" {
+			return "", fmt.Errorf("%s requires a string and a nonempty argument", r.name)
+		}
+		g.needsStrings = true
+		condition := "strings." + matcher.function + "(" + c.expr + ", " + strconv.Quote(r.value) + ")"
+		if matcher.negate {
+			condition = "!" + condition
+		}
+		return condition, nil
+	}
+	switch r.name {
+	case "required":
+		if r.value != "" {
+			return "", fmt.Errorf("required takes no argument")
+		}
+		if c.pointer != "" {
+			return g.conditionalPresence(c.typ, c.valueExpr, nil)
+		}
+		if c.kind == "string" || c.kind == "slice" {
+			return "len(" + c.valueExpr + ") > 0", nil
+		}
+		if !scalarKind(c.kind) && c.kind != "map" && c.kind != "pointer" {
+			return "", fmt.Errorf("required is not supported on a value struct")
+		}
+		return g.conditionalPresence(c.typ, c.valueExpr, nil)
+	case "eq", "ne":
+		if r.value == "" {
+			return "", fmt.Errorf("%s needs a value", r.name)
+		}
+		return c.equality(r)
+	case "oneof":
+		if c.kind != "string" || r.value == "" {
+			return "", fmt.Errorf("oneof needs string alternatives")
+		}
+		var parts []string
+		for v := range strings.SplitSeq(r.value, "|") {
+			if v == "" {
+				return "", fmt.Errorf("empty enum alternative")
+			}
+			parts = append(parts, c.expr+" == "+strconv.Quote(v))
+		}
+		return strings.Join(parts, " || "), nil
+	case "unique":
+		if c.kind == "map" && r.value == "" {
+			return mapUnique(c.typ.(*ast.MapType), c.expr)
+		}
+		if r.value != "" || c.kind != "slice" {
+			return "", fmt.Errorf("unique requires a slice and no argument")
+		}
+		ek := kind(c.typ.(*ast.ArrayType).Elt)
+		if ek != "string" && !integerKind(ek) && ek != "bool" {
+			return "", fmt.Errorf("unique supports slices of strings, integers, or bools")
+		}
+		return "velo.Unique(" + c.expr + ")", nil
+	case "eqfield", "nefield", "gtefield", "gtfield", "ltefield", "ltfield":
+		return c.sibling(g, r)
+	case "eqcsfield", "necsfield", "gtecsfield", "gtcsfield", "ltecsfield", "ltcsfield":
+		if c.kind != "time.Time" {
+			return "", fmt.Errorf("%s supports time.Time paths only", r.name)
+		}
+		return g.timePathCondition(r, c.expr, c.parent, c.parentExpr)
+	case "finite":
+		if c.kind != "float64" || r.value != "" {
+			return "", fmt.Errorf("finite requires float64 and no argument")
+		}
+		return "velo.Finite(" + c.expr + ")", nil
+	}
+	predicate, ok := stringRules[r.name]
+	if !ok {
+		return "", fmt.Errorf("unknown rule %q", r.name)
+	}
+	if c.kind != "string" || r.value != "" {
+		return "", fmt.Errorf("%s requires a string and no argument", r.name)
+	}
+	return "velo." + predicate.function + "(" + c.expr + ")", nil
+}

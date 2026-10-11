@@ -28,3 +28,21 @@ func TestMapUniqueness(t *testing.T) {
 		}
 	}
 }
+
+func TestMapUniquenessSizes(t *testing.T) {
+	for _, size := range []int{0, 1, 2, 7, 8, 9, 32, 33, 64} {
+		values := make(map[int]int, size)
+		for i := range size {
+			values[i] = i
+		}
+		if !UniqueMapValues(values) {
+			t.Fatalf("distinct values at size %d", size)
+		}
+		if size > 1 {
+			values[size-1] = 0
+			if UniqueMapValues(values) {
+				t.Fatalf("duplicate values at size %d", size)
+			}
+		}
+	}
+}

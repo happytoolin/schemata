@@ -1,0 +1,142 @@
+package main
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
+
+type captureBuilder struct {
+	types       map[string]string
+	definitions []string
+	needsTime   bool
+	maps        bool
+	times       bool
+	timeOrigin  string
+}
+
+func (b *captureBuilder) render(n capturedNode) (value, error) {
+	if n.Reason != "" {
+		return value{}, fmt.Errorf("%s: %s", n.Type, n.Reason)
+	}
+	if n.Type == "time.Duration" {
+		b.needsTime = true
+		return value{"time.Duration", "time.Duration(" + n.Literal + ")"}, nil
+	}
+	if n.Kind == "time" && n.Type == "time.Time" {
+		b.needsTime, b.times = true, true
+		expr := n.Literal
+		if b.timeOrigin != "" {
+			expr = "replayTime(" + expr + "," + b.timeOrigin + ")"
+		}
+		return value{"time.Time", expr}, nil
+	}
+	switch n.Kind {
+	case "string", "int", "int64", "float64", "bool":
+		return value{n.Kind, n.Kind + "(" + n.Literal + ")"}, nil
+	case "ptr", "pointer", "slice":
+		if n.Element == nil {
+			return value{}, fmt.Errorf("missing element type")
+		}
+		e, err := b.render(*n.Element)
+		if err != nil {
+			return value{}, err
+		}
+		kind := "*" + e.kind
+		if n.Kind == "slice" {
+			kind = "[]" + e.kind
+		}
+		if n.Nil {
+			return value{kind, "(" + kind + ")(nil)"}, nil
+		}
+		if n.Kind != "slice" {
+			return value{kind, "new(" + e.expr + ")"}, nil
+		}
+		var values []string
+		for _, child := range n.Elements {
+			v, err := b.render(child)
+			if err != nil {
+				return value{}, err
+			}
+			if v.kind != e.kind {
+				return value{}, fmt.Errorf("heterogeneous slice")
+			}
+			values = append(values, v.expr)
+		}
+		return value{kind, kind + "{" + strings.Join(values, ",") + "}"}, nil
+	case "struct":
+		var fields, values []string
+		for _, f := range n.Fields {
+			if f.Embedded {
+				return value{}, fmt.Errorf("embedded fields are not supported")
+			}
+			if f.Tag == "-" && !f.KeepType {
+				fields = append(fields, f.Name+" any `velo:\"-\" validate:\"-\"`")
+				continue
+			}
+			v, err := b.render(f.Value)
+			if err != nil {
+				return value{}, err
+			}
+			tag := ""
+			if f.Tag != "" {
+				tag, err = translate(f.Tag, false)
+				if err != nil {
+					return value{}, err
+				}
+			}
+			jsonName, _, _ := strings.Cut(f.JSON, ",")
+			if jsonName == "" {
+				jsonName = f.Name
+			}
+			fields = append(fields, fmt.Sprintf("%s %s `json:%q validate:%q velo:%q`", f.Name, v.kind, jsonName, f.Tag, tag))
+			values = append(values, f.Name+":"+v.expr)
+		}
+		key := strings.Join(fields, ";")
+		name, exists := b.types[key]
+		if !exists {
+			name = "Captured" + strconv.Itoa(len(b.types))
+			b.types[key] = name
+			b.definitions = append(b.definitions, "type "+name+" struct {"+key+"}\n")
+		}
+		return value{name, name + "{" + strings.Join(values, ",") + "}"}, nil
+	case "map":
+		b.maps = true
+		if n.Key == nil || n.Element == nil {
+			return value{}, fmt.Errorf("missing map key or value type")
+		}
+		key, err := b.render(*n.Key)
+		if err != nil {
+			return value{}, err
+		}
+		element, err := b.render(*n.Element)
+		if n.Element.Kind == "interface" && n.Element.Type == "interface {}" {
+			element, err = value{"any", "nil"}, nil
+		}
+		if err != nil {
+			return value{}, err
+		}
+		kind := "map[" + key.kind + "]" + element.kind
+		if n.Nil {
+			return value{kind, "(" + kind + ")(nil)"}, nil
+		}
+		var entries []string
+		for _, entry := range n.Entries {
+			k, err := b.render(entry.Key)
+			if err != nil {
+				return value{}, err
+			}
+			v, err := b.render(entry.Value)
+			if err != nil {
+				return value{}, err
+			}
+			if k.kind != key.kind || element.kind != "any" && v.kind != element.kind {
+				return value{}, fmt.Errorf("map entries must preserve their declared key and value types")
+			}
+			entries = append(entries, k.expr+":"+v.expr)
+		}
+		return value{kind, kind + "{" + strings.Join(entries, ",") + "}"}, nil
+	default:
+		return value{}, fmt.Errorf("Velo does not support captured type %s", n.Type)
+	}
+}
