@@ -92,3 +92,4 @@ jobs:
           go test -run '^$' -fuzz '^FuzzUpstreamDurations$' -fuzztime=10s .
           go test -run '^$' -fuzz '^FuzzUpstreamConditionals$' -fuzztime=10s .
           go test -run '^$' -fuzz '^FuzzUpstreamMaps$' -fuzztime=10s .
+          go test -run '^$' -fuzz '^FuzzUpstreamTimes$' -fuzztime=10s .

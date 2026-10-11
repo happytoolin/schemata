@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/happytoolin/velo/internal/gen"
 )
@@ -38,6 +39,7 @@ type capturedField struct {
 	KeepType bool         `json:"keep_type"`
 }
 type capturedCall struct {
+	TimeOrigin     string
 	Function       string        `json:"function"`
 	Line           int           `json:"line"`
 	Sequence       int           `json:"sequence"`
@@ -95,9 +97,10 @@ func (i *importer) captured(source string) error {
 		}
 	}
 	var captures struct {
-		Version string         `json:"version"`
-		Passed  bool           `json:"passed"`
-		Calls   []capturedCall `json:"calls"`
+		Version    string         `json:"version"`
+		Passed     bool           `json:"passed"`
+		TimeOrigin string         `json:"time_origin"`
+		Calls      []capturedCall `json:"calls"`
 	}
 	if err := json.Unmarshal(body, &captures); err != nil {
 		return err
@@ -106,6 +109,7 @@ func (i *importer) captured(source string) error {
 		return fmt.Errorf("capture must come from a passing pinned upstream suite")
 	}
 	for _, c := range captures.Calls {
+		c.TimeOrigin = captures.TimeOrigin
 		i.addCaptured(c)
 	}
 	return nil
@@ -142,6 +146,14 @@ func (i *importer) addCaptured(c capturedCall) {
 		n := c.Value
 		if r.Context {
 			n = *c.Context
+		}
+		if clockTimeNode(n, c.Tag) {
+			origin, err := time.Parse(time.RFC3339Nano, c.TimeOrigin)
+			if err != nil {
+				r.Reason = "current-time capture needs a valid time origin"
+			} else {
+				b.timeOrigin = fmt.Sprintf("time.Unix(%d,%d).UTC()", origin.Unix(), origin.Nanosecond())
+			}
 		}
 		root := n
 		for root.Kind == "ptr" && root.Element != nil {
@@ -194,6 +206,8 @@ func (i *importer) addCaptured(c capturedCall) {
 	if r.Reason == "" {
 		i.needsTime = i.needsTime || b.needsTime
 		r.Maps = b.maps
+		r.Times = b.times
+		r.ClockRebased = b.timeOrigin != ""
 		r.Imported = true
 	}
 	i.data.Records = append(i.data.Records, r)
@@ -228,6 +242,8 @@ type captureBuilder struct {
 	definitions []string
 	needsTime   bool
 	maps        bool
+	times       bool
+	timeOrigin  string
 }
 
 func (b *captureBuilder) render(n capturedNode) (value, error) {
@@ -237,6 +253,14 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 	if n.Type == "time.Duration" {
 		b.needsTime = true
 		return value{"time.Duration", "time.Duration(" + n.Literal + ")"}, nil
+	}
+	if n.Kind == "time" && n.Type == "time.Time" {
+		b.needsTime, b.times = true, true
+		expr := n.Literal
+		if b.timeOrigin != "" {
+			expr = "replayTime(" + expr + "," + b.timeOrigin + ")"
+		}
+		return value{"time.Time", expr}, nil
 	}
 	switch n.Kind {
 	case "string", "int", "int64", "float64", "bool":

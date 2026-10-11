@@ -64,6 +64,8 @@ var veloRecords struct {
 	Counts map[string]int
 }
 
+var veloTimeOrigin = time.Now().UTC()
+
 func TestMain(m *testing.M) {
 	code := m.Run()
 	slices.SortFunc(veloRecords.Calls, func(a, b veloCapture) int {
@@ -76,11 +78,12 @@ func TestMain(m *testing.M) {
 		return a.Sequence - b.Sequence
 	})
 	result := struct {
-		Version string        `json:"version"`
-		Passed  bool          `json:"passed"`
-		Calls   []veloCapture `json:"calls"`
+		Version    string        `json:"version"`
+		Passed     bool          `json:"passed"`
+		TimeOrigin string        `json:"time_origin"`
+		Calls      []veloCapture `json:"calls"`
 	}{
-		os.Getenv("VELO_CAPTURE_VERSION"), code == 0, veloRecords.Calls,
+		os.Getenv("VELO_CAPTURE_VERSION"), code == 0, veloTimeOrigin.Format(time.RFC3339Nano), veloRecords.Calls,
 	}
 	data, err := json.Marshal(result, jsontext.WithIndent("  "))
 	if err == nil {
@@ -141,6 +144,17 @@ func veloEncode(v reflect.Value, tagName string, depth int) veloNode {
 	}
 	t := v.Type()
 	n := veloNode{Kind: t.Kind().String(), Type: t.String()}
+	if t == reflect.TypeFor[time.Time]() {
+		value := v.Interface().(time.Time)
+		n.Kind = "time"
+		if value == (time.Time{}) {
+			n.Literal = "time.Time{}"
+		} else {
+			zone, offset := value.Zone()
+			n.Literal = fmt.Sprintf("time.Unix(%d,%d).In(time.FixedZone(%q,%d))", value.Unix(), value.Nanosecond(), zone, offset)
+		}
+		return n
+	}
 	if depth > 12 {
 		n.Reason = "recursive or deeply nested type"
 		return n
@@ -336,7 +350,8 @@ func veloProjectField(v *Validate, fn string, line int, field, parent reflect.Va
 			value := parent.FieldByIndex(f.Index)
 			fields = append(fields, reflect.StructField{Name: root, Type: f.Type, Tag: reflect.StructTag(fmt.Sprintf("%s:%q", v.tagName, "-"))})
 			values = append(values, value)
-			node.Fields = append(node.Fields, veloField{Name: root, JSON: "context_" + root, Tag: "-", KeepType: true, Value: veloEncode(value, v.tagName, 0)})
+			encoded := veloContextNode(veloEncode(value, v.tagName, 0), root, tag)
+			node.Fields = append(node.Fields, veloField{Name: root, JSON: "context_" + root, Tag: "-", KeepType: true, Value: encoded})
 		}
 		target := "VeloCapturedValue"
 		for i := 0; slices.Contains(roots, target); i++ {
@@ -380,9 +395,12 @@ func veloConditionalRoots(tag string) []string {
 		paired := slices.Contains([]string{"required_if", "required_unless", "excluded_if", "excluded_unless", "skip_unless"}, name)
 		listed := slices.Contains([]string{"required_with", "required_with_all", "required_without", "required_without_all", "excluded_with", "excluded_with_all", "excluded_without", "excluded_without_all"}, name)
 		if !paired && !listed {
-			if slices.Contains([]string{"eqfield", "nefield", "gtfield", "gtefield", "ltfield", "ltefield"}, name) {
+			if slices.Contains([]string{"eqfield", "nefield", "gtfield", "gtefield", "ltfield", "ltefield", "eqcsfield", "necsfield", "gtcsfield", "gtecsfield", "ltcsfield", "ltecsfield"}, name) {
 				root, _, _ := strings.Cut(param, ".")
 				roots = append(roots, root)
+				if strings.HasSuffix(name, "csfield") || strings.Contains(tag, ",") {
+					conditional = true
+				}
 			}
 			continue
 		}
@@ -402,6 +420,57 @@ func veloConditionalRoots(tag string) []string {
 	}
 	slices.Sort(roots)
 	return slices.Compact(roots)
+}
+
+func veloContextNode(node veloNode, root, tag string) veloNode {
+	var paths []string
+	for part := range strings.SplitSeq(tag, ",") {
+		name, param, _ := strings.Cut(part, "=")
+		if strings.HasPrefix(name, "required_") || strings.HasPrefix(name, "excluded_") || name == "skip_unless" {
+			return node
+		}
+		if !strings.HasSuffix(name, "csfield") && !strings.HasSuffix(name, "field") {
+			continue
+		}
+		if param == root {
+			return node
+		}
+		if path, ok := strings.CutPrefix(param, root+"."); ok {
+			paths = append(paths, path)
+		}
+	}
+	if len(paths) == 0 {
+		return node
+	}
+	return veloContextFields(node, paths)
+}
+
+func veloContextFields(node veloNode, paths []string) veloNode {
+	if node.Kind == "ptr" && node.Element != nil {
+		child := veloContextFields(*node.Element, paths)
+		node.Element = &child
+	} else if node.Kind == "struct" {
+		var fields []veloField
+		for _, field := range node.Fields {
+			var children []string
+			whole := false
+			for _, path := range paths {
+				if path == field.Name {
+					whole = true
+				} else if child, ok := strings.CutPrefix(path, field.Name+"."); ok {
+					children = append(children, child)
+				}
+			}
+			if whole || len(children) > 0 {
+				if !whole {
+					field.Value = veloContextFields(field.Value, children)
+				}
+				fields = append(fields, field)
+			}
+		}
+		node.Fields = fields
+	}
+	return node
 }
 
 func veloSplit(v *Validate, fn string, line int, field, parent reflect.Value, tag, path string) {

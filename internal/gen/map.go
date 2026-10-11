@@ -62,7 +62,7 @@ func mapUnique(t *ast.MapType, expr string) (string, error) {
 	if pointer, ok := value.(*ast.StarExpr); ok {
 		value, fn = pointer.X, "UniqueMapPointers"
 	}
-	if !scalarKind(kind(value)) {
+	if !scalarKind(kind(value)) || kind(value) == "time.Time" {
 		return "", fmt.Errorf("unique requires scalar or scalar-pointer map values")
 	}
 	return "velo." + fn + "(" + expr + ")", nil

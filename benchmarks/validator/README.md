@@ -33,9 +33,11 @@ The unmodified [source snapshot](testdata/upstream) contains the complete go-pla
 
 `cmd/upstream-import` reads the frozen capture. It generates typed [models](upstream/models.go), [cases](upstream/cases.go) and an [inventory](upstream/inventory.json). `velogen` generates the Velo methods. Normal generation does not run upstream filesystem or socket tests.
 
-The adapter now runs 1,532 cases: 325 variable calls, 273 complete structs, 665 field groups and 269 individual rules. The 2,844 original validation calls are all in the inventory. Unsupported cases have a reason. Derived checks keep their source path. Individual rules keep the original combined tag. Sibling checks keep both input values. Conditional projections retain typed sibling values in a separate struct with only the projected target tag active. Their cases use separately captured peer expectations. They do not prove that Velo supports an original combined tag or whole struct.
+The adapter now runs 1,685 cases: 346 variable calls, 302 complete structs, 715 field groups and 322 individual rules. The 2,844 original validation calls are all in the inventory. Unsupported cases have a reason. Derived checks keep their source path. Individual rules keep the original combined tag. Sibling checks keep both input values. Conditional projections retain typed sibling values in a separate struct with only the projected target tag active. Their cases use separately captured peer expectations. They do not prove that Velo supports an original combined tag or whole struct.
 
 Map captures keep declared key/value types, nil state, and entries. Velo reports map issues in sorted key order. The peer uses Go map iteration order. The adapter normalizes peer map paths and entry order before comparing diagnostics. It preserves declared field order, key-before-value order, and rule order within each entry. The report marks this normalization. Lookup metadata for the frozen cases is built before timing; peer issue sorting and conversion are timed.
+
+Time captures retain nanoseconds, zero state, and the observed zone offset. Stable time cases replay their saved instants. Current-time cases use one recorded capture origin and one process origin. The adapter shifts every nonzero time in those cases by the same offset before tests and timing. It keeps the Go zero value unchanged. Both engines receive the same shifted inputs. The report marks `clock_rebased=true`; saved source values and the origin remain in the pinned capture. Time comparisons and clock reads stay inside timing. Time cases have a separate table, including derived nested-path projections. Those projections retain only the referenced sibling paths; they do not establish support for the original complete struct.
 
 All Velo result modes must agree. Tests check first-error order, issue limits and retained destination entries. Known contract differences have fixed outcomes. A new difference fails the tests. The 29 local core cases are separate from upstream cases.
 
@@ -58,6 +60,7 @@ GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamModes$' -fuzztime=15s -parall
 GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamDurations$' -fuzztime=15s -parallel=4 .
 GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamConditionals$' -fuzztime=15s -parallel=4 .
 GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamMaps$' -fuzztime=15s -parallel=4 .
+GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamTimes$' -fuzztime=15s -parallel=4 .
 ```
 
 After correctness and fuzz work ends, run from the repository root:
@@ -67,6 +70,6 @@ sh scripts/bench-upstream.sh /tmp/upstream-bench.txt
 python3 scripts/bench-summary.py /tmp/upstream-bench.txt
 ```
 
-The timing script measures map cases, conditional projections, duration rules, other rule groups, complete upstream structs and local core cases separately. Map cases that need sibling context stay in the map table. Complete structs have their own table. The script uses five serial samples and alternates engine order. It saves an environment file with source hashes beside the log. It rejects a peer version or checksum that differs from the source pin. It refuses to overwrite an existing log. See the matrix for coverage commands and report generation.
+The timing script measures map cases, time cases, conditional projections, duration rules, other rule groups, complete upstream structs and local core cases separately. Map cases that need sibling context stay in the map table. Complete structs have their own table. The script uses five serial samples and alternates engine order. It saves an environment file with source hashes beside the log. It rejects a peer version or checksum that differs from the source pin. It refuses to overwrite an existing log. See the matrix for coverage commands and report generation.
 
 To extend this baseline, add support to the recorder or importer, or add a local core fixture. Preserve Velo's public contracts. Add the upstream input before changing a rule. Run mode parity and differential tests first. Then measure that rule and the complete requests that use it. Per-rule API ratios do not predict complete JSON request speed.

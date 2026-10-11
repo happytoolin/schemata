@@ -29,6 +29,8 @@ func omissionCondition(rule, kind, expr, pointer string) (string, error) {
 		condition = expr
 	case "int", "int64", "time.Duration", "float64":
 		condition = expr + " != 0"
+	case "time.Time":
+		condition = expr + " != (time.Time{})"
 	default:
 		return "", fmt.Errorf("%s is not supported on value structs", rule)
 	}

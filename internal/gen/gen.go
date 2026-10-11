@@ -40,6 +40,7 @@ type generator struct {
 	needsFastNumber   bool
 	needsDurationJSON bool
 	needsMapOrder     bool
+	needsTime         bool
 	durationJSON      bool
 	loader            SourceLoader
 	packages          map[string]*sourcePackage
@@ -143,6 +144,9 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 	}
 	if g.needsMapOrder {
 		out.WriteString("import \"maps\"\nimport \"slices\"\n")
+	}
+	if g.needsTime {
+		out.WriteString("import \"time\"\n")
 	}
 	out.WriteString("import veloJSON \"encoding/json/v2\"\n")
 	if g.needsDurationJSON {
@@ -258,7 +262,7 @@ func (g *generator) loadPackage(path string) (*sourcePackage, error) {
 }
 
 func scalarKind(k string) bool {
-	return k == "string" || integerKind(k) || k == "float64" || k == "bool"
+	return k == "string" || integerKind(k) || k == "float64" || k == "bool" || k == "time.Time"
 }
 
 // qualify keeps names from different packages distinct. Generated expressions
@@ -288,7 +292,7 @@ func (g *generator) qualify(t ast.Expr, m model) (ast.Expr, error) {
 		if !ok {
 			return nil, fmt.Errorf("unsupported qualified type")
 		}
-		if t.Sel.Name == "Duration" {
+		if t.Sel.Name == "Duration" || t.Sel.Name == "Time" {
 			for _, imp := range m.imports {
 				path, err := strconv.Unquote(imp.Path.Value)
 				if err != nil {
@@ -299,8 +303,10 @@ func (g *generator) qualify(t ast.Expr, m model) (ast.Expr, error) {
 					name = imp.Name.Name
 				}
 				if path == "time" && alias.Name == name {
-					g.durationJSON = true
-					return ast.NewIdent("time.Duration"), nil
+					if t.Sel.Name == "Duration" {
+						g.durationJSON = true
+					}
+					return ast.NewIdent("time." + t.Sel.Name), nil
 				}
 			}
 		}
@@ -565,6 +571,9 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 			if err != nil {
 				return err
 			}
+			if k == "time.Time" && r.name != "omitnil" && (pointer == "" || r.name == "omitzero") {
+				g.needsTime = true
+			}
 			flushIntegerChecks()
 			if condition != "" {
 				g.line("if %s {", condition)
@@ -590,10 +599,21 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 				condition = expr
 			case "int", "int64", "time.Duration", "float64":
 				condition = expr + " != 0"
+			case "time.Time":
+				g.needsTime = true
+				condition = expr + " != (time.Time{})"
 			default:
 				return fmt.Errorf("required is not supported on a value struct")
 			}
 		case "min", "max", "len", "gt", "gte", "lt", "lte":
+			if k == "time.Time" {
+				if r.value != "" || !slices.Contains([]string{"gt", "gte", "lt", "lte"}, r.name) {
+					return fmt.Errorf("time.Time supports only gt/gte/lt/lte without a bound")
+				}
+				g.needsTime = true
+				condition = timeComparison(r.name, expr, "time.Now().UTC()")
+				break
+			}
 			if r.value == "" {
 				return fmt.Errorf("%s needs a bound", r.name)
 			}
@@ -731,7 +751,11 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 			condition = "velo.Unique(" + expr + ")"
 		case "eqfield", "nefield", "gtefield", "gtfield", "ltefield", "ltfield":
 			other, otherPointer := "", false
-			for _, f := range parent.fields {
+			siblings := parent.fields
+			if k == "time.Time" {
+				siblings = parent.contextFields
+			}
+			for _, f := range siblings {
 				if f.name == r.value {
 					typ, err := g.qualify(f.typ, parent)
 					if err != nil {
@@ -743,15 +767,32 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 					}
 				}
 			}
-			if other != k || !scalar || (r.name != "eqfield" && r.name != "nefield" && !integerKind(k) && k != "float64") {
+			if other != k || !scalar || (r.name != "eqfield" && r.name != "nefield" && !integerKind(k) && k != "float64" && k != "time.Time") {
 				return fmt.Errorf("%s needs a compatible sibling field", r.name)
 			}
 			op := map[string]string{"eqfield": "==", "nefield": "!=", "gtefield": ">=", "gtfield": ">", "ltefield": "<=", "ltfield": "<"}[r.name]
 			right := parentExpr + "." + r.value
+			if k == "time.Time" {
+				if otherPointer {
+					condition = right + " != nil && " + timeComparison(strings.TrimSuffix(r.name, "field"), expr, "(*"+right+")")
+				} else {
+					condition = timeComparison(strings.TrimSuffix(r.name, "field"), expr, right)
+				}
+				break
+			}
 			if otherPointer {
 				condition = right + " != nil && " + expr + " " + op + " (*" + right + ")"
 			} else {
 				condition = expr + " " + op + " " + right
+			}
+		case "eqcsfield", "necsfield", "gtecsfield", "gtcsfield", "ltecsfield", "ltcsfield":
+			if k != "time.Time" {
+				return fmt.Errorf("%s supports time.Time paths only", r.name)
+			}
+			var err error
+			condition, err = g.timePathCondition(r, expr, parent, parentExpr)
+			if err != nil {
+				return err
 			}
 		case "finite":
 			if k != "float64" || r.value != "" {
@@ -804,7 +845,7 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 	case *ast.ArrayType:
 		if !dived {
 			ek := kind(t.Elt)
-			if !scalarKind(ek) {
+			if !scalarKind(ek) && !timeStorage(t.Elt) {
 				return fmt.Errorf("nested slice elements require dive")
 			}
 			return nil

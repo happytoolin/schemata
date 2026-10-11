@@ -14,6 +14,8 @@ type Case struct {
 	Struct         bool
 	Context        bool
 	Maps           bool
+	Times          bool
+	ClockRebased   bool
 	Source         string
 	SourceTag      string
 	SourcePath     string
@@ -40,6 +42,8 @@ type Record struct {
 	Struct         bool   `json:"struct"`
 	Context        bool   `json:"context,omitempty"`
 	Maps           bool   `json:"maps,omitzero"`
+	Times          bool   `json:"times,omitzero"`
+	ClockRebased   bool   `json:"clock_rebased,omitzero"`
 	RequiredStruct bool   `json:"required_struct"`
 	ID             string `json:"id"`
 	Function       string `json:"function"`

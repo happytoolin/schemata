@@ -175,6 +175,8 @@ func verifyModes(t *testing.T, model upstream.Model) []velo.Issue {
 type caseResult struct {
 	Context         bool                `json:"context,omitempty"`
 	Maps            bool                `json:"maps,omitzero"`
+	Times           bool                `json:"times,omitzero"`
+	ClockRebased    bool                `json:"clock_rebased,omitzero"`
 	PeerMapOrder    bool                `json:"peer_map_order_normalized,omitzero"`
 	Source          string              `json:"source"`
 	SourcePath      string              `json:"source_path,omitempty"`
@@ -210,7 +212,7 @@ func TestUpstreamCases(t *testing.T) {
 			issues := verifyModes(t, c.Model)
 			accepted := len(issues) == 0
 			peer := upstreamIssues(nil, c)
-			r := caseResult{Context: c.Context, Maps: c.Maps, PeerMapOrder: c.Maps, Source: c.Source, SourcePath: c.SourcePath, SourceTag: c.SourceTag, ID: c.ID, Rule: c.Rule, Tag: c.Tag, VeloTag: c.VeloTag, Kind: c.Kind, Function: c.Function, Line: c.Line, Expected: c.Expected, VeloAccepted: accepted, IssuesEqual: slices.Equal(issues, peer), VeloIssues: issues, PeerIssues: peer}
+			r := caseResult{Context: c.Context, Maps: c.Maps, Times: c.Times, ClockRebased: c.ClockRebased, PeerMapOrder: c.Maps, Source: c.Source, SourcePath: c.SourcePath, SourceTag: c.SourceTag, ID: c.ID, Rule: c.Rule, Tag: c.Tag, VeloTag: c.VeloTag, Kind: c.Kind, Function: c.Function, Line: c.Line, Expected: c.Expected, VeloAccepted: accepted, IssuesEqual: slices.Equal(issues, peer), VeloIssues: issues, PeerIssues: peer}
 			if difference, ok := upstreamDifferences[c.ID]; ok {
 				r.Difference = &difference
 				if accepted == c.Expected || accepted != difference.Accepted {
@@ -471,12 +473,17 @@ func BenchmarkUpstreamConditionals(b *testing.B) { benchmarkCaptured(b, "conditi
 
 func BenchmarkUpstreamMaps(b *testing.B) { benchmarkCaptured(b, "maps") }
 
+func BenchmarkUpstreamTimes(b *testing.B) { benchmarkCaptured(b, "times") }
+
 func capturedBenchmarkGroup(c upstream.Case) string {
 	if c.Struct {
 		return "structs"
 	}
 	if c.Maps {
 		return "maps"
+	}
+	if c.Times {
+		return "times"
 	}
 	if c.Context {
 		return "conditionals"

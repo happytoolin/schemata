@@ -6,6 +6,7 @@ import "strconv"
 import "strings"
 import "maps"
 import "slices"
+import "time"
 import veloJSON "encoding/json/v2"
 import veloJSONOptions "encoding/json"
 import "unicode/utf8"
@@ -5455,6 +5456,796 @@ func veloJSONDecodeOrderedText(p *veloJSONScanner, dst *Text) bool {
 		dst.Code = value
 	}
 	return p.take('}') && p.end()
+}
+
+// Check reports whether every rule passes.
+func (v *TimeClock) Check() bool {
+	if v == nil {
+		return false
+	}
+	if !((v.Future).Compare(time.Now().UTC()) > 0) {
+		return false
+	}
+	if v.FutureEqual != nil && !((*v.FutureEqual).Compare(time.Now().UTC()) >= 0) {
+		return false
+	}
+	if !((v.Past).Compare(time.Now().UTC()) < 0) {
+		return false
+	}
+	if v.PastEqual != nil && !((*v.PastEqual).Compare(time.Now().UTC()) <= 0) {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *TimeClock) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	if !((v.Future).Compare(time.Now().UTC()) > 0) {
+		return velo.Issue{Path: "" + "/future", Rule: "gt"}
+	}
+	if v.FutureEqual != nil && !((*v.FutureEqual).Compare(time.Now().UTC()) >= 0) {
+		return velo.Issue{Path: "" + "/future_equal", Rule: "gte"}
+	}
+	if !((v.Past).Compare(time.Now().UTC()) < 0) {
+		return velo.Issue{Path: "" + "/past", Rule: "lt"}
+	}
+	if v.PastEqual != nil && !((*v.PastEqual).Compare(time.Now().UTC()) <= 0) {
+		return velo.Issue{Path: "" + "/past_equal", Rule: "lte"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *TimeClock) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *TimeClock) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	if !((v.Future).Compare(time.Now().UTC()) > 0) {
+		dst = append(dst, velo.Issue{Path: "" + "/future", Rule: "gt"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if v.FutureEqual != nil && !((*v.FutureEqual).Compare(time.Now().UTC()) >= 0) {
+		dst = append(dst, velo.Issue{Path: "" + "/future_equal", Rule: "gte"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !((v.Past).Compare(time.Now().UTC()) < 0) {
+		dst = append(dst, velo.Issue{Path: "" + "/past", Rule: "lt"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if v.PastEqual != nil && !((*v.PastEqual).Compare(time.Now().UTC()) <= 0) {
+		dst = append(dst, velo.Issue{Path: "" + "/past_equal", Rule: "lte"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *TimeClock) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = TimeClock{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+
+// Check reports whether every rule passes.
+func (v *TimeComparisons) Check() bool {
+	if v == nil {
+		return false
+	}
+	if !((v.Equal).Compare(v.Anchor) == 0) {
+		return false
+	}
+	if !((v.Different).Compare(v.Anchor) != 0) {
+		return false
+	}
+	if !((v.Before).Compare(v.Anchor) < 0) {
+		return false
+	}
+	if !((v.NotAfter).Compare(v.Anchor) <= 0) {
+		return false
+	}
+	if !((v.After).Compare(v.Anchor) > 0) {
+		return false
+	}
+	if !((v.NotBefore).Compare(v.Anchor) >= 0) {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *TimeComparisons) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	if !((v.Equal).Compare(v.Anchor) == 0) {
+		return velo.Issue{Path: "" + "/equal", Rule: "eqfield"}
+	}
+	if !((v.Different).Compare(v.Anchor) != 0) {
+		return velo.Issue{Path: "" + "/different", Rule: "nefield"}
+	}
+	if !((v.Before).Compare(v.Anchor) < 0) {
+		return velo.Issue{Path: "" + "/before", Rule: "ltfield"}
+	}
+	if !((v.NotAfter).Compare(v.Anchor) <= 0) {
+		return velo.Issue{Path: "" + "/not_after", Rule: "ltefield"}
+	}
+	if !((v.After).Compare(v.Anchor) > 0) {
+		return velo.Issue{Path: "" + "/after", Rule: "gtfield"}
+	}
+	if !((v.NotBefore).Compare(v.Anchor) >= 0) {
+		return velo.Issue{Path: "" + "/not_before", Rule: "gtefield"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *TimeComparisons) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *TimeComparisons) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	if !((v.Equal).Compare(v.Anchor) == 0) {
+		dst = append(dst, velo.Issue{Path: "" + "/equal", Rule: "eqfield"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !((v.Different).Compare(v.Anchor) != 0) {
+		dst = append(dst, velo.Issue{Path: "" + "/different", Rule: "nefield"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !((v.Before).Compare(v.Anchor) < 0) {
+		dst = append(dst, velo.Issue{Path: "" + "/before", Rule: "ltfield"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !((v.NotAfter).Compare(v.Anchor) <= 0) {
+		dst = append(dst, velo.Issue{Path: "" + "/not_after", Rule: "ltefield"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !((v.After).Compare(v.Anchor) > 0) {
+		dst = append(dst, velo.Issue{Path: "" + "/after", Rule: "gtfield"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !((v.NotBefore).Compare(v.Anchor) >= 0) {
+		dst = append(dst, velo.Issue{Path: "" + "/not_before", Rule: "gtefield"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *TimeComparisons) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = TimeComparisons{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+
+// Check reports whether every rule passes.
+func (v *TimeOmission) Check() bool {
+	if v == nil {
+		return false
+	}
+	if v.Empty != (time.Time{}) {
+		if !((v.Empty).Compare(time.Now().UTC()) > 0) {
+			return false
+		}
+	}
+	if v.Zero != nil && (*v.Zero) != (time.Time{}) {
+		if v.Zero != nil && !((*v.Zero).Compare(time.Now().UTC()) > 0) {
+			return false
+		}
+	}
+	if v.Nil != nil {
+		if v.Nil != nil && !((*v.Nil).Compare(time.Now().UTC()) > 0) {
+			return false
+		}
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *TimeOmission) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	if v.Empty != (time.Time{}) {
+		if !((v.Empty).Compare(time.Now().UTC()) > 0) {
+			return velo.Issue{Path: "" + "/empty", Rule: "gt"}
+		}
+	}
+	if v.Zero != nil && (*v.Zero) != (time.Time{}) {
+		if v.Zero != nil && !((*v.Zero).Compare(time.Now().UTC()) > 0) {
+			return velo.Issue{Path: "" + "/zero", Rule: "gt"}
+		}
+	}
+	if v.Nil != nil {
+		if v.Nil != nil && !((*v.Nil).Compare(time.Now().UTC()) > 0) {
+			return velo.Issue{Path: "" + "/nil", Rule: "gt"}
+		}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *TimeOmission) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *TimeOmission) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	if v.Empty != (time.Time{}) {
+		if !((v.Empty).Compare(time.Now().UTC()) > 0) {
+			dst = append(dst, velo.Issue{Path: "" + "/empty", Rule: "gt"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if v.Zero != nil && (*v.Zero) != (time.Time{}) {
+		if v.Zero != nil && !((*v.Zero).Compare(time.Now().UTC()) > 0) {
+			dst = append(dst, velo.Issue{Path: "" + "/zero", Rule: "gt"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if v.Nil != nil {
+		if v.Nil != nil && !((*v.Nil).Compare(time.Now().UTC()) > 0) {
+			dst = append(dst, velo.Issue{Path: "" + "/nil", Rule: "gt"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *TimeOmission) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = TimeOmission{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+
+// Check reports whether every rule passes.
+func (v *TimePaths) Check() bool {
+	if v == nil {
+		return false
+	}
+	if !((v.Anchor != nil && v.Anchor.Value != nil) && (v.Equal).Compare((*v.Anchor.Value)) == 0) {
+		return false
+	}
+	if !(!(v.Anchor != nil && v.Anchor.Value != nil) || (v.Different).Compare((*v.Anchor.Value)) != 0) {
+		return false
+	}
+	if !((v.Anchor != nil && v.Anchor.Value != nil) && (v.Before).Compare((*v.Anchor.Value)) < 0) {
+		return false
+	}
+	if !((v.Anchor != nil && v.Anchor.Value != nil) && (v.NotAfter).Compare((*v.Anchor.Value)) <= 0) {
+		return false
+	}
+	if !((v.Anchor != nil && v.Anchor.Value != nil) && (v.After).Compare((*v.Anchor.Value)) > 0) {
+		return false
+	}
+	if !((v.Anchor != nil && v.Anchor.Value != nil) && (v.NotBefore).Compare((*v.Anchor.Value)) >= 0) {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *TimePaths) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	if !((v.Anchor != nil && v.Anchor.Value != nil) && (v.Equal).Compare((*v.Anchor.Value)) == 0) {
+		return velo.Issue{Path: "" + "/equal", Rule: "eqcsfield"}
+	}
+	if !(!(v.Anchor != nil && v.Anchor.Value != nil) || (v.Different).Compare((*v.Anchor.Value)) != 0) {
+		return velo.Issue{Path: "" + "/different", Rule: "necsfield"}
+	}
+	if !((v.Anchor != nil && v.Anchor.Value != nil) && (v.Before).Compare((*v.Anchor.Value)) < 0) {
+		return velo.Issue{Path: "" + "/before", Rule: "ltcsfield"}
+	}
+	if !((v.Anchor != nil && v.Anchor.Value != nil) && (v.NotAfter).Compare((*v.Anchor.Value)) <= 0) {
+		return velo.Issue{Path: "" + "/not_after", Rule: "ltecsfield"}
+	}
+	if !((v.Anchor != nil && v.Anchor.Value != nil) && (v.After).Compare((*v.Anchor.Value)) > 0) {
+		return velo.Issue{Path: "" + "/after", Rule: "gtcsfield"}
+	}
+	if !((v.Anchor != nil && v.Anchor.Value != nil) && (v.NotBefore).Compare((*v.Anchor.Value)) >= 0) {
+		return velo.Issue{Path: "" + "/not_before", Rule: "gtecsfield"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *TimePaths) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *TimePaths) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	if !((v.Anchor != nil && v.Anchor.Value != nil) && (v.Equal).Compare((*v.Anchor.Value)) == 0) {
+		dst = append(dst, velo.Issue{Path: "" + "/equal", Rule: "eqcsfield"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(!(v.Anchor != nil && v.Anchor.Value != nil) || (v.Different).Compare((*v.Anchor.Value)) != 0) {
+		dst = append(dst, velo.Issue{Path: "" + "/different", Rule: "necsfield"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !((v.Anchor != nil && v.Anchor.Value != nil) && (v.Before).Compare((*v.Anchor.Value)) < 0) {
+		dst = append(dst, velo.Issue{Path: "" + "/before", Rule: "ltcsfield"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !((v.Anchor != nil && v.Anchor.Value != nil) && (v.NotAfter).Compare((*v.Anchor.Value)) <= 0) {
+		dst = append(dst, velo.Issue{Path: "" + "/not_after", Rule: "ltecsfield"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !((v.Anchor != nil && v.Anchor.Value != nil) && (v.After).Compare((*v.Anchor.Value)) > 0) {
+		dst = append(dst, velo.Issue{Path: "" + "/after", Rule: "gtcsfield"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !((v.Anchor != nil && v.Anchor.Value != nil) && (v.NotBefore).Compare((*v.Anchor.Value)) >= 0) {
+		dst = append(dst, velo.Issue{Path: "" + "/not_before", Rule: "gtecsfield"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *TimePaths) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = TimePaths{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+
+// Check reports whether every rule passes.
+func (v *TimePointerComparisons) Check() bool {
+	if v == nil {
+		return false
+	}
+	if v.Value != nil && !(v.Anchor != nil && (*v.Value).Compare((*v.Anchor)) == 0) {
+		return false
+	}
+	if v.End != nil && !(v.Anchor != nil && (*v.End).Compare((*v.Anchor)) > 0) {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *TimePointerComparisons) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	if v.Value != nil && !(v.Anchor != nil && (*v.Value).Compare((*v.Anchor)) == 0) {
+		return velo.Issue{Path: "" + "/value", Rule: "eqfield"}
+	}
+	if v.End != nil && !(v.Anchor != nil && (*v.End).Compare((*v.Anchor)) > 0) {
+		return velo.Issue{Path: "" + "/end", Rule: "gtfield"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *TimePointerComparisons) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *TimePointerComparisons) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	if v.Value != nil && !(v.Anchor != nil && (*v.Value).Compare((*v.Anchor)) == 0) {
+		dst = append(dst, velo.Issue{Path: "" + "/value", Rule: "eqfield"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if v.End != nil && !(v.Anchor != nil && (*v.End).Compare((*v.Anchor)) > 0) {
+		dst = append(dst, velo.Issue{Path: "" + "/end", Rule: "gtfield"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *TimePointerComparisons) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = TimePointerComparisons{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+
+// Check reports whether every rule passes.
+func (v *TimePresence) Check() bool {
+	if v == nil {
+		return false
+	}
+	if !(v.Value != (time.Time{})) {
+		return false
+	}
+	if !(v.Pointer != nil) {
+		return false
+	}
+	if !(!(v.Value != (time.Time{})) || (v.Text != "")) {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *TimePresence) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	if !(v.Value != (time.Time{})) {
+		return velo.Issue{Path: "" + "/value", Rule: "required"}
+	}
+	if !(v.Pointer != nil) {
+		return velo.Issue{Path: "" + "/pointer", Rule: "required"}
+	}
+	if !(!(v.Value != (time.Time{})) || (v.Text != "")) {
+		return velo.Issue{Path: "" + "/text", Rule: "required_with"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *TimePresence) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *TimePresence) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	if !(v.Value != (time.Time{})) {
+		dst = append(dst, velo.Issue{Path: "" + "/value", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(v.Pointer != nil) {
+		dst = append(dst, velo.Issue{Path: "" + "/pointer", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(!(v.Value != (time.Time{})) || (v.Text != "")) {
+		dst = append(dst, velo.Issue{Path: "" + "/text", Rule: "required_with"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *TimePresence) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = TimePresence{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+
+// Check reports whether every rule passes.
+func (v *TimeStorage) Check() bool {
+	if v == nil {
+		return false
+	}
+	if !(len(v.Values) >= 1) {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *TimeStorage) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	if !(len(v.Values) >= 1) {
+		return velo.Issue{Path: "" + "/values", Rule: "min"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *TimeStorage) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *TimeStorage) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	if !(len(v.Values) >= 1) {
+		dst = append(dst, velo.Issue{Path: "" + "/values", Rule: "min"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *TimeStorage) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = TimeStorage{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+
+// Check reports whether every rule passes.
+func (v *TimeTraversal) Check() bool {
+	if v == nil {
+		return false
+	}
+	for veloIndex69 := range v.List {
+		_ = veloIndex69
+		if !(v.List[veloIndex69] != (time.Time{})) {
+			return false
+		}
+	}
+	for veloKey70 := range v.Values {
+		_ = veloKey70
+		veloValue70 := v.Values[veloKey70]
+		_ = veloValue70
+		if !(veloValue70 != nil) {
+			return false
+		}
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *TimeTraversal) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	for veloIndex71 := range v.List {
+		_ = veloIndex71
+		if !(v.List[veloIndex71] != (time.Time{})) {
+			return velo.Issue{Path: "" + "/list" + "/" + strconv.Itoa(veloIndex71), Rule: "required"}
+		}
+	}
+	for _, veloKey72 := range slices.Sorted(maps.Keys(v.Values)) {
+		_ = veloKey72
+		veloValue72 := v.Values[veloKey72]
+		_ = veloValue72
+		if !(veloValue72 != nil) {
+			return velo.Issue{Path: "" + "/values" + "/" + strings.ReplaceAll(strings.ReplaceAll(veloKey72, "~", "~0"), "/", "~1"), Rule: "required"}
+		}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *TimeTraversal) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *TimeTraversal) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	for veloIndex73 := range v.List {
+		_ = veloIndex73
+		if !(v.List[veloIndex73] != (time.Time{})) {
+			dst = append(dst, velo.Issue{Path: "" + "/list" + "/" + strconv.Itoa(veloIndex73), Rule: "required"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	for _, veloKey74 := range slices.Sorted(maps.Keys(v.Values)) {
+		_ = veloKey74
+		veloValue74 := v.Values[veloKey74]
+		_ = veloValue74
+		if !(veloValue74 != nil) {
+			dst = append(dst, velo.Issue{Path: "" + "/values" + "/" + strings.ReplaceAll(strings.ReplaceAll(veloKey74, "~", "~0"), "/", "~1"), Rule: "required"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *TimeTraversal) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = TimeTraversal{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
 }
 
 type veloJSONScanner struct {
