@@ -189,7 +189,7 @@ See the [usage guide](docs/usage.md#choose-the-result-you-need) for typed error 
 
 ### Helper functions
 
-These 24 exported functions can be called directly, without tags or generation. In the next table, every function has the signature `func(s string) bool`. The tag column shows its equivalent native rule.
+These 26 exported functions can be called directly, without tags or generation. In the next table, every function has the signature `func(s string) bool`. The tag column shows its equivalent native rule.
 
 | Function | Tag | Accepted input |
 |---|---|---|
@@ -224,14 +224,16 @@ The remaining helpers have these signatures:
 | `velo.RuneLength(s string) int` | Counts Unicode code points. Returns `-1` for invalid UTF-8. Does not normalize text or count grapheme clusters. |
 | `velo.Finite(value float64) bool` | Rejects NaN and positive or negative infinity. Used by the `finite` tag. |
 | `velo.Unique[T comparable](values []T) bool` | Checks uniqueness using Go equality without changing the slice. Small slices use pairwise comparisons; larger slices use a temporary map. |
+| `velo.UniqueMapValues[K, V comparable](values map[K]V) bool` | Checks uniqueness of values using Go equality. Uses a temporary map and does not change the input. |
+| `velo.UniqueMapPointers[K, V comparable](values map[K]*V) bool` | Checks uniqueness of pointed-to values. Duplicate nil pointers fail; nil is distinct from a zero value. Does not change the input. |
 
-The `Unique` helper accepts comparable element types. The generated `unique` rule supports slices of `string`, `int`, `int64`, `time.Duration`, or `bool`.
+The uniqueness helpers accept comparable value types. The generated `unique` rule supports slices of `string`, `int`, `int64`, `time.Duration`, or `bool`. Maps support scalar or scalar-pointer values, including `float64`. NaN values do not compare equal.
 
 <a id="rules-in-this-version"></a>
 
 ## Native validation rules
 
-Use comma-separated rules in a `velo` field tag. Rules before `dive` apply to the slice; rules after it apply to each element.
+Use comma-separated rules in a `velo` field tag. Rules before `dive` apply to the slice or map; rules after it apply to each element. Maps can use `keys` and `endkeys` to select key rules.
 
 ### Values, bounds, and collections
 
