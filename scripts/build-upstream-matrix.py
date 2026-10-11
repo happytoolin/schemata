@@ -5,6 +5,8 @@ from collections import Counter
 import hashlib
 import json
 from pathlib import Path
+import re
+import shlex
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,12 +19,13 @@ NATIVE = {
     "boolean", "lowercase", "uppercase", "uuid4", "email", "http_url", "ipv4",
     "ipv6", "date", "datetime", "finite", "contains", "containsany", "excludes",
     "excludesall", "startswith", "endswith", "startsnotwith", "endsnotwith",
+    "omitempty", "omitzero", "omitnil",
 }
 MAPPINGS = {"hexadecimal": "hex", "uuid4_rfc4122": "uuid4", "datetime": "date / datetime"}
 SCOPES = {
     "required": "Supported scalars, slices, scalar pointers and struct pointers. Empty-slice policy differs.",
-    "min": "Numeric or rune/slice length bounds. No time.Duration, time.Time, maps or unsigned types.",
-    "max": "Numeric or rune/slice length bounds. No time.Duration, time.Time, maps or unsigned types.",
+    "min": "Numeric, exact duration, or rune/slice length bounds. No time.Time, maps or unsigned types.",
+    "max": "Numeric, exact duration, or rune/slice length bounds. No time.Time, maps or unsigned types.",
     "len": "Numeric equality or rune/slice length. Invalid UTF-8 fails.",
     "gt": "Numeric or rune/slice length comparison.",
     "gte": "Numeric or rune/slice length comparison.",
@@ -32,11 +35,11 @@ SCOPES = {
     "ne": "Supported scalar inequality; length for slices.",
     "eqfield": "Same-type scalar siblings, including scalar pointers.",
     "nefield": "Same-type scalar siblings, including scalar pointers.",
-    "gtfield": "Same-type numeric siblings. No string length or time comparison.",
-    "gtefield": "Same-type numeric siblings. No string length or time comparison.",
-    "ltfield": "Same-type numeric siblings. No string length or time comparison.",
-    "ltefield": "Same-type numeric siblings. No string length or time comparison.",
-    "unique": "Slices of string, int, int64 or bool. No maps, arrays or unique=Field.",
+    "gtfield": "Same-type numeric or duration siblings. No string length or time.Time comparison.",
+    "gtefield": "Same-type numeric or duration siblings. No string length or time.Time comparison.",
+    "ltfield": "Same-type numeric or duration siblings. No string length or time.Time comparison.",
+    "ltefield": "Same-type numeric or duration siblings. No string length or time.Time comparison.",
+    "unique": "Slices of string, int, int64, time.Duration or bool. No maps, arrays or unique=Field.",
     "dive": "Slices, including nested structs and scalar pointers. No map keys or arrays.",
     "-": "Skips a field. No validation work is done for that field.",
     "oneof": "Strings only. Test adapter translates whitespace/quoted alternatives to Velo pipes.",
@@ -53,6 +56,9 @@ SCOPES = {
     "ascii_alnum": "Velo ASCII letters/digits rule; empty input passes.",
     "slug": "Velo lowercase ASCII letters/digits with single internal hyphens.",
     "finite": "Velo float64 finiteness rule.",
+    "omitempty": "Zero scalars or nil slices/pointers skip later checks. Non-nil scalar pointers and empty non-nil slices stay present. No value structs.",
+    "omitzero": "Zero scalars, nil/zero scalar pointers and empty slices skip later checks. No value structs or struct pointers.",
+    "omitnil": "Nil slices/pointers skip later checks. Value scalars and value structs are unchanged.",
 }
 
 
@@ -107,6 +113,61 @@ def ratio(pair):
     return f"{pair['peer_over_velo']:.2f}×" if pair else "—"
 
 
+def feature_blocker(reason):
+    if reason.startswith("time.Time:"):
+        return "time.Time"
+    if "unsupported kind: map" in reason:
+        return "Maps and map traversal"
+    if "unsupported kind: array" in reason:
+        return "Fixed arrays"
+    if match := re.search(r"captured type (\w+)", reason):
+        return "Unsigned integers" if match[1].startswith("uint") else "Scalar type " + match[1]
+    if match := re.search(r'unknown rule "([^"]+)"', reason):
+        name = match[1]
+        if name.startswith(("required_", "excluded_")) or name == "skip_unless":
+            return "Conditional required/excluded rules"
+        return name
+    if "required is not supported on a value struct" in reason:
+        return "Required value structs"
+    if "OR assertions" in reason:
+        return "OR assertions"
+    if "cross-struct or dynamic sibling" in reason or "csfield" in reason:
+        return "Cross-struct sibling checks"
+    if "partial, excluded, and filtered" in reason:
+        return "Partial/filtered struct APIs"
+    return None
+
+
+def feature_priorities(records):
+    groups = {}
+    for record in records:
+        if record["imported"] or not (name := feature_blocker(record["reason"])):
+            continue
+        groups.setdefault(name, []).append(record)
+    rows = []
+    for name, entries in groups.items():
+        counts = Counter(r["source"] for r in entries)
+        rows.append({"feature": name, "blocked_entries": len(entries),
+                     "original_calls": counts["var"] + counts["struct"],
+                     "complete_structs": counts["struct"],
+                     "derived_entries": counts["field"] + counts["rule"],
+                     "source_functions": len({r["function"] for r in entries}),
+                     "case_ids": [r["id"] for r in entries]})
+    return sorted(rows, key=lambda r: (-r["blocked_entries"], -r["original_calls"], r["feature"]))
+
+
+def milestone_counts(previous, current, label, path):
+    ids = {r["id"] for r in current}
+    old = {r["id"] for r in previous}
+    if not old <= ids:
+        raise ValueError(f"Milestone drops runnable cases: {label}")
+    new = [r for r in current if r["id"] not in old] if previous else []
+    return {"label": label, "report": path, "report_sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest(), "runnable_cases": len(current),
+            "case_sources": dict(Counter(r["source"] for r in current)),
+            "added_cases": len(new), "added_sources": dict(Counter(r["source"] for r in new)),
+            "added_case_ids": [r["id"] for r in new]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bench", required=True)
@@ -116,6 +177,8 @@ def main():
     parser.add_argument("--added-cover", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--date", required=True)
+    parser.add_argument("--milestone", nargs=2, action="append", default=[], metavar=("LABEL", "REPORT"))
+    parser.add_argument("--current-label", default="Current")
     args = parser.parse_args()
     environment = read_json(args.environment)
     for name, expected_hash in environment["source_sha256"].items():
@@ -177,6 +240,32 @@ def main():
         pair = sample_pair(samples, "BenchmarkUpstreamStructs/" + name)
         if pair:
             structs.append({"name": name, **pair})
+    durations = []
+    for name in sorted({n.removeprefix("BenchmarkUpstreamDurations/").rsplit("/", 1)[0]
+                        for n in samples if n.startswith("BenchmarkUpstreamDurations/")}):
+        pair = sample_pair(samples, "BenchmarkUpstreamDurations/" + name)
+        if pair:
+            durations.append({"name": name, **pair})
+    milestones, previous = [], []
+    for label, path in args.milestone:
+        current = read_json(path)
+        milestones.append(milestone_counts(previous, current, label, path))
+        previous = current
+    milestones.append(milestone_counts(previous, results, args.current_label, args.cases))
+    priorities = feature_priorities(inventory["records"])
+    benchmark_groups = {}
+    for r in results:
+        if r.get("difference") or not r["issues_equal"]:
+            continue
+        group = "Structs" if r["source"] == "struct" else "Durations" if "time.Duration" in r["kind"] else "Rules"
+        name = r["function"] if group == "Structs" else r["rule"]
+        state = "valid" if r["expected"] else "invalid"
+        key = f"BenchmarkUpstream{group}/{name}/{state}"
+        benchmark_groups.setdefault(key, []).append(r["id"])
+    for key in benchmark_groups:
+        for mode in ("Check", "AllIssues"):
+            if not sample_pair(samples, key + "/" + mode):
+                raise ValueError(f"Missing timing for equivalent case group: {key}/{mode}")
     cov = coverage(args.baseline_cover, args.added_cover)
     report = {
         "date": args.date, "upstream": manifest, "coverage": cov, "environment": environment,
@@ -189,7 +278,9 @@ def main():
         "functions_with_imported_cases": len(by_function),
         "acceptance_differences": [r for r in results if r.get("difference")],
         "issue_differences": [r for r in results if r.get("issue_difference")],
-        "rules": rows, "core": core, "structs": structs,
+        "rules": rows, "core": core, "structs": structs, "durations": durations,
+        "feature_milestones": milestones, "feature_priorities": priorities,
+        "benchmark_case_ids": benchmark_groups,
     }
     output = Path(args.output)
     output.with_suffix(".json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
@@ -213,13 +304,13 @@ def main():
         f"| Individual rules | {sources['rule']} | {tracked['rule']} | One rule from a combined tag, with the captured value and source tag retained. |",
         "",
         "Field groups and individual rules are derived assertions. Their peer expectations are recorded separately during capture. "
-        "They do not establish support for the original combined tag, omission directive, or complete struct. "
+        "They do not establish support for the original combined tag or complete struct. "
         "Unsupported complete cases remain blocked in the inventory even when their individual rules can run. "
         "These counts do not claim complete upstream compatibility.",
         "",
         f"**{len(results) - len(report['acceptance_differences'])} runnable cases agree on acceptance.** "
         f"{len(report['acceptance_differences'])} cases have fixed acceptance differences. "
-        f"{len(report['issue_differences'])} further case has a fixed error-list difference. "
+        f"{len(report['issue_differences'])} further cases have fixed error-list differences. "
         "A new difference fails the tests. There are also 29 local core cases, outside these counts.",
         "",
         "## Method",
@@ -236,19 +327,22 @@ def main():
         "The importer attempts complete structs, variable calls, field groups and isolated rules. "
         "It rejects unsupported types, rules, OR assertions and APIs with a reason. "
         "It does not strip unsupported assertions to make a complete struct appear compatible. "
-        "Partial/filtered struct APIs, custom callbacks, runtime registration and omission directives remain feature gaps. "
+        "Partial/filtered struct APIs, custom callbacks and runtime registration remain feature gaps. "
         "Whole-struct acceptance preserves the recorded required-struct option. "
         "Independent field/rule checks use Var or VarWithValue and preserve sibling values. "
         "Repeated source calls and repeated field values are retained; these are execution scenarios, not unique values.",
         "",
         "Complete upstream structs have a separate timing table by source function. "
         "Individual rule groups use variable calls and derived field/rule cases. "
+        "Duration rule timings use a separate table; they are excluded from the other rule groups. "
         "Preparation and cache warm-up occur before timing. Cases rotate within each rule and state. "
         "Both engines use the same shared inputs. Acceptance or issue differences are excluded from timing. "
         "Check compares boolean acceptance; the peer still constructs its normal errors on failure. "
         "AllIssues compares identical normalized issue lists with reused destination buffers; peer error creation and conversion are included. "
         "The harness includes a case selection and dispatch cost. These ratios compare APIs, not isolated predicate instructions. "
         "No JSON decoding, generation, I/O or compilation is timed.",
+        "The JSON matrix records the case IDs in each timing group. "
+        "Compare performance across revisions only when those input groups match. Adding support can change a group's input mix.",
         "",
         f"Each result is the median of five serial {environment['benchtime']} samples with one Go execution thread. "
         "Engine order alternates by round. The raw log records the CPU, Go version and platform. "
@@ -269,6 +363,31 @@ def main():
     ]
     for r in core:
         text.append(f"| {r['name']} | {r['velo']['ns']:.2f} | {r['peer']['ns']:.2f} | {ratio(r)} | {r['velo']['allocs']:g} / {r['peer']['allocs']:g} |")
+    progress = ["## Feature progress", "",
+                "Added counts compare stable case IDs with the previous saved report. "
+                "Original calls are Var/VarWithValue or complete Struct calls. Field/rule projections stay separate.", "",
+                "| Stage | Runnable | Var / struct / field / rule | Added | Added original calls | Added complete structs |",
+                "|---|---:|---|---:|---:|---:|"]
+    for stage in milestones:
+        c, a = stage["case_sources"], stage["added_sources"]
+        progress.append(f"| {stage['label']} | {stage['runnable_cases']} | "
+                        f"{c.get('var', 0)} / {c.get('struct', 0)} / {c.get('field', 0)} / {c.get('rule', 0)} | "
+                        f"{stage['added_cases']} | {a.get('var', 0) + a.get('struct', 0)} | {a.get('struct', 0)} |")
+    progress += ["", "## Missing-feature priorities", "",
+                 "This table counts the first recorded blocker for each entry. "
+                 "Removing it can reveal another blocker, so these counts are candidates, not guaranteed unlocks. "
+                 "Families such as conditional rules contain several validations. "
+                 "The table ranks by blocked entries and shows original calls and complete structs separately. "
+                 "Expected panics, custom configuration, and unsupported capture shapes are outside this feature ranking. "
+                 "The inventory retains their reasons. Native implementations must keep generation errors for unsupported assertions.", "",
+                 "| Feature or family | Blocked entries | Original calls | Complete structs | Derived entries | Source functions |",
+                 "|---|---:|---:|---:|---:|---:|"]
+    for r in priorities[:15]:
+        progress.append(f"| {r['feature']} | {r['blocked_entries']} | {r['original_calls']} | "
+                        f"{r['complete_structs']} | {r['derived_entries']} | {r['source_functions']} |")
+    progress += [""]
+    offset = text.index("## Method")
+    text[offset:offset] = progress
     text += ["", "## Complete upstream structs", "",
              "Each row groups complete captured struct inputs from one source function and acceptance state. "
              "All assertions must transfer, and both engines must return the same normalized issue list. "
@@ -277,9 +396,18 @@ def main():
              "|---|---:|---:|---:|---:|"]
     for r in structs:
         text.append(f"| {r['name']} | {r['velo']['ns']:.2f} | {r['peer']['ns']:.2f} | {ratio(r)} | {r['velo']['allocs']:g} / {r['peer']['allocs']:g} |")
+    text += ["", "## Duration rules", "",
+             "These rows contain only scalar or scalar-pointer time.Duration inputs. "
+             "Bounds use exact integer nanoseconds. Complete structs that contain duration fields are in the struct table. "
+             "Preparation, duration parsing and generation are outside timing.", "",
+             "| Rule / state / mode | Velo ns/op | Peer ns/op | Peer / Velo | Reported allocs/op Velo / peer |",
+             "|---|---:|---:|---:|---:|"]
+    for r in durations:
+        text.append(f"| {r['name']} | {r['velo']['ns']:.2f} | {r['peer']['ns']:.2f} | {ratio(r)} | {r['velo']['allocs']:g} / {r['peer']['allocs']:g} |")
     text += [
         "", "## Rule matrix", "",
-        "A supported subset describes Velo's model and rule scope. Agreement on replayed values does not prove complete semantic equivalence. "
+        "A supported subset describes Velo's model and rule scope. Duration timings are in the separate table above. "
+        "Agreement on replayed values does not prove complete semantic equivalence. "
         "Velo's own contract remains authoritative. Unsupported rules have no Velo speed result.",
         "",
         "| Upstream rule | Velo rule | Support | Run / blocked entries | Difference cases | Check valid / invalid | AllIssues valid / invalid | Scope |",
@@ -332,6 +460,7 @@ def main():
         "VELO_UPSTREAM_REPORT=/tmp/upstream-cases.json go test -run '^TestUpstream' \\",
         "  -coverpkg github.com/happytoolin/velo -coverprofile /tmp/upstream-added.cover .",
         "GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamModes$' -fuzztime=15s -parallel=4 .",
+        "GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamDurations$' -fuzztime=15s -parallel=4 .",
         "```", "", "Then run the baseline coverage and timing from the repository root:", "", "```sh",
         "go test -coverpkg github.com/happytoolin/velo -coverprofile /tmp/upstream-baseline.cover .",
         "sh scripts/bench-upstream.sh /tmp/upstream-bench.txt",
@@ -340,9 +469,12 @@ def main():
         "  --environment /tmp/upstream-bench.environment.json \\",
         "  --cases /tmp/upstream-cases.json --baseline-cover /tmp/upstream-baseline.cover \\",
         "  --added-cover /tmp/upstream-added.cover --output /tmp/upstream-matrix.md \\",
+        *(f"  --milestone {shlex.quote(label)} {shlex.quote(path)} \\" for label, path in args.milestone),
+        f"  --current-label {shlex.quote(args.current_label)} \\",
         f"  --date {args.date}", "```", "",
         "The timing script refuses to overwrite an existing log. Root go test ./... does not enter the benchmark module. "
         "CI checks both imported cases and generated validators. "
+        "Pass repeated --milestone LABEL REPORT arguments and --current-label LABEL to retain feature progress across saved reports. "
         "Use the JSON matrix for absolute timings, allocations, sample ranges and source hashes. "
         "Extend capture support, the importer, or local core fixtures when adding coverage. Add a fixed contract difference only after checking the public contract.",
         "", "## Source-function accounting", "",
