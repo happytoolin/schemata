@@ -18,7 +18,7 @@ CONDITIONALS = {
 NATIVE = {
     "-", "required", "min", "max", "len", "gt", "gte", "lt", "lte", "eq", "ne",
     "oneof", "eqfield", "nefield", "gtfield", "gtefield", "ltfield", "ltefield",
-    "unique", "dive", "keys", "endkeys", "ascii_alnum", "alpha", "alphanum", "alphaunicode",
+    "unique", "dive", "keys", "endkeys", "eqcsfield", "necsfield", "gtcsfield", "gtecsfield", "ltcsfield", "ltecsfield", "ascii_alnum", "alpha", "alphanum", "alphaunicode",
     "alphanumunicode", "ascii", "printascii", "hex", "slug", "number", "numeric",
     "boolean", "lowercase", "uppercase", "uuid4", "email", "http_url", "ipv4",
     "ipv6", "date", "datetime", "finite", "contains", "containsany", "excludes",
@@ -27,22 +27,22 @@ NATIVE = {
 } | CONDITIONALS
 MAPPINGS = {"hexadecimal": "hex", "uuid4_rfc4122": "uuid4", "datetime": "date / datetime"}
 SCOPES = {
-    "required": "Supported scalars, slices, maps and pointers. Maps must be non-nil; empty maps pass. Empty-slice policy differs.",
+    "required": "Supported scalars, times, slices, maps and pointers. Times use Go's zero value. Maps must be non-nil; empty maps pass. Empty-slice policy differs.",
     "min": "Numeric, exact duration, or rune/slice/map length bounds. No time.Time or unsigned types.",
     "max": "Numeric, exact duration, or rune/slice/map length bounds. No time.Time or unsigned types.",
     "len": "Numeric equality or rune/slice/map length. Invalid UTF-8 fails.",
-    "gt": "Numeric or rune/slice/map length comparison.",
-    "gte": "Numeric or rune/slice/map length comparison.",
-    "lt": "Numeric or rune/slice/map length comparison.",
-    "lte": "Numeric or rune/slice/map length comparison.",
+    "gt": "Numeric or rune/slice/map length comparison; time.Time without a bound compares with current UTC wall time.",
+    "gte": "Numeric or rune/slice/map length comparison; time.Time without a bound compares with current UTC wall time.",
+    "lt": "Numeric or rune/slice/map length comparison; time.Time without a bound compares with current UTC wall time.",
+    "lte": "Numeric or rune/slice/map length comparison; time.Time without a bound compares with current UTC wall time.",
     "eq": "Supported scalar equality; length for slices and maps.",
     "ne": "Supported scalar inequality; length for slices and maps.",
-    "eqfield": "Same-type scalar siblings, including scalar pointers.",
-    "nefield": "Same-type scalar siblings, including scalar pointers.",
-    "gtfield": "Same-type numeric or duration siblings. No string length or time.Time comparison.",
-    "gtefield": "Same-type numeric or duration siblings. No string length or time.Time comparison.",
-    "ltfield": "Same-type numeric or duration siblings. No string length or time.Time comparison.",
-    "ltefield": "Same-type numeric or duration siblings. No string length or time.Time comparison.",
+    "eqfield": "Same-type scalar or time siblings, including pointers. Times compare instants, not Go struct equality.",
+    "nefield": "Same-type scalar or time siblings, including pointers. Times compare instants, not Go struct equality.",
+    "gtfield": "Same-type numeric, duration or time siblings. No string length comparison.",
+    "gtefield": "Same-type numeric, duration or time siblings. No string length comparison.",
+    "ltfield": "Same-type numeric, duration or time siblings. No string length comparison.",
+    "ltefield": "Same-type numeric, duration or time siblings. No string length comparison.",
     "unique": "Supported scalar slices; maps with scalar or scalar-pointer values. Pointer values are dereferenced; nil is distinct from zero. No dynamic values, arrays or unique=Field.",
     "dive": "Slices and typed maps, including nested structs and pointers. Map keys use keys/endkeys. No array or dynamic-value assertions.",
     "keys": "Map key rules directly after dive; matching endkeys required. Keys: string, int, int64, time.Duration or bool.",
@@ -62,14 +62,16 @@ SCOPES = {
     "ascii_alnum": "Velo ASCII letters/digits rule; empty input passes.",
     "slug": "Velo lowercase ASCII letters/digits with single internal hyphens.",
     "finite": "Velo float64 finiteness rule.",
-    "omitempty": "Zero scalars or nil slices/maps/pointers skip later checks. Non-nil scalar pointers and empty non-nil slices/maps stay present. No value structs.",
-    "omitzero": "Zero scalars, nil/zero scalar pointers and empty slices/maps skip later checks. No value structs or struct pointers.",
+    "omitempty": "Zero scalars/times or nil slices/maps/pointers skip later checks. Non-nil scalar/time pointers and empty non-nil slices/maps stay present. No ordinary value structs.",
+    "omitzero": "Zero scalars/times, nil/zero scalar/time pointers and empty slices/maps skip later checks. No ordinary value structs or struct pointers.",
     "omitnil": "Nil slices/maps/pointers skip later checks. Value scalars and value structs are unchanged.",
 }
-SCOPES.update({name: "Conditional presence on supported scalars, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types."
+SCOPES.update({name: "Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types."
                for name in CONDITIONALS})
 SCOPES["excluded_without"] += " One sibling field only."
 SCOPES["skip_unless"] += " Same presence check as required_if; later rules still run."
+SCOPES.update({name: "time.Time or *time.Time through a typed ordinary struct/pointer path. Nil paths fail equality and ordering; necsfield passes. No non-time values, dynamic paths or missing fields."
+               for name in ("eqcsfield", "necsfield", "gtcsfield", "gtecsfield", "ltcsfield", "ltecsfield")})
 
 
 def read_json(path):
@@ -273,6 +275,12 @@ def main():
         pair = sample_pair(samples, "BenchmarkUpstreamMaps/" + name)
         if pair:
             map_timings.append({"name": name, **pair})
+    time_timings = []
+    for name in sorted({n.removeprefix("BenchmarkUpstreamTimes/").rsplit("/", 1)[0]
+                        for n in samples if n.startswith("BenchmarkUpstreamTimes/")}):
+        pair = sample_pair(samples, "BenchmarkUpstreamTimes/" + name)
+        if pair:
+            time_timings.append({"name": name, **pair})
     milestones, previous = [], []
     for label, path in args.milestone:
         current = read_json(path)
@@ -293,11 +301,17 @@ def main():
         map_gains.append({"rule": rule, "sources": dict(Counter(r["source"] for r in entries)),
                           "case_ids": [r["id"] for r in entries]})
     priorities = feature_priorities(inventory["records"])
+    time_added = [r for r in results if previous and r["id"] not in previous_ids and r.get("times")]
+    time_gains = []
+    for rule in sorted({r["rule"] for r in time_added if r["source"] != "struct"}):
+        entries = [r for r in time_added if r["rule"] == rule]
+        time_gains.append({"rule": rule, "sources": dict(Counter(r["source"] for r in entries)),
+                           "case_ids": [r["id"] for r in entries]})
     benchmark_groups = {}
     for r in results:
         if r.get("difference") or not r["issues_equal"]:
             continue
-        group = "Structs" if r["source"] == "struct" else "Maps" if r.get("maps") else "Conditionals" if r.get("context") else "Durations" if "time.Duration" in r["kind"] else "Rules"
+        group = "Structs" if r["source"] == "struct" else "Maps" if r.get("maps") else "Times" if r.get("times") else "Conditionals" if r.get("context") else "Durations" if "time.Duration" in r["kind"] else "Rules"
         name = r["function"] if group == "Structs" else r["rule"]
         state = "valid" if r["expected"] else "invalid"
         key = f"BenchmarkUpstream{group}/{name}/{state}"
@@ -318,11 +332,16 @@ def main():
         "functions_with_imported_cases": len(by_function),
         "acceptance_differences": [r for r in results if r.get("difference")],
         "issue_differences": [r for r in results if r.get("issue_difference")],
-        "rules": rows, "core": core, "structs": structs, "durations": durations, "conditionals": conditionals, "maps": map_timings,
+        "rules": rows, "core": core, "structs": structs, "durations": durations, "conditionals": conditionals, "maps": map_timings, "times": time_timings,
+        "time_cases": sum(bool(r.get("times")) for r in results),
+        "clock_rebased_cases": sum(bool(r.get("clock_rebased")) for r in results),
+        "time_gains": time_gains,
+        "added_time_sources": dict(Counter(r["source"] for r in time_added)),
         "map_cases": sum(bool(r.get("maps")) for r in results),
         "map_gains": map_gains,
         "added_map_sources": dict(Counter(r["source"] for r in map_added)),
-        "conditional_context_cases": sum(bool(r.get("context")) for r in results),
+        "conditional_context_cases": sum(bool(r.get("context")) and any(part.split("=")[0] in CONDITIONALS for part in r["tag"].split(",")) for r in results),
+        "typed_context_cases": sum(bool(r.get("context")) for r in results),
         "conditional_gains": conditional_gains,
         "feature_milestones": milestones, "feature_priorities": priorities,
         "benchmark_case_ids": benchmark_groups,
@@ -360,6 +379,10 @@ def main():
         "Maps use a separate timing group, including conditional projections that contain maps. "
         "Complete structs stay in the struct table.",
         "",
+        f"The {report['time_cases']} time cases keep typed time values and pointers. "
+        f"{report['clock_rebased_cases']} cases use an explicit clock replay offset. "
+        "The time table includes conditional and nested-path projections. Complete structs and map cases keep their existing tables.",
+        "",
         f"**{len(results) - len(report['acceptance_differences'])} runnable cases agree on acceptance.** "
         f"{len(report['acceptance_differences'])} cases have fixed acceptance differences. "
         f"{len(report['issue_differences'])} further cases have fixed error-list differences. "
@@ -374,7 +397,15 @@ def main():
         "The upstream suite must pass before a capture is saved. The input values are frozen after each validation call. "
         "The saved capture pins its own checksum, source manifest and recorder code. "
         "Normal generation reads this frozen evidence; it does not repeat filesystem or socket tests. "
-        "Reflection is confined to the test-only recorder and peer adapter. Velo uses generated typed models.",
+        "Reflection occurs in the test-only recorder, peer adapter and peer library. Velo uses generated typed models.",
+        "",
+        "Time captures save nanoseconds, Go zero state, and observed zone offsets. Monotonic readings are not serialized. "
+        "Native fixture tests cover monotonic comparisons; replayed timings use wall instants. Stable cases replay their saved instants. "
+        "The capture records a UTC origin. Clock-dependent cases shift each nonzero time by the difference between one process origin and the capture origin. "
+        "Go zero values stay zero. Both engines use the same shifted inputs. Source values and the origin remain in the pinned capture. "
+        "The correctness report marks clock_rebased=true. Rebase work occurs before testing and timing; validation clock reads remain timed. "
+        "Derived nested-path projections retain the referenced sibling fields. Their peer expectation is captured independently with only the target tag active. "
+        "They do not establish support for the original combined struct or unused sibling members.",
         "",
         "Velo reports map issues in ascending key order, with key checks before value checks. "
         "The peer uses Go map iteration order. The adapter normalizes peer map entry order and JSON Pointer paths before comparing diagnostics. "
@@ -397,6 +428,7 @@ def main():
         "Duration rule timings use a separate table; they are excluded from the other rule groups. "
         "Conditional projections also have a separate timing table. "
         "Map cases have a separate table; its conditional cases retain their sibling context. "
+        "Time cases also have a separate table, including typed nested-path context. "
         "Preparation and cache warm-up occur before timing. Cases rotate within each rule and state. "
         "Both engines use the same shared inputs. Acceptance or issue differences are excluded from timing. "
         "Check compares boolean acceptance; the peer still constructs its normal errors on failure. "
@@ -435,7 +467,16 @@ def main():
         progress.append(f"| {stage['label']} | {stage['runnable_cases']} | "
                         f"{c.get('var', 0)} / {c.get('struct', 0)} / {c.get('field', 0)} / {c.get('rule', 0)} | "
                         f"{stage['added_cases']} | {a.get('var', 0) + a.get('struct', 0)} | {a.get('struct', 0)} |")
-    if map_gains:
+    if time_gains:
+        progress += ["", "### Time rule gains", "",
+                     "These counts compare this report with the last saved milestone. Complete structs appear in the totals above. "
+                     "Derived entries retain their projected tag and are grouped by its first rule.", "",
+                     "| Rule | Added variable calls | Added field groups | Added isolated rules |",
+                     "|---|---:|---:|---:|"]
+        for r in sorted(time_gains, key=lambda r: (-sum(r["sources"].values()), r["rule"])):
+            c = r["sources"]
+            progress.append(f"| {r['rule']} | {c.get('var', 0)} | {c.get('field', 0)} | {c.get('rule', 0)} |")
+    elif map_gains:
         progress += ["", "### Map rule gains", "",
                      "These counts compare this report with the last saved milestone. "
                      "Complete structs appear in the progress totals above. They can contain several rules. "
@@ -504,9 +545,19 @@ def main():
              "|---|---:|---:|---:|---:|"]
     for r in map_timings:
         text.append(f"| {r['name']} | {r['velo']['ns']:.2f} | {r['peer']['ns']:.2f} | {ratio(r)} | {r['velo']['allocs']:g} / {r['peer']['allocs']:g} |")
+    text += ["", "## Time values and comparisons", "",
+             "These rows contain time variable calls, field groups, isolated rules, or typed sibling/path projections. "
+             "They retain the full tag and are named by its first rule; some groups include container checks or several assertions. "
+             "Complete structs and maps that contain times have separate tables. "
+             "Time comparisons use instants and Go monotonic comparison rules. Current-time rules include UTC clock reads. "
+             "Clock replay and input preparation occur before timing. Both engines rotate over the same inputs.", "",
+             "| Rule / state / mode | Velo ns/op | Peer ns/op | Peer / Velo | Reported allocs/op Velo / peer |",
+             "|---|---:|---:|---:|---:|"]
+    for r in time_timings:
+        text.append(f"| {r['name']} | {r['velo']['ns']:.2f} | {r['peer']['ns']:.2f} | {ratio(r)} | {r['velo']['allocs']:g} / {r['peer']['allocs']:g} |")
     text += [
         "", "## Rule matrix", "",
-        "A supported subset describes Velo's model and rule scope. Duration, conditional and map timings have separate tables above. "
+        "A supported subset describes Velo's model and rule scope. Duration, conditional, map and time timings have separate tables above. "
         "Agreement on replayed values does not prove complete semantic equivalence. "
         "Velo's own contract remains authoritative. Unsupported rules have no Velo speed result.",
         "",
@@ -535,7 +586,7 @@ def main():
         "Both profiles instrument the same Velo runtime package. The importer, generated wrappers and generator are outside this percentage. "
         "New input and contract coverage can add value even when the same statements were already covered.",
         "", "## Next optimization candidates", "",
-        "The rows below have the largest Velo valid AllIssues time in the rule, duration, conditional and map groups. "
+        "The rows below have the largest Velo valid AllIssues time in the rule, duration, conditional, map and time groups. "
         "Use them to select a profile target. Confirm the application input mix before changing a helper. "
         "Keep the replayed cases, fixed differences and mode parity checks as correctness gates.",
         "",
@@ -545,7 +596,7 @@ def main():
     candidates = [(f"{'Conditionals' if r['upstream_rule'] in CONDITIONALS else 'Rules'}/{r['upstream_rule']}",
                    r["benchmarks"]["valid/AllIssues"])
                   for r in rows if "valid/AllIssues" in r["benchmarks"]]
-    for group, timings in (("Durations", durations), ("Maps", map_timings)):
+    for group, timings in (("Durations", durations), ("Maps", map_timings), ("Times", time_timings)):
         candidates += [(group + "/" + r["name"].removesuffix("/valid/AllIssues"), r)
                        for r in timings if r["name"].endswith("/valid/AllIssues")]
     for name, b in sorted(candidates, key=lambda item: item[1]["velo"]["ns"], reverse=True)[:8]:
@@ -566,6 +617,7 @@ def main():
         "GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamDurations$' -fuzztime=15s -parallel=4 .",
         "GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamConditionals$' -fuzztime=15s -parallel=4 .",
         "GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamMaps$' -fuzztime=15s -parallel=4 .",
+        "GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamTimes$' -fuzztime=15s -parallel=4 .",
         "```", "", "Then run the baseline coverage and timing from the repository root:", "", "```sh",
         "go test -coverpkg github.com/happytoolin/velo -coverprofile /tmp/upstream-baseline.cover .",
         "sh scripts/bench-upstream.sh /tmp/upstream-bench.txt",
