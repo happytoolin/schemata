@@ -1,0 +1,41 @@
+{
+  "source": "bench-addresses-control-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeValidator/Text/valid/Velo/AllIssues",
+      "ns": 126.0,
+      "min_ns": 95.86,
+      "max_ns": 225.6,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeValidator/Text/invalid/Velo/AllIssues",
+      "ns": 121.6,
+      "min_ns": 100.1,
+      "max_ns": 274.0,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterValidator/Text/valid/Velo/AllIssues",
+      "ns": 113.6,
+      "min_ns": 94.99,
+      "max_ns": 244.8,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterValidator/Text/invalid/Velo/AllIssues",
+      "ns": 132.6,
+      "min_ns": 102.0,
+      "max_ns": 281.6,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

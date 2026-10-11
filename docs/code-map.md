@@ -22,6 +22,8 @@ Rule tables share comparison operators and string predicate metadata. The same s
 
 The generator emits a separate traversal for `Check`, `Validate`, and `AppendIssues`. This keeps the boolean path free of diagnostic paths and map sorting. `Validate` returns at the first failure. `ValidateAll` calls `AppendIssues`. The generator shares the rule logic for all modes. Tests require the same acceptance and first issue.
 
+`address.go` checks email and HTTP URL inputs. Its fast paths accept unchanged mail dot-atoms and plain URL authorities. The Go parsers handle quoted addresses, domain literals, bracketed URL hosts, and path or fragment escapes. Query escapes keep the `net/url.Parse` policy.
+
 ## JSON Schema
 
 `schema.go` defines the public API and starts each validation call. `schema_compile.go` checks keywords and builds immutable nodes. `schema_refs.go` resolves local references and checks reference cycles. `schema_json.go` visits JSON tokens and records failures. Decimal helpers compare numbers without conversion to `float64`.

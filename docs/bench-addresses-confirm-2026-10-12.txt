@@ -1,0 +1,131 @@
+{"date_utc": "2026-10-11T23:26:24.784401+00:00", "before_commit": "117ce84", "go_version": "go version go1.27.1 darwin/arm64", "gomaxprocs": 1, "samples": 5, "benchtime": "1s", "bench": "^BenchmarkUpstreamRules$/^(email|http_url)$/^(valid|invalid)$/^(Check|AllIssues)$/^Velo$", "working_directory": "/Users/pacific/Developer/velo", "order": "alternating before/after binaries, serial", "binary_sha256": {"Before": "b4702688f2071f05987785872a8f18b1f964496e3aba1bcdc1a0d27d8bef0d02", "After": "16b7d1a9f660279e834a49249e1c747efbb7bb27bcb6789e3f07c4e6544b8634"}}
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeUpstreamRules/email/invalid/Check/Velo         	 4291012	       284.9 ns/op	     165 B/op	       9 allocs/op
+BenchmarkBeforeUpstreamRules/email/invalid/AllIssues/Velo     	 4047720	       302.0 ns/op	     165 B/op	       9 allocs/op
+BenchmarkBeforeUpstreamRules/email/valid/Check/Velo           	 7687046	       163.3 ns/op	      77 B/op	       3 allocs/op
+BenchmarkBeforeUpstreamRules/email/valid/AllIssues/Velo       	 6825446	       165.5 ns/op	      77 B/op	       3 allocs/op
+BenchmarkBeforeUpstreamRules/http_url/invalid/Check/Velo      	 9688282	       122.4 ns/op	     144 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamRules/http_url/invalid/AllIssues/Velo  	10260220	       120.6 ns/op	     144 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamRules/http_url/valid/Check/Velo        	 9152928	       127.0 ns/op	     101 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamRules/http_url/valid/AllIssues/Velo    	 9615213	       128.5 ns/op	     101 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterUpstreamRules/email/invalid/Check/Velo         	 4790815	       251.1 ns/op	     138 B/op	       8 allocs/op
+BenchmarkAfterUpstreamRules/email/invalid/AllIssues/Velo     	 4730007	       254.4 ns/op	     138 B/op	       8 allocs/op
+BenchmarkAfterUpstreamRules/email/valid/Check/Velo           	28715718	        42.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/email/valid/AllIssues/Velo       	28594008	        43.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/http_url/invalid/Check/Velo      	50906415	        23.72 ns/op	      15 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/http_url/invalid/AllIssues/Velo  	42587610	        27.79 ns/op	      15 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/http_url/valid/Check/Velo        	23281080	        51.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/http_url/valid/AllIssues/Velo    	22970592	        60.74 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterUpstreamRules/email/invalid/Check/Velo         	 4925422	       249.5 ns/op	     138 B/op	       8 allocs/op
+BenchmarkAfterUpstreamRules/email/invalid/AllIssues/Velo     	 4799163	       257.8 ns/op	     138 B/op	       8 allocs/op
+BenchmarkAfterUpstreamRules/email/valid/Check/Velo           	26912617	        44.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/email/valid/AllIssues/Velo       	26329093	        45.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/http_url/invalid/Check/Velo      	51603747	        23.54 ns/op	      15 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/http_url/invalid/AllIssues/Velo  	44654485	        29.23 ns/op	      15 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/http_url/valid/Check/Velo        	22136289	        51.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/http_url/valid/AllIssues/Velo    	23230845	        52.44 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeUpstreamRules/email/invalid/Check/Velo         	 4393802	       273.0 ns/op	     165 B/op	       9 allocs/op
+BenchmarkBeforeUpstreamRules/email/invalid/AllIssues/Velo     	 4297141	       283.6 ns/op	     165 B/op	       9 allocs/op
+BenchmarkBeforeUpstreamRules/email/valid/Check/Velo           	 7313119	       155.7 ns/op	      77 B/op	       3 allocs/op
+BenchmarkBeforeUpstreamRules/email/valid/AllIssues/Velo       	 7773670	       154.5 ns/op	      77 B/op	       3 allocs/op
+BenchmarkBeforeUpstreamRules/http_url/invalid/Check/Velo      	11182381	       109.5 ns/op	     144 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamRules/http_url/invalid/AllIssues/Velo  	 9274629	       116.7 ns/op	     144 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamRules/http_url/valid/Check/Velo        	 9820506	       120.7 ns/op	     101 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamRules/http_url/valid/AllIssues/Velo    	10030711	       122.0 ns/op	     101 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeUpstreamRules/email/invalid/Check/Velo         	 4244259	       301.1 ns/op	     165 B/op	       9 allocs/op
+BenchmarkBeforeUpstreamRules/email/invalid/AllIssues/Velo     	 3961746	       412.5 ns/op	     165 B/op	       9 allocs/op
+BenchmarkBeforeUpstreamRules/email/valid/Check/Velo           	 5577008	       205.1 ns/op	      77 B/op	       3 allocs/op
+BenchmarkBeforeUpstreamRules/email/valid/AllIssues/Velo       	 5517685	       210.8 ns/op	      77 B/op	       3 allocs/op
+BenchmarkBeforeUpstreamRules/http_url/invalid/Check/Velo      	10538618	       113.3 ns/op	     144 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamRules/http_url/invalid/AllIssues/Velo  	10211446	       116.0 ns/op	     144 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamRules/http_url/valid/Check/Velo        	 9810259	       124.1 ns/op	     101 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamRules/http_url/valid/AllIssues/Velo    	 9561168	       143.7 ns/op	     101 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterUpstreamRules/email/invalid/Check/Velo         	 3749064	       301.2 ns/op	     138 B/op	       8 allocs/op
+BenchmarkAfterUpstreamRules/email/invalid/AllIssues/Velo     	 4795378	       249.8 ns/op	     138 B/op	       8 allocs/op
+BenchmarkAfterUpstreamRules/email/valid/Check/Velo           	26973565	        44.86 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/email/valid/AllIssues/Velo       	27354998	        44.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/http_url/invalid/Check/Velo      	51061837	        23.54 ns/op	      15 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/http_url/invalid/AllIssues/Velo  	43220074	        27.16 ns/op	      15 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/http_url/valid/Check/Velo        	23023054	        52.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/http_url/valid/AllIssues/Velo    	22392759	        60.98 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterUpstreamRules/email/invalid/Check/Velo         	 4468947	       260.0 ns/op	     138 B/op	       8 allocs/op
+BenchmarkAfterUpstreamRules/email/invalid/AllIssues/Velo     	 4676787	       256.7 ns/op	     138 B/op	       8 allocs/op
+BenchmarkAfterUpstreamRules/email/valid/Check/Velo           	22427181	        47.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/email/valid/AllIssues/Velo       	26428855	        45.06 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/http_url/invalid/Check/Velo      	49958280	        24.52 ns/op	      16 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/http_url/invalid/AllIssues/Velo  	44628674	        28.11 ns/op	      15 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/http_url/valid/Check/Velo        	22494656	        55.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/http_url/valid/AllIssues/Velo    	23473412	        52.87 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeUpstreamRules/email/invalid/Check/Velo         	 3971593	       287.7 ns/op	     165 B/op	       9 allocs/op
+BenchmarkBeforeUpstreamRules/email/invalid/AllIssues/Velo     	 4138923	       283.2 ns/op	     165 B/op	       9 allocs/op
+BenchmarkBeforeUpstreamRules/email/valid/Check/Velo           	 7875778	       156.6 ns/op	      77 B/op	       3 allocs/op
+BenchmarkBeforeUpstreamRules/email/valid/AllIssues/Velo       	 7058605	       165.1 ns/op	      77 B/op	       3 allocs/op
+BenchmarkBeforeUpstreamRules/http_url/invalid/Check/Velo      	10691404	       112.0 ns/op	     144 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamRules/http_url/invalid/AllIssues/Velo  	10080870	       119.8 ns/op	     144 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamRules/http_url/valid/Check/Velo        	 8660677	       130.9 ns/op	     101 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamRules/http_url/valid/AllIssues/Velo    	 9716575	       124.4 ns/op	     101 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeUpstreamRules/email/invalid/Check/Velo         	 4262160	       299.4 ns/op	     165 B/op	       9 allocs/op
+BenchmarkBeforeUpstreamRules/email/invalid/AllIssues/Velo     	 4080213	       303.3 ns/op	     165 B/op	       9 allocs/op
+BenchmarkBeforeUpstreamRules/email/valid/Check/Velo           	 6559982	       170.0 ns/op	      77 B/op	       3 allocs/op
+BenchmarkBeforeUpstreamRules/email/valid/AllIssues/Velo       	 7032204	       173.1 ns/op	      77 B/op	       3 allocs/op
+BenchmarkBeforeUpstreamRules/http_url/invalid/Check/Velo      	10616865	       119.2 ns/op	     144 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamRules/http_url/invalid/AllIssues/Velo  	 8381612	       122.0 ns/op	     144 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamRules/http_url/valid/Check/Velo        	10024852	       124.3 ns/op	     101 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamRules/http_url/valid/AllIssues/Velo    	 9335248	       125.1 ns/op	     101 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterUpstreamRules/email/invalid/Check/Velo         	 4880928	       249.8 ns/op	     138 B/op	       8 allocs/op
+BenchmarkAfterUpstreamRules/email/invalid/AllIssues/Velo     	 4840298	       252.5 ns/op	     138 B/op	       8 allocs/op
+BenchmarkAfterUpstreamRules/email/valid/Check/Velo           	26562139	        43.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/email/valid/AllIssues/Velo       	27082100	        45.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/http_url/invalid/Check/Velo      	51000079	        23.12 ns/op	      15 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/http_url/invalid/AllIssues/Velo  	44584873	        26.95 ns/op	      15 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/http_url/valid/Check/Velo        	23757435	        51.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/http_url/valid/AllIssues/Velo    	21506467	        52.43 ns/op	       0 B/op	       0 allocs/op
+PASS

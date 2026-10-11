@@ -1,0 +1,995 @@
+{
+  "source": "bench-addresses-final-cases-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeAddressCases/email/TestEmail:9612:run-1",
+      "ns": 12.97,
+      "min_ns": 12.75,
+      "max_ns": 13.42,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/email/TestEmail:9616:run-1",
+      "ns": 192.3,
+      "min_ns": 185.4,
+      "max_ns": 200.7,
+      "bytes": 104.0,
+      "allocs": 5.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/email/TestEmail:9620:run-1",
+      "ns": 193.6,
+      "min_ns": 189.3,
+      "max_ns": 196.5,
+      "bytes": 104.0,
+      "allocs": 5.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/email/TestEmail:9624:run-1",
+      "ns": 192.7,
+      "min_ns": 190.8,
+      "max_ns": 195.0,
+      "bytes": 104.0,
+      "allocs": 5.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/email/TestEmail:9628:run-1",
+      "ns": 209.4,
+      "min_ns": 203.7,
+      "max_ns": 215.6,
+      "bytes": 136.0,
+      "allocs": 5.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/email/TestEmail:9632:run-1",
+      "ns": 166.2,
+      "min_ns": 158.0,
+      "max_ns": 168.7,
+      "bytes": 96.0,
+      "allocs": 5.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/email/TestEmail:9641:run-1",
+      "ns": 290.2,
+      "min_ns": 279.3,
+      "max_ns": 361.1,
+      "bytes": 160.0,
+      "allocs": 10.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/email/TestEmail:9646:run-1",
+      "ns": 304.1,
+      "min_ns": 291.9,
+      "max_ns": 393.7,
+      "bytes": 160.0,
+      "allocs": 10.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/email/TestEmail:9651:run-1",
+      "ns": 467.7,
+      "min_ns": 455.2,
+      "max_ns": 606.4,
+      "bytes": 296.0,
+      "allocs": 17.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/email/TestEmail:9655:run-1",
+      "ns": 18.14,
+      "min_ns": 17.89,
+      "max_ns": 20.99,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/email/TestEmail:9665:run-1",
+      "ns": 262.1,
+      "min_ns": 253.5,
+      "max_ns": 278.9,
+      "bytes": 160.0,
+      "allocs": 10.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/email/TestEmail:9670:run-1",
+      "ns": 206.8,
+      "min_ns": 202.8,
+      "max_ns": 255.0,
+      "bytes": 176.0,
+      "allocs": 8.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/email/TestEmail:9679:run-1",
+      "ns": 264.5,
+      "min_ns": 248.0,
+      "max_ns": 297.7,
+      "bytes": 192.0,
+      "allocs": 9.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-1",
+      "ns": 133.2,
+      "min_ns": 129.5,
+      "max_ns": 239.8,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-2",
+      "ns": 12.95,
+      "min_ns": 12.64,
+      "max_ns": 14.34,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-3",
+      "ns": 133.9,
+      "min_ns": 129.0,
+      "max_ns": 137.5,
+      "bytes": 152.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-4",
+      "ns": 13.27,
+      "min_ns": 12.75,
+      "max_ns": 15.54,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-5",
+      "ns": 91.19,
+      "min_ns": 87.89,
+      "max_ns": 168.7,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-6",
+      "ns": 14.81,
+      "min_ns": 14.45,
+      "max_ns": 22.13,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-7",
+      "ns": 147.4,
+      "min_ns": 145.6,
+      "max_ns": 175.7,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-8",
+      "ns": 12.87,
+      "min_ns": 12.59,
+      "max_ns": 14.64,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-9",
+      "ns": 149.9,
+      "min_ns": 145.0,
+      "max_ns": 209.0,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-10",
+      "ns": 111.3,
+      "min_ns": 105.8,
+      "max_ns": 255.7,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-11",
+      "ns": 105.7,
+      "min_ns": 102.7,
+      "max_ns": 145.0,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-12",
+      "ns": 120.5,
+      "min_ns": 119.2,
+      "max_ns": 121.0,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-14",
+      "ns": 13.2,
+      "min_ns": 13.01,
+      "max_ns": 14.02,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-15",
+      "ns": 149.5,
+      "min_ns": 146.4,
+      "max_ns": 173.6,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-16",
+      "ns": 148.4,
+      "min_ns": 146.1,
+      "max_ns": 168.6,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-17",
+      "ns": 150.0,
+      "min_ns": 141.6,
+      "max_ns": 209.7,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-18",
+      "ns": 130.2,
+      "min_ns": 122.4,
+      "max_ns": 173.0,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-19",
+      "ns": 160.5,
+      "min_ns": 157.9,
+      "max_ns": 192.8,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-20",
+      "ns": 64.09,
+      "min_ns": 62.15,
+      "max_ns": 104.8,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-21",
+      "ns": 88.48,
+      "min_ns": 87.54,
+      "max_ns": 124.8,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-22",
+      "ns": 108.8,
+      "min_ns": 105.2,
+      "max_ns": 165.6,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-23",
+      "ns": 87.12,
+      "min_ns": 85.12,
+      "max_ns": 144.4,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-24",
+      "ns": 76.99,
+      "min_ns": 76.53,
+      "max_ns": 116.8,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-25",
+      "ns": 108.1,
+      "min_ns": 107.3,
+      "max_ns": 148.9,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-26",
+      "ns": 143.1,
+      "min_ns": 140.0,
+      "max_ns": 266.0,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-27",
+      "ns": 146.1,
+      "min_ns": 145.0,
+      "max_ns": 613.2,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-28",
+      "ns": 143.3,
+      "min_ns": 139.9,
+      "max_ns": 225.1,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-29",
+      "ns": 144.3,
+      "min_ns": 141.8,
+      "max_ns": 150.4,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-30",
+      "ns": 185.8,
+      "min_ns": 183.7,
+      "max_ns": 186.1,
+      "bytes": 176.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-31",
+      "ns": 16.56,
+      "min_ns": 16.31,
+      "max_ns": 16.98,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-32",
+      "ns": 142.0,
+      "min_ns": 139.9,
+      "max_ns": 144.2,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-33",
+      "ns": 146.9,
+      "min_ns": 145.5,
+      "max_ns": 153.1,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-34",
+      "ns": 76.87,
+      "min_ns": 71.04,
+      "max_ns": 78.93,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-35",
+      "ns": 131.7,
+      "min_ns": 128.7,
+      "max_ns": 135.3,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-36",
+      "ns": 113.3,
+      "min_ns": 110.4,
+      "max_ns": 118.2,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-37",
+      "ns": 87.94,
+      "min_ns": 85.23,
+      "max_ns": 90.2,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-38",
+      "ns": 97.67,
+      "min_ns": 96.39,
+      "max_ns": 101.2,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-39",
+      "ns": 68.43,
+      "min_ns": 64.27,
+      "max_ns": 74.22,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-40",
+      "ns": 92.08,
+      "min_ns": 89.11,
+      "max_ns": 94.14,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-41",
+      "ns": 110.1,
+      "min_ns": 108.6,
+      "max_ns": 120.6,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/http_url/TestHttpUrl:9008:run-42",
+      "ns": 12.48,
+      "min_ns": 11.64,
+      "max_ns": 12.62,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeAddressCases/email/TestStructOnlyValidation:6989:run-10",
+      "ns": 20.6,
+      "min_ns": 19.95,
+      "max_ns": 28.84,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/email/TestEmail:9612:run-1",
+      "ns": 15.31,
+      "min_ns": 14.53,
+      "max_ns": 18.74,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/email/TestEmail:9616:run-1",
+      "ns": 31.43,
+      "min_ns": 30.82,
+      "max_ns": 32.23,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/email/TestEmail:9620:run-1",
+      "ns": 48.45,
+      "min_ns": 46.3,
+      "max_ns": 51.22,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/email/TestEmail:9624:run-1",
+      "ns": 48.59,
+      "min_ns": 47.06,
+      "max_ns": 50.95,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/email/TestEmail:9628:run-1",
+      "ns": 59.33,
+      "min_ns": 55.9,
+      "max_ns": 62.54,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/email/TestEmail:9632:run-1",
+      "ns": 24.48,
+      "min_ns": 22.63,
+      "max_ns": 25.09,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/email/TestEmail:9641:run-1",
+      "ns": 281.8,
+      "min_ns": 274.3,
+      "max_ns": 296.0,
+      "bytes": 160.0,
+      "allocs": 10.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/email/TestEmail:9646:run-1",
+      "ns": 299.5,
+      "min_ns": 294.2,
+      "max_ns": 310.8,
+      "bytes": 160.0,
+      "allocs": 10.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/email/TestEmail:9651:run-1",
+      "ns": 463.7,
+      "min_ns": 442.6,
+      "max_ns": 488.3,
+      "bytes": 296.0,
+      "allocs": 17.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/email/TestEmail:9655:run-1",
+      "ns": 4.171,
+      "min_ns": 4.051,
+      "max_ns": 4.342,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/email/TestEmail:9665:run-1",
+      "ns": 265.2,
+      "min_ns": 253.8,
+      "max_ns": 267.4,
+      "bytes": 160.0,
+      "allocs": 10.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/email/TestEmail:9670:run-1",
+      "ns": 5.095,
+      "min_ns": 4.674,
+      "max_ns": 5.166,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/email/TestEmail:9679:run-1",
+      "ns": 260.7,
+      "min_ns": 250.8,
+      "max_ns": 292.1,
+      "bytes": 192.0,
+      "allocs": 9.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-1",
+      "ns": 15.2,
+      "min_ns": 14.93,
+      "max_ns": 19.67,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-2",
+      "ns": 7.191,
+      "min_ns": 7.142,
+      "max_ns": 11.46,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-3",
+      "ns": 16.98,
+      "min_ns": 16.69,
+      "max_ns": 19.74,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-4",
+      "ns": 7.594,
+      "min_ns": 7.395,
+      "max_ns": 7.816,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-5",
+      "ns": 7.679,
+      "min_ns": 7.415,
+      "max_ns": 8.057,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-6",
+      "ns": 18.2,
+      "min_ns": 18.06,
+      "max_ns": 20.05,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-7",
+      "ns": 24.54,
+      "min_ns": 24.2,
+      "max_ns": 25.9,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-8",
+      "ns": 17.73,
+      "min_ns": 17.13,
+      "max_ns": 17.87,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-9",
+      "ns": 19.67,
+      "min_ns": 19.27,
+      "max_ns": 19.86,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-10",
+      "ns": 9.324,
+      "min_ns": 8.692,
+      "max_ns": 9.37,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-11",
+      "ns": 10.93,
+      "min_ns": 10.19,
+      "max_ns": 11.39,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-12",
+      "ns": 10.23,
+      "min_ns": 9.789,
+      "max_ns": 11.36,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-14",
+      "ns": 18.39,
+      "min_ns": 18.13,
+      "max_ns": 18.8,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-15",
+      "ns": 18.78,
+      "min_ns": 18.42,
+      "max_ns": 19.24,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-16",
+      "ns": 18.12,
+      "min_ns": 17.41,
+      "max_ns": 18.64,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-17",
+      "ns": 20.49,
+      "min_ns": 20.32,
+      "max_ns": 20.89,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-18",
+      "ns": 17.34,
+      "min_ns": 17.13,
+      "max_ns": 17.86,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-19",
+      "ns": 25.74,
+      "min_ns": 25.3,
+      "max_ns": 26.86,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-20",
+      "ns": 3.997,
+      "min_ns": 3.833,
+      "max_ns": 4.061,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-21",
+      "ns": 7.512,
+      "min_ns": 7.12,
+      "max_ns": 7.625,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-22",
+      "ns": 9.112,
+      "min_ns": 8.506,
+      "max_ns": 9.422,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-23",
+      "ns": 6.916,
+      "min_ns": 6.729,
+      "max_ns": 9.754,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-24",
+      "ns": 5.293,
+      "min_ns": 5.173,
+      "max_ns": 11.65,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-25",
+      "ns": 10.5,
+      "min_ns": 10.0,
+      "max_ns": 23.86,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-26",
+      "ns": 21.01,
+      "min_ns": 20.54,
+      "max_ns": 41.3,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-27",
+      "ns": 18.22,
+      "min_ns": 17.76,
+      "max_ns": 70.92,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-28",
+      "ns": 18.23,
+      "min_ns": 17.95,
+      "max_ns": 49.64,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-29",
+      "ns": 17.05,
+      "min_ns": 16.79,
+      "max_ns": 54.07,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-30",
+      "ns": 20.82,
+      "min_ns": 20.1,
+      "max_ns": 75.67,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-31",
+      "ns": 20.18,
+      "min_ns": 19.48,
+      "max_ns": 52.85,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-32",
+      "ns": 20.89,
+      "min_ns": 20.68,
+      "max_ns": 52.59,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-33",
+      "ns": 23.11,
+      "min_ns": 22.36,
+      "max_ns": 49.32,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-34",
+      "ns": 9.388,
+      "min_ns": 9.132,
+      "max_ns": 22.33,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-35",
+      "ns": 11.68,
+      "min_ns": 10.36,
+      "max_ns": 30.68,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-36",
+      "ns": 11.5,
+      "min_ns": 10.37,
+      "max_ns": 28.9,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-37",
+      "ns": 8.253,
+      "min_ns": 8.084,
+      "max_ns": 17.87,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-38",
+      "ns": 9.095,
+      "min_ns": 8.866,
+      "max_ns": 24.16,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-39",
+      "ns": 5.809,
+      "min_ns": 5.696,
+      "max_ns": 10.97,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-40",
+      "ns": 89.51,
+      "min_ns": 86.98,
+      "max_ns": 274.3,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-41",
+      "ns": 107.0,
+      "min_ns": 106.4,
+      "max_ns": 304.7,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/http_url/TestHttpUrl:9008:run-42",
+      "ns": 7.605,
+      "min_ns": 7.481,
+      "max_ns": 32.74,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterAddressCases/email/TestStructOnlyValidation:6989:run-10",
+      "ns": 22.71,
+      "min_ns": 22.33,
+      "max_ns": 54.77,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}
