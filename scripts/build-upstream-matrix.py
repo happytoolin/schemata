@@ -11,6 +11,10 @@ import shlex
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = ROOT / "benchmarks" / "validator"
+CONDITIONALS = {
+    "required_if", "required_unless", "required_with", "required_with_all", "required_without", "required_without_all",
+    "excluded_if", "excluded_unless", "excluded_with", "excluded_with_all", "excluded_without", "excluded_without_all", "skip_unless",
+}
 NATIVE = {
     "-", "required", "min", "max", "len", "gt", "gte", "lt", "lte", "eq", "ne",
     "oneof", "eqfield", "nefield", "gtfield", "gtefield", "ltfield", "ltefield",
@@ -20,7 +24,7 @@ NATIVE = {
     "ipv6", "date", "datetime", "finite", "contains", "containsany", "excludes",
     "excludesall", "startswith", "endswith", "startsnotwith", "endsnotwith",
     "omitempty", "omitzero", "omitnil",
-}
+} | CONDITIONALS
 MAPPINGS = {"hexadecimal": "hex", "uuid4_rfc4122": "uuid4", "datetime": "date / datetime"}
 SCOPES = {
     "required": "Supported scalars, slices, scalar pointers and struct pointers. Empty-slice policy differs.",
@@ -60,6 +64,10 @@ SCOPES = {
     "omitzero": "Zero scalars, nil/zero scalar pointers and empty slices skip later checks. No value structs or struct pointers.",
     "omitnil": "Nil slices/pointers skip later checks. Value scalars and value structs are unchanged.",
 }
+SCOPES.update({name: "Conditional presence on supported scalars, pointers, slices or ordinary structs. Typed sibling/dot paths; non-nil empty slices count as present. No maps, arrays or unsigned types."
+               for name in CONDITIONALS})
+SCOPES["excluded_without"] += " One sibling field only."
+SCOPES["skip_unless"] += " Same presence check as required_if; later rules still run."
 
 
 def read_json(path):
@@ -220,7 +228,8 @@ def main():
         benchmarks = {}
         for state in ("valid", "invalid"):
             for mode in ("Check", "AllIssues"):
-                pair = sample_pair(samples, f"BenchmarkUpstreamRules/{rule}/{state}/{mode}")
+                group = "Conditionals" if rule in CONDITIONALS else "Rules"
+                pair = sample_pair(samples, f"BenchmarkUpstream{group}/{rule}/{state}/{mode}")
                 if pair:
                     benchmarks[f"{state}/{mode}"] = pair
         rows.append({
@@ -246,18 +255,31 @@ def main():
         pair = sample_pair(samples, "BenchmarkUpstreamDurations/" + name)
         if pair:
             durations.append({"name": name, **pair})
+    conditionals = []
+    for name in sorted({n.removeprefix("BenchmarkUpstreamConditionals/").rsplit("/", 1)[0]
+                        for n in samples if n.startswith("BenchmarkUpstreamConditionals/")}):
+        pair = sample_pair(samples, "BenchmarkUpstreamConditionals/" + name)
+        if pair:
+            conditionals.append({"name": name, **pair})
     milestones, previous = [], []
     for label, path in args.milestone:
         current = read_json(path)
         milestones.append(milestone_counts(previous, current, label, path))
         previous = current
     milestones.append(milestone_counts(previous, results, args.current_label, args.cases))
+    previous_ids = {r["id"] for r in previous}
+    conditional_gains = []
+    for rule in sorted(CONDITIONALS):
+        added = [r for r in results if previous and r["id"] not in previous_ids and r["rule"] == rule and r.get("context")]
+        counts = Counter(r["source"] for r in added)
+        conditional_gains.append({"rule": rule, "added_fields": counts["field"], "added_rules": counts["rule"],
+                                  "added_case_ids": [r["id"] for r in added]})
     priorities = feature_priorities(inventory["records"])
     benchmark_groups = {}
     for r in results:
         if r.get("difference") or not r["issues_equal"]:
             continue
-        group = "Structs" if r["source"] == "struct" else "Durations" if "time.Duration" in r["kind"] else "Rules"
+        group = "Structs" if r["source"] == "struct" else "Conditionals" if r.get("context") else "Durations" if "time.Duration" in r["kind"] else "Rules"
         name = r["function"] if group == "Structs" else r["rule"]
         state = "valid" if r["expected"] else "invalid"
         key = f"BenchmarkUpstream{group}/{name}/{state}"
@@ -278,7 +300,9 @@ def main():
         "functions_with_imported_cases": len(by_function),
         "acceptance_differences": [r for r in results if r.get("difference")],
         "issue_differences": [r for r in results if r.get("issue_difference")],
-        "rules": rows, "core": core, "structs": structs, "durations": durations,
+        "rules": rows, "core": core, "structs": structs, "durations": durations, "conditionals": conditionals,
+        "conditional_context_cases": sum(bool(r.get("context")) for r in results),
+        "conditional_gains": conditional_gains,
         "feature_milestones": milestones, "feature_priorities": priorities,
         "benchmark_case_ids": benchmark_groups,
     }
@@ -300,13 +324,16 @@ def main():
         "|---|---:|---:|---|",
         f"| Variable calls | {sources['var']} | {tracked['var']} | Actual upstream Var/VarWithValue inputs, including context variants. |",
         f"| Complete structs | {sources['struct']} | {tracked['struct']} | All assertions on the captured struct must be transferable. |",
-        f"| Field groups | {sources['field']} | {tracked['field']} | Captured field value and full field tag; replayed through the peer field API. |",
+        f"| Field groups | {sources['field']} | {tracked['field']} | Captured field value and full field tag; peer field API or a typed conditional projection. |",
         f"| Individual rules | {sources['rule']} | {tracked['rule']} | One rule from a combined tag, with the captured value and source tag retained. |",
         "",
         "Field groups and individual rules are derived assertions. Their peer expectations are recorded separately during capture. "
         "They do not establish support for the original combined tag or complete struct. "
         "Unsupported complete cases remain blocked in the inventory even when their individual rules can run. "
         "These counts do not claim complete upstream compatibility.",
+        f"The {report['conditional_context_cases']} conditional projections retain typed sibling values. "
+        "Only the target field's projected tag is active in that separate struct. Its peer expectation is captured independently. "
+        "The JSON report marks these entries with context=true; they remain derived cases.",
         "",
         f"**{len(results) - len(report['acceptance_differences'])} runnable cases agree on acceptance.** "
         f"{len(report['acceptance_differences'])} cases have fixed acceptance differences. "
@@ -330,11 +357,13 @@ def main():
         "Partial/filtered struct APIs, custom callbacks and runtime registration remain feature gaps. "
         "Whole-struct acceptance preserves the recorded required-struct option. "
         "Independent field/rule checks use Var or VarWithValue and preserve sibling values. "
+        "Conditional field/rule projections use Struct on the same typed sibling context in both engines. "
         "Repeated source calls and repeated field values are retained; these are execution scenarios, not unique values.",
         "",
         "Complete upstream structs have a separate timing table by source function. "
         "Individual rule groups use variable calls and derived field/rule cases. "
         "Duration rule timings use a separate table; they are excluded from the other rule groups. "
+        "Conditional projections also have a separate timing table. "
         "Preparation and cache warm-up occur before timing. Cases rotate within each rule and state. "
         "Both engines use the same shared inputs. Acceptance or issue differences are excluded from timing. "
         "Check compares boolean acceptance; the peer still constructs its normal errors on failure. "
@@ -373,6 +402,14 @@ def main():
         progress.append(f"| {stage['label']} | {stage['runnable_cases']} | "
                         f"{c.get('var', 0)} / {c.get('struct', 0)} / {c.get('field', 0)} / {c.get('rule', 0)} | "
                         f"{stage['added_cases']} | {a.get('var', 0) + a.get('struct', 0)} | {a.get('struct', 0)} |")
+    if previous and any(r["added_case_ids"] for r in conditional_gains):
+        progress += ["", "### Conditional rule gains", "",
+                     "Added derived cases compare this report with the last saved milestone. "
+                     "Complete structs appear in the feature progress totals above; they can contain several rules.", "",
+                     "| Rule | Added field groups | Added isolated rules |",
+                     "|---|---:|---:|"]
+        for r in sorted(conditional_gains, key=lambda r: (-(r["added_fields"] + r["added_rules"]), r["rule"])):
+            progress.append(f"| {r['rule']} | {r['added_fields']} | {r['added_rules']} |")
     progress += ["", "## Missing-feature priorities", "",
                  "This table counts the first recorded blocker for each entry. "
                  "Removing it can reveal another blocker, so these counts are candidates, not guaranteed unlocks. "
@@ -404,9 +441,19 @@ def main():
              "|---|---:|---:|---:|---:|"]
     for r in durations:
         text.append(f"| {r['name']} | {r['velo']['ns']:.2f} | {r['peer']['ns']:.2f} | {ratio(r)} | {r['velo']['allocs']:g} / {r['peer']['allocs']:g} |")
+    text += ["", "## Conditional required/excluded rules", "",
+             "These rows use derived fields or isolated rules with captured sibling context. "
+             "Each group retains the full projected tag and is named by its first rule. "
+             "Complete structs that contain these rules are in the struct table. "
+             "Generation emits typed conditions; parameter parsing and field lookup are outside Velo timing. "
+             "The peer resolves conditions through its normal struct API.", "",
+             "| Rule / state / mode | Velo ns/op | Peer ns/op | Peer / Velo | Reported allocs/op Velo / peer |",
+             "|---|---:|---:|---:|---:|"]
+    for r in conditionals:
+        text.append(f"| {r['name']} | {r['velo']['ns']:.2f} | {r['peer']['ns']:.2f} | {ratio(r)} | {r['velo']['allocs']:g} / {r['peer']['allocs']:g} |")
     text += [
         "", "## Rule matrix", "",
-        "A supported subset describes Velo's model and rule scope. Duration timings are in the separate table above. "
+        "A supported subset describes Velo's model and rule scope. Duration and conditional absolute timings are in the separate tables above. "
         "Agreement on replayed values does not prove complete semantic equivalence. "
         "Velo's own contract remains authoritative. Unsupported rules have no Velo speed result.",
         "",
@@ -461,6 +508,7 @@ def main():
         "  -coverpkg github.com/happytoolin/velo -coverprofile /tmp/upstream-added.cover .",
         "GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamModes$' -fuzztime=15s -parallel=4 .",
         "GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamDurations$' -fuzztime=15s -parallel=4 .",
+        "GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamConditionals$' -fuzztime=15s -parallel=4 .",
         "```", "", "Then run the baseline coverage and timing from the repository root:", "", "```sh",
         "go test -coverpkg github.com/happytoolin/velo -coverprofile /tmp/upstream-baseline.cover .",
         "sh scripts/bench-upstream.sh /tmp/upstream-bench.txt",

@@ -303,7 +303,7 @@ String matching rules are case-sensitive:
 | `startswith=text`, `endswith=text` | Requires a literal prefix or suffix. |
 | `startsnotwith=text`, `endsnotwith=text` | Forbids a literal prefix or suffix. |
 
-String arguments must be nonempty literal tag text. Arguments cannot contain commas, and `oneof` alternatives cannot contain `|`. There is no `0x2C` or `0x7C` parameter unescaping.
+String matching arguments must be nonempty literal tag text. Arguments cannot contain commas, and `oneof` alternatives cannot contain `|`. There is no `0x2C` or `0x7C` parameter unescaping.
 
 See the [rule examples](examples/rules) for models that use these tags. Similar names do not imply full compatibility with go-playground/validator. For example, Velo's `required` rejects empty slices, and `AppendIssues` reports every failed rule on a field. See the [contract comparison](docs/validator-comparison.md).
 
