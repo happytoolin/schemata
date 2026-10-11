@@ -31,6 +31,11 @@ func mailDotAtom(s string) bool {
 	previousDot := false
 	for i := 0; i < len(s); {
 		c := s[i]
+		if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' {
+			i++
+			previousDot = false
+			continue
+		}
 		if c >= utf8.RuneSelf {
 			_, size := utf8.DecodeRuneInString(s[i:])
 			if size == 1 {
@@ -63,19 +68,21 @@ func mailDotAtom(s string) bool {
 // HTTPURL follows net/url.Parse acceptance for http or https URLs with a
 // nonempty hostname and no user credentials. It does not perform network checks.
 func HTTPURL(s string) bool {
-	scheme, rest, found := strings.Cut(s, "://")
-	if !found || !(strings.EqualFold(scheme, "http") || strings.EqualFold(scheme, "https")) {
-		return false
+	rest, found := strings.CutPrefix(s, "http://")
+	if !found {
+		rest, found = strings.CutPrefix(s, "https://")
 	}
-	authority, tail := rest, ""
-	if i := strings.IndexAny(rest, "/?#"); i >= 0 {
-		authority, tail = rest[:i], rest[i:]
+	if !found {
+		var scheme string
+		scheme, rest, found = strings.Cut(s, "://")
+		if !found || !(strings.EqualFold(scheme, "http") || strings.EqualFold(scheme, "https")) {
+			return false
+		}
 	}
-	if strings.Contains(authority, "@") {
-		return false
-	}
-	host, port, hasPort := strings.Cut(authority, ":")
-	if plainURLHost(host) && (!hasPort || port == "" || Number(port)) {
+	if tail, ok := plainURLAuthority(rest); ok {
+		if tail == "" {
+			return true
+		}
 		beforeFragment, fragment, _ := strings.Cut(tail, "#")
 		path, query, _ := strings.Cut(beforeFragment, "?")
 		if plainURLText(path, false) && plainURLText(query, true) && plainURLText(fragment, false) {
@@ -87,17 +94,27 @@ func HTTPURL(s string) bool {
 }
 
 // Leave bracketed hosts, host escapes and other punctuation to net/url.
-func plainURLHost(host string) bool {
-	if host == "" {
-		return false
-	}
-	for i := range len(host) {
-		c := host[i]
+func plainURLAuthority(rest string) (tail string, ok bool) {
+	i := 0
+	for i < len(rest) {
+		c := rest[i]
 		if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '.' || c == '-' || c == '_' || c >= utf8.RuneSelf) {
-			return false
+			break
 		}
+		i++
 	}
-	return true
+	if i == 0 {
+		return "", false
+	}
+	tail = rest[i:]
+	if port, hasPort := strings.CutPrefix(tail, ":"); hasPort {
+		i = 0
+		for i < len(port) && port[i] >= '0' && port[i] <= '9' {
+			i++
+		}
+		tail = port[i:]
+	}
+	return tail, tail == "" || tail[0] == '/' || tail[0] == '?' || tail[0] == '#'
 }
 
 // Raw query escapes are not parsed by url.Parse. Path and fragment escapes are.
