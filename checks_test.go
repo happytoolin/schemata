@@ -141,7 +141,7 @@ func TestEmailParity(t *testing.T) {
 }
 
 func FuzzEmailParity(f *testing.F) {
-	for _, s := range []string{"user@example.com", "first.last@example.com", "a@localhost", "用户@example.com", "Name <a@example.com>", "a..b@example.com", "a\xff@example.com"} {
+	for _, s := range []string{"user@example.com", "first.last@example.com", "user+tag@example-domain.com", "a@localhost", "用户@example.com", "उपयोगकर्ता@उदाहरण.कॉम", "Name <a@example.com>", "a..b@example.com", "a\xff@example.com", "a@[127.0.0.1]", "a@[::1]"} {
 		f.Add(s)
 	}
 	f.Fuzz(func(t *testing.T, s string) {
@@ -155,8 +155,8 @@ func FuzzEmailParity(f *testing.F) {
 
 func TestHTTPURLParity(t *testing.T) {
 	for _, scheme := range []string{"http://", "https://", "HTTP://", "ftp://"} {
-		for _, host := range []string{"a", "localhost", "example.com", "A0.b2", "192.0.2.1", "a..b", ".a", "a.", "a-b", "a:80", "user@a", "[::1]", ""} {
-			for _, path := range []string{"", "/", "/hook", "/a-b_0.~", "/a/b", "/a?x=1", "/a#fragment", "/%xx", "/a\n"} {
+		for _, host := range []string{"a", "localhost", "example.com", "A0.b2", "192.0.2.1", "a..b", ".a", "a.", "a-b", "a_b", "例子.广告", "a\xff", "a:80", "a:", "a:00000", "a:-1", "a:80:80", "user@a", "[::1]", "[::1]:80", "a%25", ""} {
+			for _, path := range []string{"", "/", "/hook", "/a-b_0.~", "/a/b", "/a?x=1", "?q=%xx", "/a#fragment", "#%xx", "#\n", "/%xx", "/a\n", "/a b\\c", "/a?q=%2F#b", "?a#b?c", "#a#b"} {
 				s := scheme + host + path
 				u, err := url.Parse(s)
 				want := err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != "" && u.User == nil
@@ -169,7 +169,7 @@ func TestHTTPURLParity(t *testing.T) {
 }
 
 func FuzzHTTPURLParity(f *testing.F) {
-	for _, s := range []string{"https://example.com/hook", "http://localhost", "https://example.com/a?q=b#c", "https://user@example.com", "https://[2001:db8::1]/", "https://example.com/%xx"} {
+	for _, s := range []string{"https://example.com/hook", "HTTP://localhost:3000", "https://example.com/a?q=b#c", "https://example.com?q=%xx", "https://user@example.com", "https://[2001:db8::1]/", "https://example.com/%xx", "https://例子.广告/", "https://example.com#\n"} {
 		f.Add(s)
 	}
 	f.Fuzz(func(t *testing.T, s string) {
@@ -179,6 +179,41 @@ func FuzzHTTPURLParity(f *testing.F) {
 			t.Fatalf("HTTPURL(%q)=%t, url.Parse=%t", s, got, want)
 		}
 	})
+}
+
+func TestAddressByteParity(t *testing.T) {
+	for _, s := range []string{"a.b@example.com", "用户@例子.广告", "a@[127.0.0.1]", "a@[::1]"} {
+		p := []byte(s)
+		for i := range p {
+			original := p[i]
+			for v := range 256 {
+				p[i] = byte(v)
+				input := string(p)
+				a, err := mail.ParseAddress(input)
+				want := err == nil && a.Name == "" && a.Address == input
+				if got := Email(input); got != want {
+					t.Fatalf("Email(%q)=%t, mail.ParseAddress=%t", input, got, want)
+				}
+			}
+			p[i] = original
+		}
+	}
+	for _, s := range []string{"http://a-b.c:80/path?query=%xx#fragment", "HTTPS://例子.广告/a", "https://[::1]:80/", "https://a/%20?q=%xx#%20"} {
+		p := []byte(s)
+		for i := range p {
+			original := p[i]
+			for v := range 256 {
+				p[i] = byte(v)
+				input := string(p)
+				u, err := url.Parse(input)
+				want := err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != "" && u.User == nil
+				if got := HTTPURL(input); got != want {
+					t.Fatalf("HTTPURL(%q)=%t, url.Parse=%t", input, got, want)
+				}
+			}
+			p[i] = original
+		}
+	}
 }
 
 func FuzzRuneLengthParity(f *testing.F) {

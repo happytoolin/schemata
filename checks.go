@@ -3,10 +3,7 @@ package velo
 import (
 	"encoding/binary"
 	"math"
-	"net/mail"
 	"net/netip"
-	"net/url"
-	"strings"
 	"time"
 	"unicode/utf8"
 	"uuid"
@@ -119,70 +116,6 @@ func UUIDv4(s string) bool {
 	}
 	u, err := uuid.Parse(s)
 	return err == nil && u[6]>>4 == 4 && u[8]&0xc0 == 0x80
-}
-
-// Email accepts mail.ParseAddress input with no display name and an address
-// equal to the input. Local domains and international addresses may pass.
-// This does not verify that the mailbox exists.
-func Email(s string) bool {
-	// Dot-separated ASCII alphanumeric atoms are accepted unchanged by
-	// mail.ParseAddress. Handle this common subset without parser allocation.
-	local, domain, found := strings.Cut(s, "@")
-	if found && asciiDotAtoms(local) && asciiDotAtoms(domain) {
-		return true
-	}
-	a, err := mail.ParseAddress(s)
-	return err == nil && a.Name == "" && a.Address == s
-}
-
-func asciiDotAtoms(s string) bool {
-	if s == "" || s[0] == '.' || s[len(s)-1] == '.' {
-		return false
-	}
-	previousDot := false
-	for i := range len(s) {
-		c := s[i]
-		if c == '.' {
-			if previousDot {
-				return false
-			}
-			previousDot = true
-			continue
-		}
-		if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9') {
-			return false
-		}
-		previousDot = false
-	}
-	return true
-}
-
-// HTTPURL follows net/url.Parse acceptance for http or https URLs with a
-// nonempty hostname and no user credentials. It does not perform network checks.
-func HTTPURL(s string) bool {
-	// URLs with an ASCII host and an unescaped path need no URL object.
-	rest, found := strings.CutPrefix(s, "http://")
-	if !found {
-		rest, found = strings.CutPrefix(s, "https://")
-	}
-	if found {
-		host, path, _ := strings.Cut(rest, "/")
-		if asciiDotAtoms(host) && simpleURLPath(path) {
-			return true
-		}
-	}
-	u, err := url.Parse(s)
-	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != "" && u.User == nil
-}
-
-func simpleURLPath(path string) bool {
-	for i := range len(path) {
-		c := path[i]
-		if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '/' || c == '-' || c == '_' || c == '.' || c == '~') {
-			return false
-		}
-	}
-	return true
 }
 
 // IPv4 accepts dotted decimal IPv4, with no leading zeroes or mapped IPv6.
