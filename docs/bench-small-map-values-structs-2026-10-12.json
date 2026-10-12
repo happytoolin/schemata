@@ -1,0 +1,329 @@
+{
+  "source": "bench-small-map-values-structs-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/invalid/Check/Velo",
+      "ns": 4.95,
+      "min_ns": 4.874,
+      "max_ns": 5.002,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/invalid/AllIssues/Velo",
+      "ns": 135.1,
+      "min_ns": 128.0,
+      "max_ns": 143.4,
+      "bytes": 96.0,
+      "allocs": 6.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/valid/Check/Velo",
+      "ns": 4.495,
+      "min_ns": 4.412,
+      "max_ns": 4.583,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/valid/AllIssues/Velo",
+      "ns": 5.264,
+      "min_ns": 5.166,
+      "max_ns": 5.53,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestKeys/invalid/Check/Velo",
+      "ns": 21.47,
+      "min_ns": 21.2,
+      "max_ns": 22.06,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestKeys/invalid/AllIssues/Velo",
+      "ns": 152.4,
+      "min_ns": 150.4,
+      "max_ns": 154.9,
+      "bytes": 26.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestKeys/valid/Check/Velo",
+      "ns": 80.42,
+      "min_ns": 79.34,
+      "max_ns": 82.98,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestKeys/valid/AllIssues/Velo",
+      "ns": 95.83,
+      "min_ns": 94.42,
+      "max_ns": 102.0,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/invalid/Check/Velo",
+      "ns": 29.01,
+      "min_ns": 28.65,
+      "max_ns": 30.58,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/invalid/AllIssues/Velo",
+      "ns": 118.6,
+      "min_ns": 117.9,
+      "max_ns": 125.2,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/valid/Check/Velo",
+      "ns": 56.33,
+      "min_ns": 55.52,
+      "max_ns": 59.86,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/valid/AllIssues/Velo",
+      "ns": 76.21,
+      "min_ns": 74.96,
+      "max_ns": 77.96,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/Check/Velo",
+      "ns": 34.76,
+      "min_ns": 34.62,
+      "max_ns": 35.66,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/AllIssues/Velo",
+      "ns": 101.2,
+      "min_ns": 99.73,
+      "max_ns": 103.7,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/invalid/Check/Velo",
+      "ns": 51.87,
+      "min_ns": 51.18,
+      "max_ns": 54.29,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo",
+      "ns": 155.7,
+      "min_ns": 153.8,
+      "max_ns": 165.8,
+      "bytes": 32.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/valid/Check/Velo",
+      "ns": 65.08,
+      "min_ns": 64.25,
+      "max_ns": 65.42,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/valid/AllIssues/Velo",
+      "ns": 88.8,
+      "min_ns": 87.09,
+      "max_ns": 89.79,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/invalid/Check/Velo",
+      "ns": 4.875,
+      "min_ns": 4.819,
+      "max_ns": 4.897,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/invalid/AllIssues/Velo",
+      "ns": 135.7,
+      "min_ns": 130.9,
+      "max_ns": 136.9,
+      "bytes": 96.0,
+      "allocs": 6.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/valid/Check/Velo",
+      "ns": 4.498,
+      "min_ns": 4.407,
+      "max_ns": 4.637,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/valid/AllIssues/Velo",
+      "ns": 5.279,
+      "min_ns": 5.182,
+      "max_ns": 5.327,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestKeys/invalid/Check/Velo",
+      "ns": 22.01,
+      "min_ns": 21.56,
+      "max_ns": 22.02,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestKeys/invalid/AllIssues/Velo",
+      "ns": 143.3,
+      "min_ns": 137.7,
+      "max_ns": 144.3,
+      "bytes": 26.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestKeys/valid/Check/Velo",
+      "ns": 80.94,
+      "min_ns": 78.61,
+      "max_ns": 92.72,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestKeys/valid/AllIssues/Velo",
+      "ns": 91.52,
+      "min_ns": 89.1,
+      "max_ns": 91.83,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/invalid/Check/Velo",
+      "ns": 29.5,
+      "min_ns": 29.07,
+      "max_ns": 29.58,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/invalid/AllIssues/Velo",
+      "ns": 109.1,
+      "min_ns": 102.6,
+      "max_ns": 109.2,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/valid/Check/Velo",
+      "ns": 58.15,
+      "min_ns": 57.08,
+      "max_ns": 58.68,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/valid/AllIssues/Velo",
+      "ns": 69.17,
+      "min_ns": 66.5,
+      "max_ns": 70.14,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/Check/Velo",
+      "ns": 35.16,
+      "min_ns": 34.44,
+      "max_ns": 35.33,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/AllIssues/Velo",
+      "ns": 87.64,
+      "min_ns": 86.11,
+      "max_ns": 89.45,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/invalid/Check/Velo",
+      "ns": 52.56,
+      "min_ns": 51.94,
+      "max_ns": 53.42,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo",
+      "ns": 141.9,
+      "min_ns": 138.5,
+      "max_ns": 144.0,
+      "bytes": 32.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/valid/Check/Velo",
+      "ns": 64.19,
+      "min_ns": 62.83,
+      "max_ns": 66.79,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/valid/AllIssues/Velo",
+      "ns": 76.1,
+      "min_ns": 74.19,
+      "max_ns": 77.51,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}
