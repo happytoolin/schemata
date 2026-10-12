@@ -52,6 +52,35 @@ func TestMapFixedKeys(t *testing.T) {
 	})
 }
 
+func TestMapFixedKeyOnly(t *testing.T) {
+	assertDurationModes(t, &MapFixedKeyOnly{}, nil)
+	assertDurationModes(t, &MapFixedKeyOnly{
+		Slices: map[string][]int{}, Maps: map[bool]map[int]int{},
+		Any: map[time.Duration]any{}, Child: map[string]MapChild{},
+	}, nil)
+	assertDurationModes(t, &MapFixedKeyOnly{
+		Slices: map[string][]int{"x": {0, -1}}, Maps: map[bool]map[int]int{false: nil},
+		Any: map[time.Duration]any{time.Second: nil}, Child: map[string]MapChild{"k": {Name: "ok"}},
+	}, nil)
+	assertDurationModes(t, &MapFixedKeyOnly{
+		Slices: map[string][]int{"other": nil}, Maps: map[bool]map[int]int{true: nil},
+		Any: map[time.Duration]any{0: nil}, Child: map[string]MapChild{"other": {}},
+	}, []velo.Issue{
+		{Path: "/slices/other", Rule: "eq"}, {Path: "/maps/true", Rule: "eq"},
+		{Path: "/any/0", Rule: "eq"}, {Path: "/child/other", Rule: "eq"},
+		{Path: "/child/other/name", Rule: "required"},
+	})
+	assertDurationModes(t, &MapFixedKeyOnly{Child: map[string]MapChild{"k": {}}}, []velo.Issue{
+		{Path: "/child/k/name", Rule: "required"},
+	})
+	assertDurationModes(t, &MapFixedKeyOnly{
+		Slices: map[string][]int{"x": nil, "a": nil}, Child: map[string]MapChild{"z": {}, "k": {}},
+	}, []velo.Issue{
+		{Path: "/slices/a", Rule: "eq"}, {Path: "/child/k/name", Rule: "required"},
+		{Path: "/child/z", Rule: "eq"}, {Path: "/child/z/name", Rule: "required"},
+	})
+}
+
 func TestMapOrderAndPaths(t *testing.T) {
 	model := &MapEntries{Values: map[string]string{"z": "", "a/~.[x]": "", "": ""}}
 	want := []velo.Issue{

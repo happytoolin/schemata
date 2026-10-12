@@ -107,9 +107,6 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		}
 		return g.conditionalPresence(c.typ, c.valueExpr, nil)
 	case "eq", "ne":
-		if r.value == "" {
-			return "", fmt.Errorf("%s needs a value", r.name)
-		}
 		return c.equality(r)
 	case "oneof":
 		if c.kind != "string" || r.value == "" {

@@ -60,3 +60,10 @@ type MapFixedKeys struct {
 	KeyOnly  map[string]int        `json:"key_only" velo:"dive,keys,eq=x,endkeys"`
 	Nested   map[string]*MapChild  `json:"nested" velo:"dive,keys,eq=k,endkeys,required"`
 }
+
+type MapFixedKeyOnly struct {
+	Slices map[string][]int      `json:"slices" velo:"dive,keys,eq=x,endkeys"`
+	Maps   map[bool]map[int]int  `json:"maps" velo:"dive,keys,eq=false,endkeys"`
+	Any    map[time.Duration]any `json:"any" velo:"dive,keys,eq=1s,endkeys"`
+	Child  map[string]MapChild   `json:"child" velo:"dive,keys,eq=k,endkeys"`
+}

@@ -5205,34 +5205,42 @@ func (v *Captured149) Validate() error {
 	if !(len(v.Test3) > 0) {
 		return velo.Issue{Path: "/test3", Rule: "gt"}
 	}
-	veloKeyCount21 := len(v.Test3)
-	var veloKeys21 []int
-	if veloKeyCount21 > 0 {
-		var veloKeyBuffer21 [8]int
-		veloKeys21 = veloKeyBuffer21[:min(veloKeyCount21, len(veloKeyBuffer21))]
-		if veloKeyCount21 > len(veloKeyBuffer21) {
-			veloKeys21 = make([]int, veloKeyCount21)
+	if len(v.Test3) > 0 {
+		var veloKeyOK21 bool
+		if len(v.Test3) == 1 {
+			_, veloKeyOK21 = v.Test3[3]
 		}
-		veloKeyIndex21 := 0
-		for key := range maps.Keys(v.Test3) {
-			veloKeys21[veloKeyIndex21] = key
-			veloKeyIndex21++
-			if veloKeyIndex21 == veloKeyCount21 {
-				break
+		if !veloKeyOK21 {
+			veloKeyCount21 := len(v.Test3)
+			var veloKeys21 []int
+			if veloKeyCount21 > 0 {
+				var veloKeyBuffer21 [8]int
+				veloKeys21 = veloKeyBuffer21[:min(veloKeyCount21, len(veloKeyBuffer21))]
+				if veloKeyCount21 > len(veloKeyBuffer21) {
+					veloKeys21 = make([]int, veloKeyCount21)
+				}
+				veloKeyIndex21 := 0
+				for key := range maps.Keys(v.Test3) {
+					veloKeys21[veloKeyIndex21] = key
+					veloKeyIndex21++
+					if veloKeyIndex21 == veloKeyCount21 {
+						break
+					}
+				}
+				if len(veloKeys21) == 2 {
+					if veloKeys21[1] < veloKeys21[0] {
+						veloKeys21[0], veloKeys21[1] = veloKeys21[1], veloKeys21[0]
+					}
+				} else if len(veloKeys21) > 2 {
+					slices.Sort(veloKeys21)
+				}
 			}
-		}
-		if len(veloKeys21) == 2 {
-			if veloKeys21[1] < veloKeys21[0] {
-				veloKeys21[0], veloKeys21[1] = veloKeys21[1], veloKeys21[0]
+			for _, veloKey20 := range veloKeys21 {
+				_ = veloKey20
+				if !(veloKey20 == 3) {
+					return velo.Issue{Path: "/test3" + "/" + strconv.FormatInt(int64(veloKey20), 10), Rule: "eq"}
+				}
 			}
-		} else if len(veloKeys21) > 2 {
-			slices.Sort(veloKeys21)
-		}
-	}
-	for _, veloKey20 := range veloKeys21 {
-		_ = veloKey20
-		if !(veloKey20 == 3) {
-			return velo.Issue{Path: "/test3" + "/" + strconv.FormatInt(int64(veloKey20), 10), Rule: "eq"}
 		}
 	}
 	return nil
@@ -5321,36 +5329,44 @@ func (v *Captured149) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
-	veloKeyCount25 := len(v.Test3)
-	var veloKeys25 []int
-	if veloKeyCount25 > 0 {
-		var veloKeyBuffer25 [8]int
-		veloKeys25 = veloKeyBuffer25[:min(veloKeyCount25, len(veloKeyBuffer25))]
-		if veloKeyCount25 > len(veloKeyBuffer25) {
-			veloKeys25 = make([]int, veloKeyCount25)
+	if len(v.Test3) > 0 {
+		var veloKeyOK25 bool
+		if len(v.Test3) == 1 {
+			_, veloKeyOK25 = v.Test3[3]
 		}
-		veloKeyIndex25 := 0
-		for key := range maps.Keys(v.Test3) {
-			veloKeys25[veloKeyIndex25] = key
-			veloKeyIndex25++
-			if veloKeyIndex25 == veloKeyCount25 {
-				break
+		if !veloKeyOK25 {
+			veloKeyCount25 := len(v.Test3)
+			var veloKeys25 []int
+			if veloKeyCount25 > 0 {
+				var veloKeyBuffer25 [8]int
+				veloKeys25 = veloKeyBuffer25[:min(veloKeyCount25, len(veloKeyBuffer25))]
+				if veloKeyCount25 > len(veloKeyBuffer25) {
+					veloKeys25 = make([]int, veloKeyCount25)
+				}
+				veloKeyIndex25 := 0
+				for key := range maps.Keys(v.Test3) {
+					veloKeys25[veloKeyIndex25] = key
+					veloKeyIndex25++
+					if veloKeyIndex25 == veloKeyCount25 {
+						break
+					}
+				}
+				if len(veloKeys25) == 2 {
+					if veloKeys25[1] < veloKeys25[0] {
+						veloKeys25[0], veloKeys25[1] = veloKeys25[1], veloKeys25[0]
+					}
+				} else if len(veloKeys25) > 2 {
+					slices.Sort(veloKeys25)
+				}
 			}
-		}
-		if len(veloKeys25) == 2 {
-			if veloKeys25[1] < veloKeys25[0] {
-				veloKeys25[0], veloKeys25[1] = veloKeys25[1], veloKeys25[0]
-			}
-		} else if len(veloKeys25) > 2 {
-			slices.Sort(veloKeys25)
-		}
-	}
-	for _, veloKey24 := range veloKeys25 {
-		_ = veloKey24
-		if !(veloKey24 == 3) {
-			dst = append(dst, velo.Issue{Path: "/test3" + "/" + strconv.FormatInt(int64(veloKey24), 10), Rule: "eq"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
+			for _, veloKey24 := range veloKeys25 {
+				_ = veloKey24
+				if !(veloKey24 == 3) {
+					dst = append(dst, velo.Issue{Path: "/test3" + "/" + strconv.FormatInt(int64(veloKey24), 10), Rule: "eq"})
+					if limit > 0 && len(dst)-start >= limit {
+						return dst
+					}
+				}
 			}
 		}
 	}
@@ -46508,34 +46524,42 @@ func (v *Rule266) Validate() error {
 	if !(len(v.Value) > 0) {
 		return velo.Issue{Path: "/value", Rule: "gt"}
 	}
-	veloKeyCount314 := len(v.Value)
-	var veloKeys314 []int
-	if veloKeyCount314 > 0 {
-		var veloKeyBuffer314 [8]int
-		veloKeys314 = veloKeyBuffer314[:min(veloKeyCount314, len(veloKeyBuffer314))]
-		if veloKeyCount314 > len(veloKeyBuffer314) {
-			veloKeys314 = make([]int, veloKeyCount314)
+	if len(v.Value) > 0 {
+		var veloKeyOK314 bool
+		if len(v.Value) == 1 {
+			_, veloKeyOK314 = v.Value[3]
 		}
-		veloKeyIndex314 := 0
-		for key := range maps.Keys(v.Value) {
-			veloKeys314[veloKeyIndex314] = key
-			veloKeyIndex314++
-			if veloKeyIndex314 == veloKeyCount314 {
-				break
+		if !veloKeyOK314 {
+			veloKeyCount314 := len(v.Value)
+			var veloKeys314 []int
+			if veloKeyCount314 > 0 {
+				var veloKeyBuffer314 [8]int
+				veloKeys314 = veloKeyBuffer314[:min(veloKeyCount314, len(veloKeyBuffer314))]
+				if veloKeyCount314 > len(veloKeyBuffer314) {
+					veloKeys314 = make([]int, veloKeyCount314)
+				}
+				veloKeyIndex314 := 0
+				for key := range maps.Keys(v.Value) {
+					veloKeys314[veloKeyIndex314] = key
+					veloKeyIndex314++
+					if veloKeyIndex314 == veloKeyCount314 {
+						break
+					}
+				}
+				if len(veloKeys314) == 2 {
+					if veloKeys314[1] < veloKeys314[0] {
+						veloKeys314[0], veloKeys314[1] = veloKeys314[1], veloKeys314[0]
+					}
+				} else if len(veloKeys314) > 2 {
+					slices.Sort(veloKeys314)
+				}
 			}
-		}
-		if len(veloKeys314) == 2 {
-			if veloKeys314[1] < veloKeys314[0] {
-				veloKeys314[0], veloKeys314[1] = veloKeys314[1], veloKeys314[0]
+			for _, veloKey313 := range veloKeys314 {
+				_ = veloKey313
+				if !(veloKey313 == 3) {
+					return velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey313), 10), Rule: "eq"}
+				}
 			}
-		} else if len(veloKeys314) > 2 {
-			slices.Sort(veloKeys314)
-		}
-	}
-	for _, veloKey313 := range veloKeys314 {
-		_ = veloKey313
-		if !(veloKey313 == 3) {
-			return velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey313), 10), Rule: "eq"}
 		}
 	}
 	return nil
@@ -46566,36 +46590,44 @@ func (v *Rule266) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
-	veloKeyCount316 := len(v.Value)
-	var veloKeys316 []int
-	if veloKeyCount316 > 0 {
-		var veloKeyBuffer316 [8]int
-		veloKeys316 = veloKeyBuffer316[:min(veloKeyCount316, len(veloKeyBuffer316))]
-		if veloKeyCount316 > len(veloKeyBuffer316) {
-			veloKeys316 = make([]int, veloKeyCount316)
+	if len(v.Value) > 0 {
+		var veloKeyOK316 bool
+		if len(v.Value) == 1 {
+			_, veloKeyOK316 = v.Value[3]
 		}
-		veloKeyIndex316 := 0
-		for key := range maps.Keys(v.Value) {
-			veloKeys316[veloKeyIndex316] = key
-			veloKeyIndex316++
-			if veloKeyIndex316 == veloKeyCount316 {
-				break
+		if !veloKeyOK316 {
+			veloKeyCount316 := len(v.Value)
+			var veloKeys316 []int
+			if veloKeyCount316 > 0 {
+				var veloKeyBuffer316 [8]int
+				veloKeys316 = veloKeyBuffer316[:min(veloKeyCount316, len(veloKeyBuffer316))]
+				if veloKeyCount316 > len(veloKeyBuffer316) {
+					veloKeys316 = make([]int, veloKeyCount316)
+				}
+				veloKeyIndex316 := 0
+				for key := range maps.Keys(v.Value) {
+					veloKeys316[veloKeyIndex316] = key
+					veloKeyIndex316++
+					if veloKeyIndex316 == veloKeyCount316 {
+						break
+					}
+				}
+				if len(veloKeys316) == 2 {
+					if veloKeys316[1] < veloKeys316[0] {
+						veloKeys316[0], veloKeys316[1] = veloKeys316[1], veloKeys316[0]
+					}
+				} else if len(veloKeys316) > 2 {
+					slices.Sort(veloKeys316)
+				}
 			}
-		}
-		if len(veloKeys316) == 2 {
-			if veloKeys316[1] < veloKeys316[0] {
-				veloKeys316[0], veloKeys316[1] = veloKeys316[1], veloKeys316[0]
-			}
-		} else if len(veloKeys316) > 2 {
-			slices.Sort(veloKeys316)
-		}
-	}
-	for _, veloKey315 := range veloKeys316 {
-		_ = veloKey315
-		if !(veloKey315 == 3) {
-			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey315), 10), Rule: "eq"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
+			for _, veloKey315 := range veloKeys316 {
+				_ = veloKey315
+				if !(veloKey315 == 3) {
+					dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey315), 10), Rule: "eq"})
+					if limit > 0 && len(dst)-start >= limit {
+						return dst
+					}
+				}
 			}
 		}
 	}

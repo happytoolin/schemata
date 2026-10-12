@@ -87,6 +87,9 @@ func (c *ruleContext) bound(g *generator, r rule) (string, error) {
 }
 
 func equalityLiteral(kind string, r rule) (string, error) {
+	if r.value == "" {
+		return "", fmt.Errorf("%s needs a value", r.name)
+	}
 	switch kind {
 	case "string":
 		return strconv.Quote(r.value), nil

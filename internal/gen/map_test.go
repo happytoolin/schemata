@@ -44,6 +44,7 @@ func TestMapGenerationErrors(t *testing.T) {
 		"keys,required,endkeys", "endkeys", "dive,keys,required", "dive,required,keys,required,endkeys",
 		"dive,keys=yes,endkeys", "dive,keys,endkeys=yes", "dive,keys,required,required,endkeys",
 		"dive,keys,future_rule,endkeys", "omitempty,dive,keys,future_rule,endkeys",
+		"dive,keys,eq,endkeys", "dive,keys,ne,endkeys",
 		"dive,keys,required,endkeys,future_rule", "min=-1", "unique=Field",
 	} {
 		source := []byte("package fixture; type Input struct { Values map[string]string `velo:\"" + tag + "\"` }")
