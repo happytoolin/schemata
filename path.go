@@ -59,3 +59,18 @@ func PointerIndexPair(prefix, suffix string, first, second int) string {
 	}
 	return prefix + strconv.Itoa(first) + "/" + strconv.Itoa(second) + suffix
 }
+
+// ReusePointerIndexPair formats first/second and reuses a matching path
+// from dst's next unused slot for single-digit indices. It does not change dst.
+func ReusePointerIndexPair(dst []Issue, prefix, suffix string, first, second int) string {
+	if uint(first) < 10 && uint(second) < 10 && len(dst) < cap(dst) {
+		cached := dst[:len(dst)+1][len(dst)].Path
+		n := len(prefix)
+		if len(cached) >= 3 && n <= len(cached)-3 && len(suffix) == len(cached)-3-n &&
+			cached[n] == byte('0'+first) && cached[n+1] == '/' && cached[n+2] == byte('0'+second) &&
+			cached[:n] == prefix && cached[n+3:] == suffix {
+			return cached
+		}
+	}
+	return PointerIndexPair(prefix, suffix, first, second)
+}

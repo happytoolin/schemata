@@ -140,6 +140,48 @@ func FuzzEscapePointerToken(f *testing.F) {
 
 var pathTokenSink string
 
+func TestReusePointerIndexPair(t *testing.T) {
+	maxInt := int(^uint(0) >> 1)
+	for _, indices := range [][2]int{{0, 1}, {9, 9}, {9, 10}, {100, 1024}, {-1, 9}, {-maxInt - 1, maxInt}} {
+		for _, prefix := range []string{"", "/Errs/", "/é/\xff/", strings.Repeat("p", 4096)} {
+			for _, suffix := range []string{"", "/Name", strings.Repeat("s", 4096)} {
+				want := prefix + strconv.Itoa(indices[0]) + "/" + strconv.Itoa(indices[1]) + suffix
+				for _, cached := range []string{"", want, want + "extra", "/wrong", strings.ReplaceAll(want, "/", "~"), "!" + want[1:], want[:len(want)-1] + "!"} {
+					storage := []Issue{{Path: "/prefix", Rule: "keep"}, {Path: cached, Rule: "old"}}
+					before := slices.Clone(storage)
+					for _, dst := range [][]Issue{nil, storage[:1], storage[:1:1]} {
+						if got := ReusePointerIndexPair(dst, prefix, suffix, indices[0], indices[1]); got != want {
+							t.Fatalf("indices %v: %q, want %q", indices, got, want)
+						}
+						if !slices.Equal(storage, before) {
+							t.Fatal("changed destination storage")
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+func FuzzReusePointerIndexPair(f *testing.F) {
+	f.Add("/Errs/", "/Name", 0, 1, "/Errs/0/1/Name")
+	f.Add("/\xff/", "", 9, 10, "/wrong")
+	f.Add("", "", -1, 9, "0/9")
+	f.Fuzz(func(t *testing.T, prefix, suffix string, first, second int, cached string) {
+		want := prefix + strconv.Itoa(first) + "/" + strconv.Itoa(second) + suffix
+		storage := []Issue{{Path: "/prefix", Rule: "keep"}, {Path: cached, Rule: "old"}}
+		before := slices.Clone(storage)
+		for _, dst := range [][]Issue{nil, storage[:1], storage[:1:1]} {
+			if got := ReusePointerIndexPair(dst, prefix, suffix, first, second); got != want {
+				t.Fatalf("path %q, want %q", got, want)
+			}
+			if !slices.Equal(storage, before) {
+				t.Fatal("changed destination storage")
+			}
+		}
+	})
+}
+
 func BenchmarkPointerIndexPairs(b *testing.B) {
 	for _, input := range []struct{ name, prefix, suffix string }{
 		{"empty", "", ""}, {"field", "/value/", ""}, {"child", "/value/", "/Name"},
