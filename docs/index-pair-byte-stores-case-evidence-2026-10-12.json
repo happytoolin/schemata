@@ -1,0 +1,7 @@
+{
+  "fresh_case_report": "/tmp/velo-index-pair-byte-stores-cases.json",
+  "reused_case_report": "docs/upstream-three-map-values-cases-2026-10-12.json",
+  "sha256": "5d51215e4e0c225e86514305217b4039e62f8831b16b3dcb03e1adfcdcfb89ca",
+  "byte_identical": true,
+  "case_records": 1685
+}

@@ -9,7 +9,7 @@ import (
 
 func TestPointerIndexPair(t *testing.T) {
 	maxInt := int(^uint(0) >> 1)
-	indices := []int{-maxInt - 1, -1, 0, 1, 9, 10, 99, 100, maxInt}
+	indices := []int{-maxInt - 1, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 99, 100, maxInt}
 	for _, prefix := range []string{"", "/value/", "/é/界/", "/a\xff/", strings.Repeat("/long~0", 128) + "/"} {
 		for _, suffix := range []string{"", "/Name", "/a~1b~0+"} {
 			for _, first := range indices {
