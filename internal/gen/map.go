@@ -100,23 +100,20 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 	g.serial++
 	valueKind := kind(t.Value)
 	skipValue := keyOnly && (scalarKind(valueKind) || valueKind == "slice" || valueKind == "map" || valueKind == "any")
+	entries := g.mode != "Check" && !skipValue && g.smallMapValue(t.Value)
 	if g.mode == "Check" && !skipValue {
 		g.line("for %s, %s := range %s {", key, value, expr)
 	} else if g.mode == "Check" {
 		g.line("for %s := range %s {", key, expr)
-	} else {
-		keyType := kind(t.Key)
-		if keyType == "time.Duration" {
-			g.needsTime = true
-		}
-		buffer := fmt.Sprintf("veloKeyBuffer%d", g.serial)
-		g.serial++
-		g.line("var %s [8]%s", buffer, keyType)
-		sortKeys := "SortedMapKeys"
+	} else if entries {
+		iterator := "OrderedMapEntries"
 		if kind(t.Key) == "bool" {
-			sortKeys = "SortedBoolMapKeys"
+			iterator = "BoolMapEntries"
 		}
-		g.line("for _, %s := range velo.%s(%s, %s[:]) {", key, sortKeys, expr, buffer)
+		g.line("for %s, %s := range velo.%s(%s) {", key, value, iterator, expr)
+	} else {
+		ordered := g.mapKeys(t, expr)
+		g.line("for _, %s := range %s {", key, ordered)
 	}
 	g.line("_ = %s", key)
 	nextPath := path
@@ -145,7 +142,7 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 		g.line("}")
 		return nil
 	}
-	if g.mode != "Check" {
+	if g.mode != "Check" && !entries {
 		g.line("%s := %s[%s]", value, expr, key)
 	}
 	g.line("_ = %s", value)
@@ -154,4 +151,68 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 	}
 	g.line("}")
 	return nil
+}
+
+// smallMapValue allows at most four eight-byte units, including ignored fields.
+// Unknown layouts keep value loads in the generated body.
+func (g *generator) smallMapValue(t ast.Expr) bool {
+	units := func(t ast.Expr) int {
+		switch kind(t) {
+		case "int", "int64", "float64", "bool", "time.Duration", "map", "pointer":
+			return 1
+		case "string", "any":
+			return 2
+		case "slice":
+			return 3
+		}
+		return 0
+	}
+	if units(t) > 0 {
+		return true
+	}
+	name, ok := t.(*ast.Ident)
+	if !ok {
+		return false
+	}
+	m, ok := g.models[name.Name]
+	if !ok {
+		return false
+	}
+	total := 0
+	for _, field := range m.contextFields {
+		size := units(field.typ)
+		if size == 0 {
+			return false
+		}
+		total += size
+		if total > 4 {
+			return false
+		}
+	}
+	return true
+}
+
+func (g *generator) mapKeys(t *ast.MapType, expr string) string {
+	g.needsMapOrder = true
+	keyType := kind(t.Key)
+	if keyType == "time.Duration" {
+		g.needsTime = true
+	}
+	buffer := fmt.Sprintf("veloKeyBuffer%d", g.serial)
+	keys := fmt.Sprintf("veloKeys%d", g.serial)
+	g.serial++
+	g.line("var %s [8]%s", buffer, keyType)
+	g.line("%s := %s[:0]", keys, buffer)
+	g.line("if len(%s) > len(%s) { %s = make([]%s, 0, len(%s)) }", expr, buffer, keys, keyType, expr)
+	g.line("for key := range maps.Keys(%s) { %s = append(%s, key) }", expr, keys, keys)
+	if keyType == "bool" {
+		g.line("if len(%s) > 1 { slices.SortFunc(%s, func(a, b bool) int { if a == b { return 0 }; if !a { return -1 }; return 1 }) }", keys, keys)
+	} else {
+		g.line("if len(%s) == 2 {", keys)
+		g.line("if %s[1] < %s[0] { %s[0], %s[1] = %s[1], %s[0] }", keys, keys, keys, keys, keys, keys)
+		g.line("} else if len(%s) > 2 {", keys)
+		g.line("slices.Sort(%s)", keys)
+		g.line("}")
+	}
+	return keys
 }
