@@ -1,0 +1,754 @@
+{
+  "date": "2026-10-12",
+  "baseline_commit": "4c4ae1f",
+  "after_commit": "04d063b",
+  "paired_groups": [
+    {
+      "case": "dive/invalid/Check/Velo",
+      "before": {
+        "name": "BenchmarkBeforeUpstreamMaps/dive/invalid/Check/Velo",
+        "ns": 33.01,
+        "min_ns": 32.92,
+        "max_ns": 35.23,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterUpstreamMaps/dive/invalid/Check/Velo",
+        "ns": 33.34,
+        "min_ns": 32.87,
+        "max_ns": 33.64,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 0.990101979604079,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "dive/invalid/AllIssues/Velo",
+      "before": {
+        "name": "BenchmarkBeforeUpstreamMaps/dive/invalid/AllIssues/Velo",
+        "ns": 165.4,
+        "min_ns": 161.2,
+        "max_ns": 175.5,
+        "bytes": 115.0,
+        "allocs": 5.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterUpstreamMaps/dive/invalid/AllIssues/Velo",
+        "ns": 99.26,
+        "min_ns": 97.27,
+        "max_ns": 106.0,
+        "bytes": 16.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.6663308482772516,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "dive/valid/Check/Velo",
+      "before": {
+        "name": "BenchmarkBeforeUpstreamMaps/dive/valid/Check/Velo",
+        "ns": 36.28,
+        "min_ns": 35.65,
+        "max_ns": 36.81,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterUpstreamMaps/dive/valid/Check/Velo",
+        "ns": 35.94,
+        "min_ns": 35.65,
+        "max_ns": 37.75,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.0094602114635505,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "dive/valid/AllIssues/Velo",
+      "before": {
+        "name": "BenchmarkBeforeUpstreamMaps/dive/valid/AllIssues/Velo",
+        "ns": 123.5,
+        "min_ns": 119.9,
+        "max_ns": 125.4,
+        "bytes": 94.0,
+        "allocs": 4.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterUpstreamMaps/dive/valid/AllIssues/Velo",
+        "ns": 50.1,
+        "min_ns": 49.73,
+        "max_ns": 51.2,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 2.465069860279441,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "gt/invalid/Check/Velo",
+      "before": {
+        "name": "BenchmarkBeforeUpstreamMaps/gt/invalid/Check/Velo",
+        "ns": 17.09,
+        "min_ns": 17.0,
+        "max_ns": 17.41,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterUpstreamMaps/gt/invalid/Check/Velo",
+        "ns": 17.11,
+        "min_ns": 16.98,
+        "max_ns": 17.29,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 0.9988310929281122,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "gt/invalid/AllIssues/Velo",
+      "before": {
+        "name": "BenchmarkBeforeUpstreamMaps/gt/invalid/AllIssues/Velo",
+        "ns": 105.5,
+        "min_ns": 103.3,
+        "max_ns": 105.8,
+        "bytes": 76.0,
+        "allocs": 3.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterUpstreamMaps/gt/invalid/AllIssues/Velo",
+        "ns": 63.02,
+        "min_ns": 59.74,
+        "max_ns": 69.45,
+        "bytes": 13.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.6740717232624562,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "gt/valid/Check/Velo",
+      "before": {
+        "name": "BenchmarkBeforeUpstreamMaps/gt/valid/Check/Velo",
+        "ns": 12.99,
+        "min_ns": 12.91,
+        "max_ns": 13.2,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterUpstreamMaps/gt/valid/Check/Velo",
+        "ns": 13.15,
+        "min_ns": 13.07,
+        "max_ns": 13.42,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 0.9878326996197718,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "gt/valid/AllIssues/Velo",
+      "before": {
+        "name": "BenchmarkBeforeUpstreamMaps/gt/valid/AllIssues/Velo",
+        "ns": 33.66,
+        "min_ns": 33.23,
+        "max_ns": 34.04,
+        "bytes": 22.0,
+        "allocs": 1.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterUpstreamMaps/gt/valid/AllIssues/Velo",
+        "ns": 16.09,
+        "min_ns": 15.82,
+        "max_ns": 16.33,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 2.091982597886886,
+      "sample_ranges_overlap": false
+    }
+  ],
+  "map_sizes": [
+    {
+      "case": "0/valid/Check",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/0/valid/Check",
+        "ns": 4.106,
+        "min_ns": 4.024,
+        "max_ns": 4.344,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/0/valid/Check",
+        "ns": 4.051,
+        "min_ns": 3.834,
+        "max_ns": 4.225,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.0135768945939274,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "0/valid/AllIssues",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/0/valid/AllIssues",
+        "ns": 43.69,
+        "min_ns": 40.56,
+        "max_ns": 44.75,
+        "bytes": 64.0,
+        "allocs": 3.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/0/valid/AllIssues",
+        "ns": 7.972,
+        "min_ns": 7.747,
+        "max_ns": 8.502,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 5.480431510286,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "0/invalid/Check",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/0/invalid/Check",
+        "ns": 4.171,
+        "min_ns": 4.011,
+        "max_ns": 4.209,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/0/invalid/Check",
+        "ns": 3.901,
+        "min_ns": 3.858,
+        "max_ns": 4.327,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.069213022301974,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "0/invalid/AllIssues",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/0/invalid/AllIssues",
+        "ns": 42.23,
+        "min_ns": 41.01,
+        "max_ns": 50.94,
+        "bytes": 64.0,
+        "allocs": 3.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/0/invalid/AllIssues",
+        "ns": 7.916,
+        "min_ns": 7.808,
+        "max_ns": 8.804,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 5.334765032844871,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "1/valid/Check",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/1/valid/Check",
+        "ns": 28.12,
+        "min_ns": 27.55,
+        "max_ns": 28.82,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/1/valid/Check",
+        "ns": 28.27,
+        "min_ns": 27.37,
+        "max_ns": 28.77,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 0.994694021931376,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "1/valid/AllIssues",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/1/valid/AllIssues",
+        "ns": 99.85,
+        "min_ns": 96.67,
+        "max_ns": 101.4,
+        "bytes": 80.0,
+        "allocs": 4.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/1/valid/AllIssues",
+        "ns": 37.9,
+        "min_ns": 36.54,
+        "max_ns": 38.21,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 2.634564643799472,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "1/invalid/Check",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/1/invalid/Check",
+        "ns": 24.86,
+        "min_ns": 24.01,
+        "max_ns": 25.39,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/1/invalid/Check",
+        "ns": 24.72,
+        "min_ns": 23.5,
+        "max_ns": 25.17,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.005663430420712,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "1/invalid/AllIssues",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/1/invalid/AllIssues",
+        "ns": 129.9,
+        "min_ns": 124.7,
+        "max_ns": 139.5,
+        "bytes": 96.0,
+        "allocs": 5.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/1/invalid/AllIssues",
+        "ns": 72.86,
+        "min_ns": 71.7,
+        "max_ns": 76.1,
+        "bytes": 16.0,
+        "allocs": 1.0,
+        "samples": 5
+      },
+      "before_over_after": 1.7828712599505903,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "8/valid/Check",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/8/valid/Check",
+        "ns": 49.01,
+        "min_ns": 47.62,
+        "max_ns": 51.39,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/8/valid/Check",
+        "ns": 49.67,
+        "min_ns": 46.86,
+        "max_ns": 52.53,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 0.9867123011878397,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "8/valid/AllIssues",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/8/valid/AllIssues",
+        "ns": 397.5,
+        "min_ns": 387.3,
+        "max_ns": 420.9,
+        "bytes": 304.0,
+        "allocs": 7.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/8/valid/AllIssues",
+        "ns": 162.0,
+        "min_ns": 160.1,
+        "max_ns": 163.5,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 2.4537037037037037,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "8/invalid/Check",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/8/invalid/Check",
+        "ns": 13.72,
+        "min_ns": 13.49,
+        "max_ns": 14.06,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/8/invalid/Check",
+        "ns": 13.36,
+        "min_ns": 13.27,
+        "max_ns": 13.57,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.0269461077844313,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "8/invalid/AllIssues",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/8/invalid/AllIssues",
+        "ns": 632.2,
+        "min_ns": 620.4,
+        "max_ns": 704.3,
+        "bytes": 432.0,
+        "allocs": 15.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/8/invalid/AllIssues",
+        "ns": 460.1,
+        "min_ns": 442.4,
+        "max_ns": 772.9,
+        "bytes": 128.0,
+        "allocs": 8.0,
+        "samples": 5
+      },
+      "before_over_after": 1.3740491197565747,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "9/valid/Check",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/9/valid/Check",
+        "ns": 88.11,
+        "min_ns": 86.81,
+        "max_ns": 89.34,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/9/valid/Check",
+        "ns": 88.78,
+        "min_ns": 81.81,
+        "max_ns": 97.32,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 0.9924532552376661,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "9/valid/AllIssues",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/9/valid/AllIssues",
+        "ns": 571.9,
+        "min_ns": 563.5,
+        "max_ns": 618.2,
+        "bytes": 560.0,
+        "allocs": 8.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/9/valid/AllIssues",
+        "ns": 373.0,
+        "min_ns": 345.0,
+        "max_ns": 385.5,
+        "bytes": 144.0,
+        "allocs": 1.0,
+        "samples": 5
+      },
+      "before_over_after": 1.5332439678284182,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "9/invalid/Check",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/9/invalid/Check",
+        "ns": 24.15,
+        "min_ns": 23.64,
+        "max_ns": 24.48,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/9/invalid/Check",
+        "ns": 24.13,
+        "min_ns": 23.57,
+        "max_ns": 24.5,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.0008288437629507,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "9/invalid/AllIssues",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/9/invalid/AllIssues",
+        "ns": 863.9,
+        "min_ns": 828.2,
+        "max_ns": 967.8,
+        "bytes": 704.0,
+        "allocs": 17.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/9/invalid/AllIssues",
+        "ns": 627.6,
+        "min_ns": 621.4,
+        "max_ns": 723.9,
+        "bytes": 288.0,
+        "allocs": 10.0,
+        "samples": 5
+      },
+      "before_over_after": 1.3765137029955385,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "64/valid/Check",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/64/valid/Check",
+        "ns": 510.4,
+        "min_ns": 500.7,
+        "max_ns": 520.5,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/64/valid/Check",
+        "ns": 504.0,
+        "min_ns": 491.9,
+        "max_ns": 518.3,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.0126984126984127,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "64/valid/AllIssues",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/64/valid/AllIssues",
+        "ns": 4105.0,
+        "min_ns": 3922.0,
+        "max_ns": 4150.0,
+        "bytes": 2224.0,
+        "allocs": 10.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/64/valid/AllIssues",
+        "ns": 3379.0,
+        "min_ns": 3273.0,
+        "max_ns": 3477.0,
+        "bytes": 1152.0,
+        "allocs": 1.0,
+        "samples": 5
+      },
+      "before_over_after": 1.2148564664101806,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "64/invalid/Check",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/64/invalid/Check",
+        "ns": 24.08,
+        "min_ns": 23.65,
+        "max_ns": 25.36,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/64/invalid/Check",
+        "ns": 23.59,
+        "min_ns": 22.92,
+        "max_ns": 24.77,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.0207715133531157,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "64/invalid/AllIssues",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/64/invalid/AllIssues",
+        "ns": 6075.0,
+        "min_ns": 5854.0,
+        "max_ns": 6454.0,
+        "bytes": 3248.0,
+        "allocs": 74.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/64/invalid/AllIssues",
+        "ns": 5109.0,
+        "min_ns": 5075.0,
+        "max_ns": 5467.0,
+        "bytes": 2176.0,
+        "allocs": 65.0,
+        "samples": 5
+      },
+      "before_over_after": 1.1890780974750441,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "1024/valid/Check",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/1024/valid/Check",
+        "ns": 8000.0,
+        "min_ns": 7795.0,
+        "max_ns": 8243.0,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/1024/valid/Check",
+        "ns": 7980.0,
+        "min_ns": 7872.0,
+        "max_ns": 8053.0,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.0025062656641603,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "1024/valid/AllIssues",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/1024/valid/AllIssues",
+        "ns": 105542.0,
+        "min_ns": 103799.0,
+        "max_ns": 107367.0,
+        "bytes": 59824.0,
+        "allocs": 15.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/1024/valid/AllIssues",
+        "ns": 88639.0,
+        "min_ns": 87584.0,
+        "max_ns": 92324.0,
+        "bytes": 18432.0,
+        "allocs": 1.0,
+        "samples": 5
+      },
+      "before_over_after": 1.1906948408713998,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "1024/invalid/Check",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/1024/invalid/Check",
+        "ns": 24.31,
+        "min_ns": 24.04,
+        "max_ns": 24.73,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/1024/invalid/Check",
+        "ns": 24.28,
+        "min_ns": 23.82,
+        "max_ns": 25.76,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.0012355848434924,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "1024/invalid/AllIssues",
+      "before": {
+        "name": "BenchmarkBeforeMapSizes/1024/invalid/AllIssues",
+        "ns": 136494.0,
+        "min_ns": 135486.0,
+        "max_ns": 141882.0,
+        "bytes": 76208.0,
+        "allocs": 1039.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapSizes/1024/invalid/AllIssues",
+        "ns": 118954.0,
+        "min_ns": 117854.0,
+        "max_ns": 127933.0,
+        "bytes": 34816.0,
+        "allocs": 1025.0,
+        "samples": 5
+      },
+      "before_over_after": 1.14745195621837,
+      "sample_ranges_overlap": false
+    }
+  ],
+  "size_baseline_overlay": {
+    "before_commit": "4c4ae1f",
+    "before_generated_source_sha256": {
+      "examples/rules/velo.gen.go": "0be0d87d7c4566c88678bf922f029959dd2baa3c329cde2cd9bce1c002724f65",
+      "benchmarks/validator/upstream/velo.gen.go": "47ca1133ac293755709826189cdcd928ac8a0acf58619ccb3712724e60d0ee8f"
+    },
+    "harness": "benchmarks/validator/map_sizes_bench_test.go",
+    "harness_sha256": "2c31f16cdede814312554d4857c2c838cb27642f1e174b856f24f5b970cda1ce"
+  }
+}

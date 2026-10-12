@@ -518,6 +518,7 @@ Further comparisons include checkout and partial-update requests, JSON Schema li
 | [Upstream rule matrix](docs/upstream-matrix.md) | Pinned go-playground input cases, core checks, support gaps, per-rule speed and allocations. |
 | [Simplification and map speed](docs/simplification-2026-10-12.md) | Code counts, retained upstream cases, paired map timings, and rejected changes. |
 | [Email and HTTP URL speed](docs/address-speed-2026-10-12.md) | Paired address timings, input tradeoffs, coverage, and parser parity checks. |
+| [Sorted map key buffers](docs/map-buffer-speed-2026-10-12.md) | Paired map timings, map sizes, allocations, and issue-order checks. |
 | [Current Velo comparison](docs/current-comparison-2026-09-26.md) | Fresh native and schema request measurements, feature limits, and next steps. |
 | [Interactive comparison](docs/validation-comparison.html) | Charts and tables for the recorded measurements. |
 | [Consumer and schema comparison](docs/consumer-validation.md) | Request fixtures, go-playground, Tekuri v6.0.3, and GoJSONSchema v1.2.0. |
