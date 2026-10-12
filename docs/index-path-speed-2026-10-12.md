@@ -114,7 +114,7 @@ Nested complete-struct diagnostics improve by 1.14×. Invalid standalone `gt` an
 
 ## Full matrix
 
-The full refresh records 7,680 samples and 1,536 medians. All 371 captured input groups match the preceding matrix. It retains all 1,685 cases and the fixed differences. The summary includes valid and invalid issue-collection inputs and a separate ranking for complete structs.
+The full refresh records 7,680 samples and 1,536 medians. All 371 captured input groups match the preceding matrix. It retains all 1,685 cases and the fixed differences. The summary includes valid and invalid issue-collection inputs and a separate ranking for complete structs. Invalid `gt` is 80.44 ns per operation. Nested slice complete-struct diagnostics are 173.1 ns. The slowest complete-struct group is now `TestKeys/invalid/AllIssues` at 188.2 ns. Invalid map dive remains the slowest standalone group at 92.26 ns. These full-matrix results are separate from the paired speedup tests.
 
 ## Earlier candidate
 
