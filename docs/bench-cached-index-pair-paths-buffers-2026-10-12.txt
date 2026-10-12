@@ -1,0 +1,131 @@
+{"date_utc": "2026-10-12T15:50:48.295898+00:00", "before_commit": "c3f670025daef427bb28462bd58eaed462ed1693", "go_version": "go version go1.27.1 darwin/arm64", "gomaxprocs": 1, "samples": 5, "benchtime": "1s", "bench": "^BenchmarkIndexIssueBuffers$", "working_directory": "/Users/pacific/Developer/velo/benchmarks/validator", "order": "alternating before/after binaries, serial", "binary_sha256": {"Before": "a2f2a6590dc314b5420d0c42148ddd71f85f3e8a786cfeb6f49d8b78b9c086a4", "After": "c2964ea27660061e712c525341426d098e733106b0cbcc97190527115b9b1e00"}}
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeIndexIssueBuffers/reused         	10700436	       113.3 ns/op	      96 B/op	       6 allocs/op
+BenchmarkBeforeIndexIssueBuffers/fresh          	 4663080	       257.5 ns/op	     576 B/op	      10 allocs/op
+BenchmarkBeforeIndexIssueBuffers/wrong_cache    	 9336060	       134.7 ns/op	      96 B/op	       6 allocs/op
+BenchmarkBeforeIndexIssueBuffers/changing_indices         	10240291	       117.2 ns/op	      96 B/op	       6 allocs/op
+BenchmarkBeforeIndexIssueBuffers/prefix                   	10706108	       115.0 ns/op	      96 B/op	       6 allocs/op
+BenchmarkBeforeIndexIssueBuffers/limit                    	31939880	        37.85 ns/op	      32 B/op	       2 allocs/op
+BenchmarkBeforeIndexIssueBuffers/negative_limit           	530626840	         2.262 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeIndexIssueBuffers/full_capacity            	 4581734	       261.7 ns/op	     576 B/op	      10 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterIndexIssueBuffers/reused         	27472422	        42.96 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterIndexIssueBuffers/fresh          	 4566550	       266.6 ns/op	     576 B/op	      10 allocs/op
+BenchmarkAfterIndexIssueBuffers/wrong_cache    	 8237924	       140.9 ns/op	      96 B/op	       6 allocs/op
+BenchmarkAfterIndexIssueBuffers/changing_indices         	 9753526	       125.1 ns/op	      96 B/op	       6 allocs/op
+BenchmarkAfterIndexIssueBuffers/prefix                   	26841759	        49.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterIndexIssueBuffers/limit                    	74150742	        15.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterIndexIssueBuffers/negative_limit           	532718438	         2.257 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterIndexIssueBuffers/full_capacity            	 4290972	       277.3 ns/op	     576 B/op	      10 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterIndexIssueBuffers/reused         	27177374	        42.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterIndexIssueBuffers/fresh          	 4475828	       267.6 ns/op	     576 B/op	      10 allocs/op
+BenchmarkAfterIndexIssueBuffers/wrong_cache    	 8258828	       141.4 ns/op	      96 B/op	       6 allocs/op
+BenchmarkAfterIndexIssueBuffers/changing_indices         	 9515030	       126.1 ns/op	      96 B/op	       6 allocs/op
+BenchmarkAfterIndexIssueBuffers/prefix                   	27359961	        43.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterIndexIssueBuffers/limit                    	77155120	        15.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterIndexIssueBuffers/negative_limit           	511412216	         2.333 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterIndexIssueBuffers/full_capacity            	 4305121	       281.5 ns/op	     576 B/op	      10 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeIndexIssueBuffers/reused         	10395366	       118.6 ns/op	      96 B/op	       6 allocs/op
+BenchmarkBeforeIndexIssueBuffers/fresh          	 4220330	       279.1 ns/op	     576 B/op	      10 allocs/op
+BenchmarkBeforeIndexIssueBuffers/wrong_cache    	 8662818	       137.0 ns/op	      96 B/op	       6 allocs/op
+BenchmarkBeforeIndexIssueBuffers/changing_indices         	 9806337	       141.8 ns/op	      96 B/op	       6 allocs/op
+BenchmarkBeforeIndexIssueBuffers/prefix                   	 9967594	       121.0 ns/op	      96 B/op	       6 allocs/op
+BenchmarkBeforeIndexIssueBuffers/limit                    	31982871	        38.42 ns/op	      32 B/op	       2 allocs/op
+BenchmarkBeforeIndexIssueBuffers/negative_limit           	521660030	         2.298 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeIndexIssueBuffers/full_capacity            	 4460498	       269.7 ns/op	     576 B/op	      10 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeIndexIssueBuffers/reused         	10423346	       114.1 ns/op	      96 B/op	       6 allocs/op
+BenchmarkBeforeIndexIssueBuffers/fresh          	 4649719	       259.8 ns/op	     576 B/op	      10 allocs/op
+BenchmarkBeforeIndexIssueBuffers/wrong_cache    	 8930024	       135.4 ns/op	      96 B/op	       6 allocs/op
+BenchmarkBeforeIndexIssueBuffers/changing_indices         	10253404	       118.1 ns/op	      96 B/op	       6 allocs/op
+BenchmarkBeforeIndexIssueBuffers/prefix                   	10261950	       125.3 ns/op	      96 B/op	       6 allocs/op
+BenchmarkBeforeIndexIssueBuffers/limit                    	32552266	        38.35 ns/op	      32 B/op	       2 allocs/op
+BenchmarkBeforeIndexIssueBuffers/negative_limit           	512968119	         2.324 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeIndexIssueBuffers/full_capacity            	 4517434	       265.3 ns/op	     576 B/op	      10 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterIndexIssueBuffers/reused         	27303080	        42.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterIndexIssueBuffers/fresh          	 4544344	       266.2 ns/op	     576 B/op	      10 allocs/op
+BenchmarkAfterIndexIssueBuffers/wrong_cache    	 8655296	       140.4 ns/op	      96 B/op	       6 allocs/op
+BenchmarkAfterIndexIssueBuffers/changing_indices         	 9511227	       124.4 ns/op	      96 B/op	       6 allocs/op
+BenchmarkAfterIndexIssueBuffers/prefix                   	27660098	        43.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterIndexIssueBuffers/limit                    	77321455	        15.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterIndexIssueBuffers/negative_limit           	530475151	         2.265 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterIndexIssueBuffers/full_capacity            	 4527621	       269.1 ns/op	     576 B/op	      10 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterIndexIssueBuffers/reused         	27505034	        43.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterIndexIssueBuffers/fresh          	 4633120	       263.2 ns/op	     576 B/op	      10 allocs/op
+BenchmarkAfterIndexIssueBuffers/wrong_cache    	 8793379	       139.1 ns/op	      96 B/op	       6 allocs/op
+BenchmarkAfterIndexIssueBuffers/changing_indices         	 9645884	       125.0 ns/op	      96 B/op	       6 allocs/op
+BenchmarkAfterIndexIssueBuffers/prefix                   	27911899	        44.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterIndexIssueBuffers/limit                    	71536267	        16.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterIndexIssueBuffers/negative_limit           	487504812	         2.379 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterIndexIssueBuffers/full_capacity            	 4041536	       338.7 ns/op	     576 B/op	      10 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeIndexIssueBuffers/reused         	10478091	       113.7 ns/op	      96 B/op	       6 allocs/op
+BenchmarkBeforeIndexIssueBuffers/fresh          	 4645783	       261.0 ns/op	     576 B/op	      10 allocs/op
+BenchmarkBeforeIndexIssueBuffers/wrong_cache    	 8908597	       133.8 ns/op	      96 B/op	       6 allocs/op
+BenchmarkBeforeIndexIssueBuffers/changing_indices         	10170230	       118.2 ns/op	      96 B/op	       6 allocs/op
+BenchmarkBeforeIndexIssueBuffers/prefix                   	10589293	       116.6 ns/op	      96 B/op	       6 allocs/op
+BenchmarkBeforeIndexIssueBuffers/limit                    	31171225	        38.32 ns/op	      32 B/op	       2 allocs/op
+BenchmarkBeforeIndexIssueBuffers/negative_limit           	528119908	         2.264 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeIndexIssueBuffers/full_capacity            	 4495851	       269.0 ns/op	     576 B/op	      10 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeIndexIssueBuffers/reused         	10289469	       117.0 ns/op	      96 B/op	       6 allocs/op
+BenchmarkBeforeIndexIssueBuffers/fresh          	 4442577	       275.2 ns/op	     576 B/op	      10 allocs/op
+BenchmarkBeforeIndexIssueBuffers/wrong_cache    	 8450487	       140.1 ns/op	      96 B/op	       6 allocs/op
+BenchmarkBeforeIndexIssueBuffers/changing_indices         	10199347	       122.3 ns/op	      96 B/op	       6 allocs/op
+BenchmarkBeforeIndexIssueBuffers/prefix                   	 9663332	       123.0 ns/op	      96 B/op	       6 allocs/op
+BenchmarkBeforeIndexIssueBuffers/limit                    	29915674	        40.25 ns/op	      32 B/op	       2 allocs/op
+BenchmarkBeforeIndexIssueBuffers/negative_limit           	515254668	         2.373 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeIndexIssueBuffers/full_capacity            	 4455475	       274.5 ns/op	     576 B/op	      10 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterIndexIssueBuffers/reused         	26686532	        43.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterIndexIssueBuffers/fresh          	 4487187	       269.6 ns/op	     576 B/op	      10 allocs/op
+BenchmarkAfterIndexIssueBuffers/wrong_cache    	 8003164	       145.6 ns/op	      96 B/op	       6 allocs/op
+BenchmarkAfterIndexIssueBuffers/changing_indices         	 9547934	       127.8 ns/op	      96 B/op	       6 allocs/op
+BenchmarkAfterIndexIssueBuffers/prefix                   	27601038	        43.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterIndexIssueBuffers/limit                    	76224150	        15.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterIndexIssueBuffers/negative_limit           	524185710	         2.297 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterIndexIssueBuffers/full_capacity            	 4277029	       274.1 ns/op	     576 B/op	      10 allocs/op
+PASS

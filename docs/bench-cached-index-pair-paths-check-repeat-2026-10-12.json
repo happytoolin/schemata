@@ -1,0 +1,23 @@
+{
+  "source": "bench-cached-index-pair-paths-check-repeat-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeNestedIndexPaths/0_100/valid/Check",
+      "ns": 39.94,
+      "min_ns": 39.57,
+      "max_ns": 40.26,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIndexPaths/0_100/valid/Check",
+      "ns": 40.07,
+      "min_ns": 39.65,
+      "max_ns": 44.08,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "source": "bench-cached-index-pair-paths-ten-repeat-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeNestedIndexPaths/0_10/invalid/AllIssues",
+      "ns": 41.59,
+      "min_ns": 41.28,
+      "max_ns": 42.0,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIndexPaths/0_10/invalid/AllIssues",
+      "ns": 43.04,
+      "min_ns": 42.7,
+      "max_ns": 45.19,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    }
+  ]
+}
