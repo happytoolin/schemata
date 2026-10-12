@@ -23,26 +23,22 @@ func OrderedMapEntries[K interface{ ~string | ~int | ~int64 }, V any](m map[K]V)
 				return
 			}
 		case 2:
-			var firstKey K
-			var firstValue V
-			first := true
+			var entries [2]entry
+			i := 0
 			for key, value := range m {
-				if first {
-					firstKey, firstValue, first = key, value, false
-					continue
+				entries[i].key, entries[i].value = key, value
+				i++
+				if i == len(entries) {
+					break
 				}
-				if key < firstKey {
-					if !yield(key, value) {
-						return
-					}
-					yield(firstKey, firstValue)
-				} else {
-					if !yield(firstKey, firstValue) {
-						return
-					}
-					yield(key, value)
+			}
+			if entries[1].key < entries[0].key {
+				entries[0], entries[1] = entries[1], entries[0]
+			}
+			for _, entry := range entries {
+				if !yield(entry.key, entry.value) {
+					return
 				}
-				return
 			}
 		case 3:
 			var entries [3]entry

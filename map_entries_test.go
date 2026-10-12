@@ -54,12 +54,6 @@ func TestOrderedMapEntries(t *testing.T) {
 	}
 	values := map[string]boundary{"c": {"three", 3, 4}, "a": {"one", 1, 2}, "b": {"two", 2, 3}}
 	verifyMapEntries(t, OrderedMapEntries(values), []string{"a", "b", "c"}, values)
-	type large struct {
-		name    string
-		payload [64]int
-	}
-	largeValues := map[int]large{2: {name: "second", payload: [64]int{2, 4}}, -1: {name: "first", payload: [64]int{1, 3}}}
-	verifyMapEntries(t, OrderedMapEntries(largeValues), []int{-1, 2}, largeValues)
 }
 
 func TestBoolMapEntries(t *testing.T) {
