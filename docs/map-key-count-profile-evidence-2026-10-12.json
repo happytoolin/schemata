@@ -1,0 +1,8 @@
+{
+  "baseline_commit": "2fcd220e95ae1e501f203082c278a843aa4b3050",
+  "binary": "/tmp/velo-index-pair-byte-stores-after.test",
+  "binary_sha256": "7266aa0a75755aecd0843ef24669ac1cf68f99ad243c27134b1e06d1be53f4cf",
+  "prior_paired_environment": "docs/bench-index-pair-byte-stores-repeat-2026-10-12.environment.json",
+  "profile_sha256": "192e2d7b9f33ce7ca51a9cda5d73c885542bd15f9634c272f89d9b4059e71b77",
+  "profile_is_timing_evidence": false
+}

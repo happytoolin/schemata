@@ -5190,13 +5190,19 @@ func (v *Captured149) Validate() error {
 	if !(len(v.Test3) > 0) {
 		return velo.Issue{Path: "/test3", Rule: "gt"}
 	}
+	veloKeyCount21 := len(v.Test3)
 	var veloKeyBuffer21 [8]int
-	veloKeys21 := veloKeyBuffer21[:0]
-	if len(v.Test3) > len(veloKeyBuffer21) {
-		veloKeys21 = make([]int, 0, len(v.Test3))
+	veloKeys21 := veloKeyBuffer21[:min(veloKeyCount21, len(veloKeyBuffer21))]
+	if veloKeyCount21 > len(veloKeyBuffer21) {
+		veloKeys21 = make([]int, veloKeyCount21)
 	}
+	veloKeyIndex21 := 0
 	for key := range maps.Keys(v.Test3) {
-		veloKeys21 = append(veloKeys21, key)
+		veloKeys21[veloKeyIndex21] = key
+		veloKeyIndex21++
+		if veloKeyIndex21 == veloKeyCount21 {
+			break
+		}
 	}
 	if len(veloKeys21) == 2 {
 		if veloKeys21[1] < veloKeys21[0] {
@@ -5297,13 +5303,19 @@ func (v *Captured149) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
+	veloKeyCount25 := len(v.Test3)
 	var veloKeyBuffer25 [8]int
-	veloKeys25 := veloKeyBuffer25[:0]
-	if len(v.Test3) > len(veloKeyBuffer25) {
-		veloKeys25 = make([]int, 0, len(v.Test3))
+	veloKeys25 := veloKeyBuffer25[:min(veloKeyCount25, len(veloKeyBuffer25))]
+	if veloKeyCount25 > len(veloKeyBuffer25) {
+		veloKeys25 = make([]int, veloKeyCount25)
 	}
+	veloKeyIndex25 := 0
 	for key := range maps.Keys(v.Test3) {
-		veloKeys25 = append(veloKeys25, key)
+		veloKeys25[veloKeyIndex25] = key
+		veloKeyIndex25++
+		if veloKeyIndex25 == veloKeyCount25 {
+			break
+		}
 	}
 	if len(veloKeys25) == 2 {
 		if veloKeys25[1] < veloKeys25[0] {
@@ -8599,13 +8611,19 @@ func (v *Captured179) Validate() error {
 	if v == nil {
 		return velo.Issue{Path: "", Rule: "required"}
 	}
+	veloKeyCount86 := len(v.Data)
 	var veloKeyBuffer86 [8]string
-	veloKeys86 := veloKeyBuffer86[:0]
-	if len(v.Data) > len(veloKeyBuffer86) {
-		veloKeys86 = make([]string, 0, len(v.Data))
+	veloKeys86 := veloKeyBuffer86[:min(veloKeyCount86, len(veloKeyBuffer86))]
+	if veloKeyCount86 > len(veloKeyBuffer86) {
+		veloKeys86 = make([]string, veloKeyCount86)
 	}
+	veloKeyIndex86 := 0
 	for key := range maps.Keys(v.Data) {
-		veloKeys86 = append(veloKeys86, key)
+		veloKeys86[veloKeyIndex86] = key
+		veloKeyIndex86++
+		if veloKeyIndex86 == veloKeyCount86 {
+			break
+		}
 	}
 	if len(veloKeys86) == 2 {
 		if veloKeys86[1] < veloKeys86[0] {
@@ -8643,13 +8661,19 @@ func (v *Captured179) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		}
 		return dst
 	}
+	veloKeyCount89 := len(v.Data)
 	var veloKeyBuffer89 [8]string
-	veloKeys89 := veloKeyBuffer89[:0]
-	if len(v.Data) > len(veloKeyBuffer89) {
-		veloKeys89 = make([]string, 0, len(v.Data))
+	veloKeys89 := veloKeyBuffer89[:min(veloKeyCount89, len(veloKeyBuffer89))]
+	if veloKeyCount89 > len(veloKeyBuffer89) {
+		veloKeys89 = make([]string, veloKeyCount89)
 	}
+	veloKeyIndex89 := 0
 	for key := range maps.Keys(v.Data) {
-		veloKeys89 = append(veloKeys89, key)
+		veloKeys89[veloKeyIndex89] = key
+		veloKeyIndex89++
+		if veloKeyIndex89 == veloKeyCount89 {
+			break
+		}
 	}
 	if len(veloKeys89) == 2 {
 		if veloKeys89[1] < veloKeys89[0] {
@@ -9174,13 +9198,19 @@ func (v *Captured184) Validate() error {
 	if v == nil {
 		return velo.Issue{Path: "", Rule: "required"}
 	}
+	veloKeyCount103 := len(v.Data)
 	var veloKeyBuffer103 [8]string
-	veloKeys103 := veloKeyBuffer103[:0]
-	if len(v.Data) > len(veloKeyBuffer103) {
-		veloKeys103 = make([]string, 0, len(v.Data))
+	veloKeys103 := veloKeyBuffer103[:min(veloKeyCount103, len(veloKeyBuffer103))]
+	if veloKeyCount103 > len(veloKeyBuffer103) {
+		veloKeys103 = make([]string, veloKeyCount103)
 	}
+	veloKeyIndex103 := 0
 	for key := range maps.Keys(v.Data) {
-		veloKeys103 = append(veloKeys103, key)
+		veloKeys103[veloKeyIndex103] = key
+		veloKeyIndex103++
+		if veloKeyIndex103 == veloKeyCount103 {
+			break
+		}
 	}
 	if len(veloKeys103) == 2 {
 		if veloKeys103[1] < veloKeys103[0] {
@@ -9218,13 +9248,19 @@ func (v *Captured184) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		}
 		return dst
 	}
+	veloKeyCount106 := len(v.Data)
 	var veloKeyBuffer106 [8]string
-	veloKeys106 := veloKeyBuffer106[:0]
-	if len(v.Data) > len(veloKeyBuffer106) {
-		veloKeys106 = make([]string, 0, len(v.Data))
+	veloKeys106 := veloKeyBuffer106[:min(veloKeyCount106, len(veloKeyBuffer106))]
+	if veloKeyCount106 > len(veloKeyBuffer106) {
+		veloKeys106 = make([]string, veloKeyCount106)
 	}
+	veloKeyIndex106 := 0
 	for key := range maps.Keys(v.Data) {
-		veloKeys106 = append(veloKeys106, key)
+		veloKeys106[veloKeyIndex106] = key
+		veloKeyIndex106++
+		if veloKeyIndex106 == veloKeyCount106 {
+			break
+		}
 	}
 	if len(veloKeys106) == 2 {
 		if veloKeys106[1] < veloKeys106[0] {
@@ -46424,13 +46460,19 @@ func (v *Rule266) Validate() error {
 	if !(len(v.Value) > 0) {
 		return velo.Issue{Path: "/value", Rule: "gt"}
 	}
+	veloKeyCount314 := len(v.Value)
 	var veloKeyBuffer314 [8]int
-	veloKeys314 := veloKeyBuffer314[:0]
-	if len(v.Value) > len(veloKeyBuffer314) {
-		veloKeys314 = make([]int, 0, len(v.Value))
+	veloKeys314 := veloKeyBuffer314[:min(veloKeyCount314, len(veloKeyBuffer314))]
+	if veloKeyCount314 > len(veloKeyBuffer314) {
+		veloKeys314 = make([]int, veloKeyCount314)
 	}
+	veloKeyIndex314 := 0
 	for key := range maps.Keys(v.Value) {
-		veloKeys314 = append(veloKeys314, key)
+		veloKeys314[veloKeyIndex314] = key
+		veloKeyIndex314++
+		if veloKeyIndex314 == veloKeyCount314 {
+			break
+		}
 	}
 	if len(veloKeys314) == 2 {
 		if veloKeys314[1] < veloKeys314[0] {
@@ -46473,13 +46515,19 @@ func (v *Rule266) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
+	veloKeyCount316 := len(v.Value)
 	var veloKeyBuffer316 [8]int
-	veloKeys316 := veloKeyBuffer316[:0]
-	if len(v.Value) > len(veloKeyBuffer316) {
-		veloKeys316 = make([]int, 0, len(v.Value))
+	veloKeys316 := veloKeyBuffer316[:min(veloKeyCount316, len(veloKeyBuffer316))]
+	if veloKeyCount316 > len(veloKeyBuffer316) {
+		veloKeys316 = make([]int, veloKeyCount316)
 	}
+	veloKeyIndex316 := 0
 	for key := range maps.Keys(v.Value) {
-		veloKeys316 = append(veloKeys316, key)
+		veloKeys316[veloKeyIndex316] = key
+		veloKeyIndex316++
+		if veloKeyIndex316 == veloKeyCount316 {
+			break
+		}
 	}
 	if len(veloKeys316) == 2 {
 		if veloKeys316[1] < veloKeys316[0] {
@@ -49164,13 +49212,19 @@ func (v *Rule324) Validate() error {
 	if v == nil {
 		return velo.Issue{Path: "", Rule: "required"}
 	}
+	veloKeyCount374 := len(v.Value)
 	var veloKeyBuffer374 [8]string
-	veloKeys374 := veloKeyBuffer374[:0]
-	if len(v.Value) > len(veloKeyBuffer374) {
-		veloKeys374 = make([]string, 0, len(v.Value))
+	veloKeys374 := veloKeyBuffer374[:min(veloKeyCount374, len(veloKeyBuffer374))]
+	if veloKeyCount374 > len(veloKeyBuffer374) {
+		veloKeys374 = make([]string, veloKeyCount374)
 	}
+	veloKeyIndex374 := 0
 	for key := range maps.Keys(v.Value) {
-		veloKeys374 = append(veloKeys374, key)
+		veloKeys374[veloKeyIndex374] = key
+		veloKeyIndex374++
+		if veloKeyIndex374 == veloKeyCount374 {
+			break
+		}
 	}
 	if len(veloKeys374) == 2 {
 		if veloKeys374[1] < veloKeys374[0] {
@@ -49208,13 +49262,19 @@ func (v *Rule324) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		}
 		return dst
 	}
+	veloKeyCount377 := len(v.Value)
 	var veloKeyBuffer377 [8]string
-	veloKeys377 := veloKeyBuffer377[:0]
-	if len(v.Value) > len(veloKeyBuffer377) {
-		veloKeys377 = make([]string, 0, len(v.Value))
+	veloKeys377 := veloKeyBuffer377[:min(veloKeyCount377, len(veloKeyBuffer377))]
+	if veloKeyCount377 > len(veloKeyBuffer377) {
+		veloKeys377 = make([]string, veloKeyCount377)
 	}
+	veloKeyIndex377 := 0
 	for key := range maps.Keys(v.Value) {
-		veloKeys377 = append(veloKeys377, key)
+		veloKeys377[veloKeyIndex377] = key
+		veloKeyIndex377++
+		if veloKeyIndex377 == veloKeyCount377 {
+			break
+		}
 	}
 	if len(veloKeys377) == 2 {
 		if veloKeys377[1] < veloKeys377[0] {
@@ -49452,13 +49512,19 @@ func (v *Rule330) Validate() error {
 	if v == nil {
 		return velo.Issue{Path: "", Rule: "required"}
 	}
+	veloKeyCount391 := len(v.Value)
 	var veloKeyBuffer391 [8]string
-	veloKeys391 := veloKeyBuffer391[:0]
-	if len(v.Value) > len(veloKeyBuffer391) {
-		veloKeys391 = make([]string, 0, len(v.Value))
+	veloKeys391 := veloKeyBuffer391[:min(veloKeyCount391, len(veloKeyBuffer391))]
+	if veloKeyCount391 > len(veloKeyBuffer391) {
+		veloKeys391 = make([]string, veloKeyCount391)
 	}
+	veloKeyIndex391 := 0
 	for key := range maps.Keys(v.Value) {
-		veloKeys391 = append(veloKeys391, key)
+		veloKeys391[veloKeyIndex391] = key
+		veloKeyIndex391++
+		if veloKeyIndex391 == veloKeyCount391 {
+			break
+		}
 	}
 	if len(veloKeys391) == 2 {
 		if veloKeys391[1] < veloKeys391[0] {
@@ -49496,13 +49562,19 @@ func (v *Rule330) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		}
 		return dst
 	}
+	veloKeyCount394 := len(v.Value)
 	var veloKeyBuffer394 [8]string
-	veloKeys394 := veloKeyBuffer394[:0]
-	if len(v.Value) > len(veloKeyBuffer394) {
-		veloKeys394 = make([]string, 0, len(v.Value))
+	veloKeys394 := veloKeyBuffer394[:min(veloKeyCount394, len(veloKeyBuffer394))]
+	if veloKeyCount394 > len(veloKeyBuffer394) {
+		veloKeys394 = make([]string, veloKeyCount394)
 	}
+	veloKeyIndex394 := 0
 	for key := range maps.Keys(v.Value) {
-		veloKeys394 = append(veloKeys394, key)
+		veloKeys394[veloKeyIndex394] = key
+		veloKeyIndex394++
+		if veloKeyIndex394 == veloKeyCount394 {
+			break
+		}
 	}
 	if len(veloKeys394) == 2 {
 		if veloKeys394[1] < veloKeys394[0] {

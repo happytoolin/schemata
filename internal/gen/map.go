@@ -200,11 +200,19 @@ func (g *generator) mapKeys(t *ast.MapType, expr string) string {
 	}
 	buffer := fmt.Sprintf("veloKeyBuffer%d", g.serial)
 	keys := fmt.Sprintf("veloKeys%d", g.serial)
+	count := fmt.Sprintf("veloKeyCount%d", g.serial)
+	index := fmt.Sprintf("veloKeyIndex%d", g.serial)
 	g.serial++
+	g.line("%s := len(%s)", count, expr)
 	g.line("var %s [8]%s", buffer, keyType)
-	g.line("%s := %s[:0]", keys, buffer)
-	g.line("if len(%s) > len(%s) { %s = make([]%s, 0, len(%s)) }", expr, buffer, keys, keyType, expr)
-	g.line("for key := range maps.Keys(%s) { %s = append(%s, key) }", expr, keys, keys)
+	g.line("%s := %s[:min(%s, len(%s))]", keys, buffer, count, buffer)
+	g.line("if %s > len(%s) { %s = make([]%s, %s) }", count, buffer, keys, keyType, count)
+	g.line("%s := 0", index)
+	g.line("for key := range maps.Keys(%s) {", expr)
+	g.line("%s[%s] = key", keys, index)
+	g.line("%s++", index)
+	g.line("if %s == %s { break }", index, count)
+	g.line("}")
 	if keyType == "bool" {
 		g.line("if len(%s) > 1 { slices.SortFunc(%s, func(a, b bool) int { if a == b { return 0 }; if !a { return -1 }; return 1 }) }", keys, keys)
 	} else {

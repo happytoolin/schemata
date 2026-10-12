@@ -1,0 +1,74 @@
+File: velo-index-pair-byte-stores-after.test
+Type: cpu
+Time: 2026-10-12 15:39:17 IST
+Duration: 5.31s, Total samples = 4.55s (85.63%)
+Showing nodes accounting for 4.30s, 94.51% of 4.55s total
+Dropped 65 nodes (cum <= 0.02s)
+      flat  flat%   sum%        cum   cum%
+     0.87s 19.12% 19.12%      1.12s 24.62%  internal/runtime/maps.(*Iter).Next
+     0.57s 12.53% 31.65%      0.57s 12.53%  runtime.madvise
+     0.41s  9.01% 40.66%      0.41s  9.01%  runtime.kevent
+     0.31s  6.81% 47.47%      3.27s 71.87%  github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured149).AppendIssues
+     0.18s  3.96% 51.43%      0.67s 14.73%  runtime.concatstrings
+     0.17s  3.74% 55.16%      0.20s  4.40%  runtime.tryDeferToSpanScan
+     0.16s  3.52% 58.68%      0.39s  8.57%  runtime.wbBufFlush1
+     0.13s  2.86% 61.54%      0.54s 11.87%  internal/runtime/maps.(*Iter).Init
+     0.12s  2.64% 64.18%      0.50s 10.99%  gcWriteBarrier
+     0.11s  2.42% 66.59%      3.39s 74.51%  github.com/happytoolin/velo/benchmarks/validator.benchmarkCaptured.func1
+     0.10s  2.20% 68.79%      0.49s 10.77%  github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured149).AppendIssues-range1
+     0.09s  1.98% 70.77%      0.53s 11.65%  github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured149).AppendIssues-range2
+     0.08s  1.76% 72.53%      0.08s  1.76%  internal/chacha8rand.(*State).Next (inline)
+     0.08s  1.76% 74.29%      0.08s  1.76%  internal/chacha8rand.block
+     0.07s  1.54% 75.82%      1.19s 26.15%  github.com/happytoolin/velo.OrderedMapEntries[go.shape.string,go.shape.string].func1 (inline)
+     0.07s  1.54% 77.36%      0.07s  1.54%  runtime.memmove
+     0.07s  1.54% 78.90%      0.18s  3.96%  runtime.rand
+     0.05s  1.10% 80.00%      1.09s 23.96%  github.com/happytoolin/velo.OrderedMapEntries[go.shape.int,go.shape.int].func1 (inline)
+     0.05s  1.10% 81.10%      0.65s 14.29%  maps.Keys[go.shape.map[int]int,go.shape.int,go.shape.int].func1 (inline)
+     0.05s  1.10% 82.20%      0.36s  7.91%  runtime.mallocgc
+     0.04s  0.88% 83.08%      0.22s  4.84%  internal/runtime/maps.rand
+     0.04s  0.88% 83.96%      0.04s  0.88%  runtime.acquirem (inline)
+     0.04s  0.88% 84.84%      0.05s  1.10%  runtime.findObject
+     0.04s  0.88% 85.71%      0.17s  3.74%  runtime.mallocgcTinySC2
+     0.03s  0.66% 86.37%      0.03s  0.66%  internal/abi.(*MapType).IndirectKey (inline)
+     0.03s  0.66% 87.03%      0.03s  0.66%  internal/bytealg.IndexByteString
+     0.03s  0.66% 87.69%      0.03s  0.66%  internal/chacha8rand.(*State).Refill
+     0.03s  0.66% 88.35%      0.03s  0.66%  internal/runtime/maps.(*ctrlGroup).get (inline)
+     0.03s  0.66% 89.01%      0.03s  0.66%  runtime.getMCache (inline)
+     0.03s  0.66% 89.67%      0.03s  0.66%  runtime.heapArenaOf (inline)
+     0.03s  0.66% 90.33%      0.31s  6.81%  runtime.mapIterNext
+     0.03s  0.66% 90.99%      1.41s 30.99%  runtime.mapIterStart
+     0.03s  0.66% 91.65%      0.39s  8.57%  runtime.rawstring (inline)
+     0.03s  0.66% 92.31%      0.42s  9.23%  runtime.rawstringtmp
+     0.02s  0.44% 92.75%      0.05s  1.10%  runtime.bgsweep
+     0.02s  0.44% 93.19%      0.14s  3.08%  runtime.mallocgcSmallNoScanSC3
+     0.02s  0.44% 93.63%      0.04s  0.88%  runtime.scanObject
+     0.02s  0.44% 94.07%      0.04s  0.88%  runtime.sweepone
+     0.01s  0.22% 94.29%      0.68s 14.95%  runtime.concatstring2
+     0.01s  0.22% 94.51%      0.05s  1.10%  runtime.mallocgcTinySlowPath
+         0     0% 94.51%      0.03s  0.66%  github.com/happytoolin/velo.EscapePointerToken
+         0     0% 94.51%      0.03s  0.66%  internal/stringslite.IndexByte (inline)
+         0     0% 94.51%      0.09s  1.98%  runtime.(*mcache).nextFree
+         0     0% 94.51%      0.09s  1.98%  runtime.(*mcache).refill
+         0     0% 94.51%      0.06s  1.32%  runtime.(*mcentral).cacheSpan
+         0     0% 94.51%      0.03s  0.66%  runtime.(*mcentral).grow
+         0     0% 94.51%      0.58s 12.75%  runtime.(*mheap).alloc.func1
+         0     0% 94.51%      0.58s 12.75%  runtime.(*mheap).allocSpan
+         0     0% 94.51%      0.07s  1.54%  runtime.gcAssistAlloc
+         0     0% 94.51%      0.06s  1.32%  runtime.gcAssistAlloc.func2
+         0     0% 94.51%      0.06s  1.32%  runtime.gcAssistAlloc1
+         0     0% 94.51%      0.03s  0.66%  runtime.gcBgMarkWorker
+         0     0% 94.51%      0.06s  1.32%  runtime.gcDrainN
+         0     0% 94.51%      0.21s  4.62%  runtime.gcMarkTermination.func3
+         0     0% 94.51%      0.20s  4.40%  runtime.gcStart.func4
+         0     0% 94.51%      0.07s  1.54%  runtime.mallocgcSmallNoScanSlowPath
+         0     0% 94.51%      0.03s  0.66%  runtime.markroot
+         0     0% 94.51%      0.41s  9.01%  runtime.netpoll
+         0     0% 94.51%      0.41s  9.01%  runtime.startTheWorldWithSema
+         0     0% 94.51%      0.57s 12.53%  runtime.sysUsed (inline)
+         0     0% 94.51%      0.57s 12.53%  runtime.sysUsedOS (inline)
+         0     0% 94.51%      1.48s 32.53%  runtime.systemstack
+         0     0% 94.51%      0.38s  8.35%  runtime.wbBufFlush
+         0     0% 94.51%      0.38s  8.35%  runtime.wbBufFlush.func1
+         0     0% 94.51%      0.03s  0.66%  strings.IndexByte (inline)
+         0     0% 94.51%      3.39s 74.51%  testing.(*B).run1.func1
+         0     0% 94.51%      3.39s 74.51%  testing.(*B).runN
