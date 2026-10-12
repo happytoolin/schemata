@@ -1,0 +1,68 @@
+{
+  "benchmarks/validator/upstream/velo.gen.go": {
+    "methods": 602,
+    "normalized_source_identical": true,
+    "normalization": "Remove generated numeric local-variable suffixes only.",
+    "after_source_sha256": "e9bce9c8de59e2e7e0e3a7606bbccba57086707770c4e8db810f0a24539f397b",
+    "method_keys": "All Check bodies"
+  },
+  "examples/rules/velo.gen.go": {
+    "methods": 39,
+    "normalized_source_identical": true,
+    "normalization": "Remove generated numeric local-variable suffixes only.",
+    "after_source_sha256": "3cdd7affd1e7f8a5f613d0a21064f435ce126a82e2733cc27e75f2c3230a2491",
+    "method_keys": "All Check bodies"
+  },
+  "benchmarks/validator/mapvalue/velo.gen.go": {
+    "methods": 11,
+    "normalized_source_identical": true,
+    "normalization": "Remove generated numeric local-variable suffixes only.",
+    "after_source_sha256": "56f964732d91c89f9e684b6ff5d2bf899311eb4bce12872a2ce92a2a39d438a2",
+    "method_keys": [
+      [
+        "BoundaryMap",
+        "Check"
+      ],
+      [
+        "BoundaryValue",
+        "Check"
+      ],
+      [
+        "LargeKeyMap",
+        "Check"
+      ],
+      [
+        "LargeKeyMap",
+        "Validate"
+      ],
+      [
+        "LargeKeyMap",
+        "AppendIssues"
+      ],
+      [
+        "LargeMap",
+        "Check"
+      ],
+      [
+        "LargeMap",
+        "Validate"
+      ],
+      [
+        "LargeMap",
+        "AppendIssues"
+      ],
+      [
+        "LargeValue",
+        "Check"
+      ],
+      [
+        "SmallMap",
+        "Check"
+      ],
+      [
+        "SmallValue",
+        "Check"
+      ]
+    ]
+  }
+}

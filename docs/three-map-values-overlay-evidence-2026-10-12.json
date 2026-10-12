@@ -1,0 +1,41 @@
+{
+  "before_commit": "ed1a0d5a0ed1334268f9b4bc7bbe9db17da10965",
+  "baseline_generator_sha256": "8416df7c051fe86973298a751d8fef13921bf47595251e67fa44cc44a4b13b49",
+  "overlay": {
+    "/Users/pacific/Developer/velo/internal/gen/map.go": {
+      "path": "/tmp/velo-small-map-values-before-source/internal/gen/map.go",
+      "sha256": "7c5872911f17b437c544b6a0c7f1d47ab9d5ca0f4b705941eb5743461e10f90b"
+    },
+    "/Users/pacific/Developer/velo/benchmarks/approaches/models/velo.gen.go": {
+      "path": "/tmp/velo-small-map-values-before-source/benchmarks/approaches/models/velo.gen.go",
+      "sha256": "5dfe04fd14019f9159f99ea7bd5b56e82a4379d08444649baff9d53869ab61ea"
+    },
+    "/Users/pacific/Developer/velo/benchmarks/validator/upstream/velo.gen.go": {
+      "path": "/tmp/velo-small-map-values-before-source/benchmarks/validator/upstream/velo.gen.go",
+      "sha256": "e66c2e285391b4f3368a2928dbfd386834dc50b83d47ea7b4fa1bc11de2d98cf"
+    },
+    "/Users/pacific/Developer/velo/examples/consumer/shared/velo.gen.go": {
+      "path": "/tmp/velo-small-map-values-before-source/examples/consumer/shared/velo.gen.go",
+      "sha256": "cb23766f58bc0d3f9ca4261b9b191530f0fd32bd6978fa71776fef75c29fe599"
+    },
+    "/Users/pacific/Developer/velo/examples/consumer/velo.gen.go": {
+      "path": "/tmp/velo-small-map-values-before-source/examples/consumer/velo.gen.go",
+      "sha256": "a94016f01a6be9561e6cfa1e01bd4ff339ce10d74db3804cc5599ade2efeee9a"
+    },
+    "/Users/pacific/Developer/velo/examples/requests/velo.gen.go": {
+      "path": "/tmp/velo-small-map-values-before-source/examples/requests/velo.gen.go",
+      "sha256": "026e29c8e907c5e95aeeda44ceaafa14e93117ae933aa9a0df8e875594937ee0"
+    },
+    "/Users/pacific/Developer/velo/examples/rules/velo.gen.go": {
+      "path": "/tmp/velo-small-map-values-before-source/examples/rules/velo.gen.go",
+      "sha256": "95af0213752870986180aa8f474f0efb96a81593d54d86513d0bfc5ba56c94ab"
+    },
+    "/Users/pacific/Developer/velo/benchmarks/validator/mapvalue/velo.gen.go": {
+      "path": "/tmp/velo-three-map-values-before-fixture/velo.gen.go",
+      "sha256": "44cdd4272cac2402a52df4ce1803e9b6feb3631a98bbb868767eff0ca1058c6c"
+    }
+  },
+  "shared_models_sha256": "72f4c461170cf983f75c1adb4385f9dc7c1ae3e985f8b72063b9c02c0f5c23a0",
+  "shared_models_source": "benchmarks/validator/mapvalue/models.go",
+  "fixture_note": "The baseline generator produces the new fixture. Other generated files and map generator come from the baseline commit. New runtime helpers are unused in the before generated code."
+}
