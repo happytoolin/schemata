@@ -4,6 +4,7 @@ package upstream
 import velo "github.com/happytoolin/velo"
 import "strconv"
 import "strings"
+import "maps"
 import "slices"
 import "time"
 import veloJSON "encoding/json/v2"
@@ -5168,7 +5169,7 @@ func (v *Captured149) Validate() error {
 	if len(v.Test1) > len(veloKeyBuffer19) {
 		veloKeys19 = make([]string, 0, len(v.Test1))
 	}
-	for key := range v.Test1 {
+	for key := range maps.Keys(v.Test1) {
 		veloKeys19 = append(veloKeys19, key)
 	}
 	slices.Sort(veloKeys19)
@@ -5191,7 +5192,7 @@ func (v *Captured149) Validate() error {
 	if len(v.Test2) > len(veloKeyBuffer21) {
 		veloKeys21 = make([]int, 0, len(v.Test2))
 	}
-	for key := range v.Test2 {
+	for key := range maps.Keys(v.Test2) {
 		veloKeys21 = append(veloKeys21, key)
 	}
 	slices.Sort(veloKeys21)
@@ -5214,7 +5215,7 @@ func (v *Captured149) Validate() error {
 	if len(v.Test3) > len(veloKeyBuffer23) {
 		veloKeys23 = make([]int, 0, len(v.Test3))
 	}
-	for key := range v.Test3 {
+	for key := range maps.Keys(v.Test3) {
 		veloKeys23 = append(veloKeys23, key)
 	}
 	slices.Sort(veloKeys23)
@@ -5257,7 +5258,7 @@ func (v *Captured149) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Test1) > len(veloKeyBuffer25) {
 		veloKeys25 = make([]string, 0, len(v.Test1))
 	}
-	for key := range v.Test1 {
+	for key := range maps.Keys(v.Test1) {
 		veloKeys25 = append(veloKeys25, key)
 	}
 	slices.Sort(veloKeys25)
@@ -5296,7 +5297,7 @@ func (v *Captured149) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Test2) > len(veloKeyBuffer27) {
 		veloKeys27 = make([]int, 0, len(v.Test2))
 	}
-	for key := range v.Test2 {
+	for key := range maps.Keys(v.Test2) {
 		veloKeys27 = append(veloKeys27, key)
 	}
 	slices.Sort(veloKeys27)
@@ -5335,7 +5336,7 @@ func (v *Captured149) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Test3) > len(veloKeyBuffer29) {
 		veloKeys29 = make([]int, 0, len(v.Test3))
 	}
-	for key := range v.Test3 {
+	for key := range maps.Keys(v.Test3) {
 		veloKeys29 = append(veloKeys29, key)
 	}
 	slices.Sort(veloKeys29)
@@ -7442,7 +7443,7 @@ func (v *Captured167) Validate() error {
 	if len(v.Errs) > len(veloKeyBuffer35) {
 		veloKeys35 = make([]int, 0, len(v.Errs))
 	}
-	for key := range v.Errs {
+	for key := range maps.Keys(v.Errs) {
 		veloKeys35 = append(veloKeys35, key)
 	}
 	slices.Sort(veloKeys35)
@@ -7487,7 +7488,7 @@ func (v *Captured167) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Errs) > len(veloKeyBuffer37) {
 		veloKeys37 = make([]int, 0, len(v.Errs))
 	}
-	for key := range v.Errs {
+	for key := range maps.Keys(v.Errs) {
 		veloKeys37 = append(veloKeys37, key)
 	}
 	slices.Sort(veloKeys37)
@@ -7551,7 +7552,7 @@ func (v *Captured168) Validate() error {
 	if len(v.Errs) > len(veloKeyBuffer40) {
 		veloKeys40 = make([]int, 0, len(v.Errs))
 	}
-	for key := range v.Errs {
+	for key := range maps.Keys(v.Errs) {
 		veloKeys40 = append(veloKeys40, key)
 	}
 	slices.Sort(veloKeys40)
@@ -7596,7 +7597,7 @@ func (v *Captured168) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Errs) > len(veloKeyBuffer42) {
 		veloKeys42 = make([]int, 0, len(v.Errs))
 	}
-	for key := range v.Errs {
+	for key := range maps.Keys(v.Errs) {
 		veloKeys42 = append(veloKeys42, key)
 	}
 	slices.Sort(veloKeys42)
@@ -7665,7 +7666,7 @@ func (v *Captured169) Validate() error {
 	if len(v.Errs) > len(veloKeyBuffer45) {
 		veloKeys45 = make([]int, 0, len(v.Errs))
 	}
-	for key := range v.Errs {
+	for key := range maps.Keys(v.Errs) {
 		veloKeys45 = append(veloKeys45, key)
 	}
 	slices.Sort(veloKeys45)
@@ -7715,7 +7716,7 @@ func (v *Captured169) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Errs) > len(veloKeyBuffer47) {
 		veloKeys47 = make([]int, 0, len(v.Errs))
 	}
-	for key := range v.Errs {
+	for key := range maps.Keys(v.Errs) {
 		veloKeys47 = append(veloKeys47, key)
 	}
 	slices.Sort(veloKeys47)
@@ -7930,7 +7931,7 @@ func (v *Captured170) Validate() error {
 	if len(v.Errs) > len(veloKeyBuffer50) {
 		veloKeys50 = make([]int, 0, len(v.Errs))
 	}
-	for key := range v.Errs {
+	for key := range maps.Keys(v.Errs) {
 		veloKeys50 = append(veloKeys50, key)
 	}
 	slices.Sort(veloKeys50)
@@ -7982,7 +7983,7 @@ func (v *Captured170) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Errs) > len(veloKeyBuffer52) {
 		veloKeys52 = make([]int, 0, len(v.Errs))
 	}
-	for key := range v.Errs {
+	for key := range maps.Keys(v.Errs) {
 		veloKeys52 = append(veloKeys52, key)
 	}
 	slices.Sort(veloKeys52)
@@ -8063,7 +8064,7 @@ func (v *Captured171) Validate() error {
 	if len(v.Map) > len(veloKeyBuffer56) {
 		veloKeys56 = make([]string, 0, len(v.Map))
 	}
-	for key := range v.Map {
+	for key := range maps.Keys(v.Map) {
 		veloKeys56 = append(veloKeys56, key)
 	}
 	slices.Sort(veloKeys56)
@@ -8115,7 +8116,7 @@ func (v *Captured171) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Map) > len(veloKeyBuffer59) {
 		veloKeys59 = make([]string, 0, len(v.Map))
 	}
-	for key := range v.Map {
+	for key := range maps.Keys(v.Map) {
 		veloKeys59 = append(veloKeys59, key)
 	}
 	slices.Sort(veloKeys59)
@@ -8177,7 +8178,7 @@ func (v *Captured173) Validate() error {
 	if len(v.Data) > len(veloKeyBuffer64) {
 		veloKeys64 = make([]string, 0, len(v.Data))
 	}
-	for key := range v.Data {
+	for key := range maps.Keys(v.Data) {
 		veloKeys64 = append(veloKeys64, key)
 	}
 	slices.Sort(veloKeys64)
@@ -8219,7 +8220,7 @@ func (v *Captured173) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Data) > len(veloKeyBuffer67) {
 		veloKeys67 = make([]string, 0, len(v.Data))
 	}
-	for key := range v.Data {
+	for key := range maps.Keys(v.Data) {
 		veloKeys67 = append(veloKeys67, key)
 	}
 	slices.Sort(veloKeys67)
@@ -8281,7 +8282,7 @@ func (v *Captured174) Validate() error {
 	if len(v.Data) > len(veloKeyBuffer72) {
 		veloKeys72 = make([]string, 0, len(v.Data))
 	}
-	for key := range v.Data {
+	for key := range maps.Keys(v.Data) {
 		veloKeys72 = append(veloKeys72, key)
 	}
 	slices.Sort(veloKeys72)
@@ -8321,7 +8322,7 @@ func (v *Captured174) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Data) > len(veloKeyBuffer75) {
 		veloKeys75 = make([]string, 0, len(v.Data))
 	}
-	for key := range v.Data {
+	for key := range maps.Keys(v.Data) {
 		veloKeys75 = append(veloKeys75, key)
 	}
 	slices.Sort(veloKeys75)
@@ -8496,7 +8497,7 @@ func (v *Captured176) Validate() error {
 	if len(v.Data) > len(veloKeyBuffer80) {
 		veloKeys80 = make([]string, 0, len(v.Data))
 	}
-	for key := range v.Data {
+	for key := range maps.Keys(v.Data) {
 		veloKeys80 = append(veloKeys80, key)
 	}
 	slices.Sort(veloKeys80)
@@ -8539,7 +8540,7 @@ func (v *Captured176) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Data) > len(veloKeyBuffer83) {
 		veloKeys83 = make([]string, 0, len(v.Data))
 	}
-	for key := range v.Data {
+	for key := range maps.Keys(v.Data) {
 		veloKeys83 = append(veloKeys83, key)
 	}
 	slices.Sort(veloKeys83)
@@ -8605,7 +8606,7 @@ func (v *Captured177) Validate() error {
 	if len(v.Items) > len(veloKeyBuffer88) {
 		veloKeys88 = make([]string, 0, len(v.Items))
 	}
-	for key := range v.Items {
+	for key := range maps.Keys(v.Items) {
 		veloKeys88 = append(veloKeys88, key)
 	}
 	slices.Sort(veloKeys88)
@@ -8645,7 +8646,7 @@ func (v *Captured177) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Items) > len(veloKeyBuffer91) {
 		veloKeys91 = make([]string, 0, len(v.Items))
 	}
-	for key := range v.Items {
+	for key := range maps.Keys(v.Items) {
 		veloKeys91 = append(veloKeys91, key)
 	}
 	slices.Sort(veloKeys91)
@@ -8713,7 +8714,7 @@ func (v *Captured178) Validate() error {
 	if len(v.Levels) > len(veloKeyBuffer98) {
 		veloKeys98 = make([]string, 0, len(v.Levels))
 	}
-	for key := range v.Levels {
+	for key := range maps.Keys(v.Levels) {
 		veloKeys98 = append(veloKeys98, key)
 	}
 	slices.Sort(veloKeys98)
@@ -8730,7 +8731,7 @@ func (v *Captured178) Validate() error {
 		if len(veloValue97.Items) > len(veloKeyBuffer101) {
 			veloKeys101 = make([]string, 0, len(veloValue97.Items))
 		}
-		for key := range veloValue97.Items {
+		for key := range maps.Keys(veloValue97.Items) {
 			veloKeys101 = append(veloKeys101, key)
 		}
 		slices.Sort(veloKeys101)
@@ -8771,7 +8772,7 @@ func (v *Captured178) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Levels) > len(veloKeyBuffer104) {
 		veloKeys104 = make([]string, 0, len(v.Levels))
 	}
-	for key := range v.Levels {
+	for key := range maps.Keys(v.Levels) {
 		veloKeys104 = append(veloKeys104, key)
 	}
 	slices.Sort(veloKeys104)
@@ -8791,7 +8792,7 @@ func (v *Captured178) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		if len(veloValue103.Items) > len(veloKeyBuffer107) {
 			veloKeys107 = make([]string, 0, len(veloValue103.Items))
 		}
-		for key := range veloValue103.Items {
+		for key := range maps.Keys(veloValue103.Items) {
 			veloKeys107 = append(veloKeys107, key)
 		}
 		slices.Sort(veloKeys107)
@@ -8851,7 +8852,7 @@ func (v *Captured179) Validate() error {
 	if len(v.Data) > len(veloKeyBuffer112) {
 		veloKeys112 = make([]string, 0, len(v.Data))
 	}
-	for key := range v.Data {
+	for key := range maps.Keys(v.Data) {
 		veloKeys112 = append(veloKeys112, key)
 	}
 	slices.Sort(veloKeys112)
@@ -8889,7 +8890,7 @@ func (v *Captured179) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Data) > len(veloKeyBuffer115) {
 		veloKeys115 = make([]string, 0, len(v.Data))
 	}
-	for key := range v.Data {
+	for key := range maps.Keys(v.Data) {
 		veloKeys115 = append(veloKeys115, key)
 	}
 	slices.Sort(veloKeys115)
@@ -9122,7 +9123,7 @@ func (v *Captured181) Validate() error {
 	if len(v.Data) > len(veloKeyBuffer120) {
 		veloKeys120 = make([]string, 0, len(v.Data))
 	}
-	for key := range v.Data {
+	for key := range maps.Keys(v.Data) {
 		veloKeys120 = append(veloKeys120, key)
 	}
 	slices.Sort(veloKeys120)
@@ -9167,7 +9168,7 @@ func (v *Captured181) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Data) > len(veloKeyBuffer123) {
 		veloKeys123 = make([]string, 0, len(v.Data))
 	}
-	for key := range v.Data {
+	for key := range maps.Keys(v.Data) {
 		veloKeys123 = append(veloKeys123, key)
 	}
 	slices.Sort(veloKeys123)
@@ -9353,7 +9354,7 @@ func (v *Captured183) Validate() error {
 	if len(v.Items) > len(veloKeyBuffer127) {
 		veloKeys127 = make([]string, 0, len(v.Items))
 	}
-	for key := range v.Items {
+	for key := range maps.Keys(v.Items) {
 		veloKeys127 = append(veloKeys127, key)
 	}
 	slices.Sort(veloKeys127)
@@ -9394,7 +9395,7 @@ func (v *Captured183) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Items) > len(veloKeyBuffer129) {
 		veloKeys129 = make([]string, 0, len(v.Items))
 	}
-	for key := range v.Items {
+	for key := range maps.Keys(v.Items) {
 		veloKeys129 = append(veloKeys129, key)
 	}
 	slices.Sort(veloKeys129)
@@ -9454,7 +9455,7 @@ func (v *Captured184) Validate() error {
 	if len(v.Data) > len(veloKeyBuffer133) {
 		veloKeys133 = make([]string, 0, len(v.Data))
 	}
-	for key := range v.Data {
+	for key := range maps.Keys(v.Data) {
 		veloKeys133 = append(veloKeys133, key)
 	}
 	slices.Sort(veloKeys133)
@@ -9492,7 +9493,7 @@ func (v *Captured184) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Data) > len(veloKeyBuffer136) {
 		veloKeys136 = make([]string, 0, len(v.Data))
 	}
-	for key := range v.Data {
+	for key := range maps.Keys(v.Data) {
 		veloKeys136 = append(veloKeys136, key)
 	}
 	slices.Sort(veloKeys136)
@@ -9665,7 +9666,7 @@ func (v *Captured186) Validate() error {
 	if len(v.Data) > len(veloKeyBuffer144) {
 		veloKeys144 = make([]string, 0, len(v.Data))
 	}
-	for key := range v.Data {
+	for key := range maps.Keys(v.Data) {
 		veloKeys144 = append(veloKeys144, key)
 	}
 	slices.Sort(veloKeys144)
@@ -9705,7 +9706,7 @@ func (v *Captured186) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Data) > len(veloKeyBuffer147) {
 		veloKeys147 = make([]string, 0, len(v.Data))
 	}
-	for key := range v.Data {
+	for key := range maps.Keys(v.Data) {
 		veloKeys147 = append(veloKeys147, key)
 	}
 	slices.Sort(veloKeys147)
@@ -9884,7 +9885,7 @@ func (v *Captured188) Validate() error {
 	if len(v.Data) > len(veloKeyBuffer156) {
 		veloKeys156 = make([]string, 0, len(v.Data))
 	}
-	for key := range v.Data {
+	for key := range maps.Keys(v.Data) {
 		veloKeys156 = append(veloKeys156, key)
 	}
 	slices.Sort(veloKeys156)
@@ -9928,7 +9929,7 @@ func (v *Captured188) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Data) > len(veloKeyBuffer160) {
 		veloKeys160 = make([]string, 0, len(v.Data))
 	}
-	for key := range v.Data {
+	for key := range maps.Keys(v.Data) {
 		veloKeys160 = append(veloKeys160, key)
 	}
 	slices.Sort(veloKeys160)
@@ -10006,7 +10007,7 @@ func (v *Captured189) Validate() error {
 	if len(v.Children) > len(veloKeyBuffer165) {
 		veloKeys165 = make([]int, 0, len(v.Children))
 	}
-	for key := range v.Children {
+	for key := range maps.Keys(v.Children) {
 		veloKeys165 = append(veloKeys165, key)
 	}
 	slices.Sort(veloKeys165)
@@ -10057,7 +10058,7 @@ func (v *Captured189) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Children) > len(veloKeyBuffer167) {
 		veloKeys167 = make([]int, 0, len(v.Children))
 	}
-	for key := range v.Children {
+	for key := range maps.Keys(v.Children) {
 		veloKeys167 = append(veloKeys167, key)
 	}
 	slices.Sort(veloKeys167)
@@ -10305,7 +10306,7 @@ func (v *Captured191) Validate() error {
 	if len(v.Items) > len(veloKeyBuffer170) {
 		veloKeys170 = make([]string, 0, len(v.Items))
 	}
-	for key := range v.Items {
+	for key := range maps.Keys(v.Items) {
 		veloKeys170 = append(veloKeys170, key)
 	}
 	slices.Sort(veloKeys170)
@@ -10346,7 +10347,7 @@ func (v *Captured191) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Items) > len(veloKeyBuffer172) {
 		veloKeys172 = make([]string, 0, len(v.Items))
 	}
-	for key := range v.Items {
+	for key := range maps.Keys(v.Items) {
 		veloKeys172 = append(veloKeys172, key)
 	}
 	slices.Sort(veloKeys172)
@@ -10526,7 +10527,7 @@ func (v *Captured193) Validate() error {
 	if len(v.Stuff) > len(veloKeyBuffer180) {
 		veloKeys180 = make([]string, 0, len(v.Stuff))
 	}
-	for key := range v.Stuff {
+	for key := range maps.Keys(v.Stuff) {
 		veloKeys180 = append(veloKeys180, key)
 	}
 	slices.Sort(veloKeys180)
@@ -10570,7 +10571,7 @@ func (v *Captured193) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Stuff) > len(veloKeyBuffer184) {
 		veloKeys184 = make([]string, 0, len(v.Stuff))
 	}
-	for key := range v.Stuff {
+	for key := range maps.Keys(v.Stuff) {
 		veloKeys184 = append(veloKeys184, key)
 	}
 	slices.Sort(veloKeys184)
@@ -10640,7 +10641,7 @@ func (v *Captured194) Validate() error {
 	if len(v.Things) > len(veloKeyBuffer190) {
 		veloKeys190 = make([]string, 0, len(v.Things))
 	}
-	for key := range v.Things {
+	for key := range maps.Keys(v.Things) {
 		veloKeys190 = append(veloKeys190, key)
 	}
 	slices.Sort(veloKeys190)
@@ -10683,7 +10684,7 @@ func (v *Captured194) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Things) > len(veloKeyBuffer193) {
 		veloKeys193 = make([]string, 0, len(v.Things))
 	}
-	for key := range v.Things {
+	for key := range maps.Keys(v.Things) {
 		veloKeys193 = append(veloKeys193, key)
 	}
 	slices.Sort(veloKeys193)
@@ -26468,7 +26469,7 @@ func (v *Captured330) Validate() error {
 	if len(v.Items) > len(veloKeyBuffer243) {
 		veloKeys243 = make([]string, 0, len(v.Items))
 	}
-	for key := range v.Items {
+	for key := range maps.Keys(v.Items) {
 		veloKeys243 = append(veloKeys243, key)
 	}
 	slices.Sort(veloKeys243)
@@ -26511,7 +26512,7 @@ func (v *Captured330) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Items) > len(veloKeyBuffer246) {
 		veloKeys246 = make([]string, 0, len(v.Items))
 	}
-	for key := range v.Items {
+	for key := range maps.Keys(v.Items) {
 		veloKeys246 = append(veloKeys246, key)
 	}
 	slices.Sort(veloKeys246)
@@ -26587,7 +26588,7 @@ func (v *Captured331) Validate() error {
 	if len(v.Levels) > len(veloKeyBuffer252) {
 		veloKeys252 = make([]string, 0, len(v.Levels))
 	}
-	for key := range v.Levels {
+	for key := range maps.Keys(v.Levels) {
 		veloKeys252 = append(veloKeys252, key)
 	}
 	slices.Sort(veloKeys252)
@@ -26603,7 +26604,7 @@ func (v *Captured331) Validate() error {
 		if len(veloValue251.Items) > len(veloKeyBuffer254) {
 			veloKeys254 = make([]string, 0, len(veloValue251.Items))
 		}
-		for key := range veloValue251.Items {
+		for key := range maps.Keys(veloValue251.Items) {
 			veloKeys254 = append(veloKeys254, key)
 		}
 		slices.Sort(veloKeys254)
@@ -26647,7 +26648,7 @@ func (v *Captured331) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Levels) > len(veloKeyBuffer257) {
 		veloKeys257 = make([]string, 0, len(v.Levels))
 	}
-	for key := range v.Levels {
+	for key := range maps.Keys(v.Levels) {
 		veloKeys257 = append(veloKeys257, key)
 	}
 	slices.Sort(veloKeys257)
@@ -26666,7 +26667,7 @@ func (v *Captured331) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		if len(veloValue256.Items) > len(veloKeyBuffer259) {
 			veloKeys259 = make([]string, 0, len(veloValue256.Items))
 		}
-		for key := range veloValue256.Items {
+		for key := range maps.Keys(veloValue256.Items) {
 			veloKeys259 = append(veloKeys259, key)
 		}
 		slices.Sort(veloKeys259)
@@ -46595,7 +46596,7 @@ func (v *Rule263) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer356) {
 		veloKeys356 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys356 = append(veloKeys356, key)
 	}
 	slices.Sort(veloKeys356)
@@ -46643,7 +46644,7 @@ func (v *Rule263) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer358) {
 		veloKeys358 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys358 = append(veloKeys358, key)
 	}
 	slices.Sort(veloKeys358)
@@ -46723,7 +46724,7 @@ func (v *Rule264) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer361) {
 		veloKeys361 = make([]int, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys361 = append(veloKeys361, key)
 	}
 	slices.Sort(veloKeys361)
@@ -46771,7 +46772,7 @@ func (v *Rule264) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer363) {
 		veloKeys363 = make([]int, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys363 = append(veloKeys363, key)
 	}
 	slices.Sort(veloKeys363)
@@ -46912,7 +46913,7 @@ func (v *Rule266) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer366) {
 		veloKeys366 = make([]int, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys366 = append(veloKeys366, key)
 	}
 	slices.Sort(veloKeys366)
@@ -46955,7 +46956,7 @@ func (v *Rule266) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer368) {
 		veloKeys368 = make([]int, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys368 = append(veloKeys368, key)
 	}
 	slices.Sort(veloKeys368)
@@ -48211,7 +48212,7 @@ func (v *Rule297) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer371) {
 		veloKeys371 = make([]int, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys371 = append(veloKeys371, key)
 	}
 	slices.Sort(veloKeys371)
@@ -48256,7 +48257,7 @@ func (v *Rule297) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer373) {
 		veloKeys373 = make([]int, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys373 = append(veloKeys373, key)
 	}
 	slices.Sort(veloKeys373)
@@ -48385,7 +48386,7 @@ func (v *Rule299) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer376) {
 		veloKeys376 = make([]int, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys376 = append(veloKeys376, key)
 	}
 	slices.Sort(veloKeys376)
@@ -48430,7 +48431,7 @@ func (v *Rule299) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer378) {
 		veloKeys378 = make([]int, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys378 = append(veloKeys378, key)
 	}
 	slices.Sort(veloKeys378)
@@ -48559,7 +48560,7 @@ func (v *Rule302) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer381) {
 		veloKeys381 = make([]int, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys381 = append(veloKeys381, key)
 	}
 	slices.Sort(veloKeys381)
@@ -48604,7 +48605,7 @@ func (v *Rule302) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer383) {
 		veloKeys383 = make([]int, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys383 = append(veloKeys383, key)
 	}
 	slices.Sort(veloKeys383)
@@ -48733,7 +48734,7 @@ func (v *Rule305) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer386) {
 		veloKeys386 = make([]int, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys386 = append(veloKeys386, key)
 	}
 	slices.Sort(veloKeys386)
@@ -48778,7 +48779,7 @@ func (v *Rule305) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer388) {
 		veloKeys388 = make([]int, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys388 = append(veloKeys388, key)
 	}
 	slices.Sort(veloKeys388)
@@ -48912,7 +48913,7 @@ func (v *Rule308) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer391) {
 		veloKeys391 = make([]int, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys391 = append(veloKeys391, key)
 	}
 	slices.Sort(veloKeys391)
@@ -48962,7 +48963,7 @@ func (v *Rule308) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer393) {
 		veloKeys393 = make([]int, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys393 = append(veloKeys393, key)
 	}
 	slices.Sort(veloKeys393)
@@ -49106,7 +49107,7 @@ func (v *Rule311) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer396) {
 		veloKeys396 = make([]int, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys396 = append(veloKeys396, key)
 	}
 	slices.Sort(veloKeys396)
@@ -49158,7 +49159,7 @@ func (v *Rule311) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer398) {
 		veloKeys398 = make([]int, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys398 = append(veloKeys398, key)
 	}
 	slices.Sort(veloKeys398)
@@ -49239,7 +49240,7 @@ func (v *Rule313) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer402) {
 		veloKeys402 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys402 = append(veloKeys402, key)
 	}
 	slices.Sort(veloKeys402)
@@ -49291,7 +49292,7 @@ func (v *Rule313) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer405) {
 		veloKeys405 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys405 = append(veloKeys405, key)
 	}
 	slices.Sort(veloKeys405)
@@ -49418,7 +49419,7 @@ func (v *Rule316) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer410) {
 		veloKeys410 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys410 = append(veloKeys410, key)
 	}
 	slices.Sort(veloKeys410)
@@ -49460,7 +49461,7 @@ func (v *Rule316) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer413) {
 		veloKeys413 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys413 = append(veloKeys413, key)
 	}
 	slices.Sort(veloKeys413)
@@ -49522,7 +49523,7 @@ func (v *Rule318) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer418) {
 		veloKeys418 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys418 = append(veloKeys418, key)
 	}
 	slices.Sort(veloKeys418)
@@ -49562,7 +49563,7 @@ func (v *Rule318) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer421) {
 		veloKeys421 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys421 = append(veloKeys421, key)
 	}
 	slices.Sort(veloKeys421)
@@ -49625,7 +49626,7 @@ func (v *Rule320) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer426) {
 		veloKeys426 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys426 = append(veloKeys426, key)
 	}
 	slices.Sort(veloKeys426)
@@ -49668,7 +49669,7 @@ func (v *Rule320) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer429) {
 		veloKeys429 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys429 = append(veloKeys429, key)
 	}
 	slices.Sort(veloKeys429)
@@ -49742,7 +49743,7 @@ func (v *Rule322) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer436) {
 		veloKeys436 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys436 = append(veloKeys436, key)
 	}
 	slices.Sort(veloKeys436)
@@ -49759,7 +49760,7 @@ func (v *Rule322) Validate() error {
 		if len(veloValue435.Items) > len(veloKeyBuffer439) {
 			veloKeys439 = make([]string, 0, len(veloValue435.Items))
 		}
-		for key := range veloValue435.Items {
+		for key := range maps.Keys(veloValue435.Items) {
 			veloKeys439 = append(veloKeys439, key)
 		}
 		slices.Sort(veloKeys439)
@@ -49800,7 +49801,7 @@ func (v *Rule322) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer442) {
 		veloKeys442 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys442 = append(veloKeys442, key)
 	}
 	slices.Sort(veloKeys442)
@@ -49820,7 +49821,7 @@ func (v *Rule322) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		if len(veloValue441.Items) > len(veloKeyBuffer445) {
 			veloKeys445 = make([]string, 0, len(veloValue441.Items))
 		}
-		for key := range veloValue441.Items {
+		for key := range maps.Keys(veloValue441.Items) {
 			veloKeys445 = append(veloKeys445, key)
 		}
 		slices.Sort(veloKeys445)
@@ -49880,7 +49881,7 @@ func (v *Rule324) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer450) {
 		veloKeys450 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys450 = append(veloKeys450, key)
 	}
 	slices.Sort(veloKeys450)
@@ -49918,7 +49919,7 @@ func (v *Rule324) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer453) {
 		veloKeys453 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys453 = append(veloKeys453, key)
 	}
 	slices.Sort(veloKeys453)
@@ -49981,7 +49982,7 @@ func (v *Rule326) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer458) {
 		veloKeys458 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys458 = append(veloKeys458, key)
 	}
 	slices.Sort(veloKeys458)
@@ -50026,7 +50027,7 @@ func (v *Rule326) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer461) {
 		veloKeys461 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys461 = append(veloKeys461, key)
 	}
 	slices.Sort(veloKeys461)
@@ -50095,7 +50096,7 @@ func (v *Rule328) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer465) {
 		veloKeys465 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys465 = append(veloKeys465, key)
 	}
 	slices.Sort(veloKeys465)
@@ -50136,7 +50137,7 @@ func (v *Rule328) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer467) {
 		veloKeys467 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys467 = append(veloKeys467, key)
 	}
 	slices.Sort(veloKeys467)
@@ -50196,7 +50197,7 @@ func (v *Rule330) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer471) {
 		veloKeys471 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys471 = append(veloKeys471, key)
 	}
 	slices.Sort(veloKeys471)
@@ -50234,7 +50235,7 @@ func (v *Rule330) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer474) {
 		veloKeys474 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys474 = append(veloKeys474, key)
 	}
 	slices.Sort(veloKeys474)
@@ -50292,7 +50293,7 @@ func (v *Rule332) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer479) {
 		veloKeys479 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys479 = append(veloKeys479, key)
 	}
 	slices.Sort(veloKeys479)
@@ -50332,7 +50333,7 @@ func (v *Rule332) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer482) {
 		veloKeys482 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys482 = append(veloKeys482, key)
 	}
 	slices.Sort(veloKeys482)
@@ -50396,7 +50397,7 @@ func (v *Rule334) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer488) {
 		veloKeys488 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys488 = append(veloKeys488, key)
 	}
 	slices.Sort(veloKeys488)
@@ -50440,7 +50441,7 @@ func (v *Rule334) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer492) {
 		veloKeys492 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys492 = append(veloKeys492, key)
 	}
 	slices.Sort(veloKeys492)
@@ -50518,7 +50519,7 @@ func (v *Rule336) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer497) {
 		veloKeys497 = make([]int, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys497 = append(veloKeys497, key)
 	}
 	slices.Sort(veloKeys497)
@@ -50569,7 +50570,7 @@ func (v *Rule336) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer499) {
 		veloKeys499 = make([]int, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys499 = append(veloKeys499, key)
 	}
 	slices.Sort(veloKeys499)
@@ -50759,7 +50760,7 @@ func (v *Rule340) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer502) {
 		veloKeys502 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys502 = append(veloKeys502, key)
 	}
 	slices.Sort(veloKeys502)
@@ -50800,7 +50801,7 @@ func (v *Rule340) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer504) {
 		veloKeys504 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys504 = append(veloKeys504, key)
 	}
 	slices.Sort(veloKeys504)
@@ -50865,7 +50866,7 @@ func (v *Rule342) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer509) {
 		veloKeys509 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys509 = append(veloKeys509, key)
 	}
 	slices.Sort(veloKeys509)
@@ -50909,7 +50910,7 @@ func (v *Rule342) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer513) {
 		veloKeys513 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys513 = append(veloKeys513, key)
 	}
 	slices.Sort(veloKeys513)
@@ -50979,7 +50980,7 @@ func (v *Rule344) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer519) {
 		veloKeys519 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys519 = append(veloKeys519, key)
 	}
 	slices.Sort(veloKeys519)
@@ -51022,7 +51023,7 @@ func (v *Rule344) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer522) {
 		veloKeys522 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys522 = append(veloKeys522, key)
 	}
 	slices.Sort(veloKeys522)
@@ -58832,7 +58833,7 @@ func (v *Rule549) Validate() error {
 	if len(v.Value) > len(veloKeyBuffer597) {
 		veloKeys597 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys597 = append(veloKeys597, key)
 	}
 	slices.Sort(veloKeys597)
@@ -58848,7 +58849,7 @@ func (v *Rule549) Validate() error {
 		if len(veloValue596.Items) > len(veloKeyBuffer599) {
 			veloKeys599 = make([]string, 0, len(veloValue596.Items))
 		}
-		for key := range veloValue596.Items {
+		for key := range maps.Keys(veloValue596.Items) {
 			veloKeys599 = append(veloKeys599, key)
 		}
 		slices.Sort(veloKeys599)
@@ -58892,7 +58893,7 @@ func (v *Rule549) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if len(v.Value) > len(veloKeyBuffer602) {
 		veloKeys602 = make([]string, 0, len(v.Value))
 	}
-	for key := range v.Value {
+	for key := range maps.Keys(v.Value) {
 		veloKeys602 = append(veloKeys602, key)
 	}
 	slices.Sort(veloKeys602)
@@ -58911,7 +58912,7 @@ func (v *Rule549) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		if len(veloValue601.Items) > len(veloKeyBuffer604) {
 			veloKeys604 = make([]string, 0, len(veloValue601.Items))
 		}
-		for key := range veloValue601.Items {
+		for key := range maps.Keys(veloValue601.Items) {
 			veloKeys604 = append(veloKeys604, key)
 		}
 		slices.Sort(veloKeys604)
