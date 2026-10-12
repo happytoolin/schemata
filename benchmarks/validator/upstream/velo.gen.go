@@ -5191,7 +5191,7 @@ func (v *Captured149) Validate() error {
 	if !(len(v.Test1) > 0) {
 		return velo.Issue{Path: "/test1", Rule: "gt"}
 	}
-	for veloKey18, veloValue18 := range velo.OrderedMapEntries(v.Test1) {
+	for veloKey18, veloValue18 := range velo.FixedKeyMapEntries(v.Test1, "testkey") {
 		_ = veloKey18
 		if !(veloKey18 == "testkey") {
 			return velo.Issue{Path: "/test1" + "/" + velo.EscapePointerToken(veloKey18), Rule: "eq"}
@@ -5204,7 +5204,7 @@ func (v *Captured149) Validate() error {
 	if !(len(v.Test2) > 0) {
 		return velo.Issue{Path: "/test2", Rule: "gt"}
 	}
-	for veloKey19, veloValue19 := range velo.OrderedMapEntries(v.Test2) {
+	for veloKey19, veloValue19 := range velo.FixedKeyMapEntries(v.Test2, 3) {
 		_ = veloKey19
 		if !(veloKey19 == 3) {
 			return velo.Issue{Path: "/test2" + "/" + strconv.FormatInt(int64(veloKey19), 10), Rule: "eq"}
@@ -5283,7 +5283,7 @@ func (v *Captured149) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
-	for veloKey22, veloValue22 := range velo.OrderedMapEntries(v.Test1) {
+	for veloKey22, veloValue22 := range velo.FixedKeyMapEntries(v.Test1, "testkey") {
 		_ = veloKey22
 		var veloPath22 string
 		if !(veloKey22 == "testkey") {
@@ -5328,7 +5328,7 @@ func (v *Captured149) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
-	for veloKey23, veloValue23 := range velo.OrderedMapEntries(v.Test2) {
+	for veloKey23, veloValue23 := range velo.FixedKeyMapEntries(v.Test2, 3) {
 		_ = veloKey23
 		var veloPath23 string
 		if !(veloKey23 == 3) {
@@ -46628,7 +46628,7 @@ func (v *Rule263) Validate() error {
 	if !(len(v.Value) > 0) {
 		return velo.Issue{Path: "/value", Rule: "gt"}
 	}
-	for veloKey307, veloValue307 := range velo.OrderedMapEntries(v.Value) {
+	for veloKey307, veloValue307 := range velo.FixedKeyMapEntries(v.Value, "testkey") {
 		_ = veloKey307
 		if !(veloKey307 == "testkey") {
 			return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey307), Rule: "eq"}
@@ -46666,7 +46666,7 @@ func (v *Rule263) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
-	for veloKey308, veloValue308 := range velo.OrderedMapEntries(v.Value) {
+	for veloKey308, veloValue308 := range velo.FixedKeyMapEntries(v.Value, "testkey") {
 		_ = veloKey308
 		var veloPath308 string
 		if !(veloKey308 == "testkey") {
@@ -46757,7 +46757,7 @@ func (v *Rule264) Validate() error {
 	if !(len(v.Value) > 0) {
 		return velo.Issue{Path: "/value", Rule: "gt"}
 	}
-	for veloKey310, veloValue310 := range velo.OrderedMapEntries(v.Value) {
+	for veloKey310, veloValue310 := range velo.FixedKeyMapEntries(v.Value, 3) {
 		_ = veloKey310
 		if !(veloKey310 == 3) {
 			return velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey310), 10), Rule: "eq"}
@@ -46795,7 +46795,7 @@ func (v *Rule264) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
-	for veloKey311, veloValue311 := range velo.OrderedMapEntries(v.Value) {
+	for veloKey311, veloValue311 := range velo.FixedKeyMapEntries(v.Value, 3) {
 		_ = veloKey311
 		var veloPath311 string
 		if !(veloKey311 == 3) {

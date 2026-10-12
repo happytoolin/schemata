@@ -138,7 +138,11 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 		if kind(t.Key) == "bool" {
 			iterator = "BoolMapEntries"
 		}
-		g.line("for %s, %s := range velo.%s(%s) {", key, value, iterator, expr)
+		if fixedKey && kind(t.Key) != "bool" {
+			g.line("for %s, %s := range velo.FixedKeyMapEntries(%s, %s) {", key, value, expr, literal)
+		} else {
+			g.line("for %s, %s := range velo.%s(%s) {", key, value, iterator, expr)
+		}
 	} else {
 		ordered := g.mapKeys(t, expr)
 		g.line("for _, %s := range %s {", key, ordered)

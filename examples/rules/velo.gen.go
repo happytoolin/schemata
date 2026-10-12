@@ -4150,7 +4150,7 @@ func (v *MapFixedKeyOnly) Validate() error {
 			}
 		}
 	}
-	for veloKey64, veloValue64 := range velo.OrderedMapEntries(v.Child) {
+	for veloKey64, veloValue64 := range velo.FixedKeyMapEntries(v.Child, "k") {
 		_ = veloKey64
 		if !(veloKey64 == "k") {
 			return velo.Issue{Path: "/child" + "/" + velo.EscapePointerToken(veloKey64), Rule: "eq"}
@@ -4333,7 +4333,7 @@ func (v *MapFixedKeyOnly) AppendIssues(dst []velo.Issue, limit int) []velo.Issue
 			}
 		}
 	}
-	for veloKey71, veloValue71 := range velo.OrderedMapEntries(v.Child) {
+	for veloKey71, veloValue71 := range velo.FixedKeyMapEntries(v.Child, "k") {
 		_ = veloKey71
 		if !(veloKey71 == "k") {
 			veloIssuePart0 := velo.EscapePointerToken(veloKey71)
@@ -4502,7 +4502,7 @@ func (v *MapFixedKeys) Validate() error {
 	if v == nil {
 		return velo.Issue{Path: "", Rule: "required"}
 	}
-	for veloKey79, veloValue79 := range velo.OrderedMapEntries(v.Text) {
+	for veloKey79, veloValue79 := range velo.FixedKeyMapEntries(v.Text, "a/~") {
 		_ = veloKey79
 		if !(veloKey79 == "a/~") {
 			return velo.Issue{Path: "/text" + "/" + velo.EscapePointerToken(veloKey79), Rule: "eq"}
@@ -4512,7 +4512,7 @@ func (v *MapFixedKeys) Validate() error {
 			return velo.Issue{Path: "/text" + "/" + velo.EscapePointerToken(veloKey79), Rule: "eq"}
 		}
 	}
-	for veloKey80, veloValue80 := range velo.OrderedMapEntries(v.Integer) {
+	for veloKey80, veloValue80 := range velo.FixedKeyMapEntries(v.Integer, -1) {
 		_ = veloKey80
 		if !(veloKey80 == -1) {
 			return velo.Issue{Path: "/integer" + "/" + strconv.FormatInt(int64(veloKey80), 10), Rule: "eq"}
@@ -4522,7 +4522,7 @@ func (v *MapFixedKeys) Validate() error {
 			return velo.Issue{Path: "/integer" + "/" + strconv.FormatInt(int64(veloKey80), 10), Rule: "eq"}
 		}
 	}
-	for veloKey81, veloValue81 := range velo.OrderedMapEntries(v.Long) {
+	for veloKey81, veloValue81 := range velo.FixedKeyMapEntries(v.Long, -1) {
 		_ = veloKey81
 		if !(veloKey81 == -1) {
 			return velo.Issue{Path: "/long" + "/" + strconv.FormatInt(int64(veloKey81), 10), Rule: "eq"}
@@ -4532,7 +4532,7 @@ func (v *MapFixedKeys) Validate() error {
 			return velo.Issue{Path: "/long" + "/" + strconv.FormatInt(int64(veloKey81), 10), Rule: "eq"}
 		}
 	}
-	for veloKey82, veloValue82 := range velo.OrderedMapEntries(v.Duration) {
+	for veloKey82, veloValue82 := range velo.FixedKeyMapEntries(v.Duration, 1000000000) {
 		_ = veloKey82
 		if !(veloKey82 == 1000000000) {
 			return velo.Issue{Path: "/duration" + "/" + strconv.FormatInt(int64(veloKey82), 10), Rule: "eq"}
@@ -4590,7 +4590,7 @@ func (v *MapFixedKeys) Validate() error {
 			}
 		}
 	}
-	for veloKey86, veloValue86 := range velo.OrderedMapEntries(v.Nested) {
+	for veloKey86, veloValue86 := range velo.FixedKeyMapEntries(v.Nested, "k") {
 		_ = veloKey86
 		if !(veloKey86 == "k") {
 			return velo.Issue{Path: "/nested" + "/" + velo.EscapePointerToken(veloKey86), Rule: "eq"}
@@ -4627,7 +4627,7 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		}
 		return dst
 	}
-	for veloKey87, veloValue87 := range velo.OrderedMapEntries(v.Text) {
+	for veloKey87, veloValue87 := range velo.FixedKeyMapEntries(v.Text, "a/~") {
 		_ = veloKey87
 		var veloPath87 string
 		if !(veloKey87 == "a/~") {
@@ -4666,7 +4666,7 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			}
 		}
 	}
-	for veloKey88, veloValue88 := range velo.OrderedMapEntries(v.Integer) {
+	for veloKey88, veloValue88 := range velo.FixedKeyMapEntries(v.Integer, -1) {
 		_ = veloKey88
 		var veloPath88 string
 		if !(veloKey88 == -1) {
@@ -4705,7 +4705,7 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			}
 		}
 	}
-	for veloKey89, veloValue89 := range velo.OrderedMapEntries(v.Long) {
+	for veloKey89, veloValue89 := range velo.FixedKeyMapEntries(v.Long, -1) {
 		_ = veloKey89
 		var veloPath89 string
 		if !(veloKey89 == -1) {
@@ -4744,7 +4744,7 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			}
 		}
 	}
-	for veloKey90, veloValue90 := range velo.OrderedMapEntries(v.Duration) {
+	for veloKey90, veloValue90 := range velo.FixedKeyMapEntries(v.Duration, 1000000000) {
 		_ = veloKey90
 		var veloPath90 string
 		if !(veloKey90 == 1000000000) {
@@ -4871,7 +4871,7 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			}
 		}
 	}
-	for veloKey94, veloValue94 := range velo.OrderedMapEntries(v.Nested) {
+	for veloKey94, veloValue94 := range velo.FixedKeyMapEntries(v.Nested, "k") {
 		_ = veloKey94
 		var veloPath94 string
 		if !(veloKey94 == "k") {
