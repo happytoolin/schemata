@@ -1,0 +1,10 @@
+{
+  "source_commit": "c404fde92c682bb7014e82e95322689bdd85bc4b",
+  "binary_sha256": "55334de4ccfd03d4bccf6ad6295f0c0ddd0997f3c4dccb167f5d56d6dfc9b3ad",
+  "full_matrix_case_ns": 86.9,
+  "profile_bench_ns": 108.4,
+  "profile_is_paired_timing_evidence": false,
+  "cpu_profile": "/tmp/velo-nested-map-current-baseline.cpu",
+  "case": "BenchmarkUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo",
+  "next_target": "Nested cached path fragment checks; require paired evidence and unchanged map order."
+}
