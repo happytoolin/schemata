@@ -9,19 +9,214 @@ import veloJSON "encoding/json/v2"
 import "unicode/utf8"
 
 // Check reports whether every rule passes.
-func (v *LargeKeyMap) Check() bool {
+func (v *BoundaryMap) Check() bool {
 	if v == nil {
 		return false
 	}
 	for veloKey0, veloValue0 := range v.Values {
 		_ = veloKey0
-		veloLength1 := velo.RuneLength(veloKey0)
-		if !(veloLength1 >= 0 && veloLength1 <= 1) {
+		_ = veloValue0
+		veloLength1 := velo.RuneLength(veloValue0.Code)
+		if !(veloLength1 >= 0 && veloLength1 == 3) {
 			return false
 		}
-		_ = veloValue0
-		veloLength2 := velo.RuneLength(veloValue0.Code)
-		if !(veloLength2 >= 0 && veloLength2 == 3) {
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *BoundaryMap) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	for veloKey2, veloValue2 := range velo.OrderedMapEntries(v.Values) {
+		_ = veloKey2
+		_ = veloValue2
+		veloLength3 := velo.RuneLength(veloValue2.Code)
+		if !(veloLength3 >= 0 && veloLength3 == 3) {
+			return velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey2) + "/code", Rule: "len"}
+		}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *BoundaryMap) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *BoundaryMap) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	for veloKey4, veloValue4 := range velo.OrderedMapEntries(v.Values) {
+		_ = veloKey4
+		_ = veloValue4
+		veloLength5 := velo.RuneLength(veloValue4.Code)
+		if !(veloLength5 >= 0 && veloLength5 == 3) {
+			dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey4) + "/code", Rule: "len"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *BoundaryMap) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = BoundaryMap{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+
+// Check reports whether every rule passes.
+func (v *BoundaryValue) Check() bool {
+	if v == nil {
+		return false
+	}
+	veloLength6 := velo.RuneLength(v.Code)
+	if !(veloLength6 >= 0 && veloLength6 == 3) {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *BoundaryValue) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	veloLength7 := velo.RuneLength(v.Code)
+	if !(veloLength7 >= 0 && veloLength7 == 3) {
+		return velo.Issue{Path: "/code", Rule: "len"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *BoundaryValue) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *BoundaryValue) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	veloLength8 := velo.RuneLength(v.Code)
+	if !(veloLength8 >= 0 && veloLength8 == 3) {
+		dst = append(dst, velo.Issue{Path: "/code", Rule: "len"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *BoundaryValue) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	if len(body) <= 1024 {
+		var decoded BoundaryValue
+		if veloJSONDecodeBoundaryValue(body, &decoded) {
+			*v = decoded
+			return nil
+		}
+	}
+	previous := *v
+	*v = BoundaryValue{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+func veloJSONDecodeBoundaryValue(body []byte, dst *BoundaryValue) bool {
+	p := veloJSONScanner{src: string(body)}
+	if !p.take('{') {
+		return false
+	}
+	if p.take('}') {
+		return p.end()
+	}
+	var seen uint64
+	for {
+		name, ok := p.name()
+		if !ok {
+			return false
+		}
+		switch name {
+		case "code":
+			if seen&(uint64(1)<<0) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 0
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.Code = value
+			}
+		default:
+			return false
+		}
+		switch p.separator() {
+		case ',':
+			continue
+		case '}':
+			return p.end()
+		default:
+			return false
+		}
+	}
+}
+
+// Check reports whether every rule passes.
+func (v *LargeKeyMap) Check() bool {
+	if v == nil {
+		return false
+	}
+	for veloKey9, veloValue9 := range v.Values {
+		_ = veloKey9
+		veloLength10 := velo.RuneLength(veloKey9)
+		if !(veloLength10 >= 0 && veloLength10 <= 1) {
+			return false
+		}
+		_ = veloValue9
+		veloLength11 := velo.RuneLength(veloValue9.Code)
+		if !(veloLength11 >= 0 && veloLength11 == 3) {
 			return false
 		}
 	}
@@ -33,32 +228,32 @@ func (v *LargeKeyMap) Validate() error {
 	if v == nil {
 		return velo.Issue{Path: "", Rule: "required"}
 	}
-	var veloKeyBuffer4 [8]string
-	veloKeys4 := veloKeyBuffer4[:0]
-	if len(v.Values) > len(veloKeyBuffer4) {
-		veloKeys4 = make([]string, 0, len(v.Values))
+	var veloKeyBuffer13 [8]string
+	veloKeys13 := veloKeyBuffer13[:0]
+	if len(v.Values) > len(veloKeyBuffer13) {
+		veloKeys13 = make([]string, 0, len(v.Values))
 	}
 	for key := range maps.Keys(v.Values) {
-		veloKeys4 = append(veloKeys4, key)
+		veloKeys13 = append(veloKeys13, key)
 	}
-	if len(veloKeys4) == 2 {
-		if veloKeys4[1] < veloKeys4[0] {
-			veloKeys4[0], veloKeys4[1] = veloKeys4[1], veloKeys4[0]
+	if len(veloKeys13) == 2 {
+		if veloKeys13[1] < veloKeys13[0] {
+			veloKeys13[0], veloKeys13[1] = veloKeys13[1], veloKeys13[0]
 		}
-	} else if len(veloKeys4) > 2 {
-		slices.Sort(veloKeys4)
+	} else if len(veloKeys13) > 2 {
+		slices.Sort(veloKeys13)
 	}
-	for _, veloKey3 := range veloKeys4 {
-		_ = veloKey3
-		veloLength5 := velo.RuneLength(veloKey3)
-		if !(veloLength5 >= 0 && veloLength5 <= 1) {
-			return velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey3), Rule: "max"}
+	for _, veloKey12 := range veloKeys13 {
+		_ = veloKey12
+		veloLength14 := velo.RuneLength(veloKey12)
+		if !(veloLength14 >= 0 && veloLength14 <= 1) {
+			return velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey12), Rule: "max"}
 		}
-		veloValue3 := v.Values[veloKey3]
-		_ = veloValue3
-		veloLength6 := velo.RuneLength(veloValue3.Code)
-		if !(veloLength6 >= 0 && veloLength6 == 3) {
-			return velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey3) + "/code", Rule: "len"}
+		veloValue12 := v.Values[veloKey12]
+		_ = veloValue12
+		veloLength15 := velo.RuneLength(veloValue12.Code)
+		if !(veloLength15 >= 0 && veloLength15 == 3) {
+			return velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey12) + "/code", Rule: "len"}
 		}
 	}
 	return nil
@@ -72,125 +267,6 @@ func (v *LargeKeyMap) ValidateAll() []velo.Issue {
 // AppendIssues preserves dst and appends up to limit new issues.
 // A limit of zero is unlimited. A negative limit appends nothing.
 func (v *LargeKeyMap) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
-	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
-	}
-	var veloKeyBuffer8 [8]string
-	veloKeys8 := veloKeyBuffer8[:0]
-	if len(v.Values) > len(veloKeyBuffer8) {
-		veloKeys8 = make([]string, 0, len(v.Values))
-	}
-	for key := range maps.Keys(v.Values) {
-		veloKeys8 = append(veloKeys8, key)
-	}
-	if len(veloKeys8) == 2 {
-		if veloKeys8[1] < veloKeys8[0] {
-			veloKeys8[0], veloKeys8[1] = veloKeys8[1], veloKeys8[0]
-		}
-	} else if len(veloKeys8) > 2 {
-		slices.Sort(veloKeys8)
-	}
-	for _, veloKey7 := range veloKeys8 {
-		_ = veloKey7
-		veloLength9 := velo.RuneLength(veloKey7)
-		if !(veloLength9 >= 0 && veloLength9 <= 1) {
-			dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey7), Rule: "max"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
-		}
-		veloValue7 := v.Values[veloKey7]
-		_ = veloValue7
-		veloLength10 := velo.RuneLength(veloValue7.Code)
-		if !(veloLength10 >= 0 && veloLength10 == 3) {
-			dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey7) + "/code", Rule: "len"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
-		}
-	}
-	return dst
-}
-
-// DecodeJSON replaces the model after strict JSON decoding succeeds.
-// It rejects unknown members and leaves the model unchanged on error.
-func (v *LargeKeyMap) DecodeJSON(body []byte) error {
-	if v == nil {
-		return velo.Issue{Rule: "required"}
-	}
-	previous := *v
-	*v = LargeKeyMap{}
-	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
-		*v = previous
-		return err
-	}
-	return nil
-}
-
-// Check reports whether every rule passes.
-func (v *LargeMap) Check() bool {
-	if v == nil {
-		return false
-	}
-	for veloKey11, veloValue11 := range v.Values {
-		_ = veloKey11
-		_ = veloValue11
-		veloLength12 := velo.RuneLength(veloValue11.Code)
-		if !(veloLength12 >= 0 && veloLength12 == 3) {
-			return false
-		}
-	}
-	return true
-}
-
-// Validate returns the first failed rule, or nil.
-func (v *LargeMap) Validate() error {
-	if v == nil {
-		return velo.Issue{Path: "", Rule: "required"}
-	}
-	var veloKeyBuffer14 [8]string
-	veloKeys14 := veloKeyBuffer14[:0]
-	if len(v.Values) > len(veloKeyBuffer14) {
-		veloKeys14 = make([]string, 0, len(v.Values))
-	}
-	for key := range maps.Keys(v.Values) {
-		veloKeys14 = append(veloKeys14, key)
-	}
-	if len(veloKeys14) == 2 {
-		if veloKeys14[1] < veloKeys14[0] {
-			veloKeys14[0], veloKeys14[1] = veloKeys14[1], veloKeys14[0]
-		}
-	} else if len(veloKeys14) > 2 {
-		slices.Sort(veloKeys14)
-	}
-	for _, veloKey13 := range veloKeys14 {
-		_ = veloKey13
-		veloValue13 := v.Values[veloKey13]
-		_ = veloValue13
-		veloLength15 := velo.RuneLength(veloValue13.Code)
-		if !(veloLength15 >= 0 && veloLength15 == 3) {
-			return velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey13) + "/code", Rule: "len"}
-		}
-	}
-	return nil
-}
-
-// ValidateAll returns every failed rule in validation order.
-func (v *LargeMap) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *LargeMap) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if limit < 0 {
 		return dst
 	}
@@ -219,11 +295,130 @@ func (v *LargeMap) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	}
 	for _, veloKey16 := range veloKeys17 {
 		_ = veloKey16
+		veloLength18 := velo.RuneLength(veloKey16)
+		if !(veloLength18 >= 0 && veloLength18 <= 1) {
+			dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey16), Rule: "max"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
 		veloValue16 := v.Values[veloKey16]
 		_ = veloValue16
-		veloLength18 := velo.RuneLength(veloValue16.Code)
-		if !(veloLength18 >= 0 && veloLength18 == 3) {
+		veloLength19 := velo.RuneLength(veloValue16.Code)
+		if !(veloLength19 >= 0 && veloLength19 == 3) {
 			dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey16) + "/code", Rule: "len"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *LargeKeyMap) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = LargeKeyMap{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+
+// Check reports whether every rule passes.
+func (v *LargeMap) Check() bool {
+	if v == nil {
+		return false
+	}
+	for veloKey20, veloValue20 := range v.Values {
+		_ = veloKey20
+		_ = veloValue20
+		veloLength21 := velo.RuneLength(veloValue20.Code)
+		if !(veloLength21 >= 0 && veloLength21 == 3) {
+			return false
+		}
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *LargeMap) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	var veloKeyBuffer23 [8]string
+	veloKeys23 := veloKeyBuffer23[:0]
+	if len(v.Values) > len(veloKeyBuffer23) {
+		veloKeys23 = make([]string, 0, len(v.Values))
+	}
+	for key := range maps.Keys(v.Values) {
+		veloKeys23 = append(veloKeys23, key)
+	}
+	if len(veloKeys23) == 2 {
+		if veloKeys23[1] < veloKeys23[0] {
+			veloKeys23[0], veloKeys23[1] = veloKeys23[1], veloKeys23[0]
+		}
+	} else if len(veloKeys23) > 2 {
+		slices.Sort(veloKeys23)
+	}
+	for _, veloKey22 := range veloKeys23 {
+		_ = veloKey22
+		veloValue22 := v.Values[veloKey22]
+		_ = veloValue22
+		veloLength24 := velo.RuneLength(veloValue22.Code)
+		if !(veloLength24 >= 0 && veloLength24 == 3) {
+			return velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey22) + "/code", Rule: "len"}
+		}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *LargeMap) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *LargeMap) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	var veloKeyBuffer26 [8]string
+	veloKeys26 := veloKeyBuffer26[:0]
+	if len(v.Values) > len(veloKeyBuffer26) {
+		veloKeys26 = make([]string, 0, len(v.Values))
+	}
+	for key := range maps.Keys(v.Values) {
+		veloKeys26 = append(veloKeys26, key)
+	}
+	if len(veloKeys26) == 2 {
+		if veloKeys26[1] < veloKeys26[0] {
+			veloKeys26[0], veloKeys26[1] = veloKeys26[1], veloKeys26[0]
+		}
+	} else if len(veloKeys26) > 2 {
+		slices.Sort(veloKeys26)
+	}
+	for _, veloKey25 := range veloKeys26 {
+		_ = veloKey25
+		veloValue25 := v.Values[veloKey25]
+		_ = veloValue25
+		veloLength27 := velo.RuneLength(veloValue25.Code)
+		if !(veloLength27 >= 0 && veloLength27 == 3) {
+			dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey25) + "/code", Rule: "len"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -252,8 +447,8 @@ func (v *LargeValue) Check() bool {
 	if v == nil {
 		return false
 	}
-	veloLength19 := velo.RuneLength(v.Code)
-	if !(veloLength19 >= 0 && veloLength19 == 3) {
+	veloLength28 := velo.RuneLength(v.Code)
+	if !(veloLength28 >= 0 && veloLength28 == 3) {
 		return false
 	}
 	return true
@@ -264,8 +459,8 @@ func (v *LargeValue) Validate() error {
 	if v == nil {
 		return velo.Issue{Path: "", Rule: "required"}
 	}
-	veloLength20 := velo.RuneLength(v.Code)
-	if !(veloLength20 >= 0 && veloLength20 == 3) {
+	veloLength29 := velo.RuneLength(v.Code)
+	if !(veloLength29 >= 0 && veloLength29 == 3) {
 		return velo.Issue{Path: "/code", Rule: "len"}
 	}
 	return nil
@@ -290,8 +485,8 @@ func (v *LargeValue) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		}
 		return dst
 	}
-	veloLength21 := velo.RuneLength(v.Code)
-	if !(veloLength21 >= 0 && veloLength21 == 3) {
+	veloLength30 := velo.RuneLength(v.Code)
+	if !(veloLength30 >= 0 && veloLength30 == 3) {
 		dst = append(dst, velo.Issue{Path: "/code", Rule: "len"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
@@ -367,11 +562,11 @@ func (v *SmallMap) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloKey22, veloValue22 := range v.Values {
-		_ = veloKey22
-		_ = veloValue22
-		veloLength23 := velo.RuneLength(veloValue22.Code)
-		if !(veloLength23 >= 0 && veloLength23 == 3) {
+	for veloKey31, veloValue31 := range v.Values {
+		_ = veloKey31
+		_ = veloValue31
+		veloLength32 := velo.RuneLength(veloValue31.Code)
+		if !(veloLength32 >= 0 && veloLength32 == 3) {
 			return false
 		}
 	}
@@ -383,12 +578,12 @@ func (v *SmallMap) Validate() error {
 	if v == nil {
 		return velo.Issue{Path: "", Rule: "required"}
 	}
-	for veloKey24, veloValue24 := range velo.OrderedMapEntries(v.Values) {
-		_ = veloKey24
-		_ = veloValue24
-		veloLength25 := velo.RuneLength(veloValue24.Code)
-		if !(veloLength25 >= 0 && veloLength25 == 3) {
-			return velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey24) + "/code", Rule: "len"}
+	for veloKey33, veloValue33 := range velo.OrderedMapEntries(v.Values) {
+		_ = veloKey33
+		_ = veloValue33
+		veloLength34 := velo.RuneLength(veloValue33.Code)
+		if !(veloLength34 >= 0 && veloLength34 == 3) {
+			return velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey33) + "/code", Rule: "len"}
 		}
 	}
 	return nil
@@ -413,12 +608,12 @@ func (v *SmallMap) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		}
 		return dst
 	}
-	for veloKey26, veloValue26 := range velo.OrderedMapEntries(v.Values) {
-		_ = veloKey26
-		_ = veloValue26
-		veloLength27 := velo.RuneLength(veloValue26.Code)
-		if !(veloLength27 >= 0 && veloLength27 == 3) {
-			dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey26) + "/code", Rule: "len"})
+	for veloKey35, veloValue35 := range velo.OrderedMapEntries(v.Values) {
+		_ = veloKey35
+		_ = veloValue35
+		veloLength36 := velo.RuneLength(veloValue35.Code)
+		if !(veloLength36 >= 0 && veloLength36 == 3) {
+			dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey35) + "/code", Rule: "len"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -447,8 +642,8 @@ func (v *SmallValue) Check() bool {
 	if v == nil {
 		return false
 	}
-	veloLength28 := velo.RuneLength(v.Code)
-	if !(veloLength28 >= 0 && veloLength28 == 3) {
+	veloLength37 := velo.RuneLength(v.Code)
+	if !(veloLength37 >= 0 && veloLength37 == 3) {
 		return false
 	}
 	return true
@@ -459,8 +654,8 @@ func (v *SmallValue) Validate() error {
 	if v == nil {
 		return velo.Issue{Path: "", Rule: "required"}
 	}
-	veloLength29 := velo.RuneLength(v.Code)
-	if !(veloLength29 >= 0 && veloLength29 == 3) {
+	veloLength38 := velo.RuneLength(v.Code)
+	if !(veloLength38 >= 0 && veloLength38 == 3) {
 		return velo.Issue{Path: "/code", Rule: "len"}
 	}
 	return nil
@@ -485,8 +680,8 @@ func (v *SmallValue) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		}
 		return dst
 	}
-	veloLength30 := velo.RuneLength(v.Code)
-	if !(veloLength30 >= 0 && veloLength30 == 3) {
+	veloLength39 := velo.RuneLength(v.Code)
+	if !(veloLength39 >= 0 && veloLength39 == 3) {
 		dst = append(dst, velo.Issue{Path: "/code", Rule: "len"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst

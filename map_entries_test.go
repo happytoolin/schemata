@@ -48,6 +48,12 @@ func TestOrderedMapEntries(t *testing.T) {
 	type key int64
 	named := map[key]*int{2: new(3), -1: nil}
 	verifyMapEntries(t, OrderedMapEntries(named), []key{-1, 2}, named)
+	type boundary struct {
+		code          string
+		first, second int64
+	}
+	values := map[string]boundary{"c": {"three", 3, 4}, "a": {"one", 1, 2}, "b": {"two", 2, 3}}
+	verifyMapEntries(t, OrderedMapEntries(values), []string{"a", "b", "c"}, values)
 }
 
 func TestBoolMapEntries(t *testing.T) {

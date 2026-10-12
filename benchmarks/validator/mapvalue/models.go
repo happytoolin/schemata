@@ -6,6 +6,12 @@ type SmallValue struct {
 	Code string `json:"code" velo:"len=3"`
 }
 
+type BoundaryValue struct {
+	Code   string `json:"code" velo:"len=3"`
+	First  int64  `json:"-" velo:"-"`
+	Second int64  `json:"-" velo:"-"`
+}
+
 type LargeValue struct {
 	Code    string     `json:"code" velo:"len=3"`
 	Padding [4096]byte `json:"-" velo:"-"`
@@ -13,6 +19,10 @@ type LargeValue struct {
 
 type SmallMap struct {
 	Values map[string]SmallValue `json:"values" velo:"dive"`
+}
+
+type BoundaryMap struct {
+	Values map[string]BoundaryValue `json:"values" velo:"dive"`
 }
 
 type LargeMap struct {

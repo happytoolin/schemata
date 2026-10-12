@@ -10,6 +10,10 @@ import (
 // The map must remain unchanged during iteration.
 func OrderedMapEntries[K interface{ ~string | ~int | ~int64 }, V any](m map[K]V) iter.Seq2[K, V] {
 	return func(yield func(K, V) bool) {
+		type entry struct {
+			key   K
+			value V
+		}
 		switch len(m) {
 		case 0:
 			return
@@ -20,14 +24,32 @@ func OrderedMapEntries[K interface{ ~string | ~int | ~int64 }, V any](m map[K]V)
 				}
 			}
 		case 2:
-			var entries [2]struct {
-				key   K
-				value V
-			}
+			var entries [2]entry
 			i := 0
 			for key, value := range m {
 				entries[i].key, entries[i].value = key, value
 				i++
+			}
+			if entries[1].key < entries[0].key {
+				entries[0], entries[1] = entries[1], entries[0]
+			}
+			for _, entry := range entries {
+				if !yield(entry.key, entry.value) {
+					return
+				}
+			}
+		case 3:
+			var entries [3]entry
+			i := 0
+			for key, value := range m {
+				entries[i].key, entries[i].value = key, value
+				i++
+			}
+			if entries[1].key < entries[0].key {
+				entries[0], entries[1] = entries[1], entries[0]
+			}
+			if entries[2].key < entries[1].key {
+				entries[1], entries[2] = entries[2], entries[1]
 			}
 			if entries[1].key < entries[0].key {
 				entries[0], entries[1] = entries[1], entries[0]

@@ -15,6 +15,7 @@ func mapValueModels(size int, invalid bool) []struct {
 	model upstream.Model
 } {
 	small := &mapvalue.SmallMap{Values: make(map[string]mapvalue.SmallValue, size)}
+	boundary := &mapvalue.BoundaryMap{Values: make(map[string]mapvalue.BoundaryValue, size)}
 	large := &mapvalue.LargeMap{Values: make(map[string]mapvalue.LargeValue, size)}
 	keys := &mapvalue.LargeKeyMap{Values: make(map[string]mapvalue.LargeValue, size)}
 	for i := range size {
@@ -23,13 +24,14 @@ func mapValueModels(size int, invalid bool) []struct {
 			code = "abcd"
 		}
 		small.Values[key] = mapvalue.SmallValue{Code: code}
+		boundary.Values[key] = mapvalue.BoundaryValue{Code: code, First: int64(i), Second: int64(size - i)}
 		large.Values[key] = mapvalue.LargeValue{Code: code}
 		keys.Values[key] = mapvalue.LargeValue{Code: code}
 	}
 	return []struct {
 		name  string
 		model upstream.Model
-	}{{"small", small}, {"large", large}, {"large_key_rule", keys}}
+	}{{"small", small}, {"boundary", boundary}, {"large", large}, {"large_key_rule", keys}}
 }
 
 func TestMapValueCopyModes(t *testing.T) {
