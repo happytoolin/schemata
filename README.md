@@ -520,6 +520,7 @@ Further comparisons include checkout and partial-update requests, JSON Schema li
 | [Email and HTTP URL speed](docs/address-speed-2026-10-12.md) | Paired address timings, input tradeoffs, coverage, and parser parity checks. |
 | [Invalid email syntax speed](docs/email-reject-speed-2026-10-12.md) | Parser rejection costs, paired address inputs, and unchanged acceptance. |
 | [Sorted map key buffers](docs/map-buffer-speed-2026-10-12.md) | Paired map timings, map sizes, allocations, and issue-order checks. |
+| [Map uniqueness speed](docs/map-unique-speed-2026-10-12.md) | Pointer value timings, stack buffers, size boundaries, and nil behavior. |
 | [Current Velo comparison](docs/current-comparison-2026-09-26.md) | Fresh native and schema request measurements, feature limits, and next steps. |
 | [Interactive comparison](docs/validation-comparison.html) | Charts and tables for the recorded measurements. |
 | [Consumer and schema comparison](docs/consumer-validation.md) | Request fixtures, go-playground, Tekuri v6.0.3, and GoJSONSchema v1.2.0. |

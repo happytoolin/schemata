@@ -1,0 +1,171 @@
+{"date_utc": "2026-10-12T01:01:59.060751+00:00", "before_commit": "71c69f1", "go_version": "go version go1.27.1 darwin/arm64", "gomaxprocs": 1, "samples": 5, "benchtime": "100ms", "bench": "^BenchmarkMapPointerSizes$", "working_directory": "/Users/pacific/Developer/velo/benchmarks/validator", "order": "alternating before/after binaries, serial", "binary_sha256": {"Before": "3bb277e271243fa3cfdce5119dc28f2ea7846dcb8909de12b4c9e4f8e6492b8b", "After": "8a250b6be8be9febe4bb610ef5fc249cfbcfb727e1da718b22f7e4a99fe3a632"}}
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeMapPointerSizes/0/valid         	11490675	        10.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/0/invalid       	11773024	        10.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/1/valid         	 3323466	        36.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/1/invalid       	 3323197	        36.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/8/valid         	 1267147	        94.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/8/invalid       	 1792783	        67.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/9/valid         	  413703	       302.2 ns/op	     328 B/op	       3 allocs/op
+BenchmarkBeforeMapPointerSizes/9/invalid       	  496320	       258.9 ns/op	     328 B/op	       3 allocs/op
+BenchmarkBeforeMapPointerSizes/64/valid        	   65589	      1822 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkBeforeMapPointerSizes/64/invalid      	   77467	      1539 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkBeforeMapPointerSizes/1024/valid      	    4660	     27902 ns/op	   36944 B/op	       5 allocs/op
+BenchmarkBeforeMapPointerSizes/1024/invalid    	    5854	     22693 ns/op	   36944 B/op	       5 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterMapPointerSizes/0/valid         	60392551	         1.911 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/0/invalid       	67409404	         1.802 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/1/valid         	67444147	         1.799 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/1/invalid       	67442554	         1.810 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/8/valid         	 2678376	        47.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/8/invalid       	 2692718	        43.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/9/valid         	  445986	       301.6 ns/op	     328 B/op	       3 allocs/op
+BenchmarkAfterMapPointerSizes/9/invalid       	  484024	       255.9 ns/op	     328 B/op	       3 allocs/op
+BenchmarkAfterMapPointerSizes/64/valid        	   61584	      1884 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkAfterMapPointerSizes/64/invalid      	   85411	      1445 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkAfterMapPointerSizes/1024/valid      	    4574	     29398 ns/op	   36944 B/op	       5 allocs/op
+BenchmarkAfterMapPointerSizes/1024/invalid    	    6255	     20051 ns/op	   36944 B/op	       5 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterMapPointerSizes/0/valid         	66743941	         1.826 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/0/invalid       	69290745	         1.830 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/1/valid         	68261016	         1.787 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/1/invalid       	68275540	         1.769 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/8/valid         	 2680240	        44.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/8/invalid       	 2826926	        42.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/9/valid         	  448213	       296.7 ns/op	     328 B/op	       3 allocs/op
+BenchmarkAfterMapPointerSizes/9/invalid       	  483099	       252.9 ns/op	     328 B/op	       3 allocs/op
+BenchmarkAfterMapPointerSizes/64/valid        	   66500	      1816 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkAfterMapPointerSizes/64/invalid      	   98559	      1227 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkAfterMapPointerSizes/1024/valid      	    4681	     28082 ns/op	   36944 B/op	       5 allocs/op
+BenchmarkAfterMapPointerSizes/1024/invalid    	    6867	     19403 ns/op	   36944 B/op	       5 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeMapPointerSizes/0/valid         	11792403	        10.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/0/invalid       	12000999	        10.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/1/valid         	 3429068	        35.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/1/invalid       	 3444225	        35.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/8/valid         	 1281223	        93.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/8/invalid       	 1805368	        65.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/9/valid         	  427184	       364.1 ns/op	     328 B/op	       3 allocs/op
+BenchmarkBeforeMapPointerSizes/9/invalid       	  517176	       246.4 ns/op	     328 B/op	       3 allocs/op
+BenchmarkBeforeMapPointerSizes/64/valid        	   67677	      1795 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkBeforeMapPointerSizes/64/invalid      	   85912	      1412 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkBeforeMapPointerSizes/1024/valid      	    4513	     28474 ns/op	   36944 B/op	       5 allocs/op
+BenchmarkBeforeMapPointerSizes/1024/invalid    	    5659	     22455 ns/op	   36944 B/op	       5 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeMapPointerSizes/0/valid         	11709220	        10.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/0/invalid       	11770090	        10.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/1/valid         	 3266427	        37.20 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/1/invalid       	 3459480	        35.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/8/valid         	 1279513	        93.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/8/invalid       	 1794367	        66.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/9/valid         	  447128	       297.6 ns/op	     328 B/op	       3 allocs/op
+BenchmarkBeforeMapPointerSizes/9/invalid       	  501357	       252.6 ns/op	     328 B/op	       3 allocs/op
+BenchmarkBeforeMapPointerSizes/64/valid        	   67748	      1805 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkBeforeMapPointerSizes/64/invalid      	   85353	      1420 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkBeforeMapPointerSizes/1024/valid      	    4586	     28642 ns/op	   36944 B/op	       5 allocs/op
+BenchmarkBeforeMapPointerSizes/1024/invalid    	    8007	     17272 ns/op	   36944 B/op	       5 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterMapPointerSizes/0/valid         	67611994	         1.808 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/0/invalid       	68236755	         1.830 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/1/valid         	68371197	         1.832 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/1/invalid       	67441000	         1.813 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/8/valid         	 2430364	        46.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/8/invalid       	 2831702	        41.99 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/9/valid         	  443253	       296.5 ns/op	     328 B/op	       3 allocs/op
+BenchmarkAfterMapPointerSizes/9/invalid       	  502345	       252.0 ns/op	     328 B/op	       3 allocs/op
+BenchmarkAfterMapPointerSizes/64/valid        	   65688	      1839 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkAfterMapPointerSizes/64/invalid      	   82794	      1473 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkAfterMapPointerSizes/1024/valid      	    4668	     28326 ns/op	   36944 B/op	       5 allocs/op
+BenchmarkAfterMapPointerSizes/1024/invalid    	    5644	     22789 ns/op	   36944 B/op	       5 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterMapPointerSizes/0/valid         	67056262	         1.820 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/0/invalid       	66729985	         1.792 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/1/valid         	68083483	         1.792 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/1/invalid       	68367926	         1.818 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/8/valid         	 2618526	        44.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/8/invalid       	 2811038	        43.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/9/valid         	  378474	       306.7 ns/op	     328 B/op	       3 allocs/op
+BenchmarkAfterMapPointerSizes/9/invalid       	  513524	       245.7 ns/op	     328 B/op	       3 allocs/op
+BenchmarkAfterMapPointerSizes/64/valid        	   68504	      1816 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkAfterMapPointerSizes/64/invalid      	   81930	      1440 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkAfterMapPointerSizes/1024/valid      	    4516	     28138 ns/op	   36944 B/op	       5 allocs/op
+BenchmarkAfterMapPointerSizes/1024/invalid    	    5949	     22906 ns/op	   36944 B/op	       5 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeMapPointerSizes/0/valid         	11606071	        10.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/0/invalid       	11863617	        10.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/1/valid         	 3330619	        35.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/1/invalid       	 3438025	        35.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/8/valid         	 1284600	        93.51 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/8/invalid       	 1807437	        66.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/9/valid         	  458364	       295.3 ns/op	     328 B/op	       3 allocs/op
+BenchmarkBeforeMapPointerSizes/9/invalid       	  515804	       256.9 ns/op	     328 B/op	       3 allocs/op
+BenchmarkBeforeMapPointerSizes/64/valid        	   62388	      1770 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkBeforeMapPointerSizes/64/invalid      	   85578	      1424 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkBeforeMapPointerSizes/1024/valid      	    4753	     27523 ns/op	   36944 B/op	       5 allocs/op
+BenchmarkBeforeMapPointerSizes/1024/invalid    	    6976	     19184 ns/op	   36944 B/op	       5 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeMapPointerSizes/0/valid         	11721516	        10.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/0/invalid       	11787963	        10.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/1/valid         	 3345195	        35.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/1/invalid       	 3318663	        35.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/8/valid         	 1266560	        94.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/8/invalid       	 1795053	        66.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapPointerSizes/9/valid         	  457316	       293.2 ns/op	     328 B/op	       3 allocs/op
+BenchmarkBeforeMapPointerSizes/9/invalid       	  530307	       245.4 ns/op	     328 B/op	       3 allocs/op
+BenchmarkBeforeMapPointerSizes/64/valid        	   68148	      1759 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkBeforeMapPointerSizes/64/invalid      	   83973	      1489 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkBeforeMapPointerSizes/1024/valid      	    4671	     28114 ns/op	   36944 B/op	       5 allocs/op
+BenchmarkBeforeMapPointerSizes/1024/invalid    	    7255	     19021 ns/op	   36944 B/op	       5 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterMapPointerSizes/0/valid         	68797477	         1.798 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/0/invalid       	67977422	         1.777 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/1/valid         	68261016	         1.776 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/1/invalid       	66478899	         1.806 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/8/valid         	 2681172	        43.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/8/invalid       	 2866752	        41.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapPointerSizes/9/valid         	  454515	       300.2 ns/op	     328 B/op	       3 allocs/op
+BenchmarkAfterMapPointerSizes/9/invalid       	  485624	       262.8 ns/op	     328 B/op	       3 allocs/op
+BenchmarkAfterMapPointerSizes/64/valid        	   63800	      1900 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkAfterMapPointerSizes/64/invalid      	   89218	      1326 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkAfterMapPointerSizes/1024/valid      	    4486	     28204 ns/op	   36944 B/op	       5 allocs/op
+BenchmarkAfterMapPointerSizes/1024/invalid    	    7166	     18783 ns/op	   36944 B/op	       5 allocs/op
+PASS

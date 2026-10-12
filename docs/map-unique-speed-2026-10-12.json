@@ -1,0 +1,732 @@
+{
+  "date": "2026-10-12",
+  "before_commit": "71c69f1",
+  "after_commit": "9863f9d",
+  "groups": [
+    {
+      "case": "unique/invalid/Check/Velo",
+      "before": {
+        "name": "BenchmarkBeforeUpstreamMaps/unique/invalid/Check/Velo",
+        "ns": 45.37,
+        "min_ns": 44.65,
+        "max_ns": 45.66,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterUpstreamMaps/unique/invalid/Check/Velo",
+        "ns": 38.14,
+        "min_ns": 37.6,
+        "max_ns": 55.4,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.1895647614053486,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "unique/invalid/AllIssues/Velo",
+      "before": {
+        "name": "BenchmarkBeforeUpstreamMaps/unique/invalid/AllIssues/Velo",
+        "ns": 46.52,
+        "min_ns": 46.16,
+        "max_ns": 48.15,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterUpstreamMaps/unique/invalid/AllIssues/Velo",
+        "ns": 40.04,
+        "min_ns": 39.84,
+        "max_ns": 41.55,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.161838161838162,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "unique/valid/Check/Velo",
+      "before": {
+        "name": "BenchmarkBeforeUpstreamMaps/unique/valid/Check/Velo",
+        "ns": 50.1,
+        "min_ns": 49.88,
+        "max_ns": 52.63,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterUpstreamMaps/unique/valid/Check/Velo",
+        "ns": 34.67,
+        "min_ns": 34.53,
+        "max_ns": 34.98,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.4450533602538218,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "unique/valid/AllIssues/Velo",
+      "before": {
+        "name": "BenchmarkBeforeUpstreamMaps/unique/valid/AllIssues/Velo",
+        "ns": 51.25,
+        "min_ns": 50.65,
+        "max_ns": 56.68,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterUpstreamMaps/unique/valid/AllIssues/Velo",
+        "ns": 36.26,
+        "min_ns": 35.81,
+        "max_ns": 36.57,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.413403199117485,
+      "sample_ranges_overlap": false
+    }
+  ],
+  "inputs": [
+    {
+      "case": "TestUniqueValidation:11450:run-33",
+      "before": {
+        "name": "BenchmarkBeforeMapUniqueCases/TestUniqueValidation:11450:run-33",
+        "ns": 33.2,
+        "min_ns": 32.49,
+        "max_ns": 33.96,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapUniqueCases/TestUniqueValidation:11450:run-33",
+        "ns": 33.53,
+        "min_ns": 31.88,
+        "max_ns": 41.14,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 0.9901580674023264,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "TestUniqueValidation:11450:run-34",
+      "before": {
+        "name": "BenchmarkBeforeMapUniqueCases/TestUniqueValidation:11450:run-34",
+        "ns": 30.28,
+        "min_ns": 30.02,
+        "max_ns": 37.99,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapUniqueCases/TestUniqueValidation:11450:run-34",
+        "ns": 30.99,
+        "min_ns": 30.36,
+        "max_ns": 31.81,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 0.9770893836721524,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "TestUniqueValidation:11450:run-35",
+      "before": {
+        "name": "BenchmarkBeforeMapUniqueCases/TestUniqueValidation:11450:run-35",
+        "ns": 31.2,
+        "min_ns": 30.91,
+        "max_ns": 31.8,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapUniqueCases/TestUniqueValidation:11450:run-35",
+        "ns": 31.35,
+        "min_ns": 30.92,
+        "max_ns": 32.02,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 0.9952153110047847,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "TestUniqueValidation:11450:run-38",
+      "before": {
+        "name": "BenchmarkBeforeMapUniqueCases/TestUniqueValidation:11450:run-38",
+        "ns": 30.45,
+        "min_ns": 30.01,
+        "max_ns": 36.73,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapUniqueCases/TestUniqueValidation:11450:run-38",
+        "ns": 30.78,
+        "min_ns": 30.04,
+        "max_ns": 31.31,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 0.9892787524366471,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "TestUniqueValidation:11450:run-39",
+      "before": {
+        "name": "BenchmarkBeforeMapUniqueCases/TestUniqueValidation:11450:run-39",
+        "ns": 31.14,
+        "min_ns": 30.35,
+        "max_ns": 34.96,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapUniqueCases/TestUniqueValidation:11450:run-39",
+        "ns": 31.07,
+        "min_ns": 30.64,
+        "max_ns": 31.44,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.0022529771483746,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "TestUniqueValidation:11450:run-40",
+      "before": {
+        "name": "BenchmarkBeforeMapUniqueCases/TestUniqueValidation:11450:run-40",
+        "ns": 32.05,
+        "min_ns": 31.56,
+        "max_ns": 32.52,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapUniqueCases/TestUniqueValidation:11450:run-40",
+        "ns": 32.32,
+        "min_ns": 32.0,
+        "max_ns": 38.98,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 0.9916460396039602,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "TestUniqueValidation:11450:run-43",
+      "before": {
+        "name": "BenchmarkBeforeMapUniqueCases/TestUniqueValidation:11450:run-43",
+        "ns": 44.96,
+        "min_ns": 44.12,
+        "max_ns": 45.65,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapUniqueCases/TestUniqueValidation:11450:run-43",
+        "ns": 33.58,
+        "min_ns": 33.32,
+        "max_ns": 44.99,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.338892197736748,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "TestUniqueValidation:11450:run-44",
+      "before": {
+        "name": "BenchmarkBeforeMapUniqueCases/TestUniqueValidation:11450:run-44",
+        "ns": 55.15,
+        "min_ns": 52.0,
+        "max_ns": 56.18,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapUniqueCases/TestUniqueValidation:11450:run-44",
+        "ns": 33.56,
+        "min_ns": 32.93,
+        "max_ns": 35.43,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.6433253873659117,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "TestUniqueValidation:11450:run-45",
+      "before": {
+        "name": "BenchmarkBeforeMapUniqueCases/TestUniqueValidation:11450:run-45",
+        "ns": 39.37,
+        "min_ns": 39.16,
+        "max_ns": 41.62,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapUniqueCases/TestUniqueValidation:11450:run-45",
+        "ns": 32.39,
+        "min_ns": 31.53,
+        "max_ns": 35.49,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.2154986106823094,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "TestUniqueValidation:11450:run-46",
+      "before": {
+        "name": "BenchmarkBeforeMapUniqueCases/TestUniqueValidation:11450:run-46",
+        "ns": 47.89,
+        "min_ns": 46.92,
+        "max_ns": 48.68,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapUniqueCases/TestUniqueValidation:11450:run-46",
+        "ns": 31.57,
+        "min_ns": 31.12,
+        "max_ns": 43.11,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.5169464681659803,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "TestUniqueValidation:11450:run-47",
+      "before": {
+        "name": "BenchmarkBeforeMapUniqueCases/TestUniqueValidation:11450:run-47",
+        "ns": 50.09,
+        "min_ns": 48.71,
+        "max_ns": 53.28,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapUniqueCases/TestUniqueValidation:11450:run-47",
+        "ns": 31.51,
+        "min_ns": 31.19,
+        "max_ns": 33.82,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.5896540780704538,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "TestUniqueValidation:11450:run-48",
+      "before": {
+        "name": "BenchmarkBeforeMapUniqueCases/TestUniqueValidation:11450:run-48",
+        "ns": 58.43,
+        "min_ns": 56.85,
+        "max_ns": 61.68,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapUniqueCases/TestUniqueValidation:11450:run-48",
+        "ns": 31.23,
+        "min_ns": 30.84,
+        "max_ns": 31.43,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.8709574127441562,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "TestUniqueValidationNilPtrSlice:11666:run-1",
+      "before": {
+        "name": "BenchmarkBeforeMapUniqueCases/TestUniqueValidationNilPtrSlice:11666:run-1",
+        "ns": 34.09,
+        "min_ns": 33.07,
+        "max_ns": 37.42,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapUniqueCases/TestUniqueValidationNilPtrSlice:11666:run-1",
+        "ns": 28.28,
+        "min_ns": 27.46,
+        "max_ns": 28.47,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.2054455445544556,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "TestUniqueValidationNilPtrSlice:11674:run-1",
+      "before": {
+        "name": "BenchmarkBeforeMapUniqueCases/TestUniqueValidationNilPtrSlice:11674:run-1",
+        "ns": 34.32,
+        "min_ns": 33.01,
+        "max_ns": 35.11,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapUniqueCases/TestUniqueValidationNilPtrSlice:11674:run-1",
+        "ns": 1.831,
+        "min_ns": 1.819,
+        "max_ns": 1.892,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 18.74385581649372,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "TestUniqueValidationNilPtrSlice:11683:run-1",
+      "before": {
+        "name": "BenchmarkBeforeMapUniqueCases/TestUniqueValidationNilPtrSlice:11683:run-1",
+        "ns": 43.67,
+        "min_ns": 42.7,
+        "max_ns": 45.05,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapUniqueCases/TestUniqueValidationNilPtrSlice:11683:run-1",
+        "ns": 32.39,
+        "min_ns": 31.51,
+        "max_ns": 32.8,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.3482556344550787,
+      "sample_ranges_overlap": false
+    }
+  ],
+  "sizes": [
+    {
+      "case": "0/valid",
+      "before": {
+        "name": "BenchmarkBeforeMapPointerSizes/0/valid",
+        "ns": 10.28,
+        "min_ns": 10.21,
+        "max_ns": 10.71,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapPointerSizes/0/valid",
+        "ns": 1.82,
+        "min_ns": 1.798,
+        "max_ns": 1.911,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 5.648351648351648,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "0/invalid",
+      "before": {
+        "name": "BenchmarkBeforeMapPointerSizes/0/invalid",
+        "ns": 10.21,
+        "min_ns": 10.07,
+        "max_ns": 10.25,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapPointerSizes/0/invalid",
+        "ns": 1.802,
+        "min_ns": 1.777,
+        "max_ns": 1.83,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 5.665926748057714,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "1/valid",
+      "before": {
+        "name": "BenchmarkBeforeMapPointerSizes/1/valid",
+        "ns": 35.7,
+        "min_ns": 35.01,
+        "max_ns": 37.2,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapPointerSizes/1/valid",
+        "ns": 1.792,
+        "min_ns": 1.776,
+        "max_ns": 1.832,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 19.921875,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "1/invalid",
+      "before": {
+        "name": "BenchmarkBeforeMapPointerSizes/1/invalid",
+        "ns": 35.43,
+        "min_ns": 35.03,
+        "max_ns": 36.32,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapPointerSizes/1/invalid",
+        "ns": 1.81,
+        "min_ns": 1.769,
+        "max_ns": 1.818,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 19.574585635359114,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "8/valid",
+      "before": {
+        "name": "BenchmarkBeforeMapPointerSizes/8/valid",
+        "ns": 93.84,
+        "min_ns": 93.51,
+        "max_ns": 94.61,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapPointerSizes/8/valid",
+        "ns": 44.7,
+        "min_ns": 43.71,
+        "max_ns": 47.81,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 2.0993288590604027,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "8/invalid",
+      "before": {
+        "name": "BenchmarkBeforeMapPointerSizes/8/invalid",
+        "ns": 66.63,
+        "min_ns": 65.66,
+        "max_ns": 67.23,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapPointerSizes/8/invalid",
+        "ns": 42.58,
+        "min_ns": 41.97,
+        "max_ns": 43.08,
+        "bytes": 0.0,
+        "allocs": 0.0,
+        "samples": 5
+      },
+      "before_over_after": 1.5648191639267262,
+      "sample_ranges_overlap": false
+    },
+    {
+      "case": "9/valid",
+      "before": {
+        "name": "BenchmarkBeforeMapPointerSizes/9/valid",
+        "ns": 297.6,
+        "min_ns": 293.2,
+        "max_ns": 364.1,
+        "bytes": 328.0,
+        "allocs": 3.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapPointerSizes/9/valid",
+        "ns": 300.2,
+        "min_ns": 296.5,
+        "max_ns": 306.7,
+        "bytes": 328.0,
+        "allocs": 3.0,
+        "samples": 5
+      },
+      "before_over_after": 0.9913391072618256,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "9/invalid",
+      "before": {
+        "name": "BenchmarkBeforeMapPointerSizes/9/invalid",
+        "ns": 252.6,
+        "min_ns": 245.4,
+        "max_ns": 258.9,
+        "bytes": 328.0,
+        "allocs": 3.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapPointerSizes/9/invalid",
+        "ns": 252.9,
+        "min_ns": 245.7,
+        "max_ns": 262.8,
+        "bytes": 328.0,
+        "allocs": 3.0,
+        "samples": 5
+      },
+      "before_over_after": 0.9988137603795967,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "64/valid",
+      "before": {
+        "name": "BenchmarkBeforeMapPointerSizes/64/valid",
+        "ns": 1795.0,
+        "min_ns": 1759.0,
+        "max_ns": 1822.0,
+        "bytes": 2344.0,
+        "allocs": 3.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapPointerSizes/64/valid",
+        "ns": 1839.0,
+        "min_ns": 1816.0,
+        "max_ns": 1900.0,
+        "bytes": 2344.0,
+        "allocs": 3.0,
+        "samples": 5
+      },
+      "before_over_after": 0.9760739532354541,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "64/invalid",
+      "before": {
+        "name": "BenchmarkBeforeMapPointerSizes/64/invalid",
+        "ns": 1424.0,
+        "min_ns": 1412.0,
+        "max_ns": 1539.0,
+        "bytes": 2344.0,
+        "allocs": 3.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapPointerSizes/64/invalid",
+        "ns": 1440.0,
+        "min_ns": 1227.0,
+        "max_ns": 1473.0,
+        "bytes": 2344.0,
+        "allocs": 3.0,
+        "samples": 5
+      },
+      "before_over_after": 0.9888888888888889,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "1024/valid",
+      "before": {
+        "name": "BenchmarkBeforeMapPointerSizes/1024/valid",
+        "ns": 28114.0,
+        "min_ns": 27523.0,
+        "max_ns": 28642.0,
+        "bytes": 36944.0,
+        "allocs": 5.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapPointerSizes/1024/valid",
+        "ns": 28204.0,
+        "min_ns": 28082.0,
+        "max_ns": 29398.0,
+        "bytes": 36944.0,
+        "allocs": 5.0,
+        "samples": 5
+      },
+      "before_over_after": 0.9968089632676216,
+      "sample_ranges_overlap": true
+    },
+    {
+      "case": "1024/invalid",
+      "before": {
+        "name": "BenchmarkBeforeMapPointerSizes/1024/invalid",
+        "ns": 19184.0,
+        "min_ns": 17272.0,
+        "max_ns": 22693.0,
+        "bytes": 36944.0,
+        "allocs": 5.0,
+        "samples": 5
+      },
+      "after": {
+        "name": "BenchmarkAfterMapPointerSizes/1024/invalid",
+        "ns": 20051.0,
+        "min_ns": 18783.0,
+        "max_ns": 22906.0,
+        "bytes": 36944.0,
+        "allocs": 5.0,
+        "samples": 5
+      },
+      "before_over_after": 0.9567602613335994,
+      "sample_ranges_overlap": true
+    }
+  ],
+  "baseline_overlay": {
+    "before_commit": "71c69f1",
+    "before_runtime_sha256": {
+      "map.go": "5efc92528165f39de35831f486cfae7ddd47c5f2e74edb4917c9ef3f12d8d12b"
+    },
+    "shared_benchmark": "benchmarks/validator/map_unique_bench_test.go",
+    "shared_benchmark_sha256": "716617a67c01095d340c1fab06ffec0444649c6e8fb8e6390e088c0b6d56a970"
+  }
+}
