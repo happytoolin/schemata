@@ -42,6 +42,32 @@ func CachedIssuePath(dst []Issue, parts ...string) string {
 	return ""
 }
 
+// CachedIssuePathPair matches five fragments in dst's next unused slot.
+// It returns an empty string on a miss and does not change dst.
+func CachedIssuePathPair(dst []Issue, prefix, first, middle, second, suffix string) string {
+	if len(dst) == cap(dst) {
+		return ""
+	}
+	cached := dst[:len(dst)+1][len(dst)].Path
+	rest, ok := strings.CutPrefix(cached, prefix)
+	if !ok {
+		return ""
+	}
+	rest, ok = strings.CutPrefix(rest, first)
+	if !ok {
+		return ""
+	}
+	rest, ok = strings.CutPrefix(rest, middle)
+	if !ok {
+		return ""
+	}
+	rest, ok = strings.CutPrefix(rest, second)
+	if ok && rest == suffix {
+		return cached
+	}
+	return ""
+}
+
 // PointerIndexPair formats first/second between escaped path fragments.
 // The prefix includes the separator before first; suffix follows second.
 func PointerIndexPair(prefix, suffix string, first, second int) string {

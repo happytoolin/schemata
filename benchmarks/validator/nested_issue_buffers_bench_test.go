@@ -33,6 +33,46 @@ func TestNestedIssueBufferReuse(t *testing.T) {
 	}
 }
 
+func TestNestedMapPathPairBuffers(t *testing.T) {
+	prefix := velo.Issue{Path: "/prefix", Rule: "keep"}
+	for _, start := range []int{0, 1} {
+		dst := make([]velo.Issue, start, 8)
+		if start > 0 {
+			dst[0] = prefix
+		}
+		for _, keys := range [][2]string{{"first", "item1"}, {"first", "item1"}, {"a/~", "b/~"}, {"\xff界", "\xff名"}, {"", ""}, {"other", "other"}} {
+			model := &upstream.Captured331{Levels: map[string]upstream.Captured330{
+				keys[0]: {Items: map[string]upstream.Captured329{keys[1]: {Code: "abcd"}, "valid": {Code: "xyz"}}},
+			}}
+			want := slices.Clone(dst[:start])
+			outer := "/Levels/" + velo.EscapePointerToken(keys[0])
+			inner := outer + "/Items/" + velo.EscapePointerToken(keys[1])
+			if keys[0] == "" {
+				want = append(want, velo.Issue{Path: outer, Rule: "required"})
+			}
+			if keys[1] == "" {
+				want = append(want, velo.Issue{Path: inner, Rule: "required"})
+			}
+			want = append(want, velo.Issue{Path: inner + "/Code", Rule: "len"})
+			if model.Check() || model.Validate() != want[start] {
+				t.Fatal("acceptance or first issue changed")
+			}
+			for _, limit := range []int{-1, 0, 1, 2, 3} {
+				expected := want
+				if limit < 0 {
+					expected = want[:start]
+				} else if limit > 0 {
+					expected = want[:min(len(want), start+limit)]
+				}
+				dst = model.AppendIssues(dst[:start], limit)
+				if !slices.Equal(dst, expected) {
+					t.Fatalf("keys %q, start %d, limit %d: %v, want %v", keys, start, limit, dst, expected)
+				}
+			}
+		}
+	}
+}
+
 func BenchmarkNestedIssueBuffers(b *testing.B) {
 	first, other := nestedIssueModel("first"), nestedIssueModel("other")
 	for _, mode := range []string{"reused", "fresh", "wrong_cache", "changing_keys", "prefix", "limit", "negative_limit"} {

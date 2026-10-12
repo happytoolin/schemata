@@ -12,9 +12,11 @@ func TestCachedIssuePath(t *testing.T) {
 	for _, parts := range [][]string{
 		nil, {""}, {"/Levels/", "first", "/Items/", "item1", "/Code"},
 		{"/", "a~1b~0", "/", "\xff界"}, {"", "a", "", "b", ""},
+		{"/\xff/", "a~1b~0", "/界/", "\xff名", "/Code"},
+		{strings.Repeat("p", 4096), "first", strings.Repeat("m", 4096), "second", strings.Repeat("s", 4096)},
 	} {
 		want := strings.Join(parts, "")
-		for _, cached := range []string{"", want, want + "extra", "wrong", "\xff"} {
+		for _, cached := range []string{"", want, want + "extra", "wrong", "\xff", strings.Replace(want, "/Items/", "/Other/", 1)} {
 			storage := []Issue{{Path: "/prefix", Rule: "keep"}, {Path: cached, Rule: "old"}, {Path: "/tail", Rule: "old"}}
 			before := slices.Clone(storage)
 			for _, dst := range [][]Issue{nil, storage[:0], storage[:1], storage[:1:1], storage} {
@@ -24,6 +26,11 @@ func TestCachedIssuePath(t *testing.T) {
 				}
 				if got := CachedIssuePath(dst, parts...); got != matched {
 					t.Fatalf("parts %q, cached %q, len/cap %d/%d: %q, want %q", parts, cached, len(dst), cap(dst), got, matched)
+				}
+				if len(parts) == 5 {
+					if got := CachedIssuePathPair(dst, parts[0], parts[1], parts[2], parts[3], parts[4]); got != matched {
+						t.Fatalf("pair parts %q, cached %q: %q, want %q", parts, cached, got, matched)
+					}
 				}
 				if !slices.Equal(storage, before) {
 					t.Fatal("changed destination storage")
@@ -47,6 +54,9 @@ func FuzzCachedIssuePath(f *testing.F) {
 			}
 			if got := CachedIssuePath(dst, prefix, first, middle, second, suffix); got != matched {
 				t.Fatalf("path %q, want %q", got, matched)
+			}
+			if got := CachedIssuePathPair(dst, prefix, first, middle, second, suffix); got != matched {
+				t.Fatalf("pair path %q, want %q", got, matched)
 			}
 			if !slices.Equal(storage, before) {
 				t.Fatal("changed destination storage")

@@ -26650,7 +26650,7 @@ func (v *Captured331) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloIssuePart1 := velo.EscapePointerToken(veloKey211)
 				var veloIssuePath string
 				if len(dst) < cap(dst) {
-					veloIssuePath = velo.CachedIssuePath(dst, "/Levels/", veloIssuePart0, "/Items/", veloIssuePart1, "/Code")
+					veloIssuePath = velo.CachedIssuePathPair(dst, "/Levels/", veloIssuePart0, "/Items/", veloIssuePart1, "/Code")
 				}
 				if veloIssuePath == "" {
 					veloIssuePath = "/Levels/" + veloIssuePart0 + "/Items/" + veloIssuePart1 + "/Code"
@@ -58919,7 +58919,7 @@ func (v *Rule549) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloIssuePart1 := velo.EscapePointerToken(veloKey508)
 				var veloIssuePath string
 				if len(dst) < cap(dst) {
-					veloIssuePath = velo.CachedIssuePath(dst, "/value/", veloIssuePart0, "/Items/", veloIssuePart1, "/Code")
+					veloIssuePath = velo.CachedIssuePathPair(dst, "/value/", veloIssuePart0, "/Items/", veloIssuePart1, "/Code")
 				}
 				if veloIssuePath == "" {
 					veloIssuePath = "/value/" + veloIssuePart0 + "/Items/" + veloIssuePart1 + "/Code"

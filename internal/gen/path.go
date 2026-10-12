@@ -122,7 +122,11 @@ func (g *generator) cachedIssuePath(p pointerPath, expr string) string {
 	if keys == 1 {
 		guard += fmt.Sprintf(" && len(dst[:len(dst)+1][len(dst)].Path) == %d + len(veloIssuePart0)", x.literalBytes)
 	}
-	g.line("if %s { veloIssuePath = velo.CachedIssuePath(dst, %s) }", guard, strings.Join(terms, ", "))
+	helper := "CachedIssuePath"
+	if keys == 2 && len(terms) == 5 {
+		helper = "CachedIssuePathPair"
+	}
+	g.line("if %s { veloIssuePath = velo.%s(dst, %s) }", guard, helper, strings.Join(terms, ", "))
 	if keys == 1 && p.cache != "" {
 		g.line("if veloIssuePath == \"\" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != %d + len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == %d + len(veloIssuePart0) {", x.literalBytes, x.literalBytes)
 		g.line("veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], %s)", strings.Join(terms, ", "))
