@@ -2,6 +2,8 @@ package velo
 
 import "strings"
 
+var pointerTokenEscaper = strings.NewReplacer("~", "~0", "/", "~1")
+
 // EscapePointerToken escapes a JSON Pointer token and preserves other bytes.
 func EscapePointerToken(token string) string {
 	tilde, slash := strings.IndexByte(token, '~'), strings.IndexByte(token, '/')
@@ -14,5 +16,5 @@ func EscapePointerToken(token string) string {
 	if slash < 0 {
 		return strings.ReplaceAll(token, "~", "~0")
 	}
-	return strings.ReplaceAll(strings.ReplaceAll(token, "~", "~0"), "/", "~1")
+	return pointerTokenEscaper.Replace(token)
 }
