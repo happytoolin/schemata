@@ -2,10 +2,50 @@ package velo
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
 )
+
+func TestReuseIssuePath(t *testing.T) {
+	for _, parts := range [][]string{
+		nil, {""}, {"/Levels/", "first", "/Items/", "item1", "/Code"},
+		{"/", "a~1b~0", "/", "\xff界"}, {"", "a", "", "b", ""},
+	} {
+		want := strings.Join(parts, "")
+		for _, cached := range []string{"", want, want + "extra", "wrong", "\xff"} {
+			storage := []Issue{{Path: "/prefix", Rule: "keep"}, {Path: cached, Rule: "old"}, {Path: "/tail", Rule: "old"}}
+			before := slices.Clone(storage)
+			for _, dst := range [][]Issue{nil, storage[:0], storage[:1], storage[:1:1], storage} {
+				if got := ReuseIssuePath(dst, parts...); got != want {
+					t.Fatalf("parts %q, cached %q, len/cap %d/%d: %q, want %q", parts, cached, len(dst), cap(dst), got, want)
+				}
+				if !slices.Equal(storage, before) {
+					t.Fatal("changed destination storage")
+				}
+			}
+		}
+	}
+}
+
+func FuzzReuseIssuePath(f *testing.F) {
+	f.Add("/Levels/", "first", "/Items/", "item1", "/Code", "/Levels/first/Items/item1/Code")
+	f.Add("", "\xff", "", "~1", "", "\xff~1extra")
+	f.Fuzz(func(t *testing.T, prefix, first, middle, second, suffix, cached string) {
+		want := prefix + first + middle + second + suffix
+		storage := []Issue{{Path: "/prefix", Rule: "keep"}, {Path: cached, Rule: "old"}}
+		before := slices.Clone(storage)
+		for _, dst := range [][]Issue{nil, storage[:1], storage[:1:1]} {
+			if got := ReuseIssuePath(dst, prefix, first, middle, second, suffix); got != want {
+				t.Fatalf("path %q, want %q", got, want)
+			}
+			if !slices.Equal(storage, before) {
+				t.Fatal("changed destination storage")
+			}
+		}
+	})
+}
 
 func TestPointerIndexPair(t *testing.T) {
 	maxInt := int(^uint(0) >> 1)

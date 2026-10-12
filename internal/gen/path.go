@@ -32,6 +32,7 @@ func (p pointerPath) keyed(expr string) pointerPath {
 func (g *generator) pathExpression(p pointerPath) string {
 	var prefix, suffix string
 	var indices, terms []string
+	keys := 0
 	paired, trailing := true, false
 	for _, part := range p.parts {
 		switch {
@@ -41,6 +42,7 @@ func (g *generator) pathExpression(p pointerPath) string {
 			terms = append(terms, `"/"`, "strconv.Itoa("+part.expr+")")
 		case part.expr != "":
 			paired = false
+			keys++
 			terms = append(terms, part.expr)
 		default:
 			if len(indices) == 0 {
@@ -57,6 +59,9 @@ func (g *generator) pathExpression(p pointerPath) string {
 	}
 	if len(indices) > 0 {
 		g.needsIndex = true
+	}
+	if g.mode == "AppendIssues" && keys >= 2 && len(indices) == 0 && p.cache == "" {
+		return "velo.ReuseIssuePath(dst, " + strings.Join(terms, ", ") + ")"
 	}
 	if len(terms) == 0 {
 		return `""`
