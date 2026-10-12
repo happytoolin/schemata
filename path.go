@@ -25,19 +25,19 @@ func EscapePointerToken(token string) string {
 // CachedIssuePath returns an identical path from dst's next unused slot.
 // It returns an empty string on a miss and does not change dst.
 func CachedIssuePath(dst []Issue, parts ...string) string {
-	if len(dst) < cap(dst) {
-		cached := dst[:len(dst)+1][len(dst)].Path
-		rest := cached
-		for _, part := range parts {
-			suffix, ok := strings.CutPrefix(rest, part)
-			if !ok {
-				return ""
-			}
-			rest = suffix
+	if len(dst) == cap(dst) {
+		return ""
+	}
+	cached := dst[:len(dst)+1][len(dst)].Path
+	offset := 0
+	for _, part := range parts {
+		if len(part) > len(cached)-offset || cached[offset:offset+len(part)] != part {
+			return ""
 		}
-		if rest == "" {
-			return cached
-		}
+		offset += len(part)
+	}
+	if offset == len(cached) {
+		return cached
 	}
 	return ""
 }
