@@ -99,4 +99,20 @@ Initial after maxima include 559.2 ns for reused buffers, 908.3 ns for fresh buf
 - nested-repeat: [samples](bench-single-key-path-match-nested-repeat-2026-10-13.txt), [medians](bench-single-key-path-match-nested-repeat-2026-10-13.json), [environment](bench-single-key-path-match-nested-repeat-2026-10-13.environment.json).
 - large-check-repeat: [samples](bench-single-key-path-match-large-check-repeat-2026-10-13.txt), [medians](bench-single-key-path-match-large-check-repeat-2026-10-13.json), [environment](bench-single-key-path-match-large-check-repeat-2026-10-13.environment.json).
 
-The full matrix rebuild follows this paired decision.
+
+## Full matrix
+
+The full [coverage and speed matrix](upstream-matrix.md) is updated. All 7,680 samples produce 1,536 medians. All 371 input groups match PR #20. The builder verifies source hashes, captured records, coverage profiles, and the pinned upstream module. All 1,685 captured records and the existing acceptance and issue difference lists remain unchanged. Runtime coverage is 760/777 statements, or 97.81%, with the same 17 uncovered statements. Valid mixed map-key complete diagnostics is 14.66 ns, with zero bytes and allocations. Its range is 14.58 to 15.01 ns. Invalid is 86.31 ns, range 85.12 to 88.28 ns, with 8 reported bytes and 0 reported allocations. Mixed-input allocation counts use integer rounding. Some invalid input calls still allocate. See [full samples](bench-upstream-single-key-path-match-2026-10-13.txt), [medians](bench-upstream-single-key-path-match-2026-10-13.json), and [environment](bench-upstream-single-key-path-match-2026-10-13.environment.json).
+
+| Next slowest case | Velo ns | Bytes | Allocations | Range ns |
+| --- | ---: | ---: | ---: | --- |
+| `BenchmarkUpstreamStructs/TestKeys/invalid/AllIssues/Velo` | 86.31 | 8 | 0 | 85.12 to 88.28 |
+| `BenchmarkUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo` | 83.32 | 0 | 0 | 81.44 to 91.72 |
+| `BenchmarkUpstreamStructs/TestMapDiveValidation/invalid/AllIssues/Velo` | 80.59 | 10 | 0 | 79.14 to 82.68 |
+| `BenchmarkUpstreamMaps/dive/invalid/AllIssues/Velo` | 79.01 | 16 | 0 | 76.81 to 87.01 |
+| `BenchmarkUpstreamStructs/TestThreeLevelNestedStructs/valid/AllIssues/Velo` | 67.66 | 0 | 0 | 65.64 to 68.74 |
+| `BenchmarkUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/AllIssues/Velo` | 67.56 | 16 | 1 | 66.77 to 70.43 |
+| `BenchmarkUpstreamStructs/TestMapNestedEmptyStructs/invalid/AllIssues/Velo` | 64.26 | 0 | 0 | 63.88 to 65.61 |
+| `BenchmarkUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/AllIssues/Velo` | 60.03 | 0 | 0 | 58.93 to 67.98 |
+
+These medians select the next profile target. Full-matrix medians are not a second before-and-after comparison. Both long paired repeats establish separate faster ranges for invalid mixed map-key diagnostics. Initial and broader mixed ranges overlap. Valid mixed ranges overlap. The prefix repeat has separate faster ranges. All longer control repeats overlap. Some repeated higher medians remain. The earlier higher medians, initial separate costs, and high samples remain timing limits.

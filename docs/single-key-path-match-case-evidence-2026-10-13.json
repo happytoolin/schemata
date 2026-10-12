@@ -30,5 +30,13 @@
   "binary_sha256": {
     "before": "bd991b4623632d615040bb139baf57d22ff74725a61dccb22a60e62289a586d3",
     "after": "ac8c59b9497ba3ad9a4a0f70960b1d4dd28d042eca2a95720482316dbf3d8870"
+  },
+  "full_matrix": {
+    "samples": 7680,
+    "medians": 1536,
+    "benchmark_input_groups": 371,
+    "benchmark_input_groups_identical": true,
+    "acceptance_differences_identical": true,
+    "issue_differences_identical": true
   }
 }
