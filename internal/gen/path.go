@@ -33,6 +33,7 @@ type pointerExpression struct {
 	prefix, suffix string
 	indices, terms []string
 	paired         bool
+	literalBytes   int
 }
 
 func (p pointerPath) expression() pointerExpression {
@@ -48,6 +49,7 @@ func (p pointerPath) expression() pointerExpression {
 			x.paired = false
 			x.terms = append(x.terms, part.expr)
 		default:
+			x.literalBytes += len(part.literal)
 			if len(x.indices) == 0 {
 				x.prefix += part.literal
 			} else {
@@ -116,7 +118,11 @@ func (g *generator) cachedIssuePath(p pointerPath, expr string) string {
 		terms = append(terms, strconv.Quote(literal))
 	}
 	g.line("var veloIssuePath string")
-	g.line("if len(dst) < cap(dst) { veloIssuePath = velo.CachedIssuePath(dst, %s) }", strings.Join(terms, ", "))
+	guard := "len(dst) < cap(dst)"
+	if keys == 1 {
+		guard += fmt.Sprintf(" && len(dst[:len(dst)+1][len(dst)].Path) == %d + len(veloIssuePart0)", x.literalBytes)
+	}
+	g.line("if %s { veloIssuePath = velo.CachedIssuePath(dst, %s) }", guard, strings.Join(terms, ", "))
 	g.line("if veloIssuePath == \"\" { veloIssuePath = %s }", strings.Join(terms, "+"))
 	return "veloIssuePath"
 }

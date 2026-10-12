@@ -66,7 +66,7 @@ func (v *BoundaryMap) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		if !(veloLength5 >= 0 && veloLength5 == 3) {
 			veloIssuePart0 := velo.EscapePointerToken(veloKey4)
 			var veloIssuePath string
-			if len(dst) < cap(dst) {
+			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 13+len(veloIssuePart0) {
 				veloIssuePath = velo.CachedIssuePath(dst, "/values/", veloIssuePart0, "/code")
 			}
 			if veloIssuePath == "" {
@@ -325,7 +325,7 @@ func (v *LargeKeyMap) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		if !(veloLength18 >= 0 && veloLength18 <= 1) {
 			veloIssuePart0 := velo.EscapePointerToken(veloKey16)
 			var veloIssuePath string
-			if len(dst) < cap(dst) {
+			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 8+len(veloIssuePart0) {
 				veloIssuePath = velo.CachedIssuePath(dst, "/values/", veloIssuePart0)
 			}
 			if veloIssuePath == "" {
@@ -342,7 +342,7 @@ func (v *LargeKeyMap) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		if !(veloLength19 >= 0 && veloLength19 == 3) {
 			veloIssuePart0 := velo.EscapePointerToken(veloKey16)
 			var veloIssuePath string
-			if len(dst) < cap(dst) {
+			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 13+len(veloIssuePart0) {
 				veloIssuePath = velo.CachedIssuePath(dst, "/values/", veloIssuePart0, "/code")
 			}
 			if veloIssuePath == "" {
@@ -480,7 +480,7 @@ func (v *LargeMap) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		if !(veloLength27 >= 0 && veloLength27 == 3) {
 			veloIssuePart0 := velo.EscapePointerToken(veloKey25)
 			var veloIssuePath string
-			if len(dst) < cap(dst) {
+			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 13+len(veloIssuePart0) {
 				veloIssuePath = velo.CachedIssuePath(dst, "/values/", veloIssuePart0, "/code")
 			}
 			if veloIssuePath == "" {
@@ -683,7 +683,7 @@ func (v *SmallMap) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		if !(veloLength36 >= 0 && veloLength36 == 3) {
 			veloIssuePart0 := velo.EscapePointerToken(veloKey35)
 			var veloIssuePath string
-			if len(dst) < cap(dst) {
+			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 13+len(veloIssuePart0) {
 				veloIssuePath = velo.CachedIssuePath(dst, "/values/", veloIssuePart0, "/code")
 			}
 			if veloIssuePath == "" {
