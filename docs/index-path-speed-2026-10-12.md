@@ -112,6 +112,10 @@ Five serial 100ms samples per binary. Before and after order alternates with GOM
 
 Nested complete-struct diagnostics improve by 1.14×. Invalid standalone `gt` and the array-dive group improve by 1.13×. Their sample ranges do not overlap. Map and other complete-struct controls have overlapping ranges. Allocation counts remain unchanged. The 0/10 invalid boundary now overlaps its baseline. The valid 10/10 control measures 0.99 ns slower with disjoint ranges. Valid inputs do not call the path helper; no cause was established. All boundary results are included. Integer allocation output can round fractional allocations in captured groups to zero. Zero in those rows does not prove every case allocates nothing.
 
+## Full matrix
+
+The full refresh records 7,680 samples and 1,536 medians. All 371 captured input groups match the preceding matrix. It retains all 1,685 cases and the fixed differences. The summary includes valid and invalid issue-collection inputs and a separate ranking for complete structs.
+
 ## Earlier candidate
 
 The first generated candidate was `9432775`. It kept the first separator inside the runtime helper. Nested complete-struct issue collection improved from 198.5 to 175.2 ns per operation. Invalid `gt` improved from 92.38 to 82.01 ns. The index 0/10 boundary worsened from 41.34 to 43.91 ns with disjoint sample ranges. The final version moves that separator into the generated static prefix. All first-candidate measurements remain in `bench-index-paths-{rules,structs,maps,sizes}-2026-10-12.*`.
