@@ -204,8 +204,10 @@ func (g *generator) mapKeys(t *ast.MapType, expr string) string {
 	index := fmt.Sprintf("veloKeyIndex%d", g.serial)
 	g.serial++
 	g.line("%s := len(%s)", count, expr)
+	g.line("var %s []%s", keys, keyType)
+	g.line("if %s > 0 {", count)
 	g.line("var %s [8]%s", buffer, keyType)
-	g.line("%s := %s[:min(%s, len(%s))]", keys, buffer, count, buffer)
+	g.line("%s = %s[:min(%s, len(%s))]", keys, buffer, count, buffer)
 	g.line("if %s > len(%s) { %s = make([]%s, %s) }", count, buffer, keys, keyType, count)
 	g.line("%s := 0", index)
 	g.line("for key := range maps.Keys(%s) {", expr)
@@ -222,5 +224,6 @@ func (g *generator) mapKeys(t *ast.MapType, expr string) string {
 		g.line("slices.Sort(%s)", keys)
 		g.line("}")
 	}
+	g.line("}")
 	return keys
 }
