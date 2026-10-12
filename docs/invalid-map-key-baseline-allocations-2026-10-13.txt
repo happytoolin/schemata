@@ -1,0 +1,39 @@
+Total: 595MB
+ROUTINE ======================== github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured149).AppendIssues-range1 in /Users/pacific/Developer/velo/benchmarks/validator/upstream/velo.gen.go
+  360.01MB   360.01MB (flat, cum) 60.51% of Total
+         .          .   5286:	for veloKey22, veloValue22 := range velo.FixedKeyMapEntries(v.Test1, "testkey") {
+         .          .   5287:		_ = veloKey22
+         .          .   5288:		var veloPath22 string
+         .          .   5289:		if !(veloKey22 == "testkey") {
+         .          .   5290:			if veloPath22 == "" {
+         .          .   5291:				veloIssuePart0 := velo.EscapePointerToken(veloKey22)
+         .          .   5292:				var veloIssuePath string
+         .          .   5293:				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
+         .          .   5294:					veloIssuePath = velo.CachedIssuePath(dst, "/test1/", veloIssuePart0)
+         .          .   5295:				}
+         .          .   5296:				if veloIssuePath == "" {
+  360.01MB   360.01MB   5297:					veloIssuePath = "/test1/" + veloIssuePart0
+         .          .   5298:				}
+         .          .   5299:				veloPath22 = veloIssuePath
+         .          .   5300:			}
+         .          .   5301:			dst = append(dst, velo.Issue{Path: veloPath22, Rule: "eq"})
+         .          .   5302:			if limit > 0 && len(dst)-start >= limit {
+ROUTINE ======================== github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured149).AppendIssues-range2 in /Users/pacific/Developer/velo/benchmarks/validator/upstream/velo.gen.go
+  223.50MB   223.50MB (flat, cum) 37.56% of Total
+         .          .   5331:	for veloKey23, veloValue23 := range velo.FixedKeyMapEntries(v.Test2, 3) {
+         .          .   5332:		_ = veloKey23
+         .          .   5333:		var veloPath23 string
+         .          .   5334:		if !(veloKey23 == 3) {
+         .          .   5335:			if veloPath23 == "" {
+         .          .   5336:				veloIssuePart0 := strconv.FormatInt(int64(veloKey23), 10)
+         .          .   5337:				var veloIssuePath string
+         .          .   5338:				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
+         .          .   5339:					veloIssuePath = velo.CachedIssuePath(dst, "/test2/", veloIssuePart0)
+         .          .   5340:				}
+         .          .   5341:				if veloIssuePath == "" {
+  223.50MB   223.50MB   5342:					veloIssuePath = "/test2/" + veloIssuePart0
+         .          .   5343:				}
+         .          .   5344:				veloPath23 = veloIssuePath
+         .          .   5345:			}
+         .          .   5346:			dst = append(dst, velo.Issue{Path: veloPath23, Rule: "eq"})
+         .          .   5347:			if limit > 0 && len(dst)-start >= limit {
