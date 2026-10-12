@@ -1,0 +1,49 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo         	52471942	        88.69 ns/op	       0 B/op	       0 allocs/op
+PASS
+File: velo-map-path-length-check-after.test
+Type: cpu
+Time: 2026-10-13 00:24:20 IST
+Duration: 4.77s, Total samples = 3.92s (82.26%)
+Showing nodes accounting for 3.85s, 98.21% of 3.92s total
+Dropped 21 nodes (cum <= 0.02s)
+Showing top 35 nodes out of 43
+      flat  flat%   sum%        cum   cum%
+     1.39s 35.46% 35.46%      1.47s 37.50%  internal/runtime/maps.(*Iter).Next
+     0.32s  8.16% 43.62%      2.27s 57.91%  github.com/happytoolin/velo.OrderedMapEntries[go.shape.string,go.shape.struct { Code string "json:\"Code\" validate:\"len=3\" velo:\"len=3\"" }].1 (inline)
+     0.28s  7.14% 50.77%      0.28s  7.14%  runtime.memequal
+     0.22s  5.61% 56.38%      0.22s  5.61%  internal/chacha8rand.block
+     0.17s  4.34% 60.71%      0.17s  4.34%  github.com/happytoolin/velo.RuneLength
+     0.17s  4.34% 65.05%      3.57s 91.07%  github.com/happytoolin/velo/benchmarks/validator.benchmarkCaptured.func1
+     0.17s  4.34% 69.39%      0.96s 24.49%  github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured331).AppendIssues-range1-range1
+     0.13s  3.32% 72.70%      0.13s  3.32%  internal/bytealg.IndexByteString
+     0.11s  2.81% 75.51%      0.16s  4.08%  runtime.rand
+     0.10s  2.55% 78.06%      0.38s  9.69%  github.com/happytoolin/velo.CachedIssuePath
+     0.09s  2.30% 80.36%      2.36s 60.20%  github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured331).AppendIssues-range1
+     0.09s  2.30% 82.65%      0.25s  6.38%  internal/runtime/maps.rand
+     0.08s  2.04% 84.69%      3.39s 86.48%  github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured331).AppendIssues
+     0.08s  2.04% 86.73%      0.33s  8.42%  internal/runtime/maps.(*Iter).Init
+     0.07s  1.79% 88.52%      0.07s  1.79%  cmpbody
+     0.07s  1.79% 90.31%      0.24s  6.12%  github.com/happytoolin/velo.EscapePointerToken
+     0.04s  1.02% 91.33%      0.04s  1.02%  internal/abi.(*MapType).IndirectKey (inline)
+     0.04s  1.02% 92.35%      0.04s  1.02%  internal/runtime/maps.(*ctrlGroup).get (inline)
+     0.04s  1.02% 93.37%      0.17s  4.34%  internal/stringslite.IndexByte (inline)
+     0.03s  0.77% 94.13%      0.03s  0.77%  internal/chacha8rand.(*State).Next (inline)
+     0.03s  0.77% 94.90%      0.04s  1.02%  runtime.execute
+     0.03s  0.77% 95.66%      0.18s  4.59%  runtime.mapIterNext
+     0.02s  0.51% 96.17%      3.31s 84.44%  github.com/happytoolin/velo.OrderedMapEntries[go.shape.string,go.shape.struct { Items map[string]github.com/happytoolin/velo/benchmarks/validator/upstream.Captured329 "json:\"Items\" validate:\"dive,keys,required,endkeys\" velo:\"dive,keys,required,endkeys\"" }].func1 (inline)
+     0.02s  0.51% 96.68%      0.02s  0.51%  internal/chacha8rand.(*State).Refill
+     0.02s  0.51% 97.19%      1.67s 42.60%  runtime.mapIterStart
+     0.02s  0.51% 97.70%      0.02s  0.51%  runtime.nanotime1
+     0.02s  0.51% 98.21%      0.12s  3.06%  runtime.schedule
+         0     0% 98.21%      0.28s  7.14%  internal/stringslite.CutPrefix (inline)
+         0     0% 98.21%      0.28s  7.14%  internal/stringslite.HasPrefix (inline)
+         0     0% 98.21%      0.02s  0.51%  runtime.(*timer).unlockAndRun
+         0     0% 98.21%      0.04s  1.02%  runtime.(*timers).check
+         0     0% 98.21%      0.02s  0.51%  runtime.(*timers).run
+         0     0% 98.21%      0.05s  1.28%  runtime.findRunnable
+         0     0% 98.21%      0.12s  3.06%  runtime.gopreempt_m
+         0     0% 98.21%      0.12s  3.06%  runtime.goschedImpl
