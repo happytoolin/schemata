@@ -159,12 +159,14 @@ func (g *generator) mapKeys(t *ast.MapType, expr string) string {
 	g.line("%s := %s[:0]", keys, buffer)
 	g.line("if len(%s) > len(%s) { %s = make([]%s, 0, len(%s)) }", expr, buffer, keys, keyType, expr)
 	g.line("for key := range maps.Keys(%s) { %s = append(%s, key) }", expr, keys, keys)
-	g.line("if len(%s) > 1 {", keys)
 	if keyType == "bool" {
-		g.line("slices.SortFunc(%s, func(a, b bool) int { if a == b { return 0 }; if !a { return -1 }; return 1 })", keys)
+		g.line("if len(%s) > 1 { slices.SortFunc(%s, func(a, b bool) int { if a == b { return 0 }; if !a { return -1 }; return 1 }) }", keys, keys)
 	} else {
+		g.line("if len(%s) == 2 {", keys)
+		g.line("if %s[1] < %s[0] { %s[0], %s[1] = %s[1], %s[0] }", keys, keys, keys, keys, keys, keys)
+		g.line("} else if len(%s) > 2 {", keys)
 		g.line("slices.Sort(%s)", keys)
+		g.line("}")
 	}
-	g.line("}")
 	return keys
 }

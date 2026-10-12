@@ -9,7 +9,7 @@ import (
 )
 
 func BenchmarkMapSizes(b *testing.B) {
-	for _, size := range []int{0, 1, 8, 9, 64, 1024} {
+	for _, size := range []int{0, 1, 2, 3, 8, 9, 64, 1024} {
 		for _, state := range []string{"valid", "invalid"} {
 			model := &rules.MapEntries{Values: make(map[string]string, size), Tail: "ok"}
 			for i := range size {
