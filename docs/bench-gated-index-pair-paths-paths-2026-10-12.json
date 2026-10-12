@@ -1,0 +1,1337 @@
+{
+  "source": "bench-gated-index-pair-paths-paths-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11831:run-1/Check",
+      "ns": 1.83,
+      "min_ns": 1.804,
+      "max_ns": 2.06,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11831:run-1/AllIssues",
+      "ns": 8.542,
+      "min_ns": 8.527,
+      "max_ns": 9.094,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11831:run-2/Check",
+      "ns": 1.855,
+      "min_ns": 1.797,
+      "max_ns": 2.05,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11831:run-2/AllIssues",
+      "ns": 5.182,
+      "min_ns": 4.896,
+      "max_ns": 5.864,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11831:run-3/Check",
+      "ns": 1.907,
+      "min_ns": 1.835,
+      "max_ns": 3.179,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11831:run-3/AllIssues",
+      "ns": 2.521,
+      "min_ns": 2.299,
+      "max_ns": 2.59,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11831:run-4/Check",
+      "ns": 1.845,
+      "min_ns": 1.764,
+      "max_ns": 1.921,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11831:run-4/AllIssues",
+      "ns": 5.047,
+      "min_ns": 4.881,
+      "max_ns": 6.351,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11831:run-5/Check",
+      "ns": 1.878,
+      "min_ns": 1.855,
+      "max_ns": 2.303,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11831:run-5/AllIssues",
+      "ns": 2.49,
+      "min_ns": 2.448,
+      "max_ns": 2.569,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11831:run-6/Check",
+      "ns": 1.828,
+      "min_ns": 1.802,
+      "max_ns": 1.915,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11831:run-6/AllIssues",
+      "ns": 2.661,
+      "min_ns": 2.527,
+      "max_ns": 2.707,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11831:run-7/Check",
+      "ns": 1.88,
+      "min_ns": 1.866,
+      "max_ns": 1.896,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11831:run-7/AllIssues",
+      "ns": 2.502,
+      "min_ns": 2.439,
+      "max_ns": 2.556,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11850:run-1/Check",
+      "ns": 10.24,
+      "min_ns": 10.06,
+      "max_ns": 10.38,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11850:run-1/AllIssues",
+      "ns": 52.89,
+      "min_ns": 52.07,
+      "max_ns": 54.43,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11850:run-2/Check",
+      "ns": 6.141,
+      "min_ns": 6.061,
+      "max_ns": 6.623,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11850:run-2/AllIssues",
+      "ns": 26.74,
+      "min_ns": 26.23,
+      "max_ns": 27.08,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11850:run-3/Check",
+      "ns": 1.832,
+      "min_ns": 1.796,
+      "max_ns": 1.843,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11850:run-3/AllIssues",
+      "ns": 1.904,
+      "min_ns": 1.837,
+      "max_ns": 1.945,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11850:run-4/Check",
+      "ns": 3.295,
+      "min_ns": 3.247,
+      "max_ns": 3.524,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11850:run-4/AllIssues",
+      "ns": 26.19,
+      "min_ns": 25.51,
+      "max_ns": 28.65,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11850:run-5/Check",
+      "ns": 1.852,
+      "min_ns": 1.825,
+      "max_ns": 1.899,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11850:run-5/AllIssues",
+      "ns": 1.961,
+      "min_ns": 1.873,
+      "max_ns": 2.751,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11850:run-6/Check",
+      "ns": 3.14,
+      "min_ns": 3.101,
+      "max_ns": 8.937,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11850:run-6/AllIssues",
+      "ns": 3.193,
+      "min_ns": 3.176,
+      "max_ns": 3.617,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11850:run-7/Check",
+      "ns": 1.828,
+      "min_ns": 1.795,
+      "max_ns": 1.931,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11850:run-7/AllIssues",
+      "ns": 1.898,
+      "min_ns": 1.857,
+      "max_ns": 2.064,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11856:run-1/Check",
+      "ns": 2.093,
+      "min_ns": 2.057,
+      "max_ns": 2.171,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11856:run-1/AllIssues",
+      "ns": 141.4,
+      "min_ns": 139.7,
+      "max_ns": 150.9,
+      "bytes": 40.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11856:run-2/Check",
+      "ns": 2.084,
+      "min_ns": 2.032,
+      "max_ns": 2.146,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11856:run-2/AllIssues",
+      "ns": 74.66,
+      "min_ns": 72.09,
+      "max_ns": 81.19,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11856:run-3/Check",
+      "ns": 1.822,
+      "min_ns": 1.778,
+      "max_ns": 1.9,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11856:run-3/AllIssues",
+      "ns": 1.924,
+      "min_ns": 1.84,
+      "max_ns": 5.716,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11856:run-4/Check",
+      "ns": 2.135,
+      "min_ns": 2.06,
+      "max_ns": 2.421,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11856:run-4/AllIssues",
+      "ns": 69.73,
+      "min_ns": 65.89,
+      "max_ns": 211.7,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11856:run-5/Check",
+      "ns": 1.859,
+      "min_ns": 1.84,
+      "max_ns": 2.087,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11856:run-5/AllIssues",
+      "ns": 1.903,
+      "min_ns": 1.881,
+      "max_ns": 1.928,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11856:run-6/Check",
+      "ns": 3.117,
+      "min_ns": 3.082,
+      "max_ns": 3.292,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11856:run-6/AllIssues",
+      "ns": 3.379,
+      "min_ns": 3.112,
+      "max_ns": 3.424,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11856:run-7/Check",
+      "ns": 1.847,
+      "min_ns": 1.791,
+      "max_ns": 1.924,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11856:run-7/AllIssues",
+      "ns": 1.897,
+      "min_ns": 1.887,
+      "max_ns": 1.912,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11913:run-1/Check",
+      "ns": 2.076,
+      "min_ns": 2.055,
+      "max_ns": 2.1,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11913:run-1/AllIssues",
+      "ns": 144.6,
+      "min_ns": 141.5,
+      "max_ns": 146.6,
+      "bytes": 40.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11913:run-2/Check",
+      "ns": 2.091,
+      "min_ns": 2.056,
+      "max_ns": 4.558,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11913:run-2/AllIssues",
+      "ns": 74.66,
+      "min_ns": 72.3,
+      "max_ns": 93.91,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11913:run-3/Check",
+      "ns": 1.839,
+      "min_ns": 1.793,
+      "max_ns": 1.862,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11913:run-3/AllIssues",
+      "ns": 1.897,
+      "min_ns": 1.864,
+      "max_ns": 2.194,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11913:run-4/Check",
+      "ns": 2.138,
+      "min_ns": 2.076,
+      "max_ns": 2.288,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11913:run-4/AllIssues",
+      "ns": 69.45,
+      "min_ns": 69.11,
+      "max_ns": 72.86,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11913:run-5/Check",
+      "ns": 1.875,
+      "min_ns": 1.819,
+      "max_ns": 1.932,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11913:run-5/AllIssues",
+      "ns": 1.947,
+      "min_ns": 1.887,
+      "max_ns": 1.985,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11913:run-6/Check",
+      "ns": 3.129,
+      "min_ns": 3.091,
+      "max_ns": 4.138,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11913:run-6/AllIssues",
+      "ns": 3.38,
+      "min_ns": 3.173,
+      "max_ns": 5.317,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11913:run-7/Check",
+      "ns": 1.859,
+      "min_ns": 1.843,
+      "max_ns": 2.122,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11913:run-7/AllIssues",
+      "ns": 1.974,
+      "min_ns": 1.905,
+      "max_ns": 2.231,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapPathKeys/empty/Check",
+      "ns": 24.92,
+      "min_ns": 23.89,
+      "max_ns": 26.63,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapPathKeys/empty/AllIssues",
+      "ns": 34.6,
+      "min_ns": 34.1,
+      "max_ns": 37.86,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapPathKeys/plain/Check",
+      "ns": 25.88,
+      "min_ns": 25.41,
+      "max_ns": 28.62,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapPathKeys/plain/AllIssues",
+      "ns": 61.64,
+      "min_ns": 55.65,
+      "max_ns": 68.49,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapPathKeys/slash/Check",
+      "ns": 25.89,
+      "min_ns": 24.06,
+      "max_ns": 86.12,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapPathKeys/slash/AllIssues",
+      "ns": 106.5,
+      "min_ns": 82.86,
+      "max_ns": 228.5,
+      "bytes": 24.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapPathKeys/tilde/Check",
+      "ns": 31.27,
+      "min_ns": 24.01,
+      "max_ns": 55.57,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapPathKeys/tilde/AllIssues",
+      "ns": 104.7,
+      "min_ns": 84.65,
+      "max_ns": 125.1,
+      "bytes": 24.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapPathKeys/both/Check",
+      "ns": 25.48,
+      "min_ns": 25.32,
+      "max_ns": 30.89,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapPathKeys/both/AllIssues",
+      "ns": 85.52,
+      "min_ns": 83.74,
+      "max_ns": 96.84,
+      "bytes": 40.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapPathKeys/unicode/Check",
+      "ns": 28.93,
+      "min_ns": 27.9,
+      "max_ns": 32.96,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapPathKeys/unicode/AllIssues",
+      "ns": 92.44,
+      "min_ns": 88.27,
+      "max_ns": 101.0,
+      "bytes": 24.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapPathKeys/invalid_utf8/Check",
+      "ns": 25.37,
+      "min_ns": 25.12,
+      "max_ns": 26.71,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapPathKeys/invalid_utf8/AllIssues",
+      "ns": 89.61,
+      "min_ns": 86.44,
+      "max_ns": 91.3,
+      "bytes": 24.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapPathKeys/long/Check",
+      "ns": 215.2,
+      "min_ns": 211.7,
+      "max_ns": 223.4,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapPathKeys/long/AllIssues",
+      "ns": 393.7,
+      "min_ns": 381.4,
+      "max_ns": 457.6,
+      "bytes": 704.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapPathKeys/long_escaped/Check",
+      "ns": 147.5,
+      "min_ns": 141.7,
+      "max_ns": 150.1,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapPathKeys/long_escaped/AllIssues",
+      "ns": 1303.0,
+      "min_ns": 1261.0,
+      "max_ns": 1790.0,
+      "bytes": 1984.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11831:run-1/Check",
+      "ns": 1.834,
+      "min_ns": 1.818,
+      "max_ns": 2.125,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11831:run-1/AllIssues",
+      "ns": 8.622,
+      "min_ns": 8.564,
+      "max_ns": 9.238,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11831:run-2/Check",
+      "ns": 1.837,
+      "min_ns": 1.807,
+      "max_ns": 2.17,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11831:run-2/AllIssues",
+      "ns": 5.021,
+      "min_ns": 4.96,
+      "max_ns": 5.455,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11831:run-3/Check",
+      "ns": 1.831,
+      "min_ns": 1.81,
+      "max_ns": 1.939,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11831:run-3/AllIssues",
+      "ns": 2.524,
+      "min_ns": 2.417,
+      "max_ns": 2.713,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11831:run-4/Check",
+      "ns": 1.857,
+      "min_ns": 1.842,
+      "max_ns": 1.982,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11831:run-4/AllIssues",
+      "ns": 5.055,
+      "min_ns": 4.999,
+      "max_ns": 5.32,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11831:run-5/Check",
+      "ns": 1.96,
+      "min_ns": 1.83,
+      "max_ns": 2.078,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11831:run-5/AllIssues",
+      "ns": 2.517,
+      "min_ns": 2.433,
+      "max_ns": 3.033,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11831:run-6/Check",
+      "ns": 1.858,
+      "min_ns": 1.842,
+      "max_ns": 1.994,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11831:run-6/AllIssues",
+      "ns": 2.65,
+      "min_ns": 2.624,
+      "max_ns": 2.856,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11831:run-7/Check",
+      "ns": 1.822,
+      "min_ns": 1.816,
+      "max_ns": 1.974,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11831:run-7/AllIssues",
+      "ns": 2.506,
+      "min_ns": 2.499,
+      "max_ns": 2.569,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11850:run-1/Check",
+      "ns": 10.31,
+      "min_ns": 9.996,
+      "max_ns": 11.04,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11850:run-1/AllIssues",
+      "ns": 52.95,
+      "min_ns": 51.87,
+      "max_ns": 54.59,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11850:run-2/Check",
+      "ns": 6.887,
+      "min_ns": 6.272,
+      "max_ns": 8.866,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11850:run-2/AllIssues",
+      "ns": 26.95,
+      "min_ns": 25.91,
+      "max_ns": 30.77,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11850:run-3/Check",
+      "ns": 1.85,
+      "min_ns": 1.826,
+      "max_ns": 2.138,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11850:run-3/AllIssues",
+      "ns": 1.915,
+      "min_ns": 1.858,
+      "max_ns": 2.01,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11850:run-4/Check",
+      "ns": 3.273,
+      "min_ns": 3.188,
+      "max_ns": 3.402,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11850:run-4/AllIssues",
+      "ns": 26.43,
+      "min_ns": 25.17,
+      "max_ns": 33.94,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11850:run-5/Check",
+      "ns": 1.846,
+      "min_ns": 1.815,
+      "max_ns": 1.996,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11850:run-5/AllIssues",
+      "ns": 1.887,
+      "min_ns": 1.867,
+      "max_ns": 2.011,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11850:run-6/Check",
+      "ns": 3.119,
+      "min_ns": 3.113,
+      "max_ns": 5.877,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11850:run-6/AllIssues",
+      "ns": 3.305,
+      "min_ns": 3.164,
+      "max_ns": 3.722,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11850:run-7/Check",
+      "ns": 1.841,
+      "min_ns": 1.803,
+      "max_ns": 1.937,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11850:run-7/AllIssues",
+      "ns": 1.891,
+      "min_ns": 1.84,
+      "max_ns": 1.905,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11856:run-1/Check",
+      "ns": 1.913,
+      "min_ns": 1.872,
+      "max_ns": 1.928,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11856:run-1/AllIssues",
+      "ns": 143.9,
+      "min_ns": 137.3,
+      "max_ns": 145.7,
+      "bytes": 40.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11856:run-2/Check",
+      "ns": 1.853,
+      "min_ns": 1.82,
+      "max_ns": 2.014,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11856:run-2/AllIssues",
+      "ns": 74.75,
+      "min_ns": 72.56,
+      "max_ns": 79.35,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11856:run-3/Check",
+      "ns": 1.826,
+      "min_ns": 1.807,
+      "max_ns": 1.885,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11856:run-3/AllIssues",
+      "ns": 1.889,
+      "min_ns": 1.831,
+      "max_ns": 1.948,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11856:run-4/Check",
+      "ns": 1.862,
+      "min_ns": 1.815,
+      "max_ns": 1.94,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11856:run-4/AllIssues",
+      "ns": 68.45,
+      "min_ns": 67.29,
+      "max_ns": 73.4,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11856:run-5/Check",
+      "ns": 1.837,
+      "min_ns": 1.818,
+      "max_ns": 1.851,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11856:run-5/AllIssues",
+      "ns": 1.892,
+      "min_ns": 1.868,
+      "max_ns": 1.98,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11856:run-6/Check",
+      "ns": 3.163,
+      "min_ns": 3.054,
+      "max_ns": 3.41,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11856:run-6/AllIssues",
+      "ns": 3.286,
+      "min_ns": 3.202,
+      "max_ns": 10.17,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11856:run-7/Check",
+      "ns": 1.877,
+      "min_ns": 1.798,
+      "max_ns": 1.912,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11856:run-7/AllIssues",
+      "ns": 1.926,
+      "min_ns": 1.861,
+      "max_ns": 1.955,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11913:run-1/Check",
+      "ns": 1.904,
+      "min_ns": 1.888,
+      "max_ns": 2.038,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11913:run-1/AllIssues",
+      "ns": 145.5,
+      "min_ns": 141.2,
+      "max_ns": 158.9,
+      "bytes": 40.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11913:run-2/Check",
+      "ns": 1.985,
+      "min_ns": 1.869,
+      "max_ns": 2.009,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11913:run-2/AllIssues",
+      "ns": 73.96,
+      "min_ns": 72.13,
+      "max_ns": 76.94,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11913:run-3/Check",
+      "ns": 1.856,
+      "min_ns": 1.798,
+      "max_ns": 2.324,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11913:run-3/AllIssues",
+      "ns": 1.958,
+      "min_ns": 1.849,
+      "max_ns": 7.198,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11913:run-4/Check",
+      "ns": 1.869,
+      "min_ns": 1.827,
+      "max_ns": 11.97,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11913:run-4/AllIssues",
+      "ns": 70.14,
+      "min_ns": 65.85,
+      "max_ns": 84.52,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11913:run-5/Check",
+      "ns": 1.865,
+      "min_ns": 1.808,
+      "max_ns": 2.036,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11913:run-5/AllIssues",
+      "ns": 1.939,
+      "min_ns": 1.893,
+      "max_ns": 2.312,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11913:run-6/Check",
+      "ns": 3.143,
+      "min_ns": 3.101,
+      "max_ns": 3.322,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11913:run-6/AllIssues",
+      "ns": 3.488,
+      "min_ns": 3.154,
+      "max_ns": 4.002,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11913:run-7/Check",
+      "ns": 1.888,
+      "min_ns": 1.814,
+      "max_ns": 3.331,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11913:run-7/AllIssues",
+      "ns": 1.975,
+      "min_ns": 1.881,
+      "max_ns": 2.22,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapPathKeys/empty/Check",
+      "ns": 24.3,
+      "min_ns": 23.9,
+      "max_ns": 32.55,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapPathKeys/empty/AllIssues",
+      "ns": 34.48,
+      "min_ns": 33.59,
+      "max_ns": 35.97,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapPathKeys/plain/Check",
+      "ns": 25.4,
+      "min_ns": 24.63,
+      "max_ns": 28.0,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapPathKeys/plain/AllIssues",
+      "ns": 57.79,
+      "min_ns": 57.38,
+      "max_ns": 60.27,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapPathKeys/slash/Check",
+      "ns": 24.42,
+      "min_ns": 23.87,
+      "max_ns": 25.38,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapPathKeys/slash/AllIssues",
+      "ns": 84.23,
+      "min_ns": 82.67,
+      "max_ns": 87.87,
+      "bytes": 24.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapPathKeys/tilde/Check",
+      "ns": 25.04,
+      "min_ns": 24.75,
+      "max_ns": 26.29,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapPathKeys/tilde/AllIssues",
+      "ns": 84.96,
+      "min_ns": 83.02,
+      "max_ns": 91.25,
+      "bytes": 24.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapPathKeys/both/Check",
+      "ns": 25.7,
+      "min_ns": 25.29,
+      "max_ns": 29.43,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapPathKeys/both/AllIssues",
+      "ns": 84.17,
+      "min_ns": 82.38,
+      "max_ns": 92.57,
+      "bytes": 40.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapPathKeys/unicode/Check",
+      "ns": 28.14,
+      "min_ns": 27.73,
+      "max_ns": 29.78,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapPathKeys/unicode/AllIssues",
+      "ns": 88.82,
+      "min_ns": 85.83,
+      "max_ns": 107.0,
+      "bytes": 24.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapPathKeys/invalid_utf8/Check",
+      "ns": 25.76,
+      "min_ns": 25.05,
+      "max_ns": 26.77,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapPathKeys/invalid_utf8/AllIssues",
+      "ns": 90.62,
+      "min_ns": 87.06,
+      "max_ns": 92.56,
+      "bytes": 24.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapPathKeys/long/Check",
+      "ns": 216.8,
+      "min_ns": 216.1,
+      "max_ns": 228.5,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapPathKeys/long/AllIssues",
+      "ns": 406.7,
+      "min_ns": 402.9,
+      "max_ns": 436.6,
+      "bytes": 704.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapPathKeys/long_escaped/Check",
+      "ns": 148.4,
+      "min_ns": 146.1,
+      "max_ns": 151.7,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapPathKeys/long_escaped/AllIssues",
+      "ns": 1311.0,
+      "min_ns": 1285.0,
+      "max_ns": 1476.0,
+      "bytes": 1984.0,
+      "allocs": 3.0,
+      "samples": 5
+    }
+  ]
+}

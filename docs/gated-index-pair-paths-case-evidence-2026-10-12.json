@@ -1,0 +1,16 @@
+{
+  "baseline_commit": "c3f670025daef427bb28462bd58eaed462ed1693",
+  "case_records": 1685,
+  "case_records_byte_identical": true,
+  "case_report_sha256": "5d51215e4e0c225e86514305217b4039e62f8831b16b3dcb03e1adfcdcfb89ca",
+  "native_Check_and_Validate_source_identical": 1204,
+  "nested_map_cache_methods_source_identical": true,
+  "runtime_source_identical_to_wrapper_trial": true,
+  "root_covered": 730,
+  "root_statements": 747,
+  "before_binary": "Same sealed PR #15 baseline and benchmark harness",
+  "routing": "Fresh destinations and indices >=10 call PointerIndexPair directly. Matching small-index cache uses ReusePointerIndexPair.",
+  "map_value_generated_file_source_identical": true,
+  "map_value_generated_file_sha256": "65e5d6242e954de1c0eb7fff43245856e297ef016f846b6c812f04266f3158de",
+  "existing_path_runtime_functions_source_identical": true
+}

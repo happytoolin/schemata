@@ -1,0 +1,23 @@
+{
+  "source": "bench-gated-index-pair-paths-copy-repeat-large-three-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/3/invalid_true/AllIssues",
+      "ns": 197.3,
+      "min_ns": 186.2,
+      "max_ns": 215.4,
+      "bytes": 72.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/3/invalid_true/AllIssues",
+      "ns": 189.3,
+      "min_ns": 180.0,
+      "max_ns": 228.1,
+      "bytes": 72.0,
+      "allocs": 3.0,
+      "samples": 5
+    }
+  ]
+}

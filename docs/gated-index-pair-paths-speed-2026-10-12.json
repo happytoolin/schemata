@@ -1,0 +1,2236 @@
+{
+  "baseline_commit": "c3f670025daef427bb28462bd58eaed462ed1693",
+  "candidate_commit": "5d7e966",
+  "pairs": 394,
+  "medians": 788,
+  "samples": 3940,
+  "groups": {
+    "focus": 2,
+    "ten": 1,
+    "buffers": 8,
+    "boundaries": 44,
+    "buffer-repeat": 3,
+    "check-repeat": 1,
+    "fixed": 18,
+    "structs": 22,
+    "rules": 8,
+    "copies": 168,
+    "sizes": 32,
+    "paths": 74,
+    "map-buffers": 7,
+    "copy-repeat-small": 2,
+    "copy-repeat-boundary": 1,
+    "copy-repeat-large-three": 1,
+    "copy-repeat-key-rule": 1,
+    "copy-repeat-large-nine": 1
+  },
+  "outcomes": {
+    "gain": 14,
+    "cost": 7,
+    "overlap": 373
+  },
+  "clear_gains": [
+    {
+      "group": "focus",
+      "name": "BenchmarkUpstreamStructs/TestInterfaceErrValidation/invalid/AllIssues/Velo",
+      "before_ns": 124.2,
+      "after_ns": 47.48,
+      "before_over_after": 2.6158382476832354,
+      "range_result": "gain",
+      "before_range": [
+        118.6,
+        135.3
+      ],
+      "after_range": [
+        46.04,
+        52.33
+      ],
+      "before_bytes": 96.0,
+      "after_bytes": 0.0,
+      "before_allocs": 6.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "buffers",
+      "name": "BenchmarkIndexIssueBuffers/reused",
+      "before_ns": 120.8,
+      "after_ns": 46.36,
+      "before_over_after": 2.6056945642795513,
+      "range_result": "gain",
+      "before_range": [
+        114.5,
+        140.1
+      ],
+      "after_range": [
+        44.67,
+        59.48
+      ],
+      "before_bytes": 96.0,
+      "after_bytes": 0.0,
+      "before_allocs": 6.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "buffers",
+      "name": "BenchmarkIndexIssueBuffers/prefix",
+      "before_ns": 121.9,
+      "after_ns": 47.16,
+      "before_over_after": 2.5848176420695506,
+      "range_result": "gain",
+      "before_range": [
+        117.6,
+        126.1
+      ],
+      "after_range": [
+        45.01,
+        60.42
+      ],
+      "before_bytes": 96.0,
+      "after_bytes": 0.0,
+      "before_allocs": 6.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "buffers",
+      "name": "BenchmarkIndexIssueBuffers/limit",
+      "before_ns": 40.18,
+      "after_ns": 16.66,
+      "before_over_after": 2.411764705882353,
+      "range_result": "gain",
+      "before_range": [
+        38.31,
+        42.96
+      ],
+      "after_range": [
+        15.86,
+        17.44
+      ],
+      "before_bytes": 32.0,
+      "after_bytes": 0.0,
+      "before_allocs": 2.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "boundaries",
+      "name": "BenchmarkNestedIndexPaths/0_0/invalid/AllIssues",
+      "before_ns": 21.19,
+      "after_ns": 9.673,
+      "before_over_after": 2.1906337227333816,
+      "range_result": "gain",
+      "before_range": [
+        20.9,
+        24.35
+      ],
+      "after_range": [
+        9.439,
+        17.23
+      ],
+      "before_bytes": 16.0,
+      "after_bytes": 0.0,
+      "before_allocs": 1.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "boundaries",
+      "name": "BenchmarkNestedIndexPaths/0_9/invalid/AllIssues",
+      "before_ns": 31.16,
+      "after_ns": 18.86,
+      "before_over_after": 1.6521739130434783,
+      "range_result": "gain",
+      "before_range": [
+        29.38,
+        53.96
+      ],
+      "after_range": [
+        18.08,
+        19.56
+      ],
+      "before_bytes": 16.0,
+      "after_bytes": 0.0,
+      "before_allocs": 1.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "boundaries",
+      "name": "BenchmarkNestedIndexPaths/9_9/invalid/AllIssues",
+      "before_ns": 34.5,
+      "after_ns": 23.1,
+      "before_over_after": 1.4935064935064934,
+      "range_result": "gain",
+      "before_range": [
+        33.05,
+        40.36
+      ],
+      "after_range": [
+        22.68,
+        24.34
+      ],
+      "before_bytes": 16.0,
+      "after_bytes": 0.0,
+      "before_allocs": 1.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "structs",
+      "name": "BenchmarkUpstreamStructs/TestInterfaceErrValidation/invalid/AllIssues/Velo",
+      "before_ns": 124.4,
+      "after_ns": 47.65,
+      "before_over_after": 2.6107030430220357,
+      "range_result": "gain",
+      "before_range": [
+        119.3,
+        128.6
+      ],
+      "after_range": [
+        46.67,
+        48.19
+      ],
+      "before_bytes": 96.0,
+      "after_bytes": 0.0,
+      "before_allocs": 6.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large/0/invalid_false/Validate",
+      "before_ns": 2.837,
+      "after_ns": 2.617,
+      "before_over_after": 1.0840657241115783,
+      "range_result": "gain",
+      "before_range": [
+        2.803,
+        2.885
+      ],
+      "after_range": [
+        2.572,
+        2.678
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "paths",
+      "name": "BenchmarkMapKeyCases/TestKeys:11856:run-1/Check",
+      "before_ns": 2.093,
+      "after_ns": 1.913,
+      "before_over_after": 1.094093047569263,
+      "range_result": "gain",
+      "before_range": [
+        2.057,
+        2.171
+      ],
+      "after_range": [
+        1.872,
+        1.928
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "paths",
+      "name": "BenchmarkMapKeyCases/TestKeys:11856:run-2/Check",
+      "before_ns": 2.084,
+      "after_ns": 1.853,
+      "before_over_after": 1.1246627091203454,
+      "range_result": "gain",
+      "before_range": [
+        2.032,
+        2.146
+      ],
+      "after_range": [
+        1.82,
+        2.014
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "paths",
+      "name": "BenchmarkMapKeyCases/TestKeys:11856:run-4/Check",
+      "before_ns": 2.135,
+      "after_ns": 1.862,
+      "before_over_after": 1.1466165413533833,
+      "range_result": "gain",
+      "before_range": [
+        2.06,
+        2.421
+      ],
+      "after_range": [
+        1.815,
+        1.94
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "paths",
+      "name": "BenchmarkMapKeyCases/TestKeys:11913:run-1/Check",
+      "before_ns": 2.076,
+      "after_ns": 1.904,
+      "before_over_after": 1.0903361344537816,
+      "range_result": "gain",
+      "before_range": [
+        2.055,
+        2.1
+      ],
+      "after_range": [
+        1.888,
+        2.038
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "paths",
+      "name": "BenchmarkMapKeyCases/TestKeys:11913:run-2/Check",
+      "before_ns": 2.091,
+      "after_ns": 1.985,
+      "before_over_after": 1.0534005037783376,
+      "range_result": "gain",
+      "before_range": [
+        2.056,
+        4.558
+      ],
+      "after_range": [
+        1.869,
+        2.009
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    }
+  ],
+  "costs_and_medians_above_three_percent": [
+    {
+      "group": "focus",
+      "name": "BenchmarkUpstreamStructs/TestInterfaceErrValidation/valid/AllIssues/Velo",
+      "before_ns": 5.326,
+      "after_ns": 5.518,
+      "before_over_after": 0.965204784342153,
+      "range_result": "overlap",
+      "before_range": [
+        5.261,
+        6.667
+      ],
+      "after_range": [
+        5.259,
+        6.063
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "buffers",
+      "name": "BenchmarkIndexIssueBuffers/wrong_cache",
+      "before_ns": 142.4,
+      "after_ns": 157.1,
+      "before_over_after": 0.9064290260980268,
+      "range_result": "overlap",
+      "before_range": [
+        135.4,
+        176.8
+      ],
+      "after_range": [
+        142.3,
+        186.3
+      ],
+      "before_bytes": 96.0,
+      "after_bytes": 96.0,
+      "before_allocs": 6.0,
+      "after_allocs": 6.0
+    },
+    {
+      "group": "buffers",
+      "name": "BenchmarkIndexIssueBuffers/changing_indices",
+      "before_ns": 126.2,
+      "after_ns": 142.1,
+      "before_over_after": 0.8881069669247009,
+      "range_result": "overlap",
+      "before_range": [
+        119.2,
+        144.9
+      ],
+      "after_range": [
+        125.7,
+        428.7
+      ],
+      "before_bytes": 96.0,
+      "after_bytes": 96.0,
+      "before_allocs": 6.0,
+      "after_allocs": 6.0
+    },
+    {
+      "group": "buffers",
+      "name": "BenchmarkIndexIssueBuffers/negative_limit",
+      "before_ns": 2.34,
+      "after_ns": 2.492,
+      "before_over_after": 0.9390048154093097,
+      "range_result": "overlap",
+      "before_range": [
+        2.281,
+        2.429
+      ],
+      "after_range": [
+        2.317,
+        2.987
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "buffers",
+      "name": "BenchmarkIndexIssueBuffers/full_capacity",
+      "before_ns": 280.1,
+      "after_ns": 320.1,
+      "before_over_after": 0.8750390502967823,
+      "range_result": "overlap",
+      "before_range": [
+        270.6,
+        474.2
+      ],
+      "after_range": [
+        263.9,
+        339.5
+      ],
+      "before_bytes": 576.0,
+      "after_bytes": 576.0,
+      "before_allocs": 10.0,
+      "after_allocs": 10.0
+    },
+    {
+      "group": "boundaries",
+      "name": "BenchmarkNestedIndexPaths/0_0/valid/Check",
+      "before_ns": 2.103,
+      "after_ns": 2.233,
+      "before_over_after": 0.9417823555754591,
+      "range_result": "overlap",
+      "before_range": [
+        2.047,
+        2.411
+      ],
+      "after_range": [
+        2.06,
+        8.11
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "boundaries",
+      "name": "BenchmarkNestedIndexPaths/0_0/valid/AllIssues",
+      "before_ns": 3.5,
+      "after_ns": 3.803,
+      "before_over_after": 0.9203260583749672,
+      "range_result": "overlap",
+      "before_range": [
+        3.338,
+        5.348
+      ],
+      "after_range": [
+        3.423,
+        4.511
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "boundaries",
+      "name": "BenchmarkNestedIndexPaths/0_9/valid/Check",
+      "before_ns": 5.021,
+      "after_ns": 5.297,
+      "before_over_after": 0.9478950349254295,
+      "range_result": "overlap",
+      "before_range": [
+        5.005,
+        6.432
+      ],
+      "after_range": [
+        5.046,
+        9.271
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "boundaries",
+      "name": "BenchmarkNestedIndexPaths/0_9/valid/AllIssues",
+      "before_ns": 12.08,
+      "after_ns": 13.0,
+      "before_over_after": 0.9292307692307692,
+      "range_result": "overlap",
+      "before_range": [
+        11.71,
+        13.85
+      ],
+      "after_range": [
+        11.98,
+        14.56
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "boundaries",
+      "name": "BenchmarkNestedIndexPaths/0_9/invalid/Check",
+      "before_ns": 4.925,
+      "after_ns": 5.189,
+      "before_over_after": 0.9491231451146656,
+      "range_result": "overlap",
+      "before_range": [
+        4.832,
+        5.156
+      ],
+      "after_range": [
+        4.901,
+        5.28
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "boundaries",
+      "name": "BenchmarkNestedIndexPaths/0_10/valid/Check",
+      "before_ns": 5.388,
+      "after_ns": 5.617,
+      "before_over_after": 0.9592309061776749,
+      "range_result": "overlap",
+      "before_range": [
+        5.321,
+        5.526
+      ],
+      "after_range": [
+        5.444,
+        6.734
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "boundaries",
+      "name": "BenchmarkNestedIndexPaths/0_10/valid/AllIssues",
+      "before_ns": 12.8,
+      "after_ns": 13.32,
+      "before_over_after": 0.960960960960961,
+      "range_result": "overlap",
+      "before_range": [
+        12.56,
+        13.39
+      ],
+      "after_range": [
+        12.8,
+        13.8
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "boundaries",
+      "name": "BenchmarkNestedIndexPaths/0_10/invalid/Check",
+      "before_ns": 5.216,
+      "after_ns": 5.645,
+      "before_over_after": 0.9240035429583704,
+      "range_result": "overlap",
+      "before_range": [
+        5.129,
+        5.389
+      ],
+      "after_range": [
+        5.227,
+        6.004
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "boundaries",
+      "name": "BenchmarkNestedIndexPaths/0_10/invalid/AllIssues",
+      "before_ns": 42.55,
+      "after_ns": 45.44,
+      "before_over_after": 0.9363996478873239,
+      "range_result": "overlap",
+      "before_range": [
+        41.7,
+        44.03
+      ],
+      "after_range": [
+        43.72,
+        49.46
+      ],
+      "before_bytes": 16.0,
+      "after_bytes": 16.0,
+      "before_allocs": 1.0,
+      "after_allocs": 1.0
+    },
+    {
+      "group": "boundaries",
+      "name": "BenchmarkNestedIndexPaths/10_10/valid/Check",
+      "before_ns": 8.603,
+      "after_ns": 8.98,
+      "before_over_after": 0.9580178173719376,
+      "range_result": "overlap",
+      "before_range": [
+        8.417,
+        12.75
+      ],
+      "after_range": [
+        8.723,
+        10.12
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "boundaries",
+      "name": "BenchmarkNestedIndexPaths/10_10/valid/AllIssues",
+      "before_ns": 17.48,
+      "after_ns": 19.61,
+      "before_over_after": 0.8913819479857216,
+      "range_result": "overlap",
+      "before_range": [
+        16.97,
+        43.76
+      ],
+      "after_range": [
+        17.4,
+        30.47
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "boundaries",
+      "name": "BenchmarkNestedIndexPaths/10_10/invalid/Check",
+      "before_ns": 8.152,
+      "after_ns": 8.619,
+      "before_over_after": 0.9458173802065204,
+      "range_result": "overlap",
+      "before_range": [
+        7.989,
+        12.48
+      ],
+      "after_range": [
+        8.272,
+        9.94
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "boundaries",
+      "name": "BenchmarkNestedIndexPaths/10_10/invalid/AllIssues",
+      "before_ns": 48.72,
+      "after_ns": 54.7,
+      "before_over_after": 0.8906764168190128,
+      "range_result": "overlap",
+      "before_range": [
+        48.45,
+        91.57
+      ],
+      "after_range": [
+        50.53,
+        65.44
+      ],
+      "before_bytes": 24.0,
+      "after_bytes": 24.0,
+      "before_allocs": 1.0,
+      "after_allocs": 1.0
+    },
+    {
+      "group": "boundaries",
+      "name": "BenchmarkNestedIndexPaths/0_99/valid/Check",
+      "before_ns": 44.9,
+      "after_ns": 47.05,
+      "before_over_after": 0.9543039319872476,
+      "range_result": "overlap",
+      "before_range": [
+        43.63,
+        50.15
+      ],
+      "after_range": [
+        45.82,
+        51.82
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "boundaries",
+      "name": "BenchmarkNestedIndexPaths/0_99/valid/AllIssues",
+      "before_ns": 112.4,
+      "after_ns": 116.2,
+      "before_over_after": 0.9672977624784854,
+      "range_result": "overlap",
+      "before_range": [
+        109.1,
+        113.9
+      ],
+      "after_range": [
+        110.5,
+        182.1
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "boundaries",
+      "name": "BenchmarkNestedIndexPaths/99_99/valid/Check",
+      "before_ns": 79.56,
+      "after_ns": 82.06,
+      "before_over_after": 0.9695344869607604,
+      "range_result": "overlap",
+      "before_range": [
+        77.52,
+        80.66
+      ],
+      "after_range": [
+        78.0,
+        105.3
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "boundaries",
+      "name": "BenchmarkNestedIndexPaths/0_100/valid/Check",
+      "before_ns": 40.01,
+      "after_ns": 45.87,
+      "before_over_after": 0.8722476564203183,
+      "range_result": "cost",
+      "before_range": [
+        39.69,
+        40.5
+      ],
+      "after_range": [
+        45.75,
+        64.16
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "boundaries",
+      "name": "BenchmarkNestedIndexPaths/1024_1024/valid/AllIssues",
+      "before_ns": 1676.0,
+      "after_ns": 1737.0,
+      "before_over_after": 0.9648819804260219,
+      "range_result": "overlap",
+      "before_range": [
+        1624.0,
+        2215.0
+      ],
+      "after_range": [
+        1632.0,
+        2332.0
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "check-repeat",
+      "name": "BenchmarkNestedIndexPaths/0_100/valid/Check",
+      "before_ns": 42.19,
+      "after_ns": 47.04,
+      "before_over_after": 0.8968962585034014,
+      "range_result": "overlap",
+      "before_range": [
+        41.03,
+        67.12
+      ],
+      "after_range": [
+        46.32,
+        48.49
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "fixed",
+      "name": "BenchmarkFixedMapKeys/two_keys/AllIssues",
+      "before_ns": 55.48,
+      "after_ns": 57.23,
+      "before_over_after": 0.9694216320111829,
+      "range_result": "overlap",
+      "before_range": [
+        53.28,
+        55.81
+      ],
+      "after_range": [
+        54.78,
+        67.97
+      ],
+      "before_bytes": 8.0,
+      "after_bytes": 8.0,
+      "before_allocs": 1.0,
+      "after_allocs": 1.0
+    },
+    {
+      "group": "fixed",
+      "name": "BenchmarkFixedMapKeys/three_keys/Validate",
+      "before_ns": 83.77,
+      "after_ns": 87.01,
+      "before_over_after": 0.962762900815998,
+      "range_result": "overlap",
+      "before_range": [
+        79.73,
+        121.9
+      ],
+      "after_range": [
+        82.3,
+        94.78
+      ],
+      "before_bytes": 40.0,
+      "after_bytes": 40.0,
+      "before_allocs": 2.0,
+      "after_allocs": 2.0
+    },
+    {
+      "group": "structs",
+      "name": "BenchmarkUpstreamStructs/TestInterfaceErrValidation/valid/AllIssues/Velo",
+      "before_ns": 5.223,
+      "after_ns": 5.488,
+      "before_over_after": 0.9517128279883381,
+      "range_result": "overlap",
+      "before_range": [
+        5.192,
+        5.569
+      ],
+      "after_range": [
+        5.235,
+        5.674
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "structs",
+      "name": "BenchmarkUpstreamStructs/TestKeys/invalid/AllIssues/Velo",
+      "before_ns": 109.5,
+      "after_ns": 116.7,
+      "before_over_after": 0.9383033419023136,
+      "range_result": "overlap",
+      "before_range": [
+        107.2,
+        118.6
+      ],
+      "after_range": [
+        110.5,
+        119.7
+      ],
+      "before_bytes": 26.0,
+      "after_bytes": 26.0,
+      "before_allocs": 1.0,
+      "after_allocs": 1.0
+    },
+    {
+      "group": "structs",
+      "name": "BenchmarkUpstreamStructs/TestMapNestedEmptyStructs/invalid/Check/Velo",
+      "before_ns": 29.18,
+      "after_ns": 30.42,
+      "before_over_after": 0.9592373438527284,
+      "range_result": "overlap",
+      "before_range": [
+        29.11,
+        31.88
+      ],
+      "after_range": [
+        29.54,
+        35.39
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "structs",
+      "name": "BenchmarkUpstreamStructs/TestMapNestedEmptyStructs/invalid/AllIssues/Velo",
+      "before_ns": 96.55,
+      "after_ns": 101.4,
+      "before_over_after": 0.9521696252465482,
+      "range_result": "overlap",
+      "before_range": [
+        92.52,
+        127.4
+      ],
+      "after_range": [
+        94.09,
+        114.5
+      ],
+      "before_bytes": 16.0,
+      "after_bytes": 16.0,
+      "before_allocs": 1.0,
+      "after_allocs": 1.0
+    },
+    {
+      "group": "structs",
+      "name": "BenchmarkUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/Check/Velo",
+      "before_ns": 33.16,
+      "after_ns": 34.43,
+      "before_over_after": 0.9631135637525413,
+      "range_result": "overlap",
+      "before_range": [
+        32.9,
+        34.68
+      ],
+      "after_range": [
+        33.37,
+        34.99
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "structs",
+      "name": "BenchmarkUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/AllIssues/Velo",
+      "before_ns": 34.3,
+      "after_ns": 36.7,
+      "before_over_after": 0.9346049046321524,
+      "range_result": "overlap",
+      "before_range": [
+        33.66,
+        36.02
+      ],
+      "after_range": [
+        34.23,
+        37.75
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "rules",
+      "name": "BenchmarkUpstreamRules/eq/invalid/Check/Velo",
+      "before_ns": 4.862,
+      "after_ns": 5.216,
+      "before_over_after": 0.9321319018404908,
+      "range_result": "overlap",
+      "before_range": [
+        4.621,
+        4.903
+      ],
+      "after_range": [
+        4.653,
+        9.873
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/small/0/invalid_false/Check",
+      "before_ns": 3.971,
+      "after_ns": 4.197,
+      "before_over_after": 0.9461520133428639,
+      "range_result": "overlap",
+      "before_range": [
+        3.926,
+        4.062
+      ],
+      "after_range": [
+        3.859,
+        8.844
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/boundary/0/invalid_false/Validate",
+      "before_ns": 2.321,
+      "after_ns": 2.391,
+      "before_over_after": 0.9707235466332079,
+      "range_result": "overlap",
+      "before_range": [
+        2.28,
+        2.336
+      ],
+      "after_range": [
+        2.299,
+        2.504
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large/0/invalid_true/AllIssues",
+      "before_ns": 2.577,
+      "after_ns": 2.696,
+      "before_over_after": 0.955860534124629,
+      "range_result": "overlap",
+      "before_range": [
+        2.525,
+        2.728
+      ],
+      "after_range": [
+        2.607,
+        3.728
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large/1/invalid_false/Validate",
+      "before_ns": 35.93,
+      "after_ns": 38.02,
+      "before_over_after": 0.9450289321409784,
+      "range_result": "overlap",
+      "before_range": [
+        35.72,
+        38.86
+      ],
+      "after_range": [
+        35.68,
+        38.48
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large_key_rule/1/invalid_false/AllIssues",
+      "before_ns": 69.82,
+      "after_ns": 72.07,
+      "before_over_after": 0.9687803524351325,
+      "range_result": "overlap",
+      "before_range": [
+        68.76,
+        71.06
+      ],
+      "after_range": [
+        70.43,
+        72.56
+      ],
+      "before_bytes": 16.0,
+      "after_bytes": 16.0,
+      "before_allocs": 1.0,
+      "after_allocs": 1.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/small/1/invalid_true/Validate",
+      "before_ns": 76.57,
+      "after_ns": 79.82,
+      "before_over_after": 0.9592833876221498,
+      "range_result": "overlap",
+      "before_range": [
+        74.96,
+        79.48
+      ],
+      "after_range": [
+        76.93,
+        80.98
+      ],
+      "before_bytes": 56.0,
+      "after_bytes": 56.0,
+      "before_allocs": 2.0,
+      "after_allocs": 2.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/boundary/1/invalid_true/Check",
+      "before_ns": 24.89,
+      "after_ns": 25.71,
+      "before_over_after": 0.9681057954103461,
+      "range_result": "overlap",
+      "before_range": [
+        24.04,
+        25.31
+      ],
+      "after_range": [
+        24.9,
+        26.34
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/boundary/1/invalid_true/Validate",
+      "before_ns": 77.44,
+      "after_ns": 79.98,
+      "before_over_after": 0.9682420605151287,
+      "range_result": "overlap",
+      "before_range": [
+        75.54,
+        81.59
+      ],
+      "after_range": [
+        77.47,
+        89.83
+      ],
+      "before_bytes": 56.0,
+      "after_bytes": 56.0,
+      "before_allocs": 2.0,
+      "after_allocs": 2.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/small/2/invalid_false/Validate",
+      "before_ns": 36.74,
+      "after_ns": 38.25,
+      "before_over_after": 0.9605228758169935,
+      "range_result": "overlap",
+      "before_range": [
+        36.24,
+        39.96
+      ],
+      "after_range": [
+        36.78,
+        46.37
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/small/2/invalid_false/AllIssues",
+      "before_ns": 38.54,
+      "after_ns": 40.79,
+      "before_over_after": 0.9448394214268203,
+      "range_result": "overlap",
+      "before_range": [
+        37.94,
+        40.99
+      ],
+      "after_range": [
+        38.92,
+        53.89
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/boundary/2/invalid_false/Check",
+      "before_ns": 33.17,
+      "after_ns": 34.5,
+      "before_over_after": 0.961449275362319,
+      "range_result": "overlap",
+      "before_range": [
+        32.66,
+        41.3
+      ],
+      "after_range": [
+        33.71,
+        48.56
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/boundary/2/invalid_true/Validate",
+      "before_ns": 91.26,
+      "after_ns": 92.43,
+      "before_over_after": 0.9873417721518987,
+      "range_result": "cost",
+      "before_range": [
+        89.49,
+        91.81
+      ],
+      "after_range": [
+        92.0,
+        104.5
+      ],
+      "before_bytes": 56.0,
+      "after_bytes": 56.0,
+      "before_allocs": 2.0,
+      "after_allocs": 2.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large/2/invalid_true/Check",
+      "before_ns": 24.19,
+      "after_ns": 24.99,
+      "before_over_after": 0.9679871948779513,
+      "range_result": "overlap",
+      "before_range": [
+        23.67,
+        24.61
+      ],
+      "after_range": [
+        24.34,
+        26.92
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large/2/invalid_true/Validate",
+      "before_ns": 98.88,
+      "after_ns": 105.9,
+      "before_over_after": 0.9337110481586401,
+      "range_result": "overlap",
+      "before_range": [
+        93.55,
+        103.4
+      ],
+      "after_range": [
+        97.5,
+        114.7
+      ],
+      "before_bytes": 56.0,
+      "after_bytes": 56.0,
+      "before_allocs": 2.0,
+      "after_allocs": 2.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large/2/invalid_true/AllIssues",
+      "before_ns": 117.3,
+      "after_ns": 125.4,
+      "before_over_after": 0.9354066985645932,
+      "range_result": "overlap",
+      "before_range": [
+        115.5,
+        126.9
+      ],
+      "after_range": [
+        119.5,
+        126.8
+      ],
+      "before_bytes": 48.0,
+      "after_bytes": 48.0,
+      "before_allocs": 2.0,
+      "after_allocs": 2.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/boundary/3/invalid_false/Check",
+      "before_ns": 37.66,
+      "after_ns": 38.82,
+      "before_over_after": 0.9701184956208139,
+      "range_result": "overlap",
+      "before_range": [
+        37.26,
+        39.43
+      ],
+      "after_range": [
+        37.35,
+        46.14
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/boundary/3/invalid_false/AllIssues",
+      "before_ns": 50.92,
+      "after_ns": 53.0,
+      "before_over_after": 0.9607547169811321,
+      "range_result": "overlap",
+      "before_range": [
+        49.91,
+        61.52
+      ],
+      "after_range": [
+        51.94,
+        56.76
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large_key_rule/3/invalid_false/Check",
+      "before_ns": 79.34,
+      "after_ns": 83.81,
+      "before_over_after": 0.946665075766615,
+      "range_result": "overlap",
+      "before_range": [
+        77.66,
+        86.93
+      ],
+      "after_range": [
+        78.59,
+        86.85
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/small/3/invalid_true/Check",
+      "before_ns": 24.16,
+      "after_ns": 25.59,
+      "before_over_after": 0.9441187964048456,
+      "range_result": "overlap",
+      "before_range": [
+        23.88,
+        24.6
+      ],
+      "after_range": [
+        23.76,
+        27.8
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/small/3/invalid_true/Validate",
+      "before_ns": 99.54,
+      "after_ns": 109.9,
+      "before_over_after": 0.9057324840764331,
+      "range_result": "cost",
+      "before_range": [
+        97.9,
+        101.9
+      ],
+      "after_range": [
+        103.8,
+        137.7
+      ],
+      "before_bytes": 56.0,
+      "after_bytes": 56.0,
+      "before_allocs": 2.0,
+      "after_allocs": 2.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/small/3/invalid_true/AllIssues",
+      "before_ns": 139.3,
+      "after_ns": 151.6,
+      "before_over_after": 0.9188654353562007,
+      "range_result": "cost",
+      "before_range": [
+        137.3,
+        145.4
+      ],
+      "after_range": [
+        148.7,
+        399.5
+      ],
+      "before_bytes": 72.0,
+      "after_bytes": 72.0,
+      "before_allocs": 3.0,
+      "after_allocs": 3.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/boundary/3/invalid_true/Check",
+      "before_ns": 23.82,
+      "after_ns": 24.7,
+      "before_over_after": 0.9643724696356276,
+      "range_result": "overlap",
+      "before_range": [
+        23.64,
+        24.48
+      ],
+      "after_range": [
+        23.85,
+        27.87
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/boundary/3/invalid_true/Validate",
+      "before_ns": 101.8,
+      "after_ns": 108.2,
+      "before_over_after": 0.9408502772643252,
+      "range_result": "overlap",
+      "before_range": [
+        99.99,
+        123.2
+      ],
+      "after_range": [
+        100.1,
+        112.8
+      ],
+      "before_bytes": 56.0,
+      "after_bytes": 56.0,
+      "before_allocs": 2.0,
+      "after_allocs": 2.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/boundary/3/invalid_true/AllIssues",
+      "before_ns": 143.4,
+      "after_ns": 149.1,
+      "before_over_after": 0.9617706237424548,
+      "range_result": "overlap",
+      "before_range": [
+        135.8,
+        146.1
+      ],
+      "after_range": [
+        143.0,
+        166.3
+      ],
+      "before_bytes": 72.0,
+      "after_bytes": 72.0,
+      "before_allocs": 3.0,
+      "after_allocs": 3.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large/3/invalid_true/AllIssues",
+      "before_ns": 175.9,
+      "after_ns": 180.9,
+      "before_over_after": 0.9723604201216142,
+      "range_result": "cost",
+      "before_range": [
+        169.4,
+        179.2
+      ],
+      "after_range": [
+        180.0,
+        187.7
+      ],
+      "before_bytes": 72.0,
+      "after_bytes": 72.0,
+      "before_allocs": 3.0,
+      "after_allocs": 3.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large_key_rule/3/invalid_true/Validate",
+      "before_ns": 104.2,
+      "after_ns": 111.8,
+      "before_over_after": 0.9320214669051878,
+      "range_result": "cost",
+      "before_range": [
+        102.1,
+        106.1
+      ],
+      "after_range": [
+        106.4,
+        113.9
+      ],
+      "before_bytes": 48.0,
+      "after_bytes": 48.0,
+      "before_allocs": 2.0,
+      "after_allocs": 2.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/small/8/invalid_false/AllIssues",
+      "before_ns": 163.4,
+      "after_ns": 178.6,
+      "before_over_after": 0.9148936170212767,
+      "range_result": "overlap",
+      "before_range": [
+        162.1,
+        170.4
+      ],
+      "after_range": [
+        163.3,
+        187.1
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/boundary/8/invalid_false/Check",
+      "before_ns": 45.75,
+      "after_ns": 48.94,
+      "before_over_after": 0.9348181446669391,
+      "range_result": "overlap",
+      "before_range": [
+        44.96,
+        46.97
+      ],
+      "after_range": [
+        45.46,
+        59.04
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/boundary/8/invalid_false/Validate",
+      "before_ns": 161.4,
+      "after_ns": 169.3,
+      "before_over_after": 0.9533372711163615,
+      "range_result": "overlap",
+      "before_range": [
+        159.5,
+        167.8
+      ],
+      "after_range": [
+        161.6,
+        208.7
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/boundary/8/invalid_false/AllIssues",
+      "before_ns": 165.8,
+      "after_ns": 171.6,
+      "before_over_after": 0.9662004662004663,
+      "range_result": "overlap",
+      "before_range": [
+        160.2,
+        166.3
+      ],
+      "after_range": [
+        163.9,
+        173.2
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large_key_rule/8/invalid_false/Validate",
+      "before_ns": 206.5,
+      "after_ns": 220.6,
+      "before_over_after": 0.9360834088848595,
+      "range_result": "overlap",
+      "before_range": [
+        199.2,
+        437.0
+      ],
+      "after_range": [
+        208.2,
+        234.2
+      ],
+      "before_bytes": 48.0,
+      "after_bytes": 48.0,
+      "before_allocs": 2.0,
+      "after_allocs": 2.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large_key_rule/8/invalid_false/AllIssues",
+      "before_ns": 447.8,
+      "after_ns": 479.2,
+      "before_over_after": 0.9344741235392321,
+      "range_result": "overlap",
+      "before_range": [
+        439.1,
+        529.9
+      ],
+      "after_range": [
+        446.4,
+        493.1
+      ],
+      "before_bytes": 128.0,
+      "after_bytes": 128.0,
+      "before_allocs": 8.0,
+      "after_allocs": 8.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/small/8/invalid_true/AllIssues",
+      "before_ns": 453.4,
+      "after_ns": 475.5,
+      "before_over_after": 0.9535226077812828,
+      "range_result": "overlap",
+      "before_range": [
+        434.1,
+        514.8
+      ],
+      "after_range": [
+        444.7,
+        497.2
+      ],
+      "before_bytes": 192.0,
+      "after_bytes": 192.0,
+      "before_allocs": 8.0,
+      "after_allocs": 8.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/boundary/8/invalid_true/Check",
+      "before_ns": 13.8,
+      "after_ns": 14.33,
+      "before_over_after": 0.9630146545708305,
+      "range_result": "overlap",
+      "before_range": [
+        13.36,
+        14.86
+      ],
+      "after_range": [
+        13.49,
+        14.57
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/boundary/8/invalid_true/AllIssues",
+      "before_ns": 453.8,
+      "after_ns": 498.2,
+      "before_over_after": 0.9108791649939784,
+      "range_result": "overlap",
+      "before_range": [
+        428.3,
+        457.2
+      ],
+      "after_range": [
+        452.8,
+        589.1
+      ],
+      "before_bytes": 192.0,
+      "after_bytes": 192.0,
+      "before_allocs": 8.0,
+      "after_allocs": 8.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large/8/invalid_true/Check",
+      "before_ns": 13.66,
+      "after_ns": 14.43,
+      "before_over_after": 0.9466389466389467,
+      "range_result": "overlap",
+      "before_range": [
+        13.32,
+        15.59
+      ],
+      "after_range": [
+        13.6,
+        15.31
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large/8/invalid_true/Validate",
+      "before_ns": 218.0,
+      "after_ns": 225.4,
+      "before_over_after": 0.9671694764862466,
+      "range_result": "overlap",
+      "before_range": [
+        211.8,
+        247.9
+      ],
+      "after_range": [
+        212.9,
+        231.7
+      ],
+      "before_bytes": 56.0,
+      "after_bytes": 56.0,
+      "before_allocs": 2.0,
+      "after_allocs": 2.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large/8/invalid_true/AllIssues",
+      "before_ns": 452.1,
+      "after_ns": 474.7,
+      "before_over_after": 0.952390983779229,
+      "range_result": "overlap",
+      "before_range": [
+        447.3,
+        538.7
+      ],
+      "after_range": [
+        467.8,
+        614.8
+      ],
+      "before_bytes": 192.0,
+      "after_bytes": 192.0,
+      "before_allocs": 8.0,
+      "after_allocs": 8.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large_key_rule/9/invalid_false/Validate",
+      "before_ns": 313.6,
+      "after_ns": 336.4,
+      "before_over_after": 0.9322235434007136,
+      "range_result": "overlap",
+      "before_range": [
+        296.9,
+        340.3
+      ],
+      "after_range": [
+        314.7,
+        352.0
+      ],
+      "before_bytes": 192.0,
+      "after_bytes": 192.0,
+      "before_allocs": 3.0,
+      "after_allocs": 3.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large_key_rule/9/invalid_false/AllIssues",
+      "before_ns": 613.6,
+      "after_ns": 637.2,
+      "before_over_after": 0.9629629629629629,
+      "range_result": "overlap",
+      "before_range": [
+        575.0,
+        694.8
+      ],
+      "after_range": [
+        579.9,
+        678.8
+      ],
+      "before_bytes": 288.0,
+      "after_bytes": 288.0,
+      "before_allocs": 10.0,
+      "after_allocs": 10.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/boundary/9/invalid_true/Validate",
+      "before_ns": 364.0,
+      "after_ns": 389.8,
+      "before_over_after": 0.9338122113904567,
+      "range_result": "overlap",
+      "before_range": [
+        350.5,
+        384.3
+      ],
+      "after_range": [
+        354.6,
+        421.6
+      ],
+      "before_bytes": 200.0,
+      "after_bytes": 200.0,
+      "before_allocs": 3.0,
+      "after_allocs": 3.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/boundary/9/invalid_true/AllIssues",
+      "before_ns": 629.7,
+      "after_ns": 669.3,
+      "before_over_after": 0.9408337068579113,
+      "range_result": "overlap",
+      "before_range": [
+        605.0,
+        1031.0
+      ],
+      "after_range": [
+        631.1,
+        697.5
+      ],
+      "before_bytes": 360.0,
+      "after_bytes": 360.0,
+      "before_allocs": 10.0,
+      "after_allocs": 10.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large/9/invalid_true/AllIssues",
+      "before_ns": 611.4,
+      "after_ns": 647.9,
+      "before_over_after": 0.9436641457014971,
+      "range_result": "cost",
+      "before_range": [
+        567.0,
+        623.2
+      ],
+      "after_range": [
+        623.4,
+        668.8
+      ],
+      "before_bytes": 360.0,
+      "after_bytes": 360.0,
+      "before_allocs": 10.0,
+      "after_allocs": 10.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large_key_rule/9/invalid_true/Check",
+      "before_ns": 79.19,
+      "after_ns": 82.75,
+      "before_over_after": 0.9569788519637462,
+      "range_result": "overlap",
+      "before_range": [
+        78.27,
+        81.86
+      ],
+      "after_range": [
+        77.36,
+        86.46
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large_key_rule/9/invalid_true/Validate",
+      "before_ns": 321.2,
+      "after_ns": 333.0,
+      "before_over_after": 0.9645645645645645,
+      "range_result": "overlap",
+      "before_range": [
+        317.8,
+        337.6
+      ],
+      "after_range": [
+        313.6,
+        358.5
+      ],
+      "before_bytes": 192.0,
+      "after_bytes": 192.0,
+      "before_allocs": 3.0,
+      "after_allocs": 3.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/small/64/invalid_false/AllIssues",
+      "before_ns": 3337.0,
+      "after_ns": 3442.0,
+      "before_over_after": 0.9694944799535155,
+      "range_result": "overlap",
+      "before_range": [
+        3210.0,
+        3554.0
+      ],
+      "after_range": [
+        3348.0,
+        3564.0
+      ],
+      "before_bytes": 1152.0,
+      "after_bytes": 1152.0,
+      "before_allocs": 1.0,
+      "after_allocs": 1.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large/64/invalid_false/Validate",
+      "before_ns": 3469.0,
+      "after_ns": 3656.0,
+      "before_over_after": 0.9488512035010941,
+      "range_result": "overlap",
+      "before_range": [
+        3294.0,
+        3712.0
+      ],
+      "after_range": [
+        3511.0,
+        5590.0
+      ],
+      "before_bytes": 1152.0,
+      "after_bytes": 1152.0,
+      "before_allocs": 1.0,
+      "after_allocs": 1.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large/64/invalid_false/AllIssues",
+      "before_ns": 3443.0,
+      "after_ns": 3567.0,
+      "before_over_after": 0.9652368937482478,
+      "range_result": "overlap",
+      "before_range": [
+        3329.0,
+        4379.0
+      ],
+      "after_range": [
+        3518.0,
+        12438.0
+      ],
+      "before_bytes": 1152.0,
+      "after_bytes": 1152.0,
+      "before_allocs": 1.0,
+      "after_allocs": 1.0
+    },
+    {
+      "group": "copies",
+      "name": "BenchmarkMapValueCopies/large_key_rule/64/invalid_false/Check",
+      "before_ns": 92.57,
+      "after_ns": 96.01,
+      "before_over_after": 0.9641703989167794,
+      "range_result": "overlap",
+      "before_range": [
+        91.74,
+        100.8
+      ],
+      "after_range": [
+        94.56,
+        159.0
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "sizes",
+      "name": "BenchmarkMapSizes/3/invalid/AllIssues",
+      "before_ns": 129.5,
+      "after_ns": 139.9,
+      "before_over_after": 0.9256611865618298,
+      "range_result": "overlap",
+      "before_range": [
+        126.9,
+        133.7
+      ],
+      "after_range": [
+        128.4,
+        153.6
+      ],
+      "before_bytes": 48.0,
+      "after_bytes": 48.0,
+      "before_allocs": 3.0,
+      "after_allocs": 3.0
+    },
+    {
+      "group": "sizes",
+      "name": "BenchmarkMapSizes/9/valid/AllIssues",
+      "before_ns": 380.1,
+      "after_ns": 395.7,
+      "before_over_after": 0.9605761940864292,
+      "range_result": "overlap",
+      "before_range": [
+        365.1,
+        418.6
+      ],
+      "after_range": [
+        367.7,
+        450.0
+      ],
+      "before_bytes": 144.0,
+      "after_bytes": 144.0,
+      "before_allocs": 1.0,
+      "after_allocs": 1.0
+    },
+    {
+      "group": "paths",
+      "name": "BenchmarkMapKeyCases/TestKeys:11831:run-5/Check",
+      "before_ns": 1.878,
+      "after_ns": 1.96,
+      "before_over_after": 0.9581632653061224,
+      "range_result": "overlap",
+      "before_range": [
+        1.855,
+        2.303
+      ],
+      "after_range": [
+        1.83,
+        2.078
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "paths",
+      "name": "BenchmarkMapKeyCases/TestKeys:11850:run-2/Check",
+      "before_ns": 6.141,
+      "after_ns": 6.887,
+      "before_over_after": 0.8916799767678235,
+      "range_result": "overlap",
+      "before_range": [
+        6.061,
+        6.623
+      ],
+      "after_range": [
+        6.272,
+        8.866
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "paths",
+      "name": "BenchmarkMapKeyCases/TestKeys:11850:run-6/AllIssues",
+      "before_ns": 3.193,
+      "after_ns": 3.305,
+      "before_over_after": 0.9661119515885023,
+      "range_result": "overlap",
+      "before_range": [
+        3.176,
+        3.617
+      ],
+      "after_range": [
+        3.164,
+        3.722
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "paths",
+      "name": "BenchmarkMapKeyCases/TestKeys:11913:run-3/AllIssues",
+      "before_ns": 1.897,
+      "after_ns": 1.958,
+      "before_over_after": 0.9688457609805925,
+      "range_result": "overlap",
+      "before_range": [
+        1.864,
+        2.194
+      ],
+      "after_range": [
+        1.849,
+        7.198
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "paths",
+      "name": "BenchmarkMapKeyCases/TestKeys:11913:run-6/AllIssues",
+      "before_ns": 3.38,
+      "after_ns": 3.488,
+      "before_over_after": 0.9690366972477064,
+      "range_result": "overlap",
+      "before_range": [
+        3.173,
+        5.317
+      ],
+      "after_range": [
+        3.154,
+        4.002
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "paths",
+      "name": "BenchmarkMapPathKeys/long/AllIssues",
+      "before_ns": 393.7,
+      "after_ns": 406.7,
+      "before_over_after": 0.9680354069338579,
+      "range_result": "overlap",
+      "before_range": [
+        381.4,
+        457.6
+      ],
+      "after_range": [
+        402.9,
+        436.6
+      ],
+      "before_bytes": 704.0,
+      "after_bytes": 704.0,
+      "before_allocs": 1.0,
+      "after_allocs": 1.0
+    },
+    {
+      "group": "map-buffers",
+      "name": "BenchmarkNestedIssueBuffers/reused",
+      "before_ns": 85.34,
+      "after_ns": 91.59,
+      "before_over_after": 0.9317611092914073,
+      "range_result": "overlap",
+      "before_range": [
+        82.7,
+        108.0
+      ],
+      "after_range": [
+        85.3,
+        115.9
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "map-buffers",
+      "name": "BenchmarkNestedIssueBuffers/fresh",
+      "before_ns": 134.3,
+      "after_ns": 143.6,
+      "before_over_after": 0.9352367688022285,
+      "range_result": "overlap",
+      "before_range": [
+        129.3,
+        138.1
+      ],
+      "after_range": [
+        137.8,
+        154.5
+      ],
+      "before_bytes": 64.0,
+      "after_bytes": 64.0,
+      "before_allocs": 2.0,
+      "after_allocs": 2.0
+    },
+    {
+      "group": "map-buffers",
+      "name": "BenchmarkNestedIssueBuffers/wrong_cache",
+      "before_ns": 126.2,
+      "after_ns": 130.2,
+      "before_over_after": 0.9692780337941629,
+      "range_result": "overlap",
+      "before_range": [
+        120.4,
+        144.8
+      ],
+      "after_range": [
+        124.0,
+        142.2
+      ],
+      "before_bytes": 32.0,
+      "after_bytes": 32.0,
+      "before_allocs": 1.0,
+      "after_allocs": 1.0
+    },
+    {
+      "group": "map-buffers",
+      "name": "BenchmarkNestedIssueBuffers/changing_keys",
+      "before_ns": 127.4,
+      "after_ns": 132.4,
+      "before_over_after": 0.9622356495468278,
+      "range_result": "overlap",
+      "before_range": [
+        124.8,
+        160.8
+      ],
+      "after_range": [
+        125.3,
+        181.2
+      ],
+      "before_bytes": 32.0,
+      "after_bytes": 32.0,
+      "before_allocs": 1.0,
+      "after_allocs": 1.0
+    },
+    {
+      "group": "map-buffers",
+      "name": "BenchmarkNestedIssueBuffers/negative_limit",
+      "before_ns": 3.265,
+      "after_ns": 3.366,
+      "before_over_after": 0.9699940582293524,
+      "range_result": "overlap",
+      "before_range": [
+        3.176,
+        4.424
+      ],
+      "after_range": [
+        3.11,
+        3.831
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    }
+  ],
+  "evidence": [
+    "bench-gated-index-pair-paths-focus-2026-10-12.json",
+    "bench-gated-index-pair-paths-ten-2026-10-12.json",
+    "bench-gated-index-pair-paths-buffers-2026-10-12.json",
+    "bench-gated-index-pair-paths-boundaries-2026-10-12.json",
+    "bench-gated-index-pair-paths-buffer-repeat-2026-10-12.json",
+    "bench-gated-index-pair-paths-check-repeat-2026-10-12.json",
+    "bench-gated-index-pair-paths-fixed-2026-10-12.json",
+    "bench-gated-index-pair-paths-structs-2026-10-12.json",
+    "bench-gated-index-pair-paths-rules-2026-10-12.json",
+    "bench-gated-index-pair-paths-copies-2026-10-12.json",
+    "bench-gated-index-pair-paths-sizes-2026-10-12.json",
+    "bench-gated-index-pair-paths-paths-2026-10-12.json",
+    "bench-gated-index-pair-paths-map-buffers-2026-10-12.json",
+    "bench-gated-index-pair-paths-copy-repeat-small-2026-10-12.json",
+    "bench-gated-index-pair-paths-copy-repeat-boundary-2026-10-12.json",
+    "bench-gated-index-pair-paths-copy-repeat-large-three-2026-10-12.json",
+    "bench-gated-index-pair-paths-copy-repeat-key-rule-2026-10-12.json",
+    "bench-gated-index-pair-paths-copy-repeat-large-nine-2026-10-12.json"
+  ]
+}

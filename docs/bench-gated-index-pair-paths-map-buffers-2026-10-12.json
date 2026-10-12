@@ -1,0 +1,131 @@
+{
+  "source": "bench-gated-index-pair-paths-map-buffers-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeNestedIssueBuffers/reused",
+      "ns": 85.34,
+      "min_ns": 82.7,
+      "max_ns": 108.0,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeNestedIssueBuffers/fresh",
+      "ns": 134.3,
+      "min_ns": 129.3,
+      "max_ns": 138.1,
+      "bytes": 64.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeNestedIssueBuffers/wrong_cache",
+      "ns": 126.2,
+      "min_ns": 120.4,
+      "max_ns": 144.8,
+      "bytes": 32.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeNestedIssueBuffers/changing_keys",
+      "ns": 127.4,
+      "min_ns": 124.8,
+      "max_ns": 160.8,
+      "bytes": 32.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeNestedIssueBuffers/prefix",
+      "ns": 89.94,
+      "min_ns": 86.01,
+      "max_ns": 104.3,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeNestedIssueBuffers/limit",
+      "ns": 79.89,
+      "min_ns": 76.68,
+      "max_ns": 119.2,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeNestedIssueBuffers/negative_limit",
+      "ns": 3.265,
+      "min_ns": 3.176,
+      "max_ns": 4.424,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIssueBuffers/reused",
+      "ns": 91.59,
+      "min_ns": 85.3,
+      "max_ns": 115.9,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIssueBuffers/fresh",
+      "ns": 143.6,
+      "min_ns": 137.8,
+      "max_ns": 154.5,
+      "bytes": 64.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIssueBuffers/wrong_cache",
+      "ns": 130.2,
+      "min_ns": 124.0,
+      "max_ns": 142.2,
+      "bytes": 32.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIssueBuffers/changing_keys",
+      "ns": 132.4,
+      "min_ns": 125.3,
+      "max_ns": 181.2,
+      "bytes": 32.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIssueBuffers/prefix",
+      "ns": 86.11,
+      "min_ns": 83.44,
+      "max_ns": 92.96,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIssueBuffers/limit",
+      "ns": 81.49,
+      "min_ns": 76.4,
+      "max_ns": 83.51,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIssueBuffers/negative_limit",
+      "ns": 3.366,
+      "min_ns": 3.11,
+      "max_ns": 3.831,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}
