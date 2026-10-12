@@ -1,0 +1,41 @@
+{
+  "source": "bench-fixed-key-pairs-focus-2026-10-13.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestKeys/invalid/AllIssues/Velo",
+      "ns": 93.4,
+      "min_ns": 92.81,
+      "max_ns": 93.89,
+      "bytes": 8.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestKeys/valid/AllIssues/Velo",
+      "ns": 14.86,
+      "min_ns": 14.53,
+      "max_ns": 14.9,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestKeys/invalid/AllIssues/Velo",
+      "ns": 87.29,
+      "min_ns": 85.58,
+      "max_ns": 89.76,
+      "bytes": 8.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestKeys/valid/AllIssues/Velo",
+      "ns": 18.32,
+      "min_ns": 18.14,
+      "max_ns": 19.16,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}
