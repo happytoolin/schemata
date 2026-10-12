@@ -1,0 +1,23 @@
+{
+  "source": "bench-map-key-count-check-repeat-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/2/invalid_true/Check",
+      "ns": 26.85,
+      "min_ns": 24.11,
+      "max_ns": 28.23,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/2/invalid_true/Check",
+      "ns": 25.41,
+      "min_ns": 23.97,
+      "max_ns": 27.29,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "source": "bench-map-key-count-empty-repeat-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/0/invalid_true/AllIssues",
+      "ns": 6.64,
+      "min_ns": 6.56,
+      "max_ns": 7.71,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/0/invalid_true/AllIssues",
+      "ns": 7.32,
+      "min_ns": 6.919,
+      "max_ns": 7.366,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}
