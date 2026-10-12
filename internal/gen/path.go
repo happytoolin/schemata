@@ -123,13 +123,15 @@ func (g *generator) cachedIssuePath(p pointerPath, expr string) string {
 		guard += fmt.Sprintf(" && len(dst[:len(dst)+1][len(dst)].Path) == %d + len(veloIssuePart0)", x.literalBytes)
 	}
 	helper := "CachedIssuePath"
-	if keys == 2 && len(terms) == 5 {
+	if keys == 1 && len(terms) == 2 {
+		helper = "CachedIssuePathKey"
+	} else if keys == 2 && len(terms) == 5 {
 		helper = "CachedIssuePathPair"
 	}
 	g.line("if %s { veloIssuePath = velo.%s(dst, %s) }", guard, helper, strings.Join(terms, ", "))
 	if keys == 1 && p.cache != "" {
 		g.line("if veloIssuePath == \"\" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != %d + len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == %d + len(veloIssuePart0) {", x.literalBytes, x.literalBytes)
-		g.line("veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], %s)", strings.Join(terms, ", "))
+		g.line("veloIssuePath = velo.%s(dst[:len(dst)+1], %s)", helper, strings.Join(terms, ", "))
 		g.line("}")
 	}
 	g.line("if veloIssuePath == \"\" { veloIssuePath = %s }", strings.Join(terms, "+"))

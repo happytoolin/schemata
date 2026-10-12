@@ -326,7 +326,7 @@ func (v *LargeKeyMap) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			veloIssuePart0 := velo.EscapePointerToken(veloKey16)
 			var veloIssuePath string
 			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 8+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePath(dst, "/values/", veloIssuePart0)
+				veloIssuePath = velo.CachedIssuePathKey(dst, "/values/", veloIssuePart0)
 			}
 			if veloIssuePath == "" {
 				veloIssuePath = "/values/" + veloIssuePart0

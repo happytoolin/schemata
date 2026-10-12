@@ -1,0 +1,34 @@
+{
+  "baseline_commit": "ec3506595ed6c9cb5e0567663b0cc2480c4f60f8",
+  "case_records": 1685,
+  "case_records_byte_identical": true,
+  "case_report_sha256": "5d51215e4e0c225e86514305217b4039e62f8831b16b3dcb03e1adfcdcfb89ca",
+  "check_validate_methods_byte_identical": 1300,
+  "generated_key_matcher_calls": 103,
+  "existing_runtime_function_bodies_identical": true,
+  "root_covered": 760,
+  "root_statements": 777,
+  "uncovered_blocks": [
+    "github.com/happytoolin/velo/checks.go:106.3,107.1",
+    "github.com/happytoolin/velo/checks.go:141.4,142.1",
+    "github.com/happytoolin/velo/checks.go:145.2,145.14",
+    "github.com/happytoolin/velo/checks.go:162.4,163.1",
+    "github.com/happytoolin/velo/issue.go:17.3,18.1",
+    "github.com/happytoolin/velo/schema_compile.go:40.3,41.1",
+    "github.com/happytoolin/velo/schema_compile.go:63.5,64.1",
+    "github.com/happytoolin/velo/schema_compile.go:76.5,77.1",
+    "github.com/happytoolin/velo/schema_compile.go:98.6,99.1",
+    "github.com/happytoolin/velo/schema_compile.go:103.6,104.1",
+    "github.com/happytoolin/velo/schema_compile.go:122.5,123.1",
+    "github.com/happytoolin/velo/schema_compile.go:161.5,162.1",
+    "github.com/happytoolin/velo/schema_compile.go:166.6,167.1",
+    "github.com/happytoolin/velo/schema_json.go:75.4,76.1",
+    "github.com/happytoolin/velo/schema_json.go:162.4,163.1",
+    "github.com/happytoolin/velo/schema_json.go:185.4,186.1",
+    "github.com/happytoolin/velo/schema_refs.go:48.5,49.1"
+  ],
+  "binary_sha256": {
+    "before": "bd991b4623632d615040bb139baf57d22ff74725a61dccb22a60e62289a586d3",
+    "after": "ac8c59b9497ba3ad9a4a0f70960b1d4dd28d042eca2a95720482316dbf3d8870"
+  }
+}

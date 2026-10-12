@@ -42,6 +42,20 @@ func CachedIssuePath(dst []Issue, parts ...string) string {
 	return ""
 }
 
+// CachedIssuePathKey matches an escaped prefix and key in the next unused slot.
+// It returns an empty string on a miss and does not change dst.
+func CachedIssuePathKey(dst []Issue, prefix, key string) string {
+	if len(dst) == cap(dst) {
+		return ""
+	}
+	cached := dst[:len(dst)+1][len(dst)].Path
+	if len(cached) >= len(prefix) && len(cached)-len(prefix) == len(key) &&
+		cached[:len(prefix)] == prefix && cached[len(prefix):] == key {
+		return cached
+	}
+	return ""
+}
+
 // CachedIssuePathPair matches five fragments in dst's next unused slot.
 // It returns an empty string on a miss and does not change dst.
 func CachedIssuePathPair(dst []Issue, prefix, first, middle, second, suffix string) string {

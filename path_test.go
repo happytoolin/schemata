@@ -11,6 +11,7 @@ import (
 func TestCachedIssuePath(t *testing.T) {
 	for _, parts := range [][]string{
 		nil, {""}, {"/Levels/", "first", "/Items/", "item1", "/Code"},
+		{"/test1/", "badtestkey"}, {"", ""}, {"/\xff/", "\xff界~1~0"}, {strings.Repeat("p", 4096), "key"},
 		{"/", "a~1b~0", "/", "\xff界"}, {"", "a", "", "b", ""},
 		{"/\xff/", "a~1b~0", "/界/", "\xff名", "/Code"},
 		{strings.Repeat("p", 4096), "first", strings.Repeat("m", 4096), "second", strings.Repeat("s", 4096)},
@@ -32,6 +33,11 @@ func TestCachedIssuePath(t *testing.T) {
 						t.Fatalf("pair parts %q, cached %q: %q, want %q", parts, cached, got, matched)
 					}
 				}
+				if len(parts) == 2 {
+					if got := CachedIssuePathKey(dst, parts[0], parts[1]); got != matched {
+						t.Fatalf("key parts %q, cached %q: %q, want %q", parts, cached, got, matched)
+					}
+				}
 				if !slices.Equal(storage, before) {
 					t.Fatal("changed destination storage")
 				}
@@ -43,6 +49,7 @@ func TestCachedIssuePath(t *testing.T) {
 func FuzzCachedIssuePath(f *testing.F) {
 	f.Add("/Levels/", "first", "/Items/", "item1", "/Code", "/Levels/first/Items/item1/Code")
 	f.Add("", "\xff", "", "~1", "", "\xff~1extra")
+	f.Add("/test1/", "badtestkey", "", "", "", "/test1/badtestkey")
 	f.Fuzz(func(t *testing.T, prefix, first, middle, second, suffix, cached string) {
 		want := prefix + first + middle + second + suffix
 		storage := []Issue{{Path: "/prefix", Rule: "keep"}, {Path: cached, Rule: "old"}}
@@ -57,6 +64,13 @@ func FuzzCachedIssuePath(f *testing.F) {
 			}
 			if got := CachedIssuePathPair(dst, prefix, first, middle, second, suffix); got != matched {
 				t.Fatalf("pair path %q, want %q", got, matched)
+			}
+			keyPath := ""
+			if len(dst) < cap(dst) && cached == prefix+first {
+				keyPath = cached
+			}
+			if got := CachedIssuePathKey(dst, prefix, first); got != keyPath {
+				t.Fatalf("key path %q, want %q", got, keyPath)
 			}
 			if !slices.Equal(storage, before) {
 				t.Fatal("changed destination storage")
