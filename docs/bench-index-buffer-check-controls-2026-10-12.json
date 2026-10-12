@@ -1,0 +1,113 @@
+{
+  "source": "bench-index-buffer-check-controls-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeNestedIndexPaths/0_99/valid/Check",
+      "ns": 39.57,
+      "min_ns": 39.21,
+      "max_ns": 44.04,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeNestedIndexPaths/0_99/invalid/Check",
+      "ns": 45.83,
+      "min_ns": 45.61,
+      "max_ns": 46.32,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeNestedIndexPaths/99_99/valid/Check",
+      "ns": 77.46,
+      "min_ns": 76.57,
+      "max_ns": 79.02,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeNestedIndexPaths/99_99/invalid/Check",
+      "ns": 78.32,
+      "min_ns": 77.52,
+      "max_ns": 79.68,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeNestedIndexPaths/1024_1024/valid/Check",
+      "ns": 776.0,
+      "min_ns": 765.9,
+      "max_ns": 789.5,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeNestedIndexPaths/1024_1024/invalid/Check",
+      "ns": 773.1,
+      "min_ns": 766.9,
+      "max_ns": 780.1,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIndexPaths/0_99/valid/Check",
+      "ns": 44.37,
+      "min_ns": 43.72,
+      "max_ns": 44.69,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIndexPaths/0_99/invalid/Check",
+      "ns": 45.79,
+      "min_ns": 45.39,
+      "max_ns": 46.4,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIndexPaths/99_99/valid/Check",
+      "ns": 77.3,
+      "min_ns": 76.52,
+      "max_ns": 79.24,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIndexPaths/99_99/invalid/Check",
+      "ns": 84.23,
+      "min_ns": 83.87,
+      "max_ns": 86.07,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIndexPaths/1024_1024/valid/Check",
+      "ns": 810.3,
+      "min_ns": 804.7,
+      "max_ns": 818.0,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIndexPaths/1024_1024/invalid/Check",
+      "ns": 809.8,
+      "min_ns": 804.8,
+      "max_ns": 820.9,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

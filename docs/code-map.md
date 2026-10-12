@@ -25,7 +25,7 @@ The generator emits a separate traversal for `Check`, `Validate`, and `AppendIss
 
 When key and value rules can both report errors at one map entry, `AppendIssues` creates the entry path at the first failure and reuses it. The path variable belongs to one loop iteration. A child field or index clears that reuse, because it has a different path. Valid entries do not construct paths.
 
-`path.go` escapes JSON Pointer tokens for generated string map paths and JSON Schema object paths. Plain tokens return directly. Escaped tokens share the standard-library replacement paths. Parent paths are concatenated by the caller. `PointerIndexPair` formats adjacent slice indices. Single-digit pairs share a three-byte buffer; other indices use `strconv.Itoa`.
+`path.go` escapes JSON Pointer tokens for generated string map paths and JSON Schema object paths. Plain tokens return directly. Escaped tokens share the standard-library replacement paths. Parent paths are concatenated by the caller. `PointerIndexPair` formats adjacent slice indices. Paths of up to 16 bytes with single-digit pairs use a stack buffer. Longer fragments retain concatenation with the three-byte index fragment. Other indices use `strconv.Itoa`.
 
 `address.go` checks email and HTTP URL inputs. Its fast paths accept unchanged mail dot-atoms and plain URL authorities. Invalid mail dot-atoms fail directly. The Go parsers handle IP domain literals, bracketed URL hosts, and path or fragment escapes. Query escapes keep the `net/url.Parse` policy.
 

@@ -1,0 +1,941 @@
+{
+  "source": "bench-index-buffer-helper-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/empty/0_9",
+      "ns": 16.92,
+      "min_ns": 16.18,
+      "max_ns": 19.59,
+      "bytes": 3.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/empty/9_10",
+      "ns": 22.75,
+      "min_ns": 22.23,
+      "max_ns": 25.06,
+      "bytes": 4.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/empty/100_1024",
+      "ns": 39.05,
+      "min_ns": 37.42,
+      "max_ns": 45.22,
+      "bytes": 16.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/empty/-1_9",
+      "ns": 29.69,
+      "min_ns": 28.93,
+      "max_ns": 35.13,
+      "bytes": 8.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/field/0_9",
+      "ns": 20.92,
+      "min_ns": 20.31,
+      "max_ns": 27.38,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/field/9_10",
+      "ns": 26.04,
+      "min_ns": 25.93,
+      "max_ns": 31.56,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/field/100_1024",
+      "ns": 45.81,
+      "min_ns": 44.7,
+      "max_ns": 54.19,
+      "bytes": 24.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/field/-1_9",
+      "ns": 33.73,
+      "min_ns": 33.08,
+      "max_ns": 41.02,
+      "bytes": 16.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/child/0_9",
+      "ns": 22.29,
+      "min_ns": 21.55,
+      "max_ns": 22.89,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/child/9_10",
+      "ns": 26.15,
+      "min_ns": 24.87,
+      "max_ns": 26.4,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/child/100_1024",
+      "ns": 45.2,
+      "min_ns": 44.28,
+      "max_ns": 46.75,
+      "bytes": 32.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/child/-1_9",
+      "ns": 33.23,
+      "min_ns": 31.79,
+      "max_ns": 34.23,
+      "bytes": 18.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/unicode/0_9",
+      "ns": 21.79,
+      "min_ns": 21.17,
+      "max_ns": 22.13,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/unicode/9_10",
+      "ns": 25.79,
+      "min_ns": 25.54,
+      "max_ns": 26.56,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/unicode/100_1024",
+      "ns": 46.65,
+      "min_ns": 45.86,
+      "max_ns": 47.55,
+      "bytes": 32.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/unicode/-1_9",
+      "ns": 34.45,
+      "min_ns": 34.31,
+      "max_ns": 38.74,
+      "bytes": 18.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/invalid_utf8/0_9",
+      "ns": 21.98,
+      "min_ns": 21.38,
+      "max_ns": 22.24,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/invalid_utf8/9_10",
+      "ns": 27.37,
+      "min_ns": 26.8,
+      "max_ns": 28.72,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/invalid_utf8/100_1024",
+      "ns": 47.72,
+      "min_ns": 47.14,
+      "max_ns": 49.64,
+      "bytes": 24.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/invalid_utf8/-1_9",
+      "ns": 34.44,
+      "min_ns": 34.18,
+      "max_ns": 35.45,
+      "bytes": 16.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/prefix_12/0_9",
+      "ns": 21.02,
+      "min_ns": 20.48,
+      "max_ns": 22.04,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/prefix_12/9_10",
+      "ns": 25.02,
+      "min_ns": 24.64,
+      "max_ns": 25.91,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/prefix_12/100_1024",
+      "ns": 46.32,
+      "min_ns": 45.8,
+      "max_ns": 46.94,
+      "bytes": 32.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/prefix_12/-1_9",
+      "ns": 32.89,
+      "min_ns": 32.62,
+      "max_ns": 33.3,
+      "bytes": 18.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/prefix_13/0_9",
+      "ns": 19.81,
+      "min_ns": 19.5,
+      "max_ns": 20.15,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/prefix_13/9_10",
+      "ns": 25.11,
+      "min_ns": 24.57,
+      "max_ns": 26.78,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/prefix_13/100_1024",
+      "ns": 46.6,
+      "min_ns": 44.84,
+      "max_ns": 48.12,
+      "bytes": 32.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/prefix_13/-1_9",
+      "ns": 33.44,
+      "min_ns": 33.05,
+      "max_ns": 34.41,
+      "bytes": 26.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/prefix_14/0_9",
+      "ns": 20.25,
+      "min_ns": 19.75,
+      "max_ns": 20.74,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/prefix_14/9_10",
+      "ns": 25.16,
+      "min_ns": 24.74,
+      "max_ns": 27.5,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/prefix_14/100_1024",
+      "ns": 46.0,
+      "min_ns": 44.7,
+      "max_ns": 54.89,
+      "bytes": 32.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/prefix_14/-1_9",
+      "ns": 33.63,
+      "min_ns": 33.17,
+      "max_ns": 39.21,
+      "bytes": 26.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/suffix_13/0_9",
+      "ns": 20.03,
+      "min_ns": 19.08,
+      "max_ns": 20.1,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/suffix_13/9_10",
+      "ns": 26.97,
+      "min_ns": 26.18,
+      "max_ns": 27.27,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/suffix_13/100_1024",
+      "ns": 44.83,
+      "min_ns": 44.03,
+      "max_ns": 47.18,
+      "bytes": 32.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/suffix_13/-1_9",
+      "ns": 34.51,
+      "min_ns": 32.8,
+      "max_ns": 41.59,
+      "bytes": 26.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/suffix_14/0_9",
+      "ns": 20.47,
+      "min_ns": 20.02,
+      "max_ns": 20.69,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/suffix_14/9_10",
+      "ns": 26.44,
+      "min_ns": 25.95,
+      "max_ns": 26.9,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/suffix_14/100_1024",
+      "ns": 46.27,
+      "min_ns": 44.21,
+      "max_ns": 46.65,
+      "bytes": 32.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/suffix_14/-1_9",
+      "ns": 33.84,
+      "min_ns": 33.7,
+      "max_ns": 34.7,
+      "bytes": 26.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/split_13/0_9",
+      "ns": 21.23,
+      "min_ns": 20.5,
+      "max_ns": 21.79,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/split_13/9_10",
+      "ns": 27.44,
+      "min_ns": 25.17,
+      "max_ns": 27.67,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/split_13/100_1024",
+      "ns": 45.48,
+      "min_ns": 43.98,
+      "max_ns": 45.58,
+      "bytes": 32.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/split_13/-1_9",
+      "ns": 34.39,
+      "min_ns": 33.54,
+      "max_ns": 34.88,
+      "bytes": 26.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/split_14/0_9",
+      "ns": 21.27,
+      "min_ns": 21.0,
+      "max_ns": 21.55,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/split_14/9_10",
+      "ns": 26.23,
+      "min_ns": 25.62,
+      "max_ns": 27.1,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/split_14/100_1024",
+      "ns": 44.93,
+      "min_ns": 43.59,
+      "max_ns": 45.85,
+      "bytes": 32.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/split_14/-1_9",
+      "ns": 34.83,
+      "min_ns": 34.54,
+      "max_ns": 52.55,
+      "bytes": 26.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/long/0_9",
+      "ns": 76.98,
+      "min_ns": 73.98,
+      "max_ns": 135.0,
+      "bytes": 1024.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/long/9_10",
+      "ns": 83.16,
+      "min_ns": 80.91,
+      "max_ns": 85.0,
+      "bytes": 1024.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/long/100_1024",
+      "ns": 100.4,
+      "min_ns": 99.57,
+      "max_ns": 103.2,
+      "bytes": 1032.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforePointerIndexPairs/long/-1_9",
+      "ns": 88.78,
+      "min_ns": 86.14,
+      "max_ns": 91.33,
+      "bytes": 1026.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/empty/0_9",
+      "ns": 11.88,
+      "min_ns": 11.24,
+      "max_ns": 12.35,
+      "bytes": 3.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/empty/9_10",
+      "ns": 22.83,
+      "min_ns": 22.58,
+      "max_ns": 23.33,
+      "bytes": 4.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/empty/100_1024",
+      "ns": 38.88,
+      "min_ns": 38.59,
+      "max_ns": 39.95,
+      "bytes": 16.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/empty/-1_9",
+      "ns": 29.3,
+      "min_ns": 28.21,
+      "max_ns": 29.86,
+      "bytes": 8.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/field/0_9",
+      "ns": 15.17,
+      "min_ns": 14.84,
+      "max_ns": 15.58,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/field/9_10",
+      "ns": 26.4,
+      "min_ns": 25.63,
+      "max_ns": 26.62,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/field/100_1024",
+      "ns": 44.54,
+      "min_ns": 44.29,
+      "max_ns": 46.56,
+      "bytes": 24.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/field/-1_9",
+      "ns": 33.03,
+      "min_ns": 32.55,
+      "max_ns": 33.66,
+      "bytes": 16.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/child/0_9",
+      "ns": 15.49,
+      "min_ns": 15.27,
+      "max_ns": 15.83,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/child/9_10",
+      "ns": 25.73,
+      "min_ns": 25.55,
+      "max_ns": 27.08,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/child/100_1024",
+      "ns": 44.93,
+      "min_ns": 43.67,
+      "max_ns": 46.13,
+      "bytes": 32.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/child/-1_9",
+      "ns": 33.53,
+      "min_ns": 32.87,
+      "max_ns": 34.16,
+      "bytes": 18.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/unicode/0_9",
+      "ns": 15.17,
+      "min_ns": 14.98,
+      "max_ns": 15.75,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/unicode/9_10",
+      "ns": 25.61,
+      "min_ns": 25.56,
+      "max_ns": 26.39,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/unicode/100_1024",
+      "ns": 46.46,
+      "min_ns": 44.38,
+      "max_ns": 47.31,
+      "bytes": 32.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/unicode/-1_9",
+      "ns": 34.67,
+      "min_ns": 33.99,
+      "max_ns": 34.97,
+      "bytes": 18.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/invalid_utf8/0_9",
+      "ns": 15.63,
+      "min_ns": 15.23,
+      "max_ns": 15.92,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/invalid_utf8/9_10",
+      "ns": 27.3,
+      "min_ns": 27.1,
+      "max_ns": 27.76,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/invalid_utf8/100_1024",
+      "ns": 48.34,
+      "min_ns": 46.85,
+      "max_ns": 50.8,
+      "bytes": 24.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/invalid_utf8/-1_9",
+      "ns": 34.28,
+      "min_ns": 33.69,
+      "max_ns": 34.62,
+      "bytes": 16.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/prefix_12/0_9",
+      "ns": 15.05,
+      "min_ns": 14.57,
+      "max_ns": 15.2,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/prefix_12/9_10",
+      "ns": 25.1,
+      "min_ns": 24.69,
+      "max_ns": 25.49,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/prefix_12/100_1024",
+      "ns": 45.89,
+      "min_ns": 45.52,
+      "max_ns": 47.27,
+      "bytes": 32.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/prefix_12/-1_9",
+      "ns": 33.42,
+      "min_ns": 32.91,
+      "max_ns": 33.49,
+      "bytes": 18.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/prefix_13/0_9",
+      "ns": 14.08,
+      "min_ns": 13.73,
+      "max_ns": 14.57,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/prefix_13/9_10",
+      "ns": 25.55,
+      "min_ns": 24.74,
+      "max_ns": 25.96,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/prefix_13/100_1024",
+      "ns": 46.64,
+      "min_ns": 45.33,
+      "max_ns": 47.58,
+      "bytes": 32.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/prefix_13/-1_9",
+      "ns": 33.58,
+      "min_ns": 33.47,
+      "max_ns": 33.69,
+      "bytes": 26.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/prefix_14/0_9",
+      "ns": 20.33,
+      "min_ns": 20.07,
+      "max_ns": 20.97,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/prefix_14/9_10",
+      "ns": 25.91,
+      "min_ns": 24.64,
+      "max_ns": 26.61,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/prefix_14/100_1024",
+      "ns": 46.54,
+      "min_ns": 45.73,
+      "max_ns": 47.05,
+      "bytes": 32.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/prefix_14/-1_9",
+      "ns": 33.3,
+      "min_ns": 32.98,
+      "max_ns": 34.0,
+      "bytes": 26.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/suffix_13/0_9",
+      "ns": 14.28,
+      "min_ns": 13.9,
+      "max_ns": 14.38,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/suffix_13/9_10",
+      "ns": 26.58,
+      "min_ns": 26.3,
+      "max_ns": 26.99,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/suffix_13/100_1024",
+      "ns": 45.66,
+      "min_ns": 44.36,
+      "max_ns": 46.17,
+      "bytes": 32.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/suffix_13/-1_9",
+      "ns": 33.83,
+      "min_ns": 33.36,
+      "max_ns": 34.88,
+      "bytes": 26.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/suffix_14/0_9",
+      "ns": 20.89,
+      "min_ns": 20.65,
+      "max_ns": 21.9,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/suffix_14/9_10",
+      "ns": 26.63,
+      "min_ns": 26.05,
+      "max_ns": 26.94,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/suffix_14/100_1024",
+      "ns": 45.83,
+      "min_ns": 45.0,
+      "max_ns": 47.16,
+      "bytes": 32.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/suffix_14/-1_9",
+      "ns": 34.07,
+      "min_ns": 32.64,
+      "max_ns": 34.78,
+      "bytes": 26.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/split_13/0_9",
+      "ns": 15.05,
+      "min_ns": 14.11,
+      "max_ns": 15.65,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/split_13/9_10",
+      "ns": 26.81,
+      "min_ns": 26.65,
+      "max_ns": 27.38,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/split_13/100_1024",
+      "ns": 45.5,
+      "min_ns": 44.08,
+      "max_ns": 46.54,
+      "bytes": 32.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/split_13/-1_9",
+      "ns": 35.3,
+      "min_ns": 34.88,
+      "max_ns": 36.91,
+      "bytes": 26.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/split_14/0_9",
+      "ns": 21.7,
+      "min_ns": 21.46,
+      "max_ns": 22.47,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/split_14/9_10",
+      "ns": 26.29,
+      "min_ns": 26.01,
+      "max_ns": 27.24,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/split_14/100_1024",
+      "ns": 44.5,
+      "min_ns": 43.61,
+      "max_ns": 46.26,
+      "bytes": 32.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/split_14/-1_9",
+      "ns": 34.63,
+      "min_ns": 34.03,
+      "max_ns": 35.71,
+      "bytes": 26.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/long/0_9",
+      "ns": 76.23,
+      "min_ns": 71.48,
+      "max_ns": 78.83,
+      "bytes": 1024.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/long/9_10",
+      "ns": 80.27,
+      "min_ns": 79.72,
+      "max_ns": 86.27,
+      "bytes": 1024.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/long/100_1024",
+      "ns": 101.7,
+      "min_ns": 97.48,
+      "max_ns": 103.4,
+      "bytes": 1032.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterPointerIndexPairs/long/-1_9",
+      "ns": 88.38,
+      "min_ns": 85.14,
+      "max_ns": 93.08,
+      "bytes": 1026.0,
+      "allocs": 2.0,
+      "samples": 5
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{"date_utc": "2026-10-12T04:17:30.623470+00:00", "before_commit": "8766a8d", "go_version": "go version go1.27.1 darwin/arm64", "gomaxprocs": 1, "samples": 5, "benchtime": "500ms", "bench": "^BenchmarkNestedIndexPaths$/^(0_99|99_99|1024_1024)$/^(valid|invalid)$/^Check$", "working_directory": "/Users/pacific/Developer/velo/benchmarks/validator", "order": "alternating before/after binaries, serial", "binary_sha256": {"Before": "11f81e145a21f6915f60c1f15f64652bf7b47db854387c7ee9557131d5a9f4d1", "After": "e4494a91921f06c240733e92831d812c38212b8e2a2bf78c7bdfd54ab3bf90fe"}}
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeNestedIndexPaths/0_99/valid/Check         	15140586	        39.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/invalid/Check       	13246408	        45.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/valid/Check        	 7705446	        76.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/invalid/Check      	 7817432	        77.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/valid/Check    	  779038	       765.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/invalid/Check  	  797280	       766.9 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterNestedIndexPaths/0_99/valid/Check         	13564213	        43.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/invalid/Check       	13289428	        45.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/valid/Check        	 7888556	        76.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/invalid/Check      	 7101666	        83.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/valid/Check    	  744801	       804.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/invalid/Check  	  755860	       804.8 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterNestedIndexPaths/0_99/valid/Check         	13482034	        44.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/invalid/Check       	13254847	        45.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/valid/Check        	 7719680	        77.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/invalid/Check      	 7139821	        84.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/valid/Check    	  744024	       805.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/invalid/Check  	  738882	       806.8 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeNestedIndexPaths/0_99/valid/Check         	15210265	        39.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/invalid/Check       	13129209	        45.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/valid/Check        	 7678148	        77.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/invalid/Check      	 7663430	        78.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/valid/Check    	  776292	       769.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/invalid/Check  	  771757	       772.4 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeNestedIndexPaths/0_99/valid/Check         	15328639	        44.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/invalid/Check       	13258947	        45.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/valid/Check        	 7763066	        79.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/invalid/Check      	 7664620	        78.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/valid/Check    	  772917	       779.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/invalid/Check  	  781300	       780.1 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterNestedIndexPaths/0_99/valid/Check         	13452876	        44.62 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/invalid/Check       	13134862	        46.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/valid/Check        	 7540802	        79.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/invalid/Check      	 7110706	        84.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/valid/Check    	  742615	       818.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/invalid/Check  	  743458	       820.9 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterNestedIndexPaths/0_99/valid/Check         	13462422	        44.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/invalid/Check       	13015936	        46.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/valid/Check        	 7676408	        79.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/invalid/Check      	 7061314	        86.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/valid/Check    	  742447	       811.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/invalid/Check  	  745159	       809.8 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeNestedIndexPaths/0_99/valid/Check         	15287775	        39.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/invalid/Check       	13092420	        46.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/valid/Check        	 7763317	        77.46 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/invalid/Check      	 7497476	        78.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/valid/Check    	  782676	       776.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/invalid/Check  	  776652	       773.1 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeNestedIndexPaths/0_99/valid/Check         	15131629	        39.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/invalid/Check       	12918679	        45.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/valid/Check        	 7745728	        78.46 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/invalid/Check      	 7351356	        79.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/valid/Check    	  715638	       789.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/invalid/Check  	  780537	       773.7 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterNestedIndexPaths/0_99/valid/Check         	13443846	        44.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/invalid/Check       	13191789	        45.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/valid/Check        	 7764723	        77.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/invalid/Check      	 7144096	        84.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/valid/Check    	  751647	       810.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/invalid/Check  	  746802	       809.8 ns/op	       0 B/op	       0 allocs/op
+PASS
