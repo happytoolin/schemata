@@ -1,0 +1,19 @@
+{
+  "baseline_commit": "925e75ed5db55946c26b730fbd661de07df6ee7b",
+  "candidate_commit": "60e4fe4",
+  "architecture": "darwin/arm64",
+  "binaries": {
+    "Before": {
+      "path": "/tmp/velo-small-map-iterator-stop-after.test",
+      "sha256": "980126d4fd25dd16b5f385e3c1c912bd8c87a70a2329f470bfe43d4123999892",
+      "full_disassembly_sha256": "7a7f27f737b25f9d460df54e4b69d4cbcab3cf677b128700428eddb46375b514",
+      "memmove_calls_in_function": 3
+    },
+    "After": {
+      "path": "/tmp/velo-index-pair-byte-stores-after.test",
+      "sha256": "7266aa0a75755aecd0843ef24669ac1cf68f99ad243c27134b1e06d1be53f4cf",
+      "full_disassembly_sha256": "93551edad7d19120411bc3aad41e34d49ebb2ebef62131eaa5008f541e5765d9",
+      "memmove_calls_in_function": 2
+    }
+  }
+}
