@@ -27,6 +27,13 @@ func EscapePointerToken(token string) string {
 func PointerIndexPair(prefix, suffix string, first, second int) string {
 	if uint(first) < 10 && uint(second) < 10 {
 		indices := [3]byte{byte('0' + first), '/', byte('0' + second)}
+		var buf [16]byte
+		if len(prefix) <= len(buf)-len(indices)-len(suffix) {
+			n := copy(buf[:], prefix)
+			n += copy(buf[n:], indices[:])
+			n += copy(buf[n:], suffix)
+			return string(buf[:n])
+		}
 		return prefix + string(indices[:]) + suffix
 	}
 	return prefix + strconv.Itoa(first) + "/" + strconv.Itoa(second) + suffix
