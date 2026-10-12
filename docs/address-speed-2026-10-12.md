@@ -1,5 +1,7 @@
 # Email and HTTP URL speed
 
+This report records the first address speed phase. See [invalid email syntax speed](email-reject-speed-2026-10-12.md) for the later parser rejection change.
+
 Recorded 2026-10-12 on Go 1.27.1 and Apple M4. PR #1 merged into `feat/upstream-validation-coverage` at `89ddde8`. These changes use that merged code as their base.
 
 `Email` accepts unchanged unquoted dot-atoms, including valid multibyte UTF-8, without constructing a mail address. Empty local or domain parts fail directly. The mail parser handles other syntax. `HTTPURL` scans a plain host and optional decimal port once. Common lowercase schemes use prefix checks. Uppercase schemes, queries and fragments keep the same acceptance. Bracketed hosts and path or fragment escapes still use `net/url.Parse`. Raw query escapes remain unchecked, as in that parser.
