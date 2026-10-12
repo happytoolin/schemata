@@ -125,7 +125,7 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 		out.WriteString("import \"strings\"\n")
 	}
 	if g.needsMapOrder {
-		out.WriteString("import \"maps\"\nimport \"slices\"\n")
+		out.WriteString("import \"slices\"\n")
 	}
 	if g.needsTime {
 		out.WriteString("import \"time\"\n")
