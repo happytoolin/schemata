@@ -37,5 +37,7 @@
       "after_sha256": "3cdd7affd1e7f8a5f613d0a21064f435ce126a82e2733cc27e75f2c3230a2491",
       "unchanged_Check_methods": 39
     }
-  }
+  },
+  "unchanged_BoundaryMap_methods": 5,
+  "BoundaryMap_methods_sha256": "4fe2c331a3817ae055a76ff01226f25ee059666b064dcdbb0c5cdf5997c6808f"
 }

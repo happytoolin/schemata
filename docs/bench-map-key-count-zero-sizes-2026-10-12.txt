@@ -1,0 +1,371 @@
+{"date_utc": "2026-10-12T10:36:29.810903+00:00", "before_commit": "2fcd220e95ae1e501f203082c278a843aa4b3050", "go_version": "go version go1.27.1 darwin/arm64", "gomaxprocs": 1, "samples": 5, "benchtime": "100ms", "bench": "^BenchmarkMapSizes$", "working_directory": "/Users/pacific/Developer/velo/benchmarks/validator", "order": "alternating before/after binaries, serial", "binary_sha256": {"Before": "7266aa0a75755aecd0843ef24669ac1cf68f99ad243c27134b1e06d1be53f4cf", "After": "747c8f0761ecc4ff541c3e0dc5719cb61b753a5449a6865fa67704e01dd53803"}}
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeMapSizes/0/valid/Check         	29394955	         3.814 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/0/valid/AllIssues     	36086155	         3.389 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/0/invalid/Check       	28864942	         3.957 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/0/invalid/AllIssues   	36038296	         3.345 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1/valid/Check         	 4304230	        27.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1/valid/AllIssues     	 4257872	        27.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1/invalid/Check       	 4726556	        24.99 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1/invalid/AllIssues   	 2284707	        54.79 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeMapSizes/2/valid/Check         	 3618649	        33.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/2/valid/AllIssues     	 3031862	        39.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/2/invalid/Check       	 4989457	        24.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/2/invalid/AllIssues   	 1302259	        92.27 ns/op	      32 B/op	       2 allocs/op
+BenchmarkBeforeMapSizes/3/valid/Check         	 3130914	        38.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/3/valid/AllIssues     	 2427337	        49.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/3/invalid/Check       	 4985001	        23.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/3/invalid/AllIssues   	 1000000	       131.7 ns/op	      48 B/op	       3 allocs/op
+BenchmarkBeforeMapSizes/8/valid/Check         	 2322357	        50.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/8/valid/AllIssues     	  638850	       165.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/8/invalid/Check       	 9071208	        13.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/8/invalid/AllIssues   	  394136	       420.9 ns/op	     128 B/op	       8 allocs/op
+BenchmarkBeforeMapSizes/9/valid/Check         	 1364103	        87.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/9/valid/AllIssues     	  511890	       372.7 ns/op	     144 B/op	       1 allocs/op
+BenchmarkBeforeMapSizes/9/invalid/Check       	 5168190	        23.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/9/invalid/AllIssues   	  222956	       580.7 ns/op	     288 B/op	      10 allocs/op
+BenchmarkBeforeMapSizes/64/valid/Check        	  253442	       479.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/64/valid/AllIssues    	   36615	      3270 ns/op	    1152 B/op	       1 allocs/op
+BenchmarkBeforeMapSizes/64/invalid/Check      	 4888921	        24.62 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/64/invalid/AllIssues  	   25383	      4841 ns/op	    2176 B/op	      65 allocs/op
+BenchmarkBeforeMapSizes/1024/valid/Check      	   15128	      7946 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1024/valid/AllIssues  	    1682	     88284 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkBeforeMapSizes/1024/invalid/Check    	 5046212	        23.86 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1024/invalid/AllIssues         	    1125	    111246 ns/op	   34816 B/op	    1025 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterMapSizes/0/valid/Check         	29441833	         3.979 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/0/valid/AllIssues     	35535370	         3.395 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/0/invalid/Check       	31868624	         4.006 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/0/invalid/AllIssues   	35464052	         3.376 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1/valid/Check         	 4318293	        27.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1/valid/AllIssues     	 4333622	        27.51 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1/invalid/Check       	 4840010	        24.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1/invalid/AllIssues   	 2298310	        53.27 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterMapSizes/2/valid/Check         	 3565759	        33.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/2/valid/AllIssues     	 3059835	        39.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/2/invalid/Check       	 4791439	        24.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/2/invalid/AllIssues   	 1316282	        91.39 ns/op	      32 B/op	       2 allocs/op
+BenchmarkAfterMapSizes/3/valid/Check         	 3146907	        37.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/3/valid/AllIssues     	 2362964	        49.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/3/invalid/Check       	 5146624	        22.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/3/invalid/AllIssues   	 1000000	       127.0 ns/op	      48 B/op	       3 allocs/op
+BenchmarkAfterMapSizes/8/valid/Check         	 2344314	        50.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/8/valid/AllIssues     	  700047	       164.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/8/invalid/Check       	 8941294	        13.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/8/invalid/AllIssues   	  386182	       414.2 ns/op	     128 B/op	       8 allocs/op
+BenchmarkAfterMapSizes/9/valid/Check         	 1373844	        87.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/9/valid/AllIssues     	  528789	       362.7 ns/op	     144 B/op	       1 allocs/op
+BenchmarkAfterMapSizes/9/invalid/Check       	 5179808	        23.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/9/invalid/AllIssues   	  226336	       590.5 ns/op	     288 B/op	      10 allocs/op
+BenchmarkAfterMapSizes/64/valid/Check        	  232604	       509.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/64/valid/AllIssues    	   37928	      3227 ns/op	    1152 B/op	       1 allocs/op
+BenchmarkAfterMapSizes/64/invalid/Check      	 5139433	        23.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/64/invalid/AllIssues  	   24854	      4769 ns/op	    2176 B/op	      65 allocs/op
+BenchmarkAfterMapSizes/1024/valid/Check      	   15320	      7879 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1024/valid/AllIssues  	    1750	     88894 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkAfterMapSizes/1024/invalid/Check    	 4988342	        23.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1024/invalid/AllIssues         	    1110	    113801 ns/op	   34816 B/op	    1025 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterMapSizes/0/valid/Check         	27705627	         3.895 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/0/valid/AllIssues     	36013951	         3.372 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/0/invalid/Check       	29746528	         3.879 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/0/invalid/AllIssues   	36136872	         3.367 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1/valid/Check         	 4449594	        27.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1/valid/AllIssues     	 4357944	        26.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1/invalid/Check       	 4782543	        23.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1/invalid/AllIssues   	 2280784	        54.27 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterMapSizes/2/valid/Check         	 3544711	        33.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/2/valid/AllIssues     	 3117645	        38.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/2/invalid/Check       	 4919670	        23.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/2/invalid/AllIssues   	 1313002	        90.98 ns/op	      32 B/op	       2 allocs/op
+BenchmarkAfterMapSizes/3/valid/Check         	 3165534	        38.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/3/valid/AllIssues     	 2423295	        49.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/3/invalid/Check       	 5194411	        23.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/3/invalid/AllIssues   	 1000000	       128.8 ns/op	      48 B/op	       3 allocs/op
+BenchmarkAfterMapSizes/8/valid/Check         	 2497263	        48.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/8/valid/AllIssues     	  686629	       166.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/8/invalid/Check       	 9056944	        13.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/8/invalid/AllIssues   	  398108	       417.2 ns/op	     128 B/op	       8 allocs/op
+BenchmarkAfterMapSizes/9/valid/Check         	 1429770	        83.95 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/9/valid/AllIssues     	  534728	       383.2 ns/op	     144 B/op	       1 allocs/op
+BenchmarkAfterMapSizes/9/invalid/Check       	 4863451	        23.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/9/invalid/AllIssues   	  217662	       583.5 ns/op	     288 B/op	      10 allocs/op
+BenchmarkAfterMapSizes/64/valid/Check        	  239295	       506.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/64/valid/AllIssues    	   37236	      4299 ns/op	    1152 B/op	       1 allocs/op
+BenchmarkAfterMapSizes/64/invalid/Check      	 4956433	        23.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/64/invalid/AllIssues  	   24678	      4884 ns/op	    2176 B/op	      65 allocs/op
+BenchmarkAfterMapSizes/1024/valid/Check      	   14846	      8071 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1024/valid/AllIssues  	    1696	     88875 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkAfterMapSizes/1024/invalid/Check    	 4950103	        23.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1024/invalid/AllIssues         	    1088	    110949 ns/op	   34816 B/op	    1025 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeMapSizes/0/valid/Check         	32056992	         3.926 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/0/valid/AllIssues     	35812876	         3.378 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/0/invalid/Check       	29884674	         4.012 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/0/invalid/AllIssues   	34622042	         3.401 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1/valid/Check         	 4318507	        27.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1/valid/AllIssues     	 4492839	        27.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1/invalid/Check       	 4916974	        23.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1/invalid/AllIssues   	 2316322	        52.91 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeMapSizes/2/valid/Check         	 3644378	        32.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/2/valid/AllIssues     	 3066262	        39.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/2/invalid/Check       	 5043031	        24.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/2/invalid/AllIssues   	 1321911	        90.96 ns/op	      32 B/op	       2 allocs/op
+BenchmarkBeforeMapSizes/3/valid/Check         	 3159841	        37.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/3/valid/AllIssues     	 2450992	        48.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/3/invalid/Check       	 5118934	        22.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/3/invalid/AllIssues   	 1000000	       127.8 ns/op	      48 B/op	       3 allocs/op
+BenchmarkBeforeMapSizes/8/valid/Check         	 2578996	        46.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/8/valid/AllIssues     	  687464	       166.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/8/invalid/Check       	 9047584	        13.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/8/invalid/AllIssues   	  396759	       415.5 ns/op	     128 B/op	       8 allocs/op
+BenchmarkBeforeMapSizes/9/valid/Check         	 1395076	        85.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/9/valid/AllIssues     	  528207	       366.4 ns/op	     144 B/op	       1 allocs/op
+BenchmarkBeforeMapSizes/9/invalid/Check       	 5065891	        23.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/9/invalid/AllIssues   	  219927	       581.2 ns/op	     288 B/op	      10 allocs/op
+BenchmarkBeforeMapSizes/64/valid/Check        	  250393	       499.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/64/valid/AllIssues    	   37167	      3452 ns/op	    1152 B/op	       1 allocs/op
+BenchmarkBeforeMapSizes/64/invalid/Check      	 4885918	        23.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/64/invalid/AllIssues  	   24529	      4853 ns/op	    2176 B/op	      65 allocs/op
+BenchmarkBeforeMapSizes/1024/valid/Check      	   15115	      8275 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1024/valid/AllIssues  	    1684	     90367 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkBeforeMapSizes/1024/invalid/Check    	 4941753	        24.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1024/invalid/AllIssues         	    1056	    116882 ns/op	   34816 B/op	    1025 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeMapSizes/0/valid/Check         	28199907	         3.958 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/0/valid/AllIssues     	35307097	         3.391 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/0/invalid/Check       	31844310	         3.878 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/0/invalid/AllIssues   	35753305	         3.433 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1/valid/Check         	 4290841	        28.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1/valid/AllIssues     	 4400089	        27.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1/invalid/Check       	 4790737	        24.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1/invalid/AllIssues   	 2281525	        54.58 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeMapSizes/2/valid/Check         	 3680022	        32.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/2/valid/AllIssues     	 3140158	        37.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/2/invalid/Check       	 4933407	        24.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/2/invalid/AllIssues   	 1322352	        90.76 ns/op	      32 B/op	       2 allocs/op
+BenchmarkBeforeMapSizes/3/valid/Check         	 3202881	        37.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/3/valid/AllIssues     	 2480132	        48.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/3/invalid/Check       	 5179669	        22.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/3/invalid/AllIssues   	 1000000	       125.7 ns/op	      48 B/op	       3 allocs/op
+BenchmarkBeforeMapSizes/8/valid/Check         	 2299327	        49.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/8/valid/AllIssues     	  701241	       164.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/8/invalid/Check       	 8905214	        13.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/8/invalid/AllIssues   	  390496	       417.0 ns/op	     128 B/op	       8 allocs/op
+BenchmarkBeforeMapSizes/9/valid/Check         	 1372999	        87.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/9/valid/AllIssues     	  502477	       375.6 ns/op	     144 B/op	       1 allocs/op
+BenchmarkBeforeMapSizes/9/invalid/Check       	 5222319	        23.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/9/invalid/AllIssues   	  224160	       580.7 ns/op	     288 B/op	      10 allocs/op
+BenchmarkBeforeMapSizes/64/valid/Check        	  243940	       505.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/64/valid/AllIssues    	   33748	      3902 ns/op	    1152 B/op	       1 allocs/op
+BenchmarkBeforeMapSizes/64/invalid/Check      	 4963360	        24.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/64/invalid/AllIssues  	   24897	      4804 ns/op	    2176 B/op	      65 allocs/op
+BenchmarkBeforeMapSizes/1024/valid/Check      	   15109	      7920 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1024/valid/AllIssues  	    1648	     89341 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkBeforeMapSizes/1024/invalid/Check    	 4977402	        24.20 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1024/invalid/AllIssues         	    1068	    113551 ns/op	   34816 B/op	    1025 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterMapSizes/0/valid/Check         	30669288	         4.020 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/0/valid/AllIssues     	35584982	         3.435 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/0/invalid/Check       	32182729	         4.077 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/0/invalid/AllIssues   	34922205	         3.425 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1/valid/Check         	 4189480	        28.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1/valid/AllIssues     	 4162384	        28.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1/invalid/Check       	 4911507	        24.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1/invalid/AllIssues   	 2243619	        54.53 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterMapSizes/2/valid/Check         	 3515667	        34.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/2/valid/AllIssues     	 3043856	        38.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/2/invalid/Check       	 4995974	        24.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/2/invalid/AllIssues   	 1326208	        90.49 ns/op	      32 B/op	       2 allocs/op
+BenchmarkAfterMapSizes/3/valid/Check         	 3146254	        38.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/3/valid/AllIssues     	 2422561	        49.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/3/invalid/Check       	 5183874	        22.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/3/invalid/AllIssues   	 1000000	       129.7 ns/op	      48 B/op	       3 allocs/op
+BenchmarkAfterMapSizes/8/valid/Check         	 2470537	        47.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/8/valid/AllIssues     	  704931	       168.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/8/invalid/Check       	 8928874	        13.46 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/8/invalid/AllIssues   	  387309	       446.2 ns/op	     128 B/op	       8 allocs/op
+BenchmarkAfterMapSizes/9/valid/Check         	 1320997	        90.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/9/valid/AllIssues     	  499808	       401.9 ns/op	     144 B/op	       1 allocs/op
+BenchmarkAfterMapSizes/9/invalid/Check       	 5057706	        23.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/9/invalid/AllIssues   	  219868	       581.7 ns/op	     288 B/op	      10 allocs/op
+BenchmarkAfterMapSizes/64/valid/Check        	  240530	       502.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/64/valid/AllIssues    	   35822	      3420 ns/op	    1152 B/op	       1 allocs/op
+BenchmarkAfterMapSizes/64/invalid/Check      	 5052736	        23.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/64/invalid/AllIssues  	   24012	      5012 ns/op	    2176 B/op	      65 allocs/op
+BenchmarkAfterMapSizes/1024/valid/Check      	   14730	      8146 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1024/valid/AllIssues  	    1687	     90429 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkAfterMapSizes/1024/invalid/Check    	 4941770	        24.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1024/invalid/AllIssues         	    1074	    116531 ns/op	   34816 B/op	    1025 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterMapSizes/0/valid/Check         	25807605	         4.160 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/0/valid/AllIssues     	35151958	         3.434 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/0/invalid/Check       	29449658	         4.152 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/0/invalid/AllIssues   	34925184	         3.475 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1/valid/Check         	 4275426	        28.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1/valid/AllIssues     	 4108544	        27.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1/invalid/Check       	 4559400	        24.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1/invalid/AllIssues   	 2226634	        54.85 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterMapSizes/2/valid/Check         	 3508258	        33.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/2/valid/AllIssues     	 3033292	        39.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/2/invalid/Check       	 5090425	        24.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/2/invalid/AllIssues   	 1295754	        92.95 ns/op	      32 B/op	       2 allocs/op
+BenchmarkAfterMapSizes/3/valid/Check         	 3195242	        38.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/3/valid/AllIssues     	 2397753	        49.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/3/invalid/Check       	 5079202	        23.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/3/invalid/AllIssues   	 1000000	       130.7 ns/op	      48 B/op	       3 allocs/op
+BenchmarkAfterMapSizes/8/valid/Check         	 2489028	        47.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/8/valid/AllIssues     	  716221	       166.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/8/invalid/Check       	 9006444	        13.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/8/invalid/AllIssues   	  388495	       418.7 ns/op	     128 B/op	       8 allocs/op
+BenchmarkAfterMapSizes/9/valid/Check         	 1365446	        87.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/9/valid/AllIssues     	  508788	       376.5 ns/op	     144 B/op	       1 allocs/op
+BenchmarkAfterMapSizes/9/invalid/Check       	 5046530	        23.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/9/invalid/AllIssues   	  215262	       589.5 ns/op	     288 B/op	      10 allocs/op
+BenchmarkAfterMapSizes/64/valid/Check        	  254344	       478.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/64/valid/AllIssues    	   36458	      3268 ns/op	    1152 B/op	       1 allocs/op
+BenchmarkAfterMapSizes/64/invalid/Check      	 4962760	        23.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/64/invalid/AllIssues  	   24420	      4893 ns/op	    2176 B/op	      65 allocs/op
+BenchmarkAfterMapSizes/1024/valid/Check      	   15145	      7925 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1024/valid/AllIssues  	    1708	     90973 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkAfterMapSizes/1024/invalid/Check    	 4848949	        24.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1024/invalid/AllIssues         	    1060	    115183 ns/op	   34816 B/op	    1025 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeMapSizes/0/valid/Check         	28903766	         4.225 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/0/valid/AllIssues     	34773366	         3.394 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/0/invalid/Check       	29856939	         4.176 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/0/invalid/AllIssues   	34231510	         3.472 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1/valid/Check         	 4314922	        27.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1/valid/AllIssues     	 4384581	        27.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1/invalid/Check       	 4715892	        24.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1/invalid/AllIssues   	 2154513	        56.72 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeMapSizes/2/valid/Check         	 3576972	        33.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/2/valid/AllIssues     	 3102151	        39.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/2/invalid/Check       	 5069538	        24.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/2/invalid/AllIssues   	 1307335	        92.06 ns/op	      32 B/op	       2 allocs/op
+BenchmarkBeforeMapSizes/3/valid/Check         	 3065959	        38.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/3/valid/AllIssues     	 2373613	        50.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/3/invalid/Check       	 5106391	        23.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/3/invalid/AllIssues   	 1000000	       128.8 ns/op	      48 B/op	       3 allocs/op
+BenchmarkBeforeMapSizes/8/valid/Check         	 2401410	        50.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/8/valid/AllIssues     	  723890	       169.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/8/invalid/Check       	 8660455	        13.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/8/invalid/AllIssues   	  390000	       430.2 ns/op	     128 B/op	       8 allocs/op
+BenchmarkBeforeMapSizes/9/valid/Check         	 1352300	        88.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/9/valid/AllIssues     	  473434	       631.9 ns/op	     144 B/op	       1 allocs/op
+BenchmarkBeforeMapSizes/9/invalid/Check       	 2352663	        44.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/9/invalid/AllIssues   	  170631	       664.3 ns/op	     288 B/op	      10 allocs/op
+BenchmarkBeforeMapSizes/64/valid/Check        	  249494	       493.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/64/valid/AllIssues    	   35384	      3412 ns/op	    1152 B/op	       1 allocs/op
+BenchmarkBeforeMapSizes/64/invalid/Check      	 5076660	        23.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/64/invalid/AllIssues  	   24180	      4950 ns/op	    2176 B/op	      65 allocs/op
+BenchmarkBeforeMapSizes/1024/valid/Check      	   15111	      7934 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1024/valid/AllIssues  	    1686	     88640 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkBeforeMapSizes/1024/invalid/Check    	 4927186	        24.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1024/invalid/AllIssues         	    1084	    114465 ns/op	   34816 B/op	    1025 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeMapSizes/0/valid/Check         	30786660	         4.098 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/0/valid/AllIssues     	35026269	         3.416 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/0/invalid/Check       	29490673	         3.884 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/0/invalid/AllIssues   	35247465	         3.484 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1/valid/Check         	 4349940	        27.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1/valid/AllIssues     	 4132830	        28.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1/invalid/Check       	 4945190	        24.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1/invalid/AllIssues   	 2260934	        54.55 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeMapSizes/2/valid/Check         	 3543228	        33.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/2/valid/AllIssues     	 3034188	        39.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/2/invalid/Check       	 4980260	        23.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/2/invalid/AllIssues   	 1301427	        92.14 ns/op	      32 B/op	       2 allocs/op
+BenchmarkBeforeMapSizes/3/valid/Check         	 3155714	        37.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/3/valid/AllIssues     	 2411443	        49.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/3/invalid/Check       	 5099428	        23.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/3/invalid/AllIssues   	 1000000	       129.3 ns/op	      48 B/op	       3 allocs/op
+BenchmarkBeforeMapSizes/8/valid/Check         	 2565996	        46.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/8/valid/AllIssues     	  692707	       169.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/8/invalid/Check       	 8750448	        13.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/8/invalid/AllIssues   	  385944	       434.5 ns/op	     128 B/op	       8 allocs/op
+BenchmarkBeforeMapSizes/9/valid/Check         	 1359801	        88.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/9/valid/AllIssues     	  514220	       387.1 ns/op	     144 B/op	       1 allocs/op
+BenchmarkBeforeMapSizes/9/invalid/Check       	 5168635	        23.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/9/invalid/AllIssues   	  222613	       570.7 ns/op	     288 B/op	      10 allocs/op
+BenchmarkBeforeMapSizes/64/valid/Check        	  234986	       511.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/64/valid/AllIssues    	   35173	      3500 ns/op	    1152 B/op	       1 allocs/op
+BenchmarkBeforeMapSizes/64/invalid/Check      	 4965756	        24.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/64/invalid/AllIssues  	   24222	      5039 ns/op	    2176 B/op	      65 allocs/op
+BenchmarkBeforeMapSizes/1024/valid/Check      	   15170	      7895 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1024/valid/AllIssues  	    1670	     89776 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkBeforeMapSizes/1024/invalid/Check    	 5027616	        23.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapSizes/1024/invalid/AllIssues         	    1094	    114221 ns/op	   34816 B/op	    1025 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterMapSizes/0/valid/Check         	29458095	         3.909 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/0/valid/AllIssues     	34498450	         3.491 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/0/invalid/Check       	31502602	         4.043 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/0/invalid/AllIssues   	34924756	         3.428 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1/valid/Check         	 4238128	        27.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1/valid/AllIssues     	 4278303	        27.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1/invalid/Check       	 4657639	        24.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1/invalid/AllIssues   	 2203029	        55.29 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterMapSizes/2/valid/Check         	 3597081	        33.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/2/valid/AllIssues     	 3058856	        38.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/2/invalid/Check       	 4859562	        24.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/2/invalid/AllIssues   	 1269633	        95.96 ns/op	      32 B/op	       2 allocs/op
+BenchmarkAfterMapSizes/3/valid/Check         	 3088706	        38.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/3/valid/AllIssues     	 2406613	        49.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/3/invalid/Check       	 5079132	        23.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/3/invalid/AllIssues   	 1000000	       131.9 ns/op	      48 B/op	       3 allocs/op
+BenchmarkAfterMapSizes/8/valid/Check         	 2451609	        48.20 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/8/valid/AllIssues     	  670858	       172.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/8/invalid/Check       	 8764401	        13.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/8/invalid/AllIssues   	  368818	       428.2 ns/op	     128 B/op	       8 allocs/op
+BenchmarkAfterMapSizes/9/valid/Check         	 1353104	        88.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/9/valid/AllIssues     	  496448	       376.5 ns/op	     144 B/op	       1 allocs/op
+BenchmarkAfterMapSizes/9/invalid/Check       	 5132024	        23.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/9/invalid/AllIssues   	  208174	       614.4 ns/op	     288 B/op	      10 allocs/op
+BenchmarkAfterMapSizes/64/valid/Check        	  243556	       495.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/64/valid/AllIssues    	   35409	      3445 ns/op	    1152 B/op	       1 allocs/op
+BenchmarkAfterMapSizes/64/invalid/Check      	 5191902	        23.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/64/invalid/AllIssues  	   24847	      4938 ns/op	    2176 B/op	      65 allocs/op
+BenchmarkAfterMapSizes/1024/valid/Check      	   15146	      7934 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1024/valid/AllIssues  	    1692	     92128 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkAfterMapSizes/1024/invalid/Check    	 4972083	        23.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapSizes/1024/invalid/AllIssues         	    1070	    114646 ns/op	   34816 B/op	    1025 allocs/op
+PASS

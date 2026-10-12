@@ -1,0 +1,3029 @@
+{
+  "source": "bench-map-key-count-zero-copies-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/0/invalid_false/Check",
+      "ns": 3.967,
+      "min_ns": 3.924,
+      "max_ns": 4.119,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/0/invalid_false/Validate",
+      "ns": 2.299,
+      "min_ns": 2.241,
+      "max_ns": 2.373,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/0/invalid_false/AllIssues",
+      "ns": 3.196,
+      "min_ns": 3.124,
+      "max_ns": 3.206,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/0/invalid_false/Check",
+      "ns": 3.942,
+      "min_ns": 3.835,
+      "max_ns": 4.063,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/0/invalid_false/Validate",
+      "ns": 2.343,
+      "min_ns": 2.327,
+      "max_ns": 2.408,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/0/invalid_false/AllIssues",
+      "ns": 3.3,
+      "min_ns": 3.184,
+      "max_ns": 3.961,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/0/invalid_false/Check",
+      "ns": 4.027,
+      "min_ns": 3.843,
+      "max_ns": 4.084,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/0/invalid_false/Validate",
+      "ns": 6.256,
+      "min_ns": 6.158,
+      "max_ns": 6.33,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/0/invalid_false/AllIssues",
+      "ns": 6.539,
+      "min_ns": 6.406,
+      "max_ns": 6.625,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/0/invalid_false/Check",
+      "ns": 4.128,
+      "min_ns": 3.799,
+      "max_ns": 4.159,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/0/invalid_false/Validate",
+      "ns": 6.219,
+      "min_ns": 6.203,
+      "max_ns": 6.285,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/0/invalid_false/AllIssues",
+      "ns": 6.446,
+      "min_ns": 6.418,
+      "max_ns": 6.498,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/0/invalid_true/Check",
+      "ns": 3.936,
+      "min_ns": 3.808,
+      "max_ns": 4.301,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/0/invalid_true/Validate",
+      "ns": 2.271,
+      "min_ns": 2.262,
+      "max_ns": 2.384,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/0/invalid_true/AllIssues",
+      "ns": 3.173,
+      "min_ns": 3.138,
+      "max_ns": 3.294,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/0/invalid_true/Check",
+      "ns": 4.051,
+      "min_ns": 3.961,
+      "max_ns": 4.092,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/0/invalid_true/Validate",
+      "ns": 2.428,
+      "min_ns": 2.254,
+      "max_ns": 2.493,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/0/invalid_true/AllIssues",
+      "ns": 3.187,
+      "min_ns": 3.136,
+      "max_ns": 4.426,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/0/invalid_true/Check",
+      "ns": 3.964,
+      "min_ns": 3.872,
+      "max_ns": 5.569,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/0/invalid_true/Validate",
+      "ns": 6.13,
+      "min_ns": 6.102,
+      "max_ns": 6.537,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/0/invalid_true/AllIssues",
+      "ns": 6.453,
+      "min_ns": 6.426,
+      "max_ns": 6.91,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/0/invalid_true/Check",
+      "ns": 4.042,
+      "min_ns": 3.773,
+      "max_ns": 4.289,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/0/invalid_true/Validate",
+      "ns": 6.188,
+      "min_ns": 6.131,
+      "max_ns": 6.607,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/0/invalid_true/AllIssues",
+      "ns": 6.347,
+      "min_ns": 6.319,
+      "max_ns": 6.891,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/1/invalid_false/Check",
+      "ns": 27.52,
+      "min_ns": 26.91,
+      "max_ns": 28.48,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/1/invalid_false/Validate",
+      "ns": 25.95,
+      "min_ns": 25.33,
+      "max_ns": 27.26,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/1/invalid_false/AllIssues",
+      "ns": 27.74,
+      "min_ns": 26.44,
+      "max_ns": 28.26,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/1/invalid_false/Check",
+      "ns": 28.46,
+      "min_ns": 27.73,
+      "max_ns": 29.11,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/1/invalid_false/Validate",
+      "ns": 26.87,
+      "min_ns": 25.45,
+      "max_ns": 27.56,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/1/invalid_false/AllIssues",
+      "ns": 27.51,
+      "min_ns": 27.08,
+      "max_ns": 28.95,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/1/invalid_false/Check",
+      "ns": 27.72,
+      "min_ns": 27.0,
+      "max_ns": 27.9,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/1/invalid_false/Validate",
+      "ns": 38.12,
+      "min_ns": 37.22,
+      "max_ns": 39.27,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/1/invalid_false/AllIssues",
+      "ns": 40.26,
+      "min_ns": 39.9,
+      "max_ns": 40.88,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/1/invalid_false/Check",
+      "ns": 85.56,
+      "min_ns": 77.24,
+      "max_ns": 86.75,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/1/invalid_false/Validate",
+      "ns": 81.24,
+      "min_ns": 77.76,
+      "max_ns": 83.2,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/1/invalid_false/AllIssues",
+      "ns": 76.2,
+      "min_ns": 73.27,
+      "max_ns": 76.86,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/1/invalid_true/Check",
+      "ns": 25.64,
+      "min_ns": 24.97,
+      "max_ns": 26.11,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/1/invalid_true/Validate",
+      "ns": 75.33,
+      "min_ns": 73.07,
+      "max_ns": 78.48,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/1/invalid_true/AllIssues",
+      "ns": 57.9,
+      "min_ns": 56.41,
+      "max_ns": 59.49,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/1/invalid_true/Check",
+      "ns": 24.83,
+      "min_ns": 24.4,
+      "max_ns": 25.43,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/1/invalid_true/Validate",
+      "ns": 77.25,
+      "min_ns": 75.66,
+      "max_ns": 79.93,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/1/invalid_true/AllIssues",
+      "ns": 58.33,
+      "min_ns": 56.94,
+      "max_ns": 65.26,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/1/invalid_true/Check",
+      "ns": 24.62,
+      "min_ns": 23.97,
+      "max_ns": 25.07,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/1/invalid_true/Validate",
+      "ns": 93.98,
+      "min_ns": 89.66,
+      "max_ns": 96.63,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/1/invalid_true/AllIssues",
+      "ns": 74.98,
+      "min_ns": 73.2,
+      "max_ns": 76.79,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/1/invalid_true/Check",
+      "ns": 78.72,
+      "min_ns": 76.06,
+      "max_ns": 86.29,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/1/invalid_true/Validate",
+      "ns": 82.2,
+      "min_ns": 78.67,
+      "max_ns": 83.09,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/1/invalid_true/AllIssues",
+      "ns": 101.6,
+      "min_ns": 99.34,
+      "max_ns": 105.4,
+      "bytes": 40.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/2/invalid_false/Check",
+      "ns": 33.5,
+      "min_ns": 32.72,
+      "max_ns": 33.9,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/2/invalid_false/Validate",
+      "ns": 36.7,
+      "min_ns": 36.3,
+      "max_ns": 37.4,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/2/invalid_false/AllIssues",
+      "ns": 38.77,
+      "min_ns": 38.15,
+      "max_ns": 39.72,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/2/invalid_false/Check",
+      "ns": 32.45,
+      "min_ns": 32.27,
+      "max_ns": 33.39,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/2/invalid_false/Validate",
+      "ns": 38.5,
+      "min_ns": 37.9,
+      "max_ns": 39.22,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/2/invalid_false/AllIssues",
+      "ns": 41.03,
+      "min_ns": 39.55,
+      "max_ns": 41.36,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/2/invalid_false/Check",
+      "ns": 32.65,
+      "min_ns": 31.75,
+      "max_ns": 33.14,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/2/invalid_false/Validate",
+      "ns": 52.46,
+      "min_ns": 51.67,
+      "max_ns": 54.85,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/2/invalid_false/AllIssues",
+      "ns": 54.85,
+      "min_ns": 54.49,
+      "max_ns": 55.27,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/2/invalid_false/Check",
+      "ns": 83.13,
+      "min_ns": 77.06,
+      "max_ns": 89.29,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/2/invalid_false/Validate",
+      "ns": 91.93,
+      "min_ns": 89.72,
+      "max_ns": 94.33,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/2/invalid_false/AllIssues",
+      "ns": 119.9,
+      "min_ns": 112.9,
+      "max_ns": 122.2,
+      "bytes": 32.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/2/invalid_true/Check",
+      "ns": 24.59,
+      "min_ns": 24.31,
+      "max_ns": 24.82,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/2/invalid_true/Validate",
+      "ns": 85.92,
+      "min_ns": 83.4,
+      "max_ns": 87.62,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/2/invalid_true/AllIssues",
+      "ns": 97.94,
+      "min_ns": 93.88,
+      "max_ns": 104.1,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/2/invalid_true/Check",
+      "ns": 24.13,
+      "min_ns": 23.97,
+      "max_ns": 24.8,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/2/invalid_true/Validate",
+      "ns": 87.96,
+      "min_ns": 86.29,
+      "max_ns": 90.4,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/2/invalid_true/AllIssues",
+      "ns": 97.48,
+      "min_ns": 96.75,
+      "max_ns": 99.6,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/2/invalid_true/Check",
+      "ns": 23.27,
+      "min_ns": 23.15,
+      "max_ns": 24.2,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/2/invalid_true/Validate",
+      "ns": 100.7,
+      "min_ns": 96.44,
+      "max_ns": 104.7,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/2/invalid_true/AllIssues",
+      "ns": 119.5,
+      "min_ns": 117.2,
+      "max_ns": 125.8,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/2/invalid_true/Check",
+      "ns": 78.51,
+      "min_ns": 75.71,
+      "max_ns": 80.6,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/2/invalid_true/Validate",
+      "ns": 92.18,
+      "min_ns": 90.13,
+      "max_ns": 96.05,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/2/invalid_true/AllIssues",
+      "ns": 179.3,
+      "min_ns": 174.8,
+      "max_ns": 185.8,
+      "bytes": 80.0,
+      "allocs": 4.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/3/invalid_false/Check",
+      "ns": 37.79,
+      "min_ns": 37.47,
+      "max_ns": 38.51,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/3/invalid_false/Validate",
+      "ns": 45.81,
+      "min_ns": 44.66,
+      "max_ns": 47.25,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/3/invalid_false/AllIssues",
+      "ns": 47.81,
+      "min_ns": 46.99,
+      "max_ns": 48.95,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/3/invalid_false/Check",
+      "ns": 36.84,
+      "min_ns": 36.22,
+      "max_ns": 74.98,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/3/invalid_false/Validate",
+      "ns": 49.02,
+      "min_ns": 48.5,
+      "max_ns": 58.79,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/3/invalid_false/AllIssues",
+      "ns": 50.49,
+      "min_ns": 49.76,
+      "max_ns": 51.64,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/3/invalid_false/Check",
+      "ns": 37.09,
+      "min_ns": 37.08,
+      "max_ns": 39.22,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/3/invalid_false/Validate",
+      "ns": 71.14,
+      "min_ns": 69.73,
+      "max_ns": 80.89,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/3/invalid_false/AllIssues",
+      "ns": 72.64,
+      "min_ns": 71.49,
+      "max_ns": 73.48,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/3/invalid_false/Check",
+      "ns": 77.66,
+      "min_ns": 76.33,
+      "max_ns": 78.31,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/3/invalid_false/Validate",
+      "ns": 108.2,
+      "min_ns": 104.6,
+      "max_ns": 114.0,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/3/invalid_false/AllIssues",
+      "ns": 174.4,
+      "min_ns": 170.0,
+      "max_ns": 186.6,
+      "bytes": 48.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/3/invalid_true/Check",
+      "ns": 24.46,
+      "min_ns": 24.2,
+      "max_ns": 27.05,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/3/invalid_true/Validate",
+      "ns": 97.17,
+      "min_ns": 94.81,
+      "max_ns": 112.3,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/3/invalid_true/AllIssues",
+      "ns": 140.4,
+      "min_ns": 136.4,
+      "max_ns": 148.9,
+      "bytes": 72.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/3/invalid_true/Check",
+      "ns": 23.51,
+      "min_ns": 23.37,
+      "max_ns": 23.77,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/3/invalid_true/Validate",
+      "ns": 98.82,
+      "min_ns": 95.78,
+      "max_ns": 105.2,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/3/invalid_true/AllIssues",
+      "ns": 140.1,
+      "min_ns": 134.1,
+      "max_ns": 147.6,
+      "bytes": 72.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/3/invalid_true/Check",
+      "ns": 23.46,
+      "min_ns": 22.47,
+      "max_ns": 25.98,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/3/invalid_true/Validate",
+      "ns": 120.0,
+      "min_ns": 114.1,
+      "max_ns": 123.0,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/3/invalid_true/AllIssues",
+      "ns": 177.5,
+      "min_ns": 172.0,
+      "max_ns": 181.9,
+      "bytes": 72.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/3/invalid_true/Check",
+      "ns": 78.0,
+      "min_ns": 77.09,
+      "max_ns": 79.58,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/3/invalid_true/Validate",
+      "ns": 108.4,
+      "min_ns": 105.6,
+      "max_ns": 163.6,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/3/invalid_true/AllIssues",
+      "ns": 258.0,
+      "min_ns": 249.3,
+      "max_ns": 273.5,
+      "bytes": 120.0,
+      "allocs": 6.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/8/invalid_false/Check",
+      "ns": 46.25,
+      "min_ns": 45.38,
+      "max_ns": 47.39,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/8/invalid_false/Validate",
+      "ns": 161.9,
+      "min_ns": 160.6,
+      "max_ns": 166.8,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/8/invalid_false/AllIssues",
+      "ns": 163.5,
+      "min_ns": 161.0,
+      "max_ns": 164.8,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/8/invalid_false/Check",
+      "ns": 45.84,
+      "min_ns": 44.54,
+      "max_ns": 46.41,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/8/invalid_false/Validate",
+      "ns": 162.0,
+      "min_ns": 160.1,
+      "max_ns": 167.2,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/8/invalid_false/AllIssues",
+      "ns": 163.1,
+      "min_ns": 160.4,
+      "max_ns": 165.4,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/8/invalid_false/Check",
+      "ns": 44.28,
+      "min_ns": 43.16,
+      "max_ns": 44.76,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/8/invalid_false/Validate",
+      "ns": 163.5,
+      "min_ns": 159.5,
+      "max_ns": 175.0,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/8/invalid_false/AllIssues",
+      "ns": 163.3,
+      "min_ns": 161.7,
+      "max_ns": 177.2,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/8/invalid_false/Check",
+      "ns": 73.21,
+      "min_ns": 71.92,
+      "max_ns": 75.91,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/8/invalid_false/Validate",
+      "ns": 207.9,
+      "min_ns": 201.6,
+      "max_ns": 216.4,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/8/invalid_false/AllIssues",
+      "ns": 451.8,
+      "min_ns": 444.1,
+      "max_ns": 456.3,
+      "bytes": 128.0,
+      "allocs": 8.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/8/invalid_true/Check",
+      "ns": 14.18,
+      "min_ns": 13.79,
+      "max_ns": 14.45,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/8/invalid_true/Validate",
+      "ns": 209.6,
+      "min_ns": 207.0,
+      "max_ns": 217.1,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/8/invalid_true/AllIssues",
+      "ns": 444.6,
+      "min_ns": 438.6,
+      "max_ns": 465.3,
+      "bytes": 192.0,
+      "allocs": 8.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/8/invalid_true/Check",
+      "ns": 13.69,
+      "min_ns": 13.5,
+      "max_ns": 20.32,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/8/invalid_true/Validate",
+      "ns": 214.9,
+      "min_ns": 209.0,
+      "max_ns": 290.2,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/8/invalid_true/AllIssues",
+      "ns": 438.8,
+      "min_ns": 436.2,
+      "max_ns": 446.0,
+      "bytes": 192.0,
+      "allocs": 8.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/8/invalid_true/Check",
+      "ns": 13.5,
+      "min_ns": 13.44,
+      "max_ns": 13.69,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/8/invalid_true/Validate",
+      "ns": 220.8,
+      "min_ns": 213.6,
+      "max_ns": 327.6,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/8/invalid_true/AllIssues",
+      "ns": 465.7,
+      "min_ns": 448.0,
+      "max_ns": 804.3,
+      "bytes": 192.0,
+      "allocs": 8.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/8/invalid_true/Check",
+      "ns": 73.43,
+      "min_ns": 72.98,
+      "max_ns": 76.73,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/8/invalid_true/Validate",
+      "ns": 205.8,
+      "min_ns": 203.9,
+      "max_ns": 210.7,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/8/invalid_true/AllIssues",
+      "ns": 671.0,
+      "min_ns": 654.5,
+      "max_ns": 694.4,
+      "bytes": 320.0,
+      "allocs": 16.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/9/invalid_false/Check",
+      "ns": 84.57,
+      "min_ns": 82.49,
+      "max_ns": 86.87,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/9/invalid_false/Validate",
+      "ns": 370.9,
+      "min_ns": 367.6,
+      "max_ns": 381.2,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/9/invalid_false/AllIssues",
+      "ns": 370.5,
+      "min_ns": 360.8,
+      "max_ns": 406.0,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/9/invalid_false/Check",
+      "ns": 81.09,
+      "min_ns": 80.39,
+      "max_ns": 84.22,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/9/invalid_false/Validate",
+      "ns": 369.0,
+      "min_ns": 350.5,
+      "max_ns": 372.7,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/9/invalid_false/AllIssues",
+      "ns": 368.0,
+      "min_ns": 354.0,
+      "max_ns": 375.0,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/9/invalid_false/Check",
+      "ns": 84.29,
+      "min_ns": 82.76,
+      "max_ns": 85.19,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/9/invalid_false/Validate",
+      "ns": 375.5,
+      "min_ns": 363.6,
+      "max_ns": 391.1,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/9/invalid_false/AllIssues",
+      "ns": 376.4,
+      "min_ns": 363.0,
+      "max_ns": 392.8,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/9/invalid_false/Check",
+      "ns": 77.63,
+      "min_ns": 77.19,
+      "max_ns": 82.4,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/9/invalid_false/Validate",
+      "ns": 317.8,
+      "min_ns": 310.1,
+      "max_ns": 378.5,
+      "bytes": 192.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/9/invalid_false/AllIssues",
+      "ns": 608.2,
+      "min_ns": 593.2,
+      "max_ns": 648.3,
+      "bytes": 288.0,
+      "allocs": 10.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/9/invalid_true/Check",
+      "ns": 23.42,
+      "min_ns": 22.47,
+      "max_ns": 23.65,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/9/invalid_true/Validate",
+      "ns": 355.9,
+      "min_ns": 338.6,
+      "max_ns": 366.2,
+      "bytes": 200.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/9/invalid_true/AllIssues",
+      "ns": 617.8,
+      "min_ns": 600.1,
+      "max_ns": 627.0,
+      "bytes": 360.0,
+      "allocs": 10.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/9/invalid_true/Check",
+      "ns": 22.62,
+      "min_ns": 22.52,
+      "max_ns": 22.95,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/9/invalid_true/Validate",
+      "ns": 351.4,
+      "min_ns": 339.0,
+      "max_ns": 356.6,
+      "bytes": 200.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/9/invalid_true/AllIssues",
+      "ns": 611.7,
+      "min_ns": 597.7,
+      "max_ns": 629.7,
+      "bytes": 360.0,
+      "allocs": 10.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/9/invalid_true/Check",
+      "ns": 23.31,
+      "min_ns": 22.57,
+      "max_ns": 23.69,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/9/invalid_true/Validate",
+      "ns": 340.7,
+      "min_ns": 334.4,
+      "max_ns": 350.3,
+      "bytes": 200.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/9/invalid_true/AllIssues",
+      "ns": 605.5,
+      "min_ns": 589.2,
+      "max_ns": 652.0,
+      "bytes": 360.0,
+      "allocs": 10.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/9/invalid_true/Check",
+      "ns": 78.07,
+      "min_ns": 77.27,
+      "max_ns": 79.9,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/9/invalid_true/Validate",
+      "ns": 329.1,
+      "min_ns": 316.1,
+      "max_ns": 341.7,
+      "bytes": 192.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/9/invalid_true/AllIssues",
+      "ns": 841.9,
+      "min_ns": 821.2,
+      "max_ns": 861.9,
+      "bytes": 504.0,
+      "allocs": 19.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/64/invalid_false/Check",
+      "ns": 474.4,
+      "min_ns": 445.0,
+      "max_ns": 490.0,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/64/invalid_false/Validate",
+      "ns": 3348.0,
+      "min_ns": 3206.0,
+      "max_ns": 3430.0,
+      "bytes": 1152.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/64/invalid_false/AllIssues",
+      "ns": 3302.0,
+      "min_ns": 3212.0,
+      "max_ns": 3467.0,
+      "bytes": 1152.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/64/invalid_false/Check",
+      "ns": 470.0,
+      "min_ns": 453.9,
+      "max_ns": 487.8,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/64/invalid_false/Validate",
+      "ns": 3220.0,
+      "min_ns": 3114.0,
+      "max_ns": 3306.0,
+      "bytes": 1152.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/64/invalid_false/AllIssues",
+      "ns": 3263.0,
+      "min_ns": 3158.0,
+      "max_ns": 3339.0,
+      "bytes": 1152.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/64/invalid_false/Check",
+      "ns": 461.7,
+      "min_ns": 452.8,
+      "max_ns": 484.6,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/64/invalid_false/Validate",
+      "ns": 3359.0,
+      "min_ns": 3293.0,
+      "max_ns": 3471.0,
+      "bytes": 1152.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/64/invalid_false/AllIssues",
+      "ns": 3397.0,
+      "min_ns": 3286.0,
+      "max_ns": 3426.0,
+      "bytes": 1152.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/64/invalid_false/Check",
+      "ns": 90.42,
+      "min_ns": 89.95,
+      "max_ns": 92.8,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/64/invalid_false/Validate",
+      "ns": 2774.0,
+      "min_ns": 2764.0,
+      "max_ns": 2894.0,
+      "bytes": 1200.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/64/invalid_false/AllIssues",
+      "ns": 5002.0,
+      "min_ns": 4909.0,
+      "max_ns": 5067.0,
+      "bytes": 2176.0,
+      "allocs": 65.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/64/invalid_true/Check",
+      "ns": 23.49,
+      "min_ns": 22.33,
+      "max_ns": 24.39,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/64/invalid_true/Validate",
+      "ns": 2797.0,
+      "min_ns": 2767.0,
+      "max_ns": 3237.0,
+      "bytes": 1208.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/small/64/invalid_true/AllIssues",
+      "ns": 4981.0,
+      "min_ns": 4884.0,
+      "max_ns": 5021.0,
+      "bytes": 2688.0,
+      "allocs": 65.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/64/invalid_true/Check",
+      "ns": 22.57,
+      "min_ns": 22.3,
+      "max_ns": 23.53,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/64/invalid_true/Validate",
+      "ns": 2791.0,
+      "min_ns": 2700.0,
+      "max_ns": 2874.0,
+      "bytes": 1208.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/64/invalid_true/AllIssues",
+      "ns": 4942.0,
+      "min_ns": 4754.0,
+      "max_ns": 5083.0,
+      "bytes": 2688.0,
+      "allocs": 65.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/64/invalid_true/Check",
+      "ns": 23.85,
+      "min_ns": 22.28,
+      "max_ns": 24.08,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/64/invalid_true/Validate",
+      "ns": 2754.0,
+      "min_ns": 2740.0,
+      "max_ns": 2962.0,
+      "bytes": 1208.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/64/invalid_true/AllIssues",
+      "ns": 5074.0,
+      "min_ns": 5012.0,
+      "max_ns": 5117.0,
+      "bytes": 2688.0,
+      "allocs": 65.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/64/invalid_true/Check",
+      "ns": 91.89,
+      "min_ns": 90.08,
+      "max_ns": 92.74,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/64/invalid_true/Validate",
+      "ns": 2823.0,
+      "min_ns": 2679.0,
+      "max_ns": 2919.0,
+      "bytes": 1200.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/64/invalid_true/AllIssues",
+      "ns": 6745.0,
+      "min_ns": 6521.0,
+      "max_ns": 6866.0,
+      "bytes": 3712.0,
+      "allocs": 129.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/0/invalid_false/Check",
+      "ns": 3.85,
+      "min_ns": 3.751,
+      "max_ns": 4.026,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/0/invalid_false/Validate",
+      "ns": 2.284,
+      "min_ns": 2.245,
+      "max_ns": 2.311,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/0/invalid_false/AllIssues",
+      "ns": 3.17,
+      "min_ns": 3.108,
+      "max_ns": 3.222,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/0/invalid_false/Check",
+      "ns": 3.998,
+      "min_ns": 3.878,
+      "max_ns": 4.11,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/0/invalid_false/Validate",
+      "ns": 2.302,
+      "min_ns": 2.261,
+      "max_ns": 2.368,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/0/invalid_false/AllIssues",
+      "ns": 3.188,
+      "min_ns": 3.139,
+      "max_ns": 3.26,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/0/invalid_false/Check",
+      "ns": 3.922,
+      "min_ns": 3.833,
+      "max_ns": 4.057,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/0/invalid_false/Validate",
+      "ns": 2.57,
+      "min_ns": 2.502,
+      "max_ns": 2.658,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/0/invalid_false/AllIssues",
+      "ns": 2.59,
+      "min_ns": 2.562,
+      "max_ns": 2.694,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/0/invalid_false/Check",
+      "ns": 3.958,
+      "min_ns": 3.801,
+      "max_ns": 4.115,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/0/invalid_false/Validate",
+      "ns": 2.548,
+      "min_ns": 2.499,
+      "max_ns": 2.575,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/0/invalid_false/AllIssues",
+      "ns": 2.549,
+      "min_ns": 2.536,
+      "max_ns": 2.581,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/0/invalid_true/Check",
+      "ns": 3.948,
+      "min_ns": 3.848,
+      "max_ns": 3.969,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/0/invalid_true/Validate",
+      "ns": 2.287,
+      "min_ns": 2.238,
+      "max_ns": 2.365,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/0/invalid_true/AllIssues",
+      "ns": 3.195,
+      "min_ns": 3.105,
+      "max_ns": 3.31,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/0/invalid_true/Check",
+      "ns": 4.013,
+      "min_ns": 3.851,
+      "max_ns": 6.598,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/0/invalid_true/Validate",
+      "ns": 2.447,
+      "min_ns": 2.278,
+      "max_ns": 3.323,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/0/invalid_true/AllIssues",
+      "ns": 3.203,
+      "min_ns": 3.146,
+      "max_ns": 4.505,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/0/invalid_true/Check",
+      "ns": 3.96,
+      "min_ns": 3.82,
+      "max_ns": 4.194,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/0/invalid_true/Validate",
+      "ns": 2.562,
+      "min_ns": 2.514,
+      "max_ns": 2.581,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/0/invalid_true/AllIssues",
+      "ns": 2.658,
+      "min_ns": 2.636,
+      "max_ns": 2.73,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/0/invalid_true/Check",
+      "ns": 3.915,
+      "min_ns": 3.84,
+      "max_ns": 4.127,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/0/invalid_true/Validate",
+      "ns": 2.531,
+      "min_ns": 2.51,
+      "max_ns": 2.566,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/0/invalid_true/AllIssues",
+      "ns": 2.561,
+      "min_ns": 2.494,
+      "max_ns": 2.584,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/1/invalid_false/Check",
+      "ns": 27.67,
+      "min_ns": 27.33,
+      "max_ns": 28.43,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/1/invalid_false/Validate",
+      "ns": 25.97,
+      "min_ns": 25.27,
+      "max_ns": 26.65,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/1/invalid_false/AllIssues",
+      "ns": 27.18,
+      "min_ns": 26.8,
+      "max_ns": 27.39,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/1/invalid_false/Check",
+      "ns": 27.94,
+      "min_ns": 27.66,
+      "max_ns": 28.16,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/1/invalid_false/Validate",
+      "ns": 25.87,
+      "min_ns": 25.35,
+      "max_ns": 26.73,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/1/invalid_false/AllIssues",
+      "ns": 27.07,
+      "min_ns": 27.04,
+      "max_ns": 27.36,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/1/invalid_false/Check",
+      "ns": 27.89,
+      "min_ns": 27.61,
+      "max_ns": 28.28,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/1/invalid_false/Validate",
+      "ns": 36.84,
+      "min_ns": 35.59,
+      "max_ns": 38.18,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/1/invalid_false/AllIssues",
+      "ns": 37.27,
+      "min_ns": 36.56,
+      "max_ns": 37.65,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/1/invalid_false/Check",
+      "ns": 77.43,
+      "min_ns": 76.97,
+      "max_ns": 78.58,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/1/invalid_false/Validate",
+      "ns": 75.12,
+      "min_ns": 73.35,
+      "max_ns": 76.64,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/1/invalid_false/AllIssues",
+      "ns": 68.28,
+      "min_ns": 67.7,
+      "max_ns": 70.29,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/1/invalid_true/Check",
+      "ns": 24.39,
+      "min_ns": 23.62,
+      "max_ns": 25.67,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/1/invalid_true/Validate",
+      "ns": 75.32,
+      "min_ns": 73.32,
+      "max_ns": 83.2,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/1/invalid_true/AllIssues",
+      "ns": 58.42,
+      "min_ns": 55.65,
+      "max_ns": 60.52,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/1/invalid_true/Check",
+      "ns": 24.5,
+      "min_ns": 23.88,
+      "max_ns": 25.36,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/1/invalid_true/Validate",
+      "ns": 76.02,
+      "min_ns": 75.79,
+      "max_ns": 77.4,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/1/invalid_true/AllIssues",
+      "ns": 58.6,
+      "min_ns": 56.35,
+      "max_ns": 60.21,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/1/invalid_true/Check",
+      "ns": 24.23,
+      "min_ns": 23.93,
+      "max_ns": 25.54,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/1/invalid_true/Validate",
+      "ns": 86.76,
+      "min_ns": 86.0,
+      "max_ns": 127.4,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/1/invalid_true/AllIssues",
+      "ns": 71.31,
+      "min_ns": 68.75,
+      "max_ns": 149.0,
+      "bytes": 24.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/1/invalid_true/Check",
+      "ns": 85.67,
+      "min_ns": 84.67,
+      "max_ns": 87.85,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/1/invalid_true/Validate",
+      "ns": 77.38,
+      "min_ns": 75.05,
+      "max_ns": 79.52,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/1/invalid_true/AllIssues",
+      "ns": 96.92,
+      "min_ns": 95.86,
+      "max_ns": 100.1,
+      "bytes": 40.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/2/invalid_false/Check",
+      "ns": 33.97,
+      "min_ns": 32.95,
+      "max_ns": 34.15,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/2/invalid_false/Validate",
+      "ns": 36.47,
+      "min_ns": 36.21,
+      "max_ns": 36.72,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/2/invalid_false/AllIssues",
+      "ns": 39.08,
+      "min_ns": 37.77,
+      "max_ns": 40.51,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/2/invalid_false/Check",
+      "ns": 32.62,
+      "min_ns": 31.58,
+      "max_ns": 32.76,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/2/invalid_false/Validate",
+      "ns": 39.09,
+      "min_ns": 38.57,
+      "max_ns": 39.44,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/2/invalid_false/AllIssues",
+      "ns": 40.27,
+      "min_ns": 39.53,
+      "max_ns": 40.5,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/2/invalid_false/Check",
+      "ns": 33.06,
+      "min_ns": 32.51,
+      "max_ns": 33.41,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/2/invalid_false/Validate",
+      "ns": 50.9,
+      "min_ns": 49.98,
+      "max_ns": 51.07,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/2/invalid_false/AllIssues",
+      "ns": 52.9,
+      "min_ns": 52.17,
+      "max_ns": 53.01,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/2/invalid_false/Check",
+      "ns": 79.41,
+      "min_ns": 77.46,
+      "max_ns": 79.76,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/2/invalid_false/Validate",
+      "ns": 88.26,
+      "min_ns": 83.5,
+      "max_ns": 92.88,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/2/invalid_false/AllIssues",
+      "ns": 115.1,
+      "min_ns": 109.7,
+      "max_ns": 120.7,
+      "bytes": 32.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/2/invalid_true/Check",
+      "ns": 24.23,
+      "min_ns": 23.89,
+      "max_ns": 25.04,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/2/invalid_true/Validate",
+      "ns": 88.24,
+      "min_ns": 85.14,
+      "max_ns": 91.91,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/2/invalid_true/AllIssues",
+      "ns": 98.48,
+      "min_ns": 97.0,
+      "max_ns": 103.1,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/2/invalid_true/Check",
+      "ns": 24.12,
+      "min_ns": 23.74,
+      "max_ns": 25.02,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/2/invalid_true/Validate",
+      "ns": 91.47,
+      "min_ns": 86.06,
+      "max_ns": 93.43,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/2/invalid_true/AllIssues",
+      "ns": 101.4,
+      "min_ns": 97.37,
+      "max_ns": 101.8,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/2/invalid_true/Check",
+      "ns": 23.81,
+      "min_ns": 23.5,
+      "max_ns": 24.33,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/2/invalid_true/Validate",
+      "ns": 98.36,
+      "min_ns": 91.95,
+      "max_ns": 99.12,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/2/invalid_true/AllIssues",
+      "ns": 115.9,
+      "min_ns": 112.5,
+      "max_ns": 117.5,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/2/invalid_true/Check",
+      "ns": 78.37,
+      "min_ns": 77.53,
+      "max_ns": 79.32,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/2/invalid_true/Validate",
+      "ns": 87.18,
+      "min_ns": 85.22,
+      "max_ns": 90.01,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/2/invalid_true/AllIssues",
+      "ns": 172.1,
+      "min_ns": 167.3,
+      "max_ns": 178.5,
+      "bytes": 80.0,
+      "allocs": 4.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/3/invalid_false/Check",
+      "ns": 38.27,
+      "min_ns": 37.27,
+      "max_ns": 38.79,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/3/invalid_false/Validate",
+      "ns": 45.73,
+      "min_ns": 45.29,
+      "max_ns": 46.59,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/3/invalid_false/AllIssues",
+      "ns": 48.6,
+      "min_ns": 48.29,
+      "max_ns": 50.37,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/3/invalid_false/Check",
+      "ns": 37.32,
+      "min_ns": 36.84,
+      "max_ns": 37.62,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/3/invalid_false/Validate",
+      "ns": 48.82,
+      "min_ns": 48.2,
+      "max_ns": 49.0,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/3/invalid_false/AllIssues",
+      "ns": 50.64,
+      "min_ns": 50.27,
+      "max_ns": 54.26,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/3/invalid_false/Check",
+      "ns": 37.59,
+      "min_ns": 36.82,
+      "max_ns": 37.84,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/3/invalid_false/Validate",
+      "ns": 69.01,
+      "min_ns": 67.95,
+      "max_ns": 69.61,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/3/invalid_false/AllIssues",
+      "ns": 69.99,
+      "min_ns": 67.68,
+      "max_ns": 71.25,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/3/invalid_false/Check",
+      "ns": 78.03,
+      "min_ns": 77.2,
+      "max_ns": 78.54,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/3/invalid_false/Validate",
+      "ns": 103.3,
+      "min_ns": 101.9,
+      "max_ns": 107.2,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/3/invalid_false/AllIssues",
+      "ns": 171.5,
+      "min_ns": 167.8,
+      "max_ns": 171.9,
+      "bytes": 48.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/3/invalid_true/Check",
+      "ns": 23.73,
+      "min_ns": 23.46,
+      "max_ns": 23.78,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/3/invalid_true/Validate",
+      "ns": 97.43,
+      "min_ns": 95.27,
+      "max_ns": 98.59,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/3/invalid_true/AllIssues",
+      "ns": 141.0,
+      "min_ns": 137.3,
+      "max_ns": 143.3,
+      "bytes": 72.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/3/invalid_true/Check",
+      "ns": 23.49,
+      "min_ns": 22.66,
+      "max_ns": 23.99,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/3/invalid_true/Validate",
+      "ns": 98.59,
+      "min_ns": 98.25,
+      "max_ns": 103.0,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/3/invalid_true/AllIssues",
+      "ns": 142.6,
+      "min_ns": 138.1,
+      "max_ns": 147.3,
+      "bytes": 72.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/3/invalid_true/Check",
+      "ns": 23.48,
+      "min_ns": 23.29,
+      "max_ns": 43.32,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/3/invalid_true/Validate",
+      "ns": 113.9,
+      "min_ns": 111.1,
+      "max_ns": 122.1,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/3/invalid_true/AllIssues",
+      "ns": 174.5,
+      "min_ns": 170.6,
+      "max_ns": 179.9,
+      "bytes": 72.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/3/invalid_true/Check",
+      "ns": 79.37,
+      "min_ns": 77.34,
+      "max_ns": 81.75,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/3/invalid_true/Validate",
+      "ns": 106.1,
+      "min_ns": 99.25,
+      "max_ns": 107.5,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/3/invalid_true/AllIssues",
+      "ns": 256.7,
+      "min_ns": 241.9,
+      "max_ns": 257.3,
+      "bytes": 120.0,
+      "allocs": 6.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/8/invalid_false/Check",
+      "ns": 46.24,
+      "min_ns": 45.56,
+      "max_ns": 46.67,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/8/invalid_false/Validate",
+      "ns": 161.7,
+      "min_ns": 160.4,
+      "max_ns": 164.5,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/8/invalid_false/AllIssues",
+      "ns": 163.4,
+      "min_ns": 161.2,
+      "max_ns": 167.0,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/8/invalid_false/Check",
+      "ns": 45.83,
+      "min_ns": 45.36,
+      "max_ns": 46.7,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/8/invalid_false/Validate",
+      "ns": 160.6,
+      "min_ns": 159.0,
+      "max_ns": 161.9,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/8/invalid_false/AllIssues",
+      "ns": 173.5,
+      "min_ns": 167.6,
+      "max_ns": 175.2,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/8/invalid_false/Check",
+      "ns": 44.71,
+      "min_ns": 43.64,
+      "max_ns": 45.97,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/8/invalid_false/Validate",
+      "ns": 163.4,
+      "min_ns": 159.2,
+      "max_ns": 165.1,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/8/invalid_false/AllIssues",
+      "ns": 163.5,
+      "min_ns": 158.1,
+      "max_ns": 165.1,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/8/invalid_false/Check",
+      "ns": 73.51,
+      "min_ns": 71.7,
+      "max_ns": 76.21,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/8/invalid_false/Validate",
+      "ns": 200.7,
+      "min_ns": 198.8,
+      "max_ns": 227.1,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/8/invalid_false/AllIssues",
+      "ns": 446.9,
+      "min_ns": 439.2,
+      "max_ns": 538.1,
+      "bytes": 128.0,
+      "allocs": 8.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/8/invalid_true/Check",
+      "ns": 14.03,
+      "min_ns": 13.5,
+      "max_ns": 14.83,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/8/invalid_true/Validate",
+      "ns": 210.4,
+      "min_ns": 207.3,
+      "max_ns": 229.8,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/8/invalid_true/AllIssues",
+      "ns": 448.0,
+      "min_ns": 435.7,
+      "max_ns": 481.6,
+      "bytes": 192.0,
+      "allocs": 8.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/8/invalid_true/Check",
+      "ns": 13.7,
+      "min_ns": 13.55,
+      "max_ns": 14.23,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/8/invalid_true/Validate",
+      "ns": 213.2,
+      "min_ns": 205.6,
+      "max_ns": 378.1,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/8/invalid_true/AllIssues",
+      "ns": 453.3,
+      "min_ns": 448.6,
+      "max_ns": 488.7,
+      "bytes": 192.0,
+      "allocs": 8.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/8/invalid_true/Check",
+      "ns": 13.57,
+      "min_ns": 13.33,
+      "max_ns": 13.62,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/8/invalid_true/Validate",
+      "ns": 211.5,
+      "min_ns": 210.5,
+      "max_ns": 216.2,
+      "bytes": 56.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/8/invalid_true/AllIssues",
+      "ns": 453.4,
+      "min_ns": 449.0,
+      "max_ns": 465.1,
+      "bytes": 192.0,
+      "allocs": 8.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/8/invalid_true/Check",
+      "ns": 75.05,
+      "min_ns": 72.7,
+      "max_ns": 77.15,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/8/invalid_true/Validate",
+      "ns": 203.8,
+      "min_ns": 195.8,
+      "max_ns": 205.7,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/8/invalid_true/AllIssues",
+      "ns": 667.7,
+      "min_ns": 655.0,
+      "max_ns": 672.7,
+      "bytes": 320.0,
+      "allocs": 16.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/9/invalid_false/Check",
+      "ns": 80.78,
+      "min_ns": 79.71,
+      "max_ns": 85.12,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/9/invalid_false/Validate",
+      "ns": 367.1,
+      "min_ns": 359.4,
+      "max_ns": 419.1,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/9/invalid_false/AllIssues",
+      "ns": 362.4,
+      "min_ns": 352.6,
+      "max_ns": 379.1,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/9/invalid_false/Check",
+      "ns": 83.05,
+      "min_ns": 78.7,
+      "max_ns": 83.77,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/9/invalid_false/Validate",
+      "ns": 366.9,
+      "min_ns": 350.8,
+      "max_ns": 378.3,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/9/invalid_false/AllIssues",
+      "ns": 375.2,
+      "min_ns": 357.0,
+      "max_ns": 388.2,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/9/invalid_false/Check",
+      "ns": 84.54,
+      "min_ns": 80.02,
+      "max_ns": 86.14,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/9/invalid_false/Validate",
+      "ns": 357.8,
+      "min_ns": 353.3,
+      "max_ns": 368.3,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/9/invalid_false/AllIssues",
+      "ns": 358.4,
+      "min_ns": 348.3,
+      "max_ns": 367.3,
+      "bytes": 144.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/9/invalid_false/Check",
+      "ns": 77.8,
+      "min_ns": 76.23,
+      "max_ns": 79.31,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/9/invalid_false/Validate",
+      "ns": 319.5,
+      "min_ns": 297.0,
+      "max_ns": 330.5,
+      "bytes": 192.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/9/invalid_false/AllIssues",
+      "ns": 590.0,
+      "min_ns": 581.9,
+      "max_ns": 594.1,
+      "bytes": 288.0,
+      "allocs": 10.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/9/invalid_true/Check",
+      "ns": 23.47,
+      "min_ns": 23.1,
+      "max_ns": 23.59,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/9/invalid_true/Validate",
+      "ns": 352.5,
+      "min_ns": 337.1,
+      "max_ns": 362.5,
+      "bytes": 200.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/9/invalid_true/AllIssues",
+      "ns": 616.1,
+      "min_ns": 613.1,
+      "max_ns": 619.6,
+      "bytes": 360.0,
+      "allocs": 10.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/9/invalid_true/Check",
+      "ns": 22.58,
+      "min_ns": 22.42,
+      "max_ns": 23.04,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/9/invalid_true/Validate",
+      "ns": 352.6,
+      "min_ns": 336.2,
+      "max_ns": 358.9,
+      "bytes": 200.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/9/invalid_true/AllIssues",
+      "ns": 617.2,
+      "min_ns": 598.2,
+      "max_ns": 634.2,
+      "bytes": 360.0,
+      "allocs": 10.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/9/invalid_true/Check",
+      "ns": 23.48,
+      "min_ns": 22.95,
+      "max_ns": 25.34,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/9/invalid_true/Validate",
+      "ns": 331.9,
+      "min_ns": 320.8,
+      "max_ns": 352.7,
+      "bytes": 200.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/9/invalid_true/AllIssues",
+      "ns": 608.0,
+      "min_ns": 586.4,
+      "max_ns": 614.7,
+      "bytes": 360.0,
+      "allocs": 10.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/9/invalid_true/Check",
+      "ns": 78.87,
+      "min_ns": 77.29,
+      "max_ns": 79.82,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/9/invalid_true/Validate",
+      "ns": 324.4,
+      "min_ns": 277.8,
+      "max_ns": 327.2,
+      "bytes": 192.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/9/invalid_true/AllIssues",
+      "ns": 833.3,
+      "min_ns": 783.9,
+      "max_ns": 842.5,
+      "bytes": 504.0,
+      "allocs": 19.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/64/invalid_false/Check",
+      "ns": 462.8,
+      "min_ns": 447.6,
+      "max_ns": 477.1,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/64/invalid_false/Validate",
+      "ns": 3226.0,
+      "min_ns": 3185.0,
+      "max_ns": 3445.0,
+      "bytes": 1152.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/64/invalid_false/AllIssues",
+      "ns": 3223.0,
+      "min_ns": 3152.0,
+      "max_ns": 3389.0,
+      "bytes": 1152.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/64/invalid_false/Check",
+      "ns": 471.0,
+      "min_ns": 461.4,
+      "max_ns": 477.6,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/64/invalid_false/Validate",
+      "ns": 3304.0,
+      "min_ns": 3196.0,
+      "max_ns": 3355.0,
+      "bytes": 1152.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/64/invalid_false/AllIssues",
+      "ns": 3339.0,
+      "min_ns": 3303.0,
+      "max_ns": 3441.0,
+      "bytes": 1152.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/64/invalid_false/Check",
+      "ns": 461.0,
+      "min_ns": 457.0,
+      "max_ns": 475.9,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/64/invalid_false/Validate",
+      "ns": 3324.0,
+      "min_ns": 3147.0,
+      "max_ns": 3382.0,
+      "bytes": 1152.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/64/invalid_false/AllIssues",
+      "ns": 3316.0,
+      "min_ns": 3186.0,
+      "max_ns": 3870.0,
+      "bytes": 1152.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/64/invalid_false/Check",
+      "ns": 90.77,
+      "min_ns": 89.04,
+      "max_ns": 92.06,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/64/invalid_false/Validate",
+      "ns": 2816.0,
+      "min_ns": 2677.0,
+      "max_ns": 2922.0,
+      "bytes": 1200.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/64/invalid_false/AllIssues",
+      "ns": 4953.0,
+      "min_ns": 4831.0,
+      "max_ns": 5211.0,
+      "bytes": 2176.0,
+      "allocs": 65.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/64/invalid_true/Check",
+      "ns": 23.69,
+      "min_ns": 23.48,
+      "max_ns": 24.45,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/64/invalid_true/Validate",
+      "ns": 2831.0,
+      "min_ns": 2761.0,
+      "max_ns": 3074.0,
+      "bytes": 1208.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/small/64/invalid_true/AllIssues",
+      "ns": 4840.0,
+      "min_ns": 4820.0,
+      "max_ns": 5090.0,
+      "bytes": 2688.0,
+      "allocs": 65.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/64/invalid_true/Check",
+      "ns": 22.88,
+      "min_ns": 22.45,
+      "max_ns": 23.48,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/64/invalid_true/Validate",
+      "ns": 2850.0,
+      "min_ns": 2771.0,
+      "max_ns": 2934.0,
+      "bytes": 1208.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/64/invalid_true/AllIssues",
+      "ns": 5022.0,
+      "min_ns": 4832.0,
+      "max_ns": 5188.0,
+      "bytes": 2688.0,
+      "allocs": 65.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/64/invalid_true/Check",
+      "ns": 23.68,
+      "min_ns": 23.21,
+      "max_ns": 24.12,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/64/invalid_true/Validate",
+      "ns": 2778.0,
+      "min_ns": 2756.0,
+      "max_ns": 2882.0,
+      "bytes": 1208.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/64/invalid_true/AllIssues",
+      "ns": 5022.0,
+      "min_ns": 4889.0,
+      "max_ns": 5121.0,
+      "bytes": 2688.0,
+      "allocs": 65.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/64/invalid_true/Check",
+      "ns": 90.48,
+      "min_ns": 89.36,
+      "max_ns": 93.14,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/64/invalid_true/Validate",
+      "ns": 2799.0,
+      "min_ns": 2731.0,
+      "max_ns": 2925.0,
+      "bytes": 1200.0,
+      "allocs": 3.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/64/invalid_true/AllIssues",
+      "ns": 6710.0,
+      "min_ns": 6538.0,
+      "max_ns": 6954.0,
+      "bytes": 3712.0,
+      "allocs": 129.0,
+      "samples": 5
+    }
+  ]
+}

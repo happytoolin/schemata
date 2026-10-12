@@ -1,0 +1,23 @@
+{
+  "source": "bench-map-key-count-zero-focus-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestKeys/invalid/AllIssues/Velo",
+      "ns": 138.2,
+      "min_ns": 136.9,
+      "max_ns": 152.7,
+      "bytes": 26.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestKeys/invalid/AllIssues/Velo",
+      "ns": 130.0,
+      "min_ns": 129.5,
+      "max_ns": 138.1,
+      "bytes": 26.0,
+      "allocs": 1.0,
+      "samples": 5
+    }
+  ]
+}
