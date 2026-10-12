@@ -1,0 +1,41 @@
+{
+  "source": "bench-map-key-diagnostic-speed-focus-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestKeys/invalid/AllIssues/Velo",
+      "ns": 106.3,
+      "min_ns": 101.8,
+      "max_ns": 144.9,
+      "bytes": 13.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestKeys/valid/AllIssues/Velo",
+      "ns": 61.61,
+      "min_ns": 60.57,
+      "max_ns": 67.76,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestKeys/invalid/AllIssues/Velo",
+      "ns": 113.0,
+      "min_ns": 95.93,
+      "max_ns": 221.6,
+      "bytes": 13.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestKeys/valid/AllIssues/Velo",
+      "ns": 64.27,
+      "min_ns": 60.75,
+      "max_ns": 78.56,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}
