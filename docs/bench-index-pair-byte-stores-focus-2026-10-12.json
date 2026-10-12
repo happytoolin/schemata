@@ -1,0 +1,23 @@
+{
+  "source": "bench-index-pair-byte-stores-focus-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/invalid/AllIssues/Velo",
+      "ns": 148.4,
+      "min_ns": 141.5,
+      "max_ns": 152.1,
+      "bytes": 96.0,
+      "allocs": 6.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/invalid/AllIssues/Velo",
+      "ns": 133.4,
+      "min_ns": 125.6,
+      "max_ns": 147.1,
+      "bytes": 96.0,
+      "allocs": 6.0,
+      "samples": 5
+    }
+  ]
+}
