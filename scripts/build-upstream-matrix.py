@@ -586,21 +586,28 @@ def main():
         "Both profiles instrument the same Velo runtime package. The importer, generated wrappers and generator are outside this percentage. "
         "New input and contract coverage can add value even when the same statements were already covered.",
         "", "## Next optimization candidates", "",
-        "The rows below have the largest Velo valid AllIssues time in the rule, duration, conditional, map and time groups. "
+        "The rows below have the largest Velo AllIssues time across both valid and invalid inputs in the core, rule, duration, conditional, map and time groups. "
         "Use them to select a profile target. Confirm the application input mix before changing a helper. "
         "Keep the replayed cases, fixed differences and mode parity checks as correctness gates.",
         "",
-        "| Timing group / rule | Velo valid ns/op | Peer / Velo | Velo reported allocs/op | Sample ranges overlap |",
+        "| Timing group / rule / state / mode | Velo ns/op | Peer / Velo | Velo reported allocs/op | Sample ranges overlap |",
         "|---|---:|---:|---:|---|",
     ]
-    candidates = [(f"{'Conditionals' if r['upstream_rule'] in CONDITIONALS else 'Rules'}/{r['upstream_rule']}",
-                   r["benchmarks"]["valid/AllIssues"])
-                  for r in rows if "valid/AllIssues" in r["benchmarks"]]
+    candidates = [(f"{'Conditionals' if r['upstream_rule'] in CONDITIONALS else 'Rules'}/{r['upstream_rule']}/{name}", pair)
+                  for r in rows for name, pair in r["benchmarks"].items() if name.endswith("/AllIssues")]
+    candidates += [("Core/" + r["name"] + "/AllIssues", r) for r in core]
     for group, timings in (("Durations", durations), ("Maps", map_timings), ("Times", time_timings)):
-        candidates += [(group + "/" + r["name"].removesuffix("/valid/AllIssues"), r)
-                       for r in timings if r["name"].endswith("/valid/AllIssues")]
+        candidates += [(group + "/" + r["name"], r)
+                       for r in timings if r["name"].endswith("/AllIssues")]
     for name, b in sorted(candidates, key=lambda item: item[1]["velo"]["ns"], reverse=True)[:8]:
         text.append(f"| {name} | {b['velo']['ns']:.2f} | {ratio(b)} | {b['velo']['allocs']:g} | {b['sample_ranges_overlap']} |")
+    text += ["", "Complete struct groups can run several validations per input. Their slowest AllIssues groups appear below. "
+             "Use the captured inputs and a profile to identify the rule or traversal that costs most.", "",
+             "| Struct group / state / mode | Velo ns/op | Peer / Velo | Velo reported allocs/op | Sample ranges overlap |",
+             "|---|---:|---:|---:|---|"]
+    for b in sorted((r for r in structs if r["name"].endswith("/AllIssues")),
+                    key=lambda r: r["velo"]["ns"], reverse=True)[:8]:
+        text.append(f"| {b['name']} | {b['velo']['ns']:.2f} | {ratio(b)} | {b['velo']['allocs']:g} | {b['sample_ranges_overlap']} |")
     text += [
         "", "## Reproduce", "",
         "Run correctness first in benchmarks/validator:", "", "```sh",

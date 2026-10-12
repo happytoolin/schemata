@@ -81,7 +81,7 @@ Five serial 100ms samples per binary. Both input states pass at zero entries. Be
 | 1024/invalid/Check | 24.26 | 24.80 | 0.98× | 0 / 0 | 0 / 0 | True |
 | 1024/invalid/AllIssues | 117646.00 | 117116.00 | 1.00× | 34816 / 34816 | 1025 / 1025 | True |
 
-Short plain and mixed-escape keys improve with disjoint ranges. Slash-only and tilde-only keys measure about 2% slower with overlapping ranges. The long escaped key improves by 2.39×. Most captured map group ranges overlap. Their small measured gains remain uncertain. Empty-map controls do not call the escaping helper; their small regressions are recorded in the size table. No cause was established. Integer allocation output can round fractional allocations in grouped benchmarks to zero. Zero in those rows does not prove that every case allocates nothing.
+Short plain and mixed-escape keys improve with disjoint ranges. Slash-only and tilde-only keys measure about 2% slower with overlapping ranges. The long escaped key improves by 2.39×. It uses 128 more bytes per operation, with the same allocation count. Most captured map group ranges overlap. Their small measured gains remain uncertain. Empty-map controls do not call the escaping helper; their small regressions are recorded in the size table. No cause was established. Integer allocation output can round fractional allocations in grouped benchmarks to zero. Zero in those rows does not prove that every case allocates nothing.
 
 ### Token helper
 
