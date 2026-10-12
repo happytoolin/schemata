@@ -1,0 +1,68 @@
+File: velo-three-map-values-after.test
+Type: cpu
+Time: 2026-10-12 14:03:09 IST
+Duration: 4.77s, Total samples = 4.16s (87.14%)
+Showing nodes accounting for 3.78s, 90.87% of 4.16s total
+Dropped 83 nodes (cum <= 0.02s)
+      flat  flat%   sum%        cum   cum%
+     1.07s 25.72% 25.72%      1.21s 29.09%  internal/runtime/maps.(*Iter).Next
+     0.41s  9.86% 35.58%      0.41s  9.86%  runtime.madvise
+     0.34s  8.17% 43.75%      0.34s  8.17%  runtime.kevent
+     0.25s  6.01% 49.76%      0.59s 14.18%  runtime.concatstrings
+     0.19s  4.57% 54.33%      0.21s  5.05%  runtime.tryDeferToSpanScan
+     0.16s  3.85% 58.17%      0.16s  3.85%  internal/chacha8rand.block
+     0.14s  3.37% 61.54%      3.14s 75.48%  github.com/happytoolin/velo/benchmarks/validator.benchmarkCaptured.func1
+     0.13s  3.12% 64.66%      0.13s  3.12%  internal/bytealg.IndexByteString
+     0.12s  2.88% 67.55%      0.44s 10.58%  internal/runtime/maps.(*Iter).Init
+     0.11s  2.64% 70.19%      1.93s 46.39%  github.com/happytoolin/velo.OrderedMapEntries[go.shape.string,go.shape.struct { Code string "json:\"Code\" validate:\"len=3\" velo:\"len=3\"" }].1 (inline)
+     0.10s  2.40% 72.60%      1.02s 24.52%  github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured331).AppendIssues-range1-range1
+     0.08s  1.92% 74.52%      0.08s  1.92%  runtime.memmove
+     0.08s  1.92% 76.44%      0.27s  6.49%  runtime.wbBufFlush1
+     0.06s  1.44% 77.88%      0.33s  7.93%  gcWriteBarrier
+     0.06s  1.44% 79.33%      0.06s  1.44%  internal/chacha8rand.(*State).Next (inline)
+     0.06s  1.44% 80.77%      0.19s  4.57%  internal/stringslite.IndexByte (inline)
+     0.05s  1.20% 81.97%      0.05s  1.20%  github.com/happytoolin/velo.RuneLength
+     0.05s  1.20% 83.17%      1.98s 47.60%  github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured331).AppendIssues-range1
+     0.04s  0.96% 84.13%      0.25s  6.01%  runtime.mallocgcSmallNoScanSC4
+     0.04s  0.96% 85.10%      0.51s 12.26%  runtime.mapIterNext
+     0.04s  0.96% 86.06%      0.12s  2.88%  runtime.rand
+     0.03s  0.72% 86.78%      0.03s  0.72%  cmpbody
+     0.03s  0.72% 87.50%      0.22s  5.29%  github.com/happytoolin/velo.EscapePointerToken
+     0.03s  0.72% 88.22%      2.94s 70.67%  github.com/happytoolin/velo.OrderedMapEntries[go.shape.string,go.shape.struct { Items map[string]github.com/happytoolin/velo/benchmarks/validator/upstream.Captured329 "json:\"Items\" validate:\"dive,keys,required,endkeys\" velo:\"dive,keys,required,endkeys\"" }].func1 (inline)
+     0.03s  0.72% 88.94%      0.15s  3.61%  internal/runtime/maps.rand
+     0.03s  0.72% 89.66%      0.12s  2.88%  runtime.mallocgcSmallNoScanSlowPath
+     0.02s  0.48% 90.14%      2.99s 71.88%  github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured331).AppendIssues
+     0.01s  0.24% 90.38%      0.04s  0.96%  runtime.bgsweep
+     0.01s  0.24% 90.62%      0.26s  6.25%  runtime.mallocgc
+     0.01s  0.24% 90.87%      1.19s 28.61%  runtime.mapIterStart
+         0     0% 90.87%      0.05s  1.20%  runtime.(*mcache).nextFree
+         0     0% 90.87%      0.04s  0.96%  runtime.(*mcache).refill
+         0     0% 90.87%      0.03s  0.72%  runtime.(*mcentral).cacheSpan
+         0     0% 90.87%      0.41s  9.86%  runtime.(*mheap).alloc.func1
+         0     0% 90.87%      0.41s  9.86%  runtime.(*mheap).allocSpan
+         0     0% 90.87%      0.03s  0.72%  runtime.copystack
+         0     0% 90.87%      0.03s  0.72%  runtime.deductSweepCredit
+         0     0% 90.87%      0.05s  1.20%  runtime.gcAssistAlloc
+         0     0% 90.87%      0.05s  1.20%  runtime.gcAssistAlloc.func2
+         0     0% 90.87%      0.05s  1.20%  runtime.gcAssistAlloc1
+         0     0% 90.87%      0.03s  0.72%  runtime.gcBgMarkWorker
+         0     0% 90.87%      0.03s  0.72%  runtime.gcBgMarkWorker.func2
+         0     0% 90.87%      0.05s  1.20%  runtime.gcDrainN
+         0     0% 90.87%      0.14s  3.37%  runtime.gcMarkTermination.func3
+         0     0% 90.87%      0.20s  4.81%  runtime.gcStart.func4
+         0     0% 90.87%      0.03s  0.72%  runtime.markroot
+         0     0% 90.87%      0.34s  8.17%  runtime.netpoll
+         0     0% 90.87%      0.04s  0.96%  runtime.newstack
+         0     0% 90.87%      0.26s  6.25%  runtime.rawstring (inline)
+         0     0% 90.87%      0.26s  6.25%  runtime.rawstringtmp
+         0     0% 90.87%      0.03s  0.72%  runtime.shrinkstack
+         0     0% 90.87%      0.34s  8.17%  runtime.startTheWorldWithSema
+         0     0% 90.87%      0.03s  0.72%  runtime.sweepone
+         0     0% 90.87%      0.41s  9.86%  runtime.sysUsed (inline)
+         0     0% 90.87%      0.41s  9.86%  runtime.sysUsedOS (inline)
+         0     0% 90.87%      1.12s 26.92%  runtime.systemstack
+         0     0% 90.87%      0.27s  6.49%  runtime.wbBufFlush
+         0     0% 90.87%      0.27s  6.49%  runtime.wbBufFlush.func1
+         0     0% 90.87%      0.19s  4.57%  strings.IndexByte (inline)
+         0     0% 90.87%      3.15s 75.72%  testing.(*B).run1.func1
+         0     0% 90.87%      3.15s 75.72%  testing.(*B).runN
