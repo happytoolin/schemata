@@ -1,0 +1,41 @@
+{
+  "source": "bench-empty-map-traversal-mixed-2026-10-13.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestKeys/invalid/AllIssues/Velo",
+      "ns": 91.31,
+      "min_ns": 90.67,
+      "max_ns": 92.38,
+      "bytes": 8.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestKeys/valid/AllIssues/Velo",
+      "ns": 14.69,
+      "min_ns": 14.53,
+      "max_ns": 16.28,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestKeys/invalid/AllIssues/Velo",
+      "ns": 90.7,
+      "min_ns": 88.99,
+      "max_ns": 95.1,
+      "bytes": 8.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestKeys/valid/AllIssues/Velo",
+      "ns": 15.28,
+      "min_ns": 15.01,
+      "max_ns": 15.99,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}
