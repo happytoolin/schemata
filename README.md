@@ -228,8 +228,8 @@ The remaining helpers have these signatures:
 | `velo.Unique[T comparable](values []T) bool` | Checks uniqueness using Go equality without changing the slice. Small slices use pairwise comparisons; larger slices use a temporary map. |
 | `velo.UniqueMapValues[K, V comparable](values map[K]V) bool` | Checks uniqueness of values using Go equality. Zero or one entry passes directly. Maps of up to eight entries use the slice uniqueness helper. Larger maps use a temporary map. Does not change the input. |
 | `velo.UniqueMapPointers[K, V comparable](values map[K]*V) bool` | Checks uniqueness of pointed-to values. Zero or one entry passes directly. Small maps use a stack buffer and the slice uniqueness helper. Larger maps use a temporary map. Duplicate nil pointers fail; nil is distinct from a zero value. Does not change the input. |
-| `velo.OrderedMapKeys[K interface{ ~string \| ~int \| ~int64 }, V any](values map[K]V) iter.Seq[K]` | Visits keys in ascending Go order. Stops when the caller stops. The map must remain unchanged during iteration. |
-| `velo.BoolMapKeys[V any](values map[bool]V) iter.Seq[bool]` | Visits `false` before `true`. Stops when the caller stops. The map must remain unchanged during iteration. |
+| `velo.SortedMapKeys[K interface{ ~string \| ~int \| ~int64 }, V any](values map[K]V, buffer []K) []K` | Returns keys in ascending Go order. Reuses the buffer's storage when capacity permits and can overwrite its contents. Does not change the map. |
+| `velo.SortedBoolMapKeys[V any](values map[bool]V, buffer []bool) []bool` | Returns `false` before `true`. Reuses the buffer's storage when capacity permits and can overwrite its contents. Does not change the map. |
 
 The uniqueness helpers accept comparable value types. The generated `unique` rule supports slices of `string`, `int`, `int64`, `time.Duration`, or `bool`. Maps support scalar or scalar-pointer values, including `float64`. NaN values do not compare equal.
 

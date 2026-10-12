@@ -105,11 +105,18 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 	} else if g.mode == "Check" {
 		g.line("for %s := range %s {", key, expr)
 	} else {
-		iterator := "OrderedMapKeys"
-		if kind(t.Key) == "bool" {
-			iterator = "BoolMapKeys"
+		keyType := kind(t.Key)
+		if keyType == "time.Duration" {
+			g.needsTime = true
 		}
-		g.line("for %s := range velo.%s(%s) {", key, iterator, expr)
+		buffer := fmt.Sprintf("veloKeyBuffer%d", g.serial)
+		g.serial++
+		g.line("var %s [8]%s", buffer, keyType)
+		sortKeys := "SortedMapKeys"
+		if kind(t.Key) == "bool" {
+			sortKeys = "SortedBoolMapKeys"
+		}
+		g.line("for _, %s := range velo.%s(%s, %s[:]) {", key, sortKeys, expr, buffer)
 	}
 	g.line("_ = %s", key)
 	nextPath := path
