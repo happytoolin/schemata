@@ -45,6 +45,7 @@ Added counts compare stable case IDs with the previous saved report. Original ca
 | Small map entry traversal | 1685 | 346 / 302 / 715 / 322 | 0 | 0 | 0 |
 | Small map iterator stop | 1685 | 346 / 302 / 715 / 322 | 0 | 0 | 0 |
 | Direct index byte stores | 1685 | 346 / 302 / 715 / 322 | 0 | 0 | 0 |
+| Known map key counts | 1685 | 346 / 302 / 715 / 322 | 0 | 0 | 0 |
 
 ## Missing-feature priorities
 
@@ -89,32 +90,32 @@ This table uses local supplemental fixtures. The dive values also reproduce the 
 
 | Core case | Velo ns/op | Peer ns/op | Peer / Velo | Reported allocs/op Velo / peer |
 |---|---:|---:|---:|---:|
-| dive/invalid | 21.18 | 538.50 | 25.42× | 1 / 19 |
-| dive/valid | 2.90 | 352.50 | 121.51× | 0 / 11 |
-| empty | 1.93 | 34.84 | 18.07× | 0 / 0 |
-| integer_bounds/high | 2.37 | 284.10 | 119.77× | 0 / 8 |
-| integer_bounds/low | 2.34 | 253.40 | 108.38× | 0 / 8 |
-| integer_bounds/valid | 1.90 | 105.10 | 55.46× | 0 / 1 |
-| length/invalid | 3.69 | 259.80 | 70.46× | 0 / 8 |
-| length/valid | 5.05 | 84.67 | 16.77× | 0 / 1 |
-| multiple_rules/valid | 4.38 | 146.70 | 33.51× | 0 / 1 |
-| nested/invalid | 3.81 | 713.30 | 187.37× | 0 / 21 |
-| nested/nil | 2.40 | 205.40 | 85.76× | 0 / 6 |
-| nested/valid | 2.28 | 310.50 | 136.18× | 0 / 8 |
-| required_pointers/nil | 3.63 | 536.40 | 147.93× | 0 / 16 |
-| required_pointers/zero | 2.11 | 206.30 | 97.68× | 0 / 6 |
-| required_slice/nil | 2.47 | 254.00 | 102.67× | 0 / 8 |
-| required_slice/valid | 1.88 | 80.72 | 42.94× | 0 / 1 |
-| required_values/invalid | 3.60 | 659.10 | 182.98× | 0 / 22 |
-| required_values/valid | 2.07 | 156.80 | 75.90× | 0 / 3 |
-| siblings/invalid | 2.44 | 329.90 | 135.26× | 0 / 11 |
-| siblings/valid | 1.88 | 162.20 | 86.37× | 0 / 4 |
-| slice_bounds/empty | 2.36 | 265.40 | 112.36× | 0 / 8 |
-| slice_bounds/long | 2.36 | 287.70 | 121.80× | 0 / 8 |
-| slice_bounds/valid | 1.91 | 108.40 | 56.69× | 0 / 1 |
-| string_bounds/empty | 3.56 | 263.20 | 73.87× | 0 / 8 |
-| string_bounds/long | 6.58 | 291.40 | 44.32× | 0 / 8 |
-| string_bounds/valid | 4.82 | 106.80 | 22.17× | 0 / 1 |
+| dive/invalid | 22.10 | 541.60 | 24.51× | 1 / 19 |
+| dive/valid | 3.08 | 348.10 | 113.20× | 0 / 11 |
+| empty | 1.93 | 33.49 | 17.40× | 0 / 0 |
+| integer_bounds/high | 2.33 | 275.40 | 117.94× | 0 / 8 |
+| integer_bounds/low | 2.34 | 253.00 | 107.98× | 0 / 8 |
+| integer_bounds/valid | 1.93 | 98.94 | 51.37× | 0 / 1 |
+| length/invalid | 3.79 | 272.40 | 71.93× | 0 / 8 |
+| length/valid | 5.17 | 84.72 | 16.39× | 0 / 1 |
+| multiple_rules/valid | 4.46 | 148.80 | 33.37× | 0 / 1 |
+| nested/invalid | 3.90 | 724.80 | 185.99× | 0 / 21 |
+| nested/nil | 2.45 | 208.80 | 85.26× | 0 / 6 |
+| nested/valid | 2.31 | 317.90 | 137.74× | 0 / 8 |
+| required_pointers/nil | 3.58 | 538.80 | 150.54× | 0 / 16 |
+| required_pointers/zero | 2.04 | 207.20 | 101.72× | 0 / 6 |
+| required_slice/nil | 2.51 | 261.50 | 104.14× | 0 / 8 |
+| required_slice/valid | 1.92 | 84.34 | 44.02× | 0 / 1 |
+| required_values/invalid | 3.58 | 650.90 | 181.56× | 0 / 22 |
+| required_values/valid | 2.06 | 160.70 | 77.90× | 0 / 3 |
+| siblings/invalid | 2.48 | 333.90 | 134.53× | 0 / 11 |
+| siblings/valid | 2.03 | 165.20 | 81.46× | 0 / 4 |
+| slice_bounds/empty | 2.37 | 271.00 | 114.35× | 0 / 8 |
+| slice_bounds/long | 2.35 | 291.70 | 124.39× | 0 / 8 |
+| slice_bounds/valid | 1.93 | 110.60 | 57.42× | 0 / 1 |
+| string_bounds/empty | 3.53 | 267.80 | 75.84× | 0 / 8 |
+| string_bounds/long | 6.64 | 300.80 | 45.29× | 0 / 8 |
+| string_bounds/valid | 4.97 | 109.70 | 22.07× | 0 / 1 |
 
 ## Complete upstream structs
 
@@ -122,294 +123,294 @@ Each row groups complete captured struct inputs from one source function and acc
 
 | Source function / state / mode | Velo ns/op | Peer ns/op | Peer / Velo | Reported allocs/op Velo / peer |
 |---|---:|---:|---:|---:|
-| TestAnonymousSameStructDifferentTags/invalid/AllIssues | 6.59 | 438.50 | 66.50× | 0 / 14 |
-| TestAnonymousSameStructDifferentTags/invalid/Check | 4.57 | 278.20 | 60.92× | 0 / 8 |
-| TestAnonymousSameStructDifferentTags/valid/AllIssues | 5.26 | 140.30 | 26.65× | 0 / 2 |
-| TestAnonymousSameStructDifferentTags/valid/Check | 4.78 | 138.00 | 28.88× | 0 / 2 |
-| TestArrayDiveValidation/invalid/AllIssues | 76.78 | 2611.00 | 34.01× | 3 / 71 |
-| TestArrayDiveValidation/invalid/Check | 5.12 | 1679.00 | 327.87× | 0 / 50 |
-| TestArrayStructNamespace/invalid/AllIssues | 27.87 | 838.30 | 30.08× | 1 / 22 |
-| TestArrayStructNamespace/invalid/Check | 4.96 | 555.90 | 112.19× | 0 / 16 |
-| TestBoolEqual/invalid/AllIssues | 6.60 | 365.00 | 55.29× | 0 / 12 |
-| TestBoolEqual/invalid/Check | 4.63 | 208.80 | 45.08× | 0 / 7 |
-| TestBoolEqual/valid/AllIssues | 5.60 | 70.99 | 12.69× | 0 / 1 |
-| TestBoolEqual/valid/Check | 4.59 | 64.82 | 14.12× | 0 / 1 |
-| TestChangeTag/invalid/AllIssues | 7.85 | 388.40 | 49.46× | 0 / 12 |
-| TestChangeTag/invalid/Check | 5.73 | 228.30 | 39.86× | 0 / 7 |
-| TestChangeTag/valid/AllIssues | 7.11 | 98.40 | 13.84× | 0 / 1 |
-| TestChangeTag/valid/Check | 5.83 | 93.56 | 16.06× | 0 / 1 |
-| TestContainsAnyValidation/invalid/AllIssues | 25.82 | 444.50 | 17.22× | 0 / 14 |
-| TestContainsAnyValidation/invalid/Check | 24.30 | 297.40 | 12.24× | 0 / 9 |
-| TestContainsAnyValidation/valid/AllIssues | 16.07 | 160.40 | 9.98× | 0 / 3 |
-| TestContainsAnyValidation/valid/Check | 14.75 | 155.50 | 10.54× | 0 / 3 |
-| TestContainsValidation/invalid/AllIssues | 8.24 | 431.20 | 52.31× | 0 / 14 |
-| TestContainsValidation/invalid/Check | 6.65 | 287.60 | 43.25× | 0 / 9 |
-| TestContainsValidation/valid/AllIssues | 7.82 | 142.10 | 18.18× | 0 / 3 |
-| TestContainsValidation/valid/Check | 6.57 | 139.00 | 21.17× | 0 / 3 |
-| TestCrossStructEqFieldValidation/invalid/AllIssues | 7.54 | 695.70 | 92.24× | 0 / 17 |
-| TestCrossStructEqFieldValidation/invalid/Check | 5.59 | 520.30 | 93.13× | 0 / 12 |
-| TestCrossStructEqFieldValidation/valid/AllIssues | 6.61 | 374.20 | 56.59× | 0 / 6 |
-| TestCrossStructEqFieldValidation/valid/Check | 5.63 | 368.90 | 65.57× | 0 / 6 |
-| TestCrossStructNeFieldValidation/invalid/AllIssues | 7.41 | 679.30 | 91.67× | 0 / 17 |
-| TestCrossStructNeFieldValidation/invalid/Check | 5.77 | 513.50 | 89.06× | 0 / 12 |
-| TestCrossStructNeFieldValidation/valid/AllIssues | 6.59 | 371.50 | 56.35× | 0 / 6 |
-| TestCrossStructNeFieldValidation/valid/Check | 5.71 | 365.20 | 63.90× | 0 / 6 |
-| TestCustomFieldName/invalid/AllIssues | 8.34 | 1264.00 | 151.65× | 0 / 44 |
-| TestCustomFieldName/invalid/Check | 4.67 | 733.40 | 156.91× | 0 / 24 |
-| TestDatePtrValidationIssueValidation/valid/AllIssues | 5.21 | 65.09 | 12.49× | 0 / 0 |
-| TestDatePtrValidationIssueValidation/valid/Check | 4.47 | 59.74 | 13.36× | 0 / 0 |
-| TestDurationType/valid/AllIssues | 5.90 | 109.90 | 18.62× | 0 / 1 |
-| TestDurationType/valid/Check | 4.70 | 103.60 | 22.04× | 0 / 1 |
-| TestEndsNotWithValidation/invalid/AllIssues | 6.64 | 416.20 | 62.68× | 0 / 14 |
-| TestEndsNotWithValidation/invalid/Check | 4.94 | 273.50 | 55.35× | 0 / 9 |
-| TestEndsNotWithValidation/valid/AllIssues | 5.70 | 141.30 | 24.80× | 0 / 3 |
-| TestEndsNotWithValidation/valid/Check | 4.89 | 140.90 | 28.83× | 0 / 3 |
-| TestEndsWithValidation/invalid/AllIssues | 6.62 | 419.30 | 63.39× | 0 / 14 |
-| TestEndsWithValidation/invalid/Check | 4.75 | 271.80 | 57.20× | 0 / 9 |
-| TestEndsWithValidation/valid/AllIssues | 5.84 | 144.10 | 24.69× | 0 / 3 |
-| TestEndsWithValidation/valid/Check | 4.81 | 135.30 | 28.12× | 0 / 3 |
-| TestExcludedIf/invalid/AllIssues | 6.85 | 631.00 | 92.12× | 0 / 16 |
-| TestExcludedIf/invalid/Check | 4.87 | 471.60 | 96.86× | 0 / 11 |
-| TestExcludedIf/valid/AllIssues | 5.88 | 297.60 | 50.60× | 0 / 5 |
-| TestExcludedIf/valid/Check | 4.85 | 295.30 | 60.94× | 0 / 5 |
-| TestExcludedUnless/invalid/AllIssues | 6.74 | 574.90 | 85.27× | 0 / 15 |
-| TestExcludedUnless/invalid/Check | 4.72 | 413.00 | 87.56× | 0 / 10 |
-| TestExcludedUnless/valid/AllIssues | 5.99 | 257.50 | 43.02× | 0 / 4 |
-| TestExcludedUnless/valid/Check | 4.70 | 251.20 | 53.41× | 0 / 4 |
-| TestExcludedWith/invalid/AllIssues | 10.33 | 3241.00 | 313.75× | 0 / 64 |
-| TestExcludedWith/invalid/Check | 4.80 | 3011.00 | 626.64× | 0 / 63 |
-| TestExcludedWith/valid/AllIssues | 6.28 | 1934.00 | 307.86× | 0 / 30 |
-| TestExcludedWith/valid/Check | 4.74 | 1919.00 | 404.94× | 0 / 30 |
-| TestExcludedWithAll/invalid/AllIssues | 10.65 | 4257.00 | 399.72× | 0 / 76 |
-| TestExcludedWithAll/invalid/Check | 4.70 | 3759.00 | 799.62× | 0 / 75 |
-| TestExcludedWithAll/valid/AllIssues | 6.30 | 2014.00 | 319.73× | 0 / 30 |
-| TestExcludedWithAll/valid/Check | 4.64 | 1995.00 | 430.14× | 0 / 30 |
-| TestExcludedWithout/invalid/AllIssues | 11.20 | 3350.00 | 299.11× | 0 / 67 |
-| TestExcludedWithout/invalid/Check | 4.70 | 3101.00 | 659.23× | 0 / 66 |
-| TestExcludedWithout/valid/AllIssues | 6.29 | 1792.00 | 284.72× | 0 / 29 |
-| TestExcludedWithout/valid/Check | 4.74 | 1800.00 | 379.83× | 0 / 29 |
-| TestExcludedWithoutAll/invalid/AllIssues | 11.24 | 4366.00 | 388.43× | 0 / 79 |
-| TestExcludedWithoutAll/invalid/Check | 4.76 | 4053.00 | 850.93× | 0 / 78 |
-| TestExcludedWithoutAll/valid/AllIssues | 6.28 | 1956.00 | 311.27× | 0 / 32 |
-| TestExcludedWithoutAll/valid/Check | 4.68 | 1957.00 | 418.34× | 0 / 32 |
-| TestExcludesAllValidation/invalid/AllIssues | 17.35 | 453.30 | 26.13× | 0 / 14 |
-| TestExcludesAllValidation/invalid/Check | 14.49 | 307.50 | 21.22× | 0 / 9 |
-| TestExcludesAllValidation/valid/AllIssues | 24.64 | 161.60 | 6.56× | 0 / 3 |
-| TestExcludesAllValidation/valid/Check | 25.08 | 156.10 | 6.22× | 0 / 3 |
-| TestExcludesValidation/invalid/AllIssues | 7.91 | 428.10 | 54.11× | 0 / 14 |
-| TestExcludesValidation/invalid/Check | 6.71 | 285.60 | 42.58× | 0 / 9 |
-| TestExcludesValidation/valid/AllIssues | 7.60 | 144.20 | 18.97× | 0 / 3 |
-| TestExcludesValidation/valid/Check | 6.71 | 140.60 | 20.94× | 0 / 3 |
-| TestExistsValidation/invalid/AllIssues | 6.61 | 347.60 | 52.56× | 0 / 10 |
-| TestExistsValidation/invalid/Check | 4.54 | 183.20 | 40.38× | 0 / 5 |
-| TestExistsValidation/valid/AllIssues | 5.64 | 84.83 | 15.03× | 0 / 2 |
-| TestExistsValidation/valid/Check | 4.65 | 82.77 | 17.81× | 0 / 2 |
-| TestGtField/invalid/AllIssues | 17.34 | 576.20 | 33.23× | 0 / 16 |
-| TestGtField/invalid/Check | 15.09 | 407.00 | 26.97× | 0 / 11 |
-| TestGtField/valid/AllIssues | 17.02 | 264.20 | 15.52× | 0 / 4 |
-| TestGtField/valid/Check | 15.26 | 261.00 | 17.10× | 0 / 4 |
-| TestGteField/invalid/AllIssues | 20.02 | 612.60 | 30.60× | 0 / 16 |
-| TestGteField/invalid/Check | 17.74 | 436.80 | 24.62× | 0 / 11 |
-| TestGteField/valid/AllIssues | 15.02 | 245.30 | 16.33× | 0 / 4 |
-| TestGteField/valid/Check | 13.65 | 247.50 | 18.13× | 0 / 4 |
-| TestInterfaceErrValidation/invalid/AllIssues | 122.50 | 3950.00 | 32.24× | 6 / 109 |
-| TestInterfaceErrValidation/invalid/Check | 4.98 | 2407.00 | 483.72× | 0 / 73 |
-| TestInterfaceErrValidation/valid/AllIssues | 5.34 | 135.10 | 25.31× | 0 / 3 |
-| TestInterfaceErrValidation/valid/Check | 4.52 | 130.00 | 28.77× | 0 / 3 |
-| TestIsEqFieldValidation/invalid/AllIssues | 7.07 | 524.80 | 74.21× | 0 / 15 |
-| TestIsEqFieldValidation/invalid/Check | 5.08 | 379.10 | 74.70× | 0 / 10 |
-| TestIsEqFieldValidation/valid/AllIssues | 6.12 | 209.40 | 34.21× | 0 / 4 |
-| TestIsEqFieldValidation/valid/Check | 5.05 | 204.30 | 40.49× | 0 / 4 |
-| TestIsEqValidation/invalid/AllIssues | 6.81 | 390.30 | 57.34× | 0 / 12 |
-| TestIsEqValidation/invalid/Check | 4.69 | 229.70 | 48.99× | 0 / 7 |
-| TestIsEqValidation/valid/AllIssues | 5.91 | 86.78 | 14.68× | 0 / 1 |
-| TestIsEqValidation/valid/Check | 4.68 | 85.78 | 18.31× | 0 / 1 |
-| TestIsGt/invalid/AllIssues | 14.03 | 425.00 | 30.29× | 0 / 12 |
-| TestIsGt/invalid/Check | 12.69 | 268.20 | 21.13× | 0 / 7 |
-| TestIsGt/valid/AllIssues | 13.63 | 117.00 | 8.58× | 0 / 1 |
-| TestIsGt/valid/Check | 12.70 | 113.10 | 8.91× | 0 / 1 |
-| TestIsGte/invalid/AllIssues | 18.39 | 444.00 | 24.14× | 0 / 12 |
-| TestIsGte/invalid/Check | 17.04 | 280.80 | 16.48× | 0 / 7 |
-| TestIsGte/valid/AllIssues | 11.64 | 117.10 | 10.06× | 0 / 1 |
-| TestIsGte/valid/Check | 10.73 | 115.10 | 10.73× | 0 / 1 |
-| TestIsLt/invalid/AllIssues | 14.17 | 433.00 | 30.56× | 0 / 12 |
-| TestIsLt/invalid/Check | 12.78 | 267.50 | 20.93× | 0 / 7 |
-| TestIsLt/valid/AllIssues | 13.73 | 121.30 | 8.83× | 0 / 1 |
-| TestIsLt/valid/Check | 12.65 | 114.60 | 9.06× | 0 / 1 |
-| TestIsLte/invalid/AllIssues | 18.23 | 444.60 | 24.39× | 0 / 12 |
-| TestIsLte/invalid/Check | 17.12 | 282.30 | 16.49× | 0 / 7 |
-| TestIsLte/valid/AllIssues | 11.83 | 121.90 | 10.30× | 0 / 1 |
-| TestIsLte/valid/Check | 10.56 | 118.40 | 11.21× | 0 / 1 |
-| TestIsNeFieldValidation/invalid/AllIssues | 7.14 | 511.70 | 71.67× | 0 / 16 |
-| TestIsNeFieldValidation/invalid/Check | 5.23 | 373.10 | 71.39× | 0 / 11 |
-| TestIsNeFieldValidation/valid/AllIssues | 6.15 | 198.90 | 32.32× | 0 / 4 |
-| TestIsNeFieldValidation/valid/Check | 4.99 | 191.60 | 38.37× | 0 / 4 |
-| TestIsNeValidation/invalid/AllIssues | 6.60 | 394.60 | 59.80× | 0 / 12 |
-| TestIsNeValidation/invalid/Check | 4.64 | 232.60 | 50.10× | 0 / 7 |
-| TestIsNeValidation/valid/AllIssues | 5.68 | 96.73 | 17.04× | 0 / 1 |
-| TestIsNeValidation/valid/Check | 4.65 | 89.20 | 19.19× | 0 / 1 |
-| TestKeys/invalid/AllIssues | 135.10 | 1708.00 | 12.64× | 1 / 38 |
-| TestKeys/invalid/Check | 21.89 | 1496.00 | 68.34× | 0 / 37 |
-| TestKeys/valid/AllIssues | 83.21 | 1001.00 | 12.03× | 0 / 22 |
-| TestKeys/valid/Check | 82.27 | 976.50 | 11.87× | 0 / 22 |
-| TestLenValidation/invalid/AllIssues | 6.82 | 398.60 | 58.42× | 0 / 12 |
-| TestLenValidation/invalid/Check | 4.74 | 231.80 | 48.89× | 0 / 7 |
-| TestLenValidation/valid/AllIssues | 5.92 | 88.61 | 14.97× | 0 / 1 |
-| TestLenValidation/valid/Check | 4.74 | 84.74 | 17.89× | 0 / 1 |
-| TestLookup/valid/AllIssues | 5.72 | 350.40 | 61.30× | 0 / 8 |
-| TestLookup/valid/Check | 4.68 | 353.70 | 75.58× | 0 / 8 |
-| TestLtField/invalid/AllIssues | 17.28 | 570.90 | 33.04× | 0 / 16 |
-| TestLtField/invalid/Check | 9.54 | 417.00 | 43.71× | 0 / 11 |
-| TestLtField/valid/AllIssues | 16.60 | 261.20 | 15.73× | 0 / 4 |
-| TestLtField/valid/Check | 15.28 | 259.40 | 16.98× | 0 / 4 |
-| TestLteField/invalid/AllIssues | 19.87 | 572.00 | 28.79× | 0 / 16 |
-| TestLteField/invalid/Check | 10.87 | 430.00 | 39.56× | 0 / 11 |
-| TestLteField/valid/AllIssues | 14.78 | 249.20 | 16.86× | 0 / 4 |
-| TestLteField/valid/Check | 13.64 | 242.70 | 17.79× | 0 / 4 |
-| TestMapDiveValidation/invalid/AllIssues | 86.50 | 973.30 | 11.25× | 1 / 21 |
-| TestMapDiveValidation/invalid/Check | 33.21 | 893.20 | 26.90× | 0 / 20 |
-| TestMapDiveValidation/valid/AllIssues | 44.14 | 902.90 | 20.46× | 0 / 19 |
-| TestMapDiveValidation/valid/Check | 36.80 | 884.40 | 24.03× | 0 / 19 |
-| TestMapEmptyPointerStructValueNoError/valid/AllIssues | 33.10 | 318.30 | 9.62× | 0 / 6 |
-| TestMapEmptyPointerStructValueNoError/valid/Check | 32.88 | 312.10 | 9.49× | 0 / 6 |
-| TestMapEmptyStructValueNoError/invalid/AllIssues | 61.91 | 501.20 | 8.10× | 1 / 12 |
-| TestMapEmptyStructValueNoError/invalid/Check | 29.54 | 463.40 | 15.69× | 0 / 11 |
-| TestMapEmptyStructValueNoError/valid/AllIssues | 32.38 | 330.50 | 10.21× | 0 / 6 |
-| TestMapEmptyStructValueNoError/valid/Check | 32.06 | 324.00 | 10.11× | 0 / 6 |
-| TestMapEmptyValueMap/valid/AllIssues | 7.71 | 95.45 | 12.38× | 0 / 1 |
-| TestMapEmptyValueMap/valid/Check | 7.71 | 92.86 | 12.05× | 0 / 1 |
-| TestMapNestedEmptyStructs/invalid/AllIssues | 92.45 | 791.10 | 8.56× | 1 / 17 |
-| TestMapNestedEmptyStructs/invalid/Check | 29.47 | 728.40 | 24.72× | 0 / 16 |
-| TestMapNestedEmptyStructs/valid/AllIssues | 57.55 | 590.60 | 10.26× | 0 / 10 |
-| TestMapNestedEmptyStructs/valid/Check | 57.44 | 587.70 | 10.23× | 0 / 10 |
-| TestMapNonStructValueSkipsFallback/invalid/AllIssues | 41.54 | 461.90 | 11.12× | 0 / 12 |
-| TestMapNonStructValueSkipsFallback/invalid/Check | 27.86 | 420.60 | 15.10× | 0 / 11 |
-| TestMapNonStructValueSkipsFallback/valid/AllIssues | 36.41 | 295.70 | 8.12× | 0 / 6 |
-| TestMapNonStructValueSkipsFallback/valid/Check | 31.55 | 293.20 | 9.29× | 0 / 6 |
-| TestMapPointerStructFallback/invalid/AllIssues | 65.15 | 587.30 | 9.01× | 1 / 15 |
-| TestMapPointerStructFallback/invalid/Check | 28.46 | 524.00 | 18.41× | 0 / 14 |
-| TestMapPointerStructFallback/valid/AllIssues | 36.61 | 340.80 | 9.31× | 0 / 7 |
-| TestMapPointerStructFallback/valid/Check | 37.10 | 339.10 | 9.14× | 0 / 7 |
-| TestMapPointerStructWithNilValue/valid/AllIssues | 29.29 | 266.40 | 9.10× | 0 / 5 |
-| TestMapPointerStructWithNilValue/valid/Check | 30.65 | 257.40 | 8.40× | 0 / 5 |
-| TestMapSliceValueNoFallback/invalid/AllIssues | 67.38 | 503.40 | 7.47× | 1 / 13 |
-| TestMapSliceValueNoFallback/invalid/Check | 29.31 | 439.90 | 15.01× | 0 / 12 |
-| TestMapSliceValueNoFallback/valid/AllIssues | 36.70 | 310.50 | 8.46× | 0 / 6 |
-| TestMapSliceValueNoFallback/valid/Check | 31.97 | 303.50 | 9.49× | 0 / 6 |
-| TestMapStructBasicValidation/invalid/AllIssues | 66.43 | 521.80 | 7.85× | 1 / 13 |
-| TestMapStructBasicValidation/invalid/Check | 29.95 | 490.70 | 16.38× | 0 / 12 |
-| TestMapStructFallbackWithKeysOnly/invalid/AllIssues | 67.83 | 576.60 | 8.50× | 1 / 13 |
-| TestMapStructFallbackWithKeysOnly/invalid/Check | 32.22 | 524.60 | 16.28× | 0 / 12 |
-| TestMapStructFallbackWithKeysOnly/valid/AllIssues | 34.64 | 392.70 | 11.34× | 0 / 7 |
-| TestMapStructFallbackWithKeysOnly/valid/Check | 33.54 | 391.20 | 11.66× | 0 / 7 |
-| TestMapStructNamespace/invalid/AllIssues | 69.22 | 879.50 | 12.71× | 1 / 18 |
-| TestMapStructNamespace/invalid/Check | 30.16 | 800.90 | 26.56× | 0 / 17 |
-| TestMapStructPointerValidation/invalid/AllIssues | 59.56 | 522.90 | 8.78× | 1 / 14 |
-| TestMapStructPointerValidation/invalid/Check | 27.32 | 486.90 | 17.82× | 0 / 13 |
-| TestMapStructWithKeyAndValueValidation/invalid/AllIssues | 80.81 | 829.90 | 10.27× | 1 / 18 |
-| TestMapStructWithKeyAndValueValidation/invalid/Check | 35.88 | 783.90 | 21.85× | 0 / 17 |
-| TestMapStructWithKeyValidationOnly/invalid/AllIssues | 60.70 | 545.00 | 8.98× | 1 / 13 |
-| TestMapStructWithKeyValidationOnly/invalid/Check | 28.48 | 497.50 | 17.47× | 0 / 12 |
-| TestMaxValidation/invalid/AllIssues | 6.54 | 405.40 | 61.95× | 0 / 12 |
-| TestMaxValidation/invalid/Check | 4.59 | 243.00 | 52.93× | 0 / 7 |
-| TestMaxValidation/valid/AllIssues | 5.85 | 101.50 | 17.34× | 0 / 1 |
-| TestMaxValidation/valid/Check | 4.78 | 95.34 | 19.94× | 0 / 1 |
-| TestMinMaxValidation/invalid/AllIssues | 6.82 | 411.90 | 60.36× | 0 / 12 |
-| TestMinMaxValidation/invalid/Check | 4.70 | 251.70 | 53.53× | 0 / 7 |
-| TestMinMaxValidation/valid/AllIssues | 5.93 | 119.10 | 20.09× | 0 / 1 |
-| TestMinMaxValidation/valid/Check | 4.66 | 116.80 | 25.06× | 0 / 1 |
-| TestMinValidation/invalid/AllIssues | 6.54 | 381.70 | 58.35× | 0 / 12 |
-| TestMinValidation/invalid/Check | 4.56 | 225.70 | 49.48× | 0 / 7 |
-| TestMinValidation/valid/AllIssues | 5.81 | 95.67 | 16.48× | 0 / 1 |
-| TestMinValidation/valid/Check | 4.65 | 90.38 | 19.45× | 0 / 1 |
-| TestNameNamespace/invalid/AllIssues | 30.60 | 1028.00 | 33.59× | 1 / 27 |
-| TestNameNamespace/invalid/Check | 4.75 | 625.70 | 131.87× | 0 / 18 |
-| TestNameNamespace/valid/AllIssues | 6.56 | 463.80 | 70.70× | 0 / 12 |
-| TestNameNamespace/valid/Check | 4.82 | 463.00 | 96.08× | 0 / 12 |
-| TestNestedStructValidation/invalid/AllIssues | 6.76 | 526.20 | 77.86× | 0 / 15 |
-| TestNestedStructValidation/invalid/Check | 4.83 | 369.20 | 76.44× | 0 / 10 |
-| TestNestedStructValidation/valid/AllIssues | 5.88 | 269.70 | 45.89× | 0 / 5 |
-| TestNestedStructValidation/valid/Check | 4.76 | 263.20 | 55.33× | 0 / 5 |
-| TestNilStructPointerValidation/invalid/AllIssues | 6.60 | 346.50 | 52.52× | 0 / 10 |
-| TestNilStructPointerValidation/invalid/Check | 4.59 | 187.20 | 40.78× | 0 / 5 |
-| TestNilStructPointerValidation/valid/AllIssues | 5.53 | 114.60 | 20.72× | 0 / 1 |
-| TestNilStructPointerValidation/valid/Check | 4.61 | 111.10 | 24.10× | 0 / 1 |
-| TestOmitZero/invalid/AllIssues | 8.84 | 450.20 | 50.93× | 0 / 14 |
-| TestOmitZero/invalid/Check | 6.99 | 309.40 | 44.24× | 0 / 9 |
-| TestOmitZero/valid/AllIssues | 18.89 | 153.00 | 8.10× | 0 / 1 |
-| TestOmitZero/valid/Check | 18.11 | 149.90 | 8.28× | 0 / 1 |
-| TestOmitZeroWithMaps/invalid/AllIssues | 6.79 | 289.20 | 42.59× | 0 / 6 |
-| TestOmitZeroWithMaps/invalid/Check | 4.79 | 234.30 | 48.96× | 0 / 5 |
-| TestOmitZeroWithMaps/valid/AllIssues | 5.88 | 74.08 | 12.61× | 0 / 0 |
-| TestOmitZeroWithMaps/valid/Check | 4.80 | 69.01 | 14.36× | 0 / 0 |
-| TestOmitZeroWithSlices/invalid/AllIssues | 6.84 | 402.40 | 58.84× | 0 / 12 |
-| TestOmitZeroWithSlices/invalid/Check | 4.68 | 261.50 | 55.88× | 0 / 7 |
-| TestOmitZeroWithSlices/valid/AllIssues | 5.87 | 107.00 | 18.23× | 0 / 1 |
-| TestOmitZeroWithSlices/valid/Check | 4.72 | 107.90 | 22.86× | 0 / 1 |
-| TestPointerAndOmitEmpty/invalid/AllIssues | 6.86 | 446.10 | 65.08× | 0 / 13 |
-| TestPointerAndOmitEmpty/invalid/Check | 4.78 | 285.80 | 59.80× | 0 / 8 |
-| TestPointerAndOmitEmpty/valid/AllIssues | 5.62 | 57.17 | 10.17× | 0 / 0 |
-| TestPointerAndOmitEmpty/valid/Check | 4.51 | 50.90 | 11.28× | 0 / 0 |
-| TestRegisterStructValidationMapRules/valid/AllIssues | 5.64 | 118.30 | 20.99× | 0 / 2 |
-| TestRegisterStructValidationMapRules/valid/Check | 4.60 | 115.50 | 25.13× | 0 / 2 |
-| TestRequiredIfDuplicateParams/invalid/AllIssues | 6.70 | 680.90 | 101.58× | 0 / 18 |
-| TestRequiredIfDuplicateParams/invalid/Check | 4.74 | 525.10 | 110.87× | 0 / 13 |
-| TestRequiredIfWithMaps/invalid/AllIssues | 6.75 | 506.40 | 75.03× | 0 / 11 |
-| TestRequiredIfWithMaps/invalid/Check | 4.63 | 447.60 | 96.65× | 0 / 10 |
-| TestRequiredIfWithMaps/valid/AllIssues | 5.80 | 317.50 | 54.74× | 0 / 4 |
-| TestRequiredIfWithMaps/valid/Check | 4.76 | 306.20 | 64.31× | 0 / 4 |
-| TestRequiredPtr/invalid/AllIssues | 6.77 | 365.70 | 54.05× | 0 / 11 |
-| TestRequiredPtr/invalid/Check | 4.76 | 215.00 | 45.13× | 0 / 6 |
-| TestRequiredPtr/valid/AllIssues | 6.12 | 87.04 | 14.22× | 0 / 1 |
-| TestRequiredPtr/valid/Check | 4.88 | 81.07 | 16.63× | 0 / 1 |
-| TestRequiredUnless/invalid/AllIssues | 6.78 | 777.00 | 114.65× | 0 / 19 |
-| TestRequiredUnless/invalid/Check | 4.82 | 571.70 | 118.56× | 0 / 14 |
-| TestRequiredUnless/valid/AllIssues | 5.96 | 256.00 | 42.92× | 0 / 5 |
-| TestRequiredUnless/valid/Check | 5.04 | 274.20 | 54.36× | 0 / 5 |
-| TestRequiredWithAll/valid/AllIssues | 6.45 | 2003.00 | 310.54× | 0 / 31 |
-| TestRequiredWithAll/valid/Check | 5.25 | 2000.00 | 380.73× | 0 / 31 |
-| TestRequiredWithout/invalid/AllIssues | 8.89 | 1797.00 | 202.16× | 0 / 33 |
-| TestRequiredWithout/invalid/Check | 5.51 | 1696.00 | 307.58× | 0 / 30 |
-| TestRequiredWithout/valid/AllIssues | 7.18 | 701.10 | 97.58× | 0 / 11 |
-| TestRequiredWithout/valid/Check | 5.98 | 715.60 | 119.69× | 0 / 11 |
-| TestRequiredWithoutAllPointers/valid/AllIssues | 5.89 | 308.80 | 52.45× | 0 / 8 |
-| TestRequiredWithoutAllPointers/valid/Check | 4.72 | 312.30 | 66.15× | 0 / 8 |
-| TestRequiredWithoutPointers/valid/AllIssues | 5.82 | 313.00 | 53.79× | 0 / 8 |
-| TestRequiredWithoutPointers/valid/Check | 4.74 | 306.70 | 64.73× | 0 / 8 |
-| TestSkipUnless/invalid/AllIssues | 6.67 | 595.50 | 89.21× | 0 / 15 |
-| TestSkipUnless/invalid/Check | 4.83 | 468.70 | 97.08× | 0 / 10 |
-| TestStartsNotWithValidation/invalid/AllIssues | 6.55 | 436.30 | 66.59× | 0 / 14 |
-| TestStartsNotWithValidation/invalid/Check | 4.75 | 280.30 | 58.97× | 0 / 9 |
-| TestStartsNotWithValidation/valid/AllIssues | 5.60 | 142.20 | 25.37× | 0 / 3 |
-| TestStartsNotWithValidation/valid/Check | 4.61 | 135.60 | 29.45× | 0 / 3 |
-| TestStartsWithValidation/invalid/AllIssues | 6.51 | 418.20 | 64.24× | 0 / 14 |
-| TestStartsWithValidation/invalid/Check | 4.61 | 277.90 | 60.33× | 0 / 9 |
-| TestStartsWithValidation/valid/AllIssues | 5.65 | 140.70 | 24.90× | 0 / 3 |
-| TestStartsWithValidation/valid/Check | 4.75 | 134.50 | 28.32× | 0 / 3 |
-| TestStructFloat64Validation/invalid/AllIssues | 9.51 | 2105.00 | 221.42× | 0 / 66 |
-| TestStructFloat64Validation/invalid/Check | 4.66 | 1179.00 | 252.84× | 0 / 36 |
-| TestStructFloat64Validation/valid/AllIssues | 6.35 | 375.00 | 59.02× | 0 / 7 |
-| TestStructFloat64Validation/valid/Check | 4.93 | 362.60 | 73.58× | 0 / 7 |
-| TestStructInt32Validation/invalid/AllIssues | 11.69 | 3449.00 | 295.04× | 0 / 106 |
-| TestStructInt32Validation/invalid/Check | 4.63 | 1825.00 | 394.00× | 0 / 56 |
-| TestStructInt32Validation/valid/AllIssues | 6.37 | 468.10 | 73.54× | 0 / 10 |
-| TestStructInt32Validation/valid/Check | 4.76 | 457.40 | 96.09× | 0 / 10 |
-| TestStructSliceValidation/invalid/AllIssues | 9.31 | 2159.00 | 231.78× | 0 / 65 |
-| TestStructSliceValidation/invalid/Check | 4.59 | 1225.00 | 266.77× | 0 / 35 |
-| TestStructSliceValidation/valid/AllIssues | 6.24 | 351.80 | 56.42× | 0 / 6 |
-| TestStructSliceValidation/valid/Check | 4.71 | 348.40 | 73.99× | 0 / 6 |
-| TestThreeLevelNestedStructs/invalid/AllIssues | 124.30 | 1114.00 | 8.96× | 1 / 24 |
-| TestThreeLevelNestedStructs/invalid/Check | 53.44 | 1060.00 | 19.84× | 0 / 23 |
-| TestThreeLevelNestedStructs/valid/AllIssues | 67.63 | 911.00 | 13.47× | 0 / 18 |
-| TestThreeLevelNestedStructs/valid/Check | 65.65 | 911.50 | 13.88× | 0 / 18 |
-| TestTimeRequired/invalid/AllIssues | 6.57 | 385.50 | 58.71× | 0 / 12 |
-| TestTimeRequired/invalid/Check | 4.67 | 236.90 | 50.74× | 0 / 7 |
-| TestTranslations/invalid/AllIssues | 7.76 | 380.80 | 49.08× | 0 / 12 |
-| TestTranslations/invalid/Check | 5.55 | 232.00 | 41.76× | 0 / 7 |
-| TestValuerInterface/invalid/AllIssues | 6.94 | 497.30 | 71.64× | 0 / 12 |
-| TestValuerInterface/invalid/Check | 4.75 | 268.40 | 56.52× | 0 / 7 |
-| TestValuerInterface/valid/AllIssues | 5.92 | 197.20 | 33.30× | 0 / 3 |
-| TestValuerInterface/valid/Check | 4.82 | 191.80 | 39.80× | 0 / 3 |
+| TestAnonymousSameStructDifferentTags/invalid/AllIssues | 6.48 | 438.40 | 67.62× | 0 / 14 |
+| TestAnonymousSameStructDifferentTags/invalid/Check | 4.56 | 286.20 | 62.74× | 0 / 8 |
+| TestAnonymousSameStructDifferentTags/valid/AllIssues | 5.24 | 142.50 | 27.21× | 0 / 2 |
+| TestAnonymousSameStructDifferentTags/valid/Check | 4.48 | 135.60 | 30.29× | 0 / 2 |
+| TestArrayDiveValidation/invalid/AllIssues | 75.78 | 2550.00 | 33.65× | 3 / 71 |
+| TestArrayDiveValidation/invalid/Check | 5.15 | 1662.00 | 322.66× | 0 / 50 |
+| TestArrayStructNamespace/invalid/AllIssues | 26.84 | 815.50 | 30.38× | 1 / 22 |
+| TestArrayStructNamespace/invalid/Check | 4.67 | 559.30 | 119.87× | 0 / 16 |
+| TestBoolEqual/invalid/AllIssues | 6.56 | 357.50 | 54.51× | 0 / 12 |
+| TestBoolEqual/invalid/Check | 4.57 | 211.20 | 46.27× | 0 / 7 |
+| TestBoolEqual/valid/AllIssues | 5.62 | 69.81 | 12.43× | 0 / 1 |
+| TestBoolEqual/valid/Check | 4.54 | 64.69 | 14.25× | 0 / 1 |
+| TestChangeTag/invalid/AllIssues | 7.74 | 379.60 | 49.05× | 0 / 12 |
+| TestChangeTag/invalid/Check | 5.60 | 233.60 | 41.70× | 0 / 7 |
+| TestChangeTag/valid/AllIssues | 7.13 | 99.92 | 14.02× | 0 / 1 |
+| TestChangeTag/valid/Check | 5.72 | 92.68 | 16.21× | 0 / 1 |
+| TestContainsAnyValidation/invalid/AllIssues | 25.81 | 443.30 | 17.18× | 0 / 14 |
+| TestContainsAnyValidation/invalid/Check | 24.00 | 295.80 | 12.33× | 0 / 9 |
+| TestContainsAnyValidation/valid/AllIssues | 15.70 | 157.10 | 10.01× | 0 / 3 |
+| TestContainsAnyValidation/valid/Check | 14.40 | 155.40 | 10.79× | 0 / 3 |
+| TestContainsValidation/invalid/AllIssues | 7.83 | 413.50 | 52.80× | 0 / 14 |
+| TestContainsValidation/invalid/Check | 6.64 | 280.10 | 42.21× | 0 / 9 |
+| TestContainsValidation/valid/AllIssues | 7.45 | 141.00 | 18.92× | 0 / 3 |
+| TestContainsValidation/valid/Check | 6.68 | 135.80 | 20.34× | 0 / 3 |
+| TestCrossStructEqFieldValidation/invalid/AllIssues | 7.31 | 669.70 | 91.66× | 0 / 17 |
+| TestCrossStructEqFieldValidation/invalid/Check | 5.67 | 507.70 | 89.56× | 0 / 12 |
+| TestCrossStructEqFieldValidation/valid/AllIssues | 6.59 | 372.10 | 56.50× | 0 / 6 |
+| TestCrossStructEqFieldValidation/valid/Check | 5.75 | 364.00 | 63.36× | 0 / 6 |
+| TestCrossStructNeFieldValidation/invalid/AllIssues | 7.32 | 670.20 | 91.52× | 0 / 17 |
+| TestCrossStructNeFieldValidation/invalid/Check | 5.63 | 577.20 | 102.58× | 0 / 12 |
+| TestCrossStructNeFieldValidation/valid/AllIssues | 6.57 | 368.20 | 56.01× | 0 / 6 |
+| TestCrossStructNeFieldValidation/valid/Check | 5.56 | 366.60 | 65.89× | 0 / 6 |
+| TestCustomFieldName/invalid/AllIssues | 8.20 | 1221.00 | 148.96× | 0 / 44 |
+| TestCustomFieldName/invalid/Check | 4.66 | 731.00 | 156.93× | 0 / 24 |
+| TestDatePtrValidationIssueValidation/valid/AllIssues | 5.20 | 64.26 | 12.37× | 0 / 0 |
+| TestDatePtrValidationIssueValidation/valid/Check | 4.44 | 59.39 | 13.37× | 0 / 0 |
+| TestDurationType/valid/AllIssues | 5.87 | 109.90 | 18.74× | 0 / 1 |
+| TestDurationType/valid/Check | 4.69 | 103.00 | 21.97× | 0 / 1 |
+| TestEndsNotWithValidation/invalid/AllIssues | 6.56 | 419.00 | 63.86× | 0 / 14 |
+| TestEndsNotWithValidation/invalid/Check | 4.80 | 268.40 | 55.93× | 0 / 9 |
+| TestEndsNotWithValidation/valid/AllIssues | 5.71 | 137.90 | 24.16× | 0 / 3 |
+| TestEndsNotWithValidation/valid/Check | 4.74 | 134.20 | 28.31× | 0 / 3 |
+| TestEndsWithValidation/invalid/AllIssues | 6.52 | 420.40 | 64.51× | 0 / 14 |
+| TestEndsWithValidation/invalid/Check | 4.77 | 267.00 | 56.01× | 0 / 9 |
+| TestEndsWithValidation/valid/AllIssues | 5.68 | 138.30 | 24.36× | 0 / 3 |
+| TestEndsWithValidation/valid/Check | 4.91 | 133.90 | 27.30× | 0 / 3 |
+| TestExcludedIf/invalid/AllIssues | 6.74 | 628.70 | 93.35× | 0 / 16 |
+| TestExcludedIf/invalid/Check | 4.83 | 469.90 | 97.37× | 0 / 11 |
+| TestExcludedIf/valid/AllIssues | 5.79 | 299.50 | 51.68× | 0 / 5 |
+| TestExcludedIf/valid/Check | 4.77 | 292.30 | 61.24× | 0 / 5 |
+| TestExcludedUnless/invalid/AllIssues | 6.71 | 559.60 | 83.39× | 0 / 15 |
+| TestExcludedUnless/invalid/Check | 4.69 | 414.00 | 88.29× | 0 / 10 |
+| TestExcludedUnless/valid/AllIssues | 5.79 | 259.30 | 44.78× | 0 / 4 |
+| TestExcludedUnless/valid/Check | 4.71 | 250.60 | 53.24× | 0 / 4 |
+| TestExcludedWith/invalid/AllIssues | 10.13 | 3166.00 | 312.54× | 0 / 64 |
+| TestExcludedWith/invalid/Check | 4.54 | 2869.00 | 632.08× | 0 / 63 |
+| TestExcludedWith/valid/AllIssues | 6.21 | 1935.00 | 311.80× | 0 / 30 |
+| TestExcludedWith/valid/Check | 4.54 | 1932.00 | 425.64× | 0 / 30 |
+| TestExcludedWithAll/invalid/AllIssues | 10.40 | 3978.00 | 382.50× | 0 / 76 |
+| TestExcludedWithAll/invalid/Check | 4.60 | 3657.00 | 795.52× | 0 / 75 |
+| TestExcludedWithAll/valid/AllIssues | 6.18 | 1951.00 | 315.80× | 0 / 30 |
+| TestExcludedWithAll/valid/Check | 4.75 | 1982.00 | 417.35× | 0 / 30 |
+| TestExcludedWithout/invalid/AllIssues | 10.72 | 3250.00 | 303.17× | 0 / 67 |
+| TestExcludedWithout/invalid/Check | 4.64 | 2948.00 | 635.89× | 0 / 66 |
+| TestExcludedWithout/valid/AllIssues | 6.19 | 1724.00 | 278.51× | 0 / 29 |
+| TestExcludedWithout/valid/Check | 4.64 | 1756.00 | 378.61× | 0 / 29 |
+| TestExcludedWithoutAll/invalid/AllIssues | 11.12 | 4193.00 | 377.07× | 0 / 79 |
+| TestExcludedWithoutAll/invalid/Check | 4.59 | 4174.00 | 909.37× | 0 / 78 |
+| TestExcludedWithoutAll/valid/AllIssues | 6.15 | 1902.00 | 309.17× | 0 / 32 |
+| TestExcludedWithoutAll/valid/Check | 4.74 | 1893.00 | 399.45× | 0 / 32 |
+| TestExcludesAllValidation/invalid/AllIssues | 17.63 | 446.30 | 25.31× | 0 / 14 |
+| TestExcludesAllValidation/invalid/Check | 14.42 | 311.20 | 21.58× | 0 / 9 |
+| TestExcludesAllValidation/valid/AllIssues | 24.23 | 162.20 | 6.69× | 0 / 3 |
+| TestExcludesAllValidation/valid/Check | 24.54 | 152.50 | 6.21× | 0 / 3 |
+| TestExcludesValidation/invalid/AllIssues | 8.17 | 424.20 | 51.92× | 0 / 14 |
+| TestExcludesValidation/invalid/Check | 6.45 | 282.50 | 43.83× | 0 / 9 |
+| TestExcludesValidation/valid/AllIssues | 7.67 | 139.60 | 18.20× | 0 / 3 |
+| TestExcludesValidation/valid/Check | 6.42 | 135.70 | 21.12× | 0 / 3 |
+| TestExistsValidation/invalid/AllIssues | 6.64 | 337.80 | 50.85× | 0 / 10 |
+| TestExistsValidation/invalid/Check | 4.50 | 181.80 | 40.43× | 0 / 5 |
+| TestExistsValidation/valid/AllIssues | 5.57 | 85.05 | 15.27× | 0 / 2 |
+| TestExistsValidation/valid/Check | 4.58 | 83.21 | 18.16× | 0 / 2 |
+| TestGtField/invalid/AllIssues | 17.01 | 562.30 | 33.06× | 0 / 16 |
+| TestGtField/invalid/Check | 15.03 | 399.40 | 26.57× | 0 / 11 |
+| TestGtField/valid/AllIssues | 16.78 | 262.00 | 15.61× | 0 / 4 |
+| TestGtField/valid/Check | 15.26 | 253.40 | 16.61× | 0 / 4 |
+| TestGteField/invalid/AllIssues | 20.02 | 574.30 | 28.69× | 0 / 16 |
+| TestGteField/invalid/Check | 18.07 | 419.70 | 23.23× | 0 / 11 |
+| TestGteField/valid/AllIssues | 14.74 | 242.40 | 16.45× | 0 / 4 |
+| TestGteField/valid/Check | 13.61 | 239.90 | 17.63× | 0 / 4 |
+| TestInterfaceErrValidation/invalid/AllIssues | 119.30 | 3878.00 | 32.51× | 6 / 109 |
+| TestInterfaceErrValidation/invalid/Check | 4.85 | 2387.00 | 492.16× | 0 / 73 |
+| TestInterfaceErrValidation/valid/AllIssues | 5.19 | 134.90 | 26.01× | 0 / 3 |
+| TestInterfaceErrValidation/valid/Check | 4.42 | 127.40 | 28.81× | 0 / 3 |
+| TestIsEqFieldValidation/invalid/AllIssues | 6.95 | 508.60 | 73.14× | 0 / 15 |
+| TestIsEqFieldValidation/invalid/Check | 4.99 | 357.00 | 71.50× | 0 / 10 |
+| TestIsEqFieldValidation/valid/AllIssues | 6.05 | 207.50 | 34.31× | 0 / 4 |
+| TestIsEqFieldValidation/valid/Check | 5.00 | 200.10 | 40.01× | 0 / 4 |
+| TestIsEqValidation/invalid/AllIssues | 6.85 | 389.70 | 56.86× | 0 / 12 |
+| TestIsEqValidation/invalid/Check | 4.70 | 247.30 | 52.67× | 0 / 7 |
+| TestIsEqValidation/valid/AllIssues | 5.82 | 88.63 | 15.24× | 0 / 1 |
+| TestIsEqValidation/valid/Check | 4.63 | 83.17 | 17.97× | 0 / 1 |
+| TestIsGt/invalid/AllIssues | 14.38 | 427.10 | 29.70× | 0 / 12 |
+| TestIsGt/invalid/Check | 12.68 | 281.40 | 22.19× | 0 / 7 |
+| TestIsGt/valid/AllIssues | 13.56 | 116.90 | 8.62× | 0 / 1 |
+| TestIsGt/valid/Check | 12.78 | 112.30 | 8.79× | 0 / 1 |
+| TestIsGte/invalid/AllIssues | 18.21 | 432.50 | 23.75× | 0 / 12 |
+| TestIsGte/invalid/Check | 17.04 | 275.50 | 16.17× | 0 / 7 |
+| TestIsGte/valid/AllIssues | 11.74 | 114.90 | 9.79× | 0 / 1 |
+| TestIsGte/valid/Check | 10.77 | 111.50 | 10.35× | 0 / 1 |
+| TestIsLt/invalid/AllIssues | 14.32 | 434.30 | 30.33× | 0 / 12 |
+| TestIsLt/invalid/Check | 12.78 | 265.40 | 20.77× | 0 / 7 |
+| TestIsLt/valid/AllIssues | 13.68 | 125.20 | 9.15× | 0 / 1 |
+| TestIsLt/valid/Check | 12.65 | 114.20 | 9.03× | 0 / 1 |
+| TestIsLte/invalid/AllIssues | 18.02 | 439.60 | 24.40× | 0 / 12 |
+| TestIsLte/invalid/Check | 17.18 | 279.80 | 16.29× | 0 / 7 |
+| TestIsLte/valid/AllIssues | 11.81 | 120.60 | 10.21× | 0 / 1 |
+| TestIsLte/valid/Check | 10.75 | 117.10 | 10.89× | 0 / 1 |
+| TestIsNeFieldValidation/invalid/AllIssues | 7.00 | 502.40 | 71.77× | 0 / 16 |
+| TestIsNeFieldValidation/invalid/Check | 5.24 | 360.90 | 68.86× | 0 / 11 |
+| TestIsNeFieldValidation/valid/AllIssues | 6.02 | 195.80 | 32.50× | 0 / 4 |
+| TestIsNeFieldValidation/valid/Check | 4.98 | 192.80 | 38.75× | 0 / 4 |
+| TestIsNeValidation/invalid/AllIssues | 6.47 | 380.30 | 58.74× | 0 / 12 |
+| TestIsNeValidation/invalid/Check | 4.53 | 223.20 | 49.26× | 0 / 7 |
+| TestIsNeValidation/valid/AllIssues | 5.63 | 96.82 | 17.19× | 0 / 1 |
+| TestIsNeValidation/valid/Check | 4.60 | 89.01 | 19.37× | 0 / 1 |
+| TestKeys/invalid/AllIssues | 128.70 | 1606.00 | 12.48× | 1 / 38 |
+| TestKeys/invalid/Check | 21.70 | 1482.00 | 68.29× | 0 / 37 |
+| TestKeys/valid/AllIssues | 78.87 | 963.80 | 12.22× | 0 / 22 |
+| TestKeys/valid/Check | 81.78 | 967.10 | 11.83× | 0 / 22 |
+| TestLenValidation/invalid/AllIssues | 6.76 | 386.90 | 57.24× | 0 / 12 |
+| TestLenValidation/invalid/Check | 4.65 | 229.20 | 49.25× | 0 / 7 |
+| TestLenValidation/valid/AllIssues | 5.88 | 90.03 | 15.31× | 0 / 1 |
+| TestLenValidation/valid/Check | 4.68 | 83.87 | 17.91× | 0 / 1 |
+| TestLookup/valid/AllIssues | 5.65 | 347.10 | 61.44× | 0 / 8 |
+| TestLookup/valid/Check | 4.70 | 342.10 | 72.85× | 0 / 8 |
+| TestLtField/invalid/AllIssues | 17.27 | 573.00 | 33.18× | 0 / 16 |
+| TestLtField/invalid/Check | 9.71 | 415.00 | 42.74× | 0 / 11 |
+| TestLtField/valid/AllIssues | 16.94 | 262.10 | 15.47× | 0 / 4 |
+| TestLtField/valid/Check | 15.26 | 256.10 | 16.78× | 0 / 4 |
+| TestLteField/invalid/AllIssues | 20.03 | 575.10 | 28.71× | 0 / 16 |
+| TestLteField/invalid/Check | 10.93 | 426.10 | 38.98× | 0 / 11 |
+| TestLteField/valid/AllIssues | 15.07 | 247.40 | 16.42× | 0 / 4 |
+| TestLteField/valid/Check | 13.59 | 246.50 | 18.14× | 0 / 4 |
+| TestMapDiveValidation/invalid/AllIssues | 85.90 | 948.80 | 11.05× | 1 / 21 |
+| TestMapDiveValidation/invalid/Check | 32.07 | 903.10 | 28.16× | 0 / 20 |
+| TestMapDiveValidation/valid/AllIssues | 44.23 | 907.90 | 20.53× | 0 / 19 |
+| TestMapDiveValidation/valid/Check | 36.57 | 877.00 | 23.98× | 0 / 19 |
+| TestMapEmptyPointerStructValueNoError/valid/AllIssues | 32.63 | 319.90 | 9.80× | 0 / 6 |
+| TestMapEmptyPointerStructValueNoError/valid/Check | 33.00 | 321.60 | 9.75× | 0 / 6 |
+| TestMapEmptyStructValueNoError/invalid/AllIssues | 61.80 | 508.00 | 8.22× | 1 / 12 |
+| TestMapEmptyStructValueNoError/invalid/Check | 30.05 | 474.00 | 15.77× | 0 / 11 |
+| TestMapEmptyStructValueNoError/valid/AllIssues | 32.24 | 334.10 | 10.36× | 0 / 6 |
+| TestMapEmptyStructValueNoError/valid/Check | 32.54 | 327.90 | 10.08× | 0 / 6 |
+| TestMapEmptyValueMap/valid/AllIssues | 7.73 | 97.83 | 12.66× | 0 / 1 |
+| TestMapEmptyValueMap/valid/Check | 7.72 | 94.71 | 12.26× | 0 / 1 |
+| TestMapNestedEmptyStructs/invalid/AllIssues | 91.67 | 790.40 | 8.62× | 1 / 17 |
+| TestMapNestedEmptyStructs/invalid/Check | 29.65 | 740.10 | 24.96× | 0 / 16 |
+| TestMapNestedEmptyStructs/valid/AllIssues | 57.73 | 602.30 | 10.43× | 0 / 10 |
+| TestMapNestedEmptyStructs/valid/Check | 57.56 | 594.10 | 10.32× | 0 / 10 |
+| TestMapNonStructValueSkipsFallback/invalid/AllIssues | 38.96 | 470.70 | 12.08× | 0 / 12 |
+| TestMapNonStructValueSkipsFallback/invalid/Check | 27.67 | 427.80 | 15.46× | 0 / 11 |
+| TestMapNonStructValueSkipsFallback/valid/AllIssues | 33.72 | 300.50 | 8.91× | 0 / 6 |
+| TestMapNonStructValueSkipsFallback/valid/Check | 31.66 | 290.70 | 9.18× | 0 / 6 |
+| TestMapPointerStructFallback/invalid/AllIssues | 64.62 | 587.70 | 9.09× | 1 / 15 |
+| TestMapPointerStructFallback/invalid/Check | 28.66 | 537.70 | 18.76× | 0 / 14 |
+| TestMapPointerStructFallback/valid/AllIssues | 36.12 | 348.00 | 9.63× | 0 / 7 |
+| TestMapPointerStructFallback/valid/Check | 36.11 | 350.80 | 9.71× | 0 / 7 |
+| TestMapPointerStructWithNilValue/valid/AllIssues | 28.61 | 267.00 | 9.33× | 0 / 5 |
+| TestMapPointerStructWithNilValue/valid/Check | 30.63 | 261.10 | 8.52× | 0 / 5 |
+| TestMapSliceValueNoFallback/invalid/AllIssues | 60.47 | 490.80 | 8.12× | 1 / 13 |
+| TestMapSliceValueNoFallback/invalid/Check | 28.23 | 439.30 | 15.56× | 0 / 12 |
+| TestMapSliceValueNoFallback/valid/AllIssues | 33.57 | 307.20 | 9.15× | 0 / 6 |
+| TestMapSliceValueNoFallback/valid/Check | 31.69 | 306.40 | 9.67× | 0 / 6 |
+| TestMapStructBasicValidation/invalid/AllIssues | 65.74 | 537.10 | 8.17× | 1 / 13 |
+| TestMapStructBasicValidation/invalid/Check | 29.96 | 489.60 | 16.34× | 0 / 12 |
+| TestMapStructFallbackWithKeysOnly/invalid/AllIssues | 67.82 | 578.80 | 8.53× | 1 / 13 |
+| TestMapStructFallbackWithKeysOnly/invalid/Check | 31.72 | 518.70 | 16.35× | 0 / 12 |
+| TestMapStructFallbackWithKeysOnly/valid/AllIssues | 34.23 | 373.50 | 10.91× | 0 / 7 |
+| TestMapStructFallbackWithKeysOnly/valid/Check | 33.60 | 378.70 | 11.27× | 0 / 7 |
+| TestMapStructNamespace/invalid/AllIssues | 68.00 | 829.30 | 12.20× | 1 / 18 |
+| TestMapStructNamespace/invalid/Check | 29.62 | 783.30 | 26.44× | 0 / 17 |
+| TestMapStructPointerValidation/invalid/AllIssues | 59.16 | 540.70 | 9.14× | 1 / 14 |
+| TestMapStructPointerValidation/invalid/Check | 26.92 | 490.20 | 18.21× | 0 / 13 |
+| TestMapStructWithKeyAndValueValidation/invalid/AllIssues | 81.43 | 839.30 | 10.31× | 1 / 18 |
+| TestMapStructWithKeyAndValueValidation/invalid/Check | 35.77 | 773.70 | 21.63× | 0 / 17 |
+| TestMapStructWithKeyValidationOnly/invalid/AllIssues | 61.16 | 553.50 | 9.05× | 1 / 13 |
+| TestMapStructWithKeyValidationOnly/invalid/Check | 28.74 | 490.90 | 17.08× | 0 / 12 |
+| TestMaxValidation/invalid/AllIssues | 6.50 | 393.50 | 60.49× | 0 / 12 |
+| TestMaxValidation/invalid/Check | 4.60 | 237.20 | 51.57× | 0 / 7 |
+| TestMaxValidation/valid/AllIssues | 5.82 | 99.61 | 17.12× | 0 / 1 |
+| TestMaxValidation/valid/Check | 4.65 | 96.39 | 20.73× | 0 / 1 |
+| TestMinMaxValidation/invalid/AllIssues | 6.73 | 413.50 | 61.46× | 0 / 12 |
+| TestMinMaxValidation/invalid/Check | 4.70 | 257.60 | 54.82× | 0 / 7 |
+| TestMinMaxValidation/valid/AllIssues | 5.86 | 124.60 | 21.26× | 0 / 1 |
+| TestMinMaxValidation/valid/Check | 4.69 | 112.30 | 23.94× | 0 / 1 |
+| TestMinValidation/invalid/AllIssues | 6.65 | 391.50 | 58.88× | 0 / 12 |
+| TestMinValidation/invalid/Check | 4.64 | 228.30 | 49.17× | 0 / 7 |
+| TestMinValidation/valid/AllIssues | 5.82 | 96.38 | 16.57× | 0 / 1 |
+| TestMinValidation/valid/Check | 4.70 | 91.85 | 19.54× | 0 / 1 |
+| TestNameNamespace/invalid/AllIssues | 31.39 | 1089.00 | 34.69× | 1 / 27 |
+| TestNameNamespace/invalid/Check | 4.86 | 655.30 | 134.78× | 0 / 18 |
+| TestNameNamespace/valid/AllIssues | 6.72 | 495.60 | 73.78× | 0 / 12 |
+| TestNameNamespace/valid/Check | 4.80 | 467.40 | 97.27× | 0 / 12 |
+| TestNestedStructValidation/invalid/AllIssues | 6.80 | 527.30 | 77.56× | 0 / 15 |
+| TestNestedStructValidation/invalid/Check | 4.86 | 379.30 | 78.08× | 0 / 10 |
+| TestNestedStructValidation/valid/AllIssues | 5.92 | 278.00 | 46.94× | 0 / 5 |
+| TestNestedStructValidation/valid/Check | 4.79 | 271.40 | 56.61× | 0 / 5 |
+| TestNilStructPointerValidation/invalid/AllIssues | 6.54 | 344.70 | 52.67× | 0 / 10 |
+| TestNilStructPointerValidation/invalid/Check | 4.55 | 189.60 | 41.71× | 0 / 5 |
+| TestNilStructPointerValidation/valid/AllIssues | 5.57 | 115.70 | 20.77× | 0 / 1 |
+| TestNilStructPointerValidation/valid/Check | 4.57 | 111.30 | 24.34× | 0 / 1 |
+| TestOmitZero/invalid/AllIssues | 8.90 | 478.60 | 53.77× | 0 / 14 |
+| TestOmitZero/invalid/Check | 6.92 | 309.90 | 44.81× | 0 / 9 |
+| TestOmitZero/valid/AllIssues | 18.90 | 151.60 | 8.02× | 0 / 1 |
+| TestOmitZero/valid/Check | 18.17 | 149.80 | 8.24× | 0 / 1 |
+| TestOmitZeroWithMaps/invalid/AllIssues | 6.77 | 283.40 | 41.87× | 0 / 6 |
+| TestOmitZeroWithMaps/invalid/Check | 4.79 | 233.30 | 48.68× | 0 / 5 |
+| TestOmitZeroWithMaps/valid/AllIssues | 5.83 | 74.85 | 12.85× | 0 / 0 |
+| TestOmitZeroWithMaps/valid/Check | 4.75 | 69.13 | 14.56× | 0 / 0 |
+| TestOmitZeroWithSlices/invalid/AllIssues | 6.82 | 405.40 | 59.46× | 0 / 12 |
+| TestOmitZeroWithSlices/invalid/Check | 4.68 | 259.80 | 55.56× | 0 / 7 |
+| TestOmitZeroWithSlices/valid/AllIssues | 5.84 | 110.90 | 19.00× | 0 / 1 |
+| TestOmitZeroWithSlices/valid/Check | 4.68 | 106.90 | 22.86× | 0 / 1 |
+| TestPointerAndOmitEmpty/invalid/AllIssues | 6.79 | 435.50 | 64.11× | 0 / 13 |
+| TestPointerAndOmitEmpty/invalid/Check | 4.82 | 281.80 | 58.49× | 0 / 8 |
+| TestPointerAndOmitEmpty/valid/AllIssues | 5.59 | 57.29 | 10.24× | 0 / 0 |
+| TestPointerAndOmitEmpty/valid/Check | 4.56 | 50.75 | 11.12× | 0 / 0 |
+| TestRegisterStructValidationMapRules/valid/AllIssues | 5.62 | 117.90 | 20.98× | 0 / 2 |
+| TestRegisterStructValidationMapRules/valid/Check | 4.56 | 114.90 | 25.20× | 0 / 2 |
+| TestRequiredIfDuplicateParams/invalid/AllIssues | 6.54 | 659.10 | 100.86× | 0 / 18 |
+| TestRequiredIfDuplicateParams/invalid/Check | 4.93 | 523.40 | 106.21× | 0 / 13 |
+| TestRequiredIfWithMaps/invalid/AllIssues | 6.52 | 489.40 | 75.02× | 0 / 11 |
+| TestRequiredIfWithMaps/invalid/Check | 4.54 | 446.80 | 98.31× | 0 / 10 |
+| TestRequiredIfWithMaps/valid/AllIssues | 5.73 | 315.70 | 55.07× | 0 / 4 |
+| TestRequiredIfWithMaps/valid/Check | 4.71 | 297.00 | 62.99× | 0 / 4 |
+| TestRequiredPtr/invalid/AllIssues | 6.90 | 366.40 | 53.09× | 0 / 11 |
+| TestRequiredPtr/invalid/Check | 4.67 | 217.50 | 46.55× | 0 / 6 |
+| TestRequiredPtr/valid/AllIssues | 5.76 | 87.09 | 15.11× | 0 / 1 |
+| TestRequiredPtr/valid/Check | 4.72 | 76.16 | 16.12× | 0 / 1 |
+| TestRequiredUnless/invalid/AllIssues | 6.71 | 699.80 | 104.26× | 0 / 19 |
+| TestRequiredUnless/invalid/Check | 4.72 | 556.40 | 117.81× | 0 / 14 |
+| TestRequiredUnless/valid/AllIssues | 5.86 | 254.00 | 43.36× | 0 / 5 |
+| TestRequiredUnless/valid/Check | 4.83 | 251.20 | 52.04× | 0 / 5 |
+| TestRequiredWithAll/valid/AllIssues | 6.28 | 2022.00 | 322.23× | 0 / 31 |
+| TestRequiredWithAll/valid/Check | 5.45 | 2005.00 | 367.89× | 0 / 31 |
+| TestRequiredWithout/invalid/AllIssues | 8.61 | 1763.00 | 204.81× | 0 / 33 |
+| TestRequiredWithout/invalid/Check | 5.43 | 1528.00 | 281.24× | 0 / 30 |
+| TestRequiredWithout/valid/AllIssues | 7.21 | 687.80 | 95.37× | 0 / 11 |
+| TestRequiredWithout/valid/Check | 5.96 | 707.80 | 118.68× | 0 / 11 |
+| TestRequiredWithoutAllPointers/valid/AllIssues | 5.78 | 306.40 | 52.99× | 0 / 8 |
+| TestRequiredWithoutAllPointers/valid/Check | 4.70 | 306.90 | 65.30× | 0 / 8 |
+| TestRequiredWithoutPointers/valid/AllIssues | 5.79 | 303.50 | 52.43× | 0 / 8 |
+| TestRequiredWithoutPointers/valid/Check | 4.70 | 303.20 | 64.55× | 0 / 8 |
+| TestSkipUnless/invalid/AllIssues | 6.79 | 606.30 | 89.27× | 0 / 15 |
+| TestSkipUnless/invalid/Check | 4.80 | 439.40 | 91.50× | 0 / 10 |
+| TestStartsNotWithValidation/invalid/AllIssues | 6.54 | 436.80 | 66.76× | 0 / 14 |
+| TestStartsNotWithValidation/invalid/Check | 4.81 | 283.50 | 58.90× | 0 / 9 |
+| TestStartsNotWithValidation/valid/AllIssues | 5.59 | 141.80 | 25.38× | 0 / 3 |
+| TestStartsNotWithValidation/valid/Check | 4.61 | 134.20 | 29.09× | 0 / 3 |
+| TestStartsWithValidation/invalid/AllIssues | 6.58 | 426.40 | 64.76× | 0 / 14 |
+| TestStartsWithValidation/invalid/Check | 4.58 | 283.30 | 61.83× | 0 / 9 |
+| TestStartsWithValidation/valid/AllIssues | 5.67 | 140.20 | 24.72× | 0 / 3 |
+| TestStartsWithValidation/valid/Check | 4.71 | 134.90 | 28.65× | 0 / 3 |
+| TestStructFloat64Validation/invalid/AllIssues | 9.49 | 2060.00 | 217.05× | 0 / 66 |
+| TestStructFloat64Validation/invalid/Check | 4.54 | 1204.00 | 265.37× | 0 / 36 |
+| TestStructFloat64Validation/valid/AllIssues | 6.22 | 370.20 | 59.52× | 0 / 7 |
+| TestStructFloat64Validation/valid/Check | 4.88 | 358.70 | 73.52× | 0 / 7 |
+| TestStructInt32Validation/invalid/AllIssues | 11.79 | 3304.00 | 280.24× | 0 / 106 |
+| TestStructInt32Validation/invalid/Check | 4.62 | 1853.00 | 400.74× | 0 / 56 |
+| TestStructInt32Validation/valid/AllIssues | 6.47 | 464.20 | 71.71× | 0 / 10 |
+| TestStructInt32Validation/valid/Check | 4.78 | 471.20 | 98.54× | 0 / 10 |
+| TestStructSliceValidation/invalid/AllIssues | 9.16 | 2169.00 | 236.84× | 0 / 65 |
+| TestStructSliceValidation/invalid/Check | 4.58 | 1346.00 | 294.08× | 0 / 35 |
+| TestStructSliceValidation/valid/AllIssues | 6.12 | 349.10 | 57.03× | 0 / 6 |
+| TestStructSliceValidation/valid/Check | 4.72 | 349.30 | 73.99× | 0 / 6 |
+| TestThreeLevelNestedStructs/invalid/AllIssues | 123.00 | 1106.00 | 8.99× | 1 / 24 |
+| TestThreeLevelNestedStructs/invalid/Check | 52.96 | 1075.00 | 20.30× | 0 / 23 |
+| TestThreeLevelNestedStructs/valid/AllIssues | 69.14 | 902.50 | 13.05× | 0 / 18 |
+| TestThreeLevelNestedStructs/valid/Check | 67.31 | 903.80 | 13.43× | 0 / 18 |
+| TestTimeRequired/invalid/AllIssues | 6.56 | 376.80 | 57.46× | 0 / 12 |
+| TestTimeRequired/invalid/Check | 4.57 | 235.60 | 51.60× | 0 / 7 |
+| TestTranslations/invalid/AllIssues | 7.59 | 375.90 | 49.55× | 0 / 12 |
+| TestTranslations/invalid/Check | 5.56 | 234.10 | 42.10× | 0 / 7 |
+| TestValuerInterface/invalid/AllIssues | 7.03 | 480.50 | 68.31× | 0 / 12 |
+| TestValuerInterface/invalid/Check | 4.74 | 264.80 | 55.83× | 0 / 7 |
+| TestValuerInterface/valid/AllIssues | 5.90 | 200.10 | 33.90× | 0 / 3 |
+| TestValuerInterface/valid/Check | 4.81 | 198.50 | 41.28× | 0 / 3 |
 
 ## Duration rules
 
@@ -417,68 +418,68 @@ These rows contain only scalar or scalar-pointer time.Duration inputs. Bounds us
 
 | Rule / state / mode | Velo ns/op | Peer ns/op | Peer / Velo | Reported allocs/op Velo / peer |
 |---|---:|---:|---:|---:|
-| eq/invalid/AllIssues | 6.79 | 187.40 | 27.62× | 0 / 3 |
-| eq/invalid/Check | 4.74 | 169.30 | 35.69× | 0 / 3 |
-| eq/valid/AllIssues | 5.87 | 53.47 | 9.11× | 0 / 0 |
-| eq/valid/Check | 4.75 | 48.97 | 10.30× | 0 / 0 |
-| eqfield/invalid/AllIssues | 6.67 | 188.60 | 28.25× | 0 / 3 |
-| eqfield/invalid/Check | 4.71 | 163.40 | 34.72× | 0 / 3 |
-| eqfield/valid/AllIssues | 5.85 | 51.18 | 8.75× | 0 / 0 |
-| eqfield/valid/Check | 4.74 | 46.17 | 9.74× | 0 / 0 |
-| gt/invalid/AllIssues | 6.99 | 205.80 | 29.44× | 0 / 3 |
-| gt/invalid/Check | 4.75 | 169.00 | 35.54× | 0 / 3 |
-| gt/valid/AllIssues | 5.88 | 54.87 | 9.33× | 0 / 0 |
-| gt/valid/Check | 4.76 | 50.52 | 10.62× | 0 / 0 |
-| gte/invalid/AllIssues | 6.82 | 195.70 | 28.68× | 0 / 3 |
-| gte/invalid/Check | 4.73 | 170.30 | 36.03× | 0 / 3 |
-| gte/valid/AllIssues | 5.89 | 69.18 | 11.74× | 0 / 0 |
-| gte/valid/Check | 4.70 | 65.00 | 13.82× | 0 / 0 |
-| gtefield/invalid/AllIssues | 6.67 | 191.70 | 28.73× | 0 / 3 |
-| gtefield/invalid/Check | 4.77 | 166.10 | 34.84× | 0 / 3 |
-| gtefield/valid/AllIssues | 5.87 | 50.42 | 8.59× | 0 / 0 |
-| gtefield/valid/Check | 4.75 | 45.34 | 9.56× | 0 / 0 |
-| gtfield/invalid/AllIssues | 6.75 | 188.40 | 27.90× | 0 / 3 |
-| gtfield/invalid/Check | 4.74 | 169.60 | 35.78× | 0 / 3 |
-| gtfield/valid/AllIssues | 5.86 | 50.68 | 8.65× | 0 / 0 |
-| gtfield/valid/Check | 4.72 | 45.79 | 9.70× | 0 / 0 |
-| len/invalid/AllIssues | 6.76 | 192.00 | 28.38× | 0 / 3 |
-| len/invalid/Check | 4.72 | 169.50 | 35.93× | 0 / 3 |
-| len/valid/AllIssues | 5.80 | 53.61 | 9.24× | 0 / 0 |
-| len/valid/Check | 4.73 | 49.48 | 10.46× | 0 / 0 |
-| lt/invalid/AllIssues | 6.79 | 197.70 | 29.10× | 0 / 3 |
-| lt/invalid/Check | 4.70 | 176.50 | 37.56× | 0 / 3 |
-| lt/valid/AllIssues | 5.82 | 62.70 | 10.77× | 0 / 0 |
-| lt/valid/Check | 4.70 | 57.90 | 12.33× | 0 / 0 |
-| lte/invalid/AllIssues | 6.79 | 202.10 | 29.76× | 0 / 3 |
-| lte/invalid/Check | 4.68 | 178.60 | 38.15× | 0 / 3 |
-| lte/valid/AllIssues | 5.79 | 62.72 | 10.83× | 0 / 0 |
-| lte/valid/Check | 4.75 | 58.79 | 12.39× | 0 / 0 |
-| ltefield/invalid/AllIssues | 6.69 | 187.10 | 27.97× | 0 / 3 |
-| ltefield/invalid/Check | 4.74 | 161.60 | 34.13× | 0 / 3 |
-| ltefield/valid/AllIssues | 5.77 | 50.07 | 8.68× | 0 / 0 |
-| ltefield/valid/Check | 4.69 | 45.16 | 9.62× | 0 / 0 |
-| ltfield/invalid/AllIssues | 6.71 | 189.00 | 28.15× | 0 / 3 |
-| ltfield/invalid/Check | 4.67 | 166.40 | 35.66× | 0 / 3 |
-| ltfield/valid/AllIssues | 5.83 | 50.96 | 8.75× | 0 / 0 |
-| ltfield/valid/Check | 4.69 | 45.72 | 9.75× | 0 / 0 |
-| max/invalid/AllIssues | 6.80 | 194.50 | 28.60× | 0 / 3 |
-| max/invalid/Check | 4.70 | 181.60 | 38.68× | 0 / 3 |
-| max/valid/AllIssues | 5.76 | 65.34 | 11.34× | 0 / 0 |
-| max/valid/Check | 4.70 | 60.99 | 12.99× | 0 / 0 |
-| min/invalid/AllIssues | 6.72 | 196.20 | 29.17× | 0 / 3 |
-| min/invalid/Check | 4.67 | 178.80 | 38.25× | 0 / 3 |
-| min/valid/AllIssues | 6.38 | 66.33 | 10.40× | 0 / 0 |
-| min/valid/Check | 4.67 | 61.50 | 13.18× | 0 / 0 |
-| ne/invalid/AllIssues | 6.73 | 188.50 | 28.00× | 0 / 3 |
-| ne/invalid/Check | 4.66 | 162.20 | 34.84× | 0 / 3 |
-| ne/valid/AllIssues | 5.89 | 54.81 | 9.30× | 0 / 0 |
-| ne/valid/Check | 4.76 | 50.15 | 10.52× | 0 / 0 |
-| nefield/invalid/AllIssues | 6.66 | 183.10 | 27.48× | 0 / 3 |
-| nefield/invalid/Check | 4.66 | 162.70 | 34.91× | 0 / 3 |
-| nefield/valid/AllIssues | 5.75 | 50.89 | 8.85× | 0 / 0 |
-| nefield/valid/Check | 4.70 | 46.10 | 9.81× | 0 / 0 |
-| omitempty/valid/AllIssues | 5.73 | 46.13 | 8.05× | 0 / 0 |
-| omitempty/valid/Check | 4.67 | 40.84 | 8.75× | 0 / 0 |
+| eq/invalid/AllIssues | 6.67 | 195.80 | 29.36× | 0 / 3 |
+| eq/invalid/Check | 4.68 | 169.40 | 36.17× | 0 / 3 |
+| eq/valid/AllIssues | 5.80 | 53.20 | 9.17× | 0 / 0 |
+| eq/valid/Check | 4.72 | 48.84 | 10.34× | 0 / 0 |
+| eqfield/invalid/AllIssues | 6.64 | 188.30 | 28.38× | 0 / 3 |
+| eqfield/invalid/Check | 4.67 | 168.20 | 36.06× | 0 / 3 |
+| eqfield/valid/AllIssues | 5.80 | 51.34 | 8.85× | 0 / 0 |
+| eqfield/valid/Check | 4.70 | 46.11 | 9.82× | 0 / 0 |
+| gt/invalid/AllIssues | 6.68 | 191.20 | 28.61× | 0 / 3 |
+| gt/invalid/Check | 4.72 | 171.30 | 36.29× | 0 / 3 |
+| gt/valid/AllIssues | 5.82 | 55.93 | 9.61× | 0 / 0 |
+| gt/valid/Check | 4.72 | 48.62 | 10.31× | 0 / 0 |
+| gte/invalid/AllIssues | 6.72 | 202.20 | 30.08× | 0 / 3 |
+| gte/invalid/Check | 4.76 | 172.40 | 36.20× | 0 / 3 |
+| gte/valid/AllIssues | 5.87 | 69.02 | 11.77× | 0 / 0 |
+| gte/valid/Check | 4.73 | 67.20 | 14.22× | 0 / 0 |
+| gtefield/invalid/AllIssues | 6.78 | 199.20 | 29.37× | 0 / 3 |
+| gtefield/invalid/Check | 4.70 | 168.10 | 35.77× | 0 / 3 |
+| gtefield/valid/AllIssues | 6.05 | 52.68 | 8.71× | 0 / 0 |
+| gtefield/valid/Check | 5.14 | 49.31 | 9.60× | 0 / 0 |
+| gtfield/invalid/AllIssues | 6.70 | 191.80 | 28.61× | 0 / 3 |
+| gtfield/invalid/Check | 4.72 | 173.50 | 36.76× | 0 / 3 |
+| gtfield/valid/AllIssues | 5.86 | 56.15 | 9.59× | 0 / 0 |
+| gtfield/valid/Check | 4.70 | 47.65 | 10.15× | 0 / 0 |
+| len/invalid/AllIssues | 6.86 | 198.40 | 28.93× | 0 / 3 |
+| len/invalid/Check | 4.78 | 182.30 | 38.12× | 0 / 3 |
+| len/valid/AllIssues | 6.00 | 55.13 | 9.19× | 0 / 0 |
+| len/valid/Check | 4.73 | 50.92 | 10.76× | 0 / 0 |
+| lt/invalid/AllIssues | 6.85 | 220.80 | 32.23× | 0 / 3 |
+| lt/invalid/Check | 4.81 | 195.90 | 40.76× | 0 / 3 |
+| lt/valid/AllIssues | 5.99 | 63.21 | 10.56× | 0 / 0 |
+| lt/valid/Check | 4.75 | 58.47 | 12.31× | 0 / 0 |
+| lte/invalid/AllIssues | 6.74 | 197.20 | 29.27× | 0 / 3 |
+| lte/invalid/Check | 4.67 | 179.80 | 38.46× | 0 / 3 |
+| lte/valid/AllIssues | 5.83 | 62.98 | 10.80× | 0 / 0 |
+| lte/valid/Check | 4.69 | 58.10 | 12.40× | 0 / 0 |
+| ltefield/invalid/AllIssues | 6.64 | 186.40 | 28.06× | 0 / 3 |
+| ltefield/invalid/Check | 4.79 | 170.30 | 35.57× | 0 / 3 |
+| ltefield/valid/AllIssues | 5.90 | 51.09 | 8.65× | 0 / 0 |
+| ltefield/valid/Check | 4.74 | 46.84 | 9.89× | 0 / 0 |
+| ltfield/invalid/AllIssues | 6.68 | 188.80 | 28.28× | 0 / 3 |
+| ltfield/invalid/Check | 4.71 | 164.50 | 34.96× | 0 / 3 |
+| ltfield/valid/AllIssues | 5.83 | 50.86 | 8.73× | 0 / 0 |
+| ltfield/valid/Check | 4.72 | 46.82 | 9.92× | 0 / 0 |
+| max/invalid/AllIssues | 6.74 | 199.60 | 29.62× | 0 / 3 |
+| max/invalid/Check | 4.72 | 183.70 | 38.91× | 0 / 3 |
+| max/valid/AllIssues | 5.79 | 64.30 | 11.10× | 0 / 0 |
+| max/valid/Check | 4.69 | 59.20 | 12.63× | 0 / 0 |
+| min/invalid/AllIssues | 6.84 | 201.10 | 29.38× | 0 / 3 |
+| min/invalid/Check | 4.69 | 185.10 | 39.47× | 0 / 3 |
+| min/valid/AllIssues | 6.53 | 67.96 | 10.40× | 0 / 0 |
+| min/valid/Check | 4.80 | 63.38 | 13.21× | 0 / 0 |
+| ne/invalid/AllIssues | 6.74 | 190.50 | 28.26× | 0 / 3 |
+| ne/invalid/Check | 4.73 | 166.00 | 35.08× | 0 / 3 |
+| ne/valid/AllIssues | 5.84 | 53.86 | 9.23× | 0 / 0 |
+| ne/valid/Check | 4.72 | 50.24 | 10.64× | 0 / 0 |
+| nefield/invalid/AllIssues | 6.68 | 194.50 | 29.10× | 0 / 3 |
+| nefield/invalid/Check | 4.70 | 177.90 | 37.85× | 0 / 3 |
+| nefield/valid/AllIssues | 5.82 | 51.32 | 8.81× | 0 / 0 |
+| nefield/valid/Check | 4.73 | 46.11 | 9.74× | 0 / 0 |
+| omitempty/valid/AllIssues | 5.93 | 46.17 | 7.78× | 0 / 0 |
+| omitempty/valid/Check | 4.83 | 42.04 | 8.69× | 0 / 0 |
 
 ## Conditional required/excluded rules
 
@@ -486,58 +487,58 @@ These rows use derived fields or isolated rules with captured sibling context. E
 
 | Rule / state / mode | Velo ns/op | Peer ns/op | Peer / Velo | Reported allocs/op Velo / peer |
 |---|---:|---:|---:|---:|
-| excluded_if/invalid/AllIssues | 6.76 | 493.10 | 72.97× | 0 / 12 |
-| excluded_if/invalid/Check | 4.90 | 373.00 | 76.11× | 0 / 9 |
-| excluded_if/valid/AllIssues | 5.88 | 237.80 | 40.45× | 0 / 3 |
-| excluded_if/valid/Check | 4.80 | 231.00 | 48.11× | 0 / 3 |
-| excluded_unless/invalid/AllIssues | 6.71 | 474.60 | 70.78× | 0 / 12 |
-| excluded_unless/invalid/Check | 4.74 | 352.30 | 74.29× | 0 / 9 |
-| excluded_unless/valid/AllIssues | 5.89 | 214.20 | 36.37× | 0 / 3 |
-| excluded_unless/valid/Check | 4.78 | 207.10 | 43.35× | 0 / 3 |
-| excluded_with/invalid/AllIssues | 6.76 | 506.90 | 74.96× | 0 / 12 |
-| excluded_with/invalid/Check | 4.69 | 377.90 | 80.61× | 0 / 9 |
-| excluded_with/valid/AllIssues | 5.83 | 223.50 | 38.33× | 0 / 3 |
-| excluded_with/valid/Check | 4.75 | 226.20 | 47.64× | 0 / 3 |
-| excluded_with_all/invalid/AllIssues | 6.70 | 586.10 | 87.49× | 0 / 14 |
-| excluded_with_all/invalid/Check | 4.78 | 480.60 | 100.65× | 0 / 11 |
-| excluded_with_all/valid/AllIssues | 5.88 | 281.20 | 47.79× | 0 / 4 |
-| excluded_with_all/valid/Check | 4.72 | 272.50 | 57.77× | 0 / 4 |
-| excluded_without/invalid/AllIssues | 6.69 | 484.30 | 72.36× | 0 / 12 |
-| excluded_without/invalid/Check | 4.73 | 365.10 | 77.24× | 0 / 9 |
-| excluded_without/valid/AllIssues | 5.90 | 245.80 | 41.66× | 0 / 3 |
-| excluded_without/valid/Check | 4.75 | 238.40 | 50.24× | 0 / 3 |
-| excluded_without_all/invalid/AllIssues | 6.80 | 614.40 | 90.37× | 0 / 13 |
-| excluded_without_all/invalid/Check | 4.84 | 463.70 | 95.87× | 0 / 10 |
-| excluded_without_all/valid/AllIssues | 5.93 | 255.50 | 43.07× | 0 / 3 |
-| excluded_without_all/valid/Check | 4.82 | 253.00 | 52.54× | 0 / 3 |
-| required_if/invalid/AllIssues | 6.81 | 531.10 | 77.97× | 0 / 12 |
-| required_if/invalid/Check | 4.90 | 407.10 | 83.05× | 0 / 9 |
-| required_if/valid/AllIssues | 5.91 | 217.40 | 36.76× | 0 / 2 |
-| required_if/valid/Check | 4.69 | 213.10 | 45.43× | 0 / 2 |
-| required_unless/invalid/AllIssues | 6.80 | 492.90 | 72.52× | 0 / 12 |
-| required_unless/invalid/Check | 4.74 | 371.70 | 78.40× | 0 / 9 |
-| required_unless/valid/AllIssues | 5.88 | 216.80 | 36.84× | 0 / 3 |
-| required_unless/valid/Check | 4.78 | 209.90 | 43.95× | 0 / 3 |
-| required_with/invalid/AllIssues | 6.76 | 495.10 | 73.22× | 0 / 12 |
-| required_with/invalid/Check | 4.76 | 375.90 | 78.90× | 0 / 9 |
-| required_with/valid/AllIssues | 5.87 | 219.90 | 37.46× | 0 / 3 |
-| required_with/valid/Check | 4.71 | 214.30 | 45.52× | 0 / 3 |
-| required_with_all/invalid/AllIssues | 6.89 | 661.00 | 95.88× | 0 / 15 |
-| required_with_all/invalid/Check | 4.87 | 544.10 | 111.72× | 0 / 12 |
-| required_with_all/valid/AllIssues | 5.91 | 258.10 | 43.68× | 0 / 3 |
-| required_with_all/valid/Check | 4.74 | 257.00 | 54.20× | 0 / 3 |
-| required_without/invalid/AllIssues | 6.95 | 479.10 | 68.97× | 0 / 11 |
-| required_without/invalid/Check | 4.97 | 353.60 | 71.15× | 0 / 8 |
-| required_without/valid/AllIssues | 6.05 | 223.50 | 36.95× | 0 / 3 |
-| required_without/valid/Check | 4.95 | 222.60 | 45.02× | 0 / 3 |
-| required_without_all/invalid/AllIssues | 6.55 | 437.60 | 66.77× | 0 / 12 |
-| required_without_all/invalid/Check | 4.61 | 321.60 | 69.79× | 0 / 9 |
-| required_without_all/valid/AllIssues | 5.81 | 192.50 | 33.16× | 0 / 4 |
-| required_without_all/valid/Check | 4.63 | 188.90 | 40.76× | 0 / 4 |
-| skip_unless/invalid/AllIssues | 6.80 | 458.20 | 67.38× | 0 / 11 |
-| skip_unless/invalid/Check | 4.70 | 336.80 | 71.74× | 0 / 8 |
-| skip_unless/valid/AllIssues | 5.79 | 197.40 | 34.09× | 0 / 2 |
-| skip_unless/valid/Check | 4.65 | 193.80 | 41.70× | 0 / 2 |
+| excluded_if/invalid/AllIssues | 7.05 | 529.70 | 75.09× | 0 / 12 |
+| excluded_if/invalid/Check | 4.96 | 389.20 | 78.55× | 0 / 9 |
+| excluded_if/valid/AllIssues | 5.95 | 247.80 | 41.63× | 0 / 3 |
+| excluded_if/valid/Check | 4.88 | 247.00 | 50.56× | 0 / 3 |
+| excluded_unless/invalid/AllIssues | 6.77 | 490.40 | 72.43× | 0 / 12 |
+| excluded_unless/invalid/Check | 4.82 | 363.50 | 75.43× | 0 / 9 |
+| excluded_unless/valid/AllIssues | 6.03 | 227.10 | 37.68× | 0 / 3 |
+| excluded_unless/valid/Check | 4.92 | 211.60 | 42.98× | 0 / 3 |
+| excluded_with/invalid/AllIssues | 6.73 | 509.10 | 75.65× | 0 / 12 |
+| excluded_with/invalid/Check | 4.85 | 391.60 | 80.79× | 0 / 9 |
+| excluded_with/valid/AllIssues | 5.88 | 232.60 | 39.56× | 0 / 3 |
+| excluded_with/valid/Check | 4.80 | 230.20 | 47.93× | 0 / 3 |
+| excluded_with_all/invalid/AllIssues | 6.82 | 618.20 | 90.61× | 0 / 14 |
+| excluded_with_all/invalid/Check | 4.84 | 488.30 | 100.91× | 0 / 11 |
+| excluded_with_all/valid/AllIssues | 5.85 | 287.50 | 49.12× | 0 / 4 |
+| excluded_with_all/valid/Check | 4.76 | 279.30 | 58.68× | 0 / 4 |
+| excluded_without/invalid/AllIssues | 6.78 | 496.40 | 73.22× | 0 / 12 |
+| excluded_without/invalid/Check | 4.74 | 371.20 | 78.25× | 0 / 9 |
+| excluded_without/valid/AllIssues | 5.83 | 237.90 | 40.82× | 0 / 3 |
+| excluded_without/valid/Check | 4.72 | 233.70 | 49.50× | 0 / 3 |
+| excluded_without_all/invalid/AllIssues | 6.72 | 573.80 | 85.36× | 0 / 13 |
+| excluded_without_all/invalid/Check | 4.79 | 479.80 | 100.23× | 0 / 10 |
+| excluded_without_all/valid/AllIssues | 5.96 | 255.60 | 42.90× | 0 / 3 |
+| excluded_without_all/valid/Check | 4.72 | 244.60 | 51.87× | 0 / 3 |
+| required_if/invalid/AllIssues | 6.76 | 516.20 | 76.30× | 0 / 12 |
+| required_if/invalid/Check | 4.96 | 403.60 | 81.45× | 0 / 9 |
+| required_if/valid/AllIssues | 6.06 | 228.50 | 37.73× | 0 / 2 |
+| required_if/valid/Check | 4.79 | 224.80 | 46.91× | 0 / 2 |
+| required_unless/invalid/AllIssues | 6.72 | 498.10 | 74.17× | 0 / 12 |
+| required_unless/invalid/Check | 4.76 | 365.00 | 76.70× | 0 / 9 |
+| required_unless/valid/AllIssues | 5.89 | 214.70 | 36.45× | 0 / 3 |
+| required_unless/valid/Check | 4.80 | 211.70 | 44.11× | 0 / 3 |
+| required_with/invalid/AllIssues | 6.75 | 489.50 | 72.46× | 0 / 12 |
+| required_with/invalid/Check | 4.72 | 371.20 | 78.64× | 0 / 9 |
+| required_with/valid/AllIssues | 5.81 | 219.30 | 37.76× | 0 / 3 |
+| required_with/valid/Check | 4.69 | 213.20 | 45.48× | 0 / 3 |
+| required_with_all/invalid/AllIssues | 6.79 | 658.50 | 97.02× | 0 / 15 |
+| required_with_all/invalid/Check | 4.87 | 546.20 | 112.20× | 0 / 12 |
+| required_with_all/valid/AllIssues | 5.91 | 260.00 | 43.96× | 0 / 3 |
+| required_with_all/valid/Check | 4.72 | 249.00 | 52.73× | 0 / 3 |
+| required_without/invalid/AllIssues | 6.95 | 495.50 | 71.35× | 0 / 11 |
+| required_without/invalid/Check | 5.00 | 367.80 | 73.57× | 0 / 8 |
+| required_without/valid/AllIssues | 6.18 | 242.80 | 39.29× | 0 / 3 |
+| required_without/valid/Check | 4.99 | 231.10 | 46.36× | 0 / 3 |
+| required_without_all/invalid/AllIssues | 6.56 | 446.20 | 68.05× | 0 / 12 |
+| required_without_all/invalid/Check | 4.64 | 337.10 | 72.71× | 0 / 9 |
+| required_without_all/valid/AllIssues | 5.85 | 195.60 | 33.42× | 0 / 4 |
+| required_without_all/valid/Check | 4.68 | 191.90 | 40.98× | 0 / 4 |
+| skip_unless/invalid/AllIssues | 6.85 | 462.20 | 67.45× | 0 / 11 |
+| skip_unless/invalid/Check | 4.73 | 332.80 | 70.36× | 0 / 8 |
+| skip_unless/valid/AllIssues | 5.81 | 199.00 | 34.25× | 0 / 2 |
+| skip_unless/valid/Check | 4.67 | 198.80 | 42.61× | 0 / 2 |
 
 ## Map rules and traversal
 
@@ -545,86 +546,86 @@ These rows use map variable calls, field groups, isolated rules, or conditional 
 
 | Rule / state / mode | Velo ns/op | Peer ns/op | Peer / Velo | Reported allocs/op Velo / peer |
 |---|---:|---:|---:|---:|
-| dive/invalid/AllIssues | 79.38 | 624.30 | 7.86× | 0 / 14 |
-| dive/invalid/Check | 33.13 | 573.80 | 17.32× | 0 / 13 |
-| dive/valid/AllIssues | 37.90 | 362.00 | 9.55× | 0 / 7 |
-| dive/valid/Check | 36.39 | 358.20 | 9.84× | 0 / 7 |
-| excluded_with/invalid/AllIssues | 6.51 | 340.40 | 52.27× | 0 / 8 |
-| excluded_with/invalid/Check | 4.57 | 292.90 | 64.04× | 0 / 7 |
-| excluded_with/valid/AllIssues | 5.86 | 170.30 | 29.08× | 0 / 2 |
-| excluded_with/valid/Check | 4.69 | 170.20 | 36.28× | 0 / 2 |
-| excluded_with_all/invalid/AllIssues | 6.50 | 458.20 | 70.52× | 0 / 10 |
-| excluded_with_all/invalid/Check | 4.63 | 403.40 | 87.11× | 0 / 9 |
-| excluded_with_all/valid/AllIssues | 5.87 | 230.80 | 39.31× | 0 / 3 |
-| excluded_with_all/valid/Check | 4.77 | 227.20 | 47.61× | 0 / 3 |
-| excluded_without/invalid/AllIssues | 6.62 | 337.50 | 50.97× | 0 / 8 |
-| excluded_without/invalid/Check | 4.60 | 292.00 | 63.45× | 0 / 7 |
-| excluded_without/valid/AllIssues | 5.86 | 167.70 | 28.63× | 0 / 2 |
-| excluded_without/valid/Check | 4.71 | 159.80 | 33.91× | 0 / 2 |
-| excluded_without_all/invalid/AllIssues | 6.61 | 458.40 | 69.36× | 0 / 10 |
-| excluded_without_all/invalid/Check | 4.66 | 399.90 | 85.83× | 0 / 9 |
-| excluded_without_all/valid/AllIssues | 5.88 | 182.30 | 31.01× | 0 / 2 |
-| excluded_without_all/valid/Check | 4.74 | 174.20 | 36.78× | 0 / 2 |
-| gt/invalid/AllIssues | 45.61 | 566.30 | 12.42× | 0 / 12 |
-| gt/invalid/Check | 17.17 | 480.70 | 28.00× | 0 / 11 |
-| gt/valid/AllIssues | 14.47 | 168.50 | 11.64× | 0 / 2 |
-| gt/valid/Check | 13.01 | 163.70 | 12.58× | 0 / 2 |
-| gte/invalid/AllIssues | 6.58 | 202.80 | 30.80× | 0 / 4 |
-| gte/invalid/Check | 4.56 | 157.20 | 34.45× | 0 / 3 |
-| gte/valid/AllIssues | 5.62 | 49.07 | 8.73× | 0 / 0 |
-| gte/valid/Check | 4.63 | 43.83 | 9.46× | 0 / 0 |
-| len/invalid/AllIssues | 29.07 | 407.60 | 14.02× | 0 / 9 |
-| len/invalid/Check | 13.67 | 362.50 | 26.52× | 0 / 8 |
-| len/valid/AllIssues | 5.88 | 49.92 | 8.50× | 0 / 0 |
-| len/valid/Check | 4.79 | 44.53 | 9.30× | 0 / 0 |
-| lt/invalid/AllIssues | 6.53 | 205.50 | 31.47× | 0 / 4 |
-| lt/invalid/Check | 4.71 | 159.10 | 33.76× | 0 / 3 |
-| lte/invalid/AllIssues | 6.52 | 206.00 | 31.59× | 0 / 4 |
-| lte/invalid/Check | 4.72 | 158.60 | 33.57× | 0 / 3 |
-| min/invalid/AllIssues | 6.67 | 211.30 | 31.66× | 0 / 4 |
-| min/invalid/Check | 4.78 | 162.80 | 34.07× | 0 / 3 |
-| min/valid/AllIssues | 5.86 | 49.63 | 8.48× | 0 / 0 |
-| min/valid/Check | 4.84 | 44.88 | 9.27× | 0 / 0 |
-| omitempty/invalid/AllIssues | 6.81 | 222.40 | 32.67× | 0 / 4 |
-| omitempty/invalid/Check | 4.82 | 176.70 | 36.69× | 0 / 3 |
-| omitempty/valid/AllIssues | 5.84 | 47.81 | 8.18× | 0 / 0 |
-| omitempty/valid/Check | 4.80 | 42.99 | 8.96× | 0 / 0 |
-| omitzero/invalid/AllIssues | 6.57 | 223.80 | 34.07× | 0 / 4 |
-| omitzero/invalid/Check | 4.68 | 173.80 | 37.14× | 0 / 3 |
-| omitzero/valid/AllIssues | 5.79 | 46.06 | 7.95× | 0 / 0 |
-| omitzero/valid/Check | 4.81 | 40.83 | 8.49× | 0 / 0 |
-| required/invalid/AllIssues | 52.35 | 555.30 | 10.61× | 0 / 12 |
-| required/invalid/Check | 23.09 | 504.90 | 21.87× | 0 / 11 |
-| required/valid/AllIssues | 5.84 | 43.18 | 7.40× | 0 / 0 |
-| required/valid/Check | 4.68 | 38.38 | 8.20× | 0 / 0 |
-| required_if/invalid/AllIssues | 6.90 | 378.80 | 54.87× | 0 / 8 |
-| required_if/invalid/Check | 4.74 | 329.10 | 69.45× | 0 / 7 |
-| required_if/valid/AllIssues | 6.75 | 194.90 | 28.87× | 0 / 2 |
-| required_if/valid/Check | 4.71 | 190.50 | 40.46× | 0 / 2 |
-| required_unless/invalid/AllIssues | 6.65 | 322.70 | 48.55× | 0 / 7 |
-| required_unless/invalid/Check | 4.64 | 273.50 | 58.94× | 0 / 6 |
-| required_unless/valid/AllIssues | 5.85 | 182.30 | 31.17× | 0 / 2 |
-| required_unless/valid/Check | 4.78 | 175.30 | 36.64× | 0 / 2 |
-| required_with/invalid/AllIssues | 6.57 | 363.80 | 55.38× | 0 / 9 |
-| required_with/invalid/Check | 4.62 | 325.90 | 70.62× | 0 / 8 |
-| required_with/valid/AllIssues | 5.90 | 182.40 | 30.94× | 0 / 2 |
-| required_with/valid/Check | 4.69 | 180.40 | 38.43× | 0 / 2 |
-| required_with_all/invalid/AllIssues | 6.54 | 370.20 | 56.60× | 0 / 9 |
-| required_with_all/invalid/Check | 4.64 | 321.30 | 69.31× | 0 / 8 |
-| required_with_all/valid/AllIssues | 6.02 | 182.00 | 30.25× | 0 / 2 |
-| required_with_all/valid/Check | 4.73 | 178.30 | 37.68× | 0 / 2 |
-| required_without/valid/AllIssues | 5.83 | 173.20 | 29.73× | 0 / 2 |
-| required_without/valid/Check | 4.69 | 170.40 | 36.34× | 0 / 2 |
-| required_without_all/valid/AllIssues | 5.82 | 192.10 | 33.02× | 0 / 2 |
-| required_without_all/valid/Check | 4.68 | 190.10 | 40.64× | 0 / 2 |
-| skip_unless/invalid/AllIssues | 6.63 | 362.30 | 54.66× | 0 / 9 |
-| skip_unless/invalid/Check | 4.58 | 315.30 | 68.80× | 0 / 8 |
-| skip_unless/valid/AllIssues | 5.89 | 172.20 | 29.24× | 0 / 1 |
-| skip_unless/valid/Check | 4.73 | 163.70 | 34.63× | 0 / 1 |
-| unique/invalid/AllIssues | 39.83 | 405.90 | 10.19× | 0 / 8 |
-| unique/invalid/Check | 38.01 | 354.30 | 9.32× | 0 / 7 |
-| unique/valid/AllIssues | 35.63 | 251.00 | 7.04× | 0 / 4 |
-| unique/valid/Check | 34.60 | 245.80 | 7.10× | 0 / 4 |
+| dive/invalid/AllIssues | 77.64 | 639.90 | 8.24× | 0 / 14 |
+| dive/invalid/Check | 33.67 | 580.20 | 17.23× | 0 / 13 |
+| dive/valid/AllIssues | 38.32 | 384.10 | 10.02× | 0 / 7 |
+| dive/valid/Check | 36.58 | 357.40 | 9.77× | 0 / 7 |
+| excluded_with/invalid/AllIssues | 6.50 | 342.40 | 52.72× | 0 / 8 |
+| excluded_with/invalid/Check | 4.70 | 304.20 | 64.75× | 0 / 7 |
+| excluded_with/valid/AllIssues | 5.79 | 172.40 | 29.75× | 0 / 2 |
+| excluded_with/valid/Check | 4.68 | 170.10 | 36.37× | 0 / 2 |
+| excluded_with_all/invalid/AllIssues | 6.57 | 442.30 | 67.30× | 0 / 10 |
+| excluded_with_all/invalid/Check | 4.59 | 402.30 | 87.69× | 0 / 9 |
+| excluded_with_all/valid/AllIssues | 5.84 | 230.00 | 39.40× | 0 / 3 |
+| excluded_with_all/valid/Check | 4.72 | 230.30 | 48.75× | 0 / 3 |
+| excluded_without/invalid/AllIssues | 6.47 | 338.70 | 52.35× | 0 / 8 |
+| excluded_without/invalid/Check | 4.62 | 282.90 | 61.29× | 0 / 7 |
+| excluded_without/valid/AllIssues | 5.79 | 165.00 | 28.49× | 0 / 2 |
+| excluded_without/valid/Check | 4.66 | 158.90 | 34.09× | 0 / 2 |
+| excluded_without_all/invalid/AllIssues | 6.56 | 455.60 | 69.44× | 0 / 10 |
+| excluded_without_all/invalid/Check | 4.55 | 398.90 | 87.63× | 0 / 9 |
+| excluded_without_all/valid/AllIssues | 5.82 | 185.40 | 31.88× | 0 / 2 |
+| excluded_without_all/valid/Check | 4.62 | 173.10 | 37.50× | 0 / 2 |
+| gt/invalid/AllIssues | 44.95 | 568.00 | 12.64× | 0 / 12 |
+| gt/invalid/Check | 17.62 | 481.60 | 27.33× | 0 / 11 |
+| gt/valid/AllIssues | 13.97 | 164.60 | 11.78× | 0 / 2 |
+| gt/valid/Check | 13.33 | 158.60 | 11.90× | 0 / 2 |
+| gte/invalid/AllIssues | 6.52 | 204.70 | 31.41× | 0 / 4 |
+| gte/invalid/Check | 4.73 | 159.40 | 33.73× | 0 / 3 |
+| gte/valid/AllIssues | 5.60 | 50.59 | 9.04× | 0 / 0 |
+| gte/valid/Check | 4.71 | 43.60 | 9.27× | 0 / 0 |
+| len/invalid/AllIssues | 29.65 | 407.90 | 13.76× | 0 / 9 |
+| len/invalid/Check | 14.16 | 374.90 | 26.48× | 0 / 8 |
+| len/valid/AllIssues | 5.83 | 52.15 | 8.94× | 0 / 0 |
+| len/valid/Check | 4.79 | 44.15 | 9.22× | 0 / 0 |
+| lt/invalid/AllIssues | 6.64 | 204.20 | 30.77× | 0 / 4 |
+| lt/invalid/Check | 4.58 | 157.70 | 34.45× | 0 / 3 |
+| lte/invalid/AllIssues | 6.80 | 207.90 | 30.59× | 0 / 4 |
+| lte/invalid/Check | 4.82 | 179.20 | 37.15× | 0 / 3 |
+| min/invalid/AllIssues | 6.97 | 216.00 | 30.97× | 0 / 4 |
+| min/invalid/Check | 4.78 | 166.90 | 34.92× | 0 / 3 |
+| min/valid/AllIssues | 5.91 | 50.02 | 8.47× | 0 / 0 |
+| min/valid/Check | 5.18 | 48.01 | 9.27× | 0 / 0 |
+| omitempty/invalid/AllIssues | 6.91 | 239.90 | 34.73× | 0 / 4 |
+| omitempty/invalid/Check | 4.85 | 180.40 | 37.17× | 0 / 3 |
+| omitempty/valid/AllIssues | 6.51 | 47.72 | 7.33× | 0 / 0 |
+| omitempty/valid/Check | 4.77 | 44.73 | 9.38× | 0 / 0 |
+| omitzero/invalid/AllIssues | 6.52 | 231.10 | 35.47× | 0 / 4 |
+| omitzero/invalid/Check | 4.75 | 182.60 | 38.41× | 0 / 3 |
+| omitzero/valid/AllIssues | 5.79 | 46.73 | 8.08× | 0 / 0 |
+| omitzero/valid/Check | 4.81 | 40.07 | 8.32× | 0 / 0 |
+| required/invalid/AllIssues | 52.51 | 548.10 | 10.44× | 0 / 12 |
+| required/invalid/Check | 23.67 | 520.90 | 22.01× | 0 / 11 |
+| required/valid/AllIssues | 5.80 | 43.54 | 7.50× | 0 / 0 |
+| required/valid/Check | 4.65 | 38.30 | 8.23× | 0 / 0 |
+| required_if/invalid/AllIssues | 6.78 | 379.70 | 56.04× | 0 / 8 |
+| required_if/invalid/Check | 4.70 | 322.00 | 68.47× | 0 / 7 |
+| required_if/valid/AllIssues | 6.64 | 196.50 | 29.60× | 0 / 2 |
+| required_if/valid/Check | 4.68 | 200.40 | 42.78× | 0 / 2 |
+| required_unless/invalid/AllIssues | 6.66 | 330.50 | 49.66× | 0 / 7 |
+| required_unless/invalid/Check | 4.65 | 278.20 | 59.88× | 0 / 6 |
+| required_unless/valid/AllIssues | 5.78 | 178.40 | 30.86× | 0 / 2 |
+| required_unless/valid/Check | 4.73 | 176.10 | 37.20× | 0 / 2 |
+| required_with/invalid/AllIssues | 6.53 | 371.80 | 56.93× | 0 / 9 |
+| required_with/invalid/Check | 4.61 | 317.80 | 68.91× | 0 / 8 |
+| required_with/valid/AllIssues | 5.85 | 187.20 | 32.02× | 0 / 2 |
+| required_with/valid/Check | 4.65 | 176.50 | 37.98× | 0 / 2 |
+| required_with_all/invalid/AllIssues | 7.00 | 375.30 | 53.62× | 0 / 9 |
+| required_with_all/invalid/Check | 4.67 | 322.10 | 69.05× | 0 / 8 |
+| required_with_all/valid/AllIssues | 5.96 | 187.20 | 31.42× | 0 / 2 |
+| required_with_all/valid/Check | 4.80 | 183.20 | 38.17× | 0 / 2 |
+| required_without/valid/AllIssues | 6.09 | 182.00 | 29.89× | 0 / 2 |
+| required_without/valid/Check | 4.94 | 175.90 | 35.60× | 0 / 2 |
+| required_without_all/valid/AllIssues | 6.05 | 195.00 | 32.25× | 0 / 2 |
+| required_without_all/valid/Check | 4.73 | 194.10 | 41.05× | 0 / 2 |
+| skip_unless/invalid/AllIssues | 7.22 | 394.50 | 54.66× | 0 / 9 |
+| skip_unless/invalid/Check | 4.62 | 324.90 | 70.34× | 0 / 8 |
+| skip_unless/valid/AllIssues | 5.95 | 174.60 | 29.35× | 0 / 1 |
+| skip_unless/valid/Check | 4.90 | 169.90 | 34.70× | 0 / 1 |
+| unique/invalid/AllIssues | 41.93 | 430.20 | 10.26× | 0 / 8 |
+| unique/invalid/Check | 38.27 | 403.80 | 10.55× | 0 / 7 |
+| unique/valid/AllIssues | 36.42 | 283.10 | 7.77× | 0 / 4 |
+| unique/valid/Check | 35.61 | 257.80 | 7.24× | 0 / 4 |
 
 ## Time values and comparisons
 
@@ -632,74 +633,74 @@ These rows contain time variable calls, field groups, isolated rules, or typed s
 
 | Rule / state / mode | Velo ns/op | Peer ns/op | Peer / Velo | Reported allocs/op Velo / peer |
 |---|---:|---:|---:|---:|
-| eqcsfield/invalid/AllIssues | 7.42 | 555.30 | 74.88× | 0 / 14 |
-| eqcsfield/invalid/Check | 5.67 | 441.70 | 77.93× | 0 / 11 |
-| eqcsfield/valid/AllIssues | 6.78 | 198.00 | 29.21× | 0 / 2 |
-| eqcsfield/valid/Check | 5.77 | 190.80 | 33.08× | 0 / 2 |
-| eqfield/invalid/AllIssues | 7.47 | 326.90 | 43.78× | 0 / 8 |
-| eqfield/invalid/Check | 5.63 | 277.60 | 49.32× | 0 / 8 |
-| eqfield/valid/AllIssues | 6.71 | 137.50 | 20.48× | 0 / 2 |
-| eqfield/valid/Check | 5.79 | 132.60 | 22.89× | 0 / 2 |
-| gt/invalid/AllIssues | 51.53 | 980.30 | 19.02× | 1 / 31 |
-| gt/invalid/Check | 17.51 | 874.50 | 49.94× | 0 / 28 |
-| gt/valid/AllIssues | 26.27 | 122.50 | 4.66× | 0 / 1 |
-| gt/valid/Check | 25.17 | 114.50 | 4.55× | 0 / 1 |
-| gtcsfield/invalid/AllIssues | 7.51 | 562.90 | 74.91× | 0 / 14 |
-| gtcsfield/invalid/Check | 5.67 | 450.90 | 79.52× | 0 / 11 |
-| gtcsfield/valid/AllIssues | 6.76 | 299.70 | 44.32× | 0 / 5 |
-| gtcsfield/valid/Check | 5.67 | 302.70 | 53.38× | 0 / 5 |
-| gte/invalid/AllIssues | 32.34 | 272.10 | 8.41× | 0 / 4 |
-| gte/invalid/Check | 31.94 | 235.50 | 7.37× | 0 / 4 |
-| gte/valid/AllIssues | 32.36 | 135.80 | 4.20× | 0 / 1 |
-| gte/valid/Check | 31.96 | 131.90 | 4.13× | 0 / 1 |
-| gtecsfield/invalid/AllIssues | 7.45 | 557.80 | 74.86× | 0 / 14 |
-| gtecsfield/invalid/Check | 5.73 | 447.90 | 78.14× | 0 / 11 |
-| gtecsfield/valid/AllIssues | 6.72 | 300.40 | 44.72× | 0 / 5 |
-| gtecsfield/valid/Check | 5.86 | 292.20 | 49.86× | 0 / 5 |
-| gtefield/invalid/AllIssues | 7.53 | 328.50 | 43.63× | 0 / 8 |
-| gtefield/invalid/Check | 5.79 | 285.40 | 49.29× | 0 / 8 |
-| gtefield/valid/AllIssues | 6.79 | 175.60 | 25.88× | 0 / 4 |
-| gtefield/valid/Check | 5.82 | 168.20 | 28.91× | 0 / 4 |
-| gtfield/invalid/AllIssues | 7.55 | 331.10 | 43.83× | 0 / 8 |
-| gtfield/invalid/Check | 5.79 | 295.50 | 51.01× | 0 / 8 |
-| gtfield/valid/AllIssues | 6.82 | 173.40 | 25.43× | 0 / 4 |
-| gtfield/valid/Check | 5.78 | 172.20 | 29.80× | 0 / 4 |
-| lt/invalid/AllIssues | 32.00 | 271.70 | 8.49× | 0 / 4 |
-| lt/invalid/Check | 31.59 | 228.10 | 7.22× | 0 / 4 |
-| lt/valid/AllIssues | 32.25 | 135.50 | 4.20× | 0 / 1 |
-| lt/valid/Check | 31.98 | 128.50 | 4.02× | 0 / 1 |
-| ltcsfield/invalid/AllIssues | 7.42 | 575.60 | 77.60× | 0 / 14 |
-| ltcsfield/invalid/Check | 5.60 | 445.10 | 79.43× | 0 / 11 |
-| ltcsfield/valid/AllIssues | 6.68 | 300.00 | 44.90× | 0 / 5 |
-| ltcsfield/valid/Check | 5.70 | 288.90 | 50.67× | 0 / 5 |
-| lte/invalid/AllIssues | 32.16 | 273.10 | 8.49× | 0 / 4 |
-| lte/invalid/Check | 31.78 | 229.80 | 7.23× | 0 / 4 |
-| lte/valid/AllIssues | 32.08 | 137.10 | 4.27× | 0 / 1 |
-| lte/valid/Check | 31.86 | 132.00 | 4.14× | 0 / 1 |
-| ltecsfield/invalid/AllIssues | 7.42 | 563.30 | 75.90× | 0 / 14 |
-| ltecsfield/invalid/Check | 5.62 | 431.60 | 76.80× | 0 / 11 |
-| ltecsfield/valid/AllIssues | 6.73 | 293.00 | 43.54× | 0 / 5 |
-| ltecsfield/valid/Check | 5.89 | 293.30 | 49.78× | 0 / 5 |
-| ltefield/invalid/AllIssues | 7.55 | 327.10 | 43.30× | 0 / 8 |
-| ltefield/invalid/Check | 5.78 | 285.60 | 49.45× | 0 / 8 |
-| ltefield/valid/AllIssues | 6.83 | 175.00 | 25.63× | 0 / 4 |
-| ltefield/valid/Check | 5.78 | 166.60 | 28.83× | 0 / 4 |
-| ltfield/invalid/AllIssues | 7.52 | 336.00 | 44.69× | 0 / 8 |
-| ltfield/invalid/Check | 5.77 | 288.90 | 50.03× | 0 / 8 |
-| ltfield/valid/AllIssues | 6.91 | 179.80 | 26.01× | 0 / 4 |
-| ltfield/valid/Check | 5.87 | 169.40 | 28.84× | 0 / 4 |
-| necsfield/invalid/AllIssues | 7.55 | 400.70 | 53.07× | 0 / 8 |
-| necsfield/invalid/Check | 5.75 | 325.50 | 56.65× | 0 / 7 |
-| necsfield/valid/AllIssues | 6.73 | 292.10 | 43.38× | 0 / 5 |
-| necsfield/valid/Check | 5.64 | 290.90 | 51.53× | 0 / 5 |
-| nefield/invalid/AllIssues | 7.50 | 280.10 | 37.35× | 0 / 5 |
-| nefield/invalid/Check | 5.77 | 227.40 | 39.41× | 0 / 5 |
-| nefield/valid/AllIssues | 6.57 | 162.40 | 24.71× | 0 / 4 |
-| nefield/valid/Check | 5.71 | 158.50 | 27.78× | 0 / 4 |
-| required/invalid/AllIssues | 27.95 | 568.00 | 20.32× | 0 / 13 |
-| required/invalid/Check | 26.38 | 460.10 | 17.44× | 0 / 11 |
-| required/valid/AllIssues | 14.10 | 148.60 | 10.54× | 0 / 2 |
-| required/valid/Check | 12.96 | 139.20 | 10.74× | 0 / 2 |
+| eqcsfield/invalid/AllIssues | 7.61 | 622.80 | 81.80× | 0 / 14 |
+| eqcsfield/invalid/Check | 5.87 | 479.60 | 81.76× | 0 / 11 |
+| eqcsfield/valid/AllIssues | 6.81 | 207.60 | 30.49× | 0 / 2 |
+| eqcsfield/valid/Check | 5.99 | 199.20 | 33.25× | 0 / 2 |
+| eqfield/invalid/AllIssues | 7.30 | 319.90 | 43.81× | 0 / 8 |
+| eqfield/invalid/Check | 5.93 | 327.80 | 55.31× | 0 / 8 |
+| eqfield/valid/AllIssues | 6.70 | 134.20 | 20.02× | 0 / 2 |
+| eqfield/valid/Check | 5.72 | 130.80 | 22.87× | 0 / 2 |
+| gt/invalid/AllIssues | 53.26 | 967.80 | 18.17× | 1 / 31 |
+| gt/invalid/Check | 17.33 | 873.30 | 50.39× | 0 / 28 |
+| gt/valid/AllIssues | 26.38 | 120.40 | 4.56× | 0 / 1 |
+| gt/valid/Check | 25.86 | 113.80 | 4.40× | 0 / 1 |
+| gtcsfield/invalid/AllIssues | 7.42 | 551.10 | 74.26× | 0 / 14 |
+| gtcsfield/invalid/Check | 5.67 | 430.30 | 75.89× | 0 / 11 |
+| gtcsfield/valid/AllIssues | 6.69 | 290.60 | 43.41× | 0 / 5 |
+| gtcsfield/valid/Check | 5.74 | 286.60 | 49.93× | 0 / 5 |
+| gte/invalid/AllIssues | 31.96 | 274.80 | 8.60× | 0 / 4 |
+| gte/invalid/Check | 31.57 | 239.60 | 7.59× | 0 / 4 |
+| gte/valid/AllIssues | 32.55 | 135.60 | 4.17× | 0 / 1 |
+| gte/valid/Check | 32.04 | 131.20 | 4.09× | 0 / 1 |
+| gtecsfield/invalid/AllIssues | 7.37 | 555.40 | 75.32× | 0 / 14 |
+| gtecsfield/invalid/Check | 5.78 | 442.60 | 76.57× | 0 / 11 |
+| gtecsfield/valid/AllIssues | 6.90 | 301.30 | 43.66× | 0 / 5 |
+| gtecsfield/valid/Check | 5.85 | 300.40 | 51.32× | 0 / 5 |
+| gtefield/invalid/AllIssues | 7.45 | 324.40 | 43.53× | 0 / 8 |
+| gtefield/invalid/Check | 5.80 | 288.80 | 49.78× | 0 / 8 |
+| gtefield/valid/AllIssues | 6.79 | 181.20 | 26.67× | 0 / 4 |
+| gtefield/valid/Check | 5.96 | 174.20 | 29.25× | 0 / 4 |
+| gtfield/invalid/AllIssues | 7.81 | 355.40 | 45.51× | 0 / 8 |
+| gtfield/invalid/Check | 5.91 | 290.70 | 49.18× | 0 / 8 |
+| gtfield/valid/AllIssues | 7.31 | 183.80 | 25.15× | 0 / 4 |
+| gtfield/valid/Check | 6.48 | 187.40 | 28.92× | 0 / 4 |
+| lt/invalid/AllIssues | 32.79 | 271.00 | 8.26× | 0 / 4 |
+| lt/invalid/Check | 32.68 | 236.00 | 7.22× | 0 / 4 |
+| lt/valid/AllIssues | 32.47 | 149.80 | 4.61× | 0 / 1 |
+| lt/valid/Check | 32.27 | 129.20 | 4.00× | 0 / 1 |
+| ltcsfield/invalid/AllIssues | 7.62 | 568.50 | 74.59× | 0 / 14 |
+| ltcsfield/invalid/Check | 5.75 | 443.90 | 77.23× | 0 / 11 |
+| ltcsfield/valid/AllIssues | 6.69 | 305.10 | 45.59× | 0 / 5 |
+| ltcsfield/valid/Check | 5.80 | 307.70 | 53.01× | 0 / 5 |
+| lte/invalid/AllIssues | 32.41 | 275.10 | 8.49× | 0 / 4 |
+| lte/invalid/Check | 31.98 | 233.90 | 7.31× | 0 / 4 |
+| lte/valid/AllIssues | 32.74 | 144.00 | 4.40× | 0 / 1 |
+| lte/valid/Check | 32.01 | 131.80 | 4.12× | 0 / 1 |
+| ltecsfield/invalid/AllIssues | 7.52 | 557.30 | 74.10× | 0 / 14 |
+| ltecsfield/invalid/Check | 5.73 | 454.30 | 79.23× | 0 / 11 |
+| ltecsfield/valid/AllIssues | 6.76 | 299.40 | 44.26× | 0 / 5 |
+| ltecsfield/valid/Check | 5.88 | 297.40 | 50.59× | 0 / 5 |
+| ltefield/invalid/AllIssues | 7.56 | 325.40 | 43.07× | 0 / 8 |
+| ltefield/invalid/Check | 5.81 | 287.10 | 49.41× | 0 / 8 |
+| ltefield/valid/AllIssues | 6.75 | 173.40 | 25.68× | 0 / 4 |
+| ltefield/valid/Check | 5.83 | 166.60 | 28.60× | 0 / 4 |
+| ltfield/invalid/AllIssues | 7.55 | 323.80 | 42.88× | 0 / 8 |
+| ltfield/invalid/Check | 5.81 | 287.20 | 49.42× | 0 / 8 |
+| ltfield/valid/AllIssues | 6.74 | 175.90 | 26.09× | 0 / 4 |
+| ltfield/valid/Check | 5.86 | 171.40 | 29.23× | 0 / 4 |
+| necsfield/invalid/AllIssues | 7.58 | 405.10 | 53.45× | 0 / 8 |
+| necsfield/invalid/Check | 5.84 | 322.60 | 55.25× | 0 / 7 |
+| necsfield/valid/AllIssues | 6.71 | 297.50 | 44.31× | 0 / 5 |
+| necsfield/valid/Check | 5.83 | 290.30 | 49.79× | 0 / 5 |
+| nefield/invalid/AllIssues | 7.58 | 270.90 | 35.74× | 0 / 5 |
+| nefield/invalid/Check | 5.76 | 232.10 | 40.32× | 0 / 5 |
+| nefield/valid/AllIssues | 6.67 | 160.70 | 24.09× | 0 / 4 |
+| nefield/valid/Check | 5.68 | 157.00 | 27.64× | 0 / 4 |
+| required/invalid/AllIssues | 27.78 | 567.70 | 20.44× | 0 / 13 |
+| required/invalid/Check | 26.15 | 457.30 | 17.49× | 0 / 11 |
+| required/valid/AllIssues | 13.70 | 143.40 | 10.47× | 0 / 2 |
+| required/valid/Check | 12.91 | 138.60 | 10.74× | 0 / 2 |
 
 ## Rule matrix
 
@@ -707,14 +708,14 @@ A supported subset describes Velo's model and rule scope. Duration, conditional,
 
 | Upstream rule | Velo rule | Support | Run / blocked entries | Difference cases | Check valid / invalid | AllIssues valid / invalid | Scope |
 |---|---|---|---:|---:|---:|---:|---|
-| - | - | Supported subset | 1 / 0 | 0 | 2.48× / — | 3.06× / — | Skips a field. No validation work is done for that field. |
-| alpha | alpha | Supported subset | 5 / 1 | 0 | 19.37× / 41.94× | 17.25× / 34.31× | Strings and non-nil string pointers. See the Velo contract. |
-| alphanum | alphanum | Supported subset | 2 / 1 | 0 | 18.89× / 38.46× | 19.18× / 32.57× | Strings and non-nil string pointers. See the Velo contract. |
+| - | - | Supported subset | 1 / 0 | 0 | 2.50× / — | 3.09× / — | Skips a field. No validation work is done for that field. |
+| alpha | alpha | Supported subset | 5 / 1 | 0 | 20.32× / 42.61× | 16.95× / 35.34× | Strings and non-nil string pointers. See the Velo contract. |
+| alphanum | alphanum | Supported subset | 2 / 1 | 0 | 18.94× / 38.39× | 18.41× / 32.18× | Strings and non-nil string pointers. See the Velo contract. |
 | alphanumspace | — | Unsupported | 0 / 14 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| alphanumunicode | alphanumunicode | Supported subset | 12 / 0 | 0 | 6.96× / 12.87× | 6.87× / 13.42× | Strings and non-nil string pointers. See the Velo contract. |
+| alphanumunicode | alphanumunicode | Supported subset | 12 / 0 | 0 | 6.89× / 12.93× | 6.84× / 13.13× | Strings and non-nil string pointers. See the Velo contract. |
 | alphaspace | — | Unsupported | 0 / 5 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| alphaunicode | alphaunicode | Supported subset | 11 / 0 | 0 | 4.54× / 16.29× | 4.48× / 16.02× | Strings and non-nil string pointers. See the Velo contract. |
-| ascii | ascii | Supported subset | 10 / 2 | 0 | 20.95× / 39.97× | 20.74× / 30.53× | Strings and non-nil string pointers. See the Velo contract. |
+| alphaunicode | alphaunicode | Supported subset | 11 / 0 | 0 | 4.49× / 16.69× | 4.74× / 15.64× | Strings and non-nil string pointers. See the Velo contract. |
+| ascii | ascii | Supported subset | 10 / 2 | 0 | 20.83× / 38.62× | 20.92× / 30.84× | Strings and non-nil string pointers. See the Velo contract. |
 | ascii_alnum | ascii_alnum | Velo rule / different upstream name | 0 / 0 | 0 | — / — | — / — | Velo ASCII letters/digits rule; empty input passes. |
 | base32 | — | Unsupported | 0 / 7 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | base64 | — | Unsupported | 0 / 4 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
@@ -724,15 +725,15 @@ A supported subset describes Velo's model and rule scope. Duration, conditional,
 | bcp47_strict_language_tag | — | Unsupported | 0 / 66 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | bic | — | Unsupported | 0 / 43 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | bic_iso_9362_2014 | — | Unsupported | 0 / 10 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| boolean | boolean | Supported subset | 8 / 2 | 0 | 7.22× / 5.44× | 6.51× / 5.60× | Strings and non-nil string pointers. See the Velo contract. |
+| boolean | boolean | Supported subset | 8 / 2 | 0 | 7.02× / 5.43× | 6.52× / 5.71× | Strings and non-nil string pointers. See the Velo contract. |
 | btc_addr | — | Unsupported | 0 / 79 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | btc_addr_bech32 | — | Unsupported | 0 / 20 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | cidr | — | Unsupported | 0 / 13 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | cidrv4 | — | Unsupported | 0 / 20 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | cidrv6 | — | Unsupported | 0 / 13 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | cmyk | — | Unsupported | 0 / 8 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| contains | contains | Supported subset | 4 / 0 | 0 | 5.81× / 22.96× | 5.62× / 21.69× | Strings and non-nil string pointers. See the Velo contract. |
-| containsany | containsany | Supported subset | 4 / 0 | 0 | 3.59× / 7.02× | 3.51× / 7.70× | Strings and non-nil string pointers. See the Velo contract. |
+| contains | contains | Supported subset | 4 / 0 | 0 | 5.74× / 23.06× | 5.70× / 21.64× | Strings and non-nil string pointers. See the Velo contract. |
+| containsany | containsany | Supported subset | 4 / 0 | 0 | 3.46× / 6.86× | 3.46× / 7.43× | Strings and non-nil string pointers. See the Velo contract. |
 | containsrune | — | Unsupported | 0 / 4 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | country_code | — | Unsupported | 0 / 8 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | credit_card | — | Unsupported | 0 / 10 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
@@ -740,32 +741,32 @@ A supported subset describes Velo's model and rule scope. Duration, conditional,
 | cve | — | Unsupported | 0 / 13 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | datauri | — | Unsupported | 0 / 11 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | date | date | Velo rule / different upstream name | 0 / 0 | 0 | — / — | — / — | Velo Gregorian YYYY-MM-DD rule; reached through upstream datetime mapping. |
-| datetime | date / datetime | Mapped subset | 2 / 1 | 0 | 7.60× / 41.57× | 7.60× / 32.33× | Only date and RFC3339 layouts can map to Velo. Copied cases test the date layout. |
+| datetime | date / datetime | Mapped subset | 2 / 1 | 0 | 7.63× / 40.70× | 7.38× / 32.42× | Only date and RFC3339 layouts can map to Velo. Copied cases test the date layout. |
 | dir | — | Unsupported | 0 / 7 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | dirpath | — | Unsupported | 0 / 5 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| dive | dive | Supported subset | 26 / 1 | 0 | 53.71× / 78.39× | 41.04× / 19.06× | Slices and typed maps, including nested structs and pointers. Map keys use keys/endkeys. No array or dynamic-value assertions. |
+| dive | dive | Supported subset | 26 / 1 | 0 | 53.88× / 81.17× | 40.15× / 19.00× | Slices and typed maps, including nested structs and pointers. Map keys use keys/endkeys. No array or dynamic-value assertions. |
 | dns_rfc1035_label | — | Unsupported | 0 / 11 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | e164 | — | Unsupported | 0 / 10 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | ein | — | Unsupported | 0 / 7 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| email | email | Supported subset | 17 / 1 | 3 | 16.07× / 41.37× | 15.80× / 39.80× | Velo follows its documented net/mail contract. Three copied cases differ. |
+| email | email | Supported subset | 17 / 1 | 3 | 15.18× / 41.27× | 15.70× / 37.96× | Velo follows its documented net/mail contract. Three copied cases differ. |
 | endkeys | endkeys | Supported subset | 0 / 1 | 0 | — / — | — / — | Ends map key rules. Value rules follow; key-only struct values still use their own tags. |
-| endsnotwith | endsnotwith | Supported subset | 4 / 0 | 0 | 8.08× / 31.98× | 7.65× / 26.85× | Strings and non-nil string pointers. See the Velo contract. |
-| endswith | endswith | Supported subset | 4 / 0 | 0 | 8.01× / 31.19× | 7.64× / 26.33× | Strings and non-nil string pointers. See the Velo contract. |
-| eq | eq | Supported subset | 15 / 19 | 0 | 9.53× / 34.11× | 8.41× / 27.34× | Supported scalar equality; length for slices and maps. |
+| endsnotwith | endsnotwith | Supported subset | 4 / 0 | 0 | 8.00× / 32.08× | 7.71× / 25.91× | Strings and non-nil string pointers. See the Velo contract. |
+| endswith | endswith | Supported subset | 4 / 0 | 0 | 7.85× / 31.12× | 7.55× / 26.23× | Strings and non-nil string pointers. See the Velo contract. |
+| eq | eq | Supported subset | 15 / 19 | 0 | 9.36× / 34.77× | 8.50× / 27.09× | Supported scalar equality; length for slices and maps. |
 | eq_ignore_case | — | Unsupported | 0 / 3 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | eqcsfield | eqcsfield | Supported subset | 3 / 17 | 0 | — / — | — / — | time.Time or *time.Time through a typed ordinary struct/pointer path. Nil paths fail equality and ordering; necsfield passes. No non-time values, dynamic paths or missing fields. |
-| eqfield | eqfield | Supported subset | 14 / 9 | 0 | 9.99× / — | 8.66× / — | Same-type scalar or time siblings, including pointers. Times compare instants, not Go struct equality. |
+| eqfield | eqfield | Supported subset | 14 / 9 | 0 | 9.94× / — | 8.93× / — | Same-type scalar or time siblings, including pointers. Times compare instants, not Go struct equality. |
 | eth_addr | — | Unsupported | 0 / 16 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | eth_addr_checksum | — | Unsupported | 0 / 13 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | eu_country_code | — | Unsupported | 0 / 8 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| excluded_if | excluded_if | Supported subset | 14 / 1 | 0 | 48.11× / 76.11× | 40.45× / 72.97× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
-| excluded_unless | excluded_unless | Supported subset | 10 / 1 | 0 | 43.35× / 74.29× | 36.37× / 70.78× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
-| excluded_with | excluded_with | Supported subset | 23 / 1 | 0 | 47.64× / 80.61× | 38.33× / 74.96× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
-| excluded_with_all | excluded_with_all | Supported subset | 23 / 1 | 0 | 57.77× / 100.65× | 47.79× / 87.49× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
-| excluded_without | excluded_without | Supported subset | 21 / 1 | 0 | 50.24× / 77.24× | 41.66× / 72.36× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. One sibling field only. |
-| excluded_without_all | excluded_without_all | Supported subset | 21 / 1 | 0 | 52.54× / 95.87× | 43.07× / 90.37× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
-| excludes | excludes | Supported subset | 4 / 0 | 0 | 5.87× / 23.67× | 5.95× / 22.56× | Strings and non-nil string pointers. See the Velo contract. |
-| excludesall | excludesall | Supported subset | 5 / 4 | 0 | 2.27× / 15.34× | 2.30× / 15.07× | Strings and non-nil string pointers. See the Velo contract. |
+| excluded_if | excluded_if | Supported subset | 14 / 1 | 0 | 50.56× / 78.55× | 41.63× / 75.09× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
+| excluded_unless | excluded_unless | Supported subset | 10 / 1 | 0 | 42.98× / 75.43× | 37.68× / 72.43× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
+| excluded_with | excluded_with | Supported subset | 23 / 1 | 0 | 47.93× / 80.79× | 39.56× / 75.65× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
+| excluded_with_all | excluded_with_all | Supported subset | 23 / 1 | 0 | 58.68× / 100.91× | 49.12× / 90.61× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
+| excluded_without | excluded_without | Supported subset | 21 / 1 | 0 | 49.50× / 78.25× | 40.82× / 73.22× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. One sibling field only. |
+| excluded_without_all | excluded_without_all | Supported subset | 21 / 1 | 0 | 51.87× / 100.23× | 42.90× / 85.36× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
+| excludes | excludes | Supported subset | 4 / 0 | 0 | 5.98× / 22.91× | 5.89× / 21.23× | Strings and non-nil string pointers. See the Velo contract. |
+| excludesall | excludesall | Supported subset | 5 / 4 | 0 | 2.20× / 15.39× | 2.39× / 14.15× | Strings and non-nil string pointers. See the Velo contract. |
 | excludesrune | — | Unsupported | 0 / 4 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | fieldcontains | — | Unsupported | 0 / 8 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | fieldexcludes | — | Unsupported | 0 / 8 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
@@ -773,14 +774,14 @@ A supported subset describes Velo's model and rule scope. Duration, conditional,
 | filepath | — | Unsupported | 0 / 7 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | finite | finite | Velo rule / different upstream name | 0 / 0 | 0 | — / — | — / — | Velo float64 finiteness rule. |
 | fqdn | — | Unsupported | 0 / 25 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| gt | gt | Supported subset | 73 / 23 | 0 | 8.93× / 233.30× | 8.33× / 23.07× | Numeric or rune/slice/map length comparison; time.Time without a bound compares with current UTC wall time. |
+| gt | gt | Supported subset | 73 / 23 | 0 | 8.84× / 224.48× | 8.05× / 22.85× | Numeric or rune/slice/map length comparison; time.Time without a bound compares with current UTC wall time. |
 | gtcsfield | gtcsfield | Supported subset | 2 / 20 | 0 | — / — | — / — | time.Time or *time.Time through a typed ordinary struct/pointer path. Nil paths fail equality and ordering; necsfield passes. No non-time values, dynamic paths or missing fields. |
-| gte | gte | Supported subset | 30 / 6 | 1 | 11.90× / 36.30× | 11.51× / 28.24× | Numeric or rune/slice/map length comparison; time.Time without a bound compares with current UTC wall time. |
+| gte | gte | Supported subset | 30 / 6 | 1 | 12.36× / 35.15× | 11.56× / 27.95× | Numeric or rune/slice/map length comparison; time.Time without a bound compares with current UTC wall time. |
 | gtecsfield | gtecsfield | Supported subset | 3 / 25 | 0 | — / — | — / — | time.Time or *time.Time through a typed ordinary struct/pointer path. Nil paths fail equality and ordering; necsfield passes. No non-time values, dynamic paths or missing fields. |
-| gtefield | gtefield | Supported subset | 17 / 13 | 0 | 10.43× / 37.13× | 9.29× / 28.78× | Same-type numeric, duration or time siblings. No string length comparison. |
-| gtfield | gtfield | Supported subset | 18 / 13 | 0 | 10.23× / 36.20× | 8.99× / 30.38× | Same-type numeric, duration or time siblings. No string length comparison. |
+| gtefield | gtefield | Supported subset | 17 / 13 | 0 | 10.33× / 35.91× | 8.95× / 28.62× | Same-type numeric, duration or time siblings. No string length comparison. |
+| gtfield | gtfield | Supported subset | 18 / 13 | 0 | 10.33× / 36.39× | 9.07× / 27.98× | Same-type numeric, duration or time siblings. No string length comparison. |
 | hex | hex | Velo rule / different upstream name | 0 / 0 | 0 | — / — | — / — | Velo nonempty ASCII hex digits. Upstream calls this hexadecimal. |
-| hexadecimal | hex | Mapped subset | 4 / 1 | 2 | 21.15× / 44.72× | 19.02× / 37.75× | Mapped to hex. Velo rejects 0x and 0X prefixes. |
+| hexadecimal | hex | Mapped subset | 4 / 1 | 2 | 21.55× / 44.64× | 19.59× / 40.60× | Mapped to hex. Velo rejects 0x and 0X prefixes. |
 | hexcolor | — | Unsupported | 0 / 5 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | hostname | — | Unsupported | 0 / 45 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | hostname_port | — | Unsupported | 0 / 9 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
@@ -789,15 +790,15 @@ A supported subset describes Velo's model and rule scope. Duration, conditional,
 | hsla | — | Unsupported | 0 / 9 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | html | — | Unsupported | 0 / 9 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | html_encoded | — | Unsupported | 0 / 16 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| http_url | http_url | Supported subset | 42 / 1 | 1 | 16.40× / 16.23× | 16.12× / 14.53× | Velo permits HTTP/HTTPS with a hostname and forbids user credentials. |
+| http_url | http_url | Supported subset | 42 / 1 | 1 | 16.59× / 15.56× | 15.85× / 14.18× | Velo permits HTTP/HTTPS with a hostname and forbids user credentials. |
 | https_url | — | Unsupported | 0 / 43 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | image | — | Unsupported | 0 / 7 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | ip | — | Unsupported | 0 / 11 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | ip4_addr | — | Unsupported | 0 / 6 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | ip6_addr | — | Unsupported | 0 / 6 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | ip_addr | — | Unsupported | 0 / 6 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| ipv4 | ipv4 | Supported subset | 10 / 0 | 0 | 3.38× / 17.92× | 3.67× / 18.17× | Dotted decimal IPv4 without leading zeros or mapped IPv6. |
-| ipv6 | ipv6 | Supported subset | 10 / 0 | 0 | 1.96× / 7.19× | 2.02× / 6.89× | IPv6 without zones or mapped IPv4 addresses. |
+| ipv4 | ipv4 | Supported subset | 10 / 0 | 0 | 3.39× / 17.27× | 3.70× / 18.07× | Dotted decimal IPv4 without leading zeros or mapped IPv6. |
+| ipv6 | ipv6 | Supported subset | 10 / 0 | 0 | 1.93× / 7.06× | 2.01× / 6.97× | IPv6 without zones or mapped IPv4 addresses. |
 | isbn | — | Unsupported | 0 / 10 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | isbn10 | — | Unsupported | 0 / 10 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | isbn13 | — | Unsupported | 0 / 9 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
@@ -817,51 +818,51 @@ A supported subset describes Velo's model and rule scope. Duration, conditional,
 | jwt | — | Unsupported | 0 / 6 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | keys | keys | Supported subset | 0 / 1 | 0 | — / — | — / — | Map key rules directly after dive; matching endkeys required. Keys: string, int, int64, time.Duration or bool. |
 | latitude | — | Unsupported | 0 / 11 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| len | len | Supported subset | 36 / 16 | 2 | 9.39× / 37.61× | 8.35× / 22.06× | Numeric equality or rune/slice/map length. Invalid UTF-8 fails. |
+| len | len | Supported subset | 36 / 16 | 2 | 9.20× / 37.86× | 8.34× / 22.54× | Numeric equality or rune/slice/map length. Invalid UTF-8 fails. |
 | longitude | — | Unsupported | 0 / 11 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| lowercase | lowercase | Supported subset | 3 / 1 | 0 | 6.66× / 30.49× | 6.56× / 25.47× | Strings and non-nil string pointers. See the Velo contract. |
-| lt | lt | Supported subset | 22 / 3 | 0 | 8.17× / 33.17× | 7.65× / 26.21× | Numeric or rune/slice/map length comparison; time.Time without a bound compares with current UTC wall time. |
+| lowercase | lowercase | Supported subset | 3 / 1 | 0 | 6.63× / 30.18× | 6.20× / 25.03× | Strings and non-nil string pointers. See the Velo contract. |
+| lt | lt | Supported subset | 22 / 3 | 0 | 8.16× / 31.82× | 7.68× / 27.01× | Numeric or rune/slice/map length comparison; time.Time without a bound compares with current UTC wall time. |
 | ltcsfield | ltcsfield | Supported subset | 2 / 20 | 0 | — / — | — / — | time.Time or *time.Time through a typed ordinary struct/pointer path. Nil paths fail equality and ordering; necsfield passes. No non-time values, dynamic paths or missing fields. |
-| lte | lte | Supported subset | 29 / 5 | 1 | 11.67× / 35.06× | 11.26× / 28.27× | Numeric or rune/slice/map length comparison; time.Time without a bound compares with current UTC wall time. |
+| lte | lte | Supported subset | 29 / 5 | 1 | 11.39× / 35.29× | 10.16× / 28.55× | Numeric or rune/slice/map length comparison; time.Time without a bound compares with current UTC wall time. |
 | ltecsfield | ltecsfield | Supported subset | 3 / 25 | 0 | — / — | — / — | time.Time or *time.Time through a typed ordinary struct/pointer path. Nil paths fail equality and ordering; necsfield passes. No non-time values, dynamic paths or missing fields. |
-| ltefield | ltefield | Supported subset | 17 / 13 | 0 | 10.38× / 35.38× | 8.93× / 29.55× | Same-type numeric, duration or time siblings. No string length comparison. |
-| ltfield | ltfield | Supported subset | 17 / 12 | 0 | 10.33× / 35.35× | 8.95× / 27.76× | Same-type numeric, duration or time siblings. No string length comparison. |
+| ltefield | ltefield | Supported subset | 17 / 13 | 0 | 10.24× / 36.09× | 9.06× / 28.01× | Same-type numeric, duration or time siblings. No string length comparison. |
+| ltfield | ltfield | Supported subset | 17 / 12 | 0 | 10.37× / 35.67× | 9.20× / 27.82× | Same-type numeric, duration or time siblings. No string length comparison. |
 | luhn_checksum | — | Unsupported | 0 / 16 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | mac | — | Unsupported | 0 / 7 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| max | max | Supported subset | 44 / 6 | 0 | 9.84× / 32.92× | 8.87× / 27.96× | Numeric, exact duration, or rune/slice/map length bounds. No time.Time or unsigned types. |
+| max | max | Supported subset | 44 / 6 | 0 | 9.87× / 31.68× | 8.73× / 27.91× | Numeric, exact duration, or rune/slice/map length bounds. No time.Time or unsigned types. |
 | md4 | — | Unsupported | 0 / 6 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | md5 | — | Unsupported | 0 / 6 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | mimetype | — | Unsupported | 0 / 10 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| min | min | Supported subset | 118 / 8 | 11 | 4.57× / 29.99× | 4.52× / 24.95× | Numeric, exact duration, or rune/slice/map length bounds. No time.Time or unsigned types. |
+| min | min | Supported subset | 118 / 8 | 11 | 4.52× / 29.01× | 4.47× / 24.20× | Numeric, exact duration, or rune/slice/map length bounds. No time.Time or unsigned types. |
 | mongodb | — | Unsupported | 0 / 6 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | mongodb_connection_string | — | Unsupported | 0 / 23 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | multibyte | — | Unsupported | 0 / 10 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| ne | ne | Supported subset | 13 / 2 | 0 | 9.77× / 35.34× | 8.57× / 27.20× | Supported scalar inequality; length for slices and maps. |
+| ne | ne | Supported subset | 13 / 2 | 0 | 9.77× / 35.65× | 8.53× / 27.47× | Supported scalar inequality; length for slices and maps. |
 | ne_ignore_case | — | Unsupported | 0 / 3 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | necsfield | necsfield | Supported subset | 3 / 17 | 0 | — / — | — / — | time.Time or *time.Time through a typed ordinary struct/pointer path. Nil paths fail equality and ordering; necsfield passes. No non-time values, dynamic paths or missing fields. |
-| nefield | nefield | Supported subset | 14 / 7 | 0 | 10.53× / — | 9.32× / — | Same-type scalar or time siblings, including pointers. Times compare instants, not Go struct equality. |
+| nefield | nefield | Supported subset | 14 / 7 | 0 | 10.21× / — | 9.41× / — | Same-type scalar or time siblings, including pointers. Times compare instants, not Go struct equality. |
 | noneof | — | Unsupported | 0 / 31 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | noneofci | — | Unsupported | 0 / 26 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | nostructlevel | — | Unsupported | 0 / 0 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| number | number | Supported subset | 8 / 1 | 0 | 14.86× / 39.67× | 13.04× / 32.31× | Strings and non-nil string pointers. See the Velo contract. |
-| numeric | numeric | Supported subset | 8 / 1 | 0 | 16.71× / 36.42× | 14.08× / 29.33× | Strings and non-nil string pointers. See the Velo contract. |
-| omitempty | omitempty | Supported subset | 132 / 32 | 0 | 7.79× / 43.63× | 7.01× / 34.50× | Zero scalars/times or nil slices/maps/pointers skip later checks. Non-nil scalar/time pointers and empty non-nil slices/maps stay present. No ordinary value structs. |
-| omitnil | omitnil | Supported subset | 10 / 0 | 2 | 4.18× / — | 4.63× / — | Nil slices/maps/pointers skip later checks. Value scalars and value structs are unchanged. |
-| omitzero | omitzero | Supported subset | 16 / 0 | 0 | 6.91× / 38.79× | 6.24× / 32.16× | Zero scalars/times, nil/zero scalar/time pointers and empty slices/maps skip later checks. No ordinary value structs or struct pointers. |
-| oneof | oneof | Supported subset | 7 / 25 | 0 | 9.24× / 35.77× | 8.48× / 28.15× | Strings only. Test adapter translates whitespace/quoted alternatives to Velo pipes. |
+| number | number | Supported subset | 8 / 1 | 0 | 14.26× / 39.99× | 12.89× / 31.95× | Strings and non-nil string pointers. See the Velo contract. |
+| numeric | numeric | Supported subset | 8 / 1 | 0 | 16.79× / 36.17× | 14.63× / 28.81× | Strings and non-nil string pointers. See the Velo contract. |
+| omitempty | omitempty | Supported subset | 132 / 32 | 0 | 8.02× / 44.67× | 9.93× / 32.87× | Zero scalars/times or nil slices/maps/pointers skip later checks. Non-nil scalar/time pointers and empty non-nil slices/maps stay present. No ordinary value structs. |
+| omitnil | omitnil | Supported subset | 10 / 0 | 2 | 3.90× / — | 4.50× / — | Nil slices/maps/pointers skip later checks. Value scalars and value structs are unchanged. |
+| omitzero | omitzero | Supported subset | 16 / 0 | 0 | 7.09× / 37.73× | 6.50× / 31.57× | Zero scalars/times, nil/zero scalar/time pointers and empty slices/maps skip later checks. No ordinary value structs or struct pointers. |
+| oneof | oneof | Supported subset | 7 / 25 | 0 | 9.13× / 37.67× | 8.43× / 29.64× | Strings only. Test adapter translates whitespace/quoted alternatives to Velo pipes. |
 | oneofci | — | Unsupported | 0 / 32 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | origin | — | Unsupported | 0 / 76 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | port | — | Unsupported | 0 / 30 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | postcode_iso3166_alpha2 | — | Unsupported | 0 / 9 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | postcode_iso3166_alpha2_field | — | Unsupported | 0 / 11 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| printascii | printascii | Supported subset | 11 / 2 | 0 | 18.96× / 42.27× | 18.45× / 34.13× | Strings and non-nil string pointers. See the Velo contract. |
-| required | required | Supported subset | 218 / 115 | 2 | 16.20× / 35.23× | 11.21× / 27.50× | Supported scalars, times, slices, maps and pointers. Times use Go's zero value. Maps must be non-nil; empty maps pass. Empty-slice policy differs. |
-| required_if | required_if | Supported subset | 28 / 26 | 0 | 45.43× / 83.05× | 36.76× / 77.97× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
-| required_unless | required_unless | Supported subset | 22 / 4 | 0 | 43.95× / 78.40× | 36.84× / 72.52× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
-| required_with | required_with | Supported subset | 14 / 2 | 0 | 45.52× / 78.90× | 37.46× / 73.22× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
-| required_with_all | required_with_all | Supported subset | 14 / 1 | 0 | 54.20× / 111.72× | 43.68× / 95.88× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
-| required_without | required_without | Supported subset | 29 / 0 | 0 | 45.02× / 71.15× | 36.95× / 68.97× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
-| required_without_all | required_without_all | Supported subset | 13 / 4 | 0 | 40.76× / 69.79× | 33.16× / 66.77× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
+| printascii | printascii | Supported subset | 11 / 2 | 0 | 20.39× / 46.52× | 17.82× / 33.63× | Strings and non-nil string pointers. See the Velo contract. |
+| required | required | Supported subset | 218 / 115 | 2 | 13.15× / 35.55× | 10.99× / 28.63× | Supported scalars, times, slices, maps and pointers. Times use Go's zero value. Maps must be non-nil; empty maps pass. Empty-slice policy differs. |
+| required_if | required_if | Supported subset | 28 / 26 | 0 | 46.91× / 81.45× | 37.73× / 76.30× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
+| required_unless | required_unless | Supported subset | 22 / 4 | 0 | 44.11× / 76.70× | 36.45× / 74.17× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
+| required_with | required_with | Supported subset | 14 / 2 | 0 | 45.48× / 78.64× | 37.76× / 72.46× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
+| required_with_all | required_with_all | Supported subset | 14 / 1 | 0 | 52.73× / 112.20× | 43.96× / 97.02× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
+| required_without | required_without | Supported subset | 29 / 0 | 0 | 46.36× / 73.57× | 39.29× / 71.35× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
+| required_without_all | required_without_all | Supported subset | 13 / 4 | 0 | 40.98× / 72.71× | 33.42× / 68.05× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. |
 | rgb | — | Unsupported | 0 / 8 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | rgba | — | Unsupported | 0 / 9 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | ripemd128 | — | Unsupported | 0 / 6 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
@@ -870,12 +871,12 @@ A supported subset describes Velo's model and rule scope. Duration, conditional,
 | sha256 | — | Unsupported | 0 / 6 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | sha384 | — | Unsupported | 0 / 6 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | sha512 | — | Unsupported | 0 / 6 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| skip_unless | skip_unless | Supported subset | 18 / 4 | 0 | 41.70× / 71.74× | 34.09× / 67.38× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. Same presence check as required_if; later rules still run. |
+| skip_unless | skip_unless | Supported subset | 18 / 4 | 0 | 42.61× / 70.36× | 34.25× / 67.45× | Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types. Same presence check as required_if; later rules still run. |
 | slug | slug | Velo rule / different upstream name | 0 / 0 | 0 | — / — | — / — | Velo lowercase ASCII letters/digits with single internal hyphens. |
 | spicedb | — | Unsupported | 0 / 37 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | ssn | — | Unsupported | 0 / 5 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| startsnotwith | startsnotwith | Supported subset | 4 / 0 | 0 | 8.86× / 32.20× | 8.08× / 26.30× | Strings and non-nil string pointers. See the Velo contract. |
-| startswith | startswith | Supported subset | 4 / 0 | 0 | 7.98× / 32.82× | 7.35× / 27.24× | Strings and non-nil string pointers. See the Velo contract. |
+| startsnotwith | startsnotwith | Supported subset | 4 / 0 | 0 | 8.33× / 33.69× | 7.98× / 26.95× | Strings and non-nil string pointers. See the Velo contract. |
+| startswith | startswith | Supported subset | 4 / 0 | 0 | 8.14× / 34.69× | 7.45× / 25.92× | Strings and non-nil string pointers. See the Velo contract. |
 | structonly | — | Unsupported | 0 / 1 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | tcp4_addr | — | Unsupported | 0 / 6 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | tcp6_addr | — | Unsupported | 0 / 6 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
@@ -889,9 +890,9 @@ A supported subset describes Velo's model and rule scope. Duration, conditional,
 | udp_addr | — | Unsupported | 0 / 6 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | uds_exists | — | Unsupported | 0 / 5 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | ulid | — | Unsupported | 0 / 10 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| unique | unique | Supported subset | 19 / 50 | 0 | 19.36× / 36.60× | 17.94× / 31.45× | Supported scalar slices; maps with scalar or scalar-pointer values. Pointer values are dereferenced; nil is distinct from zero. No dynamic values, arrays or unique=Field. |
+| unique | unique | Supported subset | 19 / 50 | 0 | 19.45× / 38.81× | 17.65× / 30.91× | Supported scalar slices; maps with scalar or scalar-pointer values. Pointer values are dereferenced; nil is distinct from zero. No dynamic values, arrays or unique=Field. |
 | unix_addr | — | Unsupported | 0 / 2 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| uppercase | uppercase | Supported subset | 3 / 1 | 0 | 6.30× / 31.52× | 7.12× / 25.04× | Strings and non-nil string pointers. See the Velo contract. |
+| uppercase | uppercase | Supported subset | 3 / 1 | 0 | 6.63× / 30.61× | 6.55× / 24.85× | Strings and non-nil string pointers. See the Velo contract. |
 | uri | — | Unsupported | 0 / 34 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | url | — | Unsupported | 0 / 45 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | url_encoded | — | Unsupported | 0 / 11 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
@@ -900,8 +901,8 @@ A supported subset describes Velo's model and rule scope. Duration, conditional,
 | uuid | — | Unsupported | 0 / 12 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | uuid3 | — | Unsupported | 0 / 5 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | uuid3_rfc4122 | — | Unsupported | 0 / 5 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
-| uuid4 | uuid4 | Supported subset | 6 / 0 | 0 | 10.93× / 22.79× | 10.89× / 21.82× | Canonical version 4 UUID with RFC variant; either hex letter case. |
-| uuid4_rfc4122 | uuid4 | Mapped subset | 6 / 0 | 0 | 11.06× / 22.90× | 11.13× / 22.06× | Mapped to uuid4. Only copied canonical test values establish agreement. |
+| uuid4 | uuid4 | Supported subset | 6 / 0 | 0 | 11.05× / 22.47× | 10.84× / 21.96× | Canonical version 4 UUID with RFC variant; either hex letter case. |
+| uuid4_rfc4122 | uuid4 | Mapped subset | 6 / 0 | 0 | 11.19× / 22.99× | 11.19× / 22.43× | Mapped to uuid4. Only copied canonical test values establish agreement. |
 | uuid5 | — | Unsupported | 0 / 6 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | uuid5_rfc4122 | — | Unsupported | 0 / 6 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
 | uuid_rfc4122 | — | Unsupported | 0 / 8 | 0 | — / — | — / — | Velo rejects this assertion or control feature. |
@@ -950,27 +951,27 @@ The rows below have the largest Velo AllIssues time across both valid and invali
 
 | Timing group / rule / state / mode | Velo ns/op | Peer / Velo | Velo reported allocs/op | Sample ranges overlap |
 |---|---:|---:|---:|---|
-| Maps/dive/invalid/AllIssues | 79.38 | 7.86× | 0 | False |
-| Rules/gt/invalid/AllIssues | 60.89 | 23.07× | 2 | False |
-| Maps/required/invalid/AllIssues | 52.35 | 10.61× | 0 | False |
-| Times/gt/invalid/AllIssues | 51.53 | 19.02× | 1 | False |
-| Maps/gt/invalid/AllIssues | 45.61 | 12.42× | 0 | False |
-| Rules/alphaunicode/valid/AllIssues | 44.35 | 4.48× | 0 | False |
-| Rules/email/valid/AllIssues | 40.60 | 15.80× | 0 | False |
-| Rules/ipv6/valid/AllIssues | 40.22 | 2.02× | 0 | False |
+| Maps/dive/invalid/AllIssues | 77.64 | 8.24× | 0 | False |
+| Rules/gt/invalid/AllIssues | 58.73 | 22.85× | 2 | False |
+| Times/gt/invalid/AllIssues | 53.26 | 18.17× | 1 | False |
+| Maps/required/invalid/AllIssues | 52.51 | 10.44× | 0 | False |
+| Maps/gt/invalid/AllIssues | 44.95 | 12.64× | 0 | False |
+| Rules/alphaunicode/valid/AllIssues | 42.77 | 4.74× | 0 | False |
+| Maps/unique/invalid/AllIssues | 41.93 | 10.26× | 0 | False |
+| Rules/email/valid/AllIssues | 40.46 | 15.70× | 0 | False |
 
 Complete struct groups can run several validations per input. Their slowest AllIssues groups appear below. Use the captured inputs and a profile to identify the rule or traversal that costs most.
 
 | Struct group / state / mode | Velo ns/op | Peer / Velo | Velo reported allocs/op | Sample ranges overlap |
 |---|---:|---:|---:|---|
-| TestKeys/invalid/AllIssues | 135.10 | 12.64× | 1 | False |
-| TestThreeLevelNestedStructs/invalid/AllIssues | 124.30 | 8.96× | 1 | False |
-| TestInterfaceErrValidation/invalid/AllIssues | 122.50 | 32.24× | 6 | False |
-| TestMapNestedEmptyStructs/invalid/AllIssues | 92.45 | 8.56× | 1 | False |
-| TestMapDiveValidation/invalid/AllIssues | 86.50 | 11.25× | 1 | False |
-| TestKeys/valid/AllIssues | 83.21 | 12.03× | 0 | False |
-| TestMapStructWithKeyAndValueValidation/invalid/AllIssues | 80.81 | 10.27× | 1 | False |
-| TestArrayDiveValidation/invalid/AllIssues | 76.78 | 34.01× | 3 | False |
+| TestKeys/invalid/AllIssues | 128.70 | 12.48× | 1 | False |
+| TestThreeLevelNestedStructs/invalid/AllIssues | 123.00 | 8.99× | 1 | False |
+| TestInterfaceErrValidation/invalid/AllIssues | 119.30 | 32.51× | 6 | False |
+| TestMapNestedEmptyStructs/invalid/AllIssues | 91.67 | 8.62× | 1 | False |
+| TestMapDiveValidation/invalid/AllIssues | 85.90 | 11.05× | 1 | False |
+| TestMapStructWithKeyAndValueValidation/invalid/AllIssues | 81.43 | 10.31× | 1 | False |
+| TestKeys/valid/AllIssues | 78.87 | 12.22× | 0 | False |
+| TestArrayDiveValidation/invalid/AllIssues | 75.78 | 33.65× | 3 | False |
 
 ## Reproduce
 
@@ -1023,7 +1024,8 @@ python3 scripts/build-upstream-matrix.py --bench /tmp/upstream-bench.json \
   --milestone 'Small map ordering' docs/upstream-small-map-sort-pair-cases-2026-10-12.json \
   --milestone 'Small map entry traversal' docs/upstream-three-map-values-cases-2026-10-12.json \
   --milestone 'Small map iterator stop' docs/upstream-three-map-values-cases-2026-10-12.json \
-  --current-label 'Direct index byte stores' \
+  --milestone 'Direct index byte stores' docs/upstream-three-map-values-cases-2026-10-12.json \
+  --current-label 'Known map key counts' \
   --date 2026-10-12
 ```
 

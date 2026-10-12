@@ -10,7 +10,7 @@ All four modules pass generation, tests, race checks, and vet. Importer and gene
 
 The [profile and plan](map-key-count-plan-2026-10-12.md) select the trial. Timing uses sealed binaries, five alternating serial rounds, and GOMAXPROCS=1. This report contains 301 pairs, 602 medians, and 3010 samples. Source hashes match the final candidate. Correctness, fuzzing, and profiling finish before timing. Ranges are sample ranges, not latency percentiles. The workstation is not CPU pinned.
 
-The full matrix refresh is in progress. The canonical matrix retains PR #11 until the refresh passes all source, case, and coverage gates.
+The full [coverage and speed matrix](upstream-matrix.md) now records this candidate. All 7,680 samples produce 1,536 five-sample medians. All 371 input groups match PR #11. Source hashes, case records, coverage profiles, and the pinned upstream module pass the builder gates. Keys diagnostics is 128.7 ns and remains slowest. Nested diagnostics is 123.0 ns and interface diagnostics is 119.3 ns. See [full samples](bench-upstream-map-key-count-zero-2026-10-12.txt), [medians](bench-upstream-map-key-count-zero-2026-10-12.json), and [environment](bench-upstream-map-key-count-zero-2026-10-12.environment.json).
 
 ## Focus
 
