@@ -1,0 +1,23 @@
+{
+  "source": "bench-cached-map-key-paths-nil-repeat-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeFixedMapKeys/nil/Validate",
+      "ns": 1.864,
+      "min_ns": 1.81,
+      "max_ns": 2.184,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterFixedMapKeys/nil/Validate",
+      "ns": 1.991,
+      "min_ns": 1.881,
+      "max_ns": 2.198,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

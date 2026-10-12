@@ -1,0 +1,23 @@
+{
+  "source": "bench-cached-map-key-paths-fallback-repeat-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/AllIssues/Velo",
+      "ns": 68.54,
+      "min_ns": 66.27,
+      "max_ns": 73.28,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/AllIssues/Velo",
+      "ns": 72.32,
+      "min_ns": 71.68,
+      "max_ns": 73.22,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    }
+  ]
+}
