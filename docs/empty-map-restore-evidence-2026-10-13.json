@@ -1,0 +1,12 @@
+{
+  "restored_to": "99b5f28",
+  "source_hashes": {
+    "internal/gen/map.go": "621d53b2e4ad6ea6ef393ea7410133aeb9773d8c46b953a36c882356d64afc17",
+    "examples/rules/velo.gen.go": "cde4229d8a1b5554da53f7e3775516587619ab86918c8a2d39de62b476e35a36",
+    "benchmarks/validator/mapvalue/velo.gen.go": "48a5b1897fc8e8900eda7ffc8851ac65b4d2ab1a7166fbdbc0ac2de75176fec3",
+    "benchmarks/validator/upstream/velo.gen.go": "db6f889887e95243670895ec3cc3606610ad01817433d3cd2eaf935d48b52fec"
+  },
+  "all_case_records_identical": true,
+  "root_coverage_profile_identical": true,
+  "matrix_byte_identical": true
+}

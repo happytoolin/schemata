@@ -8,7 +8,7 @@ The candidate passes generation, tests, race checks, and vet in all four modules
 
 The five paired groups contain 20 pairs and 200 samples. Each group uses five alternating serial rounds and GOMAXPROCS=1. All recorded source hashes and both binary hashes match. Correctness and profiling finish before timing. Ranges are sample ranges. The workstation is not CPU pinned.
 
-The source will be restored to PR #21 before the next trial. The current coverage and speed matrix remains the accepted PR #21 matrix. A rejected candidate does not replace that matrix.
+The generator and all three changed generated files are restored byte-for-byte to PR #21. Restore generation, tests, race checks, and vet pass in all four modules. Importer, generator, and six fuzz checks pass again. All 1,685 records and the runtime coverage profile still match. See [restore checks](empty-map-restore-checks-2026-10-13.txt). The current coverage and speed matrix remains the accepted PR #21 matrix. A rejected candidate does not replace that matrix.
 
 ## copy focus
 

@@ -110,10 +110,6 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 		}
 	}
 	skipValidKeys := g.mode != "Check" && skipValue && fixedKey
-	skipEmpty := g.mode == "AppendIssues" && entries
-	if skipEmpty {
-		g.line("if len(%s) > 0 {", expr)
-	}
 	if skipValidKeys {
 		ok := fmt.Sprintf("veloKeyOK%d", g.serial)
 		g.line("if len(%s) > 0 {", expr)
@@ -190,9 +186,6 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 		return err
 	}
 	g.line("}")
-	if skipEmpty {
-		g.line("}")
-	}
 	return nil
 }
 
