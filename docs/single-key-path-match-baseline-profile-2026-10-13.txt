@@ -1,0 +1,61 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkUpstreamStructs/TestKeys/invalid/AllIssues/Velo         	60048819	        86.08 ns/op	       8 B/op	       0 allocs/op
+PASS
+File: velo-nested-map-path-pairs-after.test
+Type: cpu
+Time: 2026-10-13 03:21:52 IST
+Duration: 5.33s, Total samples = 4.63s (86.90%)
+Showing nodes accounting for 4.23s, 91.36% of 4.63s total
+Dropped 52 nodes (cum <= 0.02s)
+Showing top 30 nodes out of 69
+      flat  flat%   sum%        cum   cum%
+     0.89s 19.22% 19.22%      1.13s 24.41%  internal/runtime/maps.(*Iter).Next
+     0.46s  9.94% 29.16%      0.46s  9.94%  runtime.madvise
+     0.26s  5.62% 34.77%      0.61s 13.17%  github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured149).AppendIssues-range1
+     0.24s  5.18% 39.96%      3.65s 78.83%  github.com/happytoolin/velo/benchmarks/validator.benchmarkCaptured.func1
+     0.21s  4.54% 44.49%      3.41s 73.65%  github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured149).AppendIssues
+     0.21s  4.54% 49.03%      0.24s  5.18%  runtime.tryDeferToSpanScan
+     0.20s  4.32% 53.35%      0.42s  9.07%  github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured149).AppendIssues-range2
+     0.20s  4.32% 57.67%      0.20s  4.32%  runtime.kevent
+     0.19s  4.10% 61.77%      1.84s 39.74%  github.com/happytoolin/velo.OrderedMapEntries[go.shape.string,go.shape.string].func1 (inline)
+     0.16s  3.46% 65.23%      1.27s 27.43%  github.com/happytoolin/velo.OrderedMapEntries[go.shape.int,go.shape.int].func1 (inline)
+     0.15s  3.24% 68.47%      0.15s  3.24%  internal/chacha8rand.block
+     0.13s  2.81% 71.27%      0.20s  4.32%  github.com/happytoolin/velo.CachedIssuePath (inline)
+     0.11s  2.38% 73.65%      0.11s  2.38%  internal/chacha8rand.(*State).Next (inline)
+     0.11s  2.38% 76.03%      0.50s 10.80%  internal/runtime/maps.(*Iter).Init
+     0.10s  2.16% 78.19%      0.30s  6.48%  internal/runtime/maps.rand
+     0.07s  1.51% 79.70%      0.07s  1.51%  runtime.memequal
+     0.07s  1.51% 81.21%      0.20s  4.32%  runtime.rand
+     0.05s  1.08% 82.29%      0.05s  1.08%  runtime.acquirem (inline)
+     0.05s  1.08% 83.37%      0.32s  6.91%  runtime.wbBufFlush1
+     0.04s  0.86% 84.23%      0.36s  7.78%  gcWriteBarrier
+     0.04s  0.86% 85.10%      0.65s 14.04%  github.com/happytoolin/velo.FixedKeyMapEntries[go.shape.string,go.shape.string].func1-range1 (inline)
+     0.04s  0.86% 85.96%      0.04s  0.86%  internal/bytealg.IndexByteString
+     0.04s  0.86% 86.83%      0.04s  0.86%  internal/runtime/maps.(*ctrlGroup).get (inline)
+     0.04s  0.86% 87.69%      0.21s  4.54%  runtime.concatstrings
+     0.04s  0.86% 88.55%      0.04s  0.86%  runtime.memmove
+     0.03s  0.65% 89.20%      0.03s  0.65%  internal/strconv.FormatInt
+     0.03s  0.65% 89.85%      0.03s  0.65%  runtime.heapArenaOf (inline)
+     0.03s  0.65% 90.50%      0.11s  2.38%  runtime.mallocgcSmallNoScanSC3
+     0.02s  0.43% 90.93%      0.44s  9.50%  github.com/happytoolin/velo.FixedKeyMapEntries[go.shape.int,go.shape.int].func1-range1 (inline)
+     0.02s  0.43% 91.36%      0.04s  0.86%  runtime.(*gcControllerState).assignWaitingGCWorker
+File: velo-nested-map-path-pairs-after.test
+Type: alloc_space
+Time: 2026-10-13 03:21:58 IST
+Showing nodes accounting for 456.01MB, 97.37% of 468.35MB total
+Dropped 43 nodes (cum <= 2.34MB)
+Showing top 10 nodes out of 19
+      flat  flat%   sum%        cum   cum%
+  455.01MB 97.15% 97.15%   455.01MB 97.15%  github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured149).AppendIssues-range1
+       1MB  0.21% 97.37%        8MB  1.71%  regexp.compile
+         0     0% 97.37%   455.01MB 97.15%  github.com/happytoolin/velo.FixedKeyMapEntries[go.shape.string,go.shape.string].func1 (inline)
+         0     0% 97.37%   455.01MB 97.15%  github.com/happytoolin/velo.FixedKeyMapEntries[go.shape.string,go.shape.string].func1-range1 (inline)
+         0     0% 97.37%   455.01MB 97.15%  github.com/happytoolin/velo.OrderedMapEntries[go.shape.string,go.shape.string].func1 (inline)
+         0     0% 97.37%     9.01MB  1.92%  github.com/happytoolin/velo/benchmarks/validator.BenchmarkUpstreamStructs
+         0     0% 97.37%     9.01MB  1.92%  github.com/happytoolin/velo/benchmarks/validator.benchmarkCaptured
+         0     0% 97.37%   455.01MB 97.15%  github.com/happytoolin/velo/benchmarks/validator.benchmarkCaptured.func1
+         0     0% 97.37%   455.01MB 97.15%  github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured149).AppendIssues
+         0     0% 97.37%        8MB  1.71%  regexp.Compile (inline)

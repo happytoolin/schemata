@@ -1,0 +1,18 @@
+{
+  "source_commit": "ec3506595ed6c9cb5e0567663b0cc2480c4f60f8",
+  "binary": "/tmp/velo-nested-map-path-pairs-after.test",
+  "binary_sha256": "bd991b4623632d615040bb139baf57d22ff74725a61dccb22a60e62289a586d3",
+  "case": "BenchmarkUpstreamStructs/TestKeys/invalid/AllIssues/Velo",
+  "full_matrix_ns": 91.04,
+  "profile_ns": 86.08,
+  "profile_is_paired_timing_evidence": false,
+  "cpu_profile": "/tmp/velo-single-key-path-match-baseline.cpu",
+  "memory_profile": "/tmp/velo-single-key-path-match-baseline.mem",
+  "cpu_percent": {
+    "iterator_advance_cumulative": 24.41,
+    "iterator_initialization_cumulative": 10.8,
+    "cached_path_matching_cumulative": 4.32
+  },
+  "validation_allocation_source": "Captured149.AppendIssues string map key failure paths",
+  "next_trial": "Direct cache matching for one escaped map key and its prefix; keep current helper for other shapes and preserve adjacent-cache behavior."
+}
