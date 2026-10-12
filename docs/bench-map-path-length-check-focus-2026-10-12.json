@@ -1,0 +1,41 @@
+{
+  "source": "bench-map-path-length-check-focus-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestKeys/invalid/AllIssues/Velo",
+      "ns": 119.8,
+      "min_ns": 112.7,
+      "max_ns": 143.8,
+      "bytes": 26.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestKeys/valid/AllIssues/Velo",
+      "ns": 66.1,
+      "min_ns": 58.98,
+      "max_ns": 73.4,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestKeys/invalid/AllIssues/Velo",
+      "ns": 105.1,
+      "min_ns": 97.65,
+      "max_ns": 246.2,
+      "bytes": 13.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestKeys/valid/AllIssues/Velo",
+      "ns": 62.63,
+      "min_ns": 59.21,
+      "max_ns": 73.52,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

@@ -1,0 +1,271 @@
+{"date_utc": "2026-10-12T17:36:36.903769+00:00", "before_commit": "9406aba570a1ce426f3e6545b92c9d8ec8e1bf79", "go_version": "go version go1.27.1 darwin/arm64", "gomaxprocs": 1, "samples": 5, "benchtime": "500ms", "bench": "^BenchmarkUpstreamStructs$/^(TestKeys|TestThreeLevelNestedStructs|TestMapNestedEmptyStructs|TestMapStructWithKeyAndValueValidation|TestMapStructFallbackWithKeysOnly|TestInterfaceErrValidation)$/^(valid|invalid)$/^(Check|AllIssues)$/^Velo$", "working_directory": "/Users/pacific/Developer/velo/benchmarks/validator", "order": "alternating before/after binaries, serial", "binary_sha256": {"Before": "c00a6394fe446736fd3ac7f2fbd686c7e74cefea55144cf891bbade5d2ad69eb", "After": "a0883078422231e6a7b19b727b7dafa638b88d7369037fd8441b7b9caed25278"}}
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/invalid/Check/Velo         	100000000	         5.308 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/invalid/AllIssues/Velo     	13011855	        52.96 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/valid/Check/Velo           	130970479	         4.608 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/valid/AllIssues/Velo       	88501017	        11.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestKeys/invalid/Check/Velo                           	100000000	         7.307 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestKeys/invalid/AllIssues/Velo                       	 4395201	       120.7 ns/op	      26 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestKeys/valid/Check/Velo                             	48137352	        13.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestKeys/valid/AllIssues/Velo                         	10089805	        60.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/invalid/Check/Velo          	20546772	        29.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/invalid/AllIssues/Velo      	 6335236	        94.50 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/valid/Check/Velo            	10423564	        57.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/valid/AllIssues/Velo        	10339226	        58.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/Check/Velo  	18511423	        32.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/AllIssues/Velo         	 8385631	        69.71 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/Check/Velo               	18081842	        33.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/AllIssues/Velo           	16860266	        34.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/Check/Velo        	17069882	        35.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/AllIssues/Velo    	 7371769	        83.31 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/invalid/Check/Velo                   	11471763	        56.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo               	 6601322	       146.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/valid/Check/Velo                     	 9259948	        67.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/valid/AllIssues/Velo                 	 8388831	        81.36 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/invalid/Check/Velo         	100000000	         6.192 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/invalid/AllIssues/Velo     	10925942	        60.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/valid/Check/Velo           	96415461	         5.821 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/valid/AllIssues/Velo       	100000000	         6.061 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestKeys/invalid/Check/Velo                           	100000000	         6.170 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestKeys/invalid/AllIssues/Velo                       	 4492749	       190.6 ns/op	      13 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestKeys/valid/Check/Velo                             	43929090	        12.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestKeys/valid/AllIssues/Velo                         	 9880446	        59.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/invalid/Check/Velo          	19834054	        30.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/invalid/AllIssues/Velo      	 8822496	        70.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/valid/Check/Velo            	 9717858	        65.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/valid/AllIssues/Velo        	 9521793	        70.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/Check/Velo  	17143868	        34.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/AllIssues/Velo         	 8540403	        74.60 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/Check/Velo               	15567448	        35.95 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/AllIssues/Velo           	16496318	        35.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/Check/Velo        	16507040	        37.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/AllIssues/Velo    	 9900996	        60.95 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/invalid/Check/Velo                   	10625815	        56.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo               	 6256250	       102.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/valid/Check/Velo                     	 8736019	        69.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/valid/AllIssues/Velo                 	 8365687	        71.90 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/invalid/Check/Velo         	121759938	         4.945 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/invalid/AllIssues/Velo     	12192468	        47.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/valid/Check/Velo           	133011949	         4.512 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/valid/AllIssues/Velo       	100000000	         5.501 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestKeys/invalid/Check/Velo                           	100000000	         5.571 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestKeys/invalid/AllIssues/Velo                       	 6045064	        99.41 ns/op	      13 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestKeys/valid/Check/Velo                             	47835921	        13.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestKeys/valid/AllIssues/Velo                         	10167429	        59.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/invalid/Check/Velo          	19699580	        29.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/invalid/AllIssues/Velo      	 8823555	        90.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/valid/Check/Velo            	10123114	        58.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/valid/AllIssues/Velo        	10241551	        57.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/Check/Velo  	18850683	        31.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/AllIssues/Velo         	 8780792	        68.62 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/Check/Velo               	17800500	        33.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/AllIssues/Velo           	17583619	        33.86 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/Check/Velo        	16997347	        37.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/AllIssues/Velo    	 9480063	        60.62 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/invalid/Check/Velo                   	11394378	        53.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo               	 6667441	        90.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/valid/Check/Velo                     	 9159442	        66.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/valid/AllIssues/Velo                 	 8671256	        69.47 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/invalid/Check/Velo         	120733404	         4.961 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/invalid/AllIssues/Velo     	12759408	        45.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/valid/Check/Velo           	133682379	         4.478 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/valid/AllIssues/Velo       	100000000	         5.363 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestKeys/invalid/Check/Velo                           	100000000	         5.551 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestKeys/invalid/AllIssues/Velo                       	 5274301	       112.1 ns/op	      26 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestKeys/valid/Check/Velo                             	47145874	        12.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestKeys/valid/AllIssues/Velo                         	10143030	        60.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/invalid/Check/Velo          	20331918	        29.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/invalid/AllIssues/Velo      	 6431118	        94.35 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/valid/Check/Velo            	10199961	        56.99 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/valid/AllIssues/Velo        	10119792	        58.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/Check/Velo  	18750073	        31.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/AllIssues/Velo         	 8759421	        68.87 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/Check/Velo               	18240916	        33.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/AllIssues/Velo           	17609422	        33.90 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/Check/Velo        	16695613	        34.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/AllIssues/Velo    	 7457773	        83.80 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/invalid/Check/Velo                   	11112276	        54.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo               	 6254419	        95.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/valid/Check/Velo                     	 8851728	        71.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/valid/AllIssues/Velo                 	 8500309	        69.77 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/invalid/Check/Velo         	120376234	         4.985 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/invalid/AllIssues/Velo     	12896464	        45.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/valid/Check/Velo           	134368731	         4.473 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/valid/AllIssues/Velo       	100000000	         5.286 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestKeys/invalid/Check/Velo                           	100000000	         5.553 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestKeys/invalid/AllIssues/Velo                       	 5204084	       114.8 ns/op	      26 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestKeys/valid/Check/Velo                             	42656552	        12.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestKeys/valid/AllIssues/Velo                         	 9858793	        60.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/invalid/Check/Velo          	20228241	        29.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/invalid/AllIssues/Velo      	 6286320	        95.42 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/valid/Check/Velo            	10205715	        58.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/valid/AllIssues/Velo        	10273275	        86.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/Check/Velo  	11387323	        53.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/AllIssues/Velo         	 5178324	       117.3 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/Check/Velo               	10980354	        68.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/AllIssues/Velo           	10321470	        57.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/Check/Velo        	10935567	        52.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/AllIssues/Velo    	 6411020	        92.15 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/invalid/Check/Velo                   	10603548	        58.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo               	 5627116	       104.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/valid/Check/Velo                     	 8613284	        70.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/valid/AllIssues/Velo                 	 8060989	        73.52 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/invalid/Check/Velo         	122206519	         5.062 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/invalid/AllIssues/Velo     	 6324013	        94.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/valid/Check/Velo           	65105100	         9.257 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/valid/AllIssues/Velo       	65360658	         8.612 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestKeys/invalid/Check/Velo                           	70483545	         9.608 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestKeys/invalid/AllIssues/Velo                       	 3370584	       170.9 ns/op	      13 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestKeys/valid/Check/Velo                             	23859388	        23.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestKeys/valid/AllIssues/Velo                         	 5890928	       114.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/invalid/Check/Velo          	12508468	        48.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/invalid/AllIssues/Velo      	 5308852	       126.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/valid/Check/Velo            	 5955176	       106.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/valid/AllIssues/Velo        	 6289527	       100.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/Check/Velo  	16976142	        34.99 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/AllIssues/Velo         	 7790870	        76.88 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/Check/Velo               	16199049	        37.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/AllIssues/Velo           	16014519	        37.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/Check/Velo        	15042069	        39.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/AllIssues/Velo    	 9763128	        61.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/invalid/Check/Velo                   	10935426	        54.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo               	 6315406	        91.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/valid/Check/Velo                     	 9054678	        66.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/valid/AllIssues/Velo                 	 8444454	        72.58 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/invalid/Check/Velo         	100000000	         5.738 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/invalid/AllIssues/Velo     	12601941	        49.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/valid/Check/Velo           	124584372	         4.791 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/valid/AllIssues/Velo       	100000000	         5.411 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestKeys/invalid/Check/Velo                           	100000000	         5.506 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestKeys/invalid/AllIssues/Velo                       	 6033886	       103.1 ns/op	      13 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestKeys/valid/Check/Velo                             	46478451	        13.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestKeys/valid/AllIssues/Velo                         	 9628494	        60.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/invalid/Check/Velo          	20534407	        29.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/invalid/AllIssues/Velo      	 7875836	        68.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/valid/Check/Velo            	10352688	        57.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/valid/AllIssues/Velo        	10391514	        57.90 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/Check/Velo  	18874428	        31.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/AllIssues/Velo         	 8808610	        67.86 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/Check/Velo               	18271723	        35.96 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/AllIssues/Velo           	17596167	        36.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/Check/Velo        	16733560	        35.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/AllIssues/Velo    	10130128	        59.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/invalid/Check/Velo                   	11458098	        52.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo               	 6779376	        89.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/valid/Check/Velo                     	 9704019	        64.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/valid/AllIssues/Velo                 	 8719345	        69.65 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/invalid/Check/Velo         	120572124	         4.966 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/invalid/AllIssues/Velo     	13054995	        46.90 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/valid/Check/Velo           	132284293	         4.550 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/valid/AllIssues/Velo       	100000000	         5.327 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestKeys/invalid/Check/Velo                           	100000000	         5.578 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestKeys/invalid/AllIssues/Velo                       	 5443728	       112.0 ns/op	      26 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestKeys/valid/Check/Velo                             	46917306	        12.90 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestKeys/valid/AllIssues/Velo                         	 9851056	        59.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/invalid/Check/Velo          	20434807	        29.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/invalid/AllIssues/Velo      	 6309075	        95.80 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/valid/Check/Velo            	10236417	        58.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/valid/AllIssues/Velo        	10096780	        85.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/Check/Velo  	13608540	        48.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/AllIssues/Velo         	 7693646	        74.69 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/Check/Velo               	17455899	        33.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/AllIssues/Velo           	16940338	        34.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/Check/Velo        	16816830	        35.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/AllIssues/Velo    	 7178002	        83.43 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/invalid/Check/Velo                   	11666379	        52.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo               	 6729244	        88.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/valid/Check/Velo                     	 9101550	        65.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/valid/AllIssues/Velo                 	 8592735	        69.28 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/invalid/Check/Velo         	100000000	         5.017 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/invalid/AllIssues/Velo     	11766301	        48.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/valid/Check/Velo           	132395738	         4.530 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestInterfaceErrValidation/valid/AllIssues/Velo       	100000000	         5.259 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestKeys/invalid/Check/Velo                           	100000000	         5.489 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestKeys/invalid/AllIssues/Velo                       	 5452638	       110.7 ns/op	      26 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestKeys/valid/Check/Velo                             	49386105	        12.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestKeys/valid/AllIssues/Velo                         	10391664	        58.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/invalid/Check/Velo          	20317659	        29.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/invalid/AllIssues/Velo      	 6497784	       101.6 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/valid/Check/Velo            	10263829	        58.96 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/valid/AllIssues/Velo        	10048413	        59.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/Check/Velo  	18300331	        32.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/AllIssues/Velo         	 8653606	        74.45 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/Check/Velo               	17552605	        36.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/AllIssues/Velo           	14817558	        39.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/Check/Velo        	16060440	        38.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/AllIssues/Velo    	 7222950	        88.14 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/invalid/Check/Velo                   	11039634	        53.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo               	 6157827	       131.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/valid/Check/Velo                     	 9123168	        67.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/valid/AllIssues/Velo                 	 8771752	        69.81 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/invalid/Check/Velo         	120665156	         4.974 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/invalid/AllIssues/Velo     	12955826	        46.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/valid/Check/Velo           	128215983	         4.634 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestInterfaceErrValidation/valid/AllIssues/Velo       	100000000	         5.458 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestKeys/invalid/Check/Velo                           	100000000	         5.641 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestKeys/invalid/AllIssues/Velo                       	 5896611	       108.3 ns/op	      13 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestKeys/valid/Check/Velo                             	48416380	        12.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestKeys/valid/AllIssues/Velo                         	10147611	        59.95 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/invalid/Check/Velo          	20107771	        29.90 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/invalid/AllIssues/Velo      	 8671474	        69.51 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/valid/Check/Velo            	10240268	        59.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/valid/AllIssues/Velo        	10309056	        59.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/Check/Velo  	18621346	        32.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/AllIssues/Velo         	 8419476	        70.41 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/Check/Velo               	18036568	        34.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/valid/AllIssues/Velo           	16818853	        34.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/Check/Velo        	16217019	        35.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/AllIssues/Velo    	 9917026	        61.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/invalid/Check/Velo                   	11149652	        54.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo               	 6406958	        91.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/valid/Check/Velo                     	 9189117	        73.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/valid/AllIssues/Velo                 	 8706998	        74.19 ns/op	       0 B/op	       0 allocs/op
+PASS

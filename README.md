@@ -540,6 +540,7 @@ Further comparisons include checkout and partial-update requests, JSON Schema li
 | [Fixed map key diagnostic speed](docs/fixed-map-key-diagnostics-speed-2026-10-12.md) | Matching key-only maps, wrong-key costs, coverage, and paired controls. |
 | [Cached nested map issue paths](docs/cached-map-issue-paths-speed-2026-10-12.md) | Reused and fresh destinations, allocation gains, and empty-map control costs. |
 | [Cached paired index issue paths](docs/gated-index-pair-paths-speed-2026-10-12.md) | Reused slice diagnostics, index boundaries, buffer controls, and timing limits. |
+| [Map path cache length check](docs/map-path-length-check-speed-2026-10-12.md) | Reused map diagnostics, length checks, mixed-case limits, and paired controls. |
 | [Diagnostic path speed](docs/path-speed-2026-10-12.md) | Shared pointer token escaping, escaped keys, map sizes, and issue-order checks. |
 | [Map uniqueness speed](docs/map-unique-speed-2026-10-12.md) | Pointer value timings, stack buffers, size boundaries, and nil behavior. |
 | [Current Velo comparison](docs/current-comparison-2026-09-26.md) | Fresh native and schema request measurements, feature limits, and next steps. |

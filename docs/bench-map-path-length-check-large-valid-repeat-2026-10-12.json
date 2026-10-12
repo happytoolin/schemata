@@ -1,0 +1,41 @@
+{
+  "source": "bench-map-path-length-check-large-valid-repeat-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeMapSizes/64/valid/Check",
+      "ns": 505.5,
+      "min_ns": 483.3,
+      "max_ns": 594.9,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapSizes/64/valid/AllIssues",
+      "ns": 3520.0,
+      "min_ns": 3374.0,
+      "max_ns": 4038.0,
+      "bytes": 1152.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapSizes/64/valid/Check",
+      "ns": 527.8,
+      "min_ns": 489.5,
+      "max_ns": 621.2,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapSizes/64/valid/AllIssues",
+      "ns": 3525.0,
+      "min_ns": 3469.0,
+      "max_ns": 4598.0,
+      "bytes": 1152.0,
+      "allocs": 1.0,
+      "samples": 5
+    }
+  ]
+}

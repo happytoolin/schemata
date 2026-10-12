@@ -1,0 +1,275 @@
+{
+  "source": "bench-map-path-length-check-prior-buffers-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeIndexIssueBuffers/reused",
+      "ns": 46.92,
+      "min_ns": 45.66,
+      "max_ns": 139.1,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeIndexIssueBuffers/fresh",
+      "ns": 289.9,
+      "min_ns": 263.4,
+      "max_ns": 340.8,
+      "bytes": 576.0,
+      "allocs": 10.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeIndexIssueBuffers/wrong_cache",
+      "ns": 161.8,
+      "min_ns": 145.6,
+      "max_ns": 177.8,
+      "bytes": 96.0,
+      "allocs": 6.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeIndexIssueBuffers/changing_indices",
+      "ns": 130.9,
+      "min_ns": 129.0,
+      "max_ns": 158.4,
+      "bytes": 96.0,
+      "allocs": 6.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeIndexIssueBuffers/prefix",
+      "ns": 46.32,
+      "min_ns": 45.85,
+      "max_ns": 51.68,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeIndexIssueBuffers/limit",
+      "ns": 16.59,
+      "min_ns": 16.38,
+      "max_ns": 19.76,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeIndexIssueBuffers/negative_limit",
+      "ns": 2.373,
+      "min_ns": 2.282,
+      "max_ns": 2.963,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeIndexIssueBuffers/full_capacity",
+      "ns": 280.3,
+      "min_ns": 275.1,
+      "max_ns": 502.0,
+      "bytes": 576.0,
+      "allocs": 10.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeNestedIssueBuffers/reused",
+      "ns": 88.99,
+      "min_ns": 80.9,
+      "max_ns": 97.49,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeNestedIssueBuffers/fresh",
+      "ns": 144.2,
+      "min_ns": 139.6,
+      "max_ns": 175.1,
+      "bytes": 64.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeNestedIssueBuffers/wrong_cache",
+      "ns": 123.7,
+      "min_ns": 120.4,
+      "max_ns": 155.6,
+      "bytes": 32.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeNestedIssueBuffers/changing_keys",
+      "ns": 138.5,
+      "min_ns": 124.2,
+      "max_ns": 154.6,
+      "bytes": 32.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeNestedIssueBuffers/prefix",
+      "ns": 95.18,
+      "min_ns": 83.14,
+      "max_ns": 172.7,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeNestedIssueBuffers/limit",
+      "ns": 82.44,
+      "min_ns": 79.12,
+      "max_ns": 102.9,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeNestedIssueBuffers/negative_limit",
+      "ns": 3.237,
+      "min_ns": 3.118,
+      "max_ns": 4.699,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterIndexIssueBuffers/reused",
+      "ns": 46.96,
+      "min_ns": 45.06,
+      "max_ns": 58.16,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterIndexIssueBuffers/fresh",
+      "ns": 287.5,
+      "min_ns": 264.6,
+      "max_ns": 390.3,
+      "bytes": 576.0,
+      "allocs": 10.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterIndexIssueBuffers/wrong_cache",
+      "ns": 194.8,
+      "min_ns": 172.9,
+      "max_ns": 376.0,
+      "bytes": 96.0,
+      "allocs": 6.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterIndexIssueBuffers/changing_indices",
+      "ns": 134.7,
+      "min_ns": 129.6,
+      "max_ns": 156.8,
+      "bytes": 96.0,
+      "allocs": 6.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterIndexIssueBuffers/prefix",
+      "ns": 47.64,
+      "min_ns": 46.73,
+      "max_ns": 52.43,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterIndexIssueBuffers/limit",
+      "ns": 17.2,
+      "min_ns": 16.64,
+      "max_ns": 18.15,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterIndexIssueBuffers/negative_limit",
+      "ns": 2.348,
+      "min_ns": 2.339,
+      "max_ns": 5.781,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterIndexIssueBuffers/full_capacity",
+      "ns": 307.7,
+      "min_ns": 284.6,
+      "max_ns": 427.1,
+      "bytes": 576.0,
+      "allocs": 10.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIssueBuffers/reused",
+      "ns": 84.9,
+      "min_ns": 82.08,
+      "max_ns": 120.9,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIssueBuffers/fresh",
+      "ns": 141.1,
+      "min_ns": 133.6,
+      "max_ns": 161.1,
+      "bytes": 64.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIssueBuffers/wrong_cache",
+      "ns": 129.8,
+      "min_ns": 120.9,
+      "max_ns": 148.8,
+      "bytes": 32.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIssueBuffers/changing_keys",
+      "ns": 127.2,
+      "min_ns": 124.4,
+      "max_ns": 139.4,
+      "bytes": 32.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIssueBuffers/prefix",
+      "ns": 85.33,
+      "min_ns": 83.68,
+      "max_ns": 86.61,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIssueBuffers/limit",
+      "ns": 80.28,
+      "min_ns": 80.04,
+      "max_ns": 91.46,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIssueBuffers/negative_limit",
+      "ns": 3.188,
+      "min_ns": 3.106,
+      "max_ns": 3.975,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

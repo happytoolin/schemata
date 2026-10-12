@@ -1,0 +1,329 @@
+{
+  "source": "bench-map-path-length-check-fixed-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeFixedMapKeys/nil/Check",
+      "ns": 1.874,
+      "min_ns": 1.829,
+      "max_ns": 1.918,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeFixedMapKeys/nil/Validate",
+      "ns": 1.928,
+      "min_ns": 1.827,
+      "max_ns": 1.973,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeFixedMapKeys/nil/AllIssues",
+      "ns": 3.055,
+      "min_ns": 2.932,
+      "max_ns": 3.305,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeFixedMapKeys/empty/Check",
+      "ns": 1.822,
+      "min_ns": 1.775,
+      "max_ns": 1.932,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeFixedMapKeys/empty/Validate",
+      "ns": 1.948,
+      "min_ns": 1.794,
+      "max_ns": 2.169,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeFixedMapKeys/empty/AllIssues",
+      "ns": 3.144,
+      "min_ns": 3.126,
+      "max_ns": 4.009,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeFixedMapKeys/matching/Check",
+      "ns": 2.852,
+      "min_ns": 2.836,
+      "max_ns": 3.221,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeFixedMapKeys/matching/Validate",
+      "ns": 3.465,
+      "min_ns": 3.294,
+      "max_ns": 3.653,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeFixedMapKeys/matching/AllIssues",
+      "ns": 3.913,
+      "min_ns": 3.604,
+      "max_ns": 5.502,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeFixedMapKeys/wrong_singleton/Check",
+      "ns": 3.192,
+      "min_ns": 3.039,
+      "max_ns": 3.755,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeFixedMapKeys/wrong_singleton/Validate",
+      "ns": 66.79,
+      "min_ns": 66.01,
+      "max_ns": 83.48,
+      "bytes": 40.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeFixedMapKeys/wrong_singleton/AllIssues",
+      "ns": 49.46,
+      "min_ns": 49.27,
+      "max_ns": 51.13,
+      "bytes": 8.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeFixedMapKeys/two_keys/Check",
+      "ns": 1.852,
+      "min_ns": 1.794,
+      "max_ns": 2.709,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeFixedMapKeys/two_keys/Validate",
+      "ns": 73.91,
+      "min_ns": 72.16,
+      "max_ns": 126.5,
+      "bytes": 40.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeFixedMapKeys/two_keys/AllIssues",
+      "ns": 54.01,
+      "min_ns": 53.33,
+      "max_ns": 97.21,
+      "bytes": 8.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeFixedMapKeys/three_keys/Check",
+      "ns": 1.826,
+      "min_ns": 1.792,
+      "max_ns": 2.0,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeFixedMapKeys/three_keys/Validate",
+      "ns": 83.89,
+      "min_ns": 81.89,
+      "max_ns": 91.33,
+      "bytes": 40.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeFixedMapKeys/three_keys/AllIssues",
+      "ns": 89.11,
+      "min_ns": 83.27,
+      "max_ns": 98.68,
+      "bytes": 16.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterFixedMapKeys/nil/Check",
+      "ns": 1.868,
+      "min_ns": 1.793,
+      "max_ns": 2.163,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterFixedMapKeys/nil/Validate",
+      "ns": 1.894,
+      "min_ns": 1.805,
+      "max_ns": 3.045,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterFixedMapKeys/nil/AllIssues",
+      "ns": 3.196,
+      "min_ns": 2.965,
+      "max_ns": 3.904,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterFixedMapKeys/empty/Check",
+      "ns": 1.829,
+      "min_ns": 1.784,
+      "max_ns": 1.99,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterFixedMapKeys/empty/Validate",
+      "ns": 1.857,
+      "min_ns": 1.797,
+      "max_ns": 2.298,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterFixedMapKeys/empty/AllIssues",
+      "ns": 3.121,
+      "min_ns": 3.053,
+      "max_ns": 5.073,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterFixedMapKeys/matching/Check",
+      "ns": 2.84,
+      "min_ns": 2.796,
+      "max_ns": 4.826,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterFixedMapKeys/matching/Validate",
+      "ns": 3.406,
+      "min_ns": 3.276,
+      "max_ns": 9.848,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterFixedMapKeys/matching/AllIssues",
+      "ns": 3.723,
+      "min_ns": 3.689,
+      "max_ns": 5.975,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterFixedMapKeys/wrong_singleton/Check",
+      "ns": 3.132,
+      "min_ns": 3.064,
+      "max_ns": 4.626,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterFixedMapKeys/wrong_singleton/Validate",
+      "ns": 71.04,
+      "min_ns": 66.46,
+      "max_ns": 117.5,
+      "bytes": 40.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterFixedMapKeys/wrong_singleton/AllIssues",
+      "ns": 36.07,
+      "min_ns": 34.14,
+      "max_ns": 55.81,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterFixedMapKeys/two_keys/Check",
+      "ns": 1.904,
+      "min_ns": 1.825,
+      "max_ns": 2.454,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterFixedMapKeys/two_keys/Validate",
+      "ns": 86.4,
+      "min_ns": 72.92,
+      "max_ns": 91.97,
+      "bytes": 40.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterFixedMapKeys/two_keys/AllIssues",
+      "ns": 37.62,
+      "min_ns": 36.61,
+      "max_ns": 40.67,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterFixedMapKeys/three_keys/Check",
+      "ns": 1.844,
+      "min_ns": 1.803,
+      "max_ns": 1.998,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterFixedMapKeys/three_keys/Validate",
+      "ns": 87.39,
+      "min_ns": 81.92,
+      "max_ns": 108.6,
+      "bytes": 40.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterFixedMapKeys/three_keys/AllIssues",
+      "ns": 51.01,
+      "min_ns": 50.49,
+      "max_ns": 73.75,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}
