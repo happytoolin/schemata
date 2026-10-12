@@ -2,7 +2,7 @@
 
 Baseline `ed1a0d5` and candidate `f48c89a` use the same cases and benchmarks. This trial replaces the rejected entry iterator with a key iterator. Generated diagnostics load map values after key checks. Large values keep their prior timing cost.
 
-Invalid complete Keys improves from 152.6 to 143.7 ns, or 1.062×, with separate sample ranges. Invalid complete nested diagnostics moves from 159.5 to 154.8 ns, or 1.030×, with overlapping ranges. Valid complete nested diagnostics moves from 88.89 to 94.29 ns, or 6.07% slower. Its ranges do not overlap. This trial is rejected because of that control cost.
+Invalid complete Keys improves from 152.6 to 143.7 ns, or 1.062×, with separate sample ranges. Invalid complete nested diagnostics moves from 159.5 to 154.8 ns, or 1.030×, with overlapping ranges. Valid complete nested diagnostics moves from 88.89 to 94.29 ns, or 6.07% slower. Its ranges do not overlap. Three valid three-entry copy controls also have slower medians with separate ranges, by 3.20% to 4.44%. This trial is rejected because of these control costs.
 
 The two-entry valid 4 KB value control has overlapping before/after ranges for both Validate and AllIssues. This removes the large regression in the entry-iterator trial. The remaining nested control motivates a shared sorting function with a caller-provided key buffer. That trial will keep a direct generated loop.
 
