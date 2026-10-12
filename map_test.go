@@ -46,3 +46,33 @@ func TestMapUniquenessSizes(t *testing.T) {
 		}
 	}
 }
+
+func TestMapPointerUniquenessSizes(t *testing.T) {
+	for _, size := range []int{0, 1, 2, 7, 8, 9, 32, 64, 1024} {
+		values := make(map[int]*int, size)
+		for i := range size {
+			values[i] = new(i)
+		}
+		if !UniqueMapPointers(values) {
+			t.Fatalf("distinct pointer values at size %d", size)
+		}
+		if size < 2 {
+			continue
+		}
+		values[size-1] = new(0)
+		if UniqueMapPointers(values) {
+			t.Fatalf("duplicate pointed-to values at size %d", size)
+		}
+		values[size-1] = nil
+		if !UniqueMapPointers(values) {
+			t.Fatalf("nil and zero values at size %d", size)
+		}
+		values[0] = nil
+		if UniqueMapPointers(values) {
+			t.Fatalf("duplicate nil values at size %d", size)
+		}
+	}
+	if !UniqueMapPointers(map[int]*float64{0: new(math.NaN()), 1: new(math.NaN())}) {
+		t.Fatal("pointed-to NaNs compare unequal")
+	}
+}
