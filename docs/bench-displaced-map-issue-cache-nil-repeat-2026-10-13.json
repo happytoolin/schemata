@@ -1,0 +1,23 @@
+{
+  "source": "bench-displaced-map-issue-cache-nil-repeat-2026-10-13.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/0/invalid_true/Validate",
+      "ns": 2.415,
+      "min_ns": 2.319,
+      "max_ns": 2.881,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/0/invalid_true/Validate",
+      "ns": 2.317,
+      "min_ns": 2.277,
+      "max_ns": 2.686,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

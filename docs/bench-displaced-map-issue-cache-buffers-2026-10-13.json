@@ -1,0 +1,149 @@
+{
+  "source": "bench-displaced-map-issue-cache-buffers-2026-10-13.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeMapKeyIssueBuffers/reused",
+      "ns": 91.21,
+      "min_ns": 89.2,
+      "max_ns": 91.45,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyIssueBuffers/fresh",
+      "ns": 233.1,
+      "min_ns": 228.6,
+      "max_ns": 239.3,
+      "bytes": 264.0,
+      "allocs": 5.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyIssueBuffers/wrong_cache",
+      "ns": 154.9,
+      "min_ns": 151.9,
+      "max_ns": 159.8,
+      "bytes": 40.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyIssueBuffers/changing_keys",
+      "ns": 149.4,
+      "min_ns": 147.7,
+      "max_ns": 154.7,
+      "bytes": 40.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyIssueBuffers/prefix",
+      "ns": 92.14,
+      "min_ns": 89.45,
+      "max_ns": 101.1,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyIssueBuffers/limit",
+      "ns": 46.03,
+      "min_ns": 45.1,
+      "max_ns": 46.56,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyIssueBuffers/negative_limit",
+      "ns": 3.174,
+      "min_ns": 3.158,
+      "max_ns": 3.317,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyIssueBuffers/full_capacity",
+      "ns": 241.1,
+      "min_ns": 236.6,
+      "max_ns": 283.0,
+      "bytes": 264.0,
+      "allocs": 5.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyIssueBuffers/reused",
+      "ns": 91.06,
+      "min_ns": 90.22,
+      "max_ns": 113.2,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyIssueBuffers/fresh",
+      "ns": 235.7,
+      "min_ns": 229.0,
+      "max_ns": 340.4,
+      "bytes": 264.0,
+      "allocs": 5.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyIssueBuffers/wrong_cache",
+      "ns": 158.2,
+      "min_ns": 152.5,
+      "max_ns": 188.4,
+      "bytes": 40.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyIssueBuffers/changing_keys",
+      "ns": 150.6,
+      "min_ns": 148.3,
+      "max_ns": 155.0,
+      "bytes": 40.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyIssueBuffers/prefix",
+      "ns": 92.98,
+      "min_ns": 90.99,
+      "max_ns": 94.02,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyIssueBuffers/limit",
+      "ns": 47.28,
+      "min_ns": 46.68,
+      "max_ns": 48.35,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyIssueBuffers/negative_limit",
+      "ns": 3.159,
+      "min_ns": 3.112,
+      "max_ns": 3.239,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyIssueBuffers/full_capacity",
+      "ns": 240.2,
+      "min_ns": 236.1,
+      "max_ns": 258.4,
+      "bytes": 264.0,
+      "allocs": 5.0,
+      "samples": 5
+    }
+  ]
+}

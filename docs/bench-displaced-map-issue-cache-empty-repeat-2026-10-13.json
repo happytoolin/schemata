@@ -1,0 +1,23 @@
+{
+  "source": "bench-displaced-map-issue-cache-empty-repeat-2026-10-13.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeMapSizes/0/valid/AllIssues",
+      "ns": 3.516,
+      "min_ns": 3.448,
+      "max_ns": 3.984,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapSizes/0/valid/AllIssues",
+      "ns": 3.443,
+      "min_ns": 3.441,
+      "max_ns": 3.937,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{"date_utc": "2026-10-12T20:22:38.004322+00:00", "before_commit": "5072dbd1b6fca950818537d86725525520483b04", "go_version": "go version go1.27.1 darwin/arm64", "gomaxprocs": 1, "samples": 5, "benchtime": "500ms", "bench": "^BenchmarkMapKeyCases$/^TestKeys:(11831:run-5|11856:run-(1|2|4)|11913:run-(1|2|4))$/^Check$", "working_directory": "/Users/pacific/Developer/velo/benchmarks/validator", "order": "alternating before/after binaries, serial", "binary_sha256": {"Before": "2f8b170b541d2430732d0b1781c410a49a9a1c6246852d8785fffb7a09410d97", "After": "55334de4ccfd03d4bccf6ad6295f0c0ddd0997f3c4dccb167f5d56d6dfc9b3ad"}}
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeMapKeyCases/TestKeys:11831:run-5/Check         	333218402	         1.796 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11856:run-1/Check         	329023956	         1.840 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11856:run-2/Check         	330456069	         1.822 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11856:run-4/Check         	317361036	         1.867 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11913:run-1/Check         	255013441	         2.281 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11913:run-2/Check         	302580698	         2.838 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11913:run-4/Check         	327246993	         1.811 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterMapKeyCases/TestKeys:11831:run-5/Check         	327583634	         1.813 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11856:run-1/Check         	228426757	         2.195 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11856:run-2/Check         	326205590	         1.822 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11856:run-4/Check         	323024298	         1.850 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11913:run-1/Check         	325491474	         1.982 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11913:run-2/Check         	295568019	         1.911 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11913:run-4/Check         	300395582	         1.894 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterMapKeyCases/TestKeys:11831:run-5/Check         	338007222	         1.789 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11856:run-1/Check         	329608452	         1.813 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11856:run-2/Check         	327251605	         1.818 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11856:run-4/Check         	332360563	         1.842 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11913:run-1/Check         	320138016	         1.955 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11913:run-2/Check         	198834580	         2.548 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11913:run-4/Check         	276418081	         2.521 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeMapKeyCases/TestKeys:11831:run-5/Check         	331254786	         2.362 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11856:run-1/Check         	303854970	         1.902 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11856:run-2/Check         	327626936	         2.290 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11856:run-4/Check         	298623656	         1.925 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11913:run-1/Check         	323848324	         1.855 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11913:run-2/Check         	328277180	         1.889 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11913:run-4/Check         	305320333	         1.900 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeMapKeyCases/TestKeys:11831:run-5/Check         	327579832	         1.821 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11856:run-1/Check         	318446899	         1.876 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11856:run-2/Check         	325712270	         1.833 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11856:run-4/Check         	326795530	         1.837 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11913:run-1/Check         	323341483	         1.856 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11913:run-2/Check         	329582425	         1.827 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11913:run-4/Check         	317589636	         1.996 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterMapKeyCases/TestKeys:11831:run-5/Check         	330778983	         1.879 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11856:run-1/Check         	312747660	         1.883 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11856:run-2/Check         	328677298	         1.816 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11856:run-4/Check         	320917180	         1.866 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11913:run-1/Check         	320954161	         1.859 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11913:run-2/Check         	327440763	         1.832 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11913:run-4/Check         	322212452	         1.848 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterMapKeyCases/TestKeys:11831:run-5/Check         	328278826	         1.813 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11856:run-1/Check         	323679807	         1.869 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11856:run-2/Check         	328901535	         1.822 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11856:run-4/Check         	327239259	         1.848 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11913:run-1/Check         	325714332	         1.852 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11913:run-2/Check         	317220372	         1.872 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11913:run-4/Check         	320777277	         1.867 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeMapKeyCases/TestKeys:11831:run-5/Check         	328027788	         1.822 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11856:run-1/Check         	322371723	         1.883 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11856:run-2/Check         	322851423	         1.846 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11856:run-4/Check         	320468810	         1.868 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11913:run-1/Check         	321886252	         1.878 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11913:run-2/Check         	327245208	         1.846 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11913:run-4/Check         	312753432	         1.873 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeMapKeyCases/TestKeys:11831:run-5/Check         	326605264	         1.821 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11856:run-1/Check         	267922230	         2.024 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11856:run-2/Check         	310121259	         1.937 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11856:run-4/Check         	313147497	         1.924 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11913:run-1/Check         	121723801	         4.957 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11913:run-2/Check         	279578589	         1.996 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeMapKeyCases/TestKeys:11913:run-4/Check         	316473362	         1.884 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterMapKeyCases/TestKeys:11831:run-5/Check         	328162942	         1.827 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11856:run-1/Check         	321509809	         1.859 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11856:run-2/Check         	325906218	         1.836 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11856:run-4/Check         	323296401	         1.836 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11913:run-1/Check         	326432163	         1.865 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11913:run-2/Check         	322493518	         1.864 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterMapKeyCases/TestKeys:11913:run-4/Check         	320441568	         1.858 ns/op	       0 B/op	       0 allocs/op
+PASS

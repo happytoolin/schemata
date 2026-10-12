@@ -1,0 +1,23 @@
+{
+  "source": "bench-displaced-map-issue-cache-changing-repeat-2026-10-13.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeMapKeyIssueBuffers/changing_keys",
+      "ns": 150.3,
+      "min_ns": 148.7,
+      "max_ns": 151.9,
+      "bytes": 40.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyIssueBuffers/changing_keys",
+      "ns": 149.6,
+      "min_ns": 148.8,
+      "max_ns": 154.0,
+      "bytes": 40.0,
+      "allocs": 2.0,
+      "samples": 5
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "source": "bench-displaced-map-issue-cache-check-repeat-2026-10-13.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11831:run-5/Check",
+      "ns": 1.821,
+      "min_ns": 1.796,
+      "max_ns": 2.362,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11856:run-1/Check",
+      "ns": 1.883,
+      "min_ns": 1.84,
+      "max_ns": 2.024,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11856:run-2/Check",
+      "ns": 1.846,
+      "min_ns": 1.822,
+      "max_ns": 2.29,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11856:run-4/Check",
+      "ns": 1.868,
+      "min_ns": 1.837,
+      "max_ns": 1.925,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11913:run-1/Check",
+      "ns": 1.878,
+      "min_ns": 1.855,
+      "max_ns": 4.957,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11913:run-2/Check",
+      "ns": 1.889,
+      "min_ns": 1.827,
+      "max_ns": 2.838,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11913:run-4/Check",
+      "ns": 1.884,
+      "min_ns": 1.811,
+      "max_ns": 1.996,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11831:run-5/Check",
+      "ns": 1.813,
+      "min_ns": 1.789,
+      "max_ns": 1.879,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11856:run-1/Check",
+      "ns": 1.869,
+      "min_ns": 1.813,
+      "max_ns": 2.195,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11856:run-2/Check",
+      "ns": 1.822,
+      "min_ns": 1.816,
+      "max_ns": 1.836,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11856:run-4/Check",
+      "ns": 1.848,
+      "min_ns": 1.836,
+      "max_ns": 1.866,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11913:run-1/Check",
+      "ns": 1.865,
+      "min_ns": 1.852,
+      "max_ns": 1.982,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11913:run-2/Check",
+      "ns": 1.872,
+      "min_ns": 1.832,
+      "max_ns": 2.548,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11913:run-4/Check",
+      "ns": 1.867,
+      "min_ns": 1.848,
+      "max_ns": 2.521,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

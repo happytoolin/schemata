@@ -1,0 +1,23 @@
+{
+  "source": "bench-displaced-map-issue-cache-limit-repeat-2026-10-13.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeMapKeyIssueBuffers/limit",
+      "ns": 46.36,
+      "min_ns": 46.15,
+      "max_ns": 49.16,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyIssueBuffers/limit",
+      "ns": 46.77,
+      "min_ns": 46.08,
+      "max_ns": 47.95,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

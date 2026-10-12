@@ -1,0 +1,23 @@
+{
+  "source": "bench-displaced-map-issue-cache-focus-repeat-2026-10-13.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestKeys/invalid/AllIssues/Velo",
+      "ns": 100.2,
+      "min_ns": 96.84,
+      "max_ns": 106.0,
+      "bytes": 13.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestKeys/invalid/AllIssues/Velo",
+      "ns": 93.41,
+      "min_ns": 88.28,
+      "max_ns": 111.1,
+      "bytes": 8.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

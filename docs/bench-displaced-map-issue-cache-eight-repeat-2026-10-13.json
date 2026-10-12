@@ -1,0 +1,23 @@
+{
+  "source": "bench-displaced-map-issue-cache-eight-repeat-2026-10-13.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeMapSizes/8/valid/Check",
+      "ns": 48.23,
+      "min_ns": 47.41,
+      "max_ns": 49.95,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapSizes/8/valid/Check",
+      "ns": 47.61,
+      "min_ns": 47.32,
+      "max_ns": 51.85,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

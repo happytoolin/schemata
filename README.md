@@ -543,6 +543,7 @@ Further comparisons include checkout and partial-update requests, JSON Schema li
 | [Cached paired index issue paths](docs/gated-index-pair-paths-speed-2026-10-12.md) | Reused slice diagnostics, index boundaries, buffer controls, and timing limits. |
 | [Map path cache length check](docs/map-path-length-check-speed-2026-10-12.md) | Reused map diagnostics, length checks, mixed-case limits, and paired controls. |
 | [Fixed-key singleton map diagnostics](docs/fixed-key-map-entries-speed-2026-10-13.md) | Direct singleton lookup, cache matching, repeated controls, coverage, and paired timing. |
+| [Displaced map issue paths](docs/displaced-map-issue-cache-speed-2026-10-13.md) | Adjacent saved paths, fewer allocated bytes, mixed timing limits, and repeated controls. |
 | [Diagnostic path speed](docs/path-speed-2026-10-12.md) | Shared pointer token escaping, escaped keys, map sizes, and issue-order checks. |
 | [Map uniqueness speed](docs/map-unique-speed-2026-10-12.md) | Pointer value timings, stack buffers, size boundaries, and nil behavior. |
 | [Current Velo comparison](docs/current-comparison-2026-09-26.md) | Fresh native and schema request measurements, feature limits, and next steps. |
