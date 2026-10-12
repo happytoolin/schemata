@@ -344,5 +344,26 @@
       "pairs": 4,
       "prefix": "bench-cached-map-issue-paths-empty-repeat-2026-10-12"
     }
-  ]
+  ],
+  "full_matrix": {
+    "samples": 7680,
+    "medians": 1536,
+    "input_groups": 371,
+    "input_group_ids_match_pr14": true,
+    "imported_cases": 1685,
+    "runtime_covered": 724,
+    "runtime_statements": 741,
+    "nested_invalid_ns": 90.26,
+    "nested_valid_ns": 69.68,
+    "nested_invalid_bytes": 0,
+    "nested_invalid_allocs": 0,
+    "slowest": "TestInterfaceErrValidation/invalid/AllIssues",
+    "slowest_ns": 128.4,
+    "interface_full_range_ns": [
+      117.8,
+      176.3
+    ],
+    "interface_paired_control_ranges_overlap": true,
+    "range_spread_cause": "unproved"
+  }
 }
