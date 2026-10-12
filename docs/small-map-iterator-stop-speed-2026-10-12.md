@@ -12,7 +12,7 @@ All 1,685 fresh case records match PR #9 byte for byte. The immutable report is 
 
 The [profile and plan](small-map-iterator-stop-plan-2026-10-12.md) select this work. Profiling finishes before code changes and timing. The before binary is the sealed PR #9 paired after binary. The after binary uses the same source except for the runtime helper. Every timing source hash matches the candidate. The evidence contains 320 pairs, 640 medians, and 3,200 samples. Five alternating serial samples use GOMAXPROCS=1. Struct targets use 500ms, focused targets use two seconds, larger-map repeats use one second, and other controls use 100ms. Ranges are sample ranges, not latency percentiles. The workstation is not CPU pinned.
 
-The full [coverage and speed matrix](upstream-matrix.md) refresh is in progress. It currently describes the accepted PR #9 code.
+The full [coverage and speed matrix](upstream-matrix.md) now describes this final code. Its 7,680 samples produce 1,536 five-sample medians. All 371 input groups match PR #9. Source hashes, coverage profiles, case records, and the pinned upstream module pass the builder gates. Acceptance differences remain 22 and issue differences remain four. Invalid complete nested diagnostics is 123.6 ns. The next slowest case is interface diagnostics at 138.2 ns, followed by Keys at 134.2 ns. See the [full raw samples](bench-upstream-small-map-iterator-stop-2026-10-12.txt), [medians](bench-upstream-small-map-iterator-stop-2026-10-12.json), and [environment](bench-upstream-small-map-iterator-stop-2026-10-12.environment.json).
 
 ## Structs
 
