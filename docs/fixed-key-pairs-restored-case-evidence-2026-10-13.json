@@ -1,0 +1,10 @@
+{
+  "accepted_base": "5f9050d",
+  "all_runtime_and_generated_go_source_identical": true,
+  "additional_native_fixtures": "fixed key position, large value pairs, missing hint, early stop",
+  "case_records_byte_identical": true,
+  "case_records": 1685,
+  "root_covered": 738,
+  "root_statements": 755,
+  "restored_binary_sha256": "55334de4ccfd03d4bccf6ad6295f0c0ddd0997f3c4dccb167f5d56d6dfc9b3ad"
+}
