@@ -1,0 +1,22 @@
+{
+  "baseline_commit": "3cde7c4fc26ce3852b31cad79c52cb4909eb71e1",
+  "case_report_sha256": "5d51215e4e0c225e86514305217b4039e62f8831b16b3dcb03e1adfcdcfb89ca",
+  "case_records_byte_identical": true,
+  "native_Check_methods_source_identical": 602,
+  "runtime_files_source_identical": [
+    "checks_extra.go",
+    "map_entries.go",
+    "address.go",
+    "decimal.go",
+    "checks.go",
+    "schema_json.go",
+    "schema_compile.go",
+    "map.go",
+    "schema.go",
+    "path.go",
+    "schema_refs.go",
+    "issue.go"
+  ],
+  "checks": "Generation, tests, race tests, and vet passed in all four modules. Importer and generated-source checks passed. Mode, map, time, and ordered-entry fuzzing passed.",
+  "control_binary": "The before binary uses PR #13 native generated source and the same new benchmark harness. Unrelated example fixtures use the candidate source in both binaries."
+}
