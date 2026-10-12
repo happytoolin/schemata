@@ -113,8 +113,7 @@ func (g *generator) walkMap(t *ast.MapType, expr, path string, after []rule, div
 		part := key
 		switch kind(t.Key) {
 		case "string":
-			g.needsStrings = true
-			part = "strings.ReplaceAll(strings.ReplaceAll(" + key + `, "~", "~0"), "/", "~1")`
+			part = "velo.EscapePointerToken(" + key + ")"
 		case "bool":
 			g.needsIndex = true
 			part = "strconv.FormatBool(" + key + ")"

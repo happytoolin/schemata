@@ -5,7 +5,6 @@ import (
 	"encoding/json/jsontext"
 	"errors"
 	"io"
-	"strings"
 )
 
 // Schema is an immutable compiled JSON Schema subset. It is safe for concurrent
@@ -141,5 +140,5 @@ func jsonErrorPath(body []byte) string {
 }
 
 func pointerChild(path, name string) string {
-	return path + "/" + strings.ReplaceAll(strings.ReplaceAll(name, "~", "~0"), "/", "~1")
+	return path + "/" + EscapePointerToken(name)
 }
