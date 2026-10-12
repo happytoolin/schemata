@@ -1,0 +1,41 @@
+{
+  "source": "bench-fixed-key-map-entries-length-repeat-2026-10-13.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11850:run-5/AllIssues",
+      "ns": 1.911,
+      "min_ns": 1.887,
+      "max_ns": 2.338,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyCases/TestKeys:11850:run-6/AllIssues",
+      "ns": 3.252,
+      "min_ns": 3.134,
+      "max_ns": 4.01,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11850:run-5/AllIssues",
+      "ns": 1.917,
+      "min_ns": 1.894,
+      "max_ns": 2.024,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyCases/TestKeys:11850:run-6/AllIssues",
+      "ns": 3.427,
+      "min_ns": 3.339,
+      "max_ns": 4.368,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

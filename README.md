@@ -231,6 +231,7 @@ The remaining helpers have these signatures:
 | `velo.UniqueMapValues[K, V comparable](values map[K]V) bool` | Checks uniqueness of values using Go equality. Zero or one entry passes directly. Maps of up to eight entries use the slice uniqueness helper. Larger maps use a temporary map. Does not change the input. |
 | `velo.UniqueMapPointers[K, V comparable](values map[K]*V) bool` | Checks uniqueness of pointed-to values. Zero or one entry passes directly. Small maps use a stack buffer and the slice uniqueness helper. Larger maps use a temporary map. Duplicate nil pointers fail; nil is distinct from a zero value. Does not change the input. |
 | `velo.OrderedMapEntries[K interface{ ~string \| ~int \| ~int64 }, V any](values map[K]V) iter.Seq2[K, V]` | Visits entries in ascending Go key order. Stops when the caller stops. The map must remain unchanged during iteration. Copies values. Generated code uses it only for layouts with a known small bound. |
+| `velo.FixedKeyMapEntries[K interface{ ~string \| ~int \| ~int64 }, V any](values map[K]V, expected K) iter.Seq2[K, V]` | Uses a direct lookup when the map contains only the expected key. Other inputs retain ascending key order. Stops when the caller stops and copies values. The map must remain unchanged during iteration. Generated code uses it for exact key rules with a known small value bound. |
 | `velo.BoolMapEntries[V any](values map[bool]V) iter.Seq2[bool, V]` | Visits `false` before `true`. Stops when the caller stops. The map must remain unchanged during iteration. Copies values. Generated code uses it only for layouts with a known small bound. |
 
 The uniqueness helpers accept comparable value types. The generated `unique` rule supports slices of `string`, `int`, `int64`, `time.Duration`, or `bool`. Maps support scalar or scalar-pointer values, including `float64`. NaN values do not compare equal.
@@ -541,6 +542,7 @@ Further comparisons include checkout and partial-update requests, JSON Schema li
 | [Cached nested map issue paths](docs/cached-map-issue-paths-speed-2026-10-12.md) | Reused and fresh destinations, allocation gains, and empty-map control costs. |
 | [Cached paired index issue paths](docs/gated-index-pair-paths-speed-2026-10-12.md) | Reused slice diagnostics, index boundaries, buffer controls, and timing limits. |
 | [Map path cache length check](docs/map-path-length-check-speed-2026-10-12.md) | Reused map diagnostics, length checks, mixed-case limits, and paired controls. |
+| [Fixed-key singleton map diagnostics](docs/fixed-key-map-entries-speed-2026-10-13.md) | Direct singleton lookup, cache matching, repeated controls, coverage, and paired timing. |
 | [Diagnostic path speed](docs/path-speed-2026-10-12.md) | Shared pointer token escaping, escaped keys, map sizes, and issue-order checks. |
 | [Map uniqueness speed](docs/map-unique-speed-2026-10-12.md) | Pointer value timings, stack buffers, size boundaries, and nil behavior. |
 | [Current Velo comparison](docs/current-comparison-2026-09-26.md) | Fresh native and schema request measurements, feature limits, and next steps. |

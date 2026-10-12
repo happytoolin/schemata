@@ -1,0 +1,59 @@
+{
+  "source": "bench-fixed-key-map-entries-large-repeat-2026-10-13.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/1/invalid_false/Check",
+      "ns": 85.27,
+      "min_ns": 78.51,
+      "max_ns": 87.78,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/1/invalid_false/Validate",
+      "ns": 79.38,
+      "min_ns": 76.17,
+      "max_ns": 80.17,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/1/invalid_false/AllIssues",
+      "ns": 48.82,
+      "min_ns": 48.64,
+      "max_ns": 48.99,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/1/invalid_false/Check",
+      "ns": 85.29,
+      "min_ns": 78.17,
+      "max_ns": 87.76,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/1/invalid_false/Validate",
+      "ns": 75.49,
+      "min_ns": 74.65,
+      "max_ns": 76.92,
+      "bytes": 48.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/1/invalid_false/AllIssues",
+      "ns": 49.1,
+      "min_ns": 48.42,
+      "max_ns": 49.8,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}
