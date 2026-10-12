@@ -57,6 +57,36 @@ func TestMapKeyIssueBufferReuse(t *testing.T) {
 	}
 }
 
+func TestMapKeyAdjacentCache(t *testing.T) {
+	prefix := velo.Issue{Path: "/prefix", Rule: "keep"}
+	for _, input := range []struct{ key, path string }{
+		{"badtestkey", "/test1/badtestkey"}, {"a/~", "/test1/a~1~0"}, {"\xff界", "/test1/\xff界"},
+	} {
+		for _, start := range []int{0, 1} {
+			for spare := range 4 {
+				for _, cached := range []string{"", "/wrong", input.path} {
+					storage := make([]velo.Issue, start+spare)
+					if start > 0 {
+						storage[0] = prefix
+					}
+					seed := velo.Issue{Path: cached, Rule: "old"}
+					if spare > 1 {
+						storage[start+1] = seed
+					}
+					want := append(slices.Clone(storage[:start]), velo.Issue{Path: input.path, Rule: "eq"})
+					got := mapKeyIssueModel(input.key, 10).AppendIssues(storage[:start], 1)
+					if !slices.Equal(got, want) {
+						t.Fatalf("key %q, start %d, spare %d: %v, want %v", input.key, start, spare, got, want)
+					}
+					if spare > 1 && storage[start+1] != seed {
+						t.Fatal("changed adjacent storage after reaching the issue limit")
+					}
+				}
+			}
+		}
+	}
+}
+
 func BenchmarkMapKeyIssueBuffers(b *testing.B) {
 	first, alternate := mapKeyIssueModel("badtestkey", 10), mapKeyIssueModel("otherbadkey", 11)
 	for _, mode := range []string{"reused", "fresh", "wrong_cache", "changing_keys", "prefix", "limit", "negative_limit", "full_capacity"} {
