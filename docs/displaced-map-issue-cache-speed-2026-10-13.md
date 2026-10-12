@@ -46,3 +46,20 @@ Both sealed binaries use the same updated native test source. The baseline is re
 | eight-repeat | 1 | [Samples](bench-displaced-map-issue-cache-eight-repeat-2026-10-13.txt) | [Medians](bench-displaced-map-issue-cache-eight-repeat-2026-10-13.json) | [Environment](bench-displaced-map-issue-cache-eight-repeat-2026-10-13.environment.json) |
 
 The final evidence contains 360 pairs, 720 medians, and 3600 samples. The full matrix is rebuilt separately.
+
+## Full matrix
+
+The full [coverage and speed matrix](upstream-matrix.md) is updated. All 7,680 samples produce 1,536 medians. All 371 input groups match PR #18. The builder verifies source hashes, captured records, coverage profiles, and the pinned upstream module. All 1,685 captured records and the existing acceptance and issue difference lists remain unchanged. Runtime coverage is 738/755 statements, or 97.75%, with the same 17 uncovered statements. Valid mixed map-key complete diagnostics is 14.83 ns, with zero bytes and allocations. Its range is 14.48 to 16.11 ns. Invalid is 88.89 ns, range 88.67 to 91.32 ns, with 8 reported bytes and 0 reported allocations. Mixed-input allocation counts use integer rounding. Some invalid input calls still allocate. See [full samples](bench-upstream-displaced-map-issue-cache-2026-10-13.txt), [medians](bench-upstream-displaced-map-issue-cache-2026-10-13.json), and [environment](bench-upstream-displaced-map-issue-cache-2026-10-13.environment.json).
+
+| Next slowest case | Velo ns | Bytes | Allocations | Range ns |
+| --- | ---: | ---: | ---: | --- |
+| `BenchmarkUpstreamStructs/TestKeys/invalid/AllIssues/Velo` | 88.89 | 8 | 0 | 88.67 to 91.32 |
+| `BenchmarkUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo` | 86.9 | 0 | 0 | 85.37 to 89.49 |
+| `BenchmarkUpstreamStructs/TestMapDiveValidation/invalid/AllIssues/Velo` | 81.56 | 10 | 0 | 79.18 to 85.47 |
+| `BenchmarkUpstreamMaps/dive/invalid/AllIssues/Velo` | 79.1 | 16 | 0 | 77.98 to 79.92 |
+| `BenchmarkUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/AllIssues/Velo` | 67.58 | 16 | 1 | 66.84 to 69.46 |
+| `BenchmarkUpstreamStructs/TestThreeLevelNestedStructs/valid/AllIssues/Velo` | 66.54 | 0 | 0 | 65.87 to 68.72 |
+| `BenchmarkUpstreamStructs/TestMapNestedEmptyStructs/invalid/AllIssues/Velo` | 66.47 | 0 | 0 | 65.57 to 67.41 |
+| `BenchmarkUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/AllIssues/Velo` | 59.38 | 0 | 0 | 59.01 to 60.31 |
+
+These medians select the next profile target. Full-matrix medians are not a second before-and-after comparison. The paired runs establish fewer allocated bytes. Mixed timing ranges overlap. The earlier higher medians and initial issue-limit cost remain timing limits.

@@ -12,5 +12,13 @@
   "before_binary_sha256": "2f8b170b541d2430732d0b1781c410a49a9a1c6246852d8785fffb7a09410d97",
   "after_binary_sha256": "55334de4ccfd03d4bccf6ad6295f0c0ddd0997f3c4dccb167f5d56d6dfc9b3ad",
   "root_covered": 738,
-  "root_statements": 755
+  "root_statements": 755,
+  "full_matrix": {
+    "samples": 7680,
+    "medians": 1536,
+    "benchmark_input_groups": 371,
+    "benchmark_input_groups_identical": true,
+    "acceptance_differences_identical": true,
+    "issue_differences_identical": true
+  }
 }
