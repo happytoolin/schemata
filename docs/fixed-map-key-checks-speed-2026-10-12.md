@@ -12,6 +12,8 @@ Timing uses sealed binaries, five alternating serial rounds, and GOMAXPROCS=1. C
 
 This report contains 308 pairs, 616 medians, and 3080 samples.
 
+The full [coverage and speed matrix](upstream-matrix.md) now records this candidate. All 7,680 samples produce 1,536 five-sample medians. All 371 input groups match PR #12. The builder verifies source hashes, case records, coverage profiles, and the pinned upstream module. Valid Keys Check is 12.53 ns and invalid Keys Check is 5.471 ns in this run. Keys complete diagnostics remains slowest at 129.7 ns. Nested diagnostics is 126.5 ns and interface diagnostics is 118.6 ns. Coverage remains 713/730 runtime statements (97.67%). See [full samples](bench-upstream-fixed-map-key-checks-2026-10-12.txt), [medians](bench-upstream-fixed-map-key-checks-2026-10-12.json), and [environment](bench-upstream-fixed-map-key-checks-2026-10-12.environment.json).
+
 ## focus
 
 | Case | Before ns | After ns | Before / after | Range result | Bytes before / after | Allocations before / after |
