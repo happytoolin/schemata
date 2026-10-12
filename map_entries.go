@@ -35,10 +35,8 @@ func OrderedMapEntries[K interface{ ~string | ~int | ~int64 }, V any](m map[K]V)
 			if entries[1].key < entries[0].key {
 				entries[0], entries[1] = entries[1], entries[0]
 			}
-			for _, entry := range entries {
-				if !yield(entry.key, entry.value) {
-					return
-				}
+			if yield(entries[0].key, entries[0].value) {
+				yield(entries[1].key, entries[1].value)
 			}
 		case 3:
 			var entries [3]entry

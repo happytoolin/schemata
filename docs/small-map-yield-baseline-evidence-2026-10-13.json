@@ -1,0 +1,10 @@
+{
+  "before_commit": "e575ab79e16be8466648f1d7ef73c268535c891a",
+  "accepted_runtime_commit": "99b5f28",
+  "binary_sha256": "ac8c59b9497ba3ad9a4a0f70960b1d4dd28d042eca2a95720482316dbf3d8870",
+  "cpu_profile_sha256": "c37a839f910882cf01a08da958a8ea7579837a1e64414829995758c61b0207eb",
+  "run_output": "goos: darwin\ngoarch: arm64\npkg: github.com/happytoolin/velo/benchmarks/validator\ncpu: Apple M4\nBenchmarkUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo         \t55226688\t        84.31 ns/op\t       0 B/op\t       0 allocs/op\nPASS\n",
+  "purpose": "Select a trial. Profile timing is not paired evidence.",
+  "source_sha256": "c9f59af21994d98b53b045299ede49b43d6b23542306ec7cc519d1f4f58ff66c",
+  "trial_scope": "Replace the two-entry yield loop with two direct calls. Retain collection, sorting, and first-call early stop."
+}

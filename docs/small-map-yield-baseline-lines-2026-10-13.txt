@@ -1,0 +1,36 @@
+Total: 4.02s
+ROUTINE ======================== github.com/happytoolin/velo.OrderedMapEntries[go.shape.string,go.shape.struct { Code string "json:\"Code\" validate:\"len=3\" velo:\"len=3\"" }].1 in /Users/pacific/Developer/velo/map_entries.go
+     160ms      2.34s (flat, cum) 58.21% of Total
+         .          .     12:	return func(yield func(K, V) bool) {
+         .          .     13:		type entry struct {
+         .          .     14:			key   K
+         .          .     15:			value V
+         .          .     16:		}
+      20ms       20ms     17:		switch len(m) {
+         .          .     18:		case 0:
+         .          .     19:			return
+         .          .     20:		case 1:
+         .          .     21:			for key, value := range m {
+         .          .     22:				yield(key, value)
+         .          .     23:				return
+         .          .     24:			}
+         .          .     25:		case 2:
+         .          .     26:			var entries [2]entry
+         .          .     27:			i := 0
+      70ms      1.07s     28:			for key, value := range m {
+         .          .     29:				entries[i].key, entries[i].value = key, value
+         .          .     30:				i++
+         .          .     31:				if i == len(entries) {
+         .          .     32:					break
+         .          .     33:				}
+         .          .     34:			}
+      10ms       90ms     35:			if entries[1].key < entries[0].key {
+         .          .     36:				entries[0], entries[1] = entries[1], entries[0]
+         .          .     37:			}
+      30ms       30ms     38:			if yield(entries[0].key, entries[0].value) {
+      30ms      1.13s     39:				yield(entries[1].key, entries[1].value)
+         .          .     40:			}
+         .          .     41:		case 3:
+         .          .     42:			var entries [3]entry
+         .          .     43:			i := 0
+         .          .     44:			for key, value := range m {

@@ -1,0 +1,23 @@
+{
+  "base": "e575ab7",
+  "accepted_runtime": "99b5f28",
+  "all_1685_case_records_identical": true,
+  "all_generated_files_byte_identical": [
+    "benchmarks/approaches/models/velo.gen.go",
+    "benchmarks/validator/mapvalue/velo.gen.go",
+    "benchmarks/validator/upstream/velo.gen.go",
+    "examples/consumer/shared/velo.gen.go",
+    "examples/consumer/velo.gen.go",
+    "examples/requests/velo.gen.go",
+    "examples/rules/velo.gen.go"
+  ],
+  "changed_runtime_files": [
+    "map_entries.go"
+  ],
+  "unchanged_early_stop_contract": true,
+  "runtime_coverage": {
+    "covered": 759,
+    "statements": 776,
+    "uncovered": 17
+  }
+}
