@@ -11,5 +11,13 @@
   "root_covered": 730,
   "root_statements": 747,
   "runtime_source_unchanged": true,
-  "route": "Single-key path cache probes require an equal byte length. Multiple-key and paired-index routes keep their guards."
+  "route": "Single-key path cache probes require an equal byte length. Multiple-key and paired-index routes keep their guards.",
+  "full_matrix": {
+    "samples": 7680,
+    "medians": 1536,
+    "benchmark_input_groups": 371,
+    "benchmark_input_groups_identical": true,
+    "acceptance_differences_identical": true,
+    "issue_differences_identical": true
+  }
 }

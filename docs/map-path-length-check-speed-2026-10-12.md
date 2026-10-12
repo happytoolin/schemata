@@ -46,3 +46,22 @@ The final paired run contains 350 pairs, 700 medians, and 3,500 samples. It has 
 | copies | 168 | [Samples](bench-map-path-length-check-copies-2026-10-12.txt) | [Medians](bench-map-path-length-check-copies-2026-10-12.json) | [Environment](bench-map-path-length-check-copies-2026-10-12.environment.json) |
 | prior-buffers | 15 | [Samples](bench-map-path-length-check-prior-buffers-2026-10-12.txt) | [Medians](bench-map-path-length-check-prior-buffers-2026-10-12.json) | [Environment](bench-map-path-length-check-prior-buffers-2026-10-12.environment.json) |
 | large-valid-repeat | 2 | [Samples](bench-map-path-length-check-large-valid-repeat-2026-10-12.txt) | [Medians](bench-map-path-length-check-large-valid-repeat-2026-10-12.json) | [Environment](bench-map-path-length-check-large-valid-repeat-2026-10-12.environment.json) |
+
+## Full matrix
+
+The full [coverage and speed matrix](upstream-matrix.md) is updated. All 7,680 samples produce 1,536 medians. All 371 input groups match PR #16. The builder verifies source hashes, case records, coverage profiles, and the pinned upstream module. All 1,685 case records remain unchanged. Runtime coverage is 730/747 statements, or 97.72%. Mixed map-key invalid complete diagnostics is 106.1 ns with 13 reported bytes and zero reported allocations after aggregate integer rounding. Some input calls still allocate. Its range is 104.9 to 230.5 ns. Valid is 63 ns. See [full samples](bench-upstream-map-path-length-check-2026-10-12.txt), [medians](bench-upstream-map-path-length-check-2026-10-12.json), and [environment](bench-upstream-map-path-length-check-2026-10-12.environment.json).
+
+| Next slowest case | Velo ns | Bytes | Allocations | Range ns |
+| --- | ---: | ---: | ---: | --- |
+| `BenchmarkUpstreamStructs/TestKeys/invalid/AllIssues/Velo` | 106.1 | 13 | 0 | 104.9 to 230.5 |
+| `BenchmarkUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo` | 97.11 | 0 | 0 | 94.3 to 763.3 |
+| `BenchmarkUpstreamStructs/TestMapDiveValidation/invalid/AllIssues/Velo` | 90.18 | 10 | 0 | 84.53 to 93.17 |
+| `BenchmarkUpstreamMaps/dive/invalid/AllIssues/Velo` | 85.12 | 16 | 0 | 76.09 to 94.56 |
+| `BenchmarkUpstreamStructs/TestMapNestedEmptyStructs/invalid/AllIssues/Velo` | 73.19 | 0 | 0 | 69.83 to 85.64 |
+| `BenchmarkUpstreamStructs/TestThreeLevelNestedStructs/valid/AllIssues/Velo` | 72.79 | 0 | 0 | 70.82 to 88.03 |
+| `BenchmarkUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/AllIssues/Velo` | 71.61 | 16 | 1 | 70.62 to 78.29 |
+| `BenchmarkUpstreamStructs/TestArrayDiveValidation/invalid/AllIssues/Velo` | 67.42 | 19 | 1 | 58.43 to 70.71 |
+
+These medians select the next profile target. Source-identical controls and wide ranges remain timing limits. The paired target run establishes the fixed reused map-path fixture gain; full-matrix medians are not a second before-and-after comparison.
+
+The full-run nested struct median is 97.11 ns, higher than PR #16's 89.59 ns, with a wide range of 94.3 to 763.3 ns. Its paired buffer controls overlap. The current change adds guards to other map-key failure branches; the existing multiple-key cache guard retains its form. Keep the higher median and large outlier as limits. No timing cause is established. The map-key full-run range is also wide, 104.9 to 230.5 ns.
