@@ -9,11 +9,11 @@ import (
 func TestPointerIndexPair(t *testing.T) {
 	maxInt := int(^uint(0) >> 1)
 	indices := []int{-maxInt - 1, -1, 0, 1, 9, 10, 99, 100, maxInt}
-	for _, prefix := range []string{"", "/value", "/é/界", "/a\xff", strings.Repeat("/long~0", 128)} {
+	for _, prefix := range []string{"", "/value/", "/é/界/", "/a\xff/", strings.Repeat("/long~0", 128) + "/"} {
 		for _, suffix := range []string{"", "/Name", "/a~1b~0+"} {
 			for _, first := range indices {
 				for _, second := range indices {
-					want := prefix + "/" + strconv.Itoa(first) + "/" + strconv.Itoa(second) + suffix
+					want := prefix + strconv.Itoa(first) + "/" + strconv.Itoa(second) + suffix
 					if got := PointerIndexPair(prefix, suffix, first, second); got != want {
 						t.Fatalf("PointerIndexPair(%q, %q, %d, %d)=%q, want %q", prefix, suffix, first, second, got, want)
 					}
@@ -25,10 +25,10 @@ func TestPointerIndexPair(t *testing.T) {
 
 func FuzzPointerIndexPair(f *testing.F) {
 	for _, indices := range [][2]int{{0, 1}, {9, 9}, {9, 10}, {100, 1024}, {-1, 10}} {
-		f.Add("/value", "/Name", indices[0], indices[1])
+		f.Add("/value/", "/Name", indices[0], indices[1])
 	}
 	f.Fuzz(func(t *testing.T, prefix, suffix string, first, second int) {
-		want := prefix + "/" + strconv.Itoa(first) + "/" + strconv.Itoa(second) + suffix
+		want := prefix + strconv.Itoa(first) + "/" + strconv.Itoa(second) + suffix
 		if got := PointerIndexPair(prefix, suffix, first, second); got != want {
 			t.Fatalf("PointerIndexPair(%q, %q, %d, %d)=%q, want %q", prefix, suffix, first, second, got, want)
 		}

@@ -22,11 +22,12 @@ func EscapePointerToken(token string) string {
 	return pointerTokenEscaper.Replace(token)
 }
 
-// PointerIndexPair inserts two decimal indices between escaped path parts.
+// PointerIndexPair formats first/second between escaped path fragments.
+// The prefix includes the separator before first; suffix follows second.
 func PointerIndexPair(prefix, suffix string, first, second int) string {
 	if uint(first) < 10 && uint(second) < 10 {
-		indices := [4]byte{'/', byte('0' + first), '/', byte('0' + second)}
+		indices := [3]byte{byte('0' + first), '/', byte('0' + second)}
 		return prefix + string(indices[:]) + suffix
 	}
-	return prefix + "/" + strconv.Itoa(first) + "/" + strconv.Itoa(second) + suffix
+	return prefix + strconv.Itoa(first) + "/" + strconv.Itoa(second) + suffix
 }

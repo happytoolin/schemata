@@ -44,15 +44,15 @@ func TestGeneratePointerIndexPairs(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, expected := range []string{
-		`velo.PointerIndexPair("/p~0~1+", "",`,
-		`velo.PointerIndexPair("/p~0~1+", "/n~0~1+",`,
+		`velo.PointerIndexPair("/p~0~1+/", "",`,
+		`velo.PointerIndexPair("/p~0~1+/", "/n~0~1+",`,
 	} {
 		if !strings.Contains(string(code), expected) {
 			t.Fatalf("missing %s", expected)
 		}
 	}
 	for _, prefix := range []string{"/interleaved", "/keys", "/deep"} {
-		if strings.Contains(string(code), `velo.PointerIndexPair("`+prefix+`"`) {
+		if strings.Contains(string(code), `velo.PointerIndexPair("`+prefix) {
 			t.Fatalf("path %s needs ordinary concatenation", prefix)
 		}
 	}

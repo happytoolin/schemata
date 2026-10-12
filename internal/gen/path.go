@@ -50,7 +50,7 @@ func (g *generator) pathExpression(p pointerPath) string {
 		}
 	}
 	if paired && len(indices) == 2 {
-		return fmt.Sprintf("velo.PointerIndexPair(%q, %q, %s, %s)", prefix, suffix, indices[0], indices[1])
+		return fmt.Sprintf("velo.PointerIndexPair(%q, %q, %s, %s)", prefix+"/", suffix, indices[0], indices[1])
 	}
 	if len(indices) > 0 {
 		g.needsIndex = true
