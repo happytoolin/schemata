@@ -9,14 +9,11 @@ import (
 	"time"
 )
 
-func verifyMapEntries[K comparable, V comparable](t *testing.T, entries iter.Seq2[K, V], keys []K, values map[K]V) {
+func verifyMapKeys[K comparable](t *testing.T, entries iter.Seq[K], keys []K) {
 	t.Helper()
 	for _, limit := range []int{0, 1, 2, len(keys)} {
 		var got []K
-		for key, value := range entries {
-			if value != values[key] {
-				t.Fatalf("key %v: value %v, want %v", key, value, values[key])
-			}
+		for key := range entries {
 			got = append(got, key)
 			if limit > 0 && len(got) == limit {
 				break
@@ -32,25 +29,25 @@ func verifyMapEntries[K comparable, V comparable](t *testing.T, entries iter.Seq
 	}
 }
 
-func TestOrderedMapEntries(t *testing.T) {
+func TestOrderedMapKeys(t *testing.T) {
 	for _, size := range []int{0, 1, 2, 3, 8, 9, 64, 1024} {
 		values := make(map[string]int, size)
 		for i := range size {
 			values[fmt.Sprintf("%04d/~", size-i-1)] = i
 		}
-		verifyMapEntries(t, OrderedMapEntries(values), slices.Sorted(maps.Keys(values)), values)
+		verifyMapKeys(t, OrderedMapKeys(values), slices.Sorted(maps.Keys(values)))
 	}
-	verifyMapEntries(t, OrderedMapEntries(map[string]int(nil)), nil, nil)
+	verifyMapKeys(t, OrderedMapKeys(map[string]int(nil)), nil)
 	integers := map[int]string{-1: "negative", 0: "zero"}
-	verifyMapEntries(t, OrderedMapEntries(integers), []int{-1, 0}, integers)
+	verifyMapKeys(t, OrderedMapKeys(integers), []int{-1, 0})
 	durations := map[time.Duration]string{-time.Hour: "negative", time.Hour: "positive"}
-	verifyMapEntries(t, OrderedMapEntries(durations), []time.Duration{-time.Hour, time.Hour}, durations)
+	verifyMapKeys(t, OrderedMapKeys(durations), []time.Duration{-time.Hour, time.Hour})
 	type key int64
 	named := map[key]*int{2: new(3), -1: nil}
-	verifyMapEntries(t, OrderedMapEntries(named), []key{-1, 2}, named)
+	verifyMapKeys(t, OrderedMapKeys(named), []key{-1, 2})
 }
 
-func TestBoolMapEntries(t *testing.T) {
+func TestBoolMapKeys(t *testing.T) {
 	for _, values := range []map[bool]int{nil, {}, {false: 1}, {true: 2}, {false: 1, true: 2}} {
 		var keys []bool
 		for _, key := range []bool{false, true} {
@@ -58,11 +55,11 @@ func TestBoolMapEntries(t *testing.T) {
 				keys = append(keys, key)
 			}
 		}
-		verifyMapEntries(t, BoolMapEntries(values), keys, values)
+		verifyMapKeys(t, BoolMapKeys(values), keys)
 	}
 }
 
-func FuzzOrderedMapEntries(f *testing.F) {
+func FuzzOrderedMapKeys(f *testing.F) {
 	for _, seed := range []string{"", "a", "ab", "ba", "a/~b", "\xff\x00", "0123456789"} {
 		f.Add(seed)
 	}
@@ -71,6 +68,6 @@ func FuzzOrderedMapEntries(f *testing.F) {
 		for i := range len(text) {
 			values[text[i:i+1]] = i
 		}
-		verifyMapEntries(t, OrderedMapEntries(values), slices.Sorted(maps.Keys(values)), values)
+		verifyMapKeys(t, OrderedMapKeys(values), slices.Sorted(maps.Keys(values)))
 	})
 }

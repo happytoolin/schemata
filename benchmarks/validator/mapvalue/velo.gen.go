@@ -31,12 +31,13 @@ func (v *LargeKeyMap) Validate() error {
 	if v == nil {
 		return velo.Issue{Path: "", Rule: "required"}
 	}
-	for veloKey3, veloValue3 := range velo.OrderedMapEntries(v.Values) {
+	for veloKey3 := range velo.OrderedMapKeys(v.Values) {
 		_ = veloKey3
 		veloLength4 := velo.RuneLength(veloKey3)
 		if !(veloLength4 >= 0 && veloLength4 <= 1) {
 			return velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey3), Rule: "max"}
 		}
+		veloValue3 := v.Values[veloKey3]
 		_ = veloValue3
 		veloLength5 := velo.RuneLength(veloValue3.Code)
 		if !(veloLength5 >= 0 && veloLength5 == 3) {
@@ -65,7 +66,7 @@ func (v *LargeKeyMap) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		}
 		return dst
 	}
-	for veloKey6, veloValue6 := range velo.OrderedMapEntries(v.Values) {
+	for veloKey6 := range velo.OrderedMapKeys(v.Values) {
 		_ = veloKey6
 		veloLength7 := velo.RuneLength(veloKey6)
 		if !(veloLength7 >= 0 && veloLength7 <= 1) {
@@ -74,6 +75,7 @@ func (v *LargeKeyMap) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				return dst
 			}
 		}
+		veloValue6 := v.Values[veloKey6]
 		_ = veloValue6
 		veloLength8 := velo.RuneLength(veloValue6.Code)
 		if !(veloLength8 >= 0 && veloLength8 == 3) {
@@ -122,8 +124,9 @@ func (v *LargeMap) Validate() error {
 	if v == nil {
 		return velo.Issue{Path: "", Rule: "required"}
 	}
-	for veloKey11, veloValue11 := range velo.OrderedMapEntries(v.Values) {
+	for veloKey11 := range velo.OrderedMapKeys(v.Values) {
 		_ = veloKey11
+		veloValue11 := v.Values[veloKey11]
 		_ = veloValue11
 		veloLength12 := velo.RuneLength(veloValue11.Code)
 		if !(veloLength12 >= 0 && veloLength12 == 3) {
@@ -152,8 +155,9 @@ func (v *LargeMap) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		}
 		return dst
 	}
-	for veloKey13, veloValue13 := range velo.OrderedMapEntries(v.Values) {
+	for veloKey13 := range velo.OrderedMapKeys(v.Values) {
 		_ = veloKey13
+		veloValue13 := v.Values[veloKey13]
 		_ = veloValue13
 		veloLength14 := velo.RuneLength(veloValue13.Code)
 		if !(veloLength14 >= 0 && veloLength14 == 3) {
@@ -317,8 +321,9 @@ func (v *SmallMap) Validate() error {
 	if v == nil {
 		return velo.Issue{Path: "", Rule: "required"}
 	}
-	for veloKey20, veloValue20 := range velo.OrderedMapEntries(v.Values) {
+	for veloKey20 := range velo.OrderedMapKeys(v.Values) {
 		_ = veloKey20
+		veloValue20 := v.Values[veloKey20]
 		_ = veloValue20
 		veloLength21 := velo.RuneLength(veloValue20.Code)
 		if !(veloLength21 >= 0 && veloLength21 == 3) {
@@ -347,8 +352,9 @@ func (v *SmallMap) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		}
 		return dst
 	}
-	for veloKey22, veloValue22 := range velo.OrderedMapEntries(v.Values) {
+	for veloKey22 := range velo.OrderedMapKeys(v.Values) {
 		_ = veloKey22
+		veloValue22 := v.Values[veloKey22]
 		_ = veloValue22
 		veloLength23 := velo.RuneLength(veloValue22.Code)
 		if !(veloLength23 >= 0 && veloLength23 == 3) {

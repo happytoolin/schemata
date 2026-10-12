@@ -33,7 +33,6 @@ type generator struct {
 	needsFastJSON     bool
 	needsFastNumber   bool
 	needsDurationJSON bool
-	needsMapOrder     bool
 	needsTime         bool
 	durationJSON      bool
 	loader            SourceLoader
@@ -123,9 +122,6 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 	}
 	if g.needsStrings || g.needsFastJSON {
 		out.WriteString("import \"strings\"\n")
-	}
-	if g.needsMapOrder {
-		out.WriteString("import \"maps\"\nimport \"slices\"\n")
 	}
 	if g.needsTime {
 		out.WriteString("import \"time\"\n")

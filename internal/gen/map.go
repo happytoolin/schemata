@@ -104,15 +104,12 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 		g.line("for %s, %s := range %s {", key, value, expr)
 	} else if g.mode == "Check" {
 		g.line("for %s := range %s {", key, expr)
-	} else if !skipValue {
-		iterator := "OrderedMapEntries"
-		if kind(t.Key) == "bool" {
-			iterator = "BoolMapEntries"
-		}
-		g.line("for %s, %s := range velo.%s(%s) {", key, value, iterator, expr)
 	} else {
-		ordered := g.mapKeys(t, expr)
-		g.line("for _, %s := range %s {", key, ordered)
+		iterator := "OrderedMapKeys"
+		if kind(t.Key) == "bool" {
+			iterator = "BoolMapKeys"
+		}
+		g.line("for %s := range velo.%s(%s) {", key, iterator, expr)
 	}
 	g.line("_ = %s", key)
 	nextPath := path
@@ -141,35 +138,13 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 		g.line("}")
 		return nil
 	}
+	if g.mode != "Check" {
+		g.line("%s := %s[%s]", value, expr, key)
+	}
 	g.line("_ = %s", value)
 	if err := g.walk(t.Value, value, nextPath, values, parent, parentExpr, stack); err != nil {
 		return err
 	}
 	g.line("}")
 	return nil
-}
-
-func (g *generator) mapKeys(t *ast.MapType, expr string) string {
-	g.needsMapOrder = true
-	keyType := kind(t.Key)
-	if keyType == "time.Duration" {
-		g.needsTime = true
-	}
-	buffer := fmt.Sprintf("veloKeyBuffer%d", g.serial)
-	keys := fmt.Sprintf("veloKeys%d", g.serial)
-	g.serial++
-	g.line("var %s [8]%s", buffer, keyType)
-	g.line("%s := %s[:0]", keys, buffer)
-	g.line("if len(%s) > len(%s) { %s = make([]%s, 0, len(%s)) }", expr, buffer, keys, keyType, expr)
-	g.line("for key := range maps.Keys(%s) { %s = append(%s, key) }", expr, keys, keys)
-	if keyType == "bool" {
-		g.line("if len(%s) > 1 { slices.SortFunc(%s, func(a, b bool) int { if a == b { return 0 }; if !a { return -1 }; return 1 }) }", keys, keys)
-	} else {
-		g.line("if len(%s) == 2 {", keys)
-		g.line("if %s[1] < %s[0] { %s[0], %s[1] = %s[1], %s[0] }", keys, keys, keys, keys, keys, keys)
-		g.line("} else if len(%s) > 2 {", keys)
-		g.line("slices.Sort(%s)", keys)
-		g.line("}")
-	}
-	return keys
 }
