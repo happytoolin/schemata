@@ -1,5 +1,7 @@
 package rules
 
+import "time"
+
 type MapEntries struct {
 	Values map[string]string `json:"values" velo:"dive,keys,min=1,endkeys,required" validate:"dive,keys,min=1,endkeys,required"`
 	Tail   string            `json:"tail" velo:"required" validate:"required"`
@@ -47,4 +49,14 @@ type MapEntryRules struct {
 	Scalars  map[string]string    `json:"scalars" velo:"dive,keys,max=1,endkeys,min=2,max=3"`
 	Pointers map[string]*MapChild `json:"pointers" velo:"dive,keys,max=1,endkeys,required"`
 	Slices   map[string][]int     `json:"slices" velo:"dive,keys,max=1,endkeys,min=1,dive,min=1"`
+}
+
+type MapFixedKeys struct {
+	Text     map[string]string     `json:"text" velo:"dive,keys,eq=a/~,endkeys,eq=ok"`
+	Integer  map[int]int           `json:"integer" velo:"dive,keys,eq=-1,endkeys,eq=1"`
+	Long     map[int64]int         `json:"long" velo:"dive,keys,eq=-1,endkeys,eq=1"`
+	Duration map[time.Duration]int `json:"duration" velo:"dive,keys,eq=1s,endkeys,eq=1"`
+	Boolean  map[bool]int          `json:"boolean" velo:"dive,keys,eq=false,endkeys,eq=1"`
+	KeyOnly  map[string]int        `json:"key_only" velo:"dive,keys,eq=x,endkeys"`
+	Nested   map[string]*MapChild  `json:"nested" velo:"dive,keys,eq=k,endkeys,required"`
 }

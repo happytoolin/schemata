@@ -5121,11 +5121,16 @@ func (v *Captured149) Check() bool {
 	if !(len(v.Test1) > 0) {
 		return false
 	}
-	for veloKey15, veloValue15 := range v.Test1 {
-		_ = veloKey15
-		if !(veloKey15 == "testkey") {
+	if len(v.Test1) > 0 {
+		if len(v.Test1) > 1 {
 			return false
 		}
+		const veloKey15 = "testkey"
+		veloValue15, veloFound16 := v.Test1[veloKey15]
+		if !veloFound16 {
+			return false
+		}
+		_ = veloKey15
 		_ = veloValue15
 		if !(veloValue15 == "testval") {
 			return false
@@ -5134,11 +5139,16 @@ func (v *Captured149) Check() bool {
 	if !(len(v.Test2) > 0) {
 		return false
 	}
-	for veloKey16, veloValue16 := range v.Test2 {
-		_ = veloKey16
-		if !(veloKey16 == 3) {
+	if len(v.Test2) > 0 {
+		if len(v.Test2) > 1 {
 			return false
 		}
+		const veloKey16 = 3
+		veloValue16, veloFound17 := v.Test2[veloKey16]
+		if !veloFound17 {
+			return false
+		}
+		_ = veloKey16
 		_ = veloValue16
 		if !(veloValue16 == 4) {
 			return false
@@ -5147,11 +5157,16 @@ func (v *Captured149) Check() bool {
 	if !(len(v.Test3) > 0) {
 		return false
 	}
-	for veloKey17 := range v.Test3 {
-		_ = veloKey17
-		if !(veloKey17 == 3) {
+	if len(v.Test3) > 0 {
+		if len(v.Test3) > 1 {
 			return false
 		}
+		const veloKey17 = 3
+		_, veloFound18 := v.Test3[veloKey17]
+		if !veloFound18 {
+			return false
+		}
+		_ = veloKey17
 	}
 	return true
 }
@@ -46180,11 +46195,16 @@ func (v *Rule263) Check() bool {
 	if !(len(v.Value) > 0) {
 		return false
 	}
-	for veloKey306, veloValue306 := range v.Value {
-		_ = veloKey306
-		if !(veloKey306 == "testkey") {
+	if len(v.Value) > 0 {
+		if len(v.Value) > 1 {
 			return false
 		}
+		const veloKey306 = "testkey"
+		veloValue306, veloFound307 := v.Value[veloKey306]
+		if !veloFound307 {
+			return false
+		}
+		_ = veloKey306
 		_ = veloValue306
 		if !(veloValue306 == "testval") {
 			return false
@@ -46288,11 +46308,16 @@ func (v *Rule264) Check() bool {
 	if !(len(v.Value) > 0) {
 		return false
 	}
-	for veloKey309, veloValue309 := range v.Value {
-		_ = veloKey309
-		if !(veloKey309 == 3) {
+	if len(v.Value) > 0 {
+		if len(v.Value) > 1 {
 			return false
 		}
+		const veloKey309 = 3
+		veloValue309, veloFound310 := v.Value[veloKey309]
+		if !veloFound310 {
+			return false
+		}
+		_ = veloKey309
 		_ = veloValue309
 		if !(veloValue309 == 4) {
 			return false
@@ -46461,11 +46486,16 @@ func (v *Rule266) Check() bool {
 	if !(len(v.Value) > 0) {
 		return false
 	}
-	for veloKey312 := range v.Value {
-		_ = veloKey312
-		if !(veloKey312 == 3) {
+	if len(v.Value) > 0 {
+		if len(v.Value) > 1 {
 			return false
 		}
+		const veloKey312 = 3
+		_, veloFound313 := v.Value[veloKey312]
+		if !veloFound313 {
+			return false
+		}
+		_ = veloKey312
 	}
 	return true
 }

@@ -101,7 +101,23 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 	valueKind := kind(t.Value)
 	skipValue := keyOnly && (scalarKind(valueKind) || valueKind == "slice" || valueKind == "map" || valueKind == "any")
 	entries := g.mode != "Check" && !skipValue && g.smallMapValue(t.Value)
-	if g.mode == "Check" && !skipValue {
+	if g.mode == "Check" && len(keys) == 1 && keys[0].name == "eq" {
+		literal, err := equalityLiteral(kind(t.Key), keys[0])
+		if err != nil {
+			return err
+		}
+		found := fmt.Sprintf("veloFound%d", g.serial)
+		g.line("if len(%s) > 0 {", expr)
+		g.line("if len(%s) > 1 { return false }", expr)
+		g.line("const %s = %s", key, literal)
+		name := value
+		if skipValue {
+			name = "_"
+		}
+		g.line("%s, %s := %s[%s]", name, found, expr, key)
+		g.line("if !%s { return false }", found)
+		keys = nil
+	} else if g.mode == "Check" && !skipValue {
 		g.line("for %s, %s := range %s {", key, value, expr)
 	} else if g.mode == "Check" {
 		g.line("for %s := range %s {", key, expr)

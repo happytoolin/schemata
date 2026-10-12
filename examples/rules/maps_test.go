@@ -5,9 +5,52 @@ import (
 	"math"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/happytoolin/velo"
 )
+
+func TestMapFixedKeys(t *testing.T) {
+	assertDurationModes(t, &MapFixedKeys{}, nil)
+	assertDurationModes(t, &MapFixedKeys{
+		Text: map[string]string{}, Integer: map[int]int{}, Long: map[int64]int{},
+		Duration: map[time.Duration]int{}, Boolean: map[bool]int{}, KeyOnly: map[string]int{},
+		Nested: map[string]*MapChild{},
+	}, nil)
+	assertDurationModes(t, &MapFixedKeys{
+		Text: map[string]string{"a/~": "ok"}, Integer: map[int]int{-1: 1}, Long: map[int64]int{-1: 1},
+		Duration: map[time.Duration]int{time.Second: 1}, Boolean: map[bool]int{false: 1},
+		KeyOnly: map[string]int{"x": 0}, Nested: map[string]*MapChild{"k": {Name: "ok"}},
+	}, nil)
+	assertDurationModes(t, &MapFixedKeys{
+		Text: map[string]string{"a/~": "bad"}, Integer: map[int]int{-1: 0}, Long: map[int64]int{-1: 0},
+		Duration: map[time.Duration]int{time.Second: 0}, Boolean: map[bool]int{false: 0},
+		Nested: map[string]*MapChild{"k": nil},
+	}, []velo.Issue{
+		{Path: "/text/a~1~0", Rule: "eq"}, {Path: "/integer/-1", Rule: "eq"}, {Path: "/long/-1", Rule: "eq"},
+		{Path: "/duration/1000000000", Rule: "eq"}, {Path: "/boolean/false", Rule: "eq"},
+		{Path: "/nested/k", Rule: "required"},
+	})
+	assertDurationModes(t, &MapFixedKeys{
+		Text: map[string]string{"other": "ok"}, Integer: map[int]int{0: 1}, Long: map[int64]int{0: 1},
+		Duration: map[time.Duration]int{0: 1}, Boolean: map[bool]int{true: 1},
+		KeyOnly: map[string]int{"y": 0}, Nested: map[string]*MapChild{"other": {Name: "ok"}},
+	}, []velo.Issue{
+		{Path: "/text/other", Rule: "eq"}, {Path: "/integer/0", Rule: "eq"}, {Path: "/long/0", Rule: "eq"},
+		{Path: "/duration/0", Rule: "eq"}, {Path: "/boolean/true", Rule: "eq"},
+		{Path: "/key_only/y", Rule: "eq"}, {Path: "/nested/other", Rule: "eq"},
+	})
+	assertDurationModes(t, &MapFixedKeys{
+		Text:    map[string]string{"a/~": "ok", "a": "bad", "z": "bad"},
+		Integer: map[int]int{-1: 1, 0: 0}, KeyOnly: map[string]int{"x": 0, "y": 0},
+		Nested: map[string]*MapChild{"k": {}},
+	}, []velo.Issue{
+		{Path: "/text/a", Rule: "eq"}, {Path: "/text/a", Rule: "eq"},
+		{Path: "/text/z", Rule: "eq"}, {Path: "/text/z", Rule: "eq"},
+		{Path: "/integer/0", Rule: "eq"}, {Path: "/integer/0", Rule: "eq"},
+		{Path: "/key_only/y", Rule: "eq"}, {Path: "/nested/k/name", Rule: "required"},
+	})
+}
 
 func TestMapOrderAndPaths(t *testing.T) {
 	model := &MapEntries{Values: map[string]string{"z": "", "a/~.[x]": "", "": ""}}
