@@ -1,0 +1,41 @@
+{
+  "source": "bench-nested-map-path-pairs-boundary-repeat-2026-10-13.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/8/invalid_false/Validate",
+      "ns": 163.0,
+      "min_ns": 161.8,
+      "max_ns": 167.6,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/8/invalid_false/AllIssues",
+      "ns": 169.2,
+      "min_ns": 165.7,
+      "max_ns": 172.2,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/8/invalid_false/Validate",
+      "ns": 161.3,
+      "min_ns": 159.7,
+      "max_ns": 165.1,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/8/invalid_false/AllIssues",
+      "ns": 164.0,
+      "min_ns": 161.4,
+      "max_ns": 167.7,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

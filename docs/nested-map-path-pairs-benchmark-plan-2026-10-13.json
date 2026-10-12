@@ -1,0 +1,52 @@
+{
+  "baseline": "66ecbbb",
+  "trial": "44d6d63",
+  "focus": "bench-nested-map-path-pairs-focus-2026-10-13.txt",
+  "groups": [
+    {
+      "name": "buffers",
+      "bench": "^BenchmarkNestedIssueBuffers$",
+      "benchtime": "500ms"
+    },
+    {
+      "name": "structs",
+      "bench": "^BenchmarkUpstreamStructs$/^(TestKeys|TestThreeLevelNestedStructs|TestMapNestedEmptyStructs|TestMapStructWithKeyAndValueValidation|TestMapStructFallbackWithKeysOnly|TestInterfaceErrValidation)$/^(valid|invalid)$/^(Check|AllIssues)$/^Velo$",
+      "benchtime": "100ms"
+    },
+    {
+      "name": "paths",
+      "bench": "^(BenchmarkMapKeyCases|BenchmarkMapPathKeys)$",
+      "benchtime": "100ms"
+    },
+    {
+      "name": "copies",
+      "bench": "^BenchmarkMapValueCopies$",
+      "benchtime": "100ms"
+    },
+    {
+      "name": "index-buffers",
+      "bench": "^BenchmarkIndexIssueBuffers$",
+      "benchtime": "100ms"
+    },
+    {
+      "name": "map-buffers",
+      "bench": "^BenchmarkMapKeyIssueBuffers$",
+      "benchtime": "100ms"
+    },
+    {
+      "name": "fixed",
+      "bench": "^BenchmarkFixedMapKeys$",
+      "benchtime": "100ms"
+    },
+    {
+      "name": "rules",
+      "bench": "^BenchmarkUpstreamRules$/^(eq|ne)$/^(valid|invalid)$/^(Check|AllIssues)$/^Velo$",
+      "benchtime": "100ms"
+    },
+    {
+      "name": "sizes",
+      "bench": "^BenchmarkMapSizes$",
+      "benchtime": "100ms"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "source": "bench-nested-map-path-pairs-fallback-repeat-2026-10-13.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/AllIssues/Velo",
+      "ns": 68.9,
+      "min_ns": 66.75,
+      "max_ns": 71.0,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/AllIssues/Velo",
+      "ns": 68.37,
+      "min_ns": 67.16,
+      "max_ns": 69.1,
+      "bytes": 16.0,
+      "allocs": 1.0,
+      "samples": 5
+    }
+  ]
+}

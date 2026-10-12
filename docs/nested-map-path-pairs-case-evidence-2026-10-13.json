@@ -29,5 +29,6 @@
   "binary_sha256": {
     "before": "eb7834e92742a4ce92f8c5295f5c9917f6168970f90b427668bcc1963bf4dd04",
     "after": "bd991b4623632d615040bb139baf57d22ff74725a61dccb22a60e62289a586d3"
-  }
+  },
+  "existing_runtime_function_bodies_identical": true
 }

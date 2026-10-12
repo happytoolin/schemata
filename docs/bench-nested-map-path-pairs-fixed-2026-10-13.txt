@@ -1,0 +1,231 @@
+{"date_utc": "2026-10-12T21:24:40.472641+00:00", "before_commit": "66ecbbb796b4dc01671903d6b1002fac781cc94f", "go_version": "go version go1.27.1 darwin/arm64", "gomaxprocs": 1, "samples": 5, "benchtime": "100ms", "bench": "^BenchmarkFixedMapKeys$", "working_directory": "/Users/pacific/Developer/velo/benchmarks/validator", "order": "alternating before/after binaries, serial", "binary_sha256": {"Before": "eb7834e92742a4ce92f8c5295f5c9917f6168970f90b427668bcc1963bf4dd04", "After": "bd991b4623632d615040bb139baf57d22ff74725a61dccb22a60e62289a586d3"}}
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeFixedMapKeys/nil/Check         	66399224	         1.793 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/nil/Validate      	50321491	         2.091 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/nil/AllIssues     	35891875	         3.291 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/empty/Check       	67456772	         1.804 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/empty/Validate    	67726472	         1.794 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/empty/AllIssues   	39356623	         3.159 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/matching/Check    	42487275	         2.809 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/matching/Validate 	36770811	         3.395 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/matching/AllIssues         	31437963	         3.957 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/wrong_singleton/Check      	36324646	         3.278 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/wrong_singleton/Validate   	 1505277	        76.12 ns/op	      40 B/op	       2 allocs/op
+BenchmarkBeforeFixedMapKeys/wrong_singleton/AllIssues  	 3326594	        34.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/two_keys/Check             	67079727	         1.947 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/two_keys/Validate          	 1641099	        72.24 ns/op	      40 B/op	       2 allocs/op
+BenchmarkBeforeFixedMapKeys/two_keys/AllIssues         	 3357840	        35.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/three_keys/Check           	67693042	         1.785 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/three_keys/Validate        	 1431898	        83.47 ns/op	      40 B/op	       2 allocs/op
+BenchmarkBeforeFixedMapKeys/three_keys/AllIssues       	 2363196	        50.59 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterFixedMapKeys/nil/Check         	67214350	         1.925 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/nil/Validate      	58727578	         1.912 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/nil/AllIssues     	38079123	         2.983 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/empty/Check       	68285293	         1.765 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/empty/Validate    	64907282	         1.806 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/empty/AllIssues   	39328143	         3.057 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/matching/Check    	42931244	         2.813 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/matching/Validate 	34143452	         3.420 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/matching/AllIssues         	29876445	         3.859 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/wrong_singleton/Check      	33680664	         3.305 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/wrong_singleton/Validate   	 1841132	        65.60 ns/op	      40 B/op	       2 allocs/op
+BenchmarkAfterFixedMapKeys/wrong_singleton/AllIssues  	 3458678	        34.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/two_keys/Check             	62700019	         1.807 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/two_keys/Validate          	 1634277	        73.02 ns/op	      40 B/op	       2 allocs/op
+BenchmarkAfterFixedMapKeys/two_keys/AllIssues         	 3273240	        36.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/three_keys/Check           	67365282	         1.785 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/three_keys/Validate        	 1497522	        80.24 ns/op	      40 B/op	       2 allocs/op
+BenchmarkAfterFixedMapKeys/three_keys/AllIssues       	 2398141	        49.70 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterFixedMapKeys/nil/Check         	67918132	         1.861 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/nil/Validate      	58980115	         1.957 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/nil/AllIssues     	40540539	         2.874 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/empty/Check       	68176975	         1.784 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/empty/Validate    	66802720	         1.795 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/empty/AllIssues   	39084230	         3.039 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/matching/Check    	43450710	         2.787 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/matching/Validate 	34111094	         3.316 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/matching/AllIssues         	31445856	         3.665 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/wrong_singleton/Check      	39395928	         3.110 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/wrong_singleton/Validate   	 1799883	        67.38 ns/op	      40 B/op	       2 allocs/op
+BenchmarkAfterFixedMapKeys/wrong_singleton/AllIssues  	 3450014	        34.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/two_keys/Check             	64958510	         1.771 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/two_keys/Validate          	 1641256	        72.47 ns/op	      40 B/op	       2 allocs/op
+BenchmarkAfterFixedMapKeys/two_keys/AllIssues         	 3273771	        36.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/three_keys/Check           	67464698	         1.797 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/three_keys/Validate        	 1448823	        82.73 ns/op	      40 B/op	       2 allocs/op
+BenchmarkAfterFixedMapKeys/three_keys/AllIssues       	 2384290	        50.24 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeFixedMapKeys/nil/Check         	67898918	         1.818 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/nil/Validate      	58511610	         1.853 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/nil/AllIssues     	36643089	         3.075 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/empty/Check       	69205827	         1.753 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/empty/Validate    	67521639	         1.784 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/empty/AllIssues   	39771314	         3.103 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/matching/Check    	42761691	         2.827 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/matching/Validate 	33752900	         3.302 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/matching/AllIssues         	30646777	         3.839 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/wrong_singleton/Check      	40398367	         3.196 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/wrong_singleton/Validate   	 1847791	        65.19 ns/op	      40 B/op	       2 allocs/op
+BenchmarkBeforeFixedMapKeys/wrong_singleton/AllIssues  	 3486163	        33.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/two_keys/Check             	69314078	         1.989 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/two_keys/Validate          	 1722463	        71.42 ns/op	      40 B/op	       2 allocs/op
+BenchmarkBeforeFixedMapKeys/two_keys/AllIssues         	 3193392	        38.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/three_keys/Check           	63281392	         1.798 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/three_keys/Validate        	 1343986	        99.17 ns/op	      40 B/op	       2 allocs/op
+BenchmarkBeforeFixedMapKeys/three_keys/AllIssues       	 2220474	        54.84 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeFixedMapKeys/nil/Check         	62413303	         1.864 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/nil/Validate      	55617790	         2.039 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/nil/AllIssues     	35873098	         3.316 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/empty/Check       	64592806	         1.785 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/empty/Validate    	67103134	         1.804 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/empty/AllIssues   	39350713	         3.175 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/matching/Check    	42549418	         2.887 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/matching/Validate 	26924192	         3.749 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/matching/AllIssues         	29508498	         4.002 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/wrong_singleton/Check      	38685230	         3.337 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/wrong_singleton/Validate   	 1575031	        82.58 ns/op	      40 B/op	       2 allocs/op
+BenchmarkBeforeFixedMapKeys/wrong_singleton/AllIssues  	 3098413	        35.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/two_keys/Check             	65496248	         1.984 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/two_keys/Validate          	 1297398	        90.75 ns/op	      40 B/op	       2 allocs/op
+BenchmarkBeforeFixedMapKeys/two_keys/AllIssues         	 3097986	        37.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/three_keys/Check           	60495307	         1.947 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/three_keys/Validate        	 1224975	        95.59 ns/op	      40 B/op	       2 allocs/op
+BenchmarkBeforeFixedMapKeys/three_keys/AllIssues       	 2311791	        51.01 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterFixedMapKeys/nil/Check         	67445739	         1.996 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/nil/Validate      	59493396	         1.989 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/nil/AllIssues     	36328771	         3.134 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/empty/Check       	67399940	         1.789 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/empty/Validate    	66699088	         1.806 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/empty/AllIssues   	37863357	         3.055 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/matching/Check    	43108604	         2.799 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/matching/Validate 	33681061	         3.419 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/matching/AllIssues         	32152186	         3.907 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/wrong_singleton/Check      	39194346	         3.038 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/wrong_singleton/Validate   	 1739210	        68.25 ns/op	      40 B/op	       2 allocs/op
+BenchmarkAfterFixedMapKeys/wrong_singleton/AllIssues  	 3542665	        34.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/two_keys/Check             	59696562	         1.971 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/two_keys/Validate          	 1627810	        74.02 ns/op	      40 B/op	       2 allocs/op
+BenchmarkAfterFixedMapKeys/two_keys/AllIssues         	 2591889	        41.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/three_keys/Check           	67964601	         1.919 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/three_keys/Validate        	 1486084	        80.77 ns/op	      40 B/op	       2 allocs/op
+BenchmarkAfterFixedMapKeys/three_keys/AllIssues       	 2415061	        50.59 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterFixedMapKeys/nil/Check         	66979870	         1.917 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/nil/Validate      	61560663	         1.939 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/nil/AllIssues     	36260162	         2.955 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/empty/Check       	68064175	         1.776 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/empty/Validate    	66937838	         1.781 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/empty/AllIssues   	39557718	         3.030 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/matching/Check    	42833553	         2.822 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/matching/Validate 	33707467	         3.517 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/matching/AllIssues         	31438647	         3.703 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/wrong_singleton/Check      	36322360	         3.175 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/wrong_singleton/Validate   	 1682161	        69.98 ns/op	      40 B/op	       2 allocs/op
+BenchmarkAfterFixedMapKeys/wrong_singleton/AllIssues  	 3466420	        33.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/two_keys/Check             	68836941	         1.760 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/two_keys/Validate          	 1636000	        72.67 ns/op	      40 B/op	       2 allocs/op
+BenchmarkAfterFixedMapKeys/two_keys/AllIssues         	 3274494	        36.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/three_keys/Check           	67173565	         2.017 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/three_keys/Validate        	 1444405	        82.61 ns/op	      40 B/op	       2 allocs/op
+BenchmarkAfterFixedMapKeys/three_keys/AllIssues       	 2407764	        50.54 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeFixedMapKeys/nil/Check         	67067206	         1.922 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/nil/Validate      	67120324	         1.802 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/nil/AllIssues     	36375121	         3.118 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/empty/Check       	67488412	         1.766 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/empty/Validate    	68418288	         1.769 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/empty/AllIssues   	39414807	         3.012 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/matching/Check    	44064994	         2.813 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/matching/Validate 	36364550	         3.284 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/matching/AllIssues         	29970964	         4.046 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/wrong_singleton/Check      	36601635	         2.853 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/wrong_singleton/Validate   	 1892254	        64.45 ns/op	      40 B/op	       2 allocs/op
+BenchmarkBeforeFixedMapKeys/wrong_singleton/AllIssues  	 3600216	        33.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/two_keys/Check             	67935744	         2.126 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/two_keys/Validate          	 1647615	        72.23 ns/op	      40 B/op	       2 allocs/op
+BenchmarkBeforeFixedMapKeys/two_keys/AllIssues         	 3244448	        35.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/three_keys/Check           	69046546	         1.741 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/three_keys/Validate        	 1517202	        79.58 ns/op	      40 B/op	       2 allocs/op
+BenchmarkBeforeFixedMapKeys/three_keys/AllIssues       	 2412169	        50.17 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeFixedMapKeys/nil/Check         	66767150	         2.383 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/nil/Validate      	60527100	         1.838 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/nil/AllIssues     	36565856	         3.086 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/empty/Check       	69073016	         1.742 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/empty/Validate    	68856691	         1.763 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/empty/AllIssues   	39753198	         3.084 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/matching/Check    	43397676	         2.859 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/matching/Validate 	32583610	         3.340 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/matching/AllIssues         	29688272	         3.965 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/wrong_singleton/Check      	37293139	         3.246 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/wrong_singleton/Validate   	 1830549	        65.52 ns/op	      40 B/op	       2 allocs/op
+BenchmarkBeforeFixedMapKeys/wrong_singleton/AllIssues  	 3359038	        34.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/two_keys/Check             	67903720	         1.863 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/two_keys/Validate          	 1642707	        72.54 ns/op	      40 B/op	       2 allocs/op
+BenchmarkBeforeFixedMapKeys/two_keys/AllIssues         	 3362156	        35.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/three_keys/Check           	67838116	         2.144 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeFixedMapKeys/three_keys/Validate        	 1488345	        80.82 ns/op	      40 B/op	       2 allocs/op
+BenchmarkBeforeFixedMapKeys/three_keys/AllIssues       	 2398318	        50.23 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterFixedMapKeys/nil/Check         	67444147	         2.029 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/nil/Validate      	59700244	         1.847 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/nil/AllIssues     	36690694	         3.202 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/empty/Check       	68702276	         1.759 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/empty/Validate    	66269344	         1.779 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/empty/AllIssues   	40335008	         3.038 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/matching/Check    	43085386	         2.819 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/matching/Validate 	34018831	         3.414 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/matching/AllIssues         	32138546	         3.728 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/wrong_singleton/Check      	36317325	         3.307 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/wrong_singleton/Validate   	 1882795	        64.55 ns/op	      40 B/op	       2 allocs/op
+BenchmarkAfterFixedMapKeys/wrong_singleton/AllIssues  	 3520833	        34.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/two_keys/Check             	68282067	         1.960 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/two_keys/Validate          	 1718845	        69.14 ns/op	      40 B/op	       2 allocs/op
+BenchmarkAfterFixedMapKeys/two_keys/AllIssues         	 3431202	        35.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/three_keys/Check           	69312397	         1.830 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterFixedMapKeys/three_keys/Validate        	 1461404	        81.31 ns/op	      40 B/op	       2 allocs/op
+BenchmarkAfterFixedMapKeys/three_keys/AllIssues       	 2430325	        49.74 ns/op	       0 B/op	       0 allocs/op
+PASS

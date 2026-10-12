@@ -1,0 +1,41 @@
+{
+  "source": "bench-nested-map-path-pairs-large-copy-repeat-2026-10-13.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/1/invalid_false/Check",
+      "ns": 85.04,
+      "min_ns": 83.85,
+      "max_ns": 86.03,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/2/invalid_false/Check",
+      "ns": 79.05,
+      "min_ns": 77.0,
+      "max_ns": 81.62,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/1/invalid_false/Check",
+      "ns": 83.82,
+      "min_ns": 77.3,
+      "max_ns": 87.0,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/2/invalid_false/Check",
+      "ns": 77.56,
+      "min_ns": 76.9,
+      "max_ns": 79.73,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

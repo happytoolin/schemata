@@ -1,0 +1,23 @@
+{
+  "source": "bench-nested-map-path-pairs-empty-struct-repeat-2026-10-13.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestMapNestedEmptyStructs/invalid/AllIssues/Velo",
+      "ns": 64.8,
+      "min_ns": 63.83,
+      "max_ns": 66.88,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestMapNestedEmptyStructs/invalid/AllIssues/Velo",
+      "ns": 65.61,
+      "min_ns": 64.25,
+      "max_ns": 66.23,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}
