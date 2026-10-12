@@ -1,0 +1,41 @@
+{
+  "source": "bench-single-key-path-match-large-check-repeat-2026-10-13.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/1/invalid_false/Check",
+      "ns": 81.67,
+      "min_ns": 77.65,
+      "max_ns": 95.02,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/2/invalid_false/Check",
+      "ns": 79.26,
+      "min_ns": 77.96,
+      "max_ns": 121.7,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/1/invalid_false/Check",
+      "ns": 82.79,
+      "min_ns": 77.09,
+      "max_ns": 100.9,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/2/invalid_false/Check",
+      "ns": 84.34,
+      "min_ns": 78.01,
+      "max_ns": 113.3,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

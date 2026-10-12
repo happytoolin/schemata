@@ -1,0 +1,23 @@
+{
+  "source": "bench-single-key-path-match-focus-second-repeat-2026-10-13.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestKeys/invalid/AllIssues/Velo",
+      "ns": 93.27,
+      "min_ns": 92.7,
+      "max_ns": 94.2,
+      "bytes": 8.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestKeys/invalid/AllIssues/Velo",
+      "ns": 91.25,
+      "min_ns": 91.09,
+      "max_ns": 92.07,
+      "bytes": 8.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

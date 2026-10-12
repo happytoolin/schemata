@@ -1,0 +1,23 @@
+{
+  "source": "bench-single-key-path-match-nil-repeat-2026-10-13.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeMapValueCopies/boundary/0/invalid_true/Validate",
+      "ns": 2.277,
+      "min_ns": 2.266,
+      "max_ns": 2.4,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/boundary/0/invalid_true/Validate",
+      "ns": 2.277,
+      "min_ns": 2.266,
+      "max_ns": 2.352,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

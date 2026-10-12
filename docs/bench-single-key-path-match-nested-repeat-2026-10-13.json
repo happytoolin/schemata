@@ -1,0 +1,23 @@
+{
+  "source": "bench-single-key-path-match-nested-repeat-2026-10-13.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeNestedIssueBuffers/reused",
+      "ns": 80.77,
+      "min_ns": 79.01,
+      "max_ns": 84.02,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIssueBuffers/reused",
+      "ns": 80.2,
+      "min_ns": 79.7,
+      "max_ns": 80.64,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

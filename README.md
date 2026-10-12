@@ -226,6 +226,7 @@ The remaining helpers have these signatures:
 | `velo.PointerIndexPair(prefix, suffix string, first, second int) string` | Formats `first/second` in decimal between prefix and suffix. The escaped prefix includes the separator before first. The escaped suffix follows second. |
 | `velo.ReusePointerIndexPair(dst []Issue, prefix, suffix string, first, second int) string` | Reuses the next unused slot's identical path for single-digit indices. Formats the path on a miss. Does not change the slice. |
 | `velo.CachedIssuePath(dst []Issue, parts ...string) string` | Returns the next unused destination slot's path when it matches all escaped fragments. Returns empty on a miss. Does not change the slice. |
+| `velo.CachedIssuePathKey(dst []Issue, prefix, key string) string` | Matches an escaped prefix and key against the next unused destination slot. Returns empty on a miss. Does not change the slice. |
 | `velo.CachedIssuePathPair(dst []Issue, prefix, first, middle, second, suffix string) string` | Matches five escaped fragments against the next unused destination slot. Returns empty on a miss. Does not change the slice. |
 | `velo.Finite(value float64) bool` | Rejects NaN and positive or negative infinity. Used by the `finite` tag. |
 | `velo.Unique[T comparable](values []T) bool` | Checks uniqueness using Go equality without changing the slice. Small slices use pairwise comparisons; larger slices use a temporary map. |
@@ -587,3 +588,5 @@ The [code map](docs/code-map.md) explains the generator, schema runtime, and ups
 The [CI workflow](.github/workflows/ci.yml) checks the root module and all three benchmark modules. It also checks generated output and runs bounded fuzz tests. Run correctness and fuzz checks separately from timing. See the [release checks](docs/release-checks.md) for recorded results and the benchmark reports for timing commands.
 
 See [nested map path pair timing](docs/nested-map-path-pairs-speed-2026-10-13.md) for the paired results and control repeats.
+
+See [single-key path timing](docs/single-key-path-match-speed-2026-10-13.md) for the paired results and retained control costs.
