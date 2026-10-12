@@ -1,0 +1,73 @@
+ok  	github.com/happytoolin/velo	(cached)
+ok  	github.com/happytoolin/velo/cmd/velogen	2.633s
+ok  	github.com/happytoolin/velo/examples/consumer	(cached)
+?   	github.com/happytoolin/velo/examples/consumer/shared	[no test files]
+ok  	github.com/happytoolin/velo/examples/http	(cached)
+ok  	github.com/happytoolin/velo/examples/jsonschema	(cached)
+ok  	github.com/happytoolin/velo/examples/native	(cached)
+ok  	github.com/happytoolin/velo/examples/requests	0.414s
+ok  	github.com/happytoolin/velo/examples/rules	(cached)
+ok  	github.com/happytoolin/velo/internal/gen	0.413s
+ok  	github.com/happytoolin/velo	(cached)
+ok  	github.com/happytoolin/velo/cmd/velogen	3.921s
+ok  	github.com/happytoolin/velo/examples/consumer	(cached)
+?   	github.com/happytoolin/velo/examples/consumer/shared	[no test files]
+ok  	github.com/happytoolin/velo/examples/http	(cached)
+ok  	github.com/happytoolin/velo/examples/jsonschema	(cached)
+ok  	github.com/happytoolin/velo/examples/native	(cached)
+ok  	github.com/happytoolin/velo/examples/requests	1.474s
+ok  	github.com/happytoolin/velo/examples/rules	(cached)
+ok  	github.com/happytoolin/velo/internal/gen	1.531s
+ok  	github.com/happytoolin/velo/benchmarks/validator	0.473s
+ok  	github.com/happytoolin/velo/benchmarks/validator/cmd/upstream-capture	(cached)
+ok  	github.com/happytoolin/velo/benchmarks/validator/cmd/upstream-import	1.999s
+?   	github.com/happytoolin/velo/benchmarks/validator/mapvalue	[no test files]
+ok  	github.com/happytoolin/velo/benchmarks/validator/upstream	(cached)
+ok  	github.com/happytoolin/velo/benchmarks/validator	1.727s
+ok  	github.com/happytoolin/velo/benchmarks/validator/cmd/upstream-capture	(cached)
+ok  	github.com/happytoolin/velo/benchmarks/validator/cmd/upstream-import	15.610s
+?   	github.com/happytoolin/velo/benchmarks/validator/mapvalue	[no test files]
+ok  	github.com/happytoolin/velo/benchmarks/validator/upstream	(cached)
+ok  	github.com/happytoolin/velo/benchmarks/schema	(cached)
+ok  	github.com/happytoolin/velo/benchmarks/schema	(cached)
+ok  	github.com/happytoolin/velo/benchmarks/approaches	(cached)
+?   	github.com/happytoolin/velo/benchmarks/approaches/cmd/buildprobe	[no test files]
+?   	github.com/happytoolin/velo/benchmarks/approaches/models	[no test files]
+ok  	github.com/happytoolin/velo/benchmarks/approaches	(cached)
+?   	github.com/happytoolin/velo/benchmarks/approaches/cmd/buildprobe	[no test files]
+?   	github.com/happytoolin/velo/benchmarks/approaches/models	[no test files]
+fuzz: elapsed: 0s, gathering baseline coverage: 0/1122 completed
+fuzz: elapsed: 1s, gathering baseline coverage: 1122/1122 completed, now fuzzing with 4 workers
+fuzz: elapsed: 3s, execs: 70124 (23361/sec), new interesting: 1 (total: 1123)
+fuzz: elapsed: 6s, execs: 168226 (32697/sec), new interesting: 2 (total: 1124)
+fuzz: elapsed: 9s, execs: 249320 (27045/sec), new interesting: 4 (total: 1126)
+fuzz: elapsed: 11s, execs: 260742 (5691/sec), new interesting: 4 (total: 1126)
+PASS
+ok  	github.com/happytoolin/velo/benchmarks/validator	11.616s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/249 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 249/249 completed, now fuzzing with 4 workers
+fuzz: elapsed: 3s, execs: 95689 (31875/sec), new interesting: 2 (total: 251)
+fuzz: elapsed: 6s, execs: 205249 (36545/sec), new interesting: 2 (total: 251)
+fuzz: elapsed: 9s, execs: 310176 (34976/sec), new interesting: 2 (total: 251)
+fuzz: elapsed: 10s, execs: 340354 (28038/sec), new interesting: 2 (total: 251)
+PASS
+ok  	github.com/happytoolin/velo/benchmarks/validator	10.285s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/58 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 58/58 completed, now fuzzing with 4 workers
+fuzz: elapsed: 3s, execs: 92426 (30788/sec), new interesting: 1 (total: 59)
+fuzz: elapsed: 6s, execs: 184203 (30601/sec), new interesting: 1 (total: 59)
+fuzz: elapsed: 9s, execs: 278490 (31420/sec), new interesting: 1 (total: 59)
+fuzz: elapsed: 10s, execs: 310281 (30474/sec), new interesting: 1 (total: 59)
+PASS
+ok  	github.com/happytoolin/velo/benchmarks/validator	10.234s
+ok  	github.com/happytoolin/velo/benchmarks/validator	0.473s	coverage: 38.1% of statements in github.com/happytoolin/velo
+PASS
+fuzz: elapsed: 0s, gathering baseline coverage: 0/36 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 36/36 completed, now fuzzing with 4 workers
+fuzz: elapsed: 3s, execs: 52797 (17587/sec), new interesting: 7 (total: 43)
+fuzz: elapsed: 6s, execs: 52797 (0/sec), new interesting: 7 (total: 43)
+fuzz: elapsed: 9s, execs: 52797 (0/sec), new interesting: 7 (total: 43)
+fuzz: elapsed: 11s, execs: 133971 (40389/sec), new interesting: 8 (total: 44)
+PASS
+ok  	github.com/happytoolin/velo	11.436s
+ok  	github.com/happytoolin/velo	0.521s	coverage: 97.6% of statements
