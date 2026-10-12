@@ -1,6 +1,7 @@
 package rules
 
 import (
+	"fmt"
 	"math"
 	"testing"
 
@@ -29,6 +30,18 @@ func TestMapOrderAndPaths(t *testing.T) {
 	assertDurationModes(t, &MapStructValues{Values: map[string]*MapChild{"too long": {}, "ok": nil}}, []velo.Issue{
 		{Path: "/values/too long", Rule: "max"}, {Path: "/values/too long/name", Rule: "required"},
 	})
+}
+
+func TestMapOrderAcrossSizes(t *testing.T) {
+	for _, size := range []int{0, 1, 2, 8, 9, 32, 128} {
+		model := &MapEntries{Values: make(map[string]string, size), Tail: "ok"}
+		var want []velo.Issue
+		for i := range size {
+			model.Values[fmt.Sprintf("%03d", size-i-1)] = ""
+			want = append(want, velo.Issue{Path: fmt.Sprintf("/values/%03d", i), Rule: "required"})
+		}
+		assertDurationModes(t, model, want)
+	}
 }
 
 func TestMapPresenceAndOmission(t *testing.T) {

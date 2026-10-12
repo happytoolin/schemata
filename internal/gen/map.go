@@ -104,12 +104,8 @@ func (g *generator) walkMap(t *ast.MapType, expr, path string, after []rule, div
 	} else if g.mode == "Check" {
 		g.line("for %s := range %s {", key, expr)
 	} else {
-		g.needsMapOrder = true
-		if kind(t.Key) == "bool" {
-			g.line("for _, %s := range slices.SortedFunc(maps.Keys(%s), func(a, b bool) int { if a == b { return 0 }; if !a { return -1 }; return 1 }) {", key, expr)
-		} else {
-			g.line("for _, %s := range slices.Sorted(maps.Keys(%s)) {", key, expr)
-		}
+		ordered := g.mapKeys(t, expr)
+		g.line("for _, %s := range %s {", key, ordered)
 	}
 	g.line("_ = %s", key)
 	nextPath := path
@@ -144,4 +140,25 @@ func (g *generator) walkMap(t *ast.MapType, expr, path string, after []rule, div
 	}
 	g.line("}")
 	return nil
+}
+
+func (g *generator) mapKeys(t *ast.MapType, expr string) string {
+	g.needsMapOrder = true
+	keyType := kind(t.Key)
+	if keyType == "time.Duration" {
+		g.needsTime = true
+	}
+	buffer := fmt.Sprintf("veloKeyBuffer%d", g.serial)
+	keys := fmt.Sprintf("veloKeys%d", g.serial)
+	g.serial++
+	g.line("var %s [8]%s", buffer, keyType)
+	g.line("%s := %s[:0]", keys, buffer)
+	g.line("if len(%s) > len(%s) { %s = make([]%s, 0, len(%s)) }", expr, buffer, keys, keyType, expr)
+	g.line("for key := range maps.Keys(%s) { %s = append(%s, key) }", expr, keys, keys)
+	if keyType == "bool" {
+		g.line("slices.SortFunc(%s, func(a, b bool) int { if a == b { return 0 }; if !a { return -1 }; return 1 })", keys)
+	} else {
+		g.line("slices.Sort(%s)", keys)
+	}
+	return keys
 }
