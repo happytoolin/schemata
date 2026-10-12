@@ -142,7 +142,7 @@ func TestEmailParity(t *testing.T) {
 }
 
 func FuzzEmailParity(f *testing.F) {
-	for _, s := range []string{"user@example.com", "first.last@example.com", "user+tag@example-domain.com", "a@localhost", "用户@example.com", "उपयोगकर्ता@उदाहरण.कॉम", "Name <a@example.com>", "a..b@example.com", "a\xff@example.com", "a@[127.0.0.1]", "a@[::1]"} {
+	for _, s := range []string{"user@example.com", "first.last@example.com", "user+tag@example-domain.com", "a@localhost", "用户@example.com", "उपयोगकर्ता@उदाहरण.कॉम", "Name <a@example.com>", "a..b@example.com", "a\xff@example.com", "a@[127.0.0.1]", "a@[::1]", "a@[IPv6:::1]", "a@[IPv6:127.0.0.1]", `"a b"@example.com`, "a@example.com.", "a@example.com (comment)"} {
 		f.Add(s)
 	}
 	f.Fuzz(func(t *testing.T, s string) {
@@ -152,6 +152,21 @@ func FuzzEmailParity(f *testing.F) {
 			t.Fatalf("Email(%q)=%t, mail.ParseAddress=%t", s, got, want)
 		}
 	})
+}
+
+func TestEmailSyntaxParity(t *testing.T) {
+	for _, local := range []string{"a", "a.b", "a..b", "a.", "a b", `"a"`, `"a b"`, `"a\"b"`, "用户", "a\xff"} {
+		for _, domain := range []string{"example.com", "localhost", ".example", "example.", "a..b", "[127.0.0.1]", "[::1]", "[IPv6:::1]", "[IPv6:127.0.0.1]", "[IPv6:::ffff:127.0.0.1]", "[IPv6:fe80::1%en0]"} {
+			for _, form := range []string{"%s", " %s", "%s ", "<%s>", `"" <%s>`, "Name <%s>", "%s (comment)", "group:%s;"} {
+				s := fmt.Sprintf(form, local+"@"+domain)
+				a, err := mail.ParseAddress(s)
+				want := err == nil && a.Name == "" && a.Address == s
+				if got := Email(s); got != want {
+					t.Fatalf("Email(%q)=%t, mail.ParseAddress=%t", s, got, want)
+				}
+			}
+		}
+	}
 }
 
 func TestHTTPURLParity(t *testing.T) {
@@ -210,7 +225,7 @@ func TestHTTPURLSchemeParity(t *testing.T) {
 }
 
 func TestAddressByteParity(t *testing.T) {
-	for _, s := range []string{"a.b@example.com", "用户@例子.广告", "a@[127.0.0.1]", "a@[::1]"} {
+	for _, s := range []string{"a.b@example.com", "用户@例子.广告", "a@[127.0.0.1]", "a@[::1]", "a@[IPv6:::1]"} {
 		p := []byte(s)
 		for i := range p {
 			original := p[i]

@@ -15,8 +15,14 @@ func Email(s string) bool {
 	if !found || local == "" || domain == "" {
 		return false
 	}
-	if mailDotAtom(local) && mailDotAtom(domain) {
+	if !mailDotAtom(local) {
+		return false
+	}
+	if mailDotAtom(domain) {
 		return true
+	}
+	if domain[0] != '[' || domain[len(domain)-1] != ']' {
+		return false
 	}
 	a, err := mail.ParseAddress(s)
 	return err == nil && a.Name == "" && a.Address == s
