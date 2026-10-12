@@ -12,5 +12,13 @@
   "routing": "Fresh destinations and indices >=10 call PointerIndexPair directly. Matching small-index cache uses ReusePointerIndexPair.",
   "map_value_generated_file_source_identical": true,
   "map_value_generated_file_sha256": "65e5d6242e954de1c0eb7fff43245856e297ef016f846b6c812f04266f3158de",
-  "existing_path_runtime_functions_source_identical": true
+  "existing_path_runtime_functions_source_identical": true,
+  "full_matrix": {
+    "samples": 7680,
+    "medians": 1536,
+    "benchmark_input_groups": 371,
+    "benchmark_input_groups_identical": true,
+    "acceptance_differences_identical": true,
+    "issue_differences_identical": true
+  }
 }

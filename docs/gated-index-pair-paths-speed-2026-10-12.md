@@ -29,7 +29,7 @@ Timing uses sealed binaries and five alternating serial rounds with GOMAXPROCS=1
 
 Six map value-copy controls initially have separate slower ranges. Their two-second repeats overlap. Small size-three Validate is 100.6 to 98.08 ns, and AllIssues is 141.2 to 139.5 ns. Boundary size-two Validate is 106.5 to 96.3 ns. Large size-three AllIssues is 197.3 to 189.3 ns. Large key-rule size-three Validate is 114.6 to 106.9 ns. Large size-nine AllIssues is 627.3 to 644.2 ns and retains a higher median. The complete map-value generated file is byte-identical to PR #15. Existing path runtime functions retain their source. The timing cause is unproved. Keep the original costs and the repeats in the evidence.
 
-The paired run contains 394 pairs, 788 medians, and 3,940 samples. Seven initial controls have separate slower ranges. Each targeted repeat overlaps. The other controls have no separate slower range. Nested-map buffer controls also overlap. All higher medians remain in [the compact summary](gated-index-pair-paths-speed-2026-10-12.json) and the raw groups below. These comparisons establish a reused-path gain, with limits for other inputs.
+The paired run contains 394 pairs, 788 medians, and 3,940 samples. Fourteen pairs have separate faster ranges. Eight use the new repeated-path route. Six have unchanged source; their gains are not attributed to this change. Seven initial controls have separate slower ranges. Each targeted repeat overlaps. The other controls have no separate slower range. Nested-map buffer controls also overlap. Costs and medians more than 3% higher are listed in [the compact summary](gated-index-pair-paths-speed-2026-10-12.json). The raw groups contain every pair. These comparisons establish a reused-path gain, with limits for other inputs.
 
 ## Paired evidence
 
@@ -53,3 +53,20 @@ The paired run contains 394 pairs, 788 medians, and 3,940 samples. Seven initial
 | copy-repeat-large-three | 1 | [Samples](bench-gated-index-pair-paths-copy-repeat-large-three-2026-10-12.txt) | [Medians](bench-gated-index-pair-paths-copy-repeat-large-three-2026-10-12.json) | [Environment](bench-gated-index-pair-paths-copy-repeat-large-three-2026-10-12.environment.json) |
 | copy-repeat-key-rule | 1 | [Samples](bench-gated-index-pair-paths-copy-repeat-key-rule-2026-10-12.txt) | [Medians](bench-gated-index-pair-paths-copy-repeat-key-rule-2026-10-12.json) | [Environment](bench-gated-index-pair-paths-copy-repeat-key-rule-2026-10-12.environment.json) |
 | copy-repeat-large-nine | 1 | [Samples](bench-gated-index-pair-paths-copy-repeat-large-nine-2026-10-12.txt) | [Medians](bench-gated-index-pair-paths-copy-repeat-large-nine-2026-10-12.json) | [Environment](bench-gated-index-pair-paths-copy-repeat-large-nine-2026-10-12.environment.json) |
+
+## Full matrix
+
+The full [coverage and speed matrix](upstream-matrix.md) is updated. All 7,680 samples produce 1,536 medians. All 371 input groups match PR #15. The builder verifies source hashes, case records, coverage profiles, and the pinned upstream module. All 1,685 case records remain unchanged. Runtime coverage is 730/747 statements, or 97.72%. Interface invalid complete diagnostics is 46.84 ns with zero bytes and allocations. Its range is 45.48 to 66.59 ns. Valid is 5.332 ns. See [full samples](bench-upstream-gated-index-pair-paths-2026-10-12.txt), [medians](bench-upstream-gated-index-pair-paths-2026-10-12.json), and [environment](bench-upstream-gated-index-pair-paths-2026-10-12.environment.json).
+
+| Next slowest case | Velo ns | Bytes | Allocations | Range ns |
+| --- | ---: | ---: | ---: | --- |
+| `BenchmarkUpstreamStructs/TestKeys/invalid/AllIssues/Velo` | 113.1 | 26 | 1 | 111.5 to 118.6 |
+| `BenchmarkUpstreamStructs/TestMapNestedEmptyStructs/invalid/AllIssues/Velo` | 92.76 | 16 | 1 | 90.05 to 94.09 |
+| `BenchmarkUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo` | 89.59 | 0 | 0 | 87.29 to 91.82 |
+| `BenchmarkUpstreamStructs/TestMapDiveValidation/invalid/AllIssues/Velo` | 84.58 | 14 | 1 | 84.27 to 91.71 |
+| `BenchmarkUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/AllIssues/Velo` | 81.69 | 16 | 1 | 81.32 to 82.9 |
+| `BenchmarkUpstreamMaps/dive/invalid/AllIssues/Velo` | 79.2 | 16 | 0 | 77.33 to 84.54 |
+| `BenchmarkUpstreamStructs/TestMapStructNamespace/invalid/AllIssues/Velo` | 70.21 | 16 | 1 | 66.49 to 77.67 |
+| `BenchmarkUpstreamStructs/TestThreeLevelNestedStructs/valid/AllIssues/Velo` | 69.73 | 0 | 0 | 68.26 to 81.38 |
+
+These medians select the next profile target. Source-identical controls and wide ranges remain timing limits. The paired target run establishes the interface path gain; full-matrix medians are not a second before-and-after comparison.
