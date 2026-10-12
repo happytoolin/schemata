@@ -88,13 +88,14 @@ func OrderedMapEntries[K interface{ ~string | ~int | ~int64 }, V any](m map[K]V)
 // The map must remain unchanged during iteration.
 func FixedKeyMapEntries[K interface{ ~string | ~int | ~int64 }, V any](m map[K]V, expected K) iter.Seq2[K, V] {
 	return func(yield func(K, V) bool) {
-		size := len(m)
-		if size == 1 || size == 2 {
+		if len(m) == 1 {
+			if value, ok := m[expected]; ok {
+				yield(expected, value)
+				return
+			}
+		}
+		if len(m) == 2 {
 			if expectedValue, ok := m[expected]; ok {
-				if size == 1 {
-					yield(expected, expectedValue)
-					return
-				}
 				for key, value := range m {
 					if key == expected {
 						continue
