@@ -1,0 +1,33 @@
+File: velo-index-buffer-validator-after.test
+Type: cpu
+Time: 2026-10-12 10:15:12 IST
+Duration: 5.04s, Total samples = 4.38s (86.99%)
+Showing nodes accounting for 3.61s, 82.42% of 4.38s total
+Dropped 73 nodes (cum <= 0.02s)
+Showing top 25 nodes out of 76
+      flat  flat%   sum%        cum   cum%
+     0.69s 15.75% 15.75%      1.08s 24.66%  internal/runtime/maps.(*Iter).Next
+     0.54s 12.33% 28.08%      0.54s 12.33%  runtime.madvise
+     0.37s  8.45% 36.53%      0.44s 10.05%  runtime.tryDeferToSpanScan
+     0.31s  7.08% 43.61%      3.16s 72.15%  github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured149).AppendIssues
+     0.24s  5.48% 49.09%      0.24s  5.48%  runtime.kevent
+     0.16s  3.65% 52.74%      3.33s 76.03%  github.com/happytoolin/velo/benchmarks/validator.benchmarkCaptured.func1
+     0.15s  3.42% 56.16%      0.15s  3.42%  internal/chacha8rand.block
+     0.14s  3.20% 59.36%      0.47s 10.73%  runtime.concatstrings
+     0.11s  2.51% 61.87%      0.71s 16.21%  gcWriteBarrier
+     0.09s  2.05% 63.93%      0.44s 10.05%  internal/runtime/maps.(*Iter).Init
+     0.07s  1.60% 65.53%      0.07s  1.60%  internal/bytealg.IndexByteString
+     0.07s  1.60% 67.12%      0.07s  1.60%  internal/runtime/maps.(*ctrlGroup).get (inline)
+     0.07s  1.60% 68.72%      1.01s 23.06%  maps.Keys[go.shape.map[int]int,go.shape.int,go.shape.int].func1 (inline)
+     0.07s  1.60% 70.32%      0.10s  2.28%  runtime.findObject
+     0.06s  1.37% 71.69%      0.07s  1.60%  runtime.heapArenaOf (inline)
+     0.06s  1.37% 73.06%      0.09s  2.05%  runtime.rand
+     0.06s  1.37% 74.43%      0.60s 13.70%  runtime.wbBufFlush1
+     0.05s  1.14% 75.57%      0.09s  2.05%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+     0.05s  1.14% 76.71%      0.14s  3.20%  internal/runtime/maps.rand
+     0.05s  1.14% 77.85%      0.09s  2.05%  slices.pdqsortOrdered[go.shape.int]
+     0.04s  0.91% 78.77%      0.04s  0.91%  runtime.acquirem (inline)
+     0.04s  0.91% 79.68%      0.51s 11.64%  runtime.concatstring2
+     0.04s  0.91% 80.59%      0.31s  7.08%  runtime.mallocgc
+     0.04s  0.91% 81.51%      0.42s  9.59%  runtime.mapIterNext
+     0.04s  0.91% 82.42%      0.14s  3.20%  runtime.mapaccess2_faststr

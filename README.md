@@ -525,6 +525,7 @@ Further comparisons include checkout and partial-update requests, JSON Schema li
 | [Paired slice index paths](docs/index-path-speed-2026-10-12.md) | Nested slice diagnostics, typed path parts, index boundaries, and paired timings. |
 | [Short index path buffer](docs/index-buffer-speed-2026-10-12.md) | Short nested paths, fragment size boundaries, integer fallbacks, and paired timings. |
 | [Map entry path reuse](docs/map-path-reuse-speed-2026-10-12.md) | Key and value diagnostics, repeated paths, valid controls, and paired timings. |
+| [Map key iteration trial](docs/map-key-traversal-trial-2026-10-12.md) | Rejected collection change, all paired results, profiles, and the source restore checks. |
 | [Diagnostic path speed](docs/path-speed-2026-10-12.md) | Shared pointer token escaping, escaped keys, map sizes, and issue-order checks. |
 | [Map uniqueness speed](docs/map-unique-speed-2026-10-12.md) | Pointer value timings, stack buffers, size boundaries, and nil behavior. |
 | [Current Velo comparison](docs/current-comparison-2026-09-26.md) | Fresh native and schema request measurements, feature limits, and next steps. |
