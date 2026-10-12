@@ -30,17 +30,27 @@ func (p pointerPath) keyed(expr string) pointerPath {
 }
 
 func (g *generator) pathExpression(p pointerPath) string {
-	var prefix, suffix string
+	var prefix, suffix, literal string
 	var indices, terms []string
-	paired, trailing := true, false
+	paired, trailing, mapPath := true, false, false
+	flushLiteral := func() {
+		if literal != "" {
+			terms = append(terms, strconv.Quote(literal))
+			literal = ""
+		}
+	}
 	for _, part := range p.parts {
 		switch {
 		case part.index:
 			paired = paired && !trailing && len(indices) < 2
 			indices = append(indices, part.expr)
-			terms = append(terms, `"/"`, "strconv.Itoa("+part.expr+")")
+			literal += "/"
+			flushLiteral()
+			terms = append(terms, "strconv.Itoa("+part.expr+")")
 		case part.expr != "":
 			paired = false
+			mapPath = true
+			flushLiteral()
 			terms = append(terms, part.expr)
 		default:
 			if len(indices) == 0 {
@@ -49,14 +59,18 @@ func (g *generator) pathExpression(p pointerPath) string {
 				suffix += part.literal
 				trailing = true
 			}
-			terms = append(terms, strconv.Quote(part.literal))
+			literal += part.literal
 		}
 	}
+	flushLiteral()
 	if paired && len(indices) == 2 {
 		return fmt.Sprintf("velo.PointerIndexPair(%q, %q, %s, %s)", prefix+"/", suffix, indices[0], indices[1])
 	}
 	if len(indices) > 0 {
 		g.needsIndex = true
+	}
+	if mapPath {
+		return "velo.JoinPointerPath(" + strings.Join(terms, ",") + ")"
 	}
 	if len(terms) == 0 {
 		return `""`

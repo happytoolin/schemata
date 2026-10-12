@@ -7,6 +7,40 @@ import (
 	"testing"
 )
 
+func TestJoinPointerPath(t *testing.T) {
+	for _, parts := range [][]string{
+		nil, {}, {""}, {"single"}, {"", "", ""},
+		{"/test1/", "badtestkey"}, {"/Levels/", "first", "/Items/", "item1", "/Code"},
+		{"/é/", "界", "/名"}, {"/a\xff/", "b\x00", "/c\xff"},
+	} {
+		if got, want := JoinPointerPath(parts...), strings.Join(parts, ""); got != want {
+			t.Fatalf("JoinPointerPath(%q)=%q, want %q", parts, got, want)
+		}
+	}
+	for _, size := range []int{0, 1, 15, 16, 17, 31, 32, 33, 63, 64, 65, 4096} {
+		text := strings.Repeat("x", size)
+		for _, split := range []int{0, size / 2, size} {
+			parts := []string{text[:split], "", text[split:]}
+			if got := JoinPointerPath(parts...); got != text {
+				t.Fatalf("length %d, split %d: %q, want %q", size, split, got, text)
+			}
+		}
+	}
+}
+
+func FuzzJoinPointerPath(f *testing.F) {
+	for _, size := range []int{0, 1, 15, 16, 17, 31, 32, 33, 63, 64, 65} {
+		f.Add(strings.Repeat("p", size), "", "/s")
+	}
+	f.Add("/é/", "界\xff", "/名\x00")
+	f.Fuzz(func(t *testing.T, prefix, key, suffix string) {
+		parts := []string{prefix, "", key, "", suffix}
+		if got, want := JoinPointerPath(parts...), strings.Join(parts, ""); got != want {
+			t.Fatalf("JoinPointerPath(%q)=%q, want %q", parts, got, want)
+		}
+	})
+}
+
 func TestPointerIndexPair(t *testing.T) {
 	maxInt := int(^uint(0) >> 1)
 	indices := []int{-maxInt - 1, -1, 0, 1, 9, 10, 99, 100, maxInt}
