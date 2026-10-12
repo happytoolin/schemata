@@ -104,6 +104,12 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 		g.line("for %s, %s := range %s {", key, value, expr)
 	} else if g.mode == "Check" {
 		g.line("for %s := range %s {", key, expr)
+	} else if !skipValue {
+		iterator := "OrderedMapEntries"
+		if kind(t.Key) == "bool" {
+			iterator = "BoolMapEntries"
+		}
+		g.line("for %s, %s := range velo.%s(%s) {", key, value, iterator, expr)
 	} else {
 		ordered := g.mapKeys(t, expr)
 		g.line("for _, %s := range %s {", key, ordered)
@@ -134,9 +140,6 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 	if skipValue {
 		g.line("}")
 		return nil
-	}
-	if g.mode != "Check" {
-		g.line("%s := %s[%s]", value, expr, key)
 	}
 	g.line("_ = %s", value)
 	if err := g.walk(t.Value, value, nextPath, values, parent, parentExpr, stack); err != nil {
