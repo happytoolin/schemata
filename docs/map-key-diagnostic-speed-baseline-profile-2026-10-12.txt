@@ -1,0 +1,44 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkUpstreamStructs/TestKeys/invalid/AllIssues/Velo         	53228871	        98.14 ns/op	      13 B/op	       0 allocs/op
+PASS
+File: velo-map-path-length-check-after.test
+Type: cpu
+Time: 2026-10-12 23:42:46 IST
+Duration: 5.35s, Total samples = 4.27s (79.78%)
+Showing nodes accounting for 3.57s, 83.61% of 4.27s total
+Dropped 49 nodes (cum <= 0.02s)
+Showing top 30 nodes out of 83
+      flat  flat%   sum%        cum   cum%
+     0.83s 19.44% 19.44%      1.14s 26.70%  internal/runtime/maps.(*Iter).Next
+     0.31s  7.26% 26.70%      0.31s  7.26%  runtime.madvise
+     0.30s  7.03% 33.72%      0.32s  7.49%  runtime.tryDeferToSpanScan
+     0.17s  3.98% 37.70%      1.32s 30.91%  github.com/happytoolin/velo.OrderedMapEntries[go.shape.int,go.shape.int].func1 (inline)
+     0.17s  3.98% 41.69%      3.15s 73.77%  github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured149).AppendIssues
+     0.14s  3.28% 44.96%      0.58s 13.58%  gcWriteBarrier
+     0.14s  3.28% 48.24%      3.29s 77.05%  github.com/happytoolin/velo/benchmarks/validator.benchmarkCaptured.func1
+     0.12s  2.81% 51.05%      1.55s 36.30%  github.com/happytoolin/velo.OrderedMapEntries[go.shape.string,go.shape.string].func1 (inline)
+     0.12s  2.81% 53.86%      0.50s 11.71%  github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured149).AppendIssues-range1
+     0.11s  2.58% 56.44%      0.11s  2.58%  internal/chacha8rand.block
+     0.11s  2.58% 59.02%      0.11s  2.58%  runtime.kevent
+     0.10s  2.34% 61.36%      0.45s 10.54%  internal/runtime/maps.(*Iter).Init
+     0.10s  2.34% 63.70%      0.43s 10.07%  runtime.wbBufFlush1
+     0.09s  2.11% 65.81%      0.44s 10.30%  runtime.concatstrings
+     0.09s  2.11% 67.92%      0.14s  3.28%  runtime.rand
+     0.08s  1.87% 69.79%      0.13s  3.04%  runtime.markrootSpans
+     0.06s  1.41% 71.19%      0.11s  2.58%  github.com/happytoolin/velo.CachedIssuePath
+     0.06s  1.41% 72.60%      0.40s  9.37%  github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured149).AppendIssues-range2
+     0.06s  1.41% 74.00%      0.21s  4.92%  internal/runtime/maps.rand
+     0.05s  1.17% 75.18%      0.05s  1.17%  internal/chacha8rand.(*State).Next (inline)
+     0.05s  1.17% 76.35%      0.24s  5.62%  runtime.gcBgMarkWorker.func2
+     0.04s  0.94% 77.28%      0.04s  0.94%  internal/runtime/maps.(*ctrlGroup).get (inline)
+     0.04s  0.94% 78.22%      0.04s  0.94%  runtime.mapaccess2_fast64
+     0.04s  0.94% 79.16%      0.04s  0.94%  runtime.memequal
+     0.04s  0.94% 80.09%      0.04s  0.94%  runtime.memmove
+     0.03s   0.7% 80.80%      0.03s   0.7%  cmpbody
+     0.03s   0.7% 81.50%      0.08s  1.87%  runtime.(*gcControllerState).assignWaitingGCWorker
+     0.03s   0.7% 82.20%      0.03s   0.7%  runtime.acquirem (inline)
+     0.03s   0.7% 82.90%      0.03s   0.7%  runtime.execute
+     0.03s   0.7% 83.61%      0.29s  6.79%  runtime.mallocgc
