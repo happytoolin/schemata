@@ -12,9 +12,9 @@ The case report matches the preceding report exactly. All 1,685 inputs retain th
 
 Five samples per binary, with serial alternating before/after order and GOMAXPROCS=1. Complete struct and map groups use 500ms samples. Individual cases, map sizes, and key inputs use 100ms samples. The workstation is not CPU pinned. Sample ranges are not latency percentiles.
 
-The captured invalid `TestKeys` group improves from 188.5 to 164.5 ns, or 1.15×. Reported memory drops from 53 to 26 B/op. Its two repeated-path inputs drop from four allocations to two. The six individual repeated-path cases improve by 1.18–1.24×. Their sample ranges do not overlap. Invalid map `gt` improves from 59.83 to 52.54 ns, or 1.14×.
+The captured invalid `TestKeys` group improves from 188.5 to 164.5 ns, or 1.15×. Reported memory drops from 53 to 26 B/op. Its two repeated-path inputs drop from four allocations to two. The six individual repeated-path cases improve by 1.18 to 1.24×. Their sample ranges do not overlap. Invalid map `gt` improves from 59.83 to 52.54 ns, or 1.14×.
 
-Go reports whole-number allocation counts for a cycling group. The invalid `TestKeys` group cycles one zero-allocation input and two inputs with path allocations. Its reported 2 → 1 allocs/op represents per-input averages of 8/3 → 4/3. The map `gt` group reports zero allocs/op despite some inputs allocating. Individual case rows show the exact per-input counts.
+Go reports whole-number allocation counts for a cycling group. The invalid `TestKeys` group cycles one zero-allocation input and two inputs with path allocations. Its reported allocation count falls from 2 to 1 per operation. The per-input averages fall from 8/3 to 4/3. The map `gt` group reports zero allocs/op despite some inputs allocating. Individual case rows show the exact per-input counts.
 
 Valid controls, map size controls, and the other complete struct groups have overlapping sample ranges. Two small `Check` controls have slower medians with nonoverlapping ranges: `TestKeys:11850:run-7` rises from 1.786 to 1.845 ns, and `TestKeys:11913:run-5` rises from 1.804 to 1.844 ns. The change does not emit path reuse in `Check`. These measurements do not establish a cause. All samples remain in the evidence.
 
@@ -177,4 +177,10 @@ Paired raw logs, summaries, and source/binary hashes are stored as `bench-map-pa
 
 The runtime library has no added statements or dependencies. This change adds generator code and an example fixture. It does not reduce total Go source lines. Generated key and value paths keep the same acceptance, first-error order, sorted traversal, and issue limits.
 
-The full 1,536-row matrix refresh is running. The prior [published matrix](upstream-matrix.md) remains available until all five samples per row finish.
+## Full matrix refresh
+
+The [published matrix](upstream-matrix.md) now uses this change. The refresh has 7,680 samples and 1,536 medians, with five samples per row. Its 371 benchmark input groups match the preceding matrix exactly. The case records, fixed differences, and coverage counts also match.
+
+The fresh complete struct measurements put invalid `TestInterfaceErrValidation/AllIssues` first at 172.3 ns. Invalid `TestThreeLevelNestedStructs/AllIssues` is 160.1 ns. Invalid `TestKeys/AllIssues` is 155.6 ns. The slowest standalone validation group is invalid `Maps/dive/AllIssues` at 94.91 ns.
+
+The full refresh uses 100ms samples and is a separate experiment from the paired 500ms group measurements. Use the paired measurements to assess this change. Use the fresh matrix to select the next case. Its raw log, summary, and hashes are `bench-upstream-map-paths-2026-10-12.{txt,json,environment.json}`.
