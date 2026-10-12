@@ -3606,7 +3606,7 @@ func (v *MapEntries) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 8+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst, "/values/", veloIssuePart0)
 				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+2][len(dst)+1].Path) == 8+len(veloIssuePart0) {
+				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 8+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 8+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], "/values/", veloIssuePart0)
 				}
 				if veloIssuePath == "" {
@@ -3627,7 +3627,7 @@ func (v *MapEntries) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 8+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst, "/values/", veloIssuePart0)
 				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+2][len(dst)+1].Path) == 8+len(veloIssuePart0) {
+				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 8+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 8+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], "/values/", veloIssuePart0)
 				}
 				if veloIssuePath == "" {
@@ -3807,7 +3807,7 @@ func (v *MapEntryRules) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 9+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst, "/scalars/", veloIssuePart0)
 				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+2][len(dst)+1].Path) == 9+len(veloIssuePart0) {
+				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 9+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 9+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], "/scalars/", veloIssuePart0)
 				}
 				if veloIssuePath == "" {
@@ -3829,7 +3829,7 @@ func (v *MapEntryRules) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 9+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst, "/scalars/", veloIssuePart0)
 				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+2][len(dst)+1].Path) == 9+len(veloIssuePart0) {
+				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 9+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 9+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], "/scalars/", veloIssuePart0)
 				}
 				if veloIssuePath == "" {
@@ -3849,7 +3849,7 @@ func (v *MapEntryRules) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 9+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst, "/scalars/", veloIssuePart0)
 				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+2][len(dst)+1].Path) == 9+len(veloIssuePart0) {
+				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 9+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 9+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], "/scalars/", veloIssuePart0)
 				}
 				if veloIssuePath == "" {
@@ -3874,7 +3874,7 @@ func (v *MapEntryRules) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 10+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst, "/pointers/", veloIssuePart0)
 				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+2][len(dst)+1].Path) == 10+len(veloIssuePart0) {
+				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 10+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 10+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], "/pointers/", veloIssuePart0)
 				}
 				if veloIssuePath == "" {
@@ -3895,7 +3895,7 @@ func (v *MapEntryRules) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 10+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst, "/pointers/", veloIssuePart0)
 				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+2][len(dst)+1].Path) == 10+len(veloIssuePart0) {
+				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 10+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 10+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], "/pointers/", veloIssuePart0)
 				}
 				if veloIssuePath == "" {
@@ -3936,7 +3936,7 @@ func (v *MapEntryRules) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 8+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst, "/slices/", veloIssuePart0)
 				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+2][len(dst)+1].Path) == 8+len(veloIssuePart0) {
+				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 8+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 8+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], "/slices/", veloIssuePart0)
 				}
 				if veloIssuePath == "" {
@@ -3957,7 +3957,7 @@ func (v *MapEntryRules) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 8+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst, "/slices/", veloIssuePart0)
 				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+2][len(dst)+1].Path) == 8+len(veloIssuePart0) {
+				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 8+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 8+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], "/slices/", veloIssuePart0)
 				}
 				if veloIssuePath == "" {
@@ -4664,7 +4664,7 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 6+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst, "/text/", veloIssuePart0)
 				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+2][len(dst)+1].Path) == 6+len(veloIssuePart0) {
+				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 6+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 6+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], "/text/", veloIssuePart0)
 				}
 				if veloIssuePath == "" {
@@ -4685,7 +4685,7 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 6+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst, "/text/", veloIssuePart0)
 				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+2][len(dst)+1].Path) == 6+len(veloIssuePart0) {
+				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 6+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 6+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], "/text/", veloIssuePart0)
 				}
 				if veloIssuePath == "" {
@@ -4709,7 +4709,7 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 9+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst, "/integer/", veloIssuePart0)
 				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+2][len(dst)+1].Path) == 9+len(veloIssuePart0) {
+				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 9+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 9+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], "/integer/", veloIssuePart0)
 				}
 				if veloIssuePath == "" {
@@ -4730,7 +4730,7 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 9+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst, "/integer/", veloIssuePart0)
 				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+2][len(dst)+1].Path) == 9+len(veloIssuePart0) {
+				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 9+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 9+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], "/integer/", veloIssuePart0)
 				}
 				if veloIssuePath == "" {
@@ -4754,7 +4754,7 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 6+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst, "/long/", veloIssuePart0)
 				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+2][len(dst)+1].Path) == 6+len(veloIssuePart0) {
+				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 6+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 6+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], "/long/", veloIssuePart0)
 				}
 				if veloIssuePath == "" {
@@ -4775,7 +4775,7 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 6+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst, "/long/", veloIssuePart0)
 				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+2][len(dst)+1].Path) == 6+len(veloIssuePart0) {
+				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 6+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 6+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], "/long/", veloIssuePart0)
 				}
 				if veloIssuePath == "" {
@@ -4799,7 +4799,7 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 10+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst, "/duration/", veloIssuePart0)
 				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+2][len(dst)+1].Path) == 10+len(veloIssuePart0) {
+				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 10+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 10+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], "/duration/", veloIssuePart0)
 				}
 				if veloIssuePath == "" {
@@ -4820,7 +4820,7 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 10+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst, "/duration/", veloIssuePart0)
 				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+2][len(dst)+1].Path) == 10+len(veloIssuePart0) {
+				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 10+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 10+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], "/duration/", veloIssuePart0)
 				}
 				if veloIssuePath == "" {
@@ -4844,7 +4844,7 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 9+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst, "/boolean/", veloIssuePart0)
 				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+2][len(dst)+1].Path) == 9+len(veloIssuePart0) {
+				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 9+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 9+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], "/boolean/", veloIssuePart0)
 				}
 				if veloIssuePath == "" {
@@ -4865,7 +4865,7 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 9+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst, "/boolean/", veloIssuePart0)
 				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+2][len(dst)+1].Path) == 9+len(veloIssuePart0) {
+				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 9+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 9+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], "/boolean/", veloIssuePart0)
 				}
 				if veloIssuePath == "" {
@@ -4938,7 +4938,7 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 8+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst, "/nested/", veloIssuePart0)
 				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+2][len(dst)+1].Path) == 8+len(veloIssuePart0) {
+				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 8+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 8+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], "/nested/", veloIssuePart0)
 				}
 				if veloIssuePath == "" {
@@ -4959,7 +4959,7 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 8+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst, "/nested/", veloIssuePart0)
 				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+2][len(dst)+1].Path) == 8+len(veloIssuePart0) {
+				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 8+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 8+len(veloIssuePart0) {
 					veloIssuePath = velo.CachedIssuePath(dst[:len(dst)+1], "/nested/", veloIssuePart0)
 				}
 				if veloIssuePath == "" {
