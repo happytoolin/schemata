@@ -12,13 +12,13 @@ One initial 4 KB key-rule control has a 2.52% slower AllIssues median with separ
 
 All four modules pass generation, normal tests, race checks, and vet. The importer and generated source checks pass. Both native binaries pass the upstream and map-value unit checks. Fuzz counts are 331,794 for modes, 388,110 for maps, 315,608 for times, and 41,810 for entry ordering. All 1,685 case records match PR #7 exactly. The 22 acceptance differences and four issue-list differences remain unchanged. Coverage is 708 of 725 runtime statements, or 97.66%. All 47 new statements are covered. See the [check output](three-map-values-checks-2026-10-12.txt).
 
-Existing generated files have 1,831 fewer lines. Including the runtime helpers, generator layout checks, tests, and new fixture code, tracked Go code has 555 fewer lines than the baseline. The runtime helpers infer imported value types, so generated files need no new model imports.
+Existing generated files have 1,834 fewer lines. Including the runtime helpers, generator layout checks, tests, and new fixture code, tracked Go code has 555 fewer lines than the baseline. The runtime helpers infer imported value types, so generated files need no new model imports.
 
 The paired evidence contains 337 pairs, 674 medians, and 3,370 samples. Five alternating serial samples per binary use GOMAXPROCS=1. Target runs use 500ms and one-second samples. The focused run uses two-second samples. Other controls use 100ms. Correctness, generation, and fuzz checks finish before timing. The workstation is not CPU pinned. Ranges are sample ranges, not latency percentiles. Every timing environment matches the final code hashes.
 
 The before binary overlays baseline generation. The added small, 32-byte, and 4 KB fixture models are generated with a sealed baseline generator. Both binaries share the same fixture source and benchmark code. New runtime helpers are unused by before generated code. See the [build evidence](three-map-values-overlay-evidence-2026-10-12.json).
 
-The full [coverage and speed matrix](upstream-matrix.md) refresh is in progress. The published matrix remains at PR #7 until that run completes.
+The full [coverage and speed matrix](upstream-matrix.md) uses this final code. Its 7,680 samples produce 1,536 five-sample medians. All 371 benchmark input groups match the previous matrix exactly. Source hashes, the pinned upstream module, runtime coverage profiles, and case reports pass the matrix builder gates. Acceptance and issue differences remain 22 and four. The two slowest invalid complete diagnostics are nested maps at 140.8 ns and Keys at 138.9 ns. See the [raw full samples](bench-upstream-three-map-values-2026-10-12.txt), [medians](bench-upstream-three-map-values-2026-10-12.json), and [environment](bench-upstream-three-map-values-2026-10-12.environment.json).
 
 ## Structs
 
