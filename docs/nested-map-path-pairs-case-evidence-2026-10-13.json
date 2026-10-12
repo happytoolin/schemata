@@ -30,5 +30,13 @@
     "before": "eb7834e92742a4ce92f8c5295f5c9917f6168970f90b427668bcc1963bf4dd04",
     "after": "bd991b4623632d615040bb139baf57d22ff74725a61dccb22a60e62289a586d3"
   },
-  "existing_runtime_function_bodies_identical": true
+  "existing_runtime_function_bodies_identical": true,
+  "full_matrix": {
+    "samples": 7680,
+    "medians": 1536,
+    "benchmark_input_groups": 371,
+    "benchmark_input_groups_identical": true,
+    "acceptance_differences_identical": true,
+    "issue_differences_identical": true
+  }
 }

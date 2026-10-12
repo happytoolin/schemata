@@ -82,4 +82,22 @@ The large-key Check cases and boundary size-eight Validate/AllIssues cases have 
 - large-copy-repeat: [samples](bench-nested-map-path-pairs-large-copy-repeat-2026-10-13.txt), [medians](bench-nested-map-path-pairs-large-copy-repeat-2026-10-13.json), [environment](bench-nested-map-path-pairs-large-copy-repeat-2026-10-13.environment.json).
 - boundary-repeat: [samples](bench-nested-map-path-pairs-boundary-repeat-2026-10-13.txt), [medians](bench-nested-map-path-pairs-boundary-repeat-2026-10-13.json), [environment](bench-nested-map-path-pairs-boundary-repeat-2026-10-13.environment.json).
 
-The full matrix rebuild follows this paired decision.
+
+## Full matrix
+
+Invalid nested complete diagnostics is 84.56 ns in this full run, range 81.57 to 88.02 ns, with zero reported bytes and allocations. This is a current matrix value; the paired runs support the change's speed claim.
+
+The full [coverage and speed matrix](upstream-matrix.md) is updated. All 7,680 samples produce 1,536 medians. All 371 input groups match PR #19. The builder verifies source hashes, captured records, coverage profiles, and the pinned upstream module. All 1,685 captured records and the existing acceptance and issue difference lists remain unchanged. Runtime coverage is 754/771 statements, or 97.80%, with the same 17 uncovered statements. Valid mixed map-key complete diagnostics is 14.77 ns, with zero bytes and allocations. Its range is 14.61 to 14.9 ns. Invalid is 91.04 ns, range 87.32 to 101.4 ns, with 8 reported bytes and 0 reported allocations. Mixed-input allocation counts use integer rounding. Some invalid input calls still allocate. See [full samples](bench-upstream-nested-map-path-pairs-2026-10-13.txt), [medians](bench-upstream-nested-map-path-pairs-2026-10-13.json), and [environment](bench-upstream-nested-map-path-pairs-2026-10-13.environment.json).
+
+| Next slowest case | Velo ns | Bytes | Allocations | Range ns |
+| --- | ---: | ---: | ---: | --- |
+| `BenchmarkUpstreamStructs/TestKeys/invalid/AllIssues/Velo` | 91.04 | 8 | 0 | 87.32 to 101.4 |
+| `BenchmarkUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo` | 84.56 | 0 | 0 | 81.57 to 88.02 |
+| `BenchmarkUpstreamStructs/TestMapDiveValidation/invalid/AllIssues/Velo` | 81.69 | 10 | 0 | 81.18 to 84.75 |
+| `BenchmarkUpstreamMaps/dive/invalid/AllIssues/Velo` | 78.35 | 16 | 0 | 76.63 to 80.39 |
+| `BenchmarkUpstreamStructs/TestMapStructFallbackWithKeysOnly/invalid/AllIssues/Velo` | 68.96 | 16 | 1 | 67.61 to 69.75 |
+| `BenchmarkUpstreamStructs/TestMapNestedEmptyStructs/invalid/AllIssues/Velo` | 66.63 | 0 | 0 | 65.52 to 67.2 |
+| `BenchmarkUpstreamStructs/TestThreeLevelNestedStructs/valid/AllIssues/Velo` | 66.35 | 0 | 0 | 66.1 to 67.95 |
+| `BenchmarkUpstreamStructs/TestMapStructWithKeyAndValueValidation/invalid/AllIssues/Velo` | 59.25 | 0 | 0 | 57.21 to 59.4 |
+
+These medians select the next profile target. Full-matrix medians are not a second before-and-after comparison. The paired runs establish separate faster ranges for invalid nested diagnostics. Valid nested ranges overlap. All longer control repeats overlap. The earlier higher medians, initial separate costs, and high samples remain timing limits.
