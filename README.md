@@ -522,6 +522,7 @@ Further comparisons include checkout and partial-update requests, JSON Schema li
 | [Email and HTTP URL speed](docs/address-speed-2026-10-12.md) | Paired address timings, input tradeoffs, coverage, and parser parity checks. |
 | [Invalid email syntax speed](docs/email-reject-speed-2026-10-12.md) | Parser rejection costs, paired address inputs, and unchanged acceptance. |
 | [Sorted map key buffers](docs/map-buffer-speed-2026-10-12.md) | Paired map timings, map sizes, allocations, and issue-order checks. |
+| [Paired slice index paths](docs/index-path-speed-2026-10-12.md) | Nested slice diagnostics, typed path parts, index boundaries, and paired timings. |
 | [Diagnostic path speed](docs/path-speed-2026-10-12.md) | Shared pointer token escaping, escaped keys, map sizes, and issue-order checks. |
 | [Map uniqueness speed](docs/map-unique-speed-2026-10-12.md) | Pointer value timings, stack buffers, size boundaries, and nil behavior. |
 | [Current Velo comparison](docs/current-comparison-2026-09-26.md) | Fresh native and schema request measurements, feature limits, and next steps. |

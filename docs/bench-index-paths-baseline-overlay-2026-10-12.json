@@ -1,0 +1,14 @@
+{
+  "before_commit": "922f5fb",
+  "before_source_sha256": {
+    "benchmarks/approaches/models/velo.gen.go": "a57ccc29216e50ed967b35416eae4b8173c3baa7886c69594951dbaf910bb927",
+    "benchmarks/validator/upstream/velo.gen.go": "530f82accfb16f714cdf4f75201374247b17cf61ac0cbf4cc790ef5c4433b1d9",
+    "examples/consumer/shared/velo.gen.go": "ec9ef20d2a8fd3acc8f691721548d76525eb63d61d6f634ca52dcf812804d5a6",
+    "examples/consumer/velo.gen.go": "46332618d6196faa453dcd1e22b349430f09dfbf5eff3aa4cb524c8ce1fc76b1",
+    "examples/requests/velo.gen.go": "b2c263e5ac836389e1740d2e4d5bb164db021400cee66b834042c6e9e6b06e0b",
+    "examples/rules/velo.gen.go": "00ea250aebe190152371e05a98387e2622a5a0fc0439e74d99144292bd9b64f2",
+    "path.go": "dd819eefe32cf31ff8cd8602ca4abf86a9c04c046b614b2eaa9f8f0350f58ea0"
+  },
+  "shared_benchmark": "benchmarks/validator/index_paths_bench_test.go",
+  "shared_benchmark_sha256": "7e3e76fc6c986cfc12d180767482d6a85afc378c3d0eeab750ffce88cd5be826"
+}

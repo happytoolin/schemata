@@ -1,0 +1,91 @@
+{"date_utc": "2026-10-12T02:57:24.148755+00:00", "before_commit": "922f5fb", "go_version": "go version go1.27.1 darwin/arm64", "gomaxprocs": 1, "samples": 5, "benchtime": "500ms", "bench": "^BenchmarkUpstreamRules$/^gt$/^(valid|invalid)$/^(Check|AllIssues)$/^Velo$", "working_directory": "/Users/pacific/Developer/velo/benchmarks/validator", "order": "alternating before/after binaries, serial", "binary_sha256": {"Before": "8f8deb69a48a584d29f1249172731bb2d793f535c89fcf85c3588ea2e38aa66d", "After": "76f5bcb4f486b9496bd76a95918501cd9ed6b07c29af2dedf47017efaf118a71"}}
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeUpstreamRules/gt/invalid/Check/Velo         	100511130	         5.824 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamRules/gt/invalid/AllIssues/Velo     	 6523898	        92.75 ns/op	      41 B/op	       2 allocs/op
+BenchmarkBeforeUpstreamRules/gt/valid/Check/Velo           	100000000	         5.047 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamRules/gt/valid/AllIssues/Velo       	97667504	         6.179 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterUpstreamRules/gt/invalid/Check/Velo         	99537564	         5.045 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/gt/invalid/AllIssues/Velo     	 7518883	        80.62 ns/op	      41 B/op	       2 allocs/op
+BenchmarkAfterUpstreamRules/gt/valid/Check/Velo           	100000000	         5.005 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/gt/valid/AllIssues/Velo       	97800180	         6.136 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterUpstreamRules/gt/invalid/Check/Velo         	100000000	         5.041 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/gt/invalid/AllIssues/Velo     	 7440464	        81.76 ns/op	      41 B/op	       2 allocs/op
+BenchmarkAfterUpstreamRules/gt/valid/Check/Velo           	100000000	         5.063 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/gt/valid/AllIssues/Velo       	98558580	         6.162 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeUpstreamRules/gt/invalid/Check/Velo         	100000000	         5.064 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamRules/gt/invalid/AllIssues/Velo     	 6596713	        91.62 ns/op	      41 B/op	       2 allocs/op
+BenchmarkBeforeUpstreamRules/gt/valid/Check/Velo           	100000000	         5.093 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamRules/gt/valid/AllIssues/Velo       	97372958	         6.152 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeUpstreamRules/gt/invalid/Check/Velo         	100000000	         5.086 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamRules/gt/invalid/AllIssues/Velo     	 6524258	        93.19 ns/op	      41 B/op	       2 allocs/op
+BenchmarkBeforeUpstreamRules/gt/valid/Check/Velo           	100000000	         5.175 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamRules/gt/valid/AllIssues/Velo       	97082791	         6.708 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterUpstreamRules/gt/invalid/Check/Velo         	100000000	         5.085 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/gt/invalid/AllIssues/Velo     	 7286865	        82.63 ns/op	      41 B/op	       2 allocs/op
+BenchmarkAfterUpstreamRules/gt/valid/Check/Velo           	100000000	         5.055 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/gt/valid/AllIssues/Velo       	97646983	         6.176 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterUpstreamRules/gt/invalid/Check/Velo         	100000000	         5.367 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/gt/invalid/AllIssues/Velo     	 7629955	        81.91 ns/op	      41 B/op	       2 allocs/op
+BenchmarkAfterUpstreamRules/gt/valid/Check/Velo           	100000000	         5.024 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/gt/valid/AllIssues/Velo       	97879281	         6.126 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeUpstreamRules/gt/invalid/Check/Velo         	100000000	         5.048 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamRules/gt/invalid/AllIssues/Velo     	 6469749	        91.13 ns/op	      41 B/op	       2 allocs/op
+BenchmarkBeforeUpstreamRules/gt/valid/Check/Velo           	100000000	         5.009 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamRules/gt/valid/AllIssues/Velo       	98599752	         6.112 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeUpstreamRules/gt/invalid/Check/Velo         	100000000	         5.058 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamRules/gt/invalid/AllIssues/Velo     	 6469086	        93.49 ns/op	      41 B/op	       2 allocs/op
+BenchmarkBeforeUpstreamRules/gt/valid/Check/Velo           	100000000	         5.007 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeUpstreamRules/gt/valid/AllIssues/Velo       	99390536	         6.133 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterUpstreamRules/gt/invalid/Check/Velo         	100000000	         5.033 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/gt/invalid/AllIssues/Velo     	 7535167	        80.89 ns/op	      41 B/op	       2 allocs/op
+BenchmarkAfterUpstreamRules/gt/valid/Check/Velo           	100000000	         5.069 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterUpstreamRules/gt/valid/AllIssues/Velo       	99245322	         6.094 ns/op	       0 B/op	       0 allocs/op
+PASS

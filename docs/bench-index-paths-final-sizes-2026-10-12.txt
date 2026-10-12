@@ -1,0 +1,491 @@
+{"date_utc": "2026-10-12T02:59:58.325484+00:00", "before_commit": "922f5fb", "go_version": "go version go1.27.1 darwin/arm64", "gomaxprocs": 1, "samples": 5, "benchtime": "100ms", "bench": "^BenchmarkNestedIndexPaths$", "working_directory": "/Users/pacific/Developer/velo/benchmarks/validator", "order": "alternating before/after binaries, serial", "binary_sha256": {"Before": "8f8deb69a48a584d29f1249172731bb2d793f535c89fcf85c3588ea2e38aa66d", "After": "76f5bcb4f486b9496bd76a95918501cd9ed6b07c29af2dedf47017efaf118a71"}}
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeNestedIndexPaths/0_0/valid/Check         	58586598	         2.092 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_0/valid/AllIssues     	36585834	         3.261 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_0/invalid/Check       	64870719	         1.788 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_0/invalid/AllIssues   	 3750062	        31.85 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_9/valid/Check         	24744390	         4.931 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_9/valid/AllIssues     	10364259	        11.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_9/invalid/Check       	24241812	         4.785 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_9/invalid/AllIssues   	 2885930	        41.22 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/9_9/valid/Check         	14789708	         8.047 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/9_9/valid/AllIssues     	 7570539	        15.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/9_9/invalid/Check       	16819874	         7.421 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/9_9/invalid/AllIssues   	 2567245	        46.77 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_10/valid/Check        	22719385	         5.289 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_10/valid/AllIssues    	 9577683	        12.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_10/invalid/Check      	23525569	         5.282 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_10/invalid/AllIssues  	 2730908	        41.54 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/10_10/valid/Check       	12901317	         8.517 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/10_10/valid/AllIssues   	 7191459	        16.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/10_10/invalid/Check     	14693487	         8.154 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/10_10/invalid/AllIssues 	 2535616	        58.32 ns/op	      24 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/valid/Check        	 1304367	        87.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/valid/AllIssues    	 1038872	       112.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/invalid/Check      	 2646226	        45.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/invalid/AllIssues  	  827419	       144.9 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/valid/Check       	 1356933	        88.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/valid/AllIssues   	  747973	       160.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/invalid/Check     	 1417136	        85.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/invalid/AllIssues 	  636463	       197.6 ns/op	      24 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_100/valid/Check       	 3002200	        39.95 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_100/valid/AllIssues   	 1000000	       112.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_100/invalid/Check     	 2628192	        45.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_100/invalid/AllIssues 	  806790	       155.3 ns/op	      27 B/op	       2 allocs/op
+BenchmarkBeforeNestedIndexPaths/100_100/valid/Check     	 1438243	        83.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/100_100/valid/AllIssues 	  743359	       162.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/100_100/invalid/Check   	 1324600	        90.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/100_100/invalid/AllIssues         	  559255	       220.5 ns/op	      30 B/op	       3 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_1024/valid/Check                	  300889	       397.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_1024/valid/AllIssues            	  114531	      1047 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_1024/invalid/Check              	  294348	       400.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_1024/invalid/AllIssues          	  111073	      1166 ns/op	      28 B/op	       2 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/valid/Check             	  140005	       771.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/valid/AllIssues         	   75937	      1584 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/invalid/Check           	  158996	       759.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/invalid/AllIssues       	   73424	      1630 ns/op	      32 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterNestedIndexPaths/0_0/valid/Check         	59710166	         2.009 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_0/valid/AllIssues     	36335194	         3.260 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_0/invalid/Check       	66651262	         1.901 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_0/invalid/AllIssues   	 4402074	        27.10 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/0_9/valid/Check         	24475225	         4.867 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_9/valid/AllIssues     	10560126	        11.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_9/invalid/Check       	25028025	         4.789 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_9/invalid/AllIssues   	 3360363	        35.74 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/9_9/valid/Check         	13215373	         8.405 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/9_9/valid/AllIssues     	 7699381	        15.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/9_9/invalid/Check       	16169690	         7.100 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/9_9/invalid/AllIssues   	 2919064	        40.86 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/0_10/valid/Check        	22742347	         5.297 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_10/valid/AllIssues    	 9598656	        12.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_10/invalid/Check      	23794963	         5.106 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_10/invalid/AllIssues  	 2916284	        41.81 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/10_10/valid/Check       	13115409	         8.778 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/10_10/valid/AllIssues   	 6371116	        17.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/10_10/invalid/Check     	15397940	         7.739 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/10_10/invalid/AllIssues 	 2526836	        47.16 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/valid/Check        	 2732556	        44.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/valid/AllIssues    	 1000000	       109.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/invalid/Check      	 3079389	        39.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/invalid/AllIssues  	  843312	       152.8 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/valid/Check       	 1569534	        76.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/valid/AllIssues   	  740340	       161.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/invalid/Check     	 1547029	        77.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/invalid/AllIssues 	  624051	       196.7 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/0_100/valid/Check       	 2693450	        44.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_100/valid/AllIssues   	 1000000	       109.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_100/invalid/Check     	 2699844	        44.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_100/invalid/AllIssues 	  803794	       165.8 ns/op	      27 B/op	       2 allocs/op
+BenchmarkAfterNestedIndexPaths/100_100/valid/Check     	 1574540	        76.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/100_100/valid/AllIssues 	  744012	       162.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/100_100/invalid/Check   	 1543438	        77.90 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/100_100/invalid/AllIssues         	  549660	       221.9 ns/op	      30 B/op	       3 allocs/op
+BenchmarkAfterNestedIndexPaths/0_1024/valid/Check                	  304664	       395.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_1024/valid/AllIssues            	  114086	      1046 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_1024/invalid/Check              	  298497	       393.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_1024/invalid/AllIssues          	  110455	      1090 ns/op	      28 B/op	       2 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/valid/Check             	  151975	       794.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/valid/AllIssues         	   75505	      1590 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/invalid/Check           	  149761	       799.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/invalid/AllIssues       	   73076	      1646 ns/op	      32 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterNestedIndexPaths/0_0/valid/Check         	56846751	         2.087 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_0/valid/AllIssues     	35986497	         3.305 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_0/invalid/Check       	56634949	         1.895 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_0/invalid/AllIssues   	 4350900	        27.47 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/0_9/valid/Check         	24775471	         4.916 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_9/valid/AllIssues     	10314890	        11.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_9/invalid/Check       	25145149	         4.818 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_9/invalid/AllIssues   	 3244305	        36.49 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/9_9/valid/Check         	14043368	         8.126 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/9_9/valid/AllIssues     	 7749518	        15.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/9_9/invalid/Check       	14634145	         7.478 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/9_9/invalid/AllIssues   	 2998365	        40.54 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/0_10/valid/Check        	22997682	         5.294 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_10/valid/AllIssues    	 9571666	        12.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_10/invalid/Check      	23436739	         5.116 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_10/invalid/AllIssues  	 2869185	        41.33 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/10_10/valid/Check       	12534381	         8.690 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/10_10/valid/AllIssues   	 6122474	        17.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/10_10/invalid/Check     	14416216	         7.997 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/10_10/invalid/AllIssues 	 2529019	        46.77 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/valid/Check        	 2694128	        44.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/valid/AllIssues    	 1000000	       111.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/invalid/Check      	 3048686	        39.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/invalid/AllIssues  	  842942	       146.9 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/valid/Check       	 1568826	        76.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/valid/AllIssues   	  711866	       161.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/invalid/Check     	 1515424	        80.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/invalid/AllIssues 	  623781	       199.9 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/0_100/valid/Check       	 2705167	        44.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_100/valid/AllIssues   	 1000000	       110.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_100/invalid/Check     	 2601016	        45.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_100/invalid/AllIssues 	  809511	       162.3 ns/op	      27 B/op	       2 allocs/op
+BenchmarkAfterNestedIndexPaths/100_100/valid/Check     	 1531244	        78.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/100_100/valid/AllIssues 	  743896	       161.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/100_100/invalid/Check   	 1539879	        78.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/100_100/invalid/AllIssues         	  573681	       220.7 ns/op	      30 B/op	       3 allocs/op
+BenchmarkAfterNestedIndexPaths/0_1024/valid/Check                	  304471	       394.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_1024/valid/AllIssues            	  114075	      1057 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_1024/invalid/Check              	  295936	       398.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_1024/invalid/AllIssues          	  109857	      1093 ns/op	      28 B/op	       2 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/valid/Check             	  147352	       808.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/valid/AllIssues         	   74402	      1629 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/invalid/Check           	  152308	       794.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/invalid/AllIssues       	   73219	      1652 ns/op	      32 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeNestedIndexPaths/0_0/valid/Check         	59028508	         2.014 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_0/valid/AllIssues     	37216029	         3.275 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_0/invalid/Check       	65180479	         1.900 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_0/invalid/AllIssues   	 3644551	        33.06 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_9/valid/Check         	24152766	         4.893 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_9/valid/AllIssues     	10298697	        11.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_9/invalid/Check       	24899710	         4.774 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_9/invalid/AllIssues   	 2939614	        40.71 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/9_9/valid/Check         	14939386	         7.886 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/9_9/valid/AllIssues     	 7720868	        15.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/9_9/invalid/Check       	16029474	         7.520 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/9_9/invalid/AllIssues   	 2568733	        46.37 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_10/valid/Check        	23034468	         5.355 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_10/valid/AllIssues    	 9515721	        12.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_10/invalid/Check      	23324938	         5.148 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_10/invalid/AllIssues  	 2929701	        40.83 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/10_10/valid/Check       	14354710	         8.805 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/10_10/valid/AllIssues   	 7115151	        16.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/10_10/invalid/Check     	14789708	         7.950 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/10_10/invalid/AllIssues 	 2587377	        47.09 ns/op	      24 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/valid/Check        	 2760794	        43.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/valid/AllIssues    	 1000000	       109.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/invalid/Check      	 2641333	        45.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/invalid/AllIssues  	  862921	       146.8 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/valid/Check       	 1362631	        87.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/valid/AllIssues   	  732283	       161.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/invalid/Check     	 1416307	        84.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/invalid/AllIssues 	  628628	       193.6 ns/op	      24 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_100/valid/Check       	 3062440	        39.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_100/valid/AllIssues   	 1000000	       111.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_100/invalid/Check     	 2695404	        44.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_100/invalid/AllIssues 	  818972	       163.4 ns/op	      27 B/op	       2 allocs/op
+BenchmarkBeforeNestedIndexPaths/100_100/valid/Check     	 1419080	        84.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/100_100/valid/AllIssues 	  744186	       162.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/100_100/invalid/Check   	 1345972	        89.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/100_100/invalid/AllIssues         	  571927	       217.2 ns/op	      30 B/op	       3 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_1024/valid/Check                	  303483	       395.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_1024/valid/AllIssues            	  114746	      1048 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_1024/invalid/Check              	  305200	       399.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_1024/invalid/AllIssues          	  111342	      1085 ns/op	      28 B/op	       2 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/valid/Check             	  157561	       762.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/valid/AllIssues         	   74827	      1594 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/invalid/Check           	  156673	       759.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/invalid/AllIssues       	   73519	      1627 ns/op	      32 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeNestedIndexPaths/0_0/valid/Check         	58701234	         2.005 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_0/valid/AllIssues     	36497737	         3.455 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_0/invalid/Check       	67493157	         1.794 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_0/invalid/AllIssues   	 3766039	        31.59 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_9/valid/Check         	24828445	         4.885 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_9/valid/AllIssues     	10368625	        11.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_9/invalid/Check       	25289554	         4.821 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_9/invalid/AllIssues   	 2930733	        40.63 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/9_9/valid/Check         	14988134	         8.176 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/9_9/valid/AllIssues     	 7706241	        15.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/9_9/invalid/Check       	16123702	         7.421 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/9_9/invalid/AllIssues   	 2573802	        46.78 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_10/valid/Check        	22526572	         5.303 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_10/valid/AllIssues    	 9504070	        12.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_10/invalid/Check      	23108586	         5.213 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_10/invalid/AllIssues  	 2888343	        41.07 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/10_10/valid/Check       	14424159	         8.808 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/10_10/valid/AllIssues   	 7167316	        16.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/10_10/invalid/Check     	12620230	         8.307 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/10_10/invalid/AllIssues 	 2570498	        47.11 ns/op	      24 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/valid/Check        	 2666229	        44.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/valid/AllIssues    	 1000000	       109.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/invalid/Check      	 2641872	        45.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/invalid/AllIssues  	  862068	       145.1 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/valid/Check       	 1334564	        89.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/valid/AllIssues   	  743743	       161.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/invalid/Check     	 1415089	        84.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/invalid/AllIssues 	  643444	       194.2 ns/op	      24 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_100/valid/Check       	 3044235	        39.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_100/valid/AllIssues   	 1000000	       109.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_100/invalid/Check     	 2691417	        46.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_100/invalid/AllIssues 	  682141	       157.0 ns/op	      27 B/op	       2 allocs/op
+BenchmarkBeforeNestedIndexPaths/100_100/valid/Check     	 1442840	        83.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/100_100/valid/AllIssues 	  736309	       163.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/100_100/invalid/Check   	 1336285	        90.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/100_100/invalid/AllIssues         	  572610	       218.1 ns/op	      30 B/op	       3 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_1024/valid/Check                	  304971	       395.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_1024/valid/AllIssues            	  115377	      1044 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_1024/invalid/Check              	  302035	       401.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_1024/invalid/AllIssues          	  110970	      1090 ns/op	      28 B/op	       2 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/valid/Check             	  156808	       763.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/valid/AllIssues         	   75675	      1588 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/invalid/Check           	  154831	       769.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/invalid/AllIssues       	   73245	      1640 ns/op	      32 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterNestedIndexPaths/0_0/valid/Check         	58581820	         2.017 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_0/valid/AllIssues     	37189593	         3.433 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_0/invalid/Check       	66875652	         1.802 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_0/invalid/AllIssues   	 4438129	        27.02 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/0_9/valid/Check         	24795093	         4.937 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_9/valid/AllIssues     	10406653	        11.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_9/invalid/Check       	25138344	         4.844 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_9/invalid/AllIssues   	 3097873	        37.25 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/9_9/valid/Check         	13749444	         8.091 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/9_9/valid/AllIssues     	 7642946	        15.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/9_9/invalid/Check       	16938784	         7.399 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/9_9/invalid/AllIssues   	 2891571	        41.44 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/0_10/valid/Check        	22328176	         5.405 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_10/valid/AllIssues    	 9447267	        12.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_10/invalid/Check      	23109516	         5.201 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_10/invalid/AllIssues  	 2868982	        41.86 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/10_10/valid/Check       	13960251	         8.790 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/10_10/valid/AllIssues   	 6946152	        17.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/10_10/invalid/Check     	14770670	         8.137 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/10_10/invalid/AllIssues 	 2502291	        48.00 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/valid/Check        	 2676693	        44.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/valid/AllIssues    	 1000000	       111.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/invalid/Check      	 2998587	        42.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/invalid/AllIssues  	  846486	       148.6 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/valid/Check       	 1540149	        78.06 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/valid/AllIssues   	  723872	       167.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/invalid/Check     	 1520361	        78.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/invalid/AllIssues 	  612961	       199.6 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/0_100/valid/Check       	 2658177	        44.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_100/valid/AllIssues   	 1000000	       113.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_100/invalid/Check     	 2629468	        45.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_100/invalid/AllIssues 	  775443	       160.9 ns/op	      27 B/op	       2 allocs/op
+BenchmarkAfterNestedIndexPaths/100_100/valid/Check     	 1503726	        79.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/100_100/valid/AllIssues 	  726282	       166.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/100_100/invalid/Check   	 1491404	        80.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/100_100/invalid/AllIssues         	  558908	       227.0 ns/op	      30 B/op	       3 allocs/op
+BenchmarkAfterNestedIndexPaths/0_1024/valid/Check                	  299871	       402.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_1024/valid/AllIssues            	  112696	      1065 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_1024/invalid/Check              	  299896	       402.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_1024/invalid/AllIssues          	  108666	      1103 ns/op	      28 B/op	       2 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/valid/Check             	  149450	       812.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/valid/AllIssues         	   74156	      1619 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/invalid/Check           	  149048	       808.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/invalid/AllIssues       	   71798	      1678 ns/op	      32 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterNestedIndexPaths/0_0/valid/Check         	59023630	         2.088 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_0/valid/AllIssues     	35484145	         3.317 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_0/invalid/Check       	65003937	         1.826 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_0/invalid/AllIssues   	 4374093	        28.46 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/0_9/valid/Check         	24286375	         5.060 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_9/valid/AllIssues     	10318068	        11.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_9/invalid/Check       	24817959	         4.817 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_9/invalid/AllIssues   	 3217671	        37.20 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/9_9/valid/Check         	14352493	         8.173 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/9_9/valid/AllIssues     	 7600188	        15.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/9_9/invalid/Check       	16677958	         7.124 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/9_9/invalid/AllIssues   	 2908352	        41.34 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/0_10/valid/Check        	21358012	         5.416 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_10/valid/AllIssues    	 9439713	        12.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_10/invalid/Check      	23113776	         5.197 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_10/invalid/AllIssues  	 2904247	        41.39 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/10_10/valid/Check       	14428279	         8.434 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/10_10/valid/AllIssues   	 6977284	        17.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/10_10/invalid/Check     	14054881	         8.079 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/10_10/invalid/AllIssues 	 2468830	        48.61 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/valid/Check        	 2695828	        44.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/valid/AllIssues    	 1000000	       111.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/invalid/Check      	 3010854	        39.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/invalid/AllIssues  	  847282	       148.7 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/valid/Check       	 1554505	        77.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/valid/AllIssues   	  736855	       163.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/invalid/Check     	 1529695	        78.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/invalid/AllIssues 	  610777	       200.5 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/0_100/valid/Check       	 2626684	        45.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_100/valid/AllIssues   	 1000000	       112.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_100/invalid/Check     	 2641852	        45.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_100/invalid/AllIssues 	  771043	       160.3 ns/op	      27 B/op	       2 allocs/op
+BenchmarkAfterNestedIndexPaths/100_100/valid/Check     	 1498102	        80.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/100_100/valid/AllIssues 	  726300	       166.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/100_100/invalid/Check   	 1512076	        79.46 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/100_100/invalid/AllIssues         	  555404	       226.7 ns/op	      30 B/op	       3 allocs/op
+BenchmarkAfterNestedIndexPaths/0_1024/valid/Check                	  302164	       399.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_1024/valid/AllIssues            	  113407	      1061 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_1024/invalid/Check              	  301314	       397.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_1024/invalid/AllIssues          	  108109	      1107 ns/op	      28 B/op	       2 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/valid/Check             	  149463	       803.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/valid/AllIssues         	   74516	      1614 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/invalid/Check           	  148036	       807.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/invalid/AllIssues       	   72312	      1666 ns/op	      32 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeNestedIndexPaths/0_0/valid/Check         	59026069	         2.048 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_0/valid/AllIssues     	36255145	         3.302 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_0/invalid/Check       	65352073	         1.826 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_0/invalid/AllIssues   	 3742699	        32.39 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_9/valid/Check         	24175065	         4.982 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_9/valid/AllIssues     	10260465	        11.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_9/invalid/Check       	25194421	         4.813 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_9/invalid/AllIssues   	 2903643	        40.97 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/9_9/valid/Check         	13843956	         8.132 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/9_9/valid/AllIssues     	 7646619	        15.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/9_9/invalid/Check       	17096858	         7.220 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/9_9/invalid/AllIssues   	 2551519	        47.07 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_10/valid/Check        	22325755	         5.376 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_10/valid/AllIssues    	 9303526	        12.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_10/invalid/Check      	23059924	         5.205 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_10/invalid/AllIssues  	 2938038	        40.58 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/10_10/valid/Check       	13902163	         8.599 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/10_10/valid/AllIssues   	 7055001	        16.99 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/10_10/invalid/Check     	14664996	         8.332 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/10_10/invalid/AllIssues 	 2402235	        49.01 ns/op	      24 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/valid/Check        	 2679609	        44.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/valid/AllIssues    	 1000000	       110.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/invalid/Check      	 2606392	        45.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/invalid/AllIssues  	  864111	       145.7 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/valid/Check       	 1335547	        89.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/valid/AllIssues   	  739389	       176.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/invalid/Check     	 1370985	        88.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/invalid/AllIssues 	  551850	       200.0 ns/op	      24 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_100/valid/Check       	 3010202	        39.96 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_100/valid/AllIssues   	 1000000	       110.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_100/invalid/Check     	 2684293	        44.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_100/invalid/AllIssues 	  798778	       159.9 ns/op	      27 B/op	       2 allocs/op
+BenchmarkBeforeNestedIndexPaths/100_100/valid/Check     	 1399524	        85.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/100_100/valid/AllIssues 	  725952	       164.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/100_100/invalid/Check   	 1320462	        90.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/100_100/invalid/AllIssues         	  544351	       221.7 ns/op	      30 B/op	       3 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_1024/valid/Check                	  301551	       400.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_1024/valid/AllIssues            	  113913	      1055 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_1024/invalid/Check              	  298822	       404.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_1024/invalid/AllIssues          	  110338	      1100 ns/op	      28 B/op	       2 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/valid/Check             	  156296	       768.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/valid/AllIssues         	   74096	      1613 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/invalid/Check           	  155036	       772.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/invalid/AllIssues       	   71992	      1649 ns/op	      32 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeNestedIndexPaths/0_0/valid/Check         	58945117	         2.028 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_0/valid/AllIssues     	36336570	         3.361 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_0/invalid/Check       	65161330	         1.838 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_0/invalid/AllIssues   	 3698010	        32.66 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_9/valid/Check         	23614302	         5.011 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_9/valid/AllIssues     	10217149	        11.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_9/invalid/Check       	24712968	         4.801 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_9/invalid/AllIssues   	 2838324	        42.63 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/9_9/valid/Check         	14360460	         8.287 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/9_9/valid/AllIssues     	 7644001	        15.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/9_9/invalid/Check       	15285729	         7.261 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/9_9/invalid/AllIssues   	 2569760	        46.47 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_10/valid/Check        	22045822	         5.415 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_10/valid/AllIssues    	 9427198	        12.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_10/invalid/Check      	23035945	         5.185 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_10/invalid/AllIssues  	 2907783	        41.49 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/10_10/valid/Check       	13594908	         8.654 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/10_10/valid/AllIssues   	 7036196	        17.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/10_10/invalid/Check     	14923902	         8.002 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/10_10/invalid/AllIssues 	 2522546	        48.32 ns/op	      24 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/valid/Check        	 2683488	        44.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/valid/AllIssues    	 1000000	       110.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/invalid/Check      	 2612239	        45.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_99/invalid/AllIssues  	  840016	       146.8 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/valid/Check       	 1348669	        89.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/valid/AllIssues   	  741121	       163.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/invalid/Check     	 1397436	        85.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/99_99/invalid/AllIssues 	  632577	       198.0 ns/op	      24 B/op	       1 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_100/valid/Check       	 3034593	        39.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_100/valid/AllIssues   	 1000000	       112.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_100/invalid/Check     	 2651030	        45.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_100/invalid/AllIssues 	  789364	       160.5 ns/op	      27 B/op	       2 allocs/op
+BenchmarkBeforeNestedIndexPaths/100_100/valid/Check     	 1395031	        86.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/100_100/valid/AllIssues 	  708172	       165.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/100_100/invalid/Check   	 1323924	        90.62 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/100_100/invalid/AllIssues         	  560463	       222.9 ns/op	      30 B/op	       3 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_1024/valid/Check                	  304474	       400.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_1024/valid/AllIssues            	  113293	      1064 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_1024/invalid/Check              	  298120	       404.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/0_1024/invalid/AllIssues          	  108829	      1112 ns/op	      28 B/op	       2 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/valid/Check             	  156582	       775.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/valid/AllIssues         	   74733	      1617 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/invalid/Check           	  154868	       774.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBeforeNestedIndexPaths/1024_1024/invalid/AllIssues       	   72498	      1654 ns/op	      32 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterNestedIndexPaths/0_0/valid/Check         	58931859	         2.037 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_0/valid/AllIssues     	36210018	         3.929 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_0/invalid/Check       	54500020	         1.943 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_0/invalid/AllIssues   	 4247737	        28.32 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/0_9/valid/Check         	24002601	         5.048 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_9/valid/AllIssues     	10283031	        11.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_9/invalid/Check       	23762964	         4.820 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_9/invalid/AllIssues   	 3264169	        36.33 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/9_9/valid/Check         	14712944	         8.122 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/9_9/valid/AllIssues     	 7716338	        15.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/9_9/invalid/Check       	13678071	         7.388 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/9_9/invalid/AllIssues   	 2868376	        42.36 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/0_10/valid/Check        	22003878	         5.432 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_10/valid/AllIssues    	 9448602	        12.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_10/invalid/Check      	23368275	         5.131 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_10/invalid/AllIssues  	 2802160	        42.25 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/10_10/valid/Check       	14336702	         8.616 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/10_10/valid/AllIssues   	 7006020	        17.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/10_10/invalid/Check     	12476984	         8.106 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/10_10/invalid/AllIssues 	 2534775	        47.32 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/valid/Check        	 2709225	        44.62 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/valid/AllIssues    	 1000000	       110.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/invalid/Check      	 3083726	        39.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_99/invalid/AllIssues  	  855385	       145.7 ns/op	      16 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/valid/Check       	 1572820	        76.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/valid/AllIssues   	  739047	       161.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/invalid/Check     	 1552299	        77.20 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/99_99/invalid/AllIssues 	  638694	       206.5 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAfterNestedIndexPaths/0_100/valid/Check       	 2719563	        43.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_100/valid/AllIssues   	 1000000	       109.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_100/invalid/Check     	 2633527	        45.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_100/invalid/AllIssues 	  791925	       157.9 ns/op	      27 B/op	       2 allocs/op
+BenchmarkAfterNestedIndexPaths/100_100/valid/Check     	 1532330	        78.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/100_100/valid/AllIssues 	  732060	       164.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/100_100/invalid/Check   	 1534046	        78.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/100_100/invalid/AllIssues         	  565992	       220.8 ns/op	      30 B/op	       3 allocs/op
+BenchmarkAfterNestedIndexPaths/0_1024/valid/Check                	  309055	       393.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_1024/valid/AllIssues            	  114070	      1043 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_1024/invalid/Check              	  309819	       393.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/0_1024/invalid/AllIssues          	  110648	      1089 ns/op	      28 B/op	       2 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/valid/Check             	  152625	       798.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/valid/AllIssues         	   74850	      1617 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/invalid/Check           	  148359	       813.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAfterNestedIndexPaths/1024_1024/invalid/AllIssues       	   74166	      1626 ns/op	      32 B/op	       3 allocs/op
+PASS
