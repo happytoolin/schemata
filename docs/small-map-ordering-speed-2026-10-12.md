@@ -20,7 +20,7 @@ No paired control has a slower median with nonoverlapping ranges. Reported alloc
 
 ## Correctness and coverage
 
-All four modules pass generation, normal tests, race checks, and vet. The upstream importer and deterministic generation checks pass. Baseline, one-key guard, and final native binaries pass the upstream unit checks. Final mode, map, and time fuzz runs pass. See the [check output](small-map-sort-checks-2026-10-12.txt).
+All four modules pass generation, normal tests, race checks, and vet. The upstream importer and deterministic generation checks pass. Baseline, one-key guard, and final native binaries pass the upstream unit checks. Final mode, map, and time fuzz runs pass with 314,755, 350,651, and 324,055 executions. See the [check output](small-map-sort-checks-2026-10-12.txt).
 
 All 1,685 imported case records match the accepted report exactly. There are still 22 acceptance differences and four issue-list differences. Runtime statement coverage stays 661 of 678 statements, or 97.49%. The generator and generated models are outside this runtime coverage percentage.
 
@@ -28,7 +28,7 @@ All 1,685 imported case records match the accepted report exactly. There are sti
 
 The baseline overlays the accepted runtime path and all six generated sources. The incremental baseline overlays the one-key guard sources. Final comparisons use the same size benchmark harness, including two-entry and three-entry maps. Each environment file records binary hashes, full candidate Go source hashes, duration, and order. See the [overlay evidence](small-map-sort-overlay-evidence-2026-10-12.json).
 
-The complete full-matrix refresh is running from the final source. Paired evidence contains 196 groups, 392 medians, and 1,960 raw samples, including the first one-key guard. Each median has five samples.
+The [full matrix](upstream-matrix.md) is refreshed from final source. It contains 7,680 raw samples and 1,536 five-sample medians. All 371 same-input groups retain their case IDs. Every full-matrix and paired candidate source hash matches. The slowest current complete case is invalid `TestThreeLevelNestedStructs/AllIssues` at 154.6 ns; invalid Keys is 151.9 ns. These full-run timings are a separate snapshot. Use the paired repeat above for the speedup claim. Paired evidence contains 196 groups, 392 medians, and 1,960 raw samples, including the first one-key guard. Each median has five samples.
 
 ### Initial one-key guard
 
