@@ -268,7 +268,13 @@ func (v *Captured10) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			if v.Errs[veloIndex4][veloIndex5] != nil {
 				if v.Errs[veloIndex4][veloIndex5] != nil {
 					if !(len(v.Errs[veloIndex4][veloIndex5].Name) > 0) {
-						dst = append(dst, velo.Issue{Path: velo.ReusePointerIndexPair(dst, "/Errs/", "/Name", veloIndex4, veloIndex5), Rule: "required"})
+						var veloIssuePath string
+						if len(dst) < cap(dst) && uint(veloIndex4) < 10 && uint(veloIndex5) < 10 {
+							veloIssuePath = velo.ReusePointerIndexPair(dst, "/Errs/", "/Name", veloIndex4, veloIndex5)
+						} else {
+							veloIssuePath = velo.PointerIndexPair("/Errs/", "/Name", veloIndex4, veloIndex5)
+						}
+						dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
 						if limit > 0 && len(dst)-start >= limit {
 							return dst
 						}
@@ -1370,7 +1376,13 @@ func (v *Captured11) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		for veloIndex11 := range v.Errs[veloIndex10] {
 			_ = veloIndex11
 			if !(v.Errs[veloIndex10][veloIndex11] != nil) {
-				dst = append(dst, velo.Issue{Path: velo.ReusePointerIndexPair(dst, "/Errs/", "", veloIndex10, veloIndex11), Rule: "required"})
+				var veloIssuePath string
+				if len(dst) < cap(dst) && uint(veloIndex10) < 10 && uint(veloIndex11) < 10 {
+					veloIssuePath = velo.ReusePointerIndexPair(dst, "/Errs/", "", veloIndex10, veloIndex11)
+				} else {
+					veloIssuePath = velo.PointerIndexPair("/Errs/", "", veloIndex10, veloIndex11)
+				}
+				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -28695,7 +28707,13 @@ func (v *Captured5) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		for veloIndex224 := range v.Errs[veloIndex223] {
 			_ = veloIndex224
 			if !(len(v.Errs[veloIndex223][veloIndex224]) > 0) {
-				dst = append(dst, velo.Issue{Path: velo.ReusePointerIndexPair(dst, "/Errs/", "", veloIndex223, veloIndex224), Rule: "required"})
+				var veloIssuePath string
+				if len(dst) < cap(dst) && uint(veloIndex223) < 10 && uint(veloIndex224) < 10 {
+					veloIssuePath = velo.ReusePointerIndexPair(dst, "/Errs/", "", veloIndex223, veloIndex224)
+				} else {
+					veloIssuePath = velo.PointerIndexPair("/Errs/", "", veloIndex223, veloIndex224)
+				}
+				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -31073,7 +31091,13 @@ func (v *Captured7) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		for veloIndex230 := range v.Errs[veloIndex229] {
 			_ = veloIndex230
 			if !(len(v.Errs[veloIndex229][veloIndex230].Name) > 0) {
-				dst = append(dst, velo.Issue{Path: velo.ReusePointerIndexPair(dst, "/Errs/", "/Name", veloIndex229, veloIndex230), Rule: "required"})
+				var veloIssuePath string
+				if len(dst) < cap(dst) && uint(veloIndex229) < 10 && uint(veloIndex230) < 10 {
+					veloIssuePath = velo.ReusePointerIndexPair(dst, "/Errs/", "/Name", veloIndex229, veloIndex230)
+				} else {
+					veloIssuePath = velo.PointerIndexPair("/Errs/", "/Name", veloIndex229, veloIndex230)
+				}
+				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -32178,7 +32202,13 @@ func (v *Captured8) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			_ = veloIndex236
 			if v.Errs[veloIndex235][veloIndex236] != nil {
 				if !(len(v.Errs[veloIndex235][veloIndex236].Name) > 0) {
-					dst = append(dst, velo.Issue{Path: velo.ReusePointerIndexPair(dst, "/Errs/", "/Name", veloIndex235, veloIndex236), Rule: "required"})
+					var veloIssuePath string
+					if len(dst) < cap(dst) && uint(veloIndex235) < 10 && uint(veloIndex236) < 10 {
+						veloIssuePath = velo.ReusePointerIndexPair(dst, "/Errs/", "/Name", veloIndex235, veloIndex236)
+					} else {
+						veloIssuePath = velo.PointerIndexPair("/Errs/", "/Name", veloIndex235, veloIndex236)
+					}
+					dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
 					if limit > 0 && len(dst)-start >= limit {
 						return dst
 					}
@@ -33236,14 +33266,26 @@ func (v *Captured9) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		for veloIndex242 := range v.Errs[veloIndex241] {
 			_ = veloIndex242
 			if !(v.Errs[veloIndex241][veloIndex242] != nil) {
-				dst = append(dst, velo.Issue{Path: velo.ReusePointerIndexPair(dst, "/Errs/", "", veloIndex241, veloIndex242), Rule: "required"})
+				var veloIssuePath string
+				if len(dst) < cap(dst) && uint(veloIndex241) < 10 && uint(veloIndex242) < 10 {
+					veloIssuePath = velo.ReusePointerIndexPair(dst, "/Errs/", "", veloIndex241, veloIndex242)
+				} else {
+					veloIssuePath = velo.PointerIndexPair("/Errs/", "", veloIndex241, veloIndex242)
+				}
+				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
 			}
 			if v.Errs[veloIndex241][veloIndex242] != nil {
 				if !(len(v.Errs[veloIndex241][veloIndex242].Name) > 0) {
-					dst = append(dst, velo.Issue{Path: velo.ReusePointerIndexPair(dst, "/Errs/", "/Name", veloIndex241, veloIndex242), Rule: "required"})
+					var veloIssuePath string
+					if len(dst) < cap(dst) && uint(veloIndex241) < 10 && uint(veloIndex242) < 10 {
+						veloIssuePath = velo.ReusePointerIndexPair(dst, "/Errs/", "/Name", veloIndex241, veloIndex242)
+					} else {
+						veloIssuePath = velo.PointerIndexPair("/Errs/", "/Name", veloIndex241, veloIndex242)
+					}
+					dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
 					if limit > 0 && len(dst)-start >= limit {
 						return dst
 					}
@@ -36698,7 +36740,13 @@ func (v *Rule017) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		for veloIndex266 := range v.Value[veloIndex265] {
 			_ = veloIndex266
 			if !(len(v.Value[veloIndex265][veloIndex266]) > 0) {
-				dst = append(dst, velo.Issue{Path: velo.ReusePointerIndexPair(dst, "/value/", "", veloIndex265, veloIndex266), Rule: "required"})
+				var veloIssuePath string
+				if len(dst) < cap(dst) && uint(veloIndex265) < 10 && uint(veloIndex266) < 10 {
+					veloIssuePath = velo.ReusePointerIndexPair(dst, "/value/", "", veloIndex265, veloIndex266)
+				} else {
+					veloIssuePath = velo.PointerIndexPair("/value/", "", veloIndex265, veloIndex266)
+				}
+				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -36858,7 +36906,13 @@ func (v *Rule020) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		for veloIndex272 := range v.Value[veloIndex271] {
 			_ = veloIndex272
 			if !(len(v.Value[veloIndex271][veloIndex272].Name) > 0) {
-				dst = append(dst, velo.Issue{Path: velo.ReusePointerIndexPair(dst, "/value/", "/Name", veloIndex271, veloIndex272), Rule: "required"})
+				var veloIssuePath string
+				if len(dst) < cap(dst) && uint(veloIndex271) < 10 && uint(veloIndex272) < 10 {
+					veloIssuePath = velo.ReusePointerIndexPair(dst, "/value/", "/Name", veloIndex271, veloIndex272)
+				} else {
+					veloIssuePath = velo.PointerIndexPair("/value/", "/Name", veloIndex271, veloIndex272)
+				}
+				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -36958,7 +37012,13 @@ func (v *Rule022) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			_ = veloIndex278
 			if v.Value[veloIndex277][veloIndex278] != nil {
 				if !(len(v.Value[veloIndex277][veloIndex278].Name) > 0) {
-					dst = append(dst, velo.Issue{Path: velo.ReusePointerIndexPair(dst, "/value/", "/Name", veloIndex277, veloIndex278), Rule: "required"})
+					var veloIssuePath string
+					if len(dst) < cap(dst) && uint(veloIndex277) < 10 && uint(veloIndex278) < 10 {
+						veloIssuePath = velo.ReusePointerIndexPair(dst, "/value/", "/Name", veloIndex277, veloIndex278)
+					} else {
+						veloIssuePath = velo.PointerIndexPair("/value/", "/Name", veloIndex277, veloIndex278)
+					}
+					dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
 					if limit > 0 && len(dst)-start >= limit {
 						return dst
 					}
@@ -37064,14 +37124,26 @@ func (v *Rule024) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		for veloIndex284 := range v.Value[veloIndex283] {
 			_ = veloIndex284
 			if !(v.Value[veloIndex283][veloIndex284] != nil) {
-				dst = append(dst, velo.Issue{Path: velo.ReusePointerIndexPair(dst, "/value/", "", veloIndex283, veloIndex284), Rule: "required"})
+				var veloIssuePath string
+				if len(dst) < cap(dst) && uint(veloIndex283) < 10 && uint(veloIndex284) < 10 {
+					veloIssuePath = velo.ReusePointerIndexPair(dst, "/value/", "", veloIndex283, veloIndex284)
+				} else {
+					veloIssuePath = velo.PointerIndexPair("/value/", "", veloIndex283, veloIndex284)
+				}
+				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
 			}
 			if v.Value[veloIndex283][veloIndex284] != nil {
 				if !(len(v.Value[veloIndex283][veloIndex284].Name) > 0) {
-					dst = append(dst, velo.Issue{Path: velo.ReusePointerIndexPair(dst, "/value/", "/Name", veloIndex283, veloIndex284), Rule: "required"})
+					var veloIssuePath string
+					if len(dst) < cap(dst) && uint(veloIndex283) < 10 && uint(veloIndex284) < 10 {
+						veloIssuePath = velo.ReusePointerIndexPair(dst, "/value/", "/Name", veloIndex283, veloIndex284)
+					} else {
+						veloIssuePath = velo.PointerIndexPair("/value/", "/Name", veloIndex283, veloIndex284)
+					}
+					dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
 					if limit > 0 && len(dst)-start >= limit {
 						return dst
 					}
@@ -37177,7 +37249,13 @@ func (v *Rule026) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			if v.Value[veloIndex289][veloIndex290] != nil {
 				if v.Value[veloIndex289][veloIndex290] != nil {
 					if !(len(v.Value[veloIndex289][veloIndex290].Name) > 0) {
-						dst = append(dst, velo.Issue{Path: velo.ReusePointerIndexPair(dst, "/value/", "/Name", veloIndex289, veloIndex290), Rule: "required"})
+						var veloIssuePath string
+						if len(dst) < cap(dst) && uint(veloIndex289) < 10 && uint(veloIndex290) < 10 {
+							veloIssuePath = velo.ReusePointerIndexPair(dst, "/value/", "/Name", veloIndex289, veloIndex290)
+						} else {
+							veloIssuePath = velo.PointerIndexPair("/value/", "/Name", veloIndex289, veloIndex290)
+						}
+						dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
 						if limit > 0 && len(dst)-start >= limit {
 							return dst
 						}
@@ -37274,7 +37352,13 @@ func (v *Rule028) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		for veloIndex296 := range v.Value[veloIndex295] {
 			_ = veloIndex296
 			if !(v.Value[veloIndex295][veloIndex296] != nil) {
-				dst = append(dst, velo.Issue{Path: velo.ReusePointerIndexPair(dst, "/value/", "", veloIndex295, veloIndex296), Rule: "required"})
+				var veloIssuePath string
+				if len(dst) < cap(dst) && uint(veloIndex295) < 10 && uint(veloIndex296) < 10 {
+					veloIssuePath = velo.ReusePointerIndexPair(dst, "/value/", "", veloIndex295, veloIndex296)
+				} else {
+					veloIssuePath = velo.PointerIndexPair("/value/", "", veloIndex295, veloIndex296)
+				}
+				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}

@@ -29,47 +29,62 @@ func (p pointerPath) keyed(expr string) pointerPath {
 	return pointerPath{parts: append(p.parts, pointerPart{literal: "/"}, pointerPart{expr: expr})}
 }
 
-func (g *generator) pathExpression(p pointerPath) string {
-	var prefix, suffix string
-	var indices, terms []string
-	paired, trailing := true, false
+type pointerExpression struct {
+	prefix, suffix string
+	indices, terms []string
+	paired         bool
+}
+
+func (p pointerPath) expression() pointerExpression {
+	x := pointerExpression{paired: true}
+	trailing := false
 	for _, part := range p.parts {
 		switch {
 		case part.index:
-			paired = paired && !trailing && len(indices) < 2
-			indices = append(indices, part.expr)
-			terms = append(terms, `"/"`, "strconv.Itoa("+part.expr+")")
+			x.paired = x.paired && !trailing && len(x.indices) < 2
+			x.indices = append(x.indices, part.expr)
+			x.terms = append(x.terms, `"/"`, "strconv.Itoa("+part.expr+")")
 		case part.expr != "":
-			paired = false
-			terms = append(terms, part.expr)
+			x.paired = false
+			x.terms = append(x.terms, part.expr)
 		default:
-			if len(indices) == 0 {
-				prefix += part.literal
+			if len(x.indices) == 0 {
+				x.prefix += part.literal
 			} else {
-				suffix += part.literal
+				x.suffix += part.literal
 				trailing = true
 			}
-			terms = append(terms, strconv.Quote(part.literal))
+			x.terms = append(x.terms, strconv.Quote(part.literal))
 		}
 	}
-	if paired && len(indices) == 2 {
-		if g.mode == "AppendIssues" {
-			return fmt.Sprintf("velo.ReusePointerIndexPair(dst, %q, %q, %s, %s)", prefix+"/", suffix, indices[0], indices[1])
-		}
-		return fmt.Sprintf("velo.PointerIndexPair(%q, %q, %s, %s)", prefix+"/", suffix, indices[0], indices[1])
+	return x
+}
+
+func (g *generator) pathExpression(p pointerPath) string {
+	x := p.expression()
+	if x.paired && len(x.indices) == 2 {
+		return fmt.Sprintf("velo.PointerIndexPair(%q, %q, %s, %s)", x.prefix+"/", x.suffix, x.indices[0], x.indices[1])
 	}
-	if len(indices) > 0 {
+	if len(x.indices) > 0 {
 		g.needsIndex = true
 	}
-	if len(terms) == 0 {
+	if len(x.terms) == 0 {
 		return `""`
 	}
-	return strings.Join(terms, "+")
+	return strings.Join(x.terms, "+")
 }
 
 func (g *generator) cachedIssuePath(p pointerPath, expr string) string {
 	if p.cache != "" {
 		return expr
+	}
+	x := p.expression()
+	if x.paired && len(x.indices) == 2 {
+		g.line("var veloIssuePath string")
+		g.line("if len(dst) < cap(dst) && uint(%s) < 10 && uint(%s) < 10 {", x.indices[0], x.indices[1])
+		g.line("veloIssuePath = velo.ReusePointerIndexPair(dst, %q, %q, %s, %s)", x.prefix+"/", x.suffix, x.indices[0], x.indices[1])
+		g.line("} else { veloIssuePath = %s }", expr)
+		return "veloIssuePath"
 	}
 	keys := 0
 	for _, part := range p.parts {
