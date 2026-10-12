@@ -1,0 +1,12 @@
+{
+  "baseline_commit": "8378d638466e80ee0923555e38f240b7fd6622f2",
+  "case_records_byte_identical": true,
+  "case_records": 1685,
+  "case_report_sha256": "5d51215e4e0c225e86514305217b4039e62f8831b16b3dcb03e1adfcdcfb89ca",
+  "native_Check_and_Validate_source_identical": 1204,
+  "existing_path_functions_source_identical": 2,
+  "root_covered": 724,
+  "root_statements": 741,
+  "new_runtime_helper": "ReuseIssuePath",
+  "before_binary_generated_source": "All generated files from PR #14 with the same new benchmark harness; the new helper is unused by baseline generated code."
+}

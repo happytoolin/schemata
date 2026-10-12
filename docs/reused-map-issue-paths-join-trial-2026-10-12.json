@@ -1,0 +1,178 @@
+{
+  "candidate": "64797dd",
+  "baseline": "8378d63",
+  "pairs": [
+    {
+      "group": "focus",
+      "name": "BenchmarkUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo",
+      "before_ns": 122.7,
+      "after_ns": 94.56,
+      "speedup": 1.2975888324873097,
+      "before_range": [
+        120.6,
+        126.7
+      ],
+      "after_range": [
+        90.97,
+        99.27
+      ],
+      "before_bytes": 32.0,
+      "after_bytes": 0.0,
+      "before_allocs": 1.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "focus",
+      "name": "BenchmarkUpstreamStructs/TestThreeLevelNestedStructs/valid/AllIssues/Velo",
+      "before_ns": 67.96,
+      "after_ns": 67.77,
+      "speedup": 1.0028036004131622,
+      "before_range": [
+        66.58,
+        70.09
+      ],
+      "after_range": [
+        66.39,
+        79.77
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "buffers",
+      "name": "BenchmarkNestedIssueBuffers/reused",
+      "before_ns": 121.0,
+      "after_ns": 87.0,
+      "speedup": 1.3908045977011494,
+      "before_range": [
+        113.8,
+        143.9
+      ],
+      "after_range": [
+        86.5,
+        97.45
+      ],
+      "before_bytes": 32.0,
+      "after_bytes": 0.0,
+      "before_allocs": 1.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "buffers",
+      "name": "BenchmarkNestedIssueBuffers/fresh",
+      "before_ns": 136.6,
+      "after_ns": 181.6,
+      "speedup": 0.7522026431718062,
+      "before_range": [
+        129.6,
+        195.2
+      ],
+      "after_range": [
+        171.5,
+        253.8
+      ],
+      "before_bytes": 64.0,
+      "after_bytes": 64.0,
+      "before_allocs": 2.0,
+      "after_allocs": 2.0
+    },
+    {
+      "group": "buffers",
+      "name": "BenchmarkNestedIssueBuffers/wrong_cache",
+      "before_ns": 127.7,
+      "after_ns": 159.0,
+      "speedup": 0.8031446540880504,
+      "before_range": [
+        118.5,
+        141.2
+      ],
+      "after_range": [
+        158.2,
+        189.2
+      ],
+      "before_bytes": 32.0,
+      "after_bytes": 32.0,
+      "before_allocs": 1.0,
+      "after_allocs": 1.0
+    },
+    {
+      "group": "buffers",
+      "name": "BenchmarkNestedIssueBuffers/changing_keys",
+      "before_ns": 130.7,
+      "after_ns": 160.5,
+      "speedup": 0.8143302180685358,
+      "before_range": [
+        120.4,
+        164.2
+      ],
+      "after_range": [
+        158.8,
+        162.5
+      ],
+      "before_bytes": 32.0,
+      "after_bytes": 32.0,
+      "before_allocs": 1.0,
+      "after_allocs": 1.0
+    },
+    {
+      "group": "buffers",
+      "name": "BenchmarkNestedIssueBuffers/prefix",
+      "before_ns": 128.6,
+      "after_ns": 87.18,
+      "speedup": 1.4751089699472355,
+      "before_range": [
+        119.3,
+        141.4
+      ],
+      "after_range": [
+        85.69,
+        87.69
+      ],
+      "before_bytes": 32.0,
+      "after_bytes": 0.0,
+      "before_allocs": 1.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "buffers",
+      "name": "BenchmarkNestedIssueBuffers/limit",
+      "before_ns": 119.2,
+      "after_ns": 80.58,
+      "speedup": 1.4792752544055598,
+      "before_range": [
+        116.2,
+        136.7
+      ],
+      "after_range": [
+        79.75,
+        92.88
+      ],
+      "before_bytes": 32.0,
+      "after_bytes": 0.0,
+      "before_allocs": 1.0,
+      "after_allocs": 0.0
+    },
+    {
+      "group": "buffers",
+      "name": "BenchmarkNestedIssueBuffers/negative_limit",
+      "before_ns": 3.273,
+      "after_ns": 3.098,
+      "speedup": 1.056488056810846,
+      "before_range": [
+        3.158,
+        3.651
+      ],
+      "after_range": [
+        3.074,
+        3.382
+      ],
+      "before_bytes": 0.0,
+      "after_bytes": 0.0,
+      "before_allocs": 0.0,
+      "after_allocs": 0.0
+    }
+  ],
+  "decision": "Revise fallback. Reused nested diagnostics improves 1.298x and removes one allocation. Fresh buffer median costs 32.9%, wrong cache costs 24.5%, changing keys costs 22.8%. Keep original concatenation on misses."
+}
