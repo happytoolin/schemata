@@ -534,6 +534,7 @@ Further comparisons include checkout and partial-update requests, JSON Schema li
 | [Small map iterator stop](docs/small-map-iterator-stop-speed-2026-10-12.md) | Known entry counts, iterator costs, coverage, and paired control repeats. |
 | [Direct index byte stores](docs/index-pair-byte-stores-speed-2026-10-12.md) | Short index paths, interface diagnostics, coverage, and paired controls. |
 | [Known map key counts](docs/map-key-count-speed-2026-10-12.md) | Empty maps, key collection, coverage, and paired control repeats. |
+| [Fixed map key Check speed](docs/fixed-map-key-checks-speed-2026-10-12.md) | One lookup for exact-key constraints, contract checks, and paired controls. |
 | [Diagnostic path speed](docs/path-speed-2026-10-12.md) | Shared pointer token escaping, escaped keys, map sizes, and issue-order checks. |
 | [Map uniqueness speed](docs/map-unique-speed-2026-10-12.md) | Pointer value timings, stack buffers, size boundaries, and nil behavior. |
 | [Current Velo comparison](docs/current-comparison-2026-09-26.md) | Fresh native and schema request measurements, feature limits, and next steps. |

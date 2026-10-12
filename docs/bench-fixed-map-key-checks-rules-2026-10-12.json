@@ -1,0 +1,149 @@
+{
+  "source": "bench-fixed-map-key-checks-rules-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeUpstreamRules/eq/invalid/Check/Velo",
+      "ns": 4.596,
+      "min_ns": 4.562,
+      "max_ns": 4.694,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamRules/eq/invalid/AllIssues/Velo",
+      "ns": 6.609,
+      "min_ns": 6.572,
+      "max_ns": 7.031,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamRules/eq/valid/Check/Velo",
+      "ns": 4.587,
+      "min_ns": 4.564,
+      "max_ns": 4.671,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamRules/eq/valid/AllIssues/Velo",
+      "ns": 5.714,
+      "min_ns": 5.699,
+      "max_ns": 5.862,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamRules/ne/invalid/Check/Velo",
+      "ns": 4.505,
+      "min_ns": 4.439,
+      "max_ns": 4.611,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamRules/ne/invalid/AllIssues/Velo",
+      "ns": 6.491,
+      "min_ns": 6.321,
+      "max_ns": 6.554,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamRules/ne/valid/Check/Velo",
+      "ns": 4.655,
+      "min_ns": 4.598,
+      "max_ns": 5.014,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamRules/ne/valid/AllIssues/Velo",
+      "ns": 5.744,
+      "min_ns": 5.724,
+      "max_ns": 5.817,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamRules/eq/invalid/Check/Velo",
+      "ns": 4.641,
+      "min_ns": 4.57,
+      "max_ns": 5.226,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamRules/eq/invalid/AllIssues/Velo",
+      "ns": 6.658,
+      "min_ns": 6.591,
+      "max_ns": 6.827,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamRules/eq/valid/Check/Velo",
+      "ns": 4.631,
+      "min_ns": 4.568,
+      "max_ns": 4.646,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamRules/eq/valid/AllIssues/Velo",
+      "ns": 5.791,
+      "min_ns": 5.709,
+      "max_ns": 5.816,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamRules/ne/invalid/Check/Velo",
+      "ns": 4.479,
+      "min_ns": 4.456,
+      "max_ns": 4.551,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamRules/ne/invalid/AllIssues/Velo",
+      "ns": 6.498,
+      "min_ns": 6.303,
+      "max_ns": 6.568,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamRules/ne/valid/Check/Velo",
+      "ns": 4.647,
+      "min_ns": 4.576,
+      "max_ns": 4.679,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamRules/ne/valid/AllIssues/Velo",
+      "ns": 5.835,
+      "min_ns": 5.768,
+      "max_ns": 6.03,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

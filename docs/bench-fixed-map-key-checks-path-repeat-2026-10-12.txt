@@ -1,0 +1,61 @@
+{"date_utc": "2026-10-12T13:22:05.333473+00:00", "before_commit": "186021530a84cc66ac70dac6f2f2a8f4d6cb8b54", "go_version": "go version go1.27.1 darwin/arm64", "gomaxprocs": 1, "samples": 5, "benchtime": "1s", "bench": "^BenchmarkMapPathKeys$/^invalid_utf8$/^AllIssues$", "working_directory": "/Users/pacific/Developer/velo/benchmarks/validator", "order": "alternating before/after binaries, serial", "binary_sha256": {"Before": "747c8f0761ecc4ff541c3e0dc5719cb61b753a5449a6865fa67704e01dd53803", "After": "42ff10b6d73306d1dd3152381a18aa58f1abe08d8795a99b4dd0bb485b8ddb9e"}}
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeMapPathKeys/invalid_utf8/AllIssues         	13310022	        95.49 ns/op	      24 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterMapPathKeys/invalid_utf8/AllIssues         	13928848	        85.60 ns/op	      24 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterMapPathKeys/invalid_utf8/AllIssues         	14943889	        83.83 ns/op	      24 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeMapPathKeys/invalid_utf8/AllIssues         	14377104	        84.36 ns/op	      24 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeMapPathKeys/invalid_utf8/AllIssues         	14542515	        84.68 ns/op	      24 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterMapPathKeys/invalid_utf8/AllIssues         	14704808	        85.55 ns/op	      24 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterMapPathKeys/invalid_utf8/AllIssues         	14263123	        86.49 ns/op	      24 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeMapPathKeys/invalid_utf8/AllIssues         	14134774	        86.25 ns/op	      24 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeMapPathKeys/invalid_utf8/AllIssues         	14392105	        85.84 ns/op	      24 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterMapPathKeys/invalid_utf8/AllIssues         	14333013	        87.08 ns/op	      24 B/op	       2 allocs/op
+PASS
