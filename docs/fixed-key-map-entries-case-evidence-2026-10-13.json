@@ -22,5 +22,13 @@
   "before_binary_sha256": "a0883078422231e6a7b19b727b7dafa638b88d7369037fd8441b7b9caed25278",
   "after_binary_sha256": "2320a18d62abb788ce01146442bad4055e97c4c44425992446d9cdbda54f6472",
   "length_only_control_method_source_identical": true,
-  "length_only_control_method_sha256": "5eaaf5435992d00ac53d72ea2f1e5e9e367f03f057ac957e8f7a94854997a9e1"
+  "length_only_control_method_sha256": "5eaaf5435992d00ac53d72ea2f1e5e9e367f03f057ac957e8f7a94854997a9e1",
+  "full_matrix": {
+    "samples": 7680,
+    "medians": 1536,
+    "benchmark_input_groups": 371,
+    "benchmark_input_groups_identical": true,
+    "acceptance_differences_identical": true,
+    "issue_differences_identical": true
+  }
 }
