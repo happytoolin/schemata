@@ -1,0 +1,77 @@
+{
+  "source": "bench-cached-map-issue-paths-empty-repeat-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/0/invalid_false/Validate",
+      "ns": 2.565,
+      "min_ns": 2.526,
+      "max_ns": 2.573,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large/0/invalid_false/AllIssues",
+      "ns": 2.616,
+      "min_ns": 2.586,
+      "max_ns": 2.647,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/0/invalid_false/Validate",
+      "ns": 2.56,
+      "min_ns": 2.524,
+      "max_ns": 2.605,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapValueCopies/large_key_rule/0/invalid_false/AllIssues",
+      "ns": 2.545,
+      "min_ns": 2.522,
+      "max_ns": 2.652,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/0/invalid_false/Validate",
+      "ns": 2.809,
+      "min_ns": 2.8,
+      "max_ns": 2.837,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large/0/invalid_false/AllIssues",
+      "ns": 2.554,
+      "min_ns": 2.511,
+      "max_ns": 2.586,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/0/invalid_false/Validate",
+      "ns": 2.542,
+      "min_ns": 2.52,
+      "max_ns": 2.577,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapValueCopies/large_key_rule/0/invalid_false/AllIssues",
+      "ns": 2.661,
+      "min_ns": 2.559,
+      "max_ns": 2.709,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

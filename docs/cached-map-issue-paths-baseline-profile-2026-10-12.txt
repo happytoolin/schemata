@@ -1,0 +1,32 @@
+File: velo-fixed-map-key-diagnostics-after.test
+Type: cpu
+Time: 2026-10-12 20:05:28 IST
+Duration: 4.79s, Total samples = 4.15s (86.64%)
+Showing nodes accounting for 3.64s, 87.71% of 4.15s total
+Dropped 44 nodes (cum <= 0.02s)
+Showing top 24 nodes out of 74
+      flat  flat%   sum%        cum   cum%
+     0.68s 16.39% 16.39%      0.78s 18.80%  internal/runtime/maps.(*Iter).Next
+     0.56s 13.49% 29.88%      0.56s 13.49%  runtime.kevent
+     0.33s  7.95% 37.83%      0.33s  7.95%  runtime.madvise
+     0.28s  6.75% 44.58%      0.88s 21.20%  runtime.concatstrings
+     0.19s  4.58% 49.16%      0.19s  4.58%  runtime.memmove
+     0.17s  4.10% 53.25%      1.40s 33.73%  github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured331).AppendIssues-range1-range1
+     0.17s  4.10% 57.35%      0.19s  4.58%  runtime.tryDeferToSpanScan
+     0.14s  3.37% 60.72%      0.14s  3.37%  internal/bytealg.IndexByteString
+     0.11s  2.65% 63.37%      0.11s  2.65%  github.com/happytoolin/velo.RuneLength
+     0.11s  2.65% 66.02%      0.49s 11.81%  internal/runtime/maps.(*Iter).Init
+     0.11s  2.65% 68.67%      0.16s  3.86%  runtime.rand
+     0.10s  2.41% 71.08%      2.24s 53.98%  github.com/happytoolin/velo.OrderedMapEntries[go.shape.string,go.shape.struct { Code string "json:\"Code\" validate:\"len=3\" velo:\"len=3\"" }].1 (inline)
+     0.10s  2.41% 73.49%      0.10s  2.41%  internal/chacha8rand.block
+     0.10s  2.41% 75.90%      0.35s  8.43%  runtime.mallocgcSmallNoScanSC4
+     0.09s  2.17% 78.07%      3.09s 74.46%  github.com/happytoolin/velo/benchmarks/validator.benchmarkCaptured.func1
+     0.06s  1.45% 79.52%      1.23s 29.64%  runtime.mapIterStart
+     0.05s  1.20% 80.72%      0.05s  1.20%  internal/chacha8rand.(*State).Next (inline)
+     0.05s  1.20% 81.93%      0.05s  1.20%  runtime.acquirem (inline)
+     0.05s  1.20% 83.13%      0.40s  9.64%  runtime.mallocgc
+     0.05s  1.20% 84.34%      0.26s  6.27%  runtime.wbBufFlush1
+     0.04s  0.96% 85.30%      0.04s  0.96%  cmpbody
+     0.04s  0.96% 86.27%      0.20s  4.82%  internal/runtime/maps.rand
+     0.03s  0.72% 86.99%      0.18s  4.34%  github.com/happytoolin/velo.EscapePointerToken
+     0.03s  0.72% 87.71%      2.99s 72.05%  github.com/happytoolin/velo/benchmarks/validator/upstream.(*Captured331).AppendIssues

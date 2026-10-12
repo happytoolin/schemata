@@ -224,6 +224,7 @@ The remaining helpers have these signatures:
 | `velo.RuneLength(s string) int` | Counts Unicode code points. Returns `-1` for invalid UTF-8. Does not normalize text or count grapheme clusters. |
 | `velo.EscapePointerToken(token string) string` | Escapes one JSON Pointer token. Replaces `~` with `~0` and `/` with `~1`. Preserves all other bytes. |
 | `velo.PointerIndexPair(prefix, suffix string, first, second int) string` | Formats `first/second` in decimal between prefix and suffix. The escaped prefix includes the separator before first. The escaped suffix follows second. |
+| `velo.CachedIssuePath(dst []Issue, parts ...string) string` | Returns the next unused destination slot's path when it matches all escaped fragments. Returns empty on a miss. Does not change the slice. |
 | `velo.Finite(value float64) bool` | Rejects NaN and positive or negative infinity. Used by the `finite` tag. |
 | `velo.Unique[T comparable](values []T) bool` | Checks uniqueness using Go equality without changing the slice. Small slices use pairwise comparisons; larger slices use a temporary map. |
 | `velo.UniqueMapValues[K, V comparable](values map[K]V) bool` | Checks uniqueness of values using Go equality. Zero or one entry passes directly. Maps of up to eight entries use the slice uniqueness helper. Larger maps use a temporary map. Does not change the input. |
@@ -536,6 +537,7 @@ Further comparisons include checkout and partial-update requests, JSON Schema li
 | [Known map key counts](docs/map-key-count-speed-2026-10-12.md) | Empty maps, key collection, coverage, and paired control repeats. |
 | [Fixed map key Check speed](docs/fixed-map-key-checks-speed-2026-10-12.md) | One lookup for exact-key constraints, contract checks, and paired controls. |
 | [Fixed map key diagnostic speed](docs/fixed-map-key-diagnostics-speed-2026-10-12.md) | Matching key-only maps, wrong-key costs, coverage, and paired controls. |
+| [Cached nested map issue paths](docs/cached-map-issue-paths-speed-2026-10-12.md) | Reused and fresh destinations, allocation gains, and empty-map control costs. |
 | [Diagnostic path speed](docs/path-speed-2026-10-12.md) | Shared pointer token escaping, escaped keys, map sizes, and issue-order checks. |
 | [Map uniqueness speed](docs/map-unique-speed-2026-10-12.md) | Pointer value timings, stack buffers, size boundaries, and nil behavior. |
 | [Current Velo comparison](docs/current-comparison-2026-09-26.md) | Fresh native and schema request measurements, feature limits, and next steps. |
