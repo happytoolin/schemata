@@ -1,0 +1,71 @@
+{"date_utc": "2026-10-12T05:58:57.536005+00:00", "before_commit": "2a3cc45dbbac8d66d179333cb597cf8c11ef82de", "go_version": "go version go1.27.1 darwin/arm64", "gomaxprocs": 1, "samples": 5, "benchtime": "1s", "bench": "^BenchmarkUpstreamStructs$/(TestKeys|TestThreeLevelNestedStructs)/invalid/AllIssues/Velo$", "working_directory": "/Users/pacific/Developer/velo/benchmarks/validator", "order": "alternating before/after binaries, serial", "binary_sha256": {"Before": "b7fea00ef6ef5a466e5410ae5bda7c27fbae93bf98a69f35ddb2d4e2f47eb019", "After": "38ac738cf6e3eff46622b785512048bbe615ebbbe1e2a03eb63407b3b71e8d1b"}}
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeUpstreamStructs/TestKeys/invalid/AllIssues/Velo         	 6785776	       162.9 ns/op	      26 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo         	 7348068	       162.8 ns/op	      32 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterUpstreamStructs/TestKeys/invalid/AllIssues/Velo         	 7943800	       152.8 ns/op	      26 B/op	       1 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo         	 7756568	       155.6 ns/op	      32 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterUpstreamStructs/TestKeys/invalid/AllIssues/Velo         	 8426736	       148.0 ns/op	      26 B/op	       1 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo         	 7900675	       151.4 ns/op	      32 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeUpstreamStructs/TestKeys/invalid/AllIssues/Velo         	 7817856	       155.0 ns/op	      26 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo         	 7693351	       157.2 ns/op	      32 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeUpstreamStructs/TestKeys/invalid/AllIssues/Velo         	 7831860	       155.9 ns/op	      26 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo         	 7567942	       157.6 ns/op	      32 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterUpstreamStructs/TestKeys/invalid/AllIssues/Velo         	 8072816	       149.8 ns/op	      26 B/op	       1 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo         	 7688479	       153.3 ns/op	      32 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterUpstreamStructs/TestKeys/invalid/AllIssues/Velo         	 8158888	       149.6 ns/op	      26 B/op	       1 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo         	 7976289	       153.0 ns/op	      32 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeUpstreamStructs/TestKeys/invalid/AllIssues/Velo         	 8045018	       155.2 ns/op	      26 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo         	 7585388	       159.7 ns/op	      32 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkBeforeUpstreamStructs/TestKeys/invalid/AllIssues/Velo         	 7884644	       154.5 ns/op	      26 B/op	       1 allocs/op
+BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo         	 7578009	       158.1 ns/op	      32 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo/benchmarks/validator
+cpu: Apple M4
+BenchmarkAfterUpstreamStructs/TestKeys/invalid/AllIssues/Velo         	 8232751	       149.0 ns/op	      26 B/op	       1 allocs/op
+BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo         	 7852864	       154.9 ns/op	      32 B/op	       1 allocs/op
+PASS

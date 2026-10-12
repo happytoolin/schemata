@@ -1,0 +1,41 @@
+{
+  "source": "bench-small-map-sort-pair-repeat-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestKeys/invalid/AllIssues/Velo",
+      "ns": 155.2,
+      "min_ns": 154.5,
+      "max_ns": 162.9,
+      "bytes": 26.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo",
+      "ns": 158.1,
+      "min_ns": 157.2,
+      "max_ns": 162.8,
+      "bytes": 32.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestKeys/invalid/AllIssues/Velo",
+      "ns": 149.6,
+      "min_ns": 148.0,
+      "max_ns": 152.8,
+      "bytes": 26.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamStructs/TestThreeLevelNestedStructs/invalid/AllIssues/Velo",
+      "ns": 153.3,
+      "min_ns": 151.4,
+      "max_ns": 155.6,
+      "bytes": 32.0,
+      "allocs": 1.0,
+      "samples": 5
+    }
+  ]
+}

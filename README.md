@@ -527,6 +527,7 @@ Further comparisons include checkout and partial-update requests, JSON Schema li
 | [Map entry path reuse](docs/map-path-reuse-speed-2026-10-12.md) | Key and value diagnostics, repeated paths, valid controls, and paired timings. |
 | [Map key iteration trial](docs/map-key-traversal-trial-2026-10-12.md) | Rejected collection change, all paired results, profiles, and the source restore checks. |
 | [Map path buffer trial](docs/map-path-buffer-trial-2026-10-12.md) | Rejected path buffer, all key-length controls, paired results, and source restore checks. |
+| [Small map ordering](docs/small-map-ordering-speed-2026-10-12.md) | Small-map sort costs, size boundaries, paired timings, and unchanged issue order. |
 | [Diagnostic path speed](docs/path-speed-2026-10-12.md) | Shared pointer token escaping, escaped keys, map sizes, and issue-order checks. |
 | [Map uniqueness speed](docs/map-unique-speed-2026-10-12.md) | Pointer value timings, stack buffers, size boundaries, and nil behavior. |
 | [Current Velo comparison](docs/current-comparison-2026-09-26.md) | Fresh native and schema request measurements, feature limits, and next steps. |
