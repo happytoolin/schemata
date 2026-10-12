@@ -74,7 +74,7 @@ func TestFixedKeyMapEntries(t *testing.T) {
 		for i := range size {
 			values[fmt.Sprintf("%04d/~", i)] = i
 		}
-		for _, expected := range []string{"0000/~", "0002/~", "missing"} {
+		for _, expected := range []string{"0000/~", "0001/~", "0002/~", "missing"} {
 			verifyMapEntries(t, FixedKeyMapEntries(values, expected), slices.Sorted(maps.Keys(values)), values)
 		}
 	}
@@ -85,6 +85,10 @@ func TestFixedKeyMapEntries(t *testing.T) {
 	large := map[string][128]byte{"only": {0: 7, 127: 9}}
 	verifyMapEntries(t, FixedKeyMapEntries(large, "only"), []string{"only"}, large)
 	verifyMapEntries(t, FixedKeyMapEntries(large, "missing"), []string{"only"}, large)
+	large["other"] = [128]byte{0: 11, 127: 13}
+	for _, expected := range []string{"only", "other", "missing"} {
+		verifyMapEntries(t, FixedKeyMapEntries(large, expected), []string{"only", "other"}, large)
+	}
 }
 
 func FuzzOrderedMapEntries(f *testing.F) {

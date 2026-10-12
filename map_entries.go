@@ -83,15 +83,31 @@ func OrderedMapEntries[K interface{ ~string | ~int | ~int64 }, V any](m map[K]V)
 	}
 }
 
-// FixedKeyMapEntries uses a direct lookup for a matching singleton map.
+// FixedKeyMapEntries uses a direct lookup in a matching one- or two-entry map.
 // Other maps retain ascending key order. Values are copied.
 // The map must remain unchanged during iteration.
 func FixedKeyMapEntries[K interface{ ~string | ~int | ~int64 }, V any](m map[K]V, expected K) iter.Seq2[K, V] {
 	return func(yield func(K, V) bool) {
-		if len(m) == 1 {
-			if value, ok := m[expected]; ok {
-				yield(expected, value)
-				return
+		size := len(m)
+		if size == 1 || size == 2 {
+			if expectedValue, ok := m[expected]; ok {
+				if size == 1 {
+					yield(expected, expectedValue)
+					return
+				}
+				for key, value := range m {
+					if key == expected {
+						continue
+					}
+					if key < expected {
+						if yield(key, value) {
+							yield(expected, expectedValue)
+						}
+					} else if yield(expected, expectedValue) {
+						yield(key, value)
+					}
+					return
+				}
 			}
 		}
 		for key, value := range OrderedMapEntries(m) {
