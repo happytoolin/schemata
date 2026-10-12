@@ -75,9 +75,6 @@ func (g *generator) pathExpression(p pointerPath) string {
 }
 
 func (g *generator) cachedIssuePath(p pointerPath, expr string) string {
-	if p.cache != "" {
-		return expr
-	}
 	x := p.expression()
 	if x.paired && len(x.indices) == 2 {
 		g.line("var veloIssuePath string")
@@ -95,7 +92,7 @@ func (g *generator) cachedIssuePath(p pointerPath, expr string) string {
 			keys++
 		}
 	}
-	if keys < 2 {
+	if keys == 0 {
 		return expr
 	}
 	var terms []string
