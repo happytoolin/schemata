@@ -161,6 +161,7 @@ func (g *generator) fail(condition string, path pointerPath, keyword string) {
 	case "Validate":
 		g.line("return velo.Issue{Path:%s, Rule:%q}", expr, keyword)
 	case "AppendIssues":
+		expr = g.cachedIssuePath(path, expr)
 		if path.cache != "" {
 			g.line("if %s == \"\" { %s = %s }", path.cache, path.cache, expr)
 			expr = path.cache

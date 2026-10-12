@@ -22,16 +22,16 @@ func EscapePointerToken(token string) string {
 	return pointerTokenEscaper.Replace(token)
 }
 
-// ReuseIssuePath joins escaped fragments without changing dst.
-// It reuses an identical path in dst's next unused slot when available.
-func ReuseIssuePath(dst []Issue, parts ...string) string {
+// CachedIssuePath returns an identical path from dst's next unused slot.
+// It returns an empty string on a miss and does not change dst.
+func CachedIssuePath(dst []Issue, parts ...string) string {
 	if len(dst) < cap(dst) {
 		cached := dst[:len(dst)+1][len(dst)].Path
 		rest := cached
 		for _, part := range parts {
 			suffix, ok := strings.CutPrefix(rest, part)
 			if !ok {
-				return strings.Join(parts, "")
+				return ""
 			}
 			rest = suffix
 		}
@@ -39,7 +39,7 @@ func ReuseIssuePath(dst []Issue, parts ...string) string {
 			return cached
 		}
 	}
-	return strings.Join(parts, "")
+	return ""
 }
 
 // PointerIndexPair formats first/second between escaped path fragments.
