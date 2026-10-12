@@ -8,7 +8,7 @@ All four modules pass generation, normal tests, race checks, and vet. Importer a
 
 Timing uses sealed before and after binaries in five alternating serial rounds at GOMAXPROCS=1. Struct controls use 500ms, path and index controls use 100ms, and the two target runs use two seconds. This report contains 116 pairs, 232 medians, and 1160 samples. Every source hash matches the candidate. Fuzzing and correctness finish before timing. Ranges are sample ranges, not latency percentiles. The workstation is not CPU pinned.
 
-The full matrix refresh is in progress. The canonical matrix still records PR #10 until that refresh passes its source, case, and coverage gates.
+The full [coverage and speed matrix](upstream-matrix.md) now records this candidate. All 7,680 samples produce 1,536 five-sample medians. All 371 input groups match PR #10. Source hashes, case records, coverage profiles, and the pinned upstream module pass the builder gates. Interface diagnostics is 122.5 ns. Map-key diagnostics is now slowest at 135.1 ns, followed by nested diagnostics at 124.3 ns. See [full samples](bench-upstream-index-pair-byte-stores-2026-10-12.txt), [medians](bench-upstream-index-pair-byte-stores-2026-10-12.json), and [environment](bench-upstream-index-pair-byte-stores-2026-10-12.environment.json).
 
 ## Focus
 
