@@ -11,26 +11,29 @@ type pointerPart struct {
 	index         bool
 }
 
-type pointerPath []pointerPart
+type pointerPath struct {
+	parts []pointerPart
+	cache string
+}
 
 func (p pointerPath) field(name string) pointerPath {
 	token := strings.ReplaceAll(strings.ReplaceAll(name, "~", "~0"), "/", "~1")
-	return append(p, pointerPart{literal: "/" + token})
+	return pointerPath{parts: append(p.parts, pointerPart{literal: "/" + token})}
 }
 
 func (p pointerPath) indexed(expr string) pointerPath {
-	return append(p, pointerPart{expr: expr, index: true})
+	return pointerPath{parts: append(p.parts, pointerPart{expr: expr, index: true})}
 }
 
 func (p pointerPath) keyed(expr string) pointerPath {
-	return append(p, pointerPart{literal: "/"}, pointerPart{expr: expr})
+	return pointerPath{parts: append(p.parts, pointerPart{literal: "/"}, pointerPart{expr: expr})}
 }
 
 func (g *generator) pathExpression(p pointerPath) string {
 	var prefix, suffix string
 	var indices, terms []string
 	paired, trailing := true, false
-	for _, part := range p {
+	for _, part := range p.parts {
 		switch {
 		case part.index:
 			paired = paired && !trailing && len(indices) < 2

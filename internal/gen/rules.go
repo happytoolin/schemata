@@ -31,6 +31,18 @@ func parseRules(tag string) ([]rule, error) {
 	return rules, nil
 }
 
+func hasChecksBeforeDive(rules []rule) bool {
+	for _, r := range rules {
+		if r.name == "dive" {
+			return false
+		}
+		if !omissionRule(r.name) {
+			return true
+		}
+	}
+	return false
+}
+
 var stringRules = map[string]struct {
 	function string
 	ascii    bool

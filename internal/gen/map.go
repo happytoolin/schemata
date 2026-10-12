@@ -96,6 +96,7 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 	}
 	key := fmt.Sprintf("veloKey%d", g.serial)
 	value := fmt.Sprintf("veloValue%d", g.serial)
+	cache := fmt.Sprintf("veloPath%d", g.serial)
 	g.serial++
 	valueKind := kind(t.Value)
 	skipValue := keyOnly && (scalarKind(valueKind) || valueKind == "slice" || valueKind == "map" || valueKind == "any")
@@ -122,6 +123,10 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 			part = "strconv.FormatInt(int64(" + key + "), 10)"
 		}
 		nextPath = path.keyed(part)
+		if g.mode == "AppendIssues" && hasChecksBeforeDive(keys) && hasChecksBeforeDive(values) {
+			nextPath.cache = cache
+			g.line("var %s string", nextPath.cache)
+		}
 	}
 	if err := g.walk(t.Key, key, nextPath, keys, parent, parentExpr, stack); err != nil {
 		return err

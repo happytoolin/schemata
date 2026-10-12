@@ -3,6 +3,7 @@ package rules
 import (
 	"fmt"
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/happytoolin/velo"
@@ -30,6 +31,34 @@ func TestMapOrderAndPaths(t *testing.T) {
 	assertDurationModes(t, &MapStructValues{Values: map[string]*MapChild{"too long": {}, "ok": nil}}, []velo.Issue{
 		{Path: "/values/too long", Rule: "max"}, {Path: "/values/too long/name", Rule: "required"},
 	})
+}
+
+func TestMapEntryRulePaths(t *testing.T) {
+	model := &MapEntryRules{
+		Scalars:  map[string]string{"zz": "", "a/~": "long", "b": ""},
+		Pointers: map[string]*MapChild{"long": nil, "other": {}},
+		Slices:   map[string][]int{"long": nil, "other": {0}},
+	}
+	want := []velo.Issue{
+		{Path: "/scalars/a~1~0", Rule: "max"}, {Path: "/scalars/a~1~0", Rule: "max"},
+		{Path: "/scalars/b", Rule: "min"},
+		{Path: "/scalars/zz", Rule: "max"}, {Path: "/scalars/zz", Rule: "min"},
+		{Path: "/pointers/long", Rule: "max"}, {Path: "/pointers/long", Rule: "required"},
+		{Path: "/pointers/other", Rule: "max"}, {Path: "/pointers/other/name", Rule: "required"},
+		{Path: "/slices/long", Rule: "max"}, {Path: "/slices/long", Rule: "min"},
+		{Path: "/slices/other", Rule: "max"}, {Path: "/slices/other/0", Rule: "min"},
+	}
+	assertDurationModes(t, model, want)
+	for _, limit := range []int{3, 4, 5, 8, 9, 10, len(want), len(want) + 1} {
+		got := model.AppendIssues(nil, limit)
+		if !slices.Equal(got, want[:min(limit, len(want))]) {
+			t.Fatalf("map limit %d: %v", limit, got)
+		}
+	}
+	model.Scalars = map[string]string{"a": "ok"}
+	model.Pointers = map[string]*MapChild{"b": {Name: "ok"}}
+	model.Slices = map[string][]int{"c": {1}}
+	assertDurationModes(t, model, nil)
 }
 
 func TestMapOrderAcrossSizes(t *testing.T) {

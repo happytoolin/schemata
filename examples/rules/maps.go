@@ -42,3 +42,9 @@ type MapUnique struct {
 	Values   map[string]float64 `json:"values" velo:"unique" validate:"unique"`
 	Pointers map[int]*int       `json:"pointers" velo:"unique" validate:"unique"`
 }
+
+type MapEntryRules struct {
+	Scalars  map[string]string    `json:"scalars" velo:"dive,keys,max=1,endkeys,min=2,max=3"`
+	Pointers map[string]*MapChild `json:"pointers" velo:"dive,keys,max=1,endkeys,required"`
+	Slices   map[string][]int     `json:"slices" velo:"dive,keys,max=1,endkeys,min=1,dive,min=1"`
+}

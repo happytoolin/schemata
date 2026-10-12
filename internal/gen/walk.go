@@ -125,7 +125,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 		}
 	}()
 	for _, r := range before {
-		if r.name == "omitempty" || r.name == "omitzero" || r.name == "omitnil" {
+		if omissionRule(r.name) {
 			if r.value != "" {
 				return fmt.Errorf("%s takes no argument", r.name)
 			}

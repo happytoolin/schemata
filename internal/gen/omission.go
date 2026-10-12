@@ -2,6 +2,10 @@ package gen
 
 import "fmt"
 
+func omissionRule(name string) bool {
+	return name == "omitempty" || name == "omitzero" || name == "omitnil"
+}
+
 func omissionCondition(rule, kind, expr, pointer string) (string, error) {
 	if pointer != "" && rule != "omitzero" {
 		return pointer + " != nil", nil

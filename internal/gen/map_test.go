@@ -1,6 +1,9 @@
 package gen
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestMapGenerationErrors(t *testing.T) {
 	for _, tag := range []string{
@@ -36,6 +39,27 @@ func TestMapStorageAndNestedGeneration(t *testing.T) {
 	} {
 		if _, err := generate([]byte(source), nil, "velo"); err != nil {
 			t.Fatal(err)
+		}
+	}
+}
+
+func TestMapPathChecks(t *testing.T) {
+	for _, tag := range []string{
+		"dive,keys,omitzero,endkeys,omitzero",
+		"dive,keys,max=2,endkeys,dive,required",
+		"dive,keys,endkeys,min=1,dive,required",
+	} {
+		value := "string"
+		if strings.Contains(tag, "dive,required") {
+			value = "[]string"
+		}
+		source := []byte("package fixture; type Input struct { Values map[string]" + value + " `velo:\"" + tag + "\"` }")
+		code, err := generate(source, nil, "velo")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(string(code), "var veloPath") {
+			t.Fatalf("path cache without key and entry checks: %s", tag)
 		}
 	}
 }

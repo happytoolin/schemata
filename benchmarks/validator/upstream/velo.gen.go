@@ -5264,8 +5264,12 @@ func (v *Captured149) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	slices.Sort(veloKeys25)
 	for _, veloKey24 := range veloKeys25 {
 		_ = veloKey24
+		var veloPath24 string
 		if !(veloKey24 == "testkey") {
-			dst = append(dst, velo.Issue{Path: "/test1" + "/" + velo.EscapePointerToken(veloKey24), Rule: "eq"})
+			if veloPath24 == "" {
+				veloPath24 = "/test1" + "/" + velo.EscapePointerToken(veloKey24)
+			}
+			dst = append(dst, velo.Issue{Path: veloPath24, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -5273,7 +5277,10 @@ func (v *Captured149) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		veloValue24 := v.Test1[veloKey24]
 		_ = veloValue24
 		if !(veloValue24 == "testval") {
-			dst = append(dst, velo.Issue{Path: "/test1" + "/" + velo.EscapePointerToken(veloKey24), Rule: "eq"})
+			if veloPath24 == "" {
+				veloPath24 = "/test1" + "/" + velo.EscapePointerToken(veloKey24)
+			}
+			dst = append(dst, velo.Issue{Path: veloPath24, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -5296,8 +5303,12 @@ func (v *Captured149) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	slices.Sort(veloKeys27)
 	for _, veloKey26 := range veloKeys27 {
 		_ = veloKey26
+		var veloPath26 string
 		if !(veloKey26 == 3) {
-			dst = append(dst, velo.Issue{Path: "/test2" + "/" + strconv.FormatInt(int64(veloKey26), 10), Rule: "eq"})
+			if veloPath26 == "" {
+				veloPath26 = "/test2" + "/" + strconv.FormatInt(int64(veloKey26), 10)
+			}
+			dst = append(dst, velo.Issue{Path: veloPath26, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -5305,7 +5316,10 @@ func (v *Captured149) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		veloValue26 := v.Test2[veloKey26]
 		_ = veloValue26
 		if !(veloValue26 == 4) {
-			dst = append(dst, velo.Issue{Path: "/test2" + "/" + strconv.FormatInt(int64(veloKey26), 10), Rule: "eq"})
+			if veloPath26 == "" {
+				veloPath26 = "/test2" + "/" + strconv.FormatInt(int64(veloKey26), 10)
+			}
+			dst = append(dst, velo.Issue{Path: veloPath26, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -46636,8 +46650,12 @@ func (v *Rule263) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	slices.Sort(veloKeys358)
 	for _, veloKey357 := range veloKeys358 {
 		_ = veloKey357
+		var veloPath357 string
 		if !(veloKey357 == "testkey") {
-			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey357), Rule: "eq"})
+			if veloPath357 == "" {
+				veloPath357 = "/value" + "/" + velo.EscapePointerToken(veloKey357)
+			}
+			dst = append(dst, velo.Issue{Path: veloPath357, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -46645,7 +46663,10 @@ func (v *Rule263) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		veloValue357 := v.Value[veloKey357]
 		_ = veloValue357
 		if !(veloValue357 == "testval") {
-			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey357), Rule: "eq"})
+			if veloPath357 == "" {
+				veloPath357 = "/value" + "/" + velo.EscapePointerToken(veloKey357)
+			}
+			dst = append(dst, velo.Issue{Path: veloPath357, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -46757,8 +46778,12 @@ func (v *Rule264) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	slices.Sort(veloKeys363)
 	for _, veloKey362 := range veloKeys363 {
 		_ = veloKey362
+		var veloPath362 string
 		if !(veloKey362 == 3) {
-			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey362), 10), Rule: "eq"})
+			if veloPath362 == "" {
+				veloPath362 = "/value" + "/" + strconv.FormatInt(int64(veloKey362), 10)
+			}
+			dst = append(dst, velo.Issue{Path: veloPath362, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -46766,7 +46791,10 @@ func (v *Rule264) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		veloValue362 := v.Value[veloKey362]
 		_ = veloValue362
 		if !(veloValue362 == 4) {
-			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey362), 10), Rule: "eq"})
+			if veloPath362 == "" {
+				veloPath362 = "/value" + "/" + strconv.FormatInt(int64(veloKey362), 10)
+			}
+			dst = append(dst, velo.Issue{Path: veloPath362, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}

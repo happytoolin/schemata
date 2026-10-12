@@ -101,8 +101,8 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 				g.line("func (v *%s) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {", name)
 				g.line("if limit < 0 { return dst }; start := len(dst)")
 			}
-			g.fail("v == nil", nil, "required")
-			if err := g.walkStruct(name, "v", nil, nil); err != nil {
+			g.fail("v == nil", pointerPath{}, "required")
+			if err := g.walkStruct(name, "v", pointerPath{}, nil); err != nil {
 				return nil, err
 			}
 			switch mode {
@@ -161,6 +161,10 @@ func (g *generator) fail(condition string, path pointerPath, keyword string) {
 	case "Validate":
 		g.line("return velo.Issue{Path:%s, Rule:%q}", expr, keyword)
 	case "AppendIssues":
+		if path.cache != "" {
+			g.line("if %s == \"\" { %s = %s }", path.cache, path.cache, expr)
+			expr = path.cache
+		}
 		g.line("dst = append(dst, velo.Issue{Path:%s, Rule:%q})", expr, keyword)
 		g.line("if limit > 0 && len(dst)-start >= limit { return dst }")
 		// A nil root cannot be traversed after the root issue was collected.
