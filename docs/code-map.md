@@ -10,6 +10,7 @@ The generator has these parts:
 |---|---|
 | `internal/gen/source.go` | Read model declarations and resolve imported field types. |
 | `internal/gen/gen.go` | Select roots and emit the public methods and imports. |
+| `internal/gen/path.go` | Keep literal fields, slice indices, and map key expressions as path parts. Select the paired-index helper for adjacent slice indices. |
 | `internal/gen/walk.go` | Visit fields and slices, handle omission guards, and keep rule order. |
 | `internal/gen/rules.go` | Parse tags and select the rule expression. |
 | `internal/gen/comparison.go` | Parse exact bounds and build literal and sibling comparisons. |
@@ -22,7 +23,7 @@ Rule tables share comparison operators and string predicate metadata. The same s
 
 The generator emits a separate traversal for `Check`, `Validate`, and `AppendIssues`. This keeps the boolean path free of diagnostic paths and map sorting. `Validate` returns at the first failure. `ValidateAll` calls `AppendIssues`. The generator shares the rule logic for all modes. Tests require the same acceptance and first issue. Diagnostic map traversal sorts keys from an eight-entry stack buffer. Larger maps use an exact-capacity slice.
 
-`path.go` escapes JSON Pointer tokens for generated string map paths and JSON Schema object paths. Plain tokens return directly. Escaped tokens share the standard-library replacement paths. Parent paths are concatenated by the caller.
+`path.go` escapes JSON Pointer tokens for generated string map paths and JSON Schema object paths. Plain tokens return directly. Escaped tokens share the standard-library replacement paths. Parent paths are concatenated by the caller. `PointerIndexPair` formats adjacent slice indices. Single-digit pairs share a four-byte buffer; other indices use `strconv.Itoa`.
 
 `address.go` checks email and HTTP URL inputs. Its fast paths accept unchanged mail dot-atoms and plain URL authorities. Invalid mail dot-atoms fail directly. The Go parsers handle IP domain literals, bracketed URL hosts, and path or fragment escapes. Query escapes keep the `net/url.Parse` policy.
 

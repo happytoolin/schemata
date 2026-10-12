@@ -98,88 +98,88 @@ func (v *Checkout) Validate() error {
 	}
 	veloLength9 := velo.RuneLength(v.ID)
 	if !(veloLength9 >= 0 && veloLength9 >= 1) {
-		return velo.Issue{Path: "" + "/id", Rule: "min"}
+		return velo.Issue{Path: "/id", Rule: "min"}
 	}
 	if !(veloLength9 >= 0 && veloLength9 <= 40) {
-		return velo.Issue{Path: "" + "/id", Rule: "max"}
+		return velo.Issue{Path: "/id", Rule: "max"}
 	}
 	if !(v.Shipping != nil) {
-		return velo.Issue{Path: "" + "/shipping", Rule: "required"}
+		return velo.Issue{Path: "/shipping", Rule: "required"}
 	}
 	if v.Shipping != nil {
 		veloLength10 := velo.RuneLength(v.Shipping.Street)
 		if !(veloLength10 >= 0 && veloLength10 >= 1) {
-			return velo.Issue{Path: "" + "/shipping" + "/street", Rule: "min"}
+			return velo.Issue{Path: "/shipping" + "/street", Rule: "min"}
 		}
 		if !(veloLength10 >= 0 && veloLength10 <= 120) {
-			return velo.Issue{Path: "" + "/shipping" + "/street", Rule: "max"}
+			return velo.Issue{Path: "/shipping" + "/street", Rule: "max"}
 		}
 		veloLength11 := velo.RuneLength(v.Shipping.City)
 		if !(veloLength11 >= 0 && veloLength11 >= 1) {
-			return velo.Issue{Path: "" + "/shipping" + "/city", Rule: "min"}
+			return velo.Issue{Path: "/shipping" + "/city", Rule: "min"}
 		}
 		if !(veloLength11 >= 0 && veloLength11 <= 80) {
-			return velo.Issue{Path: "" + "/shipping" + "/city", Rule: "max"}
+			return velo.Issue{Path: "/shipping" + "/city", Rule: "max"}
 		}
 		veloLength12 := velo.RuneLength(v.Shipping.Country)
 		if !(veloLength12 >= 0 && veloLength12 == 2) {
-			return velo.Issue{Path: "" + "/shipping" + "/country", Rule: "len"}
+			return velo.Issue{Path: "/shipping" + "/country", Rule: "len"}
 		}
 	}
 	veloLength13 := velo.RuneLength(v.Billing.Street)
 	if !(veloLength13 >= 0 && veloLength13 >= 1) {
-		return velo.Issue{Path: "" + "/billing" + "/street", Rule: "min"}
+		return velo.Issue{Path: "/billing" + "/street", Rule: "min"}
 	}
 	if !(veloLength13 >= 0 && veloLength13 <= 120) {
-		return velo.Issue{Path: "" + "/billing" + "/street", Rule: "max"}
+		return velo.Issue{Path: "/billing" + "/street", Rule: "max"}
 	}
 	veloLength14 := velo.RuneLength(v.Billing.City)
 	if !(veloLength14 >= 0 && veloLength14 >= 1) {
-		return velo.Issue{Path: "" + "/billing" + "/city", Rule: "min"}
+		return velo.Issue{Path: "/billing" + "/city", Rule: "min"}
 	}
 	if !(veloLength14 >= 0 && veloLength14 <= 80) {
-		return velo.Issue{Path: "" + "/billing" + "/city", Rule: "max"}
+		return velo.Issue{Path: "/billing" + "/city", Rule: "max"}
 	}
 	veloLength15 := velo.RuneLength(v.Billing.Country)
 	if !(veloLength15 >= 0 && veloLength15 == 2) {
-		return velo.Issue{Path: "" + "/billing" + "/country", Rule: "len"}
+		return velo.Issue{Path: "/billing" + "/country", Rule: "len"}
 	}
 	if !(len(v.Items) >= 1) {
-		return velo.Issue{Path: "" + "/items", Rule: "min"}
+		return velo.Issue{Path: "/items", Rule: "min"}
 	}
 	if !(len(v.Items) <= 100) {
-		return velo.Issue{Path: "" + "/items", Rule: "max"}
+		return velo.Issue{Path: "/items", Rule: "max"}
 	}
 	for veloIndex16 := range v.Items {
 		_ = veloIndex16
 		veloLength17 := velo.RuneLength(v.Items[veloIndex16].SKU)
 		if !(veloLength17 >= 0 && veloLength17 >= 1) {
-			return velo.Issue{Path: "" + "/items" + "/" + strconv.Itoa(veloIndex16) + "/sku", Rule: "min"}
+			return velo.Issue{Path: "/items" + "/" + strconv.Itoa(veloIndex16) + "/sku", Rule: "min"}
 		}
 		if !(veloLength17 >= 0 && veloLength17 <= 32) {
-			return velo.Issue{Path: "" + "/items" + "/" + strconv.Itoa(veloIndex16) + "/sku", Rule: "max"}
+			return velo.Issue{Path: "/items" + "/" + strconv.Itoa(veloIndex16) + "/sku", Rule: "max"}
 		}
 		if !(v.Items[veloIndex16].Quantity >= 1) {
-			return velo.Issue{Path: "" + "/items" + "/" + strconv.Itoa(veloIndex16) + "/quantity", Rule: "min"}
+			return velo.Issue{Path: "/items" + "/" + strconv.Itoa(veloIndex16) + "/quantity", Rule: "min"}
 		}
 		if !(v.Items[veloIndex16].Quantity <= 999) {
-			return velo.Issue{Path: "" + "/items" + "/" + strconv.Itoa(veloIndex16) + "/quantity", Rule: "max"}
+			return velo.Issue{Path: "/items" + "/" + strconv.Itoa(veloIndex16) + "/quantity", Rule: "max"}
 		}
 		if !(v.Items[veloIndex16].Price >= 0) {
-			return velo.Issue{Path: "" + "/items" + "/" + strconv.Itoa(veloIndex16) + "/price", Rule: "min"}
+			return velo.Issue{Path: "/items" + "/" + strconv.Itoa(veloIndex16) + "/price", Rule: "min"}
 		}
 		if !(v.Items[veloIndex16].Price <= 1000000000) {
-			return velo.Issue{Path: "" + "/items" + "/" + strconv.Itoa(veloIndex16) + "/price", Rule: "max"}
+			return velo.Issue{Path: "/items" + "/" + strconv.Itoa(veloIndex16) + "/price", Rule: "max"}
 		}
 	}
 	if v.Discount != nil && !((*v.Discount) >= 0) {
-		return velo.Issue{Path: "" + "/discount", Rule: "min"}
+		return velo.Issue{Path: "/discount", Rule: "min"}
 	}
 	if v.Discount != nil && !((*v.Discount) <= 100) {
-		return velo.Issue{Path: "" + "/discount", Rule: "max"}
+		return velo.Issue{Path: "/discount", Rule: "max"}
 	}
 	if !(v.Confirmed != nil) {
-		return velo.Issue{Path: "" + "/confirmed", Rule: "required"}
+		return velo.Issue{Path: "/confirmed", Rule: "required"}
 	}
 	return nil
 }
@@ -205,19 +205,19 @@ func (v *Checkout) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	}
 	veloLength18 := velo.RuneLength(v.ID)
 	if !(veloLength18 >= 0 && veloLength18 >= 1) {
-		dst = append(dst, velo.Issue{Path: "" + "/id", Rule: "min"})
+		dst = append(dst, velo.Issue{Path: "/id", Rule: "min"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if !(veloLength18 >= 0 && veloLength18 <= 40) {
-		dst = append(dst, velo.Issue{Path: "" + "/id", Rule: "max"})
+		dst = append(dst, velo.Issue{Path: "/id", Rule: "max"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if !(v.Shipping != nil) {
-		dst = append(dst, velo.Issue{Path: "" + "/shipping", Rule: "required"})
+		dst = append(dst, velo.Issue{Path: "/shipping", Rule: "required"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
@@ -225,33 +225,33 @@ func (v *Checkout) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if v.Shipping != nil {
 		veloLength19 := velo.RuneLength(v.Shipping.Street)
 		if !(veloLength19 >= 0 && veloLength19 >= 1) {
-			dst = append(dst, velo.Issue{Path: "" + "/shipping" + "/street", Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/shipping" + "/street", Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if !(veloLength19 >= 0 && veloLength19 <= 120) {
-			dst = append(dst, velo.Issue{Path: "" + "/shipping" + "/street", Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/shipping" + "/street", Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		veloLength20 := velo.RuneLength(v.Shipping.City)
 		if !(veloLength20 >= 0 && veloLength20 >= 1) {
-			dst = append(dst, velo.Issue{Path: "" + "/shipping" + "/city", Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/shipping" + "/city", Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if !(veloLength20 >= 0 && veloLength20 <= 80) {
-			dst = append(dst, velo.Issue{Path: "" + "/shipping" + "/city", Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/shipping" + "/city", Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		veloLength21 := velo.RuneLength(v.Shipping.Country)
 		if !(veloLength21 >= 0 && veloLength21 == 2) {
-			dst = append(dst, velo.Issue{Path: "" + "/shipping" + "/country", Rule: "len"})
+			dst = append(dst, velo.Issue{Path: "/shipping" + "/country", Rule: "len"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -259,45 +259,45 @@ func (v *Checkout) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	}
 	veloLength22 := velo.RuneLength(v.Billing.Street)
 	if !(veloLength22 >= 0 && veloLength22 >= 1) {
-		dst = append(dst, velo.Issue{Path: "" + "/billing" + "/street", Rule: "min"})
+		dst = append(dst, velo.Issue{Path: "/billing" + "/street", Rule: "min"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if !(veloLength22 >= 0 && veloLength22 <= 120) {
-		dst = append(dst, velo.Issue{Path: "" + "/billing" + "/street", Rule: "max"})
+		dst = append(dst, velo.Issue{Path: "/billing" + "/street", Rule: "max"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	veloLength23 := velo.RuneLength(v.Billing.City)
 	if !(veloLength23 >= 0 && veloLength23 >= 1) {
-		dst = append(dst, velo.Issue{Path: "" + "/billing" + "/city", Rule: "min"})
+		dst = append(dst, velo.Issue{Path: "/billing" + "/city", Rule: "min"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if !(veloLength23 >= 0 && veloLength23 <= 80) {
-		dst = append(dst, velo.Issue{Path: "" + "/billing" + "/city", Rule: "max"})
+		dst = append(dst, velo.Issue{Path: "/billing" + "/city", Rule: "max"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	veloLength24 := velo.RuneLength(v.Billing.Country)
 	if !(veloLength24 >= 0 && veloLength24 == 2) {
-		dst = append(dst, velo.Issue{Path: "" + "/billing" + "/country", Rule: "len"})
+		dst = append(dst, velo.Issue{Path: "/billing" + "/country", Rule: "len"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if !(len(v.Items) >= 1) {
-		dst = append(dst, velo.Issue{Path: "" + "/items", Rule: "min"})
+		dst = append(dst, velo.Issue{Path: "/items", Rule: "min"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if !(len(v.Items) <= 100) {
-		dst = append(dst, velo.Issue{Path: "" + "/items", Rule: "max"})
+		dst = append(dst, velo.Issue{Path: "/items", Rule: "max"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
@@ -306,56 +306,56 @@ func (v *Checkout) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloIndex25
 		veloLength26 := velo.RuneLength(v.Items[veloIndex25].SKU)
 		if !(veloLength26 >= 0 && veloLength26 >= 1) {
-			dst = append(dst, velo.Issue{Path: "" + "/items" + "/" + strconv.Itoa(veloIndex25) + "/sku", Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/items" + "/" + strconv.Itoa(veloIndex25) + "/sku", Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if !(veloLength26 >= 0 && veloLength26 <= 32) {
-			dst = append(dst, velo.Issue{Path: "" + "/items" + "/" + strconv.Itoa(veloIndex25) + "/sku", Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/items" + "/" + strconv.Itoa(veloIndex25) + "/sku", Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if !(v.Items[veloIndex25].Quantity >= 1) {
-			dst = append(dst, velo.Issue{Path: "" + "/items" + "/" + strconv.Itoa(veloIndex25) + "/quantity", Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/items" + "/" + strconv.Itoa(veloIndex25) + "/quantity", Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if !(v.Items[veloIndex25].Quantity <= 999) {
-			dst = append(dst, velo.Issue{Path: "" + "/items" + "/" + strconv.Itoa(veloIndex25) + "/quantity", Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/items" + "/" + strconv.Itoa(veloIndex25) + "/quantity", Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if !(v.Items[veloIndex25].Price >= 0) {
-			dst = append(dst, velo.Issue{Path: "" + "/items" + "/" + strconv.Itoa(veloIndex25) + "/price", Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/items" + "/" + strconv.Itoa(veloIndex25) + "/price", Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if !(v.Items[veloIndex25].Price <= 1000000000) {
-			dst = append(dst, velo.Issue{Path: "" + "/items" + "/" + strconv.Itoa(veloIndex25) + "/price", Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/items" + "/" + strconv.Itoa(veloIndex25) + "/price", Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 	}
 	if v.Discount != nil && !((*v.Discount) >= 0) {
-		dst = append(dst, velo.Issue{Path: "" + "/discount", Rule: "min"})
+		dst = append(dst, velo.Issue{Path: "/discount", Rule: "min"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if v.Discount != nil && !((*v.Discount) <= 100) {
-		dst = append(dst, velo.Issue{Path: "" + "/discount", Rule: "max"})
+		dst = append(dst, velo.Issue{Path: "/discount", Rule: "max"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if !(v.Confirmed != nil) {
-		dst = append(dst, velo.Issue{Path: "" + "/confirmed", Rule: "required"})
+		dst = append(dst, velo.Issue{Path: "/confirmed", Rule: "required"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
@@ -406,22 +406,22 @@ func (v *Line) Validate() error {
 	}
 	veloLength28 := velo.RuneLength(v.SKU)
 	if !(veloLength28 >= 0 && veloLength28 >= 1) {
-		return velo.Issue{Path: "" + "/sku", Rule: "min"}
+		return velo.Issue{Path: "/sku", Rule: "min"}
 	}
 	if !(veloLength28 >= 0 && veloLength28 <= 32) {
-		return velo.Issue{Path: "" + "/sku", Rule: "max"}
+		return velo.Issue{Path: "/sku", Rule: "max"}
 	}
 	if !(v.Quantity >= 1) {
-		return velo.Issue{Path: "" + "/quantity", Rule: "min"}
+		return velo.Issue{Path: "/quantity", Rule: "min"}
 	}
 	if !(v.Quantity <= 999) {
-		return velo.Issue{Path: "" + "/quantity", Rule: "max"}
+		return velo.Issue{Path: "/quantity", Rule: "max"}
 	}
 	if !(v.Price >= 0) {
-		return velo.Issue{Path: "" + "/price", Rule: "min"}
+		return velo.Issue{Path: "/price", Rule: "min"}
 	}
 	if !(v.Price <= 1000000000) {
-		return velo.Issue{Path: "" + "/price", Rule: "max"}
+		return velo.Issue{Path: "/price", Rule: "max"}
 	}
 	return nil
 }
@@ -447,37 +447,37 @@ func (v *Line) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	}
 	veloLength29 := velo.RuneLength(v.SKU)
 	if !(veloLength29 >= 0 && veloLength29 >= 1) {
-		dst = append(dst, velo.Issue{Path: "" + "/sku", Rule: "min"})
+		dst = append(dst, velo.Issue{Path: "/sku", Rule: "min"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if !(veloLength29 >= 0 && veloLength29 <= 32) {
-		dst = append(dst, velo.Issue{Path: "" + "/sku", Rule: "max"})
+		dst = append(dst, velo.Issue{Path: "/sku", Rule: "max"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if !(v.Quantity >= 1) {
-		dst = append(dst, velo.Issue{Path: "" + "/quantity", Rule: "min"})
+		dst = append(dst, velo.Issue{Path: "/quantity", Rule: "min"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if !(v.Quantity <= 999) {
-		dst = append(dst, velo.Issue{Path: "" + "/quantity", Rule: "max"})
+		dst = append(dst, velo.Issue{Path: "/quantity", Rule: "max"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if !(v.Price >= 0) {
-		dst = append(dst, velo.Issue{Path: "" + "/price", Rule: "min"})
+		dst = append(dst, velo.Issue{Path: "/price", Rule: "min"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if !(v.Price <= 1000000000) {
-		dst = append(dst, velo.Issue{Path: "" + "/price", Rule: "max"})
+		dst = append(dst, velo.Issue{Path: "/price", Rule: "max"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
@@ -623,31 +623,31 @@ func (v *Patch) Validate() error {
 		veloLength31 = velo.RuneLength((*v.Name))
 	}
 	if v.Name != nil && !(veloLength31 >= 0 && veloLength31 >= 2) {
-		return velo.Issue{Path: "" + "/name", Rule: "min"}
+		return velo.Issue{Path: "/name", Rule: "min"}
 	}
 	if v.Name != nil && !(veloLength31 >= 0 && veloLength31 <= 80) {
-		return velo.Issue{Path: "" + "/name", Rule: "max"}
+		return velo.Issue{Path: "/name", Rule: "max"}
 	}
 	if v.Age != nil && !((*v.Age) >= 0) {
-		return velo.Issue{Path: "" + "/age", Rule: "min"}
+		return velo.Issue{Path: "/age", Rule: "min"}
 	}
 	if v.Age != nil && !((*v.Age) <= 130) {
-		return velo.Issue{Path: "" + "/age", Rule: "max"}
+		return velo.Issue{Path: "/age", Rule: "max"}
 	}
 	if v.Budget != nil && !((*v.Budget) >= 0) {
-		return velo.Issue{Path: "" + "/budget", Rule: "min"}
+		return velo.Issue{Path: "/budget", Rule: "min"}
 	}
 	if v.Budget != nil && !((*v.Budget) <= 1000000000) {
-		return velo.Issue{Path: "" + "/budget", Rule: "max"}
+		return velo.Issue{Path: "/budget", Rule: "max"}
 	}
 	if v.Ratio != nil && !(velo.Finite((*v.Ratio))) {
-		return velo.Issue{Path: "" + "/ratio", Rule: "finite"}
+		return velo.Issue{Path: "/ratio", Rule: "finite"}
 	}
 	if v.Ratio != nil && !((*v.Ratio) >= 0) {
-		return velo.Issue{Path: "" + "/ratio", Rule: "min"}
+		return velo.Issue{Path: "/ratio", Rule: "min"}
 	}
 	if v.Ratio != nil && !((*v.Ratio) <= 1) {
-		return velo.Issue{Path: "" + "/ratio", Rule: "max"}
+		return velo.Issue{Path: "/ratio", Rule: "max"}
 	}
 	return nil
 }
@@ -676,55 +676,55 @@ func (v *Patch) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		veloLength32 = velo.RuneLength((*v.Name))
 	}
 	if v.Name != nil && !(veloLength32 >= 0 && veloLength32 >= 2) {
-		dst = append(dst, velo.Issue{Path: "" + "/name", Rule: "min"})
+		dst = append(dst, velo.Issue{Path: "/name", Rule: "min"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if v.Name != nil && !(veloLength32 >= 0 && veloLength32 <= 80) {
-		dst = append(dst, velo.Issue{Path: "" + "/name", Rule: "max"})
+		dst = append(dst, velo.Issue{Path: "/name", Rule: "max"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if v.Age != nil && !((*v.Age) >= 0) {
-		dst = append(dst, velo.Issue{Path: "" + "/age", Rule: "min"})
+		dst = append(dst, velo.Issue{Path: "/age", Rule: "min"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if v.Age != nil && !((*v.Age) <= 130) {
-		dst = append(dst, velo.Issue{Path: "" + "/age", Rule: "max"})
+		dst = append(dst, velo.Issue{Path: "/age", Rule: "max"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if v.Budget != nil && !((*v.Budget) >= 0) {
-		dst = append(dst, velo.Issue{Path: "" + "/budget", Rule: "min"})
+		dst = append(dst, velo.Issue{Path: "/budget", Rule: "min"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if v.Budget != nil && !((*v.Budget) <= 1000000000) {
-		dst = append(dst, velo.Issue{Path: "" + "/budget", Rule: "max"})
+		dst = append(dst, velo.Issue{Path: "/budget", Rule: "max"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if v.Ratio != nil && !(velo.Finite((*v.Ratio))) {
-		dst = append(dst, velo.Issue{Path: "" + "/ratio", Rule: "finite"})
+		dst = append(dst, velo.Issue{Path: "/ratio", Rule: "finite"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if v.Ratio != nil && !((*v.Ratio) >= 0) {
-		dst = append(dst, velo.Issue{Path: "" + "/ratio", Rule: "min"})
+		dst = append(dst, velo.Issue{Path: "/ratio", Rule: "min"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if v.Ratio != nil && !((*v.Ratio) <= 1) {
-		dst = append(dst, velo.Issue{Path: "" + "/ratio", Rule: "max"})
+		dst = append(dst, velo.Issue{Path: "/ratio", Rule: "max"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
@@ -977,19 +977,19 @@ func (v *Window) Validate() error {
 		return velo.Issue{Path: "", Rule: "required"}
 	}
 	if !(v.Start != nil) {
-		return velo.Issue{Path: "" + "/start", Rule: "required"}
+		return velo.Issue{Path: "/start", Rule: "required"}
 	}
 	if v.End != nil && !((*v.End) >= 0) {
-		return velo.Issue{Path: "" + "/end", Rule: "min"}
+		return velo.Issue{Path: "/end", Rule: "min"}
 	}
 	if !(v.End != nil) {
-		return velo.Issue{Path: "" + "/end", Rule: "required"}
+		return velo.Issue{Path: "/end", Rule: "required"}
 	}
 	if v.End != nil && !(v.Start != nil && (*v.End) >= (*v.Start)) {
-		return velo.Issue{Path: "" + "/end", Rule: "gtefield"}
+		return velo.Issue{Path: "/end", Rule: "gtefield"}
 	}
 	if !(v.End != nil && v.Cap >= (*v.End)) {
-		return velo.Issue{Path: "" + "/cap", Rule: "gtefield"}
+		return velo.Issue{Path: "/cap", Rule: "gtefield"}
 	}
 	for veloIndex35 := range v.Names {
 		_ = veloIndex35
@@ -998,10 +998,10 @@ func (v *Window) Validate() error {
 			veloLength36 = velo.RuneLength((*v.Names[veloIndex35]))
 		}
 		if !(v.Names[veloIndex35] != nil) {
-			return velo.Issue{Path: "" + "/names" + "/" + strconv.Itoa(veloIndex35), Rule: "required"}
+			return velo.Issue{Path: "/names" + "/" + strconv.Itoa(veloIndex35), Rule: "required"}
 		}
 		if v.Names[veloIndex35] != nil && !(veloLength36 >= 0 && veloLength36 >= 2) {
-			return velo.Issue{Path: "" + "/names" + "/" + strconv.Itoa(veloIndex35), Rule: "min"}
+			return velo.Issue{Path: "/names" + "/" + strconv.Itoa(veloIndex35), Rule: "min"}
 		}
 	}
 	return nil
@@ -1027,31 +1027,31 @@ func (v *Window) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		return dst
 	}
 	if !(v.Start != nil) {
-		dst = append(dst, velo.Issue{Path: "" + "/start", Rule: "required"})
+		dst = append(dst, velo.Issue{Path: "/start", Rule: "required"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if v.End != nil && !((*v.End) >= 0) {
-		dst = append(dst, velo.Issue{Path: "" + "/end", Rule: "min"})
+		dst = append(dst, velo.Issue{Path: "/end", Rule: "min"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if !(v.End != nil) {
-		dst = append(dst, velo.Issue{Path: "" + "/end", Rule: "required"})
+		dst = append(dst, velo.Issue{Path: "/end", Rule: "required"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if v.End != nil && !(v.Start != nil && (*v.End) >= (*v.Start)) {
-		dst = append(dst, velo.Issue{Path: "" + "/end", Rule: "gtefield"})
+		dst = append(dst, velo.Issue{Path: "/end", Rule: "gtefield"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if !(v.End != nil && v.Cap >= (*v.End)) {
-		dst = append(dst, velo.Issue{Path: "" + "/cap", Rule: "gtefield"})
+		dst = append(dst, velo.Issue{Path: "/cap", Rule: "gtefield"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
@@ -1063,13 +1063,13 @@ func (v *Window) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			veloLength38 = velo.RuneLength((*v.Names[veloIndex37]))
 		}
 		if !(v.Names[veloIndex37] != nil) {
-			dst = append(dst, velo.Issue{Path: "" + "/names" + "/" + strconv.Itoa(veloIndex37), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/names" + "/" + strconv.Itoa(veloIndex37), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if v.Names[veloIndex37] != nil && !(veloLength38 >= 0 && veloLength38 >= 2) {
-			dst = append(dst, velo.Issue{Path: "" + "/names" + "/" + strconv.Itoa(veloIndex37), Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/names" + "/" + strconv.Itoa(veloIndex37), Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}

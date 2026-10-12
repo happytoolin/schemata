@@ -1,6 +1,9 @@
 package velo
 
-import "strings"
+import (
+	"strconv"
+	"strings"
+)
 
 var pointerTokenEscaper = strings.NewReplacer("~", "~0", "/", "~1")
 
@@ -17,4 +20,13 @@ func EscapePointerToken(token string) string {
 		return strings.ReplaceAll(token, "~", "~0")
 	}
 	return pointerTokenEscaper.Replace(token)
+}
+
+// PointerIndexPair inserts two decimal indices between escaped path parts.
+func PointerIndexPair(prefix, suffix string, first, second int) string {
+	if uint(first) < 10 && uint(second) < 10 {
+		indices := [4]byte{'/', byte('0' + first), '/', byte('0' + second)}
+		return prefix + string(indices[:]) + suffix
+	}
+	return prefix + "/" + strconv.Itoa(first) + "/" + strconv.Itoa(second) + suffix
 }

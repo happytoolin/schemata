@@ -7,7 +7,6 @@ import (
 	"go/ast"
 	"go/format"
 	"slices"
-	"strconv"
 	"strings"
 )
 
@@ -102,8 +101,8 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 				g.line("func (v *%s) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {", name)
 				g.line("if limit < 0 { return dst }; start := len(dst)")
 			}
-			g.fail("v == nil", strconv.Quote(""), "required")
-			if err := g.walkStruct(name, "v", strconv.Quote(""), nil); err != nil {
+			g.fail("v == nil", nil, "required")
+			if err := g.walkStruct(name, "v", nil, nil); err != nil {
 				return nil, err
 			}
 			switch mode {
@@ -150,18 +149,19 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 }
 
 func (g *generator) line(s string, args ...any) { fmt.Fprintf(&g.out, s+"\n", args...) }
-func (g *generator) fail(condition, path, keyword string) {
-	if g.mode != "Check" && strings.Contains(path, "strconv.Itoa(") {
-		g.needsIndex = true
+func (g *generator) fail(condition string, path pointerPath, keyword string) {
+	expr := ""
+	if g.mode != "Check" {
+		expr = g.pathExpression(path)
 	}
 	g.line("if %s {", condition)
 	switch g.mode {
 	case "Check":
 		g.line("return false")
 	case "Validate":
-		g.line("return velo.Issue{Path:%s, Rule:%q}", path, keyword)
+		g.line("return velo.Issue{Path:%s, Rule:%q}", expr, keyword)
 	case "AppendIssues":
-		g.line("dst = append(dst, velo.Issue{Path:%s, Rule:%q})", path, keyword)
+		g.line("dst = append(dst, velo.Issue{Path:%s, Rule:%q})", expr, keyword)
 		g.line("if limit > 0 && len(dst)-start >= limit { return dst }")
 		// A nil root cannot be traversed after the root issue was collected.
 		if condition == "v == nil" {

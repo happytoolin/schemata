@@ -3,11 +3,10 @@ package gen
 import (
 	"fmt"
 	"go/ast"
-	"strconv"
 	"strings"
 )
 
-func (g *generator) walkStruct(name, expr, path string, stack []string) error {
+func (g *generator) walkStruct(name, expr string, path pointerPath, stack []string) error {
 	for _, n := range stack {
 		if n == name {
 			return fmt.Errorf("recursive type %s is not supported", name)
@@ -26,12 +25,11 @@ func (g *generator) walkStruct(name, expr, path string, stack []string) error {
 		if err != nil {
 			return fmt.Errorf("%s.%s: %w", name, f.name, err)
 		}
-		part := strings.ReplaceAll(strings.ReplaceAll(f.jsonName, "~", "~0"), "/", "~1")
 		typ, err := g.qualify(f.typ, m)
 		if err != nil {
 			return err
 		}
-		if err := g.walk(typ, expr+"."+f.name, path+"+"+strconv.Quote("/"+part), rules, m, expr, stack); err != nil {
+		if err := g.walk(typ, expr+"."+f.name, path.field(f.jsonName), rules, m, expr, stack); err != nil {
 			return fmt.Errorf("%s.%s: %w", name, f.name, err)
 		}
 	}
@@ -56,7 +54,7 @@ func kind(t ast.Expr) string {
 	}
 	return "unsupported"
 }
-func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent model, parentExpr string, stack []string) error {
+func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule, parent model, parentExpr string, stack []string) error {
 	valueExpr := expr
 	k := kind(t)
 	pointer := ""
@@ -193,7 +191,7 @@ func (g *generator) walk(t ast.Expr, expr, path string, rules []rule, parent mod
 		g.serial++
 		nextPath := path
 		if g.mode != "Check" {
-			nextPath = path + "+\"/\"+strconv.Itoa(" + index + ")"
+			nextPath = path.indexed(index)
 		}
 		g.line("for %s := range %s {", index, expr)
 		g.line("_ = %s", index)

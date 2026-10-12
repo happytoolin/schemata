@@ -86,7 +86,7 @@ func mapRules(after []rule) (keys, values []rule, keyOnly bool, err error) {
 	return nil, nil, false, fmt.Errorf("keys requires endkeys")
 }
 
-func (g *generator) walkMap(t *ast.MapType, expr, path string, after []rule, dived bool, parent model, parentExpr string, stack []string) error {
+func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after []rule, dived bool, parent model, parentExpr string, stack []string) error {
 	if !dived {
 		return nil
 	}
@@ -121,7 +121,7 @@ func (g *generator) walkMap(t *ast.MapType, expr, path string, after []rule, div
 			g.needsIndex = true
 			part = "strconv.FormatInt(int64(" + key + "), 10)"
 		}
-		nextPath = path + `+"/"+` + part
+		nextPath = path.keyed(part)
 	}
 	if err := g.walk(t.Key, key, nextPath, keys, parent, parentExpr, stack); err != nil {
 		return err

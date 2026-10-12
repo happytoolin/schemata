@@ -39,21 +39,21 @@ func (v *Address) Validate() error {
 	}
 	veloLength3 := velo.RuneLength(v.Street)
 	if !(veloLength3 >= 0 && veloLength3 >= 1) {
-		return velo.Issue{Path: "" + "/street", Rule: "min"}
+		return velo.Issue{Path: "/street", Rule: "min"}
 	}
 	if !(veloLength3 >= 0 && veloLength3 <= 120) {
-		return velo.Issue{Path: "" + "/street", Rule: "max"}
+		return velo.Issue{Path: "/street", Rule: "max"}
 	}
 	veloLength4 := velo.RuneLength(v.City)
 	if !(veloLength4 >= 0 && veloLength4 >= 1) {
-		return velo.Issue{Path: "" + "/city", Rule: "min"}
+		return velo.Issue{Path: "/city", Rule: "min"}
 	}
 	if !(veloLength4 >= 0 && veloLength4 <= 80) {
-		return velo.Issue{Path: "" + "/city", Rule: "max"}
+		return velo.Issue{Path: "/city", Rule: "max"}
 	}
 	veloLength5 := velo.RuneLength(v.Country)
 	if !(veloLength5 >= 0 && veloLength5 == 2) {
-		return velo.Issue{Path: "" + "/country", Rule: "len"}
+		return velo.Issue{Path: "/country", Rule: "len"}
 	}
 	return nil
 }
@@ -79,33 +79,33 @@ func (v *Address) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	}
 	veloLength6 := velo.RuneLength(v.Street)
 	if !(veloLength6 >= 0 && veloLength6 >= 1) {
-		dst = append(dst, velo.Issue{Path: "" + "/street", Rule: "min"})
+		dst = append(dst, velo.Issue{Path: "/street", Rule: "min"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if !(veloLength6 >= 0 && veloLength6 <= 120) {
-		dst = append(dst, velo.Issue{Path: "" + "/street", Rule: "max"})
+		dst = append(dst, velo.Issue{Path: "/street", Rule: "max"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	veloLength7 := velo.RuneLength(v.City)
 	if !(veloLength7 >= 0 && veloLength7 >= 1) {
-		dst = append(dst, velo.Issue{Path: "" + "/city", Rule: "min"})
+		dst = append(dst, velo.Issue{Path: "/city", Rule: "min"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if !(veloLength7 >= 0 && veloLength7 <= 80) {
-		dst = append(dst, velo.Issue{Path: "" + "/city", Rule: "max"})
+		dst = append(dst, velo.Issue{Path: "/city", Rule: "max"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	veloLength8 := velo.RuneLength(v.Country)
 	if !(veloLength8 >= 0 && veloLength8 == 2) {
-		dst = append(dst, velo.Issue{Path: "" + "/country", Rule: "len"})
+		dst = append(dst, velo.Issue{Path: "/country", Rule: "len"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}

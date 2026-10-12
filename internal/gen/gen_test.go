@@ -28,6 +28,36 @@ func TestGenerate(t *testing.T) {
 	}
 }
 
+func TestGeneratePointerIndexPairs(t *testing.T) {
+	src := []byte("package sample\n" +
+		"type Item struct { Name string `json:\"n~/+\" velo:\"required\"` }\n" +
+		"type Nested struct { Items []Item `json:\"items\" velo:\"dive\"` }\n" +
+		"type Input struct { Pair [][]*Item `json:\"p~/+\" velo:\"dive,dive,required\"`; " +
+		"Interleaved []Nested `json:\"interleaved\" velo:\"dive\"`; " +
+		"Keys map[string][][]Item `json:\"keys\" velo:\"dive,dive,dive\"`; " +
+		"Deep [][][]string `json:\"deep\" velo:\"dive,dive,dive,required\"` }")
+	code, err := generate(src, []string{"Input"}, "velo")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := parser.ParseFile(token.NewFileSet(), "generated.go", code, 0); err != nil {
+		t.Fatal(err)
+	}
+	for _, expected := range []string{
+		`velo.PointerIndexPair("/p~0~1+", "",`,
+		`velo.PointerIndexPair("/p~0~1+", "/n~0~1+",`,
+	} {
+		if !strings.Contains(string(code), expected) {
+			t.Fatalf("missing %s", expected)
+		}
+	}
+	for _, prefix := range []string{"/interleaved", "/keys", "/deep"} {
+		if strings.Contains(string(code), `velo.PointerIndexPair("`+prefix+`"`) {
+			t.Fatalf("path %s needs ordinary concatenation", prefix)
+		}
+	}
+}
+
 func TestCheckASCIIOnlyLength(t *testing.T) {
 	src := []byte("package sample; type Input struct { ASCII string `velo:\"max=4,slug\"`; Unicode string `velo:\"max=4,alphaunicode\"` }")
 	code, err := generate(src, []string{"Input"}, "velo")
