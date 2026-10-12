@@ -18,7 +18,7 @@ bench_tmp=$(mktemp -d)
 trap 'rm -rf "$bench_tmp"' EXIT HUP INT TERM
 cd benchmarks/validator
 go test -c -o "$bench_tmp/validator.test" .
-python3 - "$output" <<'PY'
+python3 - "$output" "$bench_tmp/validator.test" <<'PY'
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -29,6 +29,7 @@ import sys
 module = Path.cwd()
 root = module.parents[1]
 files = sorted(set(root.glob("*.go")) | set((root / "internal" / "gen").glob("*.go"))
+               | set((root / "examples").rglob("*.go"))
                | set(module.glob("*.go")) | set((module / "upstream").glob("*.go"))
                | set((module / "cmd" / "upstream-import").glob("*.go"))
                | set((module / "cmd" / "upstream-capture").glob("*.go"))
@@ -43,6 +44,7 @@ data = {"date_utc": datetime.now(timezone.utc).isoformat(), "go_version": subpro
         "go_env": json.loads(subprocess.check_output(["go", "env", "-json", "GOOS", "GOARCH", "GOEXPERIMENT"])),
         "peer": {k: peer[k] for k in ["Path", "Version", "Sum"]}, "benchtime": os.environ["VELO_UPSTREAM_BENCHTIME"],
         "samples": 5, "gomaxprocs": 1, "engine_order": "alternates by round",
+        "binary_sha256": hashlib.sha256(Path(sys.argv[2]).read_bytes()).hexdigest(),
         "source_sha256": {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}}
 Path(sys.argv[1]).with_suffix(".environment.json").write_text(json.dumps(data, indent=2) + "\n")
 PY

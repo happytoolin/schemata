@@ -99,6 +99,12 @@ Both algorithms run in one binary through matching function values. Five serial 
 | long | 21.13 | 15.02 | 1.41× | 0 / 0 | False |
 | long_escaped | 2427.00 | 777.70 | 3.12× | 2 / 2 | False |
 
+## Full matrix
+
+The full refresh records 7,680 samples and 1,536 medians. All 371 captured input groups match the preceding matrix. Invalid map dive issue collection is 92.97 ns per operation. Invalid `gt` issue collection is 91.94 ns. The slowest complete-struct group is `TestInterfaceErrValidation/invalid/AllIssues` at 200.5 ns. It reports six nested slice issues. These full-matrix results are separate from the paired improvement tests.
+
+The next measured target is nested slice diagnostic path construction. Complete-struct and standalone rankings now include invalid inputs. Future full runs also record the test binary hash and the example source hashes.
+
 ## Earlier candidates
 
 The first candidate used two replacements for escaped tokens. It improved plain-key diagnostics but made single-escape keys slower in some samples. The second candidate skipped the unused replacement. One mixed-escape key still measured 4.5% slower with disjoint sample ranges. The final candidate uses the standard-library replacer for mixed tokens.
@@ -125,4 +131,4 @@ python3 ../../scripts/bench-summary.py /tmp/paths-paired.txt
 
 Use `--bench ^BenchmarkMapPathKeys$ --benchtime 100ms` for key inputs. Use `--bench ^BenchmarkMapSizes$ --benchtime 100ms` for map sizes. The token microbenchmark runs `BenchmarkPointerTokens` in the root module. It compares both algorithms in one binary through matching function values. Alternate Legacy/Velo order for each of five serial 100ms runs. Its ratios describe the helper only.
 
-The full matrix uses `bench-upstream-paths-2026-10-12.*`. Timing logs are kept outside `docs/research`.
+The full matrix uses `bench-upstream-paths-2026-10-12.*`. Its optimization summary ranks valid and invalid issue-collection groups. Complete structs have a separate ranking because each input can run several validations. Timing logs are kept outside `docs/research`.
