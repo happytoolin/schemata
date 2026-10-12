@@ -1,0 +1,41 @@
+{
+  "source": "bench-paths-confirm-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeUpstreamMaps/dive/invalid/AllIssues/Velo",
+      "ns": 99.85,
+      "min_ns": 96.91,
+      "max_ns": 102.9,
+      "bytes": 16.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeUpstreamMaps/dive/valid/AllIssues/Velo",
+      "ns": 50.51,
+      "min_ns": 50.39,
+      "max_ns": 52.1,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamMaps/dive/invalid/AllIssues/Velo",
+      "ns": 93.63,
+      "min_ns": 92.65,
+      "max_ns": 97.59,
+      "bytes": 16.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterUpstreamMaps/dive/valid/AllIssues/Velo",
+      "ns": 50.57,
+      "min_ns": 50.3,
+      "max_ns": 55.29,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}

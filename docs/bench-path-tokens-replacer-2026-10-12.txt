@@ -1,0 +1,142 @@
+2026-10-12T02:10:11.134683+00:00
+go version go1.27.1 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo
+cpu: Apple M4
+BenchmarkPointerTokens/empty/Legacy         	 6697221	        27.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/short/Legacy         	11804403	         9.624 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/plain/Legacy         	11790762	        10.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/unicode/Legacy       	12890808	         9.502 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/slash/Legacy         	 4348922	        29.10 ns/op	       8 B/op	       1 allocs/op
+BenchmarkPointerTokens/tilde/Legacy         	 3369326	        31.93 ns/op	       8 B/op	       1 allocs/op
+BenchmarkPointerTokens/both/Legacy          	 2037991	        70.16 ns/op	      24 B/op	       2 allocs/op
+BenchmarkPointerTokens/long/Legacy          	 3751650	        29.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/long_escaped/Legacy  	   42159	      2583 ns/op	    1152 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo
+cpu: Apple M4
+BenchmarkPointerTokens/empty/Velo         	42685638	         2.804 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/short/Velo         	31879215	         3.629 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/plain/Velo         	32240374	         3.659 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/unicode/Velo       	31840795	         3.735 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/slash/Velo         	 4706874	        25.54 ns/op	       8 B/op	       1 allocs/op
+BenchmarkPointerTokens/tilde/Velo         	 4667330	        25.31 ns/op	       8 B/op	       1 allocs/op
+BenchmarkPointerTokens/both/Velo          	 4810020	        25.72 ns/op	      16 B/op	       1 allocs/op
+BenchmarkPointerTokens/long/Velo          	 8094525	        15.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/long_escaped/Velo  	  140126	       779.8 ns/op	    1280 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo
+cpu: Apple M4
+BenchmarkPointerTokens/empty/Velo         	43520961	         2.776 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/short/Velo         	31534682	         3.589 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/plain/Velo         	32326131	         3.764 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/unicode/Velo       	32065198	         3.682 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/slash/Velo         	 4951839	        24.38 ns/op	       8 B/op	       1 allocs/op
+BenchmarkPointerTokens/tilde/Velo         	 5011266	        23.95 ns/op	       8 B/op	       1 allocs/op
+BenchmarkPointerTokens/both/Velo          	 4941812	        26.43 ns/op	      16 B/op	       1 allocs/op
+BenchmarkPointerTokens/long/Velo          	 7264324	        15.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/long_escaped/Velo  	  154400	       748.3 ns/op	    1280 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo
+cpu: Apple M4
+BenchmarkPointerTokens/empty/Legacy         	18352130	         6.280 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/short/Legacy         	19762302	         6.271 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/plain/Legacy         	12553886	         9.824 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/unicode/Legacy       	13506668	         8.761 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/slash/Legacy         	 4488987	        26.25 ns/op	       8 B/op	       1 allocs/op
+BenchmarkPointerTokens/tilde/Legacy         	 4676197	        24.96 ns/op	       8 B/op	       1 allocs/op
+BenchmarkPointerTokens/both/Legacy          	 2433174	        49.42 ns/op	      24 B/op	       2 allocs/op
+BenchmarkPointerTokens/long/Legacy          	 5643561	        21.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/long_escaped/Legacy  	   49581	      2411 ns/op	    1152 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo
+cpu: Apple M4
+BenchmarkPointerTokens/empty/Legacy         	17059690	         6.933 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/short/Legacy         	19764742	         6.689 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/plain/Legacy         	11324583	        10.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/unicode/Legacy       	12581199	        10.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/slash/Legacy         	 4347208	        27.33 ns/op	       8 B/op	       1 allocs/op
+BenchmarkPointerTokens/tilde/Legacy         	 4822334	        25.82 ns/op	       8 B/op	       1 allocs/op
+BenchmarkPointerTokens/both/Legacy          	 2403729	        51.38 ns/op	      24 B/op	       2 allocs/op
+BenchmarkPointerTokens/long/Legacy          	 5566464	        21.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/long_escaped/Legacy  	   49239	      2427 ns/op	    1152 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo
+cpu: Apple M4
+BenchmarkPointerTokens/empty/Velo         	43044817	         2.819 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/short/Velo         	30125842	         3.648 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/plain/Velo         	31381096	         3.568 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/unicode/Velo       	31830237	         3.523 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/slash/Velo         	 4871011	        24.27 ns/op	       8 B/op	       1 allocs/op
+BenchmarkPointerTokens/tilde/Velo         	 5032483	        24.14 ns/op	       8 B/op	       1 allocs/op
+BenchmarkPointerTokens/both/Velo          	 4820534	        25.28 ns/op	      16 B/op	       1 allocs/op
+BenchmarkPointerTokens/long/Velo          	 7795434	        15.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/long_escaped/Velo  	  148076	       777.7 ns/op	    1280 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo
+cpu: Apple M4
+BenchmarkPointerTokens/empty/Velo         	42359164	         2.783 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/short/Velo         	32256615	         3.739 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/plain/Velo         	32251916	         3.706 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/unicode/Velo       	31768446	         3.772 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/slash/Velo         	 4659537	        24.96 ns/op	       8 B/op	       1 allocs/op
+BenchmarkPointerTokens/tilde/Velo         	 4925265	        24.29 ns/op	       8 B/op	       1 allocs/op
+BenchmarkPointerTokens/both/Velo          	 5128825	        25.40 ns/op	      16 B/op	       1 allocs/op
+BenchmarkPointerTokens/long/Velo          	 7745974	        15.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/long_escaped/Velo  	  149956	       769.3 ns/op	    1280 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo
+cpu: Apple M4
+BenchmarkPointerTokens/empty/Legacy         	18223464	         6.614 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/short/Legacy         	19728055	         6.360 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/plain/Legacy         	10767804	        10.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/unicode/Legacy       	12351768	         9.242 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/slash/Legacy         	 4474167	        26.70 ns/op	       8 B/op	       1 allocs/op
+BenchmarkPointerTokens/tilde/Legacy         	 4826076	        25.50 ns/op	       8 B/op	       1 allocs/op
+BenchmarkPointerTokens/both/Legacy          	 2375334	        50.79 ns/op	      24 B/op	       2 allocs/op
+BenchmarkPointerTokens/long/Legacy          	 5729632	        20.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/long_escaped/Legacy  	   49890	      2426 ns/op	    1152 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo
+cpu: Apple M4
+BenchmarkPointerTokens/empty/Legacy         	18306403	         6.568 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/short/Legacy         	18351780	         6.659 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/plain/Legacy         	11402326	         9.852 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/unicode/Legacy       	13987644	         8.865 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/slash/Legacy         	 4594429	        25.82 ns/op	       8 B/op	       1 allocs/op
+BenchmarkPointerTokens/tilde/Legacy         	 4886739	        24.34 ns/op	       8 B/op	       1 allocs/op
+BenchmarkPointerTokens/both/Legacy          	 2402980	        49.77 ns/op	      24 B/op	       2 allocs/op
+BenchmarkPointerTokens/long/Legacy          	 5683869	        21.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/long_escaped/Legacy  	   49546	      2438 ns/op	    1152 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/happytoolin/velo
+cpu: Apple M4
+BenchmarkPointerTokens/empty/Velo         	41896998	         2.829 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/short/Velo         	30899960	         3.606 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/plain/Velo         	32164389	         3.816 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/unicode/Velo       	31743578	         3.498 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/slash/Velo         	 4836264	        24.40 ns/op	       8 B/op	       1 allocs/op
+BenchmarkPointerTokens/tilde/Velo         	 4874085	        24.98 ns/op	       8 B/op	       1 allocs/op
+BenchmarkPointerTokens/both/Velo          	 5076159	        25.25 ns/op	      16 B/op	       1 allocs/op
+BenchmarkPointerTokens/long/Velo          	 8078902	        14.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPointerTokens/long_escaped/Velo  	  140002	       807.3 ns/op	    1280 B/op	       2 allocs/op
+PASS

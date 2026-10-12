@@ -1,0 +1,167 @@
+{
+  "source": "bench-path-tokens-2026-10-12.txt",
+  "rows": [
+    {
+      "name": "BenchmarkPointerTokens/empty/Legacy",
+      "ns": 6.809,
+      "min_ns": 6.277,
+      "max_ns": 6.955,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkPointerTokens/short/Legacy",
+      "ns": 6.544,
+      "min_ns": 6.01,
+      "max_ns": 7.076,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkPointerTokens/plain/Legacy",
+      "ns": 9.09,
+      "min_ns": 8.697,
+      "max_ns": 9.198,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkPointerTokens/unicode/Legacy",
+      "ns": 8.112,
+      "min_ns": 7.565,
+      "max_ns": 9.004,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkPointerTokens/slash/Legacy",
+      "ns": 25.9,
+      "min_ns": 24.75,
+      "max_ns": 30.28,
+      "bytes": 8.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkPointerTokens/tilde/Legacy",
+      "ns": 25.11,
+      "min_ns": 24.16,
+      "max_ns": 25.45,
+      "bytes": 8.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkPointerTokens/both/Legacy",
+      "ns": 50.53,
+      "min_ns": 49.66,
+      "max_ns": 51.0,
+      "bytes": 24.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkPointerTokens/long/Legacy",
+      "ns": 21.2,
+      "min_ns": 21.12,
+      "max_ns": 24.03,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkPointerTokens/long_escaped/Legacy",
+      "ns": 2389.0,
+      "min_ns": 2366.0,
+      "max_ns": 2535.0,
+      "bytes": 1152.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkPointerTokens/empty/Velo",
+      "ns": 2.78,
+      "min_ns": 2.738,
+      "max_ns": 2.786,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkPointerTokens/short/Velo",
+      "ns": 3.719,
+      "min_ns": 3.461,
+      "max_ns": 3.775,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkPointerTokens/plain/Velo",
+      "ns": 3.615,
+      "min_ns": 3.416,
+      "max_ns": 3.838,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkPointerTokens/unicode/Velo",
+      "ns": 3.671,
+      "min_ns": 3.479,
+      "max_ns": 3.799,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkPointerTokens/slash/Velo",
+      "ns": 27.3,
+      "min_ns": 26.92,
+      "max_ns": 27.98,
+      "bytes": 8.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkPointerTokens/tilde/Velo",
+      "ns": 26.27,
+      "min_ns": 25.58,
+      "max_ns": 27.21,
+      "bytes": 8.0,
+      "allocs": 1.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkPointerTokens/both/Velo",
+      "ns": 51.34,
+      "min_ns": 51.0,
+      "max_ns": 52.86,
+      "bytes": 24.0,
+      "allocs": 2.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkPointerTokens/long/Velo",
+      "ns": 15.09,
+      "min_ns": 14.83,
+      "max_ns": 15.56,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkPointerTokens/long_escaped/Velo",
+      "ns": 2418.0,
+      "min_ns": 2410.0,
+      "max_ns": 2434.0,
+      "bytes": 1152.0,
+      "allocs": 2.0,
+      "samples": 5
+    }
+  ]
+}
