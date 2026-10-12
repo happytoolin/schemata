@@ -53,7 +53,7 @@ func TestGeneratePointerIndexPairs(t *testing.T) {
 	}
 	for _, prefix := range []string{"/interleaved", "/keys", "/deep"} {
 		if strings.Contains(string(code), `velo.PointerIndexPair("`+prefix) {
-			t.Fatalf("path %s cannot use the paired index helper", prefix)
+			t.Fatalf("path %s needs ordinary concatenation", prefix)
 		}
 	}
 }
@@ -148,7 +148,7 @@ func TestGenerateFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"func (v *Address) Check()", "func (v *Signup) Check()", "v.Address.City", `"/Address/city"`, `"/city"`} {
+	for _, want := range []string{"func (v *Address) Check()", "func (v *Signup) Check()", "v.Address.City", `"/Address"`, `"/city"`} {
 		if !strings.Contains(string(code), want) {
 			t.Errorf("missing %s", want)
 		}

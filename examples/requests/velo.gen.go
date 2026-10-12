@@ -405,10 +405,10 @@ func (v *Config) Validate() error {
 	for veloIndex7 := range v.Ports {
 		_ = veloIndex7
 		if !(v.Ports[veloIndex7] >= 1) {
-			return velo.Issue{Path: "/ports/" + strconv.Itoa(veloIndex7), Rule: "min"}
+			return velo.Issue{Path: "/ports" + "/" + strconv.Itoa(veloIndex7), Rule: "min"}
 		}
 		if !(v.Ports[veloIndex7] <= 65535) {
-			return velo.Issue{Path: "/ports/" + strconv.Itoa(veloIndex7), Rule: "max"}
+			return velo.Issue{Path: "/ports" + "/" + strconv.Itoa(veloIndex7), Rule: "max"}
 		}
 	}
 	if !(len(v.Servers) >= 1) {
@@ -420,13 +420,13 @@ func (v *Config) Validate() error {
 	for veloIndex8 := range v.Servers {
 		_ = veloIndex8
 		if !(velo.IPv4(v.Servers[veloIndex8].Address)) {
-			return velo.Issue{Path: "/servers/" + strconv.Itoa(veloIndex8) + "/address", Rule: "ipv4"}
+			return velo.Issue{Path: "/servers" + "/" + strconv.Itoa(veloIndex8) + "/address", Rule: "ipv4"}
 		}
 		if !(v.Servers[veloIndex8].Weight >= 1) {
-			return velo.Issue{Path: "/servers/" + strconv.Itoa(veloIndex8) + "/weight", Rule: "min"}
+			return velo.Issue{Path: "/servers" + "/" + strconv.Itoa(veloIndex8) + "/weight", Rule: "min"}
 		}
 		if !(v.Servers[veloIndex8].Weight <= 100) {
-			return velo.Issue{Path: "/servers/" + strconv.Itoa(veloIndex8) + "/weight", Rule: "max"}
+			return velo.Issue{Path: "/servers" + "/" + strconv.Itoa(veloIndex8) + "/weight", Rule: "max"}
 		}
 	}
 	return nil
@@ -551,13 +551,13 @@ func (v *Config) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	for veloIndex10 := range v.Ports {
 		_ = veloIndex10
 		if !(v.Ports[veloIndex10] >= 1) {
-			dst = append(dst, velo.Issue{Path: "/ports/" + strconv.Itoa(veloIndex10), Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/ports" + "/" + strconv.Itoa(veloIndex10), Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if !(v.Ports[veloIndex10] <= 65535) {
-			dst = append(dst, velo.Issue{Path: "/ports/" + strconv.Itoa(veloIndex10), Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/ports" + "/" + strconv.Itoa(veloIndex10), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -578,19 +578,19 @@ func (v *Config) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	for veloIndex11 := range v.Servers {
 		_ = veloIndex11
 		if !(velo.IPv4(v.Servers[veloIndex11].Address)) {
-			dst = append(dst, velo.Issue{Path: "/servers/" + strconv.Itoa(veloIndex11) + "/address", Rule: "ipv4"})
+			dst = append(dst, velo.Issue{Path: "/servers" + "/" + strconv.Itoa(veloIndex11) + "/address", Rule: "ipv4"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if !(v.Servers[veloIndex11].Weight >= 1) {
-			dst = append(dst, velo.Issue{Path: "/servers/" + strconv.Itoa(veloIndex11) + "/weight", Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/servers" + "/" + strconv.Itoa(veloIndex11) + "/weight", Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if !(v.Servers[veloIndex11].Weight <= 100) {
-			dst = append(dst, velo.Issue{Path: "/servers/" + strconv.Itoa(veloIndex11) + "/weight", Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/servers" + "/" + strconv.Itoa(veloIndex11) + "/weight", Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -680,31 +680,31 @@ func (v *Payload) Validate() error {
 		_ = veloIndex15
 		veloLength16 := velo.RuneLength(v.Users[veloIndex15].Name)
 		if !(len(v.Users[veloIndex15].Name) > 0) {
-			return velo.Issue{Path: "/users/" + strconv.Itoa(veloIndex15) + "/name", Rule: "required"}
+			return velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex15) + "/name", Rule: "required"}
 		}
 		if !(veloLength16 >= 0 && veloLength16 >= 1) {
-			return velo.Issue{Path: "/users/" + strconv.Itoa(veloIndex15) + "/name", Rule: "min"}
+			return velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex15) + "/name", Rule: "min"}
 		}
 		if !(veloLength16 >= 0 && veloLength16 <= 64) {
-			return velo.Issue{Path: "/users/" + strconv.Itoa(veloIndex15) + "/name", Rule: "max"}
+			return velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex15) + "/name", Rule: "max"}
 		}
 		veloLength17 := velo.RuneLength(v.Users[veloIndex15].Address.City)
 		if !(len(v.Users[veloIndex15].Address.City) > 0) {
-			return velo.Issue{Path: "/users/" + strconv.Itoa(veloIndex15) + "/address/city", Rule: "required"}
+			return velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex15) + "/address" + "/city", Rule: "required"}
 		}
 		if !(veloLength17 >= 0 && veloLength17 >= 1) {
-			return velo.Issue{Path: "/users/" + strconv.Itoa(veloIndex15) + "/address/city", Rule: "min"}
+			return velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex15) + "/address" + "/city", Rule: "min"}
 		}
 		if !(veloLength17 >= 0 && veloLength17 <= 64) {
-			return velo.Issue{Path: "/users/" + strconv.Itoa(veloIndex15) + "/address/city", Rule: "max"}
+			return velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex15) + "/address" + "/city", Rule: "max"}
 		}
 		if !(v.Users[veloIndex15].Address.Country == "GB" || v.Users[veloIndex15].Address.Country == "US" || v.Users[veloIndex15].Address.Country == "IN" || v.Users[veloIndex15].Address.Country == "DE" || v.Users[veloIndex15].Address.Country == "JP") {
-			return velo.Issue{Path: "/users/" + strconv.Itoa(veloIndex15) + "/address/country", Rule: "oneof"}
+			return velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex15) + "/address" + "/country", Rule: "oneof"}
 		}
 	}
 	if v.Callback != nil {
 		if !(velo.HTTPURL(v.Callback.URL)) {
-			return velo.Issue{Path: "/callback/url", Rule: "http_url"}
+			return velo.Issue{Path: "/callback" + "/url", Rule: "http_url"}
 		}
 	}
 	return nil
@@ -751,44 +751,44 @@ func (v *Payload) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloIndex18
 		veloLength19 := velo.RuneLength(v.Users[veloIndex18].Name)
 		if !(len(v.Users[veloIndex18].Name) > 0) {
-			dst = append(dst, velo.Issue{Path: "/users/" + strconv.Itoa(veloIndex18) + "/name", Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex18) + "/name", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if !(veloLength19 >= 0 && veloLength19 >= 1) {
-			dst = append(dst, velo.Issue{Path: "/users/" + strconv.Itoa(veloIndex18) + "/name", Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex18) + "/name", Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if !(veloLength19 >= 0 && veloLength19 <= 64) {
-			dst = append(dst, velo.Issue{Path: "/users/" + strconv.Itoa(veloIndex18) + "/name", Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex18) + "/name", Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		veloLength20 := velo.RuneLength(v.Users[veloIndex18].Address.City)
 		if !(len(v.Users[veloIndex18].Address.City) > 0) {
-			dst = append(dst, velo.Issue{Path: "/users/" + strconv.Itoa(veloIndex18) + "/address/city", Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex18) + "/address" + "/city", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if !(veloLength20 >= 0 && veloLength20 >= 1) {
-			dst = append(dst, velo.Issue{Path: "/users/" + strconv.Itoa(veloIndex18) + "/address/city", Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex18) + "/address" + "/city", Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if !(veloLength20 >= 0 && veloLength20 <= 64) {
-			dst = append(dst, velo.Issue{Path: "/users/" + strconv.Itoa(veloIndex18) + "/address/city", Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex18) + "/address" + "/city", Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if !(v.Users[veloIndex18].Address.Country == "GB" || v.Users[veloIndex18].Address.Country == "US" || v.Users[veloIndex18].Address.Country == "IN" || v.Users[veloIndex18].Address.Country == "DE" || v.Users[veloIndex18].Address.Country == "JP") {
-			dst = append(dst, velo.Issue{Path: "/users/" + strconv.Itoa(veloIndex18) + "/address/country", Rule: "oneof"})
+			dst = append(dst, velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex18) + "/address" + "/country", Rule: "oneof"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -796,7 +796,7 @@ func (v *Payload) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	}
 	if v.Callback != nil {
 		if !(velo.HTTPURL(v.Callback.URL)) {
-			dst = append(dst, velo.Issue{Path: "/callback/url", Rule: "http_url"})
+			dst = append(dst, velo.Issue{Path: "/callback" + "/url", Rule: "http_url"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -868,16 +868,16 @@ func (v *Person) Validate() error {
 	}
 	veloLength24 := velo.RuneLength(v.Address.City)
 	if !(len(v.Address.City) > 0) {
-		return velo.Issue{Path: "/address/city", Rule: "required"}
+		return velo.Issue{Path: "/address" + "/city", Rule: "required"}
 	}
 	if !(veloLength24 >= 0 && veloLength24 >= 1) {
-		return velo.Issue{Path: "/address/city", Rule: "min"}
+		return velo.Issue{Path: "/address" + "/city", Rule: "min"}
 	}
 	if !(veloLength24 >= 0 && veloLength24 <= 64) {
-		return velo.Issue{Path: "/address/city", Rule: "max"}
+		return velo.Issue{Path: "/address" + "/city", Rule: "max"}
 	}
 	if !(v.Address.Country == "GB" || v.Address.Country == "US" || v.Address.Country == "IN" || v.Address.Country == "DE" || v.Address.Country == "JP") {
-		return velo.Issue{Path: "/address/country", Rule: "oneof"}
+		return velo.Issue{Path: "/address" + "/country", Rule: "oneof"}
 	}
 	return nil
 }
@@ -922,25 +922,25 @@ func (v *Person) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	}
 	veloLength26 := velo.RuneLength(v.Address.City)
 	if !(len(v.Address.City) > 0) {
-		dst = append(dst, velo.Issue{Path: "/address/city", Rule: "required"})
+		dst = append(dst, velo.Issue{Path: "/address" + "/city", Rule: "required"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if !(veloLength26 >= 0 && veloLength26 >= 1) {
-		dst = append(dst, velo.Issue{Path: "/address/city", Rule: "min"})
+		dst = append(dst, velo.Issue{Path: "/address" + "/city", Rule: "min"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if !(veloLength26 >= 0 && veloLength26 <= 64) {
-		dst = append(dst, velo.Issue{Path: "/address/city", Rule: "max"})
+		dst = append(dst, velo.Issue{Path: "/address" + "/city", Rule: "max"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
 	if !(v.Address.Country == "GB" || v.Address.Country == "US" || v.Address.Country == "IN" || v.Address.Country == "DE" || v.Address.Country == "JP") {
-		dst = append(dst, velo.Issue{Path: "/address/country", Rule: "oneof"})
+		dst = append(dst, velo.Issue{Path: "/address" + "/country", Rule: "oneof"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
@@ -1226,7 +1226,7 @@ func (v *Signup) Validate() error {
 	for veloIndex32 := range v.Tags {
 		_ = veloIndex32
 		if !(v.Tags[veloIndex32] == "go" || v.Tags[veloIndex32] == "api" || v.Tags[veloIndex32] == "simd") {
-			return velo.Issue{Path: "/tags/" + strconv.Itoa(veloIndex32), Rule: "oneof"}
+			return velo.Issue{Path: "/tags" + "/" + strconv.Itoa(veloIndex32), Rule: "oneof"}
 		}
 	}
 	return nil
@@ -1346,7 +1346,7 @@ func (v *Signup) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	for veloIndex35 := range v.Tags {
 		_ = veloIndex35
 		if !(v.Tags[veloIndex35] == "go" || v.Tags[veloIndex35] == "api" || v.Tags[veloIndex35] == "simd") {
-			dst = append(dst, velo.Issue{Path: "/tags/" + strconv.Itoa(veloIndex35), Rule: "oneof"})
+			dst = append(dst, velo.Issue{Path: "/tags" + "/" + strconv.Itoa(veloIndex35), Rule: "oneof"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}

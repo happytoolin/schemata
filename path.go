@@ -22,28 +22,6 @@ func EscapePointerToken(token string) string {
 	return pointerTokenEscaper.Replace(token)
 }
 
-// JoinPointerPath concatenates escaped path fragments without adding separators.
-func JoinPointerPath(parts ...string) string {
-	for len(parts) > 0 && parts[0] == "" {
-		parts = parts[1:]
-	}
-	for len(parts) > 0 && parts[len(parts)-1] == "" {
-		parts = parts[:len(parts)-1]
-	}
-	if len(parts) == 1 {
-		return parts[0]
-	}
-	var buf [32]byte
-	n := 0
-	for _, part := range parts {
-		if len(part) > len(buf)-n {
-			return strings.Join(parts, "")
-		}
-		n += copy(buf[n:], part)
-	}
-	return string(buf[:n])
-}
-
 // PointerIndexPair formats first/second between escaped path fragments.
 // The prefix includes the separator before first; suffix follows second.
 func PointerIndexPair(prefix, suffix string, first, second int) string {

@@ -140,7 +140,7 @@ func (v *Captured1) Validate() error {
 		return velo.Issue{Path: "", Rule: "required"}
 	}
 	if !(len(v.A.A) > 0) {
-		return velo.Issue{Path: "/A/A", Rule: "required"}
+		return velo.Issue{Path: "/A" + "/A", Rule: "required"}
 	}
 	return nil
 }
@@ -165,7 +165,7 @@ func (v *Captured1) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		return dst
 	}
 	if !(len(v.A.A) > 0) {
-		dst = append(dst, velo.Issue{Path: "/A/A", Rule: "required"})
+		dst = append(dst, velo.Issue{Path: "/A" + "/A", Rule: "required"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
@@ -3660,7 +3660,7 @@ func (v *Captured13) Validate() error {
 	for veloIndex13 := range v.Children {
 		_ = veloIndex13
 		if !(len(v.Children[veloIndex13].Name) > 0) {
-			return velo.Issue{Path: "/children/" + strconv.Itoa(veloIndex13) + "/name", Rule: "required"}
+			return velo.Issue{Path: "/children" + "/" + strconv.Itoa(veloIndex13) + "/name", Rule: "required"}
 		}
 	}
 	return nil
@@ -3700,7 +3700,7 @@ func (v *Captured13) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	for veloIndex14 := range v.Children {
 		_ = veloIndex14
 		if !(len(v.Children[veloIndex14].Name) > 0) {
-			dst = append(dst, velo.Issue{Path: "/children/" + strconv.Itoa(veloIndex14) + "/name", Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/children" + "/" + strconv.Itoa(veloIndex14) + "/name", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -5176,12 +5176,12 @@ func (v *Captured149) Validate() error {
 	for _, veloKey18 := range veloKeys19 {
 		_ = veloKey18
 		if !(veloKey18 == "testkey") {
-			return velo.Issue{Path: velo.JoinPointerPath("/test1/", velo.EscapePointerToken(veloKey18)), Rule: "eq"}
+			return velo.Issue{Path: "/test1" + "/" + velo.EscapePointerToken(veloKey18), Rule: "eq"}
 		}
 		veloValue18 := v.Test1[veloKey18]
 		_ = veloValue18
 		if !(veloValue18 == "testval") {
-			return velo.Issue{Path: velo.JoinPointerPath("/test1/", velo.EscapePointerToken(veloKey18)), Rule: "eq"}
+			return velo.Issue{Path: "/test1" + "/" + velo.EscapePointerToken(veloKey18), Rule: "eq"}
 		}
 	}
 	if !(len(v.Test2) > 0) {
@@ -5199,12 +5199,12 @@ func (v *Captured149) Validate() error {
 	for _, veloKey20 := range veloKeys21 {
 		_ = veloKey20
 		if !(veloKey20 == 3) {
-			return velo.Issue{Path: velo.JoinPointerPath("/test2/", strconv.FormatInt(int64(veloKey20), 10)), Rule: "eq"}
+			return velo.Issue{Path: "/test2" + "/" + strconv.FormatInt(int64(veloKey20), 10), Rule: "eq"}
 		}
 		veloValue20 := v.Test2[veloKey20]
 		_ = veloValue20
 		if !(veloValue20 == 4) {
-			return velo.Issue{Path: velo.JoinPointerPath("/test2/", strconv.FormatInt(int64(veloKey20), 10)), Rule: "eq"}
+			return velo.Issue{Path: "/test2" + "/" + strconv.FormatInt(int64(veloKey20), 10), Rule: "eq"}
 		}
 	}
 	if !(len(v.Test3) > 0) {
@@ -5222,7 +5222,7 @@ func (v *Captured149) Validate() error {
 	for _, veloKey22 := range veloKeys23 {
 		_ = veloKey22
 		if !(veloKey22 == 3) {
-			return velo.Issue{Path: velo.JoinPointerPath("/test3/", strconv.FormatInt(int64(veloKey22), 10)), Rule: "eq"}
+			return velo.Issue{Path: "/test3" + "/" + strconv.FormatInt(int64(veloKey22), 10), Rule: "eq"}
 		}
 	}
 	return nil
@@ -5267,7 +5267,7 @@ func (v *Captured149) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		var veloPath24 string
 		if !(veloKey24 == "testkey") {
 			if veloPath24 == "" {
-				veloPath24 = velo.JoinPointerPath("/test1/", velo.EscapePointerToken(veloKey24))
+				veloPath24 = "/test1" + "/" + velo.EscapePointerToken(veloKey24)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath24, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
@@ -5278,7 +5278,7 @@ func (v *Captured149) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue24
 		if !(veloValue24 == "testval") {
 			if veloPath24 == "" {
-				veloPath24 = velo.JoinPointerPath("/test1/", velo.EscapePointerToken(veloKey24))
+				veloPath24 = "/test1" + "/" + velo.EscapePointerToken(veloKey24)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath24, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
@@ -5306,7 +5306,7 @@ func (v *Captured149) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		var veloPath26 string
 		if !(veloKey26 == 3) {
 			if veloPath26 == "" {
-				veloPath26 = velo.JoinPointerPath("/test2/", strconv.FormatInt(int64(veloKey26), 10))
+				veloPath26 = "/test2" + "/" + strconv.FormatInt(int64(veloKey26), 10)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath26, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
@@ -5317,7 +5317,7 @@ func (v *Captured149) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue26
 		if !(veloValue26 == 4) {
 			if veloPath26 == "" {
-				veloPath26 = velo.JoinPointerPath("/test2/", strconv.FormatInt(int64(veloKey26), 10))
+				veloPath26 = "/test2" + "/" + strconv.FormatInt(int64(veloKey26), 10)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath26, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
@@ -5343,7 +5343,7 @@ func (v *Captured149) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	for _, veloKey28 := range veloKeys29 {
 		_ = veloKey28
 		if !(veloKey28 == 3) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/test3/", strconv.FormatInt(int64(veloKey28), 10)), Rule: "eq"})
+			dst = append(dst, velo.Issue{Path: "/test3" + "/" + strconv.FormatInt(int64(veloKey28), 10), Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -7452,7 +7452,7 @@ func (v *Captured167) Validate() error {
 		veloValue34 := v.Errs[veloKey34]
 		_ = veloValue34
 		if !(len(veloValue34.Name) > 0) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Errs/", strconv.FormatInt(int64(veloKey34), 10), "/Name"), Rule: "required"}
+			return velo.Issue{Path: "/Errs" + "/" + strconv.FormatInt(int64(veloKey34), 10) + "/Name", Rule: "required"}
 		}
 	}
 	return nil
@@ -7497,7 +7497,7 @@ func (v *Captured167) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		veloValue36 := v.Errs[veloKey36]
 		_ = veloValue36
 		if !(len(veloValue36.Name) > 0) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Errs/", strconv.FormatInt(int64(veloKey36), 10), "/Name"), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/Errs" + "/" + strconv.FormatInt(int64(veloKey36), 10) + "/Name", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -7561,7 +7561,7 @@ func (v *Captured168) Validate() error {
 		veloValue39 := v.Errs[veloKey39]
 		_ = veloValue39
 		if !(veloValue39 != nil) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Errs/", strconv.FormatInt(int64(veloKey39), 10)), Rule: "required"}
+			return velo.Issue{Path: "/Errs" + "/" + strconv.FormatInt(int64(veloKey39), 10), Rule: "required"}
 		}
 	}
 	return nil
@@ -7606,7 +7606,7 @@ func (v *Captured168) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		veloValue41 := v.Errs[veloKey41]
 		_ = veloValue41
 		if !(veloValue41 != nil) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Errs/", strconv.FormatInt(int64(veloKey41), 10)), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/Errs" + "/" + strconv.FormatInt(int64(veloKey41), 10), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -7675,11 +7675,11 @@ func (v *Captured169) Validate() error {
 		veloValue44 := v.Errs[veloKey44]
 		_ = veloValue44
 		if !(veloValue44 != nil) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Errs/", strconv.FormatInt(int64(veloKey44), 10)), Rule: "required"}
+			return velo.Issue{Path: "/Errs" + "/" + strconv.FormatInt(int64(veloKey44), 10), Rule: "required"}
 		}
 		if veloValue44 != nil {
 			if !(len(veloValue44.Name) > 0) {
-				return velo.Issue{Path: velo.JoinPointerPath("/Errs/", strconv.FormatInt(int64(veloKey44), 10), "/Name"), Rule: "required"}
+				return velo.Issue{Path: "/Errs" + "/" + strconv.FormatInt(int64(veloKey44), 10) + "/Name", Rule: "required"}
 			}
 		}
 	}
@@ -7725,14 +7725,14 @@ func (v *Captured169) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		veloValue46 := v.Errs[veloKey46]
 		_ = veloValue46
 		if !(veloValue46 != nil) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Errs/", strconv.FormatInt(int64(veloKey46), 10)), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/Errs" + "/" + strconv.FormatInt(int64(veloKey46), 10), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if veloValue46 != nil {
 			if !(len(veloValue46.Name) > 0) {
-				dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Errs/", strconv.FormatInt(int64(veloKey46), 10), "/Name"), Rule: "required"})
+				dst = append(dst, velo.Issue{Path: "/Errs" + "/" + strconv.FormatInt(int64(veloKey46), 10) + "/Name", Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -7941,11 +7941,11 @@ func (v *Captured170) Validate() error {
 		_ = veloValue49
 		if veloValue49 != nil {
 			if !(veloValue49 != nil) {
-				return velo.Issue{Path: velo.JoinPointerPath("/Errs/", strconv.FormatInt(int64(veloKey49), 10)), Rule: "required"}
+				return velo.Issue{Path: "/Errs" + "/" + strconv.FormatInt(int64(veloKey49), 10), Rule: "required"}
 			}
 			if veloValue49 != nil {
 				if !(len(veloValue49.Name) > 0) {
-					return velo.Issue{Path: velo.JoinPointerPath("/Errs/", strconv.FormatInt(int64(veloKey49), 10), "/Name"), Rule: "required"}
+					return velo.Issue{Path: "/Errs" + "/" + strconv.FormatInt(int64(veloKey49), 10) + "/Name", Rule: "required"}
 				}
 			}
 		}
@@ -7993,14 +7993,14 @@ func (v *Captured170) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue51
 		if veloValue51 != nil {
 			if !(veloValue51 != nil) {
-				dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Errs/", strconv.FormatInt(int64(veloKey51), 10)), Rule: "required"})
+				dst = append(dst, velo.Issue{Path: "/Errs" + "/" + strconv.FormatInt(int64(veloKey51), 10), Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
 			}
 			if veloValue51 != nil {
 				if !(len(veloValue51.Name) > 0) {
-					dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Errs/", strconv.FormatInt(int64(veloKey51), 10), "/Name"), Rule: "required"})
+					dst = append(dst, velo.Issue{Path: "/Errs" + "/" + strconv.FormatInt(int64(veloKey51), 10) + "/Name", Rule: "required"})
 					if limit > 0 && len(dst)-start >= limit {
 						return dst
 					}
@@ -8074,7 +8074,7 @@ func (v *Captured171) Validate() error {
 		_ = veloValue55
 		veloLength57 := velo.RuneLength(veloValue55)
 		if !(veloLength57 >= 0 && veloLength57 >= 1) {
-			return velo.Issue{Path: velo.JoinPointerPath("/MyName/", velo.EscapePointerToken(veloKey55)), Rule: "gte"}
+			return velo.Issue{Path: "/MyName" + "/" + velo.EscapePointerToken(veloKey55), Rule: "gte"}
 		}
 	}
 	return nil
@@ -8126,7 +8126,7 @@ func (v *Captured171) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue58
 		veloLength60 := velo.RuneLength(veloValue58)
 		if !(veloLength60 >= 0 && veloLength60 >= 1) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/MyName/", velo.EscapePointerToken(veloKey58)), Rule: "gte"})
+			dst = append(dst, velo.Issue{Path: "/MyName" + "/" + velo.EscapePointerToken(veloKey58), Rule: "gte"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -8186,7 +8186,7 @@ func (v *Captured173) Validate() error {
 		_ = veloKey63
 		veloLength65 := velo.RuneLength(veloKey63)
 		if !(veloLength65 >= 0 && veloLength65 <= 3) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey63)), Rule: "max"}
+			return velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey63), Rule: "max"}
 		}
 		veloValue63 := v.Data[veloKey63]
 		_ = veloValue63
@@ -8228,7 +8228,7 @@ func (v *Captured173) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey66
 		veloLength68 := velo.RuneLength(veloKey66)
 		if !(veloLength68 >= 0 && veloLength68 <= 3) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey66)), Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey66), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -8290,7 +8290,7 @@ func (v *Captured174) Validate() error {
 		_ = veloKey71
 		veloLength73 := velo.RuneLength(veloKey71)
 		if !(veloLength73 >= 0 && veloLength73 <= 3) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey71)), Rule: "max"}
+			return velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey71), Rule: "max"}
 		}
 		veloValue71 := v.Data[veloKey71]
 		_ = veloValue71
@@ -8330,7 +8330,7 @@ func (v *Captured174) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey74
 		veloLength76 := velo.RuneLength(veloKey74)
 		if !(veloLength76 >= 0 && veloLength76 <= 3) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey74)), Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey74), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -8505,12 +8505,12 @@ func (v *Captured176) Validate() error {
 		_ = veloKey79
 		veloLength81 := velo.RuneLength(veloKey79)
 		if !(veloLength81 >= 0 && veloLength81 <= 3) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey79)), Rule: "max"}
+			return velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey79), Rule: "max"}
 		}
 		veloValue79 := v.Data[veloKey79]
 		_ = veloValue79
 		if !(len(veloValue79.Value) > 0) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey79), "/Value"), Rule: "required"}
+			return velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey79) + "/Value", Rule: "required"}
 		}
 	}
 	return nil
@@ -8548,7 +8548,7 @@ func (v *Captured176) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey82
 		veloLength84 := velo.RuneLength(veloKey82)
 		if !(veloLength84 >= 0 && veloLength84 <= 3) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey82)), Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey82), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -8556,7 +8556,7 @@ func (v *Captured176) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		veloValue82 := v.Data[veloKey82]
 		_ = veloValue82
 		if !(len(veloValue82.Value) > 0) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey82), "/Value"), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey82) + "/Value", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -8614,7 +8614,7 @@ func (v *Captured177) Validate() error {
 		_ = veloKey87
 		veloLength89 := velo.RuneLength(veloKey87)
 		if !(veloLength89 >= 0 && veloLength89 <= 2) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Items/", velo.EscapePointerToken(veloKey87)), Rule: "max"}
+			return velo.Issue{Path: "/Items" + "/" + velo.EscapePointerToken(veloKey87), Rule: "max"}
 		}
 		veloValue87 := v.Items[veloKey87]
 		_ = veloValue87
@@ -8654,7 +8654,7 @@ func (v *Captured177) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey90
 		veloLength92 := velo.RuneLength(veloKey90)
 		if !(veloLength92 >= 0 && veloLength92 <= 2) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Items/", velo.EscapePointerToken(veloKey90)), Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/Items" + "/" + velo.EscapePointerToken(veloKey90), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -8722,7 +8722,7 @@ func (v *Captured178) Validate() error {
 		_ = veloKey97
 		veloLength99 := velo.RuneLength(veloKey97)
 		if !(veloLength99 >= 0 && veloLength99 <= 2) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Levels/", velo.EscapePointerToken(veloKey97)), Rule: "max"}
+			return velo.Issue{Path: "/Levels" + "/" + velo.EscapePointerToken(veloKey97), Rule: "max"}
 		}
 		veloValue97 := v.Levels[veloKey97]
 		_ = veloValue97
@@ -8739,7 +8739,7 @@ func (v *Captured178) Validate() error {
 			_ = veloKey100
 			veloLength102 := velo.RuneLength(veloKey100)
 			if !(veloLength102 >= 0 && veloLength102 <= 2) {
-				return velo.Issue{Path: velo.JoinPointerPath("/Levels/", velo.EscapePointerToken(veloKey97), "/Items/", velo.EscapePointerToken(veloKey100)), Rule: "max"}
+				return velo.Issue{Path: "/Levels" + "/" + velo.EscapePointerToken(veloKey97) + "/Items" + "/" + velo.EscapePointerToken(veloKey100), Rule: "max"}
 			}
 			veloValue100 := veloValue97.Items[veloKey100]
 			_ = veloValue100
@@ -8780,7 +8780,7 @@ func (v *Captured178) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey103
 		veloLength105 := velo.RuneLength(veloKey103)
 		if !(veloLength105 >= 0 && veloLength105 <= 2) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Levels/", velo.EscapePointerToken(veloKey103)), Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/Levels" + "/" + velo.EscapePointerToken(veloKey103), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -8800,7 +8800,7 @@ func (v *Captured178) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			_ = veloKey106
 			veloLength108 := velo.RuneLength(veloKey106)
 			if !(veloLength108 >= 0 && veloLength108 <= 2) {
-				dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Levels/", velo.EscapePointerToken(veloKey103), "/Items/", velo.EscapePointerToken(veloKey106)), Rule: "max"})
+				dst = append(dst, velo.Issue{Path: "/Levels" + "/" + velo.EscapePointerToken(veloKey103) + "/Items" + "/" + velo.EscapePointerToken(veloKey106), Rule: "max"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -8860,7 +8860,7 @@ func (v *Captured179) Validate() error {
 		_ = veloKey111
 		veloLength113 := velo.RuneLength(veloKey111)
 		if !(veloLength113 >= 0 && veloLength113 >= 1) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey111)), Rule: "min"}
+			return velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey111), Rule: "min"}
 		}
 	}
 	return nil
@@ -8898,7 +8898,7 @@ func (v *Captured179) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey114
 		veloLength116 := velo.RuneLength(veloKey114)
 		if !(veloLength116 >= 0 && veloLength116 >= 1) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey114)), Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey114), Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -9131,13 +9131,13 @@ func (v *Captured181) Validate() error {
 		_ = veloKey119
 		veloLength121 := velo.RuneLength(veloKey119)
 		if !(veloLength121 >= 0 && veloLength121 <= 3) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey119)), Rule: "max"}
+			return velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey119), Rule: "max"}
 		}
 		veloValue119 := v.Data[veloKey119]
 		_ = veloValue119
 		if veloValue119 != nil {
 			if !(veloValue119.Count > 0) {
-				return velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey119), "/Count"), Rule: "gt"}
+				return velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey119) + "/Count", Rule: "gt"}
 			}
 		}
 	}
@@ -9176,7 +9176,7 @@ func (v *Captured181) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey122
 		veloLength124 := velo.RuneLength(veloKey122)
 		if !(veloLength124 >= 0 && veloLength124 <= 3) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey122)), Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey122), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -9185,7 +9185,7 @@ func (v *Captured181) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue122
 		if veloValue122 != nil {
 			if !(veloValue122.Count > 0) {
-				dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey122), "/Count"), Rule: "gt"})
+				dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey122) + "/Count", Rule: "gt"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -9364,7 +9364,7 @@ func (v *Captured183) Validate() error {
 		_ = veloValue126
 		if veloValue126 != nil {
 			if !(veloValue126.Count >= 1) {
-				return velo.Issue{Path: velo.JoinPointerPath("/Items/", velo.EscapePointerToken(veloKey126), "/Count"), Rule: "min"}
+				return velo.Issue{Path: "/Items" + "/" + velo.EscapePointerToken(veloKey126) + "/Count", Rule: "min"}
 			}
 		}
 	}
@@ -9405,7 +9405,7 @@ func (v *Captured183) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue128
 		if veloValue128 != nil {
 			if !(veloValue128.Count >= 1) {
-				dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Items/", velo.EscapePointerToken(veloKey128), "/Count"), Rule: "min"})
+				dst = append(dst, velo.Issue{Path: "/Items" + "/" + velo.EscapePointerToken(veloKey128) + "/Count", Rule: "min"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -9463,7 +9463,7 @@ func (v *Captured184) Validate() error {
 		_ = veloKey132
 		veloLength134 := velo.RuneLength(veloKey132)
 		if !(veloLength134 >= 0 && veloLength134 <= 1) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey132)), Rule: "max"}
+			return velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey132), Rule: "max"}
 		}
 	}
 	return nil
@@ -9501,7 +9501,7 @@ func (v *Captured184) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey135
 		veloLength137 := velo.RuneLength(veloKey135)
 		if !(veloLength137 >= 0 && veloLength137 <= 1) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey135)), Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey135), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -9676,7 +9676,7 @@ func (v *Captured186) Validate() error {
 		_ = veloValue143
 		veloLength145 := velo.RuneLength(veloValue143.Value)
 		if !(veloLength145 >= 0 && veloLength145 <= 5) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey143), "/Value"), Rule: "max"}
+			return velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey143) + "/Value", Rule: "max"}
 		}
 	}
 	return nil
@@ -9716,7 +9716,7 @@ func (v *Captured186) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue146
 		veloLength148 := velo.RuneLength(veloValue146.Value)
 		if !(veloLength148 >= 0 && veloLength148 <= 5) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey146), "/Value"), Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey146) + "/Value", Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -9893,13 +9893,13 @@ func (v *Captured188) Validate() error {
 		_ = veloKey155
 		veloLength157 := velo.RuneLength(veloKey155)
 		if !(veloLength157 >= 0 && veloLength157 <= 2) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey155)), Rule: "max"}
+			return velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey155), Rule: "max"}
 		}
 		veloValue155 := v.Data[veloKey155]
 		_ = veloValue155
 		veloLength158 := velo.RuneLength(veloValue155.Value)
 		if !(veloLength158 >= 0 && veloLength158 <= 3) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey155), "/Value"), Rule: "max"}
+			return velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey155) + "/Value", Rule: "max"}
 		}
 	}
 	return nil
@@ -9937,7 +9937,7 @@ func (v *Captured188) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey159
 		veloLength161 := velo.RuneLength(veloKey159)
 		if !(veloLength161 >= 0 && veloLength161 <= 2) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey159)), Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey159), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -9946,7 +9946,7 @@ func (v *Captured188) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue159
 		veloLength162 := velo.RuneLength(veloValue159.Value)
 		if !(veloLength162 >= 0 && veloLength162 <= 3) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Data/", velo.EscapePointerToken(veloKey159), "/Value"), Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey159) + "/Value", Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -10016,7 +10016,7 @@ func (v *Captured189) Validate() error {
 		veloValue164 := v.Children[veloKey164]
 		_ = veloValue164
 		if !(len(veloValue164.Name) > 0) {
-			return velo.Issue{Path: velo.JoinPointerPath("/children/", strconv.FormatInt(int64(veloKey164), 10), "/name"), Rule: "required"}
+			return velo.Issue{Path: "/children" + "/" + strconv.FormatInt(int64(veloKey164), 10) + "/name", Rule: "required"}
 		}
 	}
 	return nil
@@ -10067,7 +10067,7 @@ func (v *Captured189) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		veloValue166 := v.Children[veloKey166]
 		_ = veloValue166
 		if !(len(veloValue166.Name) > 0) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/children/", strconv.FormatInt(int64(veloKey166), 10), "/name"), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/children" + "/" + strconv.FormatInt(int64(veloKey166), 10) + "/name", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -10316,7 +10316,7 @@ func (v *Captured191) Validate() error {
 		_ = veloValue169
 		if veloValue169 != nil {
 			if !(veloValue169.Count > 10) {
-				return velo.Issue{Path: velo.JoinPointerPath("/Items/", velo.EscapePointerToken(veloKey169), "/Count"), Rule: "gt"}
+				return velo.Issue{Path: "/Items" + "/" + velo.EscapePointerToken(veloKey169) + "/Count", Rule: "gt"}
 			}
 		}
 	}
@@ -10357,7 +10357,7 @@ func (v *Captured191) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue171
 		if veloValue171 != nil {
 			if !(veloValue171.Count > 10) {
-				dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Items/", velo.EscapePointerToken(veloKey171), "/Count"), Rule: "gt"})
+				dst = append(dst, velo.Issue{Path: "/Items" + "/" + velo.EscapePointerToken(veloKey171) + "/Count", Rule: "gt"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -10535,13 +10535,13 @@ func (v *Captured193) Validate() error {
 		_ = veloKey179
 		veloLength181 := velo.RuneLength(veloKey179)
 		if !(veloLength181 >= 0 && veloLength181 >= 2) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Stuff/", velo.EscapePointerToken(veloKey179)), Rule: "min"}
+			return velo.Issue{Path: "/Stuff" + "/" + velo.EscapePointerToken(veloKey179), Rule: "min"}
 		}
 		veloValue179 := v.Stuff[veloKey179]
 		_ = veloValue179
 		veloLength182 := velo.RuneLength(veloValue179.Name)
 		if !(veloLength182 >= 0 && veloLength182 >= 3) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Stuff/", velo.EscapePointerToken(veloKey179), "/Name"), Rule: "min"}
+			return velo.Issue{Path: "/Stuff" + "/" + velo.EscapePointerToken(veloKey179) + "/Name", Rule: "min"}
 		}
 	}
 	return nil
@@ -10579,7 +10579,7 @@ func (v *Captured193) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey183
 		veloLength185 := velo.RuneLength(veloKey183)
 		if !(veloLength185 >= 0 && veloLength185 >= 2) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Stuff/", velo.EscapePointerToken(veloKey183)), Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/Stuff" + "/" + velo.EscapePointerToken(veloKey183), Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -10588,7 +10588,7 @@ func (v *Captured193) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue183
 		veloLength186 := velo.RuneLength(veloValue183.Name)
 		if !(veloLength186 >= 0 && veloLength186 >= 3) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Stuff/", velo.EscapePointerToken(veloKey183), "/Name"), Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/Stuff" + "/" + velo.EscapePointerToken(veloKey183) + "/Name", Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -10649,12 +10649,12 @@ func (v *Captured194) Validate() error {
 		_ = veloKey189
 		veloLength191 := velo.RuneLength(veloKey189)
 		if !(veloLength191 >= 0 && veloLength191 >= 3) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Things/", velo.EscapePointerToken(veloKey189)), Rule: "min"}
+			return velo.Issue{Path: "/Things" + "/" + velo.EscapePointerToken(veloKey189), Rule: "min"}
 		}
 		veloValue189 := v.Things[veloKey189]
 		_ = veloValue189
 		if !(len(veloValue189.Name) > 0) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Things/", velo.EscapePointerToken(veloKey189), "/Name"), Rule: "required"}
+			return velo.Issue{Path: "/Things" + "/" + velo.EscapePointerToken(veloKey189) + "/Name", Rule: "required"}
 		}
 	}
 	return nil
@@ -10692,7 +10692,7 @@ func (v *Captured194) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey192
 		veloLength194 := velo.RuneLength(veloKey192)
 		if !(veloLength194 >= 0 && veloLength194 >= 3) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Things/", velo.EscapePointerToken(veloKey192)), Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/Things" + "/" + velo.EscapePointerToken(veloKey192), Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -10700,7 +10700,7 @@ func (v *Captured194) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		veloValue192 := v.Things[veloKey192]
 		_ = veloValue192
 		if !(len(veloValue192.Name) > 0) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Things/", velo.EscapePointerToken(veloKey192), "/Name"), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/Things" + "/" + velo.EscapePointerToken(veloKey192) + "/Name", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -11355,7 +11355,7 @@ func (v *Captured201) Validate() error {
 	for veloIndex196 := range v.String {
 		_ = veloIndex196
 		if !(len(v.String[veloIndex196]) > 0) {
-			return velo.Issue{Path: "/JSONString/" + strconv.Itoa(veloIndex196), Rule: "required"}
+			return velo.Issue{Path: "/JSONString" + "/" + strconv.Itoa(veloIndex196), Rule: "required"}
 		}
 	}
 	return nil
@@ -11383,7 +11383,7 @@ func (v *Captured201) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	for veloIndex197 := range v.String {
 		_ = veloIndex197
 		if !(len(v.String[veloIndex197]) > 0) {
-			dst = append(dst, velo.Issue{Path: "/JSONString/" + strconv.Itoa(veloIndex197), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/JSONString" + "/" + strconv.Itoa(veloIndex197), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -11432,7 +11432,7 @@ func (v *Captured202) Validate() error {
 		for veloIndex199 := range v.Inner2.String {
 			_ = veloIndex199
 			if !(len(v.Inner2.String[veloIndex199]) > 0) {
-				return velo.Issue{Path: "/Inner2JSON/JSONString/" + strconv.Itoa(veloIndex199), Rule: "required"}
+				return velo.Issue{Path: "/Inner2JSON" + "/JSONString" + "/" + strconv.Itoa(veloIndex199), Rule: "required"}
 			}
 		}
 	}
@@ -11462,7 +11462,7 @@ func (v *Captured202) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		for veloIndex200 := range v.Inner2.String {
 			_ = veloIndex200
 			if !(len(v.Inner2.String[veloIndex200]) > 0) {
-				dst = append(dst, velo.Issue{Path: "/Inner2JSON/JSONString/" + strconv.Itoa(veloIndex200), Rule: "required"})
+				dst = append(dst, velo.Issue{Path: "/Inner2JSON" + "/JSONString" + "/" + strconv.Itoa(veloIndex200), Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -11515,7 +11515,7 @@ func (v *Captured203) Validate() error {
 			for veloIndex202 := range v.Inner1.Inner2.String {
 				_ = veloIndex202
 				if !(len(v.Inner1.Inner2.String[veloIndex202]) > 0) {
-					return velo.Issue{Path: "/Inner1JSON/Inner2JSON/JSONString/" + strconv.Itoa(veloIndex202), Rule: "required"}
+					return velo.Issue{Path: "/Inner1JSON" + "/Inner2JSON" + "/JSONString" + "/" + strconv.Itoa(veloIndex202), Rule: "required"}
 				}
 			}
 		}
@@ -11547,7 +11547,7 @@ func (v *Captured203) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			for veloIndex203 := range v.Inner1.Inner2.String {
 				_ = veloIndex203
 				if !(len(v.Inner1.Inner2.String[veloIndex203]) > 0) {
-					dst = append(dst, velo.Issue{Path: "/Inner1JSON/Inner2JSON/JSONString/" + strconv.Itoa(veloIndex203), Rule: "required"})
+					dst = append(dst, velo.Issue{Path: "/Inner1JSON" + "/Inner2JSON" + "/JSONString" + "/" + strconv.Itoa(veloIndex203), Rule: "required"})
 					if limit > 0 && len(dst)-start >= limit {
 						return dst
 					}
@@ -21872,7 +21872,7 @@ func (v *Captured3) Validate() error {
 	}
 	if v.A.A != "" {
 		if !(len(v.A.A) > 0) {
-			return velo.Issue{Path: "/A/A", Rule: "required"}
+			return velo.Issue{Path: "/A" + "/A", Rule: "required"}
 		}
 	}
 	return nil
@@ -21899,7 +21899,7 @@ func (v *Captured3) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	}
 	if v.A.A != "" {
 		if !(len(v.A.A) > 0) {
-			dst = append(dst, velo.Issue{Path: "/A/A", Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/A" + "/A", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -26476,13 +26476,13 @@ func (v *Captured330) Validate() error {
 	for _, veloKey242 := range veloKeys243 {
 		_ = veloKey242
 		if !(len(veloKey242) > 0) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Items/", velo.EscapePointerToken(veloKey242)), Rule: "required"}
+			return velo.Issue{Path: "/Items" + "/" + velo.EscapePointerToken(veloKey242), Rule: "required"}
 		}
 		veloValue242 := v.Items[veloKey242]
 		_ = veloValue242
 		veloLength244 := velo.RuneLength(veloValue242.Code)
 		if !(veloLength244 >= 0 && veloLength244 == 3) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Items/", velo.EscapePointerToken(veloKey242), "/Code"), Rule: "len"}
+			return velo.Issue{Path: "/Items" + "/" + velo.EscapePointerToken(veloKey242) + "/Code", Rule: "len"}
 		}
 	}
 	return nil
@@ -26519,7 +26519,7 @@ func (v *Captured330) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	for _, veloKey245 := range veloKeys246 {
 		_ = veloKey245
 		if !(len(veloKey245) > 0) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Items/", velo.EscapePointerToken(veloKey245)), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/Items" + "/" + velo.EscapePointerToken(veloKey245), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -26528,7 +26528,7 @@ func (v *Captured330) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue245
 		veloLength247 := velo.RuneLength(veloValue245.Code)
 		if !(veloLength247 >= 0 && veloLength247 == 3) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Items/", velo.EscapePointerToken(veloKey245), "/Code"), Rule: "len"})
+			dst = append(dst, velo.Issue{Path: "/Items" + "/" + velo.EscapePointerToken(veloKey245) + "/Code", Rule: "len"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -26595,7 +26595,7 @@ func (v *Captured331) Validate() error {
 	for _, veloKey251 := range veloKeys252 {
 		_ = veloKey251
 		if !(len(veloKey251) > 0) {
-			return velo.Issue{Path: velo.JoinPointerPath("/Levels/", velo.EscapePointerToken(veloKey251)), Rule: "required"}
+			return velo.Issue{Path: "/Levels" + "/" + velo.EscapePointerToken(veloKey251), Rule: "required"}
 		}
 		veloValue251 := v.Levels[veloKey251]
 		_ = veloValue251
@@ -26611,13 +26611,13 @@ func (v *Captured331) Validate() error {
 		for _, veloKey253 := range veloKeys254 {
 			_ = veloKey253
 			if !(len(veloKey253) > 0) {
-				return velo.Issue{Path: velo.JoinPointerPath("/Levels/", velo.EscapePointerToken(veloKey251), "/Items/", velo.EscapePointerToken(veloKey253)), Rule: "required"}
+				return velo.Issue{Path: "/Levels" + "/" + velo.EscapePointerToken(veloKey251) + "/Items" + "/" + velo.EscapePointerToken(veloKey253), Rule: "required"}
 			}
 			veloValue253 := veloValue251.Items[veloKey253]
 			_ = veloValue253
 			veloLength255 := velo.RuneLength(veloValue253.Code)
 			if !(veloLength255 >= 0 && veloLength255 == 3) {
-				return velo.Issue{Path: velo.JoinPointerPath("/Levels/", velo.EscapePointerToken(veloKey251), "/Items/", velo.EscapePointerToken(veloKey253), "/Code"), Rule: "len"}
+				return velo.Issue{Path: "/Levels" + "/" + velo.EscapePointerToken(veloKey251) + "/Items" + "/" + velo.EscapePointerToken(veloKey253) + "/Code", Rule: "len"}
 			}
 		}
 	}
@@ -26655,7 +26655,7 @@ func (v *Captured331) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	for _, veloKey256 := range veloKeys257 {
 		_ = veloKey256
 		if !(len(veloKey256) > 0) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Levels/", velo.EscapePointerToken(veloKey256)), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/Levels" + "/" + velo.EscapePointerToken(veloKey256), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -26674,7 +26674,7 @@ func (v *Captured331) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		for _, veloKey258 := range veloKeys259 {
 			_ = veloKey258
 			if !(len(veloKey258) > 0) {
-				dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Levels/", velo.EscapePointerToken(veloKey256), "/Items/", velo.EscapePointerToken(veloKey258)), Rule: "required"})
+				dst = append(dst, velo.Issue{Path: "/Levels" + "/" + velo.EscapePointerToken(veloKey256) + "/Items" + "/" + velo.EscapePointerToken(veloKey258), Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -26683,7 +26683,7 @@ func (v *Captured331) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			_ = veloValue258
 			veloLength260 := velo.RuneLength(veloValue258.Code)
 			if !(veloLength260 >= 0 && veloLength260 == 3) {
-				dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/Levels/", velo.EscapePointerToken(veloKey256), "/Items/", velo.EscapePointerToken(veloKey258), "/Code"), Rule: "len"})
+				dst = append(dst, velo.Issue{Path: "/Levels" + "/" + velo.EscapePointerToken(veloKey256) + "/Items" + "/" + velo.EscapePointerToken(veloKey258) + "/Code", Rule: "len"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -27017,7 +27017,7 @@ func (v *Captured335) Validate() error {
 		return velo.Issue{Path: "", Rule: "required"}
 	}
 	if !(len(v.Data.Test) > 0) {
-		return velo.Issue{Path: "/Data/Test", Rule: "required"}
+		return velo.Issue{Path: "/Data" + "/Test", Rule: "required"}
 	}
 	return nil
 }
@@ -27042,7 +27042,7 @@ func (v *Captured335) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		return dst
 	}
 	if !(len(v.Data.Test) > 0) {
-		dst = append(dst, velo.Issue{Path: "/Data/Test", Rule: "required"})
+		dst = append(dst, velo.Issue{Path: "/Data" + "/Test", Rule: "required"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
@@ -27091,7 +27091,7 @@ func (v *Captured336) Validate() error {
 	}
 	if v.Nested != nil {
 		if !(len(v.Nested.Data.Test) > 0) {
-			return velo.Issue{Path: "/Nested/Data/Test", Rule: "required"}
+			return velo.Issue{Path: "/Nested" + "/Data" + "/Test", Rule: "required"}
 		}
 	}
 	return nil
@@ -27124,7 +27124,7 @@ func (v *Captured336) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	}
 	if v.Nested != nil {
 		if !(len(v.Nested.Data.Test) > 0) {
-			dst = append(dst, velo.Issue{Path: "/Nested/Data/Test", Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/Nested" + "/Data" + "/Test", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -27890,7 +27890,7 @@ func (v *Captured4) Validate() error {
 	for veloIndex265 := range v.Errs {
 		_ = veloIndex265
 		if !(len(v.Errs[veloIndex265]) > 0) {
-			return velo.Issue{Path: "/Errs/" + strconv.Itoa(veloIndex265), Rule: "required"}
+			return velo.Issue{Path: "/Errs" + "/" + strconv.Itoa(veloIndex265), Rule: "required"}
 		}
 	}
 	return nil
@@ -27924,7 +27924,7 @@ func (v *Captured4) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	for veloIndex266 := range v.Errs {
 		_ = veloIndex266
 		if !(len(v.Errs[veloIndex266]) > 0) {
-			dst = append(dst, velo.Issue{Path: "/Errs/" + strconv.Itoa(veloIndex266), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/Errs" + "/" + strconv.Itoa(veloIndex266), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -34736,7 +34736,7 @@ func (v *Dive) Validate() error {
 	for veloIndex292 := range v.Value {
 		_ = veloIndex292
 		if !(len(v.Value[veloIndex292]) > 0) {
-			return velo.Issue{Path: "/value/" + strconv.Itoa(veloIndex292), Rule: "required"}
+			return velo.Issue{Path: "/value" + "/" + strconv.Itoa(veloIndex292), Rule: "required"}
 		}
 	}
 	return nil
@@ -34770,7 +34770,7 @@ func (v *Dive) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	for veloIndex293 := range v.Value {
 		_ = veloIndex293
 		if !(len(v.Value[veloIndex293]) > 0) {
-			dst = append(dst, velo.Issue{Path: "/value/" + strconv.Itoa(veloIndex293), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.Itoa(veloIndex293), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -35247,13 +35247,13 @@ func (v *Nested) Validate() error {
 	}
 	if v.Child != nil {
 		if !(v.Child.Text != nil) {
-			return velo.Issue{Path: "/child/text", Rule: "required"}
+			return velo.Issue{Path: "/child" + "/text", Rule: "required"}
 		}
 		if !(v.Child.Number != nil) {
-			return velo.Issue{Path: "/child/number", Rule: "required"}
+			return velo.Issue{Path: "/child" + "/number", Rule: "required"}
 		}
 		if !(v.Child.Enabled != nil) {
-			return velo.Issue{Path: "/child/enabled", Rule: "required"}
+			return velo.Issue{Path: "/child" + "/enabled", Rule: "required"}
 		}
 	}
 	return nil
@@ -35286,19 +35286,19 @@ func (v *Nested) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	}
 	if v.Child != nil {
 		if !(v.Child.Text != nil) {
-			dst = append(dst, velo.Issue{Path: "/child/text", Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/child" + "/text", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if !(v.Child.Number != nil) {
-			dst = append(dst, velo.Issue{Path: "/child/number", Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/child" + "/number", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if !(v.Child.Enabled != nil) {
-			dst = append(dst, velo.Issue{Path: "/child/enabled", Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/child" + "/enabled", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -36535,7 +36535,7 @@ func (v *Rule009) Validate() error {
 	for veloIndex301 := range v.Value {
 		_ = veloIndex301
 		if !(len(v.Value[veloIndex301]) > 0) {
-			return velo.Issue{Path: "/value/" + strconv.Itoa(veloIndex301), Rule: "required"}
+			return velo.Issue{Path: "/value" + "/" + strconv.Itoa(veloIndex301), Rule: "required"}
 		}
 	}
 	return nil
@@ -36569,7 +36569,7 @@ func (v *Rule009) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	for veloIndex302 := range v.Value {
 		_ = veloIndex302
 		if !(len(v.Value[veloIndex302]) > 0) {
-			dst = append(dst, velo.Issue{Path: "/value/" + strconv.Itoa(veloIndex302), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.Itoa(veloIndex302), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -36686,7 +36686,7 @@ func (v *Rule011) Validate() error {
 	for veloIndex304 := range v.Value {
 		_ = veloIndex304
 		if !(len(v.Value[veloIndex304]) > 0) {
-			return velo.Issue{Path: "/value/" + strconv.Itoa(veloIndex304), Rule: "required"}
+			return velo.Issue{Path: "/value" + "/" + strconv.Itoa(veloIndex304), Rule: "required"}
 		}
 	}
 	return nil
@@ -36720,7 +36720,7 @@ func (v *Rule011) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	for veloIndex305 := range v.Value {
 		_ = veloIndex305
 		if !(len(v.Value[veloIndex305]) > 0) {
-			dst = append(dst, velo.Issue{Path: "/value/" + strconv.Itoa(veloIndex305), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.Itoa(veloIndex305), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -36837,7 +36837,7 @@ func (v *Rule014) Validate() error {
 	for veloIndex307 := range v.Value {
 		_ = veloIndex307
 		if !(len(v.Value[veloIndex307]) > 0) {
-			return velo.Issue{Path: "/value/" + strconv.Itoa(veloIndex307), Rule: "required"}
+			return velo.Issue{Path: "/value" + "/" + strconv.Itoa(veloIndex307), Rule: "required"}
 		}
 	}
 	return nil
@@ -36871,7 +36871,7 @@ func (v *Rule014) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	for veloIndex308 := range v.Value {
 		_ = veloIndex308
 		if !(len(v.Value[veloIndex308]) > 0) {
-			dst = append(dst, velo.Issue{Path: "/value/" + strconv.Itoa(veloIndex308), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.Itoa(veloIndex308), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -37795,7 +37795,7 @@ func (v *Rule032) Validate() error {
 	for veloIndex346 := range v.Value {
 		_ = veloIndex346
 		if !(len(v.Value[veloIndex346].Name) > 0) {
-			return velo.Issue{Path: "/value/" + strconv.Itoa(veloIndex346) + "/name", Rule: "required"}
+			return velo.Issue{Path: "/value" + "/" + strconv.Itoa(veloIndex346) + "/name", Rule: "required"}
 		}
 	}
 	return nil
@@ -37835,7 +37835,7 @@ func (v *Rule032) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	for veloIndex347 := range v.Value {
 		_ = veloIndex347
 		if !(len(v.Value[veloIndex347].Name) > 0) {
-			dst = append(dst, velo.Issue{Path: "/value/" + strconv.Itoa(veloIndex347) + "/name", Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.Itoa(veloIndex347) + "/name", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -41767,7 +41767,7 @@ func (v *Rule182) Validate() error {
 	}
 	if v.Value != nil {
 		if !(len(v.Value.Name) > 0) {
-			return velo.Issue{Path: "/value/Name", Rule: "required"}
+			return velo.Issue{Path: "/value" + "/Name", Rule: "required"}
 		}
 	}
 	return nil
@@ -41800,7 +41800,7 @@ func (v *Rule182) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	}
 	if v.Value != nil {
 		if !(len(v.Value.Name) > 0) {
-			dst = append(dst, velo.Issue{Path: "/value/Name", Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/Name", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -46603,12 +46603,12 @@ func (v *Rule263) Validate() error {
 	for _, veloKey355 := range veloKeys356 {
 		_ = veloKey355
 		if !(veloKey355 == "testkey") {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey355)), Rule: "eq"}
+			return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey355), Rule: "eq"}
 		}
 		veloValue355 := v.Value[veloKey355]
 		_ = veloValue355
 		if !(veloValue355 == "testval") {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey355)), Rule: "eq"}
+			return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey355), Rule: "eq"}
 		}
 	}
 	return nil
@@ -46653,7 +46653,7 @@ func (v *Rule263) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		var veloPath357 string
 		if !(veloKey357 == "testkey") {
 			if veloPath357 == "" {
-				veloPath357 = velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey357))
+				veloPath357 = "/value" + "/" + velo.EscapePointerToken(veloKey357)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath357, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
@@ -46664,7 +46664,7 @@ func (v *Rule263) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue357
 		if !(veloValue357 == "testval") {
 			if veloPath357 == "" {
-				veloPath357 = velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey357))
+				veloPath357 = "/value" + "/" + velo.EscapePointerToken(veloKey357)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath357, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
@@ -46731,12 +46731,12 @@ func (v *Rule264) Validate() error {
 	for _, veloKey360 := range veloKeys361 {
 		_ = veloKey360
 		if !(veloKey360 == 3) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey360), 10)), Rule: "eq"}
+			return velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey360), 10), Rule: "eq"}
 		}
 		veloValue360 := v.Value[veloKey360]
 		_ = veloValue360
 		if !(veloValue360 == 4) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey360), 10)), Rule: "eq"}
+			return velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey360), 10), Rule: "eq"}
 		}
 	}
 	return nil
@@ -46781,7 +46781,7 @@ func (v *Rule264) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		var veloPath362 string
 		if !(veloKey362 == 3) {
 			if veloPath362 == "" {
-				veloPath362 = velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey362), 10))
+				veloPath362 = "/value" + "/" + strconv.FormatInt(int64(veloKey362), 10)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath362, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
@@ -46792,7 +46792,7 @@ func (v *Rule264) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue362
 		if !(veloValue362 == 4) {
 			if veloPath362 == "" {
-				veloPath362 = velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey362), 10))
+				veloPath362 = "/value" + "/" + strconv.FormatInt(int64(veloKey362), 10)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath362, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
@@ -46920,7 +46920,7 @@ func (v *Rule266) Validate() error {
 	for _, veloKey365 := range veloKeys366 {
 		_ = veloKey365
 		if !(veloKey365 == 3) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey365), 10)), Rule: "eq"}
+			return velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey365), 10), Rule: "eq"}
 		}
 	}
 	return nil
@@ -46963,7 +46963,7 @@ func (v *Rule266) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	for _, veloKey367 := range veloKeys368 {
 		_ = veloKey367
 		if !(veloKey367 == 3) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey367), 10)), Rule: "eq"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey367), 10), Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -48221,7 +48221,7 @@ func (v *Rule297) Validate() error {
 		veloValue370 := v.Value[veloKey370]
 		_ = veloValue370
 		if !(len(veloValue370) > 0) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey370), 10)), Rule: "required"}
+			return velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey370), 10), Rule: "required"}
 		}
 	}
 	return nil
@@ -48266,7 +48266,7 @@ func (v *Rule297) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		veloValue372 := v.Value[veloKey372]
 		_ = veloValue372
 		if !(len(veloValue372) > 0) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey372), 10)), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey372), 10), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -48395,7 +48395,7 @@ func (v *Rule299) Validate() error {
 		veloValue375 := v.Value[veloKey375]
 		_ = veloValue375
 		if !(len(veloValue375) > 0) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey375), 10)), Rule: "required"}
+			return velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey375), 10), Rule: "required"}
 		}
 	}
 	return nil
@@ -48440,7 +48440,7 @@ func (v *Rule299) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		veloValue377 := v.Value[veloKey377]
 		_ = veloValue377
 		if !(len(veloValue377) > 0) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey377), 10)), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey377), 10), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -48569,7 +48569,7 @@ func (v *Rule302) Validate() error {
 		veloValue380 := v.Value[veloKey380]
 		_ = veloValue380
 		if !(len(veloValue380.Name) > 0) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey380), 10), "/Name"), Rule: "required"}
+			return velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey380), 10) + "/Name", Rule: "required"}
 		}
 	}
 	return nil
@@ -48614,7 +48614,7 @@ func (v *Rule302) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		veloValue382 := v.Value[veloKey382]
 		_ = veloValue382
 		if !(len(veloValue382.Name) > 0) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey382), 10), "/Name"), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey382), 10) + "/Name", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -48743,7 +48743,7 @@ func (v *Rule305) Validate() error {
 		veloValue385 := v.Value[veloKey385]
 		_ = veloValue385
 		if !(veloValue385 != nil) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey385), 10)), Rule: "required"}
+			return velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey385), 10), Rule: "required"}
 		}
 	}
 	return nil
@@ -48788,7 +48788,7 @@ func (v *Rule305) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		veloValue387 := v.Value[veloKey387]
 		_ = veloValue387
 		if !(veloValue387 != nil) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey387), 10)), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey387), 10), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -48922,11 +48922,11 @@ func (v *Rule308) Validate() error {
 		veloValue390 := v.Value[veloKey390]
 		_ = veloValue390
 		if !(veloValue390 != nil) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey390), 10)), Rule: "required"}
+			return velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey390), 10), Rule: "required"}
 		}
 		if veloValue390 != nil {
 			if !(len(veloValue390.Name) > 0) {
-				return velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey390), 10), "/Name"), Rule: "required"}
+				return velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey390), 10) + "/Name", Rule: "required"}
 			}
 		}
 	}
@@ -48972,14 +48972,14 @@ func (v *Rule308) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		veloValue392 := v.Value[veloKey392]
 		_ = veloValue392
 		if !(veloValue392 != nil) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey392), 10)), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey392), 10), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if veloValue392 != nil {
 			if !(len(veloValue392.Name) > 0) {
-				dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey392), 10), "/Name"), Rule: "required"})
+				dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey392), 10) + "/Name", Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -49117,11 +49117,11 @@ func (v *Rule311) Validate() error {
 		_ = veloValue395
 		if veloValue395 != nil {
 			if !(veloValue395 != nil) {
-				return velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey395), 10)), Rule: "required"}
+				return velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey395), 10), Rule: "required"}
 			}
 			if veloValue395 != nil {
 				if !(len(veloValue395.Name) > 0) {
-					return velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey395), 10), "/Name"), Rule: "required"}
+					return velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey395), 10) + "/Name", Rule: "required"}
 				}
 			}
 		}
@@ -49169,14 +49169,14 @@ func (v *Rule311) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue397
 		if veloValue397 != nil {
 			if !(veloValue397 != nil) {
-				dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey397), 10)), Rule: "required"})
+				dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey397), 10), Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
 			}
 			if veloValue397 != nil {
 				if !(len(veloValue397.Name) > 0) {
-					dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey397), 10), "/Name"), Rule: "required"})
+					dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey397), 10) + "/Name", Rule: "required"})
 					if limit > 0 && len(dst)-start >= limit {
 						return dst
 					}
@@ -49250,7 +49250,7 @@ func (v *Rule313) Validate() error {
 		_ = veloValue401
 		veloLength403 := velo.RuneLength(veloValue401)
 		if !(veloLength403 >= 0 && veloLength403 >= 1) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey401)), Rule: "gte"}
+			return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey401), Rule: "gte"}
 		}
 	}
 	return nil
@@ -49302,7 +49302,7 @@ func (v *Rule313) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue404
 		veloLength406 := velo.RuneLength(veloValue404)
 		if !(veloLength406 >= 0 && veloLength406 >= 1) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey404)), Rule: "gte"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey404), Rule: "gte"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -49427,7 +49427,7 @@ func (v *Rule316) Validate() error {
 		_ = veloKey409
 		veloLength411 := velo.RuneLength(veloKey409)
 		if !(veloLength411 >= 0 && veloLength411 <= 3) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey409)), Rule: "max"}
+			return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey409), Rule: "max"}
 		}
 		veloValue409 := v.Value[veloKey409]
 		_ = veloValue409
@@ -49469,7 +49469,7 @@ func (v *Rule316) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey412
 		veloLength414 := velo.RuneLength(veloKey412)
 		if !(veloLength414 >= 0 && veloLength414 <= 3) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey412)), Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey412), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -49531,7 +49531,7 @@ func (v *Rule318) Validate() error {
 		_ = veloKey417
 		veloLength419 := velo.RuneLength(veloKey417)
 		if !(veloLength419 >= 0 && veloLength419 <= 3) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey417)), Rule: "max"}
+			return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey417), Rule: "max"}
 		}
 		veloValue417 := v.Value[veloKey417]
 		_ = veloValue417
@@ -49571,7 +49571,7 @@ func (v *Rule318) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey420
 		veloLength422 := velo.RuneLength(veloKey420)
 		if !(veloLength422 >= 0 && veloLength422 <= 3) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey420)), Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey420), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -49634,12 +49634,12 @@ func (v *Rule320) Validate() error {
 		_ = veloKey425
 		veloLength427 := velo.RuneLength(veloKey425)
 		if !(veloLength427 >= 0 && veloLength427 <= 3) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey425)), Rule: "max"}
+			return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey425), Rule: "max"}
 		}
 		veloValue425 := v.Value[veloKey425]
 		_ = veloValue425
 		if !(len(veloValue425.Value) > 0) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey425), "/Value"), Rule: "required"}
+			return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey425) + "/Value", Rule: "required"}
 		}
 	}
 	return nil
@@ -49677,7 +49677,7 @@ func (v *Rule320) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey428
 		veloLength430 := velo.RuneLength(veloKey428)
 		if !(veloLength430 >= 0 && veloLength430 <= 3) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey428)), Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey428), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -49685,7 +49685,7 @@ func (v *Rule320) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		veloValue428 := v.Value[veloKey428]
 		_ = veloValue428
 		if !(len(veloValue428.Value) > 0) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey428), "/Value"), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey428) + "/Value", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -49751,7 +49751,7 @@ func (v *Rule322) Validate() error {
 		_ = veloKey435
 		veloLength437 := velo.RuneLength(veloKey435)
 		if !(veloLength437 >= 0 && veloLength437 <= 2) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey435)), Rule: "max"}
+			return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey435), Rule: "max"}
 		}
 		veloValue435 := v.Value[veloKey435]
 		_ = veloValue435
@@ -49768,7 +49768,7 @@ func (v *Rule322) Validate() error {
 			_ = veloKey438
 			veloLength440 := velo.RuneLength(veloKey438)
 			if !(veloLength440 >= 0 && veloLength440 <= 2) {
-				return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey435), "/Items/", velo.EscapePointerToken(veloKey438)), Rule: "max"}
+				return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey435) + "/Items" + "/" + velo.EscapePointerToken(veloKey438), Rule: "max"}
 			}
 			veloValue438 := veloValue435.Items[veloKey438]
 			_ = veloValue438
@@ -49809,7 +49809,7 @@ func (v *Rule322) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey441
 		veloLength443 := velo.RuneLength(veloKey441)
 		if !(veloLength443 >= 0 && veloLength443 <= 2) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey441)), Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey441), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -49829,7 +49829,7 @@ func (v *Rule322) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			_ = veloKey444
 			veloLength446 := velo.RuneLength(veloKey444)
 			if !(veloLength446 >= 0 && veloLength446 <= 2) {
-				dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey441), "/Items/", velo.EscapePointerToken(veloKey444)), Rule: "max"})
+				dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey441) + "/Items" + "/" + velo.EscapePointerToken(veloKey444), Rule: "max"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -49889,7 +49889,7 @@ func (v *Rule324) Validate() error {
 		_ = veloKey449
 		veloLength451 := velo.RuneLength(veloKey449)
 		if !(veloLength451 >= 0 && veloLength451 >= 1) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey449)), Rule: "min"}
+			return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey449), Rule: "min"}
 		}
 	}
 	return nil
@@ -49927,7 +49927,7 @@ func (v *Rule324) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey452
 		veloLength454 := velo.RuneLength(veloKey452)
 		if !(veloLength454 >= 0 && veloLength454 >= 1) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey452)), Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey452), Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -49990,13 +49990,13 @@ func (v *Rule326) Validate() error {
 		_ = veloKey457
 		veloLength459 := velo.RuneLength(veloKey457)
 		if !(veloLength459 >= 0 && veloLength459 <= 3) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey457)), Rule: "max"}
+			return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey457), Rule: "max"}
 		}
 		veloValue457 := v.Value[veloKey457]
 		_ = veloValue457
 		if veloValue457 != nil {
 			if !(veloValue457.Count > 0) {
-				return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey457), "/Count"), Rule: "gt"}
+				return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey457) + "/Count", Rule: "gt"}
 			}
 		}
 	}
@@ -50035,7 +50035,7 @@ func (v *Rule326) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey460
 		veloLength462 := velo.RuneLength(veloKey460)
 		if !(veloLength462 >= 0 && veloLength462 <= 3) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey460)), Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey460), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -50044,7 +50044,7 @@ func (v *Rule326) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue460
 		if veloValue460 != nil {
 			if !(veloValue460.Count > 0) {
-				dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey460), "/Count"), Rule: "gt"})
+				dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey460) + "/Count", Rule: "gt"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -50106,7 +50106,7 @@ func (v *Rule328) Validate() error {
 		_ = veloValue464
 		if veloValue464 != nil {
 			if !(veloValue464.Count >= 1) {
-				return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey464), "/Count"), Rule: "min"}
+				return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey464) + "/Count", Rule: "min"}
 			}
 		}
 	}
@@ -50147,7 +50147,7 @@ func (v *Rule328) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue466
 		if veloValue466 != nil {
 			if !(veloValue466.Count >= 1) {
-				dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey466), "/Count"), Rule: "min"})
+				dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey466) + "/Count", Rule: "min"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -50205,7 +50205,7 @@ func (v *Rule330) Validate() error {
 		_ = veloKey470
 		veloLength472 := velo.RuneLength(veloKey470)
 		if !(veloLength472 >= 0 && veloLength472 <= 1) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey470)), Rule: "max"}
+			return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey470), Rule: "max"}
 		}
 	}
 	return nil
@@ -50243,7 +50243,7 @@ func (v *Rule330) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey473
 		veloLength475 := velo.RuneLength(veloKey473)
 		if !(veloLength475 >= 0 && veloLength475 <= 1) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey473)), Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey473), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -50303,7 +50303,7 @@ func (v *Rule332) Validate() error {
 		_ = veloValue478
 		veloLength480 := velo.RuneLength(veloValue478.Value)
 		if !(veloLength480 >= 0 && veloLength480 <= 5) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey478), "/Value"), Rule: "max"}
+			return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey478) + "/Value", Rule: "max"}
 		}
 	}
 	return nil
@@ -50343,7 +50343,7 @@ func (v *Rule332) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue481
 		veloLength483 := velo.RuneLength(veloValue481.Value)
 		if !(veloLength483 >= 0 && veloLength483 <= 5) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey481), "/Value"), Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey481) + "/Value", Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -50405,13 +50405,13 @@ func (v *Rule334) Validate() error {
 		_ = veloKey487
 		veloLength489 := velo.RuneLength(veloKey487)
 		if !(veloLength489 >= 0 && veloLength489 <= 2) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey487)), Rule: "max"}
+			return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey487), Rule: "max"}
 		}
 		veloValue487 := v.Value[veloKey487]
 		_ = veloValue487
 		veloLength490 := velo.RuneLength(veloValue487.Value)
 		if !(veloLength490 >= 0 && veloLength490 <= 3) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey487), "/Value"), Rule: "max"}
+			return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey487) + "/Value", Rule: "max"}
 		}
 	}
 	return nil
@@ -50449,7 +50449,7 @@ func (v *Rule334) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey491
 		veloLength493 := velo.RuneLength(veloKey491)
 		if !(veloLength493 >= 0 && veloLength493 <= 2) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey491)), Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey491), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -50458,7 +50458,7 @@ func (v *Rule334) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue491
 		veloLength494 := velo.RuneLength(veloValue491.Value)
 		if !(veloLength494 >= 0 && veloLength494 <= 3) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey491), "/Value"), Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey491) + "/Value", Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -50528,7 +50528,7 @@ func (v *Rule336) Validate() error {
 		veloValue496 := v.Value[veloKey496]
 		_ = veloValue496
 		if !(len(veloValue496.Name) > 0) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey496), 10), "/name"), Rule: "required"}
+			return velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey496), 10) + "/name", Rule: "required"}
 		}
 	}
 	return nil
@@ -50579,7 +50579,7 @@ func (v *Rule336) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		veloValue498 := v.Value[veloKey498]
 		_ = veloValue498
 		if !(len(veloValue498.Name) > 0) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", strconv.FormatInt(int64(veloKey498), 10), "/name"), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey498), 10) + "/name", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -50770,7 +50770,7 @@ func (v *Rule340) Validate() error {
 		_ = veloValue501
 		if veloValue501 != nil {
 			if !(veloValue501.Count > 10) {
-				return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey501), "/Count"), Rule: "gt"}
+				return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey501) + "/Count", Rule: "gt"}
 			}
 		}
 	}
@@ -50811,7 +50811,7 @@ func (v *Rule340) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue503
 		if veloValue503 != nil {
 			if !(veloValue503.Count > 10) {
-				dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey503), "/Count"), Rule: "gt"})
+				dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey503) + "/Count", Rule: "gt"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -50874,13 +50874,13 @@ func (v *Rule342) Validate() error {
 		_ = veloKey508
 		veloLength510 := velo.RuneLength(veloKey508)
 		if !(veloLength510 >= 0 && veloLength510 >= 2) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey508)), Rule: "min"}
+			return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey508), Rule: "min"}
 		}
 		veloValue508 := v.Value[veloKey508]
 		_ = veloValue508
 		veloLength511 := velo.RuneLength(veloValue508.Name)
 		if !(veloLength511 >= 0 && veloLength511 >= 3) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey508), "/Name"), Rule: "min"}
+			return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey508) + "/Name", Rule: "min"}
 		}
 	}
 	return nil
@@ -50918,7 +50918,7 @@ func (v *Rule342) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey512
 		veloLength514 := velo.RuneLength(veloKey512)
 		if !(veloLength514 >= 0 && veloLength514 >= 2) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey512)), Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey512), Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -50927,7 +50927,7 @@ func (v *Rule342) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue512
 		veloLength515 := velo.RuneLength(veloValue512.Name)
 		if !(veloLength515 >= 0 && veloLength515 >= 3) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey512), "/Name"), Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey512) + "/Name", Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -50988,12 +50988,12 @@ func (v *Rule344) Validate() error {
 		_ = veloKey518
 		veloLength520 := velo.RuneLength(veloKey518)
 		if !(veloLength520 >= 0 && veloLength520 >= 3) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey518)), Rule: "min"}
+			return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey518), Rule: "min"}
 		}
 		veloValue518 := v.Value[veloKey518]
 		_ = veloValue518
 		if !(len(veloValue518.Name) > 0) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey518), "/Name"), Rule: "required"}
+			return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey518) + "/Name", Rule: "required"}
 		}
 	}
 	return nil
@@ -51031,7 +51031,7 @@ func (v *Rule344) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey521
 		veloLength523 := velo.RuneLength(veloKey521)
 		if !(veloLength523 >= 0 && veloLength523 >= 3) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey521)), Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey521), Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -51039,7 +51039,7 @@ func (v *Rule344) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		veloValue521 := v.Value[veloKey521]
 		_ = veloValue521
 		if !(len(veloValue521.Name) > 0) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey521), "/Name"), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey521) + "/Name", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -51576,7 +51576,7 @@ func (v *Rule359) Validate() error {
 	for veloIndex525 := range v.Value {
 		_ = veloIndex525
 		if !(len(v.Value[veloIndex525]) > 0) {
-			return velo.Issue{Path: "/value/" + strconv.Itoa(veloIndex525), Rule: "required"}
+			return velo.Issue{Path: "/value" + "/" + strconv.Itoa(veloIndex525), Rule: "required"}
 		}
 	}
 	return nil
@@ -51604,7 +51604,7 @@ func (v *Rule359) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	for veloIndex526 := range v.Value {
 		_ = veloIndex526
 		if !(len(v.Value[veloIndex526]) > 0) {
-			dst = append(dst, velo.Issue{Path: "/value/" + strconv.Itoa(veloIndex526), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.Itoa(veloIndex526), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -51792,7 +51792,7 @@ func (v *Rule370) Validate() error {
 	if v.Value != nil {
 		veloLength528 := velo.RuneLength(v.Value.Test)
 		if !(veloLength528 >= 0 && veloLength528 == 5) {
-			return velo.Issue{Path: "/value/Test", Rule: "len"}
+			return velo.Issue{Path: "/value" + "/Test", Rule: "len"}
 		}
 	}
 	return nil
@@ -51826,7 +51826,7 @@ func (v *Rule370) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if v.Value != nil {
 		veloLength529 := velo.RuneLength(v.Value.Test)
 		if !(veloLength529 >= 0 && veloLength529 == 5) {
-			dst = append(dst, velo.Issue{Path: "/value/Test", Rule: "len"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/Test", Rule: "len"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -58840,7 +58840,7 @@ func (v *Rule549) Validate() error {
 	for _, veloKey596 := range veloKeys597 {
 		_ = veloKey596
 		if !(len(veloKey596) > 0) {
-			return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey596)), Rule: "required"}
+			return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey596), Rule: "required"}
 		}
 		veloValue596 := v.Value[veloKey596]
 		_ = veloValue596
@@ -58856,13 +58856,13 @@ func (v *Rule549) Validate() error {
 		for _, veloKey598 := range veloKeys599 {
 			_ = veloKey598
 			if !(len(veloKey598) > 0) {
-				return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey596), "/Items/", velo.EscapePointerToken(veloKey598)), Rule: "required"}
+				return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey596) + "/Items" + "/" + velo.EscapePointerToken(veloKey598), Rule: "required"}
 			}
 			veloValue598 := veloValue596.Items[veloKey598]
 			_ = veloValue598
 			veloLength600 := velo.RuneLength(veloValue598.Code)
 			if !(veloLength600 >= 0 && veloLength600 == 3) {
-				return velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey596), "/Items/", velo.EscapePointerToken(veloKey598), "/Code"), Rule: "len"}
+				return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey596) + "/Items" + "/" + velo.EscapePointerToken(veloKey598) + "/Code", Rule: "len"}
 			}
 		}
 	}
@@ -58900,7 +58900,7 @@ func (v *Rule549) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	for _, veloKey601 := range veloKeys602 {
 		_ = veloKey601
 		if !(len(veloKey601) > 0) {
-			dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey601)), Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey601), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -58919,7 +58919,7 @@ func (v *Rule549) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		for _, veloKey603 := range veloKeys604 {
 			_ = veloKey603
 			if !(len(veloKey603) > 0) {
-				dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey601), "/Items/", velo.EscapePointerToken(veloKey603)), Rule: "required"})
+				dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey601) + "/Items" + "/" + velo.EscapePointerToken(veloKey603), Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -58928,7 +58928,7 @@ func (v *Rule549) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			_ = veloValue603
 			veloLength605 := velo.RuneLength(veloValue603.Code)
 			if !(veloLength605 >= 0 && veloLength605 == 3) {
-				dst = append(dst, velo.Issue{Path: velo.JoinPointerPath("/value/", velo.EscapePointerToken(veloKey601), "/Items/", velo.EscapePointerToken(veloKey603), "/Code"), Rule: "len"})
+				dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey601) + "/Items" + "/" + velo.EscapePointerToken(veloKey603) + "/Code", Rule: "len"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -59903,7 +59903,7 @@ func (v *Rule566) Validate() error {
 	}
 	if v.Value != nil {
 		if !(len(v.Value.Data.Test) > 0) {
-			return velo.Issue{Path: "/value/Data/Test", Rule: "required"}
+			return velo.Issue{Path: "/value" + "/Data" + "/Test", Rule: "required"}
 		}
 	}
 	return nil
@@ -59936,7 +59936,7 @@ func (v *Rule566) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	}
 	if v.Value != nil {
 		if !(len(v.Value.Data.Test) > 0) {
-			dst = append(dst, velo.Issue{Path: "/value/Data/Test", Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/Data" + "/Test", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
