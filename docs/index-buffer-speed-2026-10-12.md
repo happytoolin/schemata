@@ -186,4 +186,10 @@ Fuzzing executed 1,446,082 path helper inputs, 240,758 mode inputs, 350,180 map 
 
 Both paired binaries share the benchmark source. The baseline overlays only `path.go` from `8766a8d`. Paired raw logs, summaries, and source/binary hashes are `bench-index-buffer-{structs,rules,maps,sizes,helper,check-controls}-2026-10-12.{txt,json,environment.json}`. All six source-hash sets match the final source. See [the profile](index-buffer-profile-before-2026-10-12.txt), [the overlay record](index-buffer-overlay-2026-10-12.json), and [the Check instruction comparison](index-buffer-check-code-2026-10-12.json).
 
-The full 1,536-row matrix refresh is running. The [published matrix](upstream-matrix.md) retains the preceding measurements until all five samples per row finish.
+## Full matrix refresh
+
+The [published matrix](upstream-matrix.md) now uses this change. It has 7,680 samples and 1,536 medians, with five samples per row. All 371 benchmark input groups and 1,685 case records match the preceding matrix. The fixed differences also match.
+
+The fresh complete struct measurements put invalid `TestKeys/AllIssues` first at 158.7 ns. Invalid `TestThreeLevelNestedStructs/AllIssues` is 155.5 ns. Invalid `TestInterfaceErrValidation/AllIssues` is 137.0 ns. The slowest standalone validation group is invalid `Maps/dive/AllIssues` at 92.96 ns.
+
+The full refresh uses 100ms samples and is separate from the paired 500ms group measurements. Use the paired samples to assess the change. Use the fresh matrix to select the next work. Its raw log, summary, and hashes are `bench-upstream-index-buffer-2026-10-12.{txt,json,environment.json}`.
