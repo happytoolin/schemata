@@ -28,8 +28,8 @@ NATIVE = {
 MAPPINGS = {"hexadecimal": "hex", "uuid4_rfc4122": "uuid4", "datetime": "date / datetime"}
 SCOPES = {
     "required": "Supported scalars, times, slices, maps and pointers. Times use Go's zero value. Maps must be non-nil; empty maps pass. Empty-slice policy differs.",
-    "min": "Numeric, exact duration, or rune/slice/map length bounds. No time.Time or unsigned types.",
-    "max": "Numeric, exact duration, or rune/slice/map length bounds. No time.Time or unsigned types.",
+    "min": "Numeric, exact duration, or rune/slice/map length bounds. No time.Time.",
+    "max": "Numeric, exact duration, or rune/slice/map length bounds. No time.Time.",
     "len": "Numeric equality or rune/slice/map length. Invalid UTF-8 fails.",
     "gt": "Numeric or rune/slice/map length comparison; time.Time without a bound compares with current UTC wall time.",
     "gte": "Numeric or rune/slice/map length comparison; time.Time without a bound compares with current UTC wall time.",
@@ -66,7 +66,7 @@ SCOPES = {
     "omitzero": "Zero scalars/times, nil/zero scalar/time pointers and empty slices/maps skip later checks. No ordinary value structs or struct pointers.",
     "omitnil": "Nil slices/maps/pointers skip later checks. Value scalars and value structs are unchanged.",
 }
-SCOPES.update({name: "Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths, arrays or unsigned types."
+SCOPES.update({name: "Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths or arrays."
                for name in CONDITIONALS})
 SCOPES["excluded_without"] += " One sibling field only."
 SCOPES["skip_unless"] += " Same presence check as required_if; later rules still run."
@@ -172,6 +172,19 @@ def feature_priorities(records):
     return sorted(rows, key=lambda r: (-r["blocked_entries"], -r["original_calls"], r["feature"]))
 
 
+def history_rows(path):
+    """Return progress rows from an earlier matrix for stages without saved reports."""
+    rows, inside = [], False
+    for line in Path(path).read_text().splitlines():
+        if line == "## Feature progress":
+            inside = True
+        elif inside and line.startswith("#"):
+            break
+        elif inside and line.startswith("| ") and not line.startswith("| Stage "):
+            rows.append(line)
+    return rows
+
+
 def milestone_counts(previous, current, label, path):
     ids = {r["id"] for r in current}
     old = {r["id"] for r in previous}
@@ -195,6 +208,7 @@ def main():
     parser.add_argument("--date", required=True)
     parser.add_argument("--milestone", nargs=2, action="append", default=[], metavar=("LABEL", "REPORT"))
     parser.add_argument("--current-label", default="Current")
+    parser.add_argument("--history", help="earlier matrix whose progress rows are kept")
     args = parser.parse_args()
     environment = read_json(args.environment)
     for name, expected_hash in environment["source_sha256"].items():
@@ -462,7 +476,12 @@ def main():
                 "Original calls are Var/VarWithValue or complete Struct calls. Field/rule projections stay separate.", "",
                 "| Stage | Runnable | Var / struct / field / rule | Added | Added original calls | Added complete structs |",
                 "|---|---:|---|---:|---:|---:|"]
+    history = history_rows(args.history) if args.history else []
+    progress += history
+    recorded = {row.split("|")[1].strip() for row in history}
     for stage in milestones:
+        if stage["label"] in recorded:
+            continue
         c, a = stage["case_sources"], stage["added_sources"]
         progress.append(f"| {stage['label']} | {stage['runnable_cases']} | "
                         f"{c.get('var', 0)} / {c.get('struct', 0)} / {c.get('field', 0)} / {c.get('rule', 0)} | "
@@ -633,11 +652,13 @@ def main():
         "  --cases /tmp/upstream-cases.json --baseline-cover /tmp/upstream-baseline.cover \\",
         "  --added-cover /tmp/upstream-added.cover --output /tmp/upstream-matrix.md \\",
         *(f"  --milestone {shlex.quote(label)} {shlex.quote(path)} \\" for label, path in args.milestone),
+        *([f"  --history {shlex.quote(args.history)} \\"] if args.history else []),
         f"  --current-label {shlex.quote(args.current_label)} \\",
         f"  --date {args.date}", "```", "",
         "The timing script refuses to overwrite an existing log. Root go test ./... does not enter the benchmark module. "
         "CI checks both imported cases and generated validators. "
         "Pass --milestone LABEL REPORT for each saved case report to compare feature progress. "
+        "Pass --history with the previous matrix to keep progress rows for stages without saved reports. "
         "The JSON file next to the report records absolute timings, allocations, sample ranges and source hashes. "
         "Extend capture support, the importer, or local core fixtures when adding coverage. Add a fixed contract difference only after checking the public contract.",
         "", "## Source-function accounting", "",

@@ -31,7 +31,7 @@ root = module.parents[1]
 files = sorted(set(root.glob("*.go")) | set((root / "internal" / "gen").glob("*.go"))
                | set((root / "examples").rglob("*.go"))
                | set(module.glob("*.go")) | set((module / "upstream").glob("*.go"))
-               | set((module / "mapvalue").glob("*.go"))
+               | set((module / "mapvalue").glob("*.go")) | set((module / "fixtures").glob("*.go"))
                | set((module / "cmd" / "upstream-import").glob("*.go"))
                | set((module / "cmd" / "upstream-capture").glob("*.go"))
                | {module / "cmd" / "upstream-capture" / "recorder.txt", module / "testdata" / "captures.json",

@@ -231,7 +231,7 @@ The remaining helpers have these signatures:
 | `velo.OrderedMapEntries[K interface{ ~string \| ~int \| ~int64 }, V any](values map[K]V) iter.Seq2[K, V]` | Visits entries in ascending Go key order. Stops when the caller stops. The map must remain unchanged during iteration. Copies values. Generated code uses it only for layouts with a known small bound. |
 | `velo.BoolMapEntries[V any](values map[bool]V) iter.Seq2[bool, V]` | Visits `false` before `true`. Stops when the caller stops. The map must remain unchanged during iteration. Copies values. Generated code uses it only for layouts with a known small bound. |
 
-The uniqueness helpers accept comparable value types. The generated `unique` rule supports slices of `string`, `int`, `int64`, `time.Duration`, or `bool`. Maps support scalar or scalar-pointer values, including `float64`. NaN values do not compare equal.
+The uniqueness helpers accept comparable value types. The generated `unique` rule supports slices of strings, integers, durations, or bools. Maps support scalar or scalar-pointer values, including floats. NaN values do not compare equal.
 
 ## Native validation rules
 
@@ -250,8 +250,8 @@ Use comma-separated rules in a `velo` field tag. Rules before `dive` apply to th
 | `eqfield=Name`, `nefield=Name` | Scalars, times | Compares values with a sibling field of the same type. Time comparisons use instants. |
 | `gtfield=Name`, `gtefield=Name`, `ltfield=Name`, `ltefield=Name` | Numbers, times | Compares numbers or time instants with a compatible sibling field. |
 | `eqcsfield=Path`, `necsfield=Path`, `gtcsfield=Path`, `gtecsfield=Path`, `ltcsfield=Path`, `ltecsfield=Path` | Times | Compares time instants through a typed struct or struct-pointer path. |
-| `finite` | `float64` | Rejects NaN and infinities. |
-| `unique` | Slices of `string`, `int`, `int64`, `time.Duration`, or `bool`; maps with scalar or scalar-pointer values | Requires distinct values. Map pointers compare their underlying values. Nil is distinct from a zero value. |
+| `finite` | Floats | Rejects NaN and infinities. |
+| `unique` | Slices of strings, integers, durations, or bools; maps with scalar or scalar-pointer values | Requires distinct values. Map pointers compare their underlying values. Nil is distinct from a zero value. |
 | `dive` | Slices, maps | Applies the following rules to elements or map values. Nested structs use their own tags. |
 | `keys`, `endkeys` | Maps after `dive` | Applies the enclosed rules to map keys. Value rules follow `endkeys`. |
 | `omitempty` | Scalars, times, scalar pointers, slices, maps, struct pointers | Skips later checks for a zero scalar or nil pointer/slice/map. A non-nil scalar pointer is present, even when it points to zero. |
@@ -259,7 +259,11 @@ Use comma-separated rules in a `velo` field tag. Rules before `dive` apply to th
 | `omitnil` | Supported values | Skips later checks for a nil pointer, slice, or map. Has no effect on value scalars or value structs. |
 | `-` | Fields | Skips the field, including nested checks. Use as the complete tag. |
 
-Here, scalars are `string`, `int`, `int64`, `time.Duration`, `float64`, and `bool`. Numbers are `int`, `int64`, `time.Duration`, and `float64`. Scalar pointers use the same value rules when non-nil.
+Here, scalars are strings, integers, floats, `time.Duration`, and `bool`. Integers are `int`, `int8`, `int16`, `int32`, `int64`, `uint`, `uint8`, `uint16`, `uint32`, `uint64`, and `uintptr`, including `byte` and `rune`. Floats are `float32` and `float64`. Numbers are integers, floats, and `time.Duration`. Scalar pointers use the same value rules when non-nil.
+
+A named type uses the rules of its underlying type. For example, `type Role string` uses the string rules, and `type Roles []Role` uses the slice rules. A named struct type, such as `type Admin User`, uses the tags of `User`. A named `time.Duration` type, such as `type Timeout time.Duration`, uses integer nanosecond bounds. go-playground also parses duration text only for `time.Duration`. Named `time.Time` types are not supported. The [field type examples](examples/rules/types.go) show these types.
+
+Generated code converts named and sized values to `string`, `bool`, `int`, `int64`, `uint64`, or `float64` before each comparison. Thus a bound outside the field range is valid: `max=300` always passes for a `uint8`. Unsigned bounds must be nonnegative. A `float32` bound is rounded to `float32` precision, as in go-playground, so `max=0.1` accepts `float32(0.1)`.
 
 Times are `time.Time` and `*time.Time`. They support presence and omission controls, conditional presence, sibling comparisons, typed nested paths, and slice/map traversal. Presence uses comparison with Go's `time.Time{}` zero value. A zero instant with a non-UTC location can still be a nonzero Go value. A non-nil pointer is present even when it points to zero; `omitzero` also checks the pointed-to value.
 
@@ -290,7 +294,7 @@ An active `required_` rule requires a present value. An active `excluded_` rule 
 
 Field names refer to the parent struct. Dot paths can cross ordinary structs and struct pointers, such as `required_if=Parent.Mode active`. A nil intermediate pointer makes the referenced field absent and prevents an equality match. Fields with `velo:"-"` can supply conditions. Rules after `dive` can refer to fields of the slice's parent struct.
 
-Put strings with spaces in single quotes: `required_if=Mode 'active user'`. Use `''` for an empty string. Boolean values must be `true` or `false`. Integer and duration comparisons use signed integer literals; durations use nanoseconds. Float comparisons use finite numeric literals. Slice/map comparisons accept a nonnegative length or `nil`. Pointer comparisons accept `nil` or a value of the underlying scalar type. For string pointers, `nil` matches both a nil pointer and the text `"nil"`. For boolean pointers, `nil` matches a nil pointer or `false`. These two cases follow the peer library. Numeric pointer checks against `nil` safely test pointer absence, including when the peer library would panic on a non-nil value.
+Put strings with spaces in single quotes: `required_if=Mode 'active user'`. Use `''` for an empty string. Boolean values must be `true` or `false`. Signed integer and duration comparisons use signed integer literals; durations use nanoseconds. Unsigned comparisons use nonnegative integer literals. Float comparisons use finite numeric literals. Slice/map comparisons accept a nonnegative length or `nil`. Pointer comparisons accept `nil` or a value of the underlying scalar type. For string pointers, `nil` matches both a nil pointer and the text `"nil"`. For boolean pointers, `nil` matches a nil pointer or `false`. These two cases follow the peer library. Numeric pointer checks against `nil` safely test pointer absence, including when the peer library would panic on a non-nil value.
 
 Generation rejects missing fields, map or index paths, unsupported types, malformed arguments, and repeated field names in `required_if`. The other pair rules permit repeated names, so `required_unless=Mode one Mode two` permits either value. Conditional checks run in tag order, including for nil target pointers. An earlier omission control can skip them.
 
@@ -323,7 +327,7 @@ See the [rule examples](examples/rules) for models that use these tags. Similar 
 
 Nil scalar and time pointers skip value rules. `required` checks pointer presence, so pointers to `0`, `false`, or `""` satisfy it. A `*int` with `velo:"required,min=0,max=130"` requires a value and accepts zero.
 
-Sibling comparisons use the underlying scalar values or time instants. A nil left pointer skips the comparison. A non-nil left value fails when the sibling pointer is nil. Both fields must have the same underlying scalar or time type.
+Sibling comparisons use the underlying scalar values or time instants. A nil left pointer skips the comparison. A non-nil left value fails when the sibling pointer is nil. Both fields must have the same basic type or time type. A `Role` field can compare with a `string` field. A `uint8` field cannot compare with a `uint16` field.
 
 Omission controls take effect at their position in the tag. Earlier failures remain. Later rules, `dive`, and nested traversal are skipped when the control matches. For example, `omitempty,required,min=2` accepts an empty string; `required,omitempty,min=2` rejects it with `required`. A non-nil empty slice is still checked after `omitempty` or `omitnil`. It is skipped after `omitzero`. Ordinary value structs do not support `omitempty` or `omitzero`; times support both controls. Ordinary struct pointers do not support `omitzero`. Generation rejects unsupported assertions even when an omission control could skip their runtime checks.
 
@@ -333,7 +337,7 @@ For example, `velo:"min=1,max=8,unique,dive,oneof=go|api|simd"` checks the slice
 
 ### Maps
 
-Map keys can be `string`, `int`, `int64`, `time.Duration`, or `bool`. Values can be supported scalars, scalar pointers, times, ordinary structs, struct pointers, slices, or nested maps. Container checks use map length or nil state. An empty non-nil map satisfies `required`. Values are visited only after `dive`.
+Map keys can be `string`, `int`, `int64`, `time.Duration`, or `bool`. Named and sized key types are not supported. Values can be supported scalars, scalar pointers, times, ordinary structs, struct pointers, slices, or nested maps. Container checks use map length or nil state. An empty non-nil map satisfies `required`. Values are visited only after `dive`.
 
 For example, `velo:"min=1,dive,keys,min=1,endkeys,required"` checks the map length, then checks each key and value. `keys` must directly follow `dive` and must have a matching `endkeys`. With only key rules, struct values and non-nil struct pointers still use their own tags. Slice and map values need their own `dive` to visit their contents.
 
@@ -347,7 +351,8 @@ The generator supports ordinary structs, the scalar and time types listed above,
 
 Generation fails for unsupported field types, rules, invalid bounds, or recursive models. The following features are not supported:
 
-- Embedded fields, type aliases, generics, and fixed arrays.
+- Embedded fields, generic types, and fixed arrays.
+- Named types over `time.Time`, pointers, functions, channels, or interfaces.
 - Pointers to pointers, slices, or maps.
 - Custom callbacks, rule registration, and regex tags.
 - JSON `inline`, `unknown`, and quoted-name tags.

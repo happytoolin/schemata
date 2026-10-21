@@ -75,7 +75,7 @@ func (g *generator) conditionalCondition(r rule, typ ast.Expr, expr string, pare
 		var part string
 		if paired {
 			i++
-			part, err = conditionalValue(fieldType, fieldExpr, params[i])
+			part, err = g.conditionalValue(fieldType, fieldExpr, params[i])
 		} else {
 			part, err = g.conditionalPresence(fieldType, fieldExpr, nil)
 		}
@@ -140,12 +140,13 @@ func (g *generator) conditionalField(parent model, expr, path string) (ast.Expr,
 }
 
 func (g *generator) conditionalPresence(typ ast.Expr, expr string, stack []string) (string, error) {
+	expr = g.converted(typ, expr)
 	switch kind(typ) {
 	case "string":
 		return expr + ` != ""`, nil
 	case "bool":
 		return expr, nil
-	case "int", "int64", "time.Duration", "float64":
+	case "int", "int64", "uint64", "time.Duration", "float64":
 		return expr + " != 0", nil
 	case "time.Time":
 		g.needsTime = true
@@ -182,7 +183,7 @@ func (g *generator) conditionalPresence(typ ast.Expr, expr string, stack []strin
 	return strings.Join(parts, " || "), nil
 }
 
-func conditionalValue(typ ast.Expr, expr, text string) (string, error) {
+func (g *generator) conditionalValue(typ ast.Expr, expr, text string) (string, error) {
 	guard := ""
 	if pointer, ok := typ.(*ast.StarExpr); ok {
 		if text == "nil" {
@@ -197,6 +198,8 @@ func conditionalValue(typ ast.Expr, expr, text string) (string, error) {
 		guard = expr + " != nil && "
 		expr, typ = "(*"+expr+")", pointer.X
 	}
+	basic := g.basicType(typ)
+	expr = g.converted(typ, expr)
 	var literal string
 	switch kind(typ) {
 	case "string":
@@ -219,8 +222,18 @@ func conditionalValue(typ ast.Expr, expr, text string) (string, error) {
 		if collection {
 			expr = "len(" + expr + ")"
 		}
+	case "uint64":
+		value, err := strconv.ParseUint(text, 0, 64)
+		if err != nil {
+			return "", fmt.Errorf("invalid conditional integer value %q", text)
+		}
+		literal = strconv.FormatUint(value, 10)
 	case "float64":
-		value, err := strconv.ParseFloat(text, 64)
+		bits := 64
+		if basic == "float32" {
+			bits = 32
+		}
+		value, err := strconv.ParseFloat(text, bits)
 		if err != nil || math.IsNaN(value) || math.IsInf(value, 0) {
 			return "", fmt.Errorf("invalid conditional float value %q", text)
 		}

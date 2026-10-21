@@ -57,6 +57,7 @@ func TestCapturedModels(t *testing.T) {
 		{Function: "Fixture", Line: 10, Sequence: 1, Method: "Var", Tag: "alpha", Expected: true, Value: capturedNode{Kind: "string", Literal: `"abc"`}},
 		{Function: "Fixture", Line: 11, Sequence: 1, Method: "Field", Path: "/Age", Tag: "required", Value: capturedNode{Kind: "ptr", Nil: true, Element: &capturedNode{Kind: "int", Literal: "0"}}},
 		{Function: "Fixture", Line: 12, Sequence: 1, Method: "Struct", Value: capturedNode{Kind: "struct", Fields: []capturedField{{Name: "Age", Tag: "min=1", Value: capturedNode{Kind: "int", Literal: "0"}}}}},
+		{Function: "Fixture", Line: 13, Sequence: 1, Method: "Var", Tag: "max=300", Expected: true, Value: capturedNode{Kind: "uint8", Literal: "255"}},
 	}
 	i := &importer{models: map[string]string{}}
 	for _, c := range cases {
@@ -74,7 +75,7 @@ func TestCapturedModels(t *testing.T) {
 
 func TestCapturedExclusions(t *testing.T) {
 	for _, c := range []capturedCall{
-		{Method: "Var", Tag: "required", Value: capturedNode{Kind: "uint", Type: "uint", Literal: "1"}},
+		{Method: "Var", Tag: "required", Value: capturedNode{Kind: "uintptr", Type: "uintptr", Literal: "1"}},
 		{Method: "Var", Tag: "omitempty,future_rule", Value: capturedNode{Kind: "string", Literal: `""`}},
 		{Method: "Var", Tag: "eq=red|eq=blue", Value: capturedNode{Kind: "string", Literal: `"blue"`}},
 		{Method: "StructPartial", Value: capturedNode{Kind: "struct"}},

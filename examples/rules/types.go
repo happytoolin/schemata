@@ -1,0 +1,43 @@
+package rules
+
+import "time"
+
+// Role is a named string. Rules check its string value.
+type Role string
+
+// Level is a named small integer. Bounds compare it as uint64.
+type Level uint8
+
+// Ratio is a named float32. Bounds round to float32 precision.
+type Ratio float32
+
+// Enabled is a named bool.
+type Enabled bool
+
+// Timeout is a named time.Duration. Its bounds are integer nanoseconds.
+type Timeout time.Duration
+
+// Roles is a named slice with named elements.
+type Roles []Role
+
+// FieldTypes shows rules on named types and sized numbers.
+type FieldTypes struct {
+	Role    Role             `json:"role" velo:"required,lowercase,oneof=admin|member"`
+	Backup  *Role            `json:"backup" velo:"omitnil,min=3,nefield=Role"`
+	Level   Level            `json:"level" velo:"max=300,ltefield=Limit"`
+	Limit   uint8            `json:"limit" velo:"min=1"`
+	Offset  int8             `json:"offset" velo:"min=-100,max=100"`
+	Seats   uint             `json:"seats" velo:"required_if=Role admin"`
+	Total   uint64           `json:"total" velo:"gte=1,lte=18446744073709551615"`
+	Ratio   Ratio            `json:"ratio" velo:"gt=0,max=0.1"`
+	Weight  float32          `json:"weight" velo:"finite"`
+	Enabled Enabled          `json:"enabled" velo:"required_with=Seats,excluded_if=Level 0"`
+	Timeout Timeout          `json:"timeout" velo:"max=1000"`
+	Roles   Roles            `json:"roles" velo:"unique,dive,oneof=admin|member"`
+	Scores  map[string]int16 `json:"scores" velo:"dive,gte=-1000"`
+}
+
+// Counter uses the generated JSON decoder for a plain uint64.
+type Counter struct {
+	Total uint64 `json:"total" velo:"min=1"`
+}

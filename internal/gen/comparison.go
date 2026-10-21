@@ -22,12 +22,13 @@ func lengthRule(name string) bool {
 }
 
 type numberBound struct {
-	literal string
-	integer int64
-	float   float64
+	literal  string
+	integer  int64
+	unsigned uint64
+	float    float64
 }
 
-func parseBound(kind, text string) (numberBound, error) {
+func parseBound(kind, basic, text string) (numberBound, error) {
 	var b numberBound
 	var err error
 	if kind == "time.Duration" {
@@ -36,13 +37,22 @@ func parseBound(kind, text string) (numberBound, error) {
 			return b, err
 		}
 	}
-	if kind == "float64" {
-		b.float, err = strconv.ParseFloat(text, 64)
+	switch kind {
+	case "float64":
+		bits := 64
+		if basic == "float32" {
+			// go-playground rounds float32 bounds to float32 precision.
+			bits = 32
+		}
+		b.float, err = strconv.ParseFloat(text, bits)
 		if err == nil && (math.IsNaN(b.float) || math.IsInf(b.float, 0)) {
 			err = fmt.Errorf("bound must be finite")
 		}
 		b.literal = strconv.FormatFloat(b.float, 'g', -1, 64)
-	} else {
+	case "uint64":
+		b.unsigned, err = strconv.ParseUint(text, 10, 64)
+		b.literal = strconv.FormatUint(b.unsigned, 10)
+	default:
 		b.integer, err = strconv.ParseInt(text, 10, 64)
 		b.literal = strconv.FormatInt(b.integer, 10)
 		if (kind == "string" || kind == "slice" || kind == "map") && b.integer < 0 {
@@ -66,7 +76,7 @@ func (c *ruleContext) bound(g *generator, r rule) (string, error) {
 	if c.kind != "string" && c.kind != "slice" && c.kind != "map" && !integerKind(c.kind) && c.kind != "float64" {
 		return "", fmt.Errorf("%s not supported on %s", r.name, c.kind)
 	}
-	b, err := parseBound(c.kind, r.value)
+	b, err := parseBound(c.kind, c.basic, r.value)
 	if err != nil {
 		return "", err
 	}
@@ -97,8 +107,8 @@ func (c *ruleContext) equality(r rule) (string, error) {
 			return "", fmt.Errorf("%s needs a boolean value", r.name)
 		}
 		right = strconv.FormatBool(v)
-	case "int", "int64", "time.Duration", "float64", "slice", "map":
-		b, err := parseBound(c.kind, r.value)
+	case "int", "int64", "uint64", "time.Duration", "float64", "slice", "map":
+		b, err := parseBound(c.kind, c.basic, r.value)
 		if err != nil {
 			return "", err
 		}
@@ -134,13 +144,14 @@ func (c *ruleContext) sibling(g *generator, r rule) (string, error) {
 		guard = right + " != nil && "
 		right = "(*" + right + ")"
 	}
-	if kind(other) != c.kind || !scalarKind(c.kind) ||
+	if kind(other) != c.kind || g.basicType(other) != c.basic || !scalarKind(c.kind) ||
 		(r.name != "eqfield" && r.name != "nefield" && !integerKind(c.kind) && c.kind != "float64" && c.kind != "time.Time") {
 		return "", fmt.Errorf("%s needs a compatible sibling field", r.name)
 	}
 	if c.kind == "time.Time" {
 		return guard + timeComparison(r.name, c.expr, right), nil
 	}
+	right = g.converted(other, right)
 	return guard + c.expr + " " + comparisonOperator(r.name) + " " + right, nil
 }
 
@@ -148,8 +159,11 @@ func (c *ruleContext) inconsistentBounds() bool {
 	if c.lower == nil || c.upper == nil {
 		return false
 	}
-	if c.kind == "float64" {
+	switch c.kind {
+	case "float64":
 		return c.lower.float > c.upper.float
+	case "uint64":
+		return c.lower.unsigned > c.upper.unsigned
 	}
 	return c.lower.integer > c.upper.integer
 }

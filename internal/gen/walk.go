@@ -27,7 +27,7 @@ func (g *generator) walkStruct(name, expr string, path pointerPath, stack []stri
 		}
 		typ, err := g.qualify(f.typ, m)
 		if err != nil {
-			return err
+			return fmt.Errorf("%s.%s: %w", name, f.name, err)
 		}
 		if err := g.walk(typ, expr+"."+f.name, path.field(f.jsonName), rules, m, expr, stack); err != nil {
 			return fmt.Errorf("%s.%s: %w", name, f.name, err)
@@ -58,10 +58,13 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 	valueExpr := expr
 	k := kind(t)
 	pointer := ""
+	scalarType := t
 	if p, ok := t.(*ast.StarExpr); ok && scalarKind(kind(p.X)) {
-		pointer, k, expr = expr, kind(p.X), "(*"+expr+")"
+		pointer, k, expr, scalarType = expr, kind(p.X), "(*"+expr+")", p.X
 	}
 	scalar := scalarKind(k)
+	basic := g.basicType(scalarType)
+	expr = g.converted(scalarType, expr)
 	if k == "map" {
 		if err := g.mapTypes(t.(*ast.MapType), nil); err != nil {
 			return err
@@ -110,7 +113,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 			}
 		}
 	}
-	checks := ruleContext{typ: t, kind: k, expr: expr, length: length, pointer: pointer, valueExpr: valueExpr, parent: parent, parentExpr: parentExpr}
+	checks := ruleContext{typ: t, kind: k, basic: basic, expr: expr, length: length, pointer: pointer, valueExpr: valueExpr, parent: parent, parentExpr: parentExpr}
 	var integerChecks []string
 	flushIntegerChecks := func() {
 		if len(integerChecks) > 0 {

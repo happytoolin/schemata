@@ -7,11 +7,11 @@ import (
 	"testing"
 
 	"github.com/happytoolin/velo"
-	"github.com/happytoolin/velo/benchmarks/validator/upstream"
+	"github.com/happytoolin/velo/benchmarks/validator/fixtures"
 )
 
-func mapKeyIssueModel(key string, integer int) *upstream.Captured149 {
-	return &upstream.Captured149{
+func mapKeyIssueModel(key string, integer int) *fixtures.KeyedMaps {
+	return &fixtures.KeyedMaps{
 		Test1: map[string]string{key: "badtestvalue", "testkey": "testval"},
 		Test2: map[int]int{integer: 11, 3: 4},
 		Test3: map[int]int{3: 4},

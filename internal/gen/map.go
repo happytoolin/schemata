@@ -7,6 +7,10 @@ import (
 )
 
 func (g *generator) mapTypes(t *ast.MapType, stack []string) error {
+	// Ordered key iteration names the key type, so it supports basic keys only.
+	if id, ok := t.Key.(*ast.Ident); ok && g.conversions[id] != "" {
+		return fmt.Errorf("named and sized map key types are not supported")
+	}
 	key := kind(t.Key)
 	if key != "string" && key != "int" && key != "int64" && key != "time.Duration" && key != "bool" {
 		return fmt.Errorf("unsupported map key type %s", key)
@@ -158,7 +162,7 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 func (g *generator) smallMapValue(t ast.Expr) bool {
 	units := func(t ast.Expr) int {
 		switch kind(t) {
-		case "int", "int64", "float64", "bool", "time.Duration", "map", "pointer":
+		case "int", "int64", "uint64", "float64", "bool", "time.Duration", "map", "pointer":
 			return 1
 		case "string", "any":
 			return 2

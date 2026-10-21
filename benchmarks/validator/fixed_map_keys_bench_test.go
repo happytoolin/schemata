@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/happytoolin/velo"
-	"github.com/happytoolin/velo/benchmarks/validator/upstream"
+	"github.com/happytoolin/velo/benchmarks/validator/fixtures"
 )
 
 func BenchmarkFixedMapKeys(b *testing.B) {
@@ -19,7 +19,7 @@ func BenchmarkFixedMapKeys(b *testing.B) {
 		{"two_keys", map[int]int{2: 4, 3: 4}},
 		{"three_keys", map[int]int{1: 4, 2: 4, 3: 4}},
 	} {
-		model := &upstream.Rule266{Value: input.value}
+		model := &fixtures.KeyOnlyMap{Value: input.value}
 		for _, mode := range []string{"Check", "Validate", "AllIssues"} {
 			b.Run(input.name+"/"+mode, func(b *testing.B) {
 				dst := make([]velo.Issue, 0, 3)

@@ -18,5 +18,5 @@ func durationBound(text string) (string, error) {
 }
 
 func integerKind(kind string) bool {
-	return kind == "int" || kind == "int64" || kind == "time.Duration"
+	return kind == "int" || kind == "int64" || kind == "uint64" || kind == "time.Duration"
 }

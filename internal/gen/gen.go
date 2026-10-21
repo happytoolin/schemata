@@ -26,6 +26,9 @@ type rule struct{ name, value string }
 type generator struct {
 	out               bytes.Buffer
 	models            map[string]model
+	named             map[string]namedType
+	conversions       map[*ast.Ident]string
+	resolving         []string
 	mode              string
 	serial            int
 	needsIndex        bool
@@ -62,7 +65,7 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 	if len(names) == 0 {
 		return nil, nil
 	}
-	g := generator{models: models, loader: loader, packages: map[string]*sourcePackage{}}
+	g := generator{models: models, named: pkg.named, conversions: map[*ast.Ident]string{}, loader: loader, packages: map[string]*sourcePackage{}}
 	selected := map[string]bool{}
 	for _, name := range names {
 		g.durationJSON = false

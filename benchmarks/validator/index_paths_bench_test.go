@@ -5,22 +5,22 @@ import (
 	"testing"
 
 	"github.com/happytoolin/velo"
-	"github.com/happytoolin/velo/benchmarks/validator/upstream"
+	"github.com/happytoolin/velo/benchmarks/validator/fixtures"
 )
 
 func BenchmarkNestedIndexPaths(b *testing.B) {
 	for _, indices := range [][2]int{{0, 0}, {0, 9}, {9, 9}, {0, 10}, {10, 10}, {0, 99}, {99, 99}, {0, 100}, {100, 100}, {0, 1024}, {1024, 1024}} {
 		for _, state := range []string{"valid", "invalid"} {
-			values := make([][]*upstream.Captured6, indices[0]+1)
-			inner := make([]*upstream.Captured6, indices[1]+1)
+			values := make([][]*fixtures.Item, indices[0]+1)
+			inner := make([]*fixtures.Item, indices[1]+1)
 			for i := range inner {
-				inner[i] = new(upstream.Captured6{Name: "ok"})
+				inner[i] = new(fixtures.Item{Name: "ok"})
 			}
 			if state == "invalid" {
 				inner[indices[1]].Name = ""
 			}
 			values[indices[0]] = inner
-			model := &upstream.Rule024{Value: values}
+			model := &fixtures.ItemGrid{Value: values}
 			issues := model.AppendIssues(nil, 0)
 			if state == "invalid" {
 				if len(issues) != 1 || issues[0] != (velo.Issue{Path: fmt.Sprintf("/value/%d/%d/Name", indices[0], indices[1]), Rule: "required"}) {
