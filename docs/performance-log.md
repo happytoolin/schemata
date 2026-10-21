@@ -45,7 +45,7 @@ The cleanup on 21 October 2026 removed the changes below. Their gains need one o
 
 ### Cost of the removal
 
-A paired run on 21 October 2026 compares `0725d4a` with the cleanup. It uses 500 ms samples. The removal deletes 112 generator lines, 94 runtime lines, and 138 test lines. The generated files lose 1,262 lines.
+A paired run on 21 October 2026 compares `0725d4a` with the cleanup. It uses 500 ms samples. The machine had a load average near 11 during this run, so all absolute times are higher than in the rows above. Compare the before and after columns only. The removal deletes 112 generator lines, 94 runtime lines, and 138 test lines. The generated files lose 1,262 lines.
 
 The request models `Text`, `Bounds`, `Batch`, `Checkout`, and `Patch` have byte-identical generated code before and after. Their speed cannot change. Fresh-slice controls have overlapping ranges. The affected fixtures are slower:
 
@@ -63,6 +63,8 @@ The request models `Text`, `Bounds`, `Batch`, `Checkout`, and `Patch` have byte-
 | Nested slice paths, fresh slice | 541.50 | 548.60, ranges overlap | 10 → 10 |
 
 The upstream matrix reuses its issue slices and repeats the same inputs. Its `AllIssues` rows for maps and nested slices therefore show these costs. Restore #13 first if exact single-key maps become a real workload. It is the smallest of the removed changes.
+
+The [upstream matrix](upstream-matrix.md) of 21 October ran under the same load. Peer times rose about 2× compared with the run of 13 October. Use its peer/Velo ratios. Run `scripts/bench-upstream.sh` again on a quiet machine before you quote its absolute times.
 
 ## Rejected trials
 
