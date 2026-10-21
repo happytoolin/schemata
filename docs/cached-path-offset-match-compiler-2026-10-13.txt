@@ -1,2 +1,0 @@
-./path.go:27:6: can inline CachedIssuePath with cost 66 as: func([]Issue, ...string) string { if len(dst) == cap(dst) { return "" }; cached := dst[:len(dst) + 1][len(dst)].Path; offset := 0; for loop; if offset == len(cached) { return cached }; return "" }
-./path.go:27:22: parameter dst leaks to ~r0 for CachedIssuePath with derefs=1:

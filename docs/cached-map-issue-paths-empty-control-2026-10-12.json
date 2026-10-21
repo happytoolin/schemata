@@ -1,9 +1,0 @@
-{
-  "before_address": "0x10046bb70",
-  "after_address": "0x10046bf10",
-  "generated_file_source_identical": true,
-  "normalized_instructions_identical": true,
-  "instructions": 212,
-  "normalization": "Removed instruction addresses and encoded bytes. Masked hex address operands, ADR/ADRP PC displacements, and the low address immediate in ADD directly after ADRP for the same register. Kept other immediates, mnemonics, registers, stack offsets, branch offsets, and named calls.",
-  "cost_cause": "unproved"
-}

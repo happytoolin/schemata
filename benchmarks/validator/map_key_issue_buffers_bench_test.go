@@ -57,7 +57,7 @@ func TestMapKeyIssueBufferReuse(t *testing.T) {
 	}
 }
 
-func TestMapKeyAdjacentCache(t *testing.T) {
+func TestMapKeyIssueSpareStorage(t *testing.T) {
 	prefix := velo.Issue{Path: "/prefix", Rule: "keep"}
 	for _, input := range []struct{ key, path string }{
 		{"badtestkey", "/test1/badtestkey"}, {"a/~", "/test1/a~1~0"}, {"\xff界", "/test1/\xff界"},

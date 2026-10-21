@@ -224,16 +224,11 @@ The remaining helpers have these signatures:
 | `velo.RuneLength(s string) int` | Counts Unicode code points. Returns `-1` for invalid UTF-8. Does not normalize text or count grapheme clusters. |
 | `velo.EscapePointerToken(token string) string` | Escapes one JSON Pointer token. Replaces `~` with `~0` and `/` with `~1`. Preserves all other bytes. |
 | `velo.PointerIndexPair(prefix, suffix string, first, second int) string` | Formats `first/second` in decimal between prefix and suffix. The escaped prefix includes the separator before first. The escaped suffix follows second. |
-| `velo.ReusePointerIndexPair(dst []Issue, prefix, suffix string, first, second int) string` | Reuses the next unused slot's identical path for single-digit indices. Formats the path on a miss. Does not change the slice. |
-| `velo.CachedIssuePath(dst []Issue, parts ...string) string` | Returns the next unused destination slot's path when it matches all escaped fragments. Returns empty on a miss. Does not change the slice. |
-| `velo.CachedIssuePathKey(dst []Issue, prefix, key string) string` | Matches an escaped prefix and key against the next unused destination slot. Returns empty on a miss. Does not change the slice. |
-| `velo.CachedIssuePathPair(dst []Issue, prefix, first, middle, second, suffix string) string` | Matches five escaped fragments against the next unused destination slot. Returns empty on a miss. Does not change the slice. |
 | `velo.Finite(value float64) bool` | Rejects NaN and positive or negative infinity. Used by the `finite` tag. |
 | `velo.Unique[T comparable](values []T) bool` | Checks uniqueness using Go equality without changing the slice. Small slices use pairwise comparisons; larger slices use a temporary map. |
 | `velo.UniqueMapValues[K, V comparable](values map[K]V) bool` | Checks uniqueness of values using Go equality. Zero or one entry passes directly. Maps of up to eight entries use the slice uniqueness helper. Larger maps use a temporary map. Does not change the input. |
 | `velo.UniqueMapPointers[K, V comparable](values map[K]*V) bool` | Checks uniqueness of pointed-to values. Zero or one entry passes directly. Small maps use a stack buffer and the slice uniqueness helper. Larger maps use a temporary map. Duplicate nil pointers fail; nil is distinct from a zero value. Does not change the input. |
 | `velo.OrderedMapEntries[K interface{ ~string \| ~int \| ~int64 }, V any](values map[K]V) iter.Seq2[K, V]` | Visits entries in ascending Go key order. Stops when the caller stops. The map must remain unchanged during iteration. Copies values. Generated code uses it only for layouts with a known small bound. |
-| `velo.FixedKeyMapEntries[K interface{ ~string \| ~int \| ~int64 }, V any](values map[K]V, expected K) iter.Seq2[K, V]` | Uses a direct lookup when the map contains only the expected key. Other inputs retain ascending key order. Stops when the caller stops and copies values. The map must remain unchanged during iteration. Generated code uses it for exact key rules with a known small value bound. |
 | `velo.BoolMapEntries[V any](values map[bool]V) iter.Seq2[bool, V]` | Visits `false` before `true`. Stops when the caller stops. The map must remain unchanged during iteration. Copies values. Generated code uses it only for layouts with a known small bound. |
 
 The uniqueness helpers accept comparable value types. The generated `unique` rule supports slices of `string`, `int`, `int64`, `time.Duration`, or `bool`. Maps support scalar or scalar-pointer values, including `float64`. NaN values do not compare equal.
@@ -525,29 +520,7 @@ Further comparisons include checkout and partial-update requests, JSON Schema li
 |---|---|
 | [Generated JSON decoding](docs/native-generated-json-decode-2026-09-26.md) | Complete native request speed, allocation cost, and strict decode checks. |
 | [Upstream rule matrix](docs/upstream-matrix.md) | Pinned go-playground input cases, core checks, support gaps, per-rule speed and allocations. |
-| [Simplification and map speed](docs/simplification-2026-10-12.md) | Code counts, retained upstream cases, paired map timings, and rejected changes. |
-| [Email and HTTP URL speed](docs/address-speed-2026-10-12.md) | Paired address timings, input tradeoffs, coverage, and parser parity checks. |
-| [Invalid email syntax speed](docs/email-reject-speed-2026-10-12.md) | Parser rejection costs, paired address inputs, and unchanged acceptance. |
-| [Sorted map key buffers](docs/map-buffer-speed-2026-10-12.md) | Paired map timings, map sizes, allocations, and issue-order checks. |
-| [Paired slice index paths](docs/index-path-speed-2026-10-12.md) | Nested slice diagnostics, typed path parts, index boundaries, and paired timings. |
-| [Short index path buffer](docs/index-buffer-speed-2026-10-12.md) | Short nested paths, fragment size boundaries, integer fallbacks, and paired timings. |
-| [Map entry path reuse](docs/map-path-reuse-speed-2026-10-12.md) | Key and value diagnostics, repeated paths, valid controls, and paired timings. |
-| [Map key iteration trial](docs/map-key-traversal-trial-2026-10-12.md) | Rejected collection change, all paired results, profiles, and the source restore checks. |
-| [Map path buffer trial](docs/map-path-buffer-trial-2026-10-12.md) | Rejected path buffer, all key-length controls, paired results, and source restore checks. |
-| [Small map ordering](docs/small-map-ordering-speed-2026-10-12.md) | Small-map sort costs, size boundaries, paired timings, and unchanged issue order. |
-| [Small map entry traversal](docs/small-map-entry-speed-2026-10-12.md) | Cached small values, ignored-field size bounds, large-value controls, and paired timings. |
-| [Small map iterator stop](docs/small-map-iterator-stop-speed-2026-10-12.md) | Known entry counts, iterator costs, coverage, and paired control repeats. |
-| [Direct index byte stores](docs/index-pair-byte-stores-speed-2026-10-12.md) | Short index paths, interface diagnostics, coverage, and paired controls. |
-| [Known map key counts](docs/map-key-count-speed-2026-10-12.md) | Empty maps, key collection, coverage, and paired control repeats. |
-| [Fixed map key Check speed](docs/fixed-map-key-checks-speed-2026-10-12.md) | One lookup for exact-key constraints, contract checks, and paired controls. |
-| [Fixed map key diagnostic speed](docs/fixed-map-key-diagnostics-speed-2026-10-12.md) | Matching key-only maps, wrong-key costs, coverage, and paired controls. |
-| [Cached nested map issue paths](docs/cached-map-issue-paths-speed-2026-10-12.md) | Reused and fresh destinations, allocation gains, and empty-map control costs. |
-| [Cached paired index issue paths](docs/gated-index-pair-paths-speed-2026-10-12.md) | Reused slice diagnostics, index boundaries, buffer controls, and timing limits. |
-| [Map path cache length check](docs/map-path-length-check-speed-2026-10-12.md) | Reused map diagnostics, length checks, mixed-case limits, and paired controls. |
-| [Fixed-key singleton map diagnostics](docs/fixed-key-map-entries-speed-2026-10-13.md) | Direct singleton lookup, cache matching, repeated controls, coverage, and paired timing. |
-| [Displaced map issue paths](docs/displaced-map-issue-cache-speed-2026-10-13.md) | Adjacent saved paths, fewer allocated bytes, mixed timing limits, and repeated controls. |
-| [Diagnostic path speed](docs/path-speed-2026-10-12.md) | Shared pointer token escaping, escaped keys, map sizes, and issue-order checks. |
-| [Map uniqueness speed](docs/map-unique-speed-2026-10-12.md) | Pointer value timings, stack buffers, size boundaries, and nil behavior. |
+| [Performance log](docs/performance-log.md) | Kept, removed, and rejected speed changes from October 2026, with measured gains and costs. |
 | [Current Velo comparison](docs/current-comparison-2026-09-26.md) | Fresh native and schema request measurements, feature limits, and next steps. |
 | [Interactive comparison](docs/validation-comparison.html) | Charts and tables for the recorded measurements. |
 | [Consumer and schema comparison](docs/consumer-validation.md) | Request fixtures, go-playground, Tekuri v6.0.3, and GoJSONSchema v1.2.0. |
@@ -587,6 +560,4 @@ The [code map](docs/code-map.md) explains the generator, schema runtime, and ups
 
 The [CI workflow](.github/workflows/ci.yml) checks the root module and all three benchmark modules. It also checks generated output and runs bounded fuzz tests. Run correctness and fuzz checks separately from timing. See the [release checks](docs/release-checks.md) for recorded results and the benchmark reports for timing commands.
 
-See [nested map path pair timing](docs/nested-map-path-pairs-speed-2026-10-13.md) for the paired results and control repeats.
-
-See [single-key path timing](docs/single-key-path-match-speed-2026-10-13.md) for the paired results and retained control costs.
+Before you start speed work, read the rules at the end of the [performance log](docs/performance-log.md).

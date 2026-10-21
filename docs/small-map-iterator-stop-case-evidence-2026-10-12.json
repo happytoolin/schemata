@@ -1,9 +1,0 @@
-{
-  "baseline_commit": "5e94221a9c916c6402f052ecd4522b4b02026280",
-  "case_report": "docs/upstream-three-map-values-cases-2026-10-12.json",
-  "fresh_report_sha256": "5d51215e4e0c225e86514305217b4039e62f8831b16b3dcb03e1adfcdcfb89ca",
-  "saved_report_sha256": "5d51215e4e0c225e86514305217b4039e62f8831b16b3dcb03e1adfcdcfb89ca",
-  "fresh_case_records": 1685,
-  "all_records_identical": true,
-  "reuse_note": "The fresh unit run writes the same bytes. Reuse the immutable report instead of storing another copy."
-}

@@ -1,8 +1,0 @@
-Command: go test -run ^$ -gcflags=github.com/happytoolin/velo=-m=2 .
-Selected map helper inlining diagnostics follow.
-./map_order.go:10:6: cannot inline SortedMapKeys[go.shape.string,go.shape.int]: function too complex: cost 258 exceeds budget 80
-./map_order.go:10:6: cannot inline SortedMapKeys[go.shape.int,go.shape.string]: function too complex: cost 258 exceeds budget 80
-./map_order.go:10:6: cannot inline SortedMapKeys[go.shape.int64,go.shape.string]: function too complex: cost 258 exceeds budget 80
-./map_order.go:10:6: cannot inline SortedMapKeys[go.shape.int64,go.shape.*uint8]: function too complex: cost 258 exceeds budget 80
-./map_order.go:30:6: can inline SortedBoolMapKeys[go.shape.int] with cost 44 as: func(*[1]uintptr, map[bool]go.shape.int, []bool) []bool { keys := buffer[:0]; if len(m) > cap(keys) { keys = make([]bool, 0, len(m)) }; for loop; return keys }
-./map_order.go:30:6: can inline SortedBoolMapKeys[int] with cost 51 as: func(map[bool]int, []bool) []bool { return SortedBoolMapKeys[go.shape.int](&.dict.SortedBoolMapKeys[int], m, buffer) }
