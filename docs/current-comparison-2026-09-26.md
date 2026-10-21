@@ -92,10 +92,12 @@ This is a comparison of **three measured peers**, not a survey of every Go valid
 
 The validator and schema comparison modules each passed `go test ./...`, `go test -race ./...`, and `go vet ./...` before timing. A bounded differential fuzz run of the shared native text predicates completed 31,038 executions. The root module's behavior checks were run after the code changes in the prior work; this report changes documentation only.
 
-| Suite | Command | Raw samples | Median summary |
-|---|---|---|---|
-| Native rules | `sh scripts/bench-validator.sh` | [text](bench-current-validator-2026-09-26.txt) | [JSON](bench-current-validator-2026-09-26.json) |
-| Consumer requests | `sh scripts/bench-consumer.sh` | [text](bench-current-consumer-2026-09-26.txt) | [JSON](bench-current-consumer-2026-09-26.json) |
-| JSON Schema | `sh scripts/bench-schema-libraries.sh` | [text](bench-current-schema-libraries-2026-09-26.txt) | [JSON](bench-current-schema-libraries-2026-09-26.json) |
+| Suite | Command |
+|---|---|
+| Native rules | `sh scripts/bench-validator.sh` |
+| Consumer requests | `sh scripts/bench-consumer.sh` |
+| JSON Schema | `sh scripts/bench-schema-libraries.sh` |
 
-The raw files contain all five samples for every timed case. The JSON files contain their medians and minimum and maximum sample times. Earlier reports used a different run and may show different absolute times. Use the records above for the current working tree. Keep this comparison separate from historical work in `docs/research`.
+Earlier reports used a different run and may show different absolute times. Keep this comparison separate from historical work in `docs/research`.
+
+The raw logs and median files for this report were removed from `docs/` on 21 October 2026. They remain on the `feat/upstream-validation-coverage` branch.

@@ -6,7 +6,7 @@ This comparison uses Velo's generated native validators and **go-playground/vali
 
 For strict JSON decoding plus all-issue collection, Velo was **1.79–2.77× faster** across all nine cases. No case was slower than go-playground in this run. This result applies to the shared rules and diagnostic work described below, not to every validator workload.
 
-Measured on **24 September 2026**, with **Go 1.27.1, Apple M4, darwin/arm64**. Each value is the median of five 200 ms samples, with `GOMAXPROCS=1` and `-cpu=1`. The workstation was not CPU-pinned. Correctness and fuzz runs finished before timing. [Raw samples](bench-validator.txt) and [medians with sample ranges](bench-validator.json) are checked in.
+Measured on **24 September 2026**, with **Go 1.27.1, Apple M4, darwin/arm64**. Each value is the median of five 200 ms samples, with `GOMAXPROCS=1` and `-cpu=1`. The workstation was not CPU-pinned. Correctness and fuzz runs finished before timing. Raw samples and [medians with sample ranges](bench-validator.json) are checked in.
 
 ### Strict decode and all issues
 
@@ -46,7 +46,7 @@ The already-decoded ratios range from 11.28× to 193.57×. The largest ratio com
 
 ### Existing workload regression check
 
-The existing 36 native request cases were repeated separately with the same five-round timing settings. No time or allocation regression was observed against the [previous follow-up](bench-native-followup.json). Medians were 3.8–20.1% lower, and B/op and allocs/op were unchanged in every case. The request models, generated source, and existing runtime checks are unchanged by this addition. These separate workstation runs do not establish a speed gain caused by the new rules. See the [new raw samples](bench-native-extra-rules.txt) and [medians and ranges](bench-native-extra-rules.json).
+The existing 36 native request cases were repeated separately with the same five-round timing settings. No time or allocation regression was observed against the previous follow-up. Medians were 3.8–20.1% lower, and B/op and allocs/op were unchanged in every case. The request models, generated source, and existing runtime checks are unchanged by this addition. These separate workstation runs do not establish a speed gain caused by the new rules. See the new raw samples and medians and ranges.
 
 ## Added rules
 
@@ -96,14 +96,14 @@ The checked definitions are in the pinned [go-playground implementation](https:/
 
 ## Correctness
 
-- Root and benchmark modules pass `go test ./...`, `go test -race ./...`, and `go vet ./...`. [Root log](tests-extra-rules.txt), [comparison log](tests-validator-comparison.txt).
+- Root and benchmark modules pass `go test ./...`, `go test -race ./...`, and `go vet ./...`. Root log, comparison log.
 - The 15 request fixtures produce identical complete issue lists. Velo's three modes retain acceptance, first-error order, destination prefixes, and issue limits.
 - Direct predicate tests cover empty values, every single-byte value, Unicode letters and numbers, combining marks, malformed UTF-8, and long inputs.
 - Generator tests reject unsupported field types, missing arguments, invalid booleans, negative lengths, nonfinite numeric literals, overflow, and incompatible sibling fields.
 - Generated comparison tests cover strings, slices and their elements, integers above 2^53, floats, booleans, and multiple failed rules per field.
-- Predicate differential fuzzing against independent regexes passed **542,590** executions. [Log](fuzz-extra-checks.txt).
-- Differential fuzzing against go-playground's eleven corresponding string predicates and eight generated string matching rules passed **305,672** executions. [Log](fuzz-validator-shared.txt).
-- Generated comparison mode and issue-limit fuzzing passed **529,419** executions. [Log](fuzz-comparison-modes.txt).
+- Predicate differential fuzzing against independent regexes passed **542,590** executions. Log.
+- Differential fuzzing against go-playground's eleven corresponding string predicates and eight generated string matching rules passed **305,672** executions. Log.
+- Generated comparison mode and issue-limit fuzzing passed **529,419** executions. Log.
 
 ## Reproduce
 
@@ -155,3 +155,5 @@ The measurements cover one Apple M4 workstation, one Go version, and three small
 ## Consumer follow-up
 
 The new checkout and partial-update comparison covers scalar pointers and imported structs. See [consumer validation](consumer-validation.md) for its separate measurements and limits.
+
+The raw logs and median files for this report were removed from `docs/` on 21 October 2026. They remain on the `feat/upstream-validation-coverage` branch.

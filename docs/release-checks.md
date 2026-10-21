@@ -28,15 +28,15 @@ v7 tags exist.
 
 Local validation passed:
 
-| Module | Checks | Log |
-|---|---|---|
-| Runtime and examples | Tests, race tests, vet, module diff, no runtime dependencies | [Root](tests-release-root.txt) |
-| Native library comparison | Tests, race tests, vet, module diff | [Validator](tests-release-validator.txt) |
-| Schema library comparison | Tests, race tests, vet, module diff | [Schema](tests-release-schema.txt) |
-| Validation approaches | Tests, race tests, vet, module diff | [Approaches](tests-release-approaches.txt) |
+| Module | Checks |
+|---|---|
+| Runtime and examples | Tests, race tests, vet, module diff, no runtime dependencies |
+| Native library comparison | Tests, race tests, vet, module diff |
+| Schema library comparison | Tests, race tests, vet, module diff |
+| Validation approaches | Tests, race tests, vet, module diff |
 
 Generation and stale-output checks passed in the root and approaches module.
-The five bounded fuzz runs are recorded in [the fuzz log](fuzz-release.txt).
+The five bounded fuzz runs are recorded in the fuzz log.
 No timing ran during correctness or fuzz checks. GitHub-hosted CI has not run
 for these local commits.
 
@@ -44,3 +44,5 @@ The existing limits remain explicit in the public docs: this is a limited rule
 and schema subset, and the speed measurements cover one Apple M4 workstation.
 Users keep `//go:generate`, committed generated files, and normal Go build and
 test commands. No build wrapper was added.
+
+The raw logs and median files for this report were removed from `docs/` on 21 October 2026. They remain on the `feat/upstream-validation-coverage` branch.

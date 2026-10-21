@@ -25,13 +25,13 @@ See the [results, method, differences, and limits](../../docs/validator-comparis
 
 ## Pinned upstream cases and rule matrix
 
-The [upstream matrix](../../docs/upstream-matrix.md) separates core behavior from individual rules. It records support scope, copied and excluded cases, fixed contract differences, absolute times, allocations and per-rule speed ratios. The [JSON matrix](../../docs/upstream-matrix.json) also records source hashes and sample ranges.
+The [upstream matrix](../../docs/upstream-matrix.md) separates core behavior from individual rules. It records support scope, copied and excluded cases, fixed contract differences, absolute times, allocations and per-rule speed ratios. The matrix builder also writes a JSON file with source hashes and sample ranges.
 
-The unmodified [source snapshot](testdata/upstream) contains the complete go-playground/validator v10.30.5 module and its MIT license. The manifest pins the module checksum and each file hash. The copy stays inside this optional test module. Velo's runtime has no new dependencies.
+The commands read go-playground/validator v10.30.5 from the Go module cache. `go.sum` and [the manifest](testdata/upstream/manifest.json) pin its module checksum. The upstream MIT license is in `testdata/upstream/LICENSE`. The dependency stays inside this optional test module. Velo's runtime has no new dependencies.
 
-`cmd/upstream-capture` runs all 290 main upstream test functions in a temporary copy. It instruments validation calls and keeps the original assertions active. It records inputs from loops, mutations, pointers, interfaces, structs and context APIs. The suite must pass before it saves [capture evidence](testdata/captures.json). The capture manifest pins the input file, source snapshot and recorder. The recorder uses reflection only in the test process.
+`cmd/upstream-capture` runs all 290 main upstream test functions in a temporary copy. It instruments validation calls and keeps the original assertions active. It records inputs from loops, mutations, pointers, interfaces, structs and context APIs. The suite must pass before it saves [capture evidence](testdata/captures.json). The capture manifest pins the input file, source manifest and recorder. The recorder uses reflection only in the test process.
 
-`cmd/upstream-import` reads the frozen capture. It generates typed [models](upstream/models.go), [cases](upstream/cases.go) and an [inventory](upstream/inventory.json). `velogen` generates the Velo methods. Normal generation does not run upstream filesystem or socket tests.
+`cmd/upstream-import` reads the frozen capture. It generates typed models, cases and an inventory in `upstream/`. `velogen` generates the Velo methods. Git ignores these generated files, so run `go generate ./...` before tests. Normal generation does not run upstream filesystem or socket tests.
 
 The adapter now runs 1,685 cases: 346 variable calls, 302 complete structs, 715 field groups and 322 individual rules. The 2,844 original validation calls are all in the inventory. Unsupported cases have a reason. Derived checks keep their source path. Individual rules keep the original combined tag. Sibling checks keep both input values. Conditional projections retain typed sibling values in a separate struct with only the projected target tag active. Their cases use separately captured peer expectations. They do not prove that Velo supports an original combined tag or whole struct.
 
@@ -51,7 +51,6 @@ Regenerate and check:
 
 ```sh
 go generate ./...
-go run ./cmd/upstream-import -source testdata/upstream -output upstream -check
 go run github.com/happytoolin/velo/cmd/velogen -check ./...
 go test ./...
 go test -race ./...

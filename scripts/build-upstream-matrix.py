@@ -390,9 +390,9 @@ def main():
         "",
         "## Method",
         "",
-        "The source snapshot contains the unmodified upstream module, fixtures and MIT license. "
-        "The manifest pins the module version, module checksum and file SHA-256 hashes. "
-        "The capture command copies it to a temporary directory and instruments validation calls in the main test file. "
+        "The capture command reads the upstream module from the Go module cache. "
+        "The manifest and go.sum pin the module version and module checksum. "
+        "The capture command copies the module to a temporary directory and instruments validation calls in the main test file. "
         "The original assertions, input evaluation order and expected panics remain active. "
         "The upstream suite must pass before a capture is saved. The input values are frozen after each validation call. "
         "The saved capture pins its own checksum, source manifest and recorder code. "
@@ -435,7 +435,7 @@ def main():
         "AllIssues compares identical normalized issue lists with reused destination buffers; peer error creation and conversion are included. "
         "The harness includes a case selection and dispatch cost. These ratios compare APIs, not isolated predicate instructions. "
         "No JSON decoding, generation, I/O or compilation is timed.",
-        "The JSON matrix records the case IDs in each timing group. "
+        "The JSON file that the builder writes next to this report records the case IDs in each timing group. "
         "Compare performance across revisions only when those input groups match. Adding support can change a group's input mix.",
         "",
         f"Each result is the median of five serial {environment['benchtime']} samples with one Go execution thread. "
@@ -615,7 +615,6 @@ def main():
         "go run ./cmd/upstream-capture",
         "# Normal deterministic generation:",
         "go generate ./...",
-        "go run ./cmd/upstream-import -source testdata/upstream -output upstream -check",
         "go run github.com/happytoolin/velo/cmd/velogen -check ./...",
         "go test ./...", "go test -race ./...", "go vet ./...",
         "VELO_UPSTREAM_REPORT=/tmp/upstream-cases.json go test -run '^TestUpstream' \\",
@@ -638,8 +637,8 @@ def main():
         f"  --date {args.date}", "```", "",
         "The timing script refuses to overwrite an existing log. Root go test ./... does not enter the benchmark module. "
         "CI checks both imported cases and generated validators. "
-        "Pass repeated --milestone LABEL REPORT arguments and --current-label LABEL to retain feature progress across saved reports. "
-        "Use the JSON matrix for absolute timings, allocations, sample ranges and source hashes. "
+        "Pass --milestone LABEL REPORT for each saved case report to compare feature progress. "
+        "The JSON file next to the report records absolute timings, allocations, sample ranges and source hashes. "
         "Extend capture support, the importer, or local core fixtures when adding coverage. Add a fixed contract difference only after checking the public contract.",
         "", "## Source-function accounting", "",
         "Imported means replayed input cases from that function. It does not mean the complete function was ported. "
@@ -651,8 +650,8 @@ def main():
         c = source_counts[fn]
         text.append(f"| {fn} | {c['var']} | {c['struct']} | {c['field']} | {c['rule']} | {excluded_functions[fn]} |")
     text += ["", f"Source inventory: {len(inventory['records'])} captured records. "
-             "Excluded records are available in benchmarks/validator/upstream/inventory.json. "
-             "The pinned source and license are in benchmarks/validator/testdata/upstream.", ""]
+             "Excluded records are in benchmarks/validator/upstream/inventory.json after go generate. "
+             "The source pin and license are in benchmarks/validator/testdata/upstream.", ""]
     output.write_text("\n".join(text))
     print(f"Wrote {len(rows)} rule rows and {len(core)} core rows to {output}")
 

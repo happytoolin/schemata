@@ -40,7 +40,7 @@ files = sorted(set(root.glob("*.go")) | set((root / "internal" / "gen").glob("*.
 peer = json.loads(subprocess.check_output(["go", "list", "-m", "-json", "github.com/go-playground/validator/v10"]))
 manifest = json.loads((module / "testdata" / "upstream" / "manifest.json").read_text())
 if peer["Version"] != manifest["version"] or peer["Sum"] != manifest["module_sum"]:
-    raise SystemExit("Peer module does not match the copied source pin")
+    raise SystemExit("Peer module does not match the source pin")
 data = {"date_utc": datetime.now(timezone.utc).isoformat(), "go_version": subprocess.check_output(["go", "version"], text=True).strip(),
         "go_env": json.loads(subprocess.check_output(["go", "env", "-json", "GOOS", "GOARCH", "GOEXPERIMENT"])),
         "peer": {k: peer[k] for k in ["Path", "Version", "Sum"]}, "benchtime": os.environ["VELO_UPSTREAM_BENCHTIME"],

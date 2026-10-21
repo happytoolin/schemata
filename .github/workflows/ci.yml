@@ -38,12 +38,9 @@ jobs:
       - name: Check generated files
         if: matrix.module == '.' || matrix.module == 'benchmarks/approaches' || matrix.module == 'benchmarks/validator'
         run: |
-          go run github.com/happytoolin/velo/cmd/velogen -check ./...
           go generate ./...
           git diff --exit-code
-      - name: Check imported upstream cases
-        if: matrix.module == 'benchmarks/validator'
-        run: go run ./cmd/upstream-import -source testdata/upstream -output upstream -check
+          go run github.com/happytoolin/velo/cmd/velogen -check ./...
       - name: Run pinned upstream suite
         if: matrix.module == 'benchmarks/validator'
         run: go run ./cmd/upstream-capture -output "${RUNNER_TEMP}/upstream-capture.json"
@@ -88,6 +85,7 @@ jobs:
       - name: Fuzz imported validator cases
         working-directory: benchmarks/validator
         run: |
+          go generate ./...
           go test -run '^$' -fuzz '^FuzzUpstreamModes$' -fuzztime=10s .
           go test -run '^$' -fuzz '^FuzzUpstreamDurations$' -fuzztime=10s .
           go test -run '^$' -fuzz '^FuzzUpstreamConditionals$' -fuzztime=10s .

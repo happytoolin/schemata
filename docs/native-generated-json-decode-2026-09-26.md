@@ -50,7 +50,7 @@ The flat-model speed gain has a memory cost. Bytes and allocations per request a
 
 Batch and Checkout use the standard decoder fallback. Their peer/Velo ratios remain about 1.8–2.5×. Field order, body size, escapes, and model shape can change how often the fast path runs. These benchmarks use synthetic request bodies. They do not measure HTTP handling, parallel throughput, or production tail latency.
 
-A separate five-sample test reversed all 12 Text field names and used compact JSON. It measured **515.3 ns/op** for `DecodeJSON`, **831.7 ns/op** for standard Velo decoding, and **2,248 ns/op** for go-playground. The peer/`DecodeJSON` ratio was **4.36×** on that reordered body. This checks the generated name-dispatch path, but it does not cover every field order or value shape. See its [raw samples](bench-native-decode-reordered-2026-09-26.txt) and [median summary](bench-native-decode-reordered-2026-09-26.json).
+A separate five-sample test reversed all 12 Text field names and used compact JSON. It measured **515.3 ns/op** for `DecodeJSON`, **831.7 ns/op** for standard Velo decoding, and **2,248 ns/op** for go-playground. The peer/`DecodeJSON` ratio was **4.36×** on that reordered body. This checks the generated name-dispatch path, but it does not cover every field order or value shape. See its raw samples and median summary.
 
 The next performance task is a representative nested request corpus. Profile its decode and validation work before extending the generated parser to nested types. Also measure the retained-body memory cost on the application's model lifetime.
 
@@ -61,9 +61,6 @@ The next performance task is a representative nested request corpus. Profile its
 - Peer: go-playground/validator/v10 v10.30.5. Both paths decode the same body and collect the same ordered path and rule issues. Go-playground uses a warmed validator. The destination issue buffer is reused. Decoder preparation and generation are outside the timed call.
 - Correctness: the root and validator comparison modules passed `go test ./...`, `go test -race ./...`, and `go vet ./...`. Differential tests checked generated decode results against strict `encoding/json/v2`, including unusual JSON, errors, input-buffer reuse, and the nested fallback. A bounded fuzz run completed 86,464 executions after the final decoder change.
 
-| Suite | Raw five-sample output | Median summary |
-|---|---|---|
-| Native rules | [text](bench-native-decode-validator-2026-09-26.txt) | [JSON](bench-native-decode-validator-2026-09-26.json) |
-| Consumer requests | [text](bench-native-decode-consumer-2026-09-26.txt) | [JSON](bench-native-decode-consumer-2026-09-26.json) |
-
 Run `sh scripts/bench-validator.sh` and `sh scripts/bench-consumer.sh` to reproduce the two suites. The scripts include both Velo decode modes and the go-playground path. Keep correctness and fuzz runs separate from timing.
+
+The raw logs and median files for this report were removed from `docs/` on 21 October 2026. They remain on the `feat/upstream-validation-coverage` branch.

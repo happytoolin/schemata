@@ -76,8 +76,8 @@ change for complete HTTP requests or other CPUs.
 For the eight-field `Bounds.Check`, ARM64 symbol size fell from **320 to 208
 bytes**. Conditional branches fell from **17 to 9**, including the nil-root
 check. The compiler now emits one range branch per field, as it does for the
-handwritten form. See the [before](integer-check-before.asm.txt) and
-[after](integer-check-after.asm.txt) disassembly.
+handwritten form. See the before and
+after disassembly.
 
 ## Correctness and portability
 
@@ -88,10 +88,10 @@ siblings, nested values, collections, multiple failures, issue limits, and
 preserved destination entries. Existing unsupported-rule checks also pass.
 
 Tests, race checks, vet, and module checks passed in all four modules:
-[root](tests-integer-check-root.txt), [validator](tests-integer-check-validator.txt),
-[schema](tests-integer-check-schema.txt), and [approaches](tests-integer-check-approaches.txt).
-Both relevant [15-second fuzz runs](fuzz-integer-check.txt) passed.
-[Linux AMD64 and 386 builds](tests-integer-check-portable.txt) passed; those are
+root, validator,
+schema, and approaches.
+Both relevant 15-second fuzz runs passed.
+Linux AMD64 and 386 builds passed; those are
 compile checks, not runtime or speed measurements on those architectures.
 Generation and stale-output checks also passed.
 
@@ -113,12 +113,14 @@ python3 scripts/bench-integer-check.py \
   docs/bench-integer-check 0d6ea13f273b5404972647fef19ece5ca52ad0e7
 ```
 
-The [comparison data](bench-integer-check.json) records every case, sample ranges,
+The comparison data records every case, sample ranges,
 run order, environment, source hashes, and binary hashes. The
-[before samples](bench-integer-check-before.txt) and
-[after samples](bench-integer-check-after.txt) retain the raw benchmark output.
+before samples and
+after samples retain the raw benchmark output.
 The [earlier comparison](validation-comparison.html) retains its original
 measurements; this follow-up does not replace them.
 
 The user workflow stays the same: `//go:generate`, committed generated files,
 and normal `go build` and `go test` commands.
+
+The raw logs and median files for this report were removed from `docs/` on 21 October 2026. They remain on the `feat/upstream-validation-coverage` branch.

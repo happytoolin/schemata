@@ -1,6 +1,6 @@
 # Native check scan follow-up
 
-Measured on 26 September 2026 with Go 1.27.1 on Apple M4, darwin/arm64. These measurements validate already-decoded structs or individual check helpers. They exclude JSON decoding, generation, network, and disk work. All timing runs used `GOMAXPROCS=1`. The workstation was not CPU pinned. [Raw samples](bench-native-linear.json) include repeated runs and rejected experiments.
+Measured on 26 September 2026 with Go 1.27.1 on Apple M4, darwin/arm64. These measurements validate already-decoded structs or individual check helpers. They exclude JSON decoding, generation, network, and disk work. All timing runs used `GOMAXPROCS=1`. The workstation was not CPU pinned. Raw samples include repeated runs and rejected experiments.
 
 ## Runtime scan audit
 
@@ -37,3 +37,5 @@ A direct UUIDv4 syntax check passed differential tests but took about 32 ns per 
 ## Verification
 
 The root module passed `go test ./...`, `go test -race ./...`, `go vet ./...`, and the generator's `-check` command. Bounded fuzz runs checked the text predicates against their old semantics and checked generated `Check` acceptance against diagnostic modes. Timing and correctness runs were separate. Results on other models, inputs, and CPUs can differ.
+
+The raw logs and median files for this report were removed from `docs/` on 21 October 2026. They remain on the `feat/upstream-validation-coverage` branch.

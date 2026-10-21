@@ -39,11 +39,16 @@ func TestPinnedImportReproduces(t *testing.T) {
 	if err := os.CopyFS(dir, os.DirFS(source)); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "validator_test.go"), []byte("changed"), 0644); err != nil {
+	manifest, err := os.ReadFile(filepath.Join(dir, "manifest.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	manifest = []byte(strings.Replace(string(manifest), `"module_sum": "h1:`, `"module_sum": "h1:changed`, 1))
+	if err := os.WriteFile(filepath.Join(dir, "manifest.json"), manifest, 0644); err != nil {
 		t.Fatal(err)
 	}
 	if err := run(dir, t.TempDir(), false); err == nil || !strings.Contains(err.Error(), "checksum mismatch") {
-		t.Fatalf("changed upstream source accepted: %v", err)
+		t.Fatalf("changed upstream pin accepted: %v", err)
 	}
 }
 

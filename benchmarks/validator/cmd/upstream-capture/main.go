@@ -14,13 +14,13 @@ import (
 	"go/format"
 	"go/parser"
 	"go/token"
-	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
-	"slices"
 	"strconv"
+
+	"github.com/happytoolin/velo/benchmarks/validator/internal/upstreampin"
 )
 
 //go:embed recorder.txt
@@ -37,15 +37,8 @@ func main() {
 }
 
 func run(source, output string) error {
-	manifest, err := os.ReadFile(filepath.Join(source, "manifest.json"))
+	pin, manifest, module, err := upstreampin.Load(source)
 	if err != nil {
-		return err
-	}
-	var pin struct {
-		Version string            `json:"version"`
-		SHA256  map[string]string `json:"sha256"`
-	}
-	if err := json.Unmarshal(manifest, &pin); err != nil {
 		return err
 	}
 	dir, err := os.MkdirTemp("", "velo-upstream-capture-")
@@ -53,27 +46,19 @@ func run(source, output string) error {
 		return err
 	}
 	defer os.RemoveAll(dir)
-	for _, name := range slices.Sorted(maps.Keys(pin.SHA256)) {
-		body, err := os.ReadFile(filepath.Join(source, name))
-		if err != nil {
-			return err
-		}
-		sum := sha256.Sum256(body)
-		if hex.EncodeToString(sum[:]) != pin.SHA256[name] {
-			return fmt.Errorf("upstream checksum mismatch: %s", name)
-		}
-		if name == "validator_test.go" {
-			body, err = instrument(body)
-			if err != nil {
-				return err
-			}
-		}
-		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0755); err != nil {
-			return err
-		}
-		if err := os.WriteFile(filepath.Join(dir, name), body, 0644); err != nil {
-			return err
-		}
+	if err := os.CopyFS(dir, os.DirFS(module)); err != nil {
+		return err
+	}
+	test := filepath.Join(dir, "validator_test.go")
+	body, err := os.ReadFile(test)
+	if err != nil {
+		return err
+	}
+	if body, err = instrument(body); err != nil {
+		return err
+	}
+	if err := os.WriteFile(test, body, 0644); err != nil {
+		return err
 	}
 	if err := os.WriteFile(filepath.Join(dir, "velo_capture_test.go"), recorder, 0644); err != nil {
 		return err
@@ -88,6 +73,9 @@ func run(source, output string) error {
 	}
 	data, err := os.ReadFile(result)
 	if err != nil {
+		return err
+	}
+	if data, err = oneCallPerLine(data); err != nil {
 		return err
 	}
 	if err := os.WriteFile(output, data, 0644); err != nil {
@@ -109,6 +97,42 @@ func run(source, output string) error {
 		return err
 	}
 	return os.WriteFile(output+".manifest.json", append(encoded, '\n'), 0644)
+}
+
+// oneCallPerLine keeps the recorded document and writes each call on one line.
+func oneCallPerLine(data []byte) ([]byte, error) {
+	var doc struct {
+		Version    string           `json:"version"`
+		Passed     bool             `json:"passed"`
+		TimeOrigin string           `json:"time_origin"`
+		Calls      []jsontext.Value `json:"calls"`
+	}
+	if err := json.Unmarshal(data, &doc, json.RejectUnknownMembers(true)); err != nil {
+		return nil, err
+	}
+	head, err := json.Marshal(struct {
+		Version    string `json:"version"`
+		Passed     bool   `json:"passed"`
+		TimeOrigin string `json:"time_origin"`
+	}{doc.Version, doc.Passed, doc.TimeOrigin})
+	if err != nil {
+		return nil, err
+	}
+	var out bytes.Buffer
+	out.Write(head[:len(head)-1])
+	out.WriteString(`,"calls":[`)
+	for i, call := range doc.Calls {
+		if err := call.Compact(); err != nil {
+			return nil, err
+		}
+		if i > 0 {
+			out.WriteByte(',')
+		}
+		out.WriteByte('\n')
+		out.Write(call)
+	}
+	out.WriteString("\n]}\n")
+	return out.Bytes(), nil
 }
 
 var methods = map[string]bool{

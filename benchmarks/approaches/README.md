@@ -36,8 +36,9 @@ After correctness checks finish, run each timing command separately from the
 repository root:
 
 ```sh
-sh scripts/bench-approaches.sh docs/bench-approaches.txt
-python3 scripts/bench-summary.py docs/bench-approaches.txt
+sh scripts/bench-approaches.sh /tmp/bench-approaches.txt
+python3 scripts/bench-summary.py /tmp/bench-approaches.txt
+cp /tmp/bench-approaches.json docs/bench-approaches.json
 python3 scripts/bench-approach-builds.py docs/bench-approach-builds.json
 ```
 
@@ -70,7 +71,6 @@ input mode as the overlays. The other generation workflows use normal package
 discovery. Read this limit when comparing their build times.
 
 See [the results and limits](../../docs/validation-approaches.md),
-[runtime samples](../../docs/bench-approaches.txt),
 [runtime medians and ranges](../../docs/bench-approaches.json), and
 [build samples](../../docs/bench-approach-builds.json).
 

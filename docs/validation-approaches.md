@@ -228,8 +228,8 @@ loop and prevents removal of its measured calls. See the [Go testing reference](
 Root and benchmark-module tests, race tests, and vet passed. A separate fuzz
 run passed after 361,147 cases. Tests cover issue order, limits, destination
 preservation, nil roots, Unicode, invalid UTF-8, and bound edges. Correctness
-and fuzz work finished before timing. See [root checks](tests-approaches-root.txt)
-and [benchmark checks and fuzz output](tests-approaches.txt).
+and fuzz work finished before timing. See root checks
+and benchmark checks and fuzz output.
 
 This is a small, synthetic, single-machine comparison. It does not measure
 HTTP latency, parallel throughput, large collections, complex format checks,
@@ -238,5 +238,7 @@ CPU-pinned. No statistical significance test was used. The raw samples and
 min/max values are included so that close results can be assessed.
 
 [Benchmark code and reproduction steps](../benchmarks/approaches/README.md),
-[runtime raw samples](bench-approaches.txt), and
+runtime raw samples, and
 [all runtime medians, ranges, and allocation counts](bench-approaches.json).
+
+The raw logs and median files for this report were removed from `docs/` on 21 October 2026. They remain on the `feat/upstream-validation-coverage` branch.

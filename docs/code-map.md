@@ -37,10 +37,10 @@ When key and value rules can both report errors at one map entry, `AppendIssues`
 
 ## Upstream comparison
 
-`benchmarks/validator/cmd/upstream-capture` runs the copied, pinned upstream tests and records their calls. The importer checks the capture and source hashes before it accepts that data.
+`benchmarks/validator/cmd/upstream-capture` runs the pinned upstream tests from the Go module cache and records their calls. `internal/upstreampin` checks the module checksum against `testdata/upstream/manifest.json`. The importer checks the capture, manifest, and recorder hashes before it accepts that data.
 
 `cmd/upstream-import/capture.go` decides which calls Velo can represent. `models.go` builds typed values. A shared type cache uses the ordered field names, types, JSON names, and both validators' tags as its key. Values are not part of that key. Each case keeps its own value and metadata. A failed generation attempt does not change the cache.
 
-The importer writes `upstream/models.go`, `cases.go`, and `inventory.json`. `velogen` then writes the validation methods. Shared models reduce generated code without removing input cases. Whole structs and derived field checks keep their separate coverage counts.
+`go generate ./...` runs the importer, which writes `upstream/models.go`, `cases.go`, and `inventory.json`. `velogen` then writes the validation methods. Git ignores these generated files. Shared models reduce generated code without removing input cases. Whole structs and derived field checks keep their separate coverage counts.
 
 `upstream_test.go` checks the fixed contract differences and issue order. `upstream_bench_test.go` groups equivalent cases for timing. Fuzz tests check mode and peer agreement. `scripts/build-upstream-matrix.py` combines the case report, coverage profiles, benchmark samples, and source hashes. Correctness runs finish before timing starts.
