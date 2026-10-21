@@ -1,0 +1,113 @@
+{
+  "source": "bench-small-map-yield-buffers-focus-2026-10-13.txt",
+  "rows": [
+    {
+      "name": "BenchmarkBeforeMapKeyIssueBuffers/reused",
+      "ns": 87.46,
+      "min_ns": 86.26,
+      "max_ns": 90.32,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyIssueBuffers/prefix",
+      "ns": 87.04,
+      "min_ns": 86.21,
+      "max_ns": 90.19,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeMapKeyIssueBuffers/limit",
+      "ns": 45.02,
+      "min_ns": 44.67,
+      "max_ns": 47.37,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeNestedIssueBuffers/reused",
+      "ns": 77.98,
+      "min_ns": 77.25,
+      "max_ns": 79.99,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeNestedIssueBuffers/prefix",
+      "ns": 78.49,
+      "min_ns": 77.96,
+      "max_ns": 81.33,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkBeforeNestedIssueBuffers/limit",
+      "ns": 75.77,
+      "min_ns": 73.7,
+      "max_ns": 76.81,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyIssueBuffers/reused",
+      "ns": 81.94,
+      "min_ns": 80.69,
+      "max_ns": 87.23,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyIssueBuffers/prefix",
+      "ns": 81.88,
+      "min_ns": 80.69,
+      "max_ns": 82.72,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterMapKeyIssueBuffers/limit",
+      "ns": 43.12,
+      "min_ns": 42.82,
+      "max_ns": 43.68,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIssueBuffers/reused",
+      "ns": 76.96,
+      "min_ns": 75.56,
+      "max_ns": 78.8,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIssueBuffers/prefix",
+      "ns": 76.61,
+      "min_ns": 75.47,
+      "max_ns": 76.93,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    },
+    {
+      "name": "BenchmarkAfterNestedIssueBuffers/limit",
+      "ns": 74.22,
+      "min_ns": 73.24,
+      "max_ns": 76.06,
+      "bytes": 0.0,
+      "allocs": 0.0,
+      "samples": 5
+    }
+  ]
+}
