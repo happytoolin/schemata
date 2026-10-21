@@ -72,4 +72,4 @@ for round in 1 2 3 4 5; do
 done
 ```
 
-The raw logs and median files for this report were removed from `docs/` on 21 October 2026. They remain on the `feat/upstream-validation-coverage` branch.
+The raw logs and median files for this report were removed from `docs/` on 21 October 2026. They remain in commit `3c651bc` of PR #23.

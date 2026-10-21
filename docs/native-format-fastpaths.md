@@ -13,7 +13,7 @@ No model, generated file, public API, runtime dependency, unsafe access, reflect
 
 ## Paired results
 
-The baseline is commit `86e5307` in a separate worktree. Both worktrees had warm builds. One Go execution thread ran the same `BenchmarkRequests` cases in alternating serial order. Each valid case has four baseline and four candidate samples, with 300 ms per sample. The table shows medians. The raw samples and source hash are in bench-native-fastpaths.json.
+The baseline is commit `86e5307` in a separate worktree. Both worktrees had warm builds. One Go execution thread ran the same `BenchmarkRequests` cases in alternating serial order. Each valid case has four baseline and four candidate samples, with 300 ms per sample. The table shows medians. The removed file bench-native-fastpaths.json recorded the raw samples and source hash.
 
 | Valid struct / mode | Baseline ns/op | Candidate ns/op | Ratio | Allocations before → after |
 |---|---:|---:|---:|---:|
@@ -37,4 +37,4 @@ Tests compare `Email`, `HTTPURL`, and `IPv4` with the previous standard-library 
 
 These cases are small synthetic structs. The workstation was not CPU-pinned and was under other load. Results do not establish throughput for every model or input distribution. Inputs outside the fast-path subsets still use the original parser paths. Repeat on target hardware before using the ratios for capacity planning.
 
-The raw logs and median files for this report were removed from `docs/` on 21 October 2026. They remain on the `feat/upstream-validation-coverage` branch.
+The raw logs and median files for this report were removed from `docs/` on 21 October 2026. They remain in commit `3c651bc` of PR #23.

@@ -510,7 +510,7 @@ Velo's benchmarks separate validation of decoded values from complete decode-and
 
 These are medians of five 200 ms samples on **Apple M4, Go 1.27.1, darwin/arm64**, with `GOMAXPROCS=1`, measured on 26 September 2026. The comparison uses go-playground/validator v10.30.5. Across all nine valid, invalid, and mixed cases, Velo was 1.82–2.94× faster. These are synthetic workloads, not a general speed guarantee. Go-playground supports more features. See the [current full comparison](docs/current-comparison-2026-09-26.md) and [contract differences](docs/validator-comparison.md).
 
-With generated `DecodeJSON` and all-issue collection, the **median peer/Velo time ratio was 4.29× across 15 complete-request cases**. The standard decoder path measured 2.37× in the same run. Flat models gained most. Nested models use the standard decoder and showed little change. The generated path uses more memory on flat models. See the [generated JSON decoding report](docs/native-generated-json-decode-2026-09-26.md) for every case, allocations, raw samples, and limits.
+With generated `DecodeJSON` and all-issue collection, the **median peer/Velo time ratio was 4.29× across 15 complete-request cases**. The standard decoder path measured 2.37× in the same run. Flat models gained most. Nested models use the standard decoder and showed little change. The generated path uses more memory on flat models. See the [generated JSON decoding report](docs/native-generated-json-decode-2026-09-26.md) for every case, allocations, and limits.
 
 A separate eight-field integer fixture measured generated `Check` at **2.365 ns/op with zero allocations** for valid input. That is validation alone. The measured optimization did not establish a gain for diagnostics or complete JSON requests. See the [before-and-after measurements](docs/integer-check-optimization.md).
 
@@ -530,7 +530,7 @@ Further comparisons include checkout and partial-update requests, JSON Schema li
 | [Native format fast paths](docs/native-format-fastpaths.md) | Email, URL, IPv4, and short string checks on decoded structs. |
 | [Native check scan follow-up](docs/native-linear-checks.md) | Scan complexity, generated ASCII length checks, and text predicates. |
 
-The reports include contracts, raw samples, and reproduction steps. Run comparisons on your deployment hardware before using these numbers for capacity planning. Historical lab results remain separate in [docs/research](docs/research).
+The reports include contracts, medians, and reproduction steps. Run comparisons on your deployment hardware before using these numbers for capacity planning. Historical lab results remain separate in [docs/research](docs/research).
 
 ## Examples
 

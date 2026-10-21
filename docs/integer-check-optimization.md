@@ -123,4 +123,4 @@ measurements; this follow-up does not replace them.
 The user workflow stays the same: `//go:generate`, committed generated files,
 and normal `go build` and `go test` commands.
 
-The raw logs and median files for this report were removed from `docs/` on 21 October 2026. They remain on the `feat/upstream-validation-coverage` branch.
+The raw logs and median files for this report were removed from `docs/` on 21 October 2026. They remain in commit `3c651bc` of PR #23.

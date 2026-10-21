@@ -19,7 +19,7 @@ These are results for the fixtures in this repository. They do not establish spe
 - Schema cases include strict JSON decoding and complete issue collection. Velo validates bytes while streaming. The other libraries receive a decoded tree with `json.Number` values; GoJSONSchema uses a raw loader. All three results are converted to Velo issues and sorted by path and rule. The fixture corpus checks complete issue equality. These schemas use only shared assertions. Tekuri uses draft 2020-12; GoJSONSchema uses draft 7.
 - Validators and schemas are prepared before timing. The destination issue slice is reused. Generation, schema compilation, HTTP work, and network I/O are outside each timed request.
 
-The primary tables use `DecodeAllIssues`, the complete request mode. This calls `AppendIssues` with an unlimited issue count and a reused destination. `ValidateAll` returns the same issues through the public convenience API, but it is not the function called in these timed loops. The raw samples also include already-decoded native validation and go-playground's unadapted `Struct` call.
+The primary tables use `DecodeAllIssues`, the complete request mode. This calls `AppendIssues` with an unlimited issue count and a reused destination. `ValidateAll` returns the same issues through the public convenience API, but it is not the function called in these timed loops. The benchmark run also measured already-decoded native validation and go-playground's unadapted `Struct` call.
 
 ## Native struct validation
 
@@ -100,4 +100,4 @@ The validator and schema comparison modules each passed `go test ./...`, `go tes
 
 Earlier reports used a different run and may show different absolute times. Keep this comparison separate from historical work in `docs/research`.
 
-The raw logs and median files for this report were removed from `docs/` on 21 October 2026. They remain on the `feat/upstream-validation-coverage` branch.
+The raw logs and median files for this report were removed from `docs/` on 21 October 2026. They remain in commit `3c651bc` of PR #23.

@@ -28,7 +28,7 @@ The first streaming version built field paths while traversing valid data and pr
 | NestedPayloadSubset | 3,591.0 | 2,843.0 | -20.8% | 70 → 46 |
 | ConfigSubset | 2,315.0 | 1,748.0 | -24.5% | 49 → 35 |
 
-The `Check` median changes range from -5.7% to +0.9%. The change targets diagnostics; those small boolean timing shifts are not evidence of a broad speed gain or regression. The first samples and first medians remain available. Workstation load can affect before/after timing; allocation reductions are also reported so the conclusion does not rely on timing alone.
+The `Check` median changes range from -5.7% to +0.9%. The change targets diagnostics; those small boolean timing shifts are not evidence of a broad speed gain or regression. Workstation load can affect before/after timing; allocation reductions are also reported so the conclusion does not rely on timing alone.
 
 ### Compile once
 
@@ -50,7 +50,7 @@ The generated native code and its benchmark corpus are unchanged. Across all 36 
 
 The schema path still allocates parser state on each call. It is not a zero-allocation API. The new schema request times are not comparable to the native request times as a speed ratio because their rule sets differ.
 
-All medians, sample min/max ranges, bytes, and allocation counts are in bench-json-schema.json. Raw schema samples, native follow-up samples, and native follow-up medians are preserved. The earlier [native baseline](baseline.md) and research report remain unchanged.
+The removed file bench-json-schema.json recorded all medians, sample min/max ranges, bytes, and allocation counts. The earlier [native baseline](baseline.md) and research report remain unchanged.
 
 ## Method
 
@@ -71,12 +71,12 @@ The three schemas use only this milestone's supported rules. They are narrower t
 ## Correctness evidence
 
 - `go generate ./...` leaves the existing generated source unchanged.
-- `go test ./...`, `go test -race ./...`, and `go vet ./...` passed. Test and race output; vet returned no diagnostics.
+- `go test ./...`, `go test -race ./...`, and `go vet ./...` passed. Vet returned no diagnostics.
 - 258 official draft 2020-12 instance tests passed in all result modes. The [fixture source](../testdata/json-schema-suite/README.md) is pinned to commit `5b0ee1613e45fcc2bddac00e07c19cd49b00d8a8`. The runner requires 19 explicitly listed unsupported schema groups to fail compilation. This is not a full conformance claim.
 - Tests cover mathematical integers, exact decimal bounds and enums, exponent overflow and underflow, negative zero, property presence, escaped names and values, closed objects, nested arrays, type unions, syntax-error precedence, limits, retained issues, schema-buffer ownership, and concurrent calls.
-- JSON parsing and executor parity fuzzing passed **745,882** executions before the path change, **467,708** after it, and **855,314** after removing the unused issue buffer on successful `ValidateJSON` calls. First log, path-change log, final log.
-- Exact decimal differential fuzzing against `math/big.Rat` passed **4,652,125** executions. The oracle bounds exponents to ±1,000 to avoid expanding huge powers. Deterministic tests cover much larger exponents. Log.
-- Compiler fuzzing passed **1,397,415** executions. Log.
+- JSON parsing and executor parity fuzzing passed **745,882** executions before the path change, **467,708** after it, and **855,314** after removing the unused issue buffer on successful `ValidateJSON` calls.
+- Exact decimal differential fuzzing against `math/big.Rat` passed **4,652,125** executions. The oracle bounds exponents to ±1,000 to avoid expanding huge powers. Deterministic tests cover much larger exponents.
+- Compiler fuzzing passed **1,397,415** executions.
 
 ## Reproduce
 
@@ -119,4 +119,4 @@ No public scratch-state API, pooled decoder, generated schema fast path, or mach
 
 Semantic sources: [JSON Schema validation](https://json-schema.org/draft/2020-12/json-schema-validation), [JSON Schema core](https://json-schema.org/draft/2020-12/json-schema-core), and the [Go 1.27.1 JSON parser source](https://github.com/golang/go/tree/go1.27.1/src/encoding/json/jsontext).
 
-The raw logs and median files for this report were removed from `docs/` on 21 October 2026. They remain on the `feat/upstream-validation-coverage` branch.
+The raw logs and median files for this report were removed from `docs/` on 21 October 2026. They remain in commit `3c651bc` of PR #23.
