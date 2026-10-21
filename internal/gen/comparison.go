@@ -86,38 +86,28 @@ func (c *ruleContext) bound(g *generator, r rule) (string, error) {
 	return guard + left + " " + comparisonOperator(r.name) + " " + b.literal, nil
 }
 
-func equalityLiteral(kind string, r rule) (string, error) {
-	if r.value == "" {
-		return "", fmt.Errorf("%s needs a value", r.name)
-	}
-	switch kind {
+func (c *ruleContext) equality(r rule) (string, error) {
+	left, right := c.expr, ""
+	switch c.kind {
 	case "string":
-		return strconv.Quote(r.value), nil
+		right = strconv.Quote(r.value)
 	case "bool":
 		v, err := strconv.ParseBool(r.value)
 		if err != nil {
 			return "", fmt.Errorf("%s needs a boolean value", r.name)
 		}
-		return strconv.FormatBool(v), nil
+		right = strconv.FormatBool(v)
 	case "int", "int64", "time.Duration", "float64", "slice", "map":
-		b, err := parseBound(kind, r.value)
+		b, err := parseBound(c.kind, r.value)
 		if err != nil {
 			return "", err
 		}
-		return b.literal, nil
+		right = b.literal
+		if c.kind == "slice" || c.kind == "map" {
+			left = "len(" + left + ")"
+		}
 	default:
-		return "", fmt.Errorf("%s not supported on %s", r.name, kind)
-	}
-}
-
-func (c *ruleContext) equality(r rule) (string, error) {
-	right, err := equalityLiteral(c.kind, r)
-	if err != nil {
-		return "", err
-	}
-	left := c.expr
-	if c.kind == "slice" || c.kind == "map" {
-		left = "len(" + left + ")"
+		return "", fmt.Errorf("%s not supported on %s", r.name, c.kind)
 	}
 	return left + " " + comparisonOperator(r.name) + " " + right, nil
 }

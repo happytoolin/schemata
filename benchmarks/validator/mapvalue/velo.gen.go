@@ -64,15 +64,7 @@ func (v *BoundaryMap) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue4
 		veloLength5 := velo.RuneLength(veloValue4.Code)
 		if !(veloLength5 >= 0 && veloLength5 == 3) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey4)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 13+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePath(dst, "/values/", veloIssuePart0, "/code")
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/values/" + veloIssuePart0 + "/code"
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "len"})
+			dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey4) + "/code", Rule: "len"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -323,15 +315,7 @@ func (v *LargeKeyMap) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey16
 		veloLength18 := velo.RuneLength(veloKey16)
 		if !(veloLength18 >= 0 && veloLength18 <= 1) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey16)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 8+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/values/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/values/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey16), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -340,15 +324,7 @@ func (v *LargeKeyMap) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue16
 		veloLength19 := velo.RuneLength(veloValue16.Code)
 		if !(veloLength19 >= 0 && veloLength19 == 3) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey16)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 13+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePath(dst, "/values/", veloIssuePart0, "/code")
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/values/" + veloIssuePart0 + "/code"
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "len"})
+			dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey16) + "/code", Rule: "len"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -478,15 +454,7 @@ func (v *LargeMap) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue25
 		veloLength27 := velo.RuneLength(veloValue25.Code)
 		if !(veloLength27 >= 0 && veloLength27 == 3) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey25)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 13+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePath(dst, "/values/", veloIssuePart0, "/code")
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/values/" + veloIssuePart0 + "/code"
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "len"})
+			dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey25) + "/code", Rule: "len"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -681,15 +649,7 @@ func (v *SmallMap) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue35
 		veloLength36 := velo.RuneLength(veloValue35.Code)
 		if !(veloLength36 >= 0 && veloLength36 == 3) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey35)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 13+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePath(dst, "/values/", veloIssuePart0, "/code")
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/values/" + veloIssuePart0 + "/code"
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "len"})
+			dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey35) + "/code", Rule: "len"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}

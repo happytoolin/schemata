@@ -162,12 +162,7 @@ func (g *generator) fail(condition string, path pointerPath, keyword string) {
 		g.line("return velo.Issue{Path:%s, Rule:%q}", expr, keyword)
 	case "AppendIssues":
 		if path.cache != "" {
-			g.line("if %s == \"\" {", path.cache)
-		}
-		expr = g.cachedIssuePath(path, expr)
-		if path.cache != "" {
-			g.line("%s = %s", path.cache, expr)
-			g.line("}")
+			g.line("if %s == \"\" { %s = %s }", path.cache, path.cache, expr)
 			expr = path.cache
 		}
 		g.line("dst = append(dst, velo.Issue{Path:%s, Rule:%q})", expr, keyword)

@@ -2,82 +2,10 @@ package velo
 
 import (
 	"fmt"
-	"slices"
 	"strconv"
 	"strings"
 	"testing"
 )
-
-func TestCachedIssuePath(t *testing.T) {
-	for _, parts := range [][]string{
-		nil, {""}, {"/Levels/", "first", "/Items/", "item1", "/Code"},
-		{"/test1/", "badtestkey"}, {"", ""}, {"/\xff/", "\xff界~1~0"}, {strings.Repeat("p", 4096), "key"},
-		{"/", "a~1b~0", "/", "\xff界"}, {"", "a", "", "b", ""},
-		{"/\xff/", "a~1b~0", "/界/", "\xff名", "/Code"},
-		{strings.Repeat("p", 4096), "first", strings.Repeat("m", 4096), "second", strings.Repeat("s", 4096)},
-	} {
-		want := strings.Join(parts, "")
-		for _, cached := range []string{"", want, want + "extra", "wrong", "\xff", strings.Replace(want, "/Items/", "/Other/", 1)} {
-			storage := []Issue{{Path: "/prefix", Rule: "keep"}, {Path: cached, Rule: "old"}, {Path: "/tail", Rule: "old"}}
-			before := slices.Clone(storage)
-			for _, dst := range [][]Issue{nil, storage[:0], storage[:1], storage[:1:1], storage} {
-				matched := ""
-				if len(dst) < cap(dst) && storage[len(dst)].Path == want {
-					matched = want
-				}
-				if got := CachedIssuePath(dst, parts...); got != matched {
-					t.Fatalf("parts %q, cached %q, len/cap %d/%d: %q, want %q", parts, cached, len(dst), cap(dst), got, matched)
-				}
-				if len(parts) == 5 {
-					if got := CachedIssuePathPair(dst, parts[0], parts[1], parts[2], parts[3], parts[4]); got != matched {
-						t.Fatalf("pair parts %q, cached %q: %q, want %q", parts, cached, got, matched)
-					}
-				}
-				if len(parts) == 2 {
-					if got := CachedIssuePathKey(dst, parts[0], parts[1]); got != matched {
-						t.Fatalf("key parts %q, cached %q: %q, want %q", parts, cached, got, matched)
-					}
-				}
-				if !slices.Equal(storage, before) {
-					t.Fatal("changed destination storage")
-				}
-			}
-		}
-	}
-}
-
-func FuzzCachedIssuePath(f *testing.F) {
-	f.Add("/Levels/", "first", "/Items/", "item1", "/Code", "/Levels/first/Items/item1/Code")
-	f.Add("", "\xff", "", "~1", "", "\xff~1extra")
-	f.Add("/test1/", "badtestkey", "", "", "", "/test1/badtestkey")
-	f.Fuzz(func(t *testing.T, prefix, first, middle, second, suffix, cached string) {
-		want := prefix + first + middle + second + suffix
-		storage := []Issue{{Path: "/prefix", Rule: "keep"}, {Path: cached, Rule: "old"}}
-		before := slices.Clone(storage)
-		for _, dst := range [][]Issue{nil, storage[:1], storage[:1:1]} {
-			matched := ""
-			if len(dst) < cap(dst) && cached == want {
-				matched = want
-			}
-			if got := CachedIssuePath(dst, prefix, first, middle, second, suffix); got != matched {
-				t.Fatalf("path %q, want %q", got, matched)
-			}
-			if got := CachedIssuePathPair(dst, prefix, first, middle, second, suffix); got != matched {
-				t.Fatalf("pair path %q, want %q", got, matched)
-			}
-			keyPath := ""
-			if len(dst) < cap(dst) && cached == prefix+first {
-				keyPath = cached
-			}
-			if got := CachedIssuePathKey(dst, prefix, first); got != keyPath {
-				t.Fatalf("key path %q, want %q", got, keyPath)
-			}
-			if !slices.Equal(storage, before) {
-				t.Fatal("changed destination storage")
-			}
-		}
-	})
-}
 
 func TestPointerIndexPair(t *testing.T) {
 	maxInt := int(^uint(0) >> 1)
@@ -163,48 +91,6 @@ func FuzzEscapePointerToken(f *testing.F) {
 }
 
 var pathTokenSink string
-
-func TestReusePointerIndexPair(t *testing.T) {
-	maxInt := int(^uint(0) >> 1)
-	for _, indices := range [][2]int{{0, 1}, {9, 9}, {9, 10}, {100, 1024}, {-1, 9}, {-maxInt - 1, maxInt}} {
-		for _, prefix := range []string{"", "/Errs/", "/é/\xff/", strings.Repeat("p", 4096)} {
-			for _, suffix := range []string{"", "/Name", strings.Repeat("s", 4096)} {
-				want := prefix + strconv.Itoa(indices[0]) + "/" + strconv.Itoa(indices[1]) + suffix
-				for _, cached := range []string{"", want, want + "extra", "/wrong", strings.ReplaceAll(want, "/", "~"), "!" + want[1:], want[:len(want)-1] + "!"} {
-					storage := []Issue{{Path: "/prefix", Rule: "keep"}, {Path: cached, Rule: "old"}}
-					before := slices.Clone(storage)
-					for _, dst := range [][]Issue{nil, storage[:1], storage[:1:1]} {
-						if got := ReusePointerIndexPair(dst, prefix, suffix, indices[0], indices[1]); got != want {
-							t.Fatalf("indices %v: %q, want %q", indices, got, want)
-						}
-						if !slices.Equal(storage, before) {
-							t.Fatal("changed destination storage")
-						}
-					}
-				}
-			}
-		}
-	}
-}
-
-func FuzzReusePointerIndexPair(f *testing.F) {
-	f.Add("/Errs/", "/Name", 0, 1, "/Errs/0/1/Name")
-	f.Add("/\xff/", "", 9, 10, "/wrong")
-	f.Add("", "", -1, 9, "0/9")
-	f.Fuzz(func(t *testing.T, prefix, suffix string, first, second int, cached string) {
-		want := prefix + strconv.Itoa(first) + "/" + strconv.Itoa(second) + suffix
-		storage := []Issue{{Path: "/prefix", Rule: "keep"}, {Path: cached, Rule: "old"}}
-		before := slices.Clone(storage)
-		for _, dst := range [][]Issue{nil, storage[:1], storage[:1:1]} {
-			if got := ReusePointerIndexPair(dst, prefix, suffix, first, second); got != want {
-				t.Fatalf("path %q, want %q", got, want)
-			}
-			if !slices.Equal(storage, before) {
-				t.Fatal("changed destination storage")
-			}
-		}
-	})
-}
 
 func BenchmarkPointerIndexPairs(b *testing.B) {
 	for _, input := range []struct{ name, prefix, suffix string }{

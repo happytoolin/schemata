@@ -268,13 +268,7 @@ func (v *Captured10) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			if v.Errs[veloIndex4][veloIndex5] != nil {
 				if v.Errs[veloIndex4][veloIndex5] != nil {
 					if !(len(v.Errs[veloIndex4][veloIndex5].Name) > 0) {
-						var veloIssuePath string
-						if len(dst) < cap(dst) && uint(veloIndex4) < 10 && uint(veloIndex5) < 10 {
-							veloIssuePath = velo.ReusePointerIndexPair(dst, "/Errs/", "/Name", veloIndex4, veloIndex5)
-						} else {
-							veloIssuePath = velo.PointerIndexPair("/Errs/", "/Name", veloIndex4, veloIndex5)
-						}
-						dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+						dst = append(dst, velo.Issue{Path: velo.PointerIndexPair("/Errs/", "/Name", veloIndex4, veloIndex5), Rule: "required"})
 						if limit > 0 && len(dst)-start >= limit {
 							return dst
 						}
@@ -1376,13 +1370,7 @@ func (v *Captured11) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		for veloIndex11 := range v.Errs[veloIndex10] {
 			_ = veloIndex11
 			if !(v.Errs[veloIndex10][veloIndex11] != nil) {
-				var veloIssuePath string
-				if len(dst) < cap(dst) && uint(veloIndex10) < 10 && uint(veloIndex11) < 10 {
-					veloIssuePath = velo.ReusePointerIndexPair(dst, "/Errs/", "", veloIndex10, veloIndex11)
-				} else {
-					veloIssuePath = velo.PointerIndexPair("/Errs/", "", veloIndex10, veloIndex11)
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+				dst = append(dst, velo.Issue{Path: velo.PointerIndexPair("/Errs/", "", veloIndex10, veloIndex11), Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -5133,16 +5121,11 @@ func (v *Captured149) Check() bool {
 	if !(len(v.Test1) > 0) {
 		return false
 	}
-	if len(v.Test1) > 0 {
-		if len(v.Test1) > 1 {
-			return false
-		}
-		const veloKey15 = "testkey"
-		veloValue15, veloFound16 := v.Test1[veloKey15]
-		if !veloFound16 {
-			return false
-		}
+	for veloKey15, veloValue15 := range v.Test1 {
 		_ = veloKey15
+		if !(veloKey15 == "testkey") {
+			return false
+		}
 		_ = veloValue15
 		if !(veloValue15 == "testval") {
 			return false
@@ -5151,16 +5134,11 @@ func (v *Captured149) Check() bool {
 	if !(len(v.Test2) > 0) {
 		return false
 	}
-	if len(v.Test2) > 0 {
-		if len(v.Test2) > 1 {
-			return false
-		}
-		const veloKey16 = 3
-		veloValue16, veloFound17 := v.Test2[veloKey16]
-		if !veloFound17 {
-			return false
-		}
+	for veloKey16, veloValue16 := range v.Test2 {
 		_ = veloKey16
+		if !(veloKey16 == 3) {
+			return false
+		}
 		_ = veloValue16
 		if !(veloValue16 == 4) {
 			return false
@@ -5169,16 +5147,11 @@ func (v *Captured149) Check() bool {
 	if !(len(v.Test3) > 0) {
 		return false
 	}
-	if len(v.Test3) > 0 {
-		if len(v.Test3) > 1 {
-			return false
-		}
-		const veloKey17 = 3
-		_, veloFound18 := v.Test3[veloKey17]
-		if !veloFound18 {
-			return false
-		}
+	for veloKey17 := range v.Test3 {
 		_ = veloKey17
+		if !(veloKey17 == 3) {
+			return false
+		}
 	}
 	return true
 }
@@ -5191,7 +5164,7 @@ func (v *Captured149) Validate() error {
 	if !(len(v.Test1) > 0) {
 		return velo.Issue{Path: "/test1", Rule: "gt"}
 	}
-	for veloKey18, veloValue18 := range velo.FixedKeyMapEntries(v.Test1, "testkey") {
+	for veloKey18, veloValue18 := range velo.OrderedMapEntries(v.Test1) {
 		_ = veloKey18
 		if !(veloKey18 == "testkey") {
 			return velo.Issue{Path: "/test1" + "/" + velo.EscapePointerToken(veloKey18), Rule: "eq"}
@@ -5204,7 +5177,7 @@ func (v *Captured149) Validate() error {
 	if !(len(v.Test2) > 0) {
 		return velo.Issue{Path: "/test2", Rule: "gt"}
 	}
-	for veloKey19, veloValue19 := range velo.FixedKeyMapEntries(v.Test2, 3) {
+	for veloKey19, veloValue19 := range velo.OrderedMapEntries(v.Test2) {
 		_ = veloKey19
 		if !(veloKey19 == 3) {
 			return velo.Issue{Path: "/test2" + "/" + strconv.FormatInt(int64(veloKey19), 10), Rule: "eq"}
@@ -5217,42 +5190,34 @@ func (v *Captured149) Validate() error {
 	if !(len(v.Test3) > 0) {
 		return velo.Issue{Path: "/test3", Rule: "gt"}
 	}
-	if len(v.Test3) > 0 {
-		var veloKeyOK21 bool
-		if len(v.Test3) == 1 {
-			_, veloKeyOK21 = v.Test3[3]
+	veloKeyCount21 := len(v.Test3)
+	var veloKeys21 []int
+	if veloKeyCount21 > 0 {
+		var veloKeyBuffer21 [8]int
+		veloKeys21 = veloKeyBuffer21[:min(veloKeyCount21, len(veloKeyBuffer21))]
+		if veloKeyCount21 > len(veloKeyBuffer21) {
+			veloKeys21 = make([]int, veloKeyCount21)
 		}
-		if !veloKeyOK21 {
-			veloKeyCount21 := len(v.Test3)
-			var veloKeys21 []int
-			if veloKeyCount21 > 0 {
-				var veloKeyBuffer21 [8]int
-				veloKeys21 = veloKeyBuffer21[:min(veloKeyCount21, len(veloKeyBuffer21))]
-				if veloKeyCount21 > len(veloKeyBuffer21) {
-					veloKeys21 = make([]int, veloKeyCount21)
-				}
-				veloKeyIndex21 := 0
-				for key := range maps.Keys(v.Test3) {
-					veloKeys21[veloKeyIndex21] = key
-					veloKeyIndex21++
-					if veloKeyIndex21 == veloKeyCount21 {
-						break
-					}
-				}
-				if len(veloKeys21) == 2 {
-					if veloKeys21[1] < veloKeys21[0] {
-						veloKeys21[0], veloKeys21[1] = veloKeys21[1], veloKeys21[0]
-					}
-				} else if len(veloKeys21) > 2 {
-					slices.Sort(veloKeys21)
-				}
+		veloKeyIndex21 := 0
+		for key := range maps.Keys(v.Test3) {
+			veloKeys21[veloKeyIndex21] = key
+			veloKeyIndex21++
+			if veloKeyIndex21 == veloKeyCount21 {
+				break
 			}
-			for _, veloKey20 := range veloKeys21 {
-				_ = veloKey20
-				if !(veloKey20 == 3) {
-					return velo.Issue{Path: "/test3" + "/" + strconv.FormatInt(int64(veloKey20), 10), Rule: "eq"}
-				}
+		}
+		if len(veloKeys21) == 2 {
+			if veloKeys21[1] < veloKeys21[0] {
+				veloKeys21[0], veloKeys21[1] = veloKeys21[1], veloKeys21[0]
 			}
+		} else if len(veloKeys21) > 2 {
+			slices.Sort(veloKeys21)
+		}
+	}
+	for _, veloKey20 := range veloKeys21 {
+		_ = veloKey20
+		if !(veloKey20 == 3) {
+			return velo.Issue{Path: "/test3" + "/" + strconv.FormatInt(int64(veloKey20), 10), Rule: "eq"}
 		}
 	}
 	return nil
@@ -5283,23 +5248,12 @@ func (v *Captured149) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
-	for veloKey22, veloValue22 := range velo.FixedKeyMapEntries(v.Test1, "testkey") {
+	for veloKey22, veloValue22 := range velo.OrderedMapEntries(v.Test1) {
 		_ = veloKey22
 		var veloPath22 string
 		if !(veloKey22 == "testkey") {
 			if veloPath22 == "" {
-				veloIssuePart0 := velo.EscapePointerToken(veloKey22)
-				var veloIssuePath string
-				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePathKey(dst, "/test1/", veloIssuePart0)
-				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 7+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 7+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePathKey(dst[:len(dst)+1], "/test1/", veloIssuePart0)
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/test1/" + veloIssuePart0
-				}
-				veloPath22 = veloIssuePath
+				veloPath22 = "/test1" + "/" + velo.EscapePointerToken(veloKey22)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath22, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
@@ -5309,18 +5263,7 @@ func (v *Captured149) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue22
 		if !(veloValue22 == "testval") {
 			if veloPath22 == "" {
-				veloIssuePart0 := velo.EscapePointerToken(veloKey22)
-				var veloIssuePath string
-				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePathKey(dst, "/test1/", veloIssuePart0)
-				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 7+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 7+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePathKey(dst[:len(dst)+1], "/test1/", veloIssuePart0)
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/test1/" + veloIssuePart0
-				}
-				veloPath22 = veloIssuePath
+				veloPath22 = "/test1" + "/" + velo.EscapePointerToken(veloKey22)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath22, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
@@ -5334,23 +5277,12 @@ func (v *Captured149) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
-	for veloKey23, veloValue23 := range velo.FixedKeyMapEntries(v.Test2, 3) {
+	for veloKey23, veloValue23 := range velo.OrderedMapEntries(v.Test2) {
 		_ = veloKey23
 		var veloPath23 string
 		if !(veloKey23 == 3) {
 			if veloPath23 == "" {
-				veloIssuePart0 := strconv.FormatInt(int64(veloKey23), 10)
-				var veloIssuePath string
-				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePathKey(dst, "/test2/", veloIssuePart0)
-				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 7+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 7+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePathKey(dst[:len(dst)+1], "/test2/", veloIssuePart0)
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/test2/" + veloIssuePart0
-				}
-				veloPath23 = veloIssuePath
+				veloPath23 = "/test2" + "/" + strconv.FormatInt(int64(veloKey23), 10)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath23, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
@@ -5360,18 +5292,7 @@ func (v *Captured149) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue23
 		if !(veloValue23 == 4) {
 			if veloPath23 == "" {
-				veloIssuePart0 := strconv.FormatInt(int64(veloKey23), 10)
-				var veloIssuePath string
-				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePathKey(dst, "/test2/", veloIssuePart0)
-				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 7+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 7+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePathKey(dst[:len(dst)+1], "/test2/", veloIssuePart0)
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/test2/" + veloIssuePart0
-				}
-				veloPath23 = veloIssuePath
+				veloPath23 = "/test2" + "/" + strconv.FormatInt(int64(veloKey23), 10)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath23, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
@@ -5385,52 +5306,36 @@ func (v *Captured149) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
-	if len(v.Test3) > 0 {
-		var veloKeyOK25 bool
-		if len(v.Test3) == 1 {
-			_, veloKeyOK25 = v.Test3[3]
+	veloKeyCount25 := len(v.Test3)
+	var veloKeys25 []int
+	if veloKeyCount25 > 0 {
+		var veloKeyBuffer25 [8]int
+		veloKeys25 = veloKeyBuffer25[:min(veloKeyCount25, len(veloKeyBuffer25))]
+		if veloKeyCount25 > len(veloKeyBuffer25) {
+			veloKeys25 = make([]int, veloKeyCount25)
 		}
-		if !veloKeyOK25 {
-			veloKeyCount25 := len(v.Test3)
-			var veloKeys25 []int
-			if veloKeyCount25 > 0 {
-				var veloKeyBuffer25 [8]int
-				veloKeys25 = veloKeyBuffer25[:min(veloKeyCount25, len(veloKeyBuffer25))]
-				if veloKeyCount25 > len(veloKeyBuffer25) {
-					veloKeys25 = make([]int, veloKeyCount25)
-				}
-				veloKeyIndex25 := 0
-				for key := range maps.Keys(v.Test3) {
-					veloKeys25[veloKeyIndex25] = key
-					veloKeyIndex25++
-					if veloKeyIndex25 == veloKeyCount25 {
-						break
-					}
-				}
-				if len(veloKeys25) == 2 {
-					if veloKeys25[1] < veloKeys25[0] {
-						veloKeys25[0], veloKeys25[1] = veloKeys25[1], veloKeys25[0]
-					}
-				} else if len(veloKeys25) > 2 {
-					slices.Sort(veloKeys25)
-				}
+		veloKeyIndex25 := 0
+		for key := range maps.Keys(v.Test3) {
+			veloKeys25[veloKeyIndex25] = key
+			veloKeyIndex25++
+			if veloKeyIndex25 == veloKeyCount25 {
+				break
 			}
-			for _, veloKey24 := range veloKeys25 {
-				_ = veloKey24
-				if !(veloKey24 == 3) {
-					veloIssuePart0 := strconv.FormatInt(int64(veloKey24), 10)
-					var veloIssuePath string
-					if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-						veloIssuePath = velo.CachedIssuePathKey(dst, "/test3/", veloIssuePart0)
-					}
-					if veloIssuePath == "" {
-						veloIssuePath = "/test3/" + veloIssuePart0
-					}
-					dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "eq"})
-					if limit > 0 && len(dst)-start >= limit {
-						return dst
-					}
-				}
+		}
+		if len(veloKeys25) == 2 {
+			if veloKeys25[1] < veloKeys25[0] {
+				veloKeys25[0], veloKeys25[1] = veloKeys25[1], veloKeys25[0]
+			}
+		} else if len(veloKeys25) > 2 {
+			slices.Sort(veloKeys25)
+		}
+	}
+	for _, veloKey24 := range veloKeys25 {
+		_ = veloKey24
+		if !(veloKey24 == 3) {
+			dst = append(dst, velo.Issue{Path: "/test3" + "/" + strconv.FormatInt(int64(veloKey24), 10), Rule: "eq"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
 			}
 		}
 	}
@@ -7562,15 +7467,7 @@ func (v *Captured167) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey31
 		_ = veloValue31
 		if !(len(veloValue31.Name) > 0) {
-			veloIssuePart0 := strconv.FormatInt(int64(veloKey31), 10)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 11+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePath(dst, "/Errs/", veloIssuePart0, "/Name")
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Errs/" + veloIssuePart0 + "/Name"
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/Errs" + "/" + strconv.FormatInt(int64(veloKey31), 10) + "/Name", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -7659,15 +7556,7 @@ func (v *Captured168) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey34
 		_ = veloValue34
 		if !(veloValue34 != nil) {
-			veloIssuePart0 := strconv.FormatInt(int64(veloKey34), 10)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 6+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/Errs/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Errs/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/Errs" + "/" + strconv.FormatInt(int64(veloKey34), 10), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -7766,30 +7655,14 @@ func (v *Captured169) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey37
 		_ = veloValue37
 		if !(veloValue37 != nil) {
-			veloIssuePart0 := strconv.FormatInt(int64(veloKey37), 10)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 6+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/Errs/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Errs/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/Errs" + "/" + strconv.FormatInt(int64(veloKey37), 10), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if veloValue37 != nil {
 			if !(len(veloValue37.Name) > 0) {
-				veloIssuePart0 := strconv.FormatInt(int64(veloKey37), 10)
-				var veloIssuePath string
-				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 11+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePath(dst, "/Errs/", veloIssuePart0, "/Name")
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/Errs/" + veloIssuePart0 + "/Name"
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+				dst = append(dst, velo.Issue{Path: "/Errs" + "/" + strconv.FormatInt(int64(veloKey37), 10) + "/Name", Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -8030,30 +7903,14 @@ func (v *Captured170) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue40
 		if veloValue40 != nil {
 			if !(veloValue40 != nil) {
-				veloIssuePart0 := strconv.FormatInt(int64(veloKey40), 10)
-				var veloIssuePath string
-				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 6+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePathKey(dst, "/Errs/", veloIssuePart0)
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/Errs/" + veloIssuePart0
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+				dst = append(dst, velo.Issue{Path: "/Errs" + "/" + strconv.FormatInt(int64(veloKey40), 10), Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
 			}
 			if veloValue40 != nil {
 				if !(len(veloValue40.Name) > 0) {
-					veloIssuePart0 := strconv.FormatInt(int64(veloKey40), 10)
-					var veloIssuePath string
-					if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 11+len(veloIssuePart0) {
-						veloIssuePath = velo.CachedIssuePath(dst, "/Errs/", veloIssuePart0, "/Name")
-					}
-					if veloIssuePath == "" {
-						veloIssuePath = "/Errs/" + veloIssuePart0 + "/Name"
-					}
-					dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+					dst = append(dst, velo.Issue{Path: "/Errs" + "/" + strconv.FormatInt(int64(veloKey40), 10) + "/Name", Rule: "required"})
 					if limit > 0 && len(dst)-start >= limit {
 						return dst
 					}
@@ -8159,15 +8016,7 @@ func (v *Captured171) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue45
 		veloLength46 := velo.RuneLength(veloValue45)
 		if !(veloLength46 >= 0 && veloLength46 >= 1) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey45)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 8+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/MyName/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/MyName/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "gte"})
+			dst = append(dst, velo.Issue{Path: "/MyName" + "/" + velo.EscapePointerToken(veloKey45), Rule: "gte"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -8250,15 +8099,7 @@ func (v *Captured173) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey51
 		veloLength52 := velo.RuneLength(veloKey51)
 		if !(veloLength52 >= 0 && veloLength52 <= 3) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey51)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 6+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/Data/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Data/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey51), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -8340,15 +8181,7 @@ func (v *Captured174) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey57
 		veloLength58 := velo.RuneLength(veloKey57)
 		if !(veloLength58 >= 0 && veloLength58 <= 3) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey57)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 6+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/Data/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Data/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey57), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -8546,30 +8379,14 @@ func (v *Captured176) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey63
 		veloLength64 := velo.RuneLength(veloKey63)
 		if !(veloLength64 >= 0 && veloLength64 <= 3) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey63)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 6+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/Data/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Data/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey63), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		_ = veloValue63
 		if !(len(veloValue63.Value) > 0) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey63)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 12+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePath(dst, "/Data/", veloIssuePart0, "/Value")
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Data/" + veloIssuePart0 + "/Value"
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey63) + "/Value", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -8648,15 +8465,7 @@ func (v *Captured177) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey69
 		veloLength70 := velo.RuneLength(veloKey69)
 		if !(veloLength70 >= 0 && veloLength70 <= 2) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey69)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/Items/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Items/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/Items" + "/" + velo.EscapePointerToken(veloKey69), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -8752,15 +8561,7 @@ func (v *Captured178) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey79
 		veloLength80 := velo.RuneLength(veloKey79)
 		if !(veloLength80 >= 0 && veloLength80 <= 2) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey79)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 8+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/Levels/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Levels/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/Levels" + "/" + velo.EscapePointerToken(veloKey79), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -8770,16 +8571,7 @@ func (v *Captured178) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			_ = veloKey81
 			veloLength82 := velo.RuneLength(veloKey81)
 			if !(veloLength82 >= 0 && veloLength82 <= 2) {
-				veloIssuePart0 := velo.EscapePointerToken(veloKey79)
-				veloIssuePart1 := velo.EscapePointerToken(veloKey81)
-				var veloIssuePath string
-				if len(dst) < cap(dst) {
-					veloIssuePath = velo.CachedIssuePath(dst, "/Levels/", veloIssuePart0, "/Items/", veloIssuePart1)
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/Levels/" + veloIssuePart0 + "/Items/" + veloIssuePart1
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+				dst = append(dst, velo.Issue{Path: "/Levels" + "/" + velo.EscapePointerToken(veloKey79) + "/Items" + "/" + velo.EscapePointerToken(veloKey81), Rule: "max"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -8906,15 +8698,7 @@ func (v *Captured179) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey88
 		veloLength90 := velo.RuneLength(veloKey88)
 		if !(veloLength90 >= 0 && veloLength90 >= 1) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey88)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 6+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/Data/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Data/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey88), Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -9173,15 +8957,7 @@ func (v *Captured181) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey95
 		veloLength96 := velo.RuneLength(veloKey95)
 		if !(veloLength96 >= 0 && veloLength96 <= 3) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey95)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 6+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/Data/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Data/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey95), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -9189,15 +8965,7 @@ func (v *Captured181) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue95
 		if veloValue95 != nil {
 			if !(veloValue95.Count > 0) {
-				veloIssuePart0 := velo.EscapePointerToken(veloKey95)
-				var veloIssuePath string
-				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 12+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePath(dst, "/Data/", veloIssuePart0, "/Count")
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/Data/" + veloIssuePart0 + "/Count"
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "gt"})
+				dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey95) + "/Count", Rule: "gt"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -9397,15 +9165,7 @@ func (v *Captured183) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue99
 		if veloValue99 != nil {
 			if !(veloValue99.Count >= 1) {
-				veloIssuePart0 := velo.EscapePointerToken(veloKey99)
-				var veloIssuePath string
-				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 13+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePath(dst, "/Items/", veloIssuePart0, "/Count")
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/Items/" + veloIssuePart0 + "/Count"
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "min"})
+				dst = append(dst, velo.Issue{Path: "/Items" + "/" + velo.EscapePointerToken(veloKey99) + "/Count", Rule: "min"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -9531,15 +9291,7 @@ func (v *Captured184) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey105
 		veloLength107 := velo.RuneLength(veloKey105)
 		if !(veloLength107 >= 0 && veloLength107 <= 1) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey105)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 6+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/Data/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Data/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey105), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -9734,15 +9486,7 @@ func (v *Captured186) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue115
 		veloLength116 := velo.RuneLength(veloValue115.Value)
 		if !(veloLength116 >= 0 && veloLength116 <= 5) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey115)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 12+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePath(dst, "/Data/", veloIssuePart0, "/Value")
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Data/" + veloIssuePart0 + "/Value"
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey115) + "/Value", Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -9944,15 +9688,7 @@ func (v *Captured188) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey126
 		veloLength127 := velo.RuneLength(veloKey126)
 		if !(veloLength127 >= 0 && veloLength127 <= 2) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey126)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 6+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/Data/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Data/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey126), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -9960,15 +9696,7 @@ func (v *Captured188) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue126
 		veloLength128 := velo.RuneLength(veloValue126.Value)
 		if !(veloLength128 >= 0 && veloLength128 <= 3) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey126)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 12+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePath(dst, "/Data/", veloIssuePart0, "/Value")
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Data/" + veloIssuePart0 + "/Value"
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/Data" + "/" + velo.EscapePointerToken(veloKey126) + "/Value", Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -10069,15 +9797,7 @@ func (v *Captured189) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey131
 		_ = veloValue131
 		if !(len(veloValue131.Name) > 0) {
-			veloIssuePart0 := strconv.FormatInt(int64(veloKey131), 10)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 15+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePath(dst, "/children/", veloIssuePart0, "/name")
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/children/" + veloIssuePart0 + "/name"
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/children" + "/" + strconv.FormatInt(int64(veloKey131), 10) + "/name", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -10347,15 +10067,7 @@ func (v *Captured191) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue134
 		if veloValue134 != nil {
 			if !(veloValue134.Count > 10) {
-				veloIssuePart0 := velo.EscapePointerToken(veloKey134)
-				var veloIssuePath string
-				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 13+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePath(dst, "/Items/", veloIssuePart0, "/Count")
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/Items/" + veloIssuePart0 + "/Count"
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "gt"})
+				dst = append(dst, velo.Issue{Path: "/Items" + "/" + velo.EscapePointerToken(veloKey134) + "/Count", Rule: "gt"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -10558,15 +10270,7 @@ func (v *Captured193) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey144
 		veloLength145 := velo.RuneLength(veloKey144)
 		if !(veloLength145 >= 0 && veloLength145 >= 2) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey144)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/Stuff/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Stuff/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/Stuff" + "/" + velo.EscapePointerToken(veloKey144), Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -10574,15 +10278,7 @@ func (v *Captured193) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue144
 		veloLength146 := velo.RuneLength(veloValue144.Name)
 		if !(veloLength146 >= 0 && veloLength146 >= 3) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey144)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 12+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePath(dst, "/Stuff/", veloIssuePart0, "/Name")
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Stuff/" + veloIssuePart0 + "/Name"
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/Stuff" + "/" + velo.EscapePointerToken(veloKey144) + "/Name", Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -10667,30 +10363,14 @@ func (v *Captured194) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey151
 		veloLength152 := velo.RuneLength(veloKey151)
 		if !(veloLength152 >= 0 && veloLength152 >= 3) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey151)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 8+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/Things/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Things/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/Things" + "/" + velo.EscapePointerToken(veloKey151), Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		_ = veloValue151
 		if !(len(veloValue151.Name) > 0) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey151)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 13+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePath(dst, "/Things/", veloIssuePart0, "/Name")
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Things/" + veloIssuePart0 + "/Name"
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/Things" + "/" + velo.EscapePointerToken(veloKey151) + "/Name", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -26490,15 +26170,7 @@ func (v *Captured330) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	for veloKey202, veloValue202 := range velo.OrderedMapEntries(v.Items) {
 		_ = veloKey202
 		if !(len(veloKey202) > 0) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey202)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/Items/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Items/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/Items" + "/" + velo.EscapePointerToken(veloKey202), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -26506,15 +26178,7 @@ func (v *Captured330) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue202
 		veloLength203 := velo.RuneLength(veloValue202.Code)
 		if !(veloLength203 >= 0 && veloLength203 == 3) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey202)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 12+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePath(dst, "/Items/", veloIssuePart0, "/Code")
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Items/" + veloIssuePart0 + "/Code"
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "len"})
+			dst = append(dst, velo.Issue{Path: "/Items" + "/" + velo.EscapePointerToken(veloKey202) + "/Code", Rule: "len"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -26612,15 +26276,7 @@ func (v *Captured331) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	for veloKey210, veloValue210 := range velo.OrderedMapEntries(v.Levels) {
 		_ = veloKey210
 		if !(len(veloKey210) > 0) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey210)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 8+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/Levels/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/Levels/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/Levels" + "/" + velo.EscapePointerToken(veloKey210), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -26629,16 +26285,7 @@ func (v *Captured331) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		for veloKey211, veloValue211 := range velo.OrderedMapEntries(veloValue210.Items) {
 			_ = veloKey211
 			if !(len(veloKey211) > 0) {
-				veloIssuePart0 := velo.EscapePointerToken(veloKey210)
-				veloIssuePart1 := velo.EscapePointerToken(veloKey211)
-				var veloIssuePath string
-				if len(dst) < cap(dst) {
-					veloIssuePath = velo.CachedIssuePath(dst, "/Levels/", veloIssuePart0, "/Items/", veloIssuePart1)
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/Levels/" + veloIssuePart0 + "/Items/" + veloIssuePart1
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+				dst = append(dst, velo.Issue{Path: "/Levels" + "/" + velo.EscapePointerToken(veloKey210) + "/Items" + "/" + velo.EscapePointerToken(veloKey211), Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -26646,16 +26293,7 @@ func (v *Captured331) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			_ = veloValue211
 			veloLength212 := velo.RuneLength(veloValue211.Code)
 			if !(veloLength212 >= 0 && veloLength212 == 3) {
-				veloIssuePart0 := velo.EscapePointerToken(veloKey210)
-				veloIssuePart1 := velo.EscapePointerToken(veloKey211)
-				var veloIssuePath string
-				if len(dst) < cap(dst) {
-					veloIssuePath = velo.CachedIssuePathPair(dst, "/Levels/", veloIssuePart0, "/Items/", veloIssuePart1, "/Code")
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/Levels/" + veloIssuePart0 + "/Items/" + veloIssuePart1 + "/Code"
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "len"})
+				dst = append(dst, velo.Issue{Path: "/Levels" + "/" + velo.EscapePointerToken(veloKey210) + "/Items" + "/" + velo.EscapePointerToken(veloKey211) + "/Code", Rule: "len"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -28999,13 +28637,7 @@ func (v *Captured5) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		for veloIndex224 := range v.Errs[veloIndex223] {
 			_ = veloIndex224
 			if !(len(v.Errs[veloIndex223][veloIndex224]) > 0) {
-				var veloIssuePath string
-				if len(dst) < cap(dst) && uint(veloIndex223) < 10 && uint(veloIndex224) < 10 {
-					veloIssuePath = velo.ReusePointerIndexPair(dst, "/Errs/", "", veloIndex223, veloIndex224)
-				} else {
-					veloIssuePath = velo.PointerIndexPair("/Errs/", "", veloIndex223, veloIndex224)
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+				dst = append(dst, velo.Issue{Path: velo.PointerIndexPair("/Errs/", "", veloIndex223, veloIndex224), Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -31383,13 +31015,7 @@ func (v *Captured7) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		for veloIndex230 := range v.Errs[veloIndex229] {
 			_ = veloIndex230
 			if !(len(v.Errs[veloIndex229][veloIndex230].Name) > 0) {
-				var veloIssuePath string
-				if len(dst) < cap(dst) && uint(veloIndex229) < 10 && uint(veloIndex230) < 10 {
-					veloIssuePath = velo.ReusePointerIndexPair(dst, "/Errs/", "/Name", veloIndex229, veloIndex230)
-				} else {
-					veloIssuePath = velo.PointerIndexPair("/Errs/", "/Name", veloIndex229, veloIndex230)
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+				dst = append(dst, velo.Issue{Path: velo.PointerIndexPair("/Errs/", "/Name", veloIndex229, veloIndex230), Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -32494,13 +32120,7 @@ func (v *Captured8) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			_ = veloIndex236
 			if v.Errs[veloIndex235][veloIndex236] != nil {
 				if !(len(v.Errs[veloIndex235][veloIndex236].Name) > 0) {
-					var veloIssuePath string
-					if len(dst) < cap(dst) && uint(veloIndex235) < 10 && uint(veloIndex236) < 10 {
-						veloIssuePath = velo.ReusePointerIndexPair(dst, "/Errs/", "/Name", veloIndex235, veloIndex236)
-					} else {
-						veloIssuePath = velo.PointerIndexPair("/Errs/", "/Name", veloIndex235, veloIndex236)
-					}
-					dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+					dst = append(dst, velo.Issue{Path: velo.PointerIndexPair("/Errs/", "/Name", veloIndex235, veloIndex236), Rule: "required"})
 					if limit > 0 && len(dst)-start >= limit {
 						return dst
 					}
@@ -33558,26 +33178,14 @@ func (v *Captured9) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		for veloIndex242 := range v.Errs[veloIndex241] {
 			_ = veloIndex242
 			if !(v.Errs[veloIndex241][veloIndex242] != nil) {
-				var veloIssuePath string
-				if len(dst) < cap(dst) && uint(veloIndex241) < 10 && uint(veloIndex242) < 10 {
-					veloIssuePath = velo.ReusePointerIndexPair(dst, "/Errs/", "", veloIndex241, veloIndex242)
-				} else {
-					veloIssuePath = velo.PointerIndexPair("/Errs/", "", veloIndex241, veloIndex242)
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+				dst = append(dst, velo.Issue{Path: velo.PointerIndexPair("/Errs/", "", veloIndex241, veloIndex242), Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
 			}
 			if v.Errs[veloIndex241][veloIndex242] != nil {
 				if !(len(v.Errs[veloIndex241][veloIndex242].Name) > 0) {
-					var veloIssuePath string
-					if len(dst) < cap(dst) && uint(veloIndex241) < 10 && uint(veloIndex242) < 10 {
-						veloIssuePath = velo.ReusePointerIndexPair(dst, "/Errs/", "/Name", veloIndex241, veloIndex242)
-					} else {
-						veloIssuePath = velo.PointerIndexPair("/Errs/", "/Name", veloIndex241, veloIndex242)
-					}
-					dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+					dst = append(dst, velo.Issue{Path: velo.PointerIndexPair("/Errs/", "/Name", veloIndex241, veloIndex242), Rule: "required"})
 					if limit > 0 && len(dst)-start >= limit {
 						return dst
 					}
@@ -37032,13 +36640,7 @@ func (v *Rule017) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		for veloIndex266 := range v.Value[veloIndex265] {
 			_ = veloIndex266
 			if !(len(v.Value[veloIndex265][veloIndex266]) > 0) {
-				var veloIssuePath string
-				if len(dst) < cap(dst) && uint(veloIndex265) < 10 && uint(veloIndex266) < 10 {
-					veloIssuePath = velo.ReusePointerIndexPair(dst, "/value/", "", veloIndex265, veloIndex266)
-				} else {
-					veloIssuePath = velo.PointerIndexPair("/value/", "", veloIndex265, veloIndex266)
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+				dst = append(dst, velo.Issue{Path: velo.PointerIndexPair("/value/", "", veloIndex265, veloIndex266), Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -37198,13 +36800,7 @@ func (v *Rule020) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		for veloIndex272 := range v.Value[veloIndex271] {
 			_ = veloIndex272
 			if !(len(v.Value[veloIndex271][veloIndex272].Name) > 0) {
-				var veloIssuePath string
-				if len(dst) < cap(dst) && uint(veloIndex271) < 10 && uint(veloIndex272) < 10 {
-					veloIssuePath = velo.ReusePointerIndexPair(dst, "/value/", "/Name", veloIndex271, veloIndex272)
-				} else {
-					veloIssuePath = velo.PointerIndexPair("/value/", "/Name", veloIndex271, veloIndex272)
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+				dst = append(dst, velo.Issue{Path: velo.PointerIndexPair("/value/", "/Name", veloIndex271, veloIndex272), Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -37304,13 +36900,7 @@ func (v *Rule022) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			_ = veloIndex278
 			if v.Value[veloIndex277][veloIndex278] != nil {
 				if !(len(v.Value[veloIndex277][veloIndex278].Name) > 0) {
-					var veloIssuePath string
-					if len(dst) < cap(dst) && uint(veloIndex277) < 10 && uint(veloIndex278) < 10 {
-						veloIssuePath = velo.ReusePointerIndexPair(dst, "/value/", "/Name", veloIndex277, veloIndex278)
-					} else {
-						veloIssuePath = velo.PointerIndexPair("/value/", "/Name", veloIndex277, veloIndex278)
-					}
-					dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+					dst = append(dst, velo.Issue{Path: velo.PointerIndexPair("/value/", "/Name", veloIndex277, veloIndex278), Rule: "required"})
 					if limit > 0 && len(dst)-start >= limit {
 						return dst
 					}
@@ -37416,26 +37006,14 @@ func (v *Rule024) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		for veloIndex284 := range v.Value[veloIndex283] {
 			_ = veloIndex284
 			if !(v.Value[veloIndex283][veloIndex284] != nil) {
-				var veloIssuePath string
-				if len(dst) < cap(dst) && uint(veloIndex283) < 10 && uint(veloIndex284) < 10 {
-					veloIssuePath = velo.ReusePointerIndexPair(dst, "/value/", "", veloIndex283, veloIndex284)
-				} else {
-					veloIssuePath = velo.PointerIndexPair("/value/", "", veloIndex283, veloIndex284)
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+				dst = append(dst, velo.Issue{Path: velo.PointerIndexPair("/value/", "", veloIndex283, veloIndex284), Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
 			}
 			if v.Value[veloIndex283][veloIndex284] != nil {
 				if !(len(v.Value[veloIndex283][veloIndex284].Name) > 0) {
-					var veloIssuePath string
-					if len(dst) < cap(dst) && uint(veloIndex283) < 10 && uint(veloIndex284) < 10 {
-						veloIssuePath = velo.ReusePointerIndexPair(dst, "/value/", "/Name", veloIndex283, veloIndex284)
-					} else {
-						veloIssuePath = velo.PointerIndexPair("/value/", "/Name", veloIndex283, veloIndex284)
-					}
-					dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+					dst = append(dst, velo.Issue{Path: velo.PointerIndexPair("/value/", "/Name", veloIndex283, veloIndex284), Rule: "required"})
 					if limit > 0 && len(dst)-start >= limit {
 						return dst
 					}
@@ -37541,13 +37119,7 @@ func (v *Rule026) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			if v.Value[veloIndex289][veloIndex290] != nil {
 				if v.Value[veloIndex289][veloIndex290] != nil {
 					if !(len(v.Value[veloIndex289][veloIndex290].Name) > 0) {
-						var veloIssuePath string
-						if len(dst) < cap(dst) && uint(veloIndex289) < 10 && uint(veloIndex290) < 10 {
-							veloIssuePath = velo.ReusePointerIndexPair(dst, "/value/", "/Name", veloIndex289, veloIndex290)
-						} else {
-							veloIssuePath = velo.PointerIndexPair("/value/", "/Name", veloIndex289, veloIndex290)
-						}
-						dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+						dst = append(dst, velo.Issue{Path: velo.PointerIndexPair("/value/", "/Name", veloIndex289, veloIndex290), Rule: "required"})
 						if limit > 0 && len(dst)-start >= limit {
 							return dst
 						}
@@ -37644,13 +37216,7 @@ func (v *Rule028) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		for veloIndex296 := range v.Value[veloIndex295] {
 			_ = veloIndex296
 			if !(v.Value[veloIndex295][veloIndex296] != nil) {
-				var veloIssuePath string
-				if len(dst) < cap(dst) && uint(veloIndex295) < 10 && uint(veloIndex296) < 10 {
-					veloIssuePath = velo.ReusePointerIndexPair(dst, "/value/", "", veloIndex295, veloIndex296)
-				} else {
-					veloIssuePath = velo.PointerIndexPair("/value/", "", veloIndex295, veloIndex296)
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+				dst = append(dst, velo.Issue{Path: velo.PointerIndexPair("/value/", "", veloIndex295, veloIndex296), Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -46614,16 +46180,11 @@ func (v *Rule263) Check() bool {
 	if !(len(v.Value) > 0) {
 		return false
 	}
-	if len(v.Value) > 0 {
-		if len(v.Value) > 1 {
-			return false
-		}
-		const veloKey306 = "testkey"
-		veloValue306, veloFound307 := v.Value[veloKey306]
-		if !veloFound307 {
-			return false
-		}
+	for veloKey306, veloValue306 := range v.Value {
 		_ = veloKey306
+		if !(veloKey306 == "testkey") {
+			return false
+		}
 		_ = veloValue306
 		if !(veloValue306 == "testval") {
 			return false
@@ -46640,7 +46201,7 @@ func (v *Rule263) Validate() error {
 	if !(len(v.Value) > 0) {
 		return velo.Issue{Path: "/value", Rule: "gt"}
 	}
-	for veloKey307, veloValue307 := range velo.FixedKeyMapEntries(v.Value, "testkey") {
+	for veloKey307, veloValue307 := range velo.OrderedMapEntries(v.Value) {
 		_ = veloKey307
 		if !(veloKey307 == "testkey") {
 			return velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey307), Rule: "eq"}
@@ -46678,23 +46239,12 @@ func (v *Rule263) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
-	for veloKey308, veloValue308 := range velo.FixedKeyMapEntries(v.Value, "testkey") {
+	for veloKey308, veloValue308 := range velo.OrderedMapEntries(v.Value) {
 		_ = veloKey308
 		var veloPath308 string
 		if !(veloKey308 == "testkey") {
 			if veloPath308 == "" {
-				veloIssuePart0 := velo.EscapePointerToken(veloKey308)
-				var veloIssuePath string
-				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 7+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 7+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePathKey(dst[:len(dst)+1], "/value/", veloIssuePart0)
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/value/" + veloIssuePart0
-				}
-				veloPath308 = veloIssuePath
+				veloPath308 = "/value" + "/" + velo.EscapePointerToken(veloKey308)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath308, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
@@ -46704,18 +46254,7 @@ func (v *Rule263) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue308
 		if !(veloValue308 == "testval") {
 			if veloPath308 == "" {
-				veloIssuePart0 := velo.EscapePointerToken(veloKey308)
-				var veloIssuePath string
-				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 7+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 7+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePathKey(dst[:len(dst)+1], "/value/", veloIssuePart0)
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/value/" + veloIssuePart0
-				}
-				veloPath308 = veloIssuePath
+				veloPath308 = "/value" + "/" + velo.EscapePointerToken(veloKey308)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath308, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
@@ -46749,16 +46288,11 @@ func (v *Rule264) Check() bool {
 	if !(len(v.Value) > 0) {
 		return false
 	}
-	if len(v.Value) > 0 {
-		if len(v.Value) > 1 {
-			return false
-		}
-		const veloKey309 = 3
-		veloValue309, veloFound310 := v.Value[veloKey309]
-		if !veloFound310 {
-			return false
-		}
+	for veloKey309, veloValue309 := range v.Value {
 		_ = veloKey309
+		if !(veloKey309 == 3) {
+			return false
+		}
 		_ = veloValue309
 		if !(veloValue309 == 4) {
 			return false
@@ -46775,7 +46309,7 @@ func (v *Rule264) Validate() error {
 	if !(len(v.Value) > 0) {
 		return velo.Issue{Path: "/value", Rule: "gt"}
 	}
-	for veloKey310, veloValue310 := range velo.FixedKeyMapEntries(v.Value, 3) {
+	for veloKey310, veloValue310 := range velo.OrderedMapEntries(v.Value) {
 		_ = veloKey310
 		if !(veloKey310 == 3) {
 			return velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey310), 10), Rule: "eq"}
@@ -46813,23 +46347,12 @@ func (v *Rule264) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
-	for veloKey311, veloValue311 := range velo.FixedKeyMapEntries(v.Value, 3) {
+	for veloKey311, veloValue311 := range velo.OrderedMapEntries(v.Value) {
 		_ = veloKey311
 		var veloPath311 string
 		if !(veloKey311 == 3) {
 			if veloPath311 == "" {
-				veloIssuePart0 := strconv.FormatInt(int64(veloKey311), 10)
-				var veloIssuePath string
-				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 7+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 7+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePathKey(dst[:len(dst)+1], "/value/", veloIssuePart0)
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/value/" + veloIssuePart0
-				}
-				veloPath311 = veloIssuePath
+				veloPath311 = "/value" + "/" + strconv.FormatInt(int64(veloKey311), 10)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath311, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
@@ -46839,18 +46362,7 @@ func (v *Rule264) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue311
 		if !(veloValue311 == 4) {
 			if veloPath311 == "" {
-				veloIssuePart0 := strconv.FormatInt(int64(veloKey311), 10)
-				var veloIssuePath string
-				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-				}
-				if veloIssuePath == "" && cap(dst)-len(dst) > 1 && len(dst[:len(dst)+1][len(dst)].Path) != 7+len(veloIssuePart0) && len(dst[:len(dst)+2][len(dst)+1].Path) == 7+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePathKey(dst[:len(dst)+1], "/value/", veloIssuePart0)
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/value/" + veloIssuePart0
-				}
-				veloPath311 = veloIssuePath
+				veloPath311 = "/value" + "/" + strconv.FormatInt(int64(veloKey311), 10)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath311, Rule: "eq"})
 			if limit > 0 && len(dst)-start >= limit {
@@ -46949,16 +46461,11 @@ func (v *Rule266) Check() bool {
 	if !(len(v.Value) > 0) {
 		return false
 	}
-	if len(v.Value) > 0 {
-		if len(v.Value) > 1 {
-			return false
-		}
-		const veloKey312 = 3
-		_, veloFound313 := v.Value[veloKey312]
-		if !veloFound313 {
-			return false
-		}
+	for veloKey312 := range v.Value {
 		_ = veloKey312
+		if !(veloKey312 == 3) {
+			return false
+		}
 	}
 	return true
 }
@@ -46971,42 +46478,34 @@ func (v *Rule266) Validate() error {
 	if !(len(v.Value) > 0) {
 		return velo.Issue{Path: "/value", Rule: "gt"}
 	}
-	if len(v.Value) > 0 {
-		var veloKeyOK314 bool
-		if len(v.Value) == 1 {
-			_, veloKeyOK314 = v.Value[3]
+	veloKeyCount314 := len(v.Value)
+	var veloKeys314 []int
+	if veloKeyCount314 > 0 {
+		var veloKeyBuffer314 [8]int
+		veloKeys314 = veloKeyBuffer314[:min(veloKeyCount314, len(veloKeyBuffer314))]
+		if veloKeyCount314 > len(veloKeyBuffer314) {
+			veloKeys314 = make([]int, veloKeyCount314)
 		}
-		if !veloKeyOK314 {
-			veloKeyCount314 := len(v.Value)
-			var veloKeys314 []int
-			if veloKeyCount314 > 0 {
-				var veloKeyBuffer314 [8]int
-				veloKeys314 = veloKeyBuffer314[:min(veloKeyCount314, len(veloKeyBuffer314))]
-				if veloKeyCount314 > len(veloKeyBuffer314) {
-					veloKeys314 = make([]int, veloKeyCount314)
-				}
-				veloKeyIndex314 := 0
-				for key := range maps.Keys(v.Value) {
-					veloKeys314[veloKeyIndex314] = key
-					veloKeyIndex314++
-					if veloKeyIndex314 == veloKeyCount314 {
-						break
-					}
-				}
-				if len(veloKeys314) == 2 {
-					if veloKeys314[1] < veloKeys314[0] {
-						veloKeys314[0], veloKeys314[1] = veloKeys314[1], veloKeys314[0]
-					}
-				} else if len(veloKeys314) > 2 {
-					slices.Sort(veloKeys314)
-				}
+		veloKeyIndex314 := 0
+		for key := range maps.Keys(v.Value) {
+			veloKeys314[veloKeyIndex314] = key
+			veloKeyIndex314++
+			if veloKeyIndex314 == veloKeyCount314 {
+				break
 			}
-			for _, veloKey313 := range veloKeys314 {
-				_ = veloKey313
-				if !(veloKey313 == 3) {
-					return velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey313), 10), Rule: "eq"}
-				}
+		}
+		if len(veloKeys314) == 2 {
+			if veloKeys314[1] < veloKeys314[0] {
+				veloKeys314[0], veloKeys314[1] = veloKeys314[1], veloKeys314[0]
 			}
+		} else if len(veloKeys314) > 2 {
+			slices.Sort(veloKeys314)
+		}
+	}
+	for _, veloKey313 := range veloKeys314 {
+		_ = veloKey313
+		if !(veloKey313 == 3) {
+			return velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey313), 10), Rule: "eq"}
 		}
 	}
 	return nil
@@ -47037,52 +46536,36 @@ func (v *Rule266) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
-	if len(v.Value) > 0 {
-		var veloKeyOK316 bool
-		if len(v.Value) == 1 {
-			_, veloKeyOK316 = v.Value[3]
+	veloKeyCount316 := len(v.Value)
+	var veloKeys316 []int
+	if veloKeyCount316 > 0 {
+		var veloKeyBuffer316 [8]int
+		veloKeys316 = veloKeyBuffer316[:min(veloKeyCount316, len(veloKeyBuffer316))]
+		if veloKeyCount316 > len(veloKeyBuffer316) {
+			veloKeys316 = make([]int, veloKeyCount316)
 		}
-		if !veloKeyOK316 {
-			veloKeyCount316 := len(v.Value)
-			var veloKeys316 []int
-			if veloKeyCount316 > 0 {
-				var veloKeyBuffer316 [8]int
-				veloKeys316 = veloKeyBuffer316[:min(veloKeyCount316, len(veloKeyBuffer316))]
-				if veloKeyCount316 > len(veloKeyBuffer316) {
-					veloKeys316 = make([]int, veloKeyCount316)
-				}
-				veloKeyIndex316 := 0
-				for key := range maps.Keys(v.Value) {
-					veloKeys316[veloKeyIndex316] = key
-					veloKeyIndex316++
-					if veloKeyIndex316 == veloKeyCount316 {
-						break
-					}
-				}
-				if len(veloKeys316) == 2 {
-					if veloKeys316[1] < veloKeys316[0] {
-						veloKeys316[0], veloKeys316[1] = veloKeys316[1], veloKeys316[0]
-					}
-				} else if len(veloKeys316) > 2 {
-					slices.Sort(veloKeys316)
-				}
+		veloKeyIndex316 := 0
+		for key := range maps.Keys(v.Value) {
+			veloKeys316[veloKeyIndex316] = key
+			veloKeyIndex316++
+			if veloKeyIndex316 == veloKeyCount316 {
+				break
 			}
-			for _, veloKey315 := range veloKeys316 {
-				_ = veloKey315
-				if !(veloKey315 == 3) {
-					veloIssuePart0 := strconv.FormatInt(int64(veloKey315), 10)
-					var veloIssuePath string
-					if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-						veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-					}
-					if veloIssuePath == "" {
-						veloIssuePath = "/value/" + veloIssuePart0
-					}
-					dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "eq"})
-					if limit > 0 && len(dst)-start >= limit {
-						return dst
-					}
-				}
+		}
+		if len(veloKeys316) == 2 {
+			if veloKeys316[1] < veloKeys316[0] {
+				veloKeys316[0], veloKeys316[1] = veloKeys316[1], veloKeys316[0]
+			}
+		} else if len(veloKeys316) > 2 {
+			slices.Sort(veloKeys316)
+		}
+	}
+	for _, veloKey315 := range veloKeys316 {
+		_ = veloKey315
+		if !(veloKey315 == 3) {
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey315), 10), Rule: "eq"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
 			}
 		}
 	}
@@ -48363,15 +47846,7 @@ func (v *Rule297) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey319
 		_ = veloValue319
 		if !(len(veloValue319) > 0) {
-			veloIssuePart0 := strconv.FormatInt(int64(veloKey319), 10)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey319), 10), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -48525,15 +48000,7 @@ func (v *Rule299) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey322
 		_ = veloValue322
 		if !(len(veloValue322) > 0) {
-			veloIssuePart0 := strconv.FormatInt(int64(veloKey322), 10)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey322), 10), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -48687,15 +48154,7 @@ func (v *Rule302) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey325
 		_ = veloValue325
 		if !(len(veloValue325.Name) > 0) {
-			veloIssuePart0 := strconv.FormatInt(int64(veloKey325), 10)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 12+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePath(dst, "/value/", veloIssuePart0, "/Name")
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0 + "/Name"
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey325), 10) + "/Name", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -48849,15 +48308,7 @@ func (v *Rule305) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey328
 		_ = veloValue328
 		if !(veloValue328 != nil) {
-			veloIssuePart0 := strconv.FormatInt(int64(veloKey328), 10)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey328), 10), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -49021,30 +48472,14 @@ func (v *Rule308) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey331
 		_ = veloValue331
 		if !(veloValue331 != nil) {
-			veloIssuePart0 := strconv.FormatInt(int64(veloKey331), 10)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey331), 10), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		if veloValue331 != nil {
 			if !(len(veloValue331.Name) > 0) {
-				veloIssuePart0 := strconv.FormatInt(int64(veloKey331), 10)
-				var veloIssuePath string
-				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 12+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePath(dst, "/value/", veloIssuePart0, "/Name")
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/value/" + veloIssuePart0 + "/Name"
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+				dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey331), 10) + "/Name", Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -49214,30 +48649,14 @@ func (v *Rule311) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue334
 		if veloValue334 != nil {
 			if !(veloValue334 != nil) {
-				veloIssuePart0 := strconv.FormatInt(int64(veloKey334), 10)
-				var veloIssuePath string
-				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/value/" + veloIssuePart0
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+				dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey334), 10), Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
 			}
 			if veloValue334 != nil {
 				if !(len(veloValue334.Name) > 0) {
-					veloIssuePart0 := strconv.FormatInt(int64(veloKey334), 10)
-					var veloIssuePath string
-					if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 12+len(veloIssuePart0) {
-						veloIssuePath = velo.CachedIssuePath(dst, "/value/", veloIssuePart0, "/Name")
-					}
-					if veloIssuePath == "" {
-						veloIssuePath = "/value/" + veloIssuePart0 + "/Name"
-					}
-					dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+					dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey334), 10) + "/Name", Rule: "required"})
 					if limit > 0 && len(dst)-start >= limit {
 						return dst
 					}
@@ -49343,15 +48762,7 @@ func (v *Rule313) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue339
 		veloLength340 := velo.RuneLength(veloValue339)
 		if !(veloLength340 >= 0 && veloLength340 >= 1) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey339)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "gte"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey339), Rule: "gte"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -49499,15 +48910,7 @@ func (v *Rule316) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey345
 		veloLength346 := velo.RuneLength(veloKey345)
 		if !(veloLength346 >= 0 && veloLength346 <= 3) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey345)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey345), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -49589,15 +48992,7 @@ func (v *Rule318) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey351
 		veloLength352 := velo.RuneLength(veloKey351)
 		if !(veloLength352 >= 0 && veloLength352 <= 3) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey351)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey351), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -49683,30 +49078,14 @@ func (v *Rule320) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey357
 		veloLength358 := velo.RuneLength(veloKey357)
 		if !(veloLength358 >= 0 && veloLength358 <= 3) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey357)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey357), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		_ = veloValue357
 		if !(len(veloValue357.Value) > 0) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey357)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 13+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePath(dst, "/value/", veloIssuePart0, "/Value")
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0 + "/Value"
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey357) + "/Value", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -49801,15 +49180,7 @@ func (v *Rule322) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey367
 		veloLength368 := velo.RuneLength(veloKey367)
 		if !(veloLength368 >= 0 && veloLength368 <= 2) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey367)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey367), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -49819,16 +49190,7 @@ func (v *Rule322) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			_ = veloKey369
 			veloLength370 := velo.RuneLength(veloKey369)
 			if !(veloLength370 >= 0 && veloLength370 <= 2) {
-				veloIssuePart0 := velo.EscapePointerToken(veloKey367)
-				veloIssuePart1 := velo.EscapePointerToken(veloKey369)
-				var veloIssuePath string
-				if len(dst) < cap(dst) {
-					veloIssuePath = velo.CachedIssuePath(dst, "/value/", veloIssuePart0, "/Items/", veloIssuePart1)
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/value/" + veloIssuePart0 + "/Items/" + veloIssuePart1
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+				dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey367) + "/Items" + "/" + velo.EscapePointerToken(veloKey369), Rule: "max"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -49955,15 +49317,7 @@ func (v *Rule324) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey376
 		veloLength378 := velo.RuneLength(veloKey376)
 		if !(veloLength378 >= 0 && veloLength378 >= 1) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey376)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey376), Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -50052,15 +49406,7 @@ func (v *Rule326) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey383
 		veloLength384 := velo.RuneLength(veloKey383)
 		if !(veloLength384 >= 0 && veloLength384 <= 3) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey383)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey383), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -50068,15 +49414,7 @@ func (v *Rule326) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue383
 		if veloValue383 != nil {
 			if !(veloValue383.Count > 0) {
-				veloIssuePart0 := velo.EscapePointerToken(veloKey383)
-				var veloIssuePath string
-				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 13+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePath(dst, "/value/", veloIssuePart0, "/Count")
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/value/" + veloIssuePart0 + "/Count"
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "gt"})
+				dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey383) + "/Count", Rule: "gt"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -50159,15 +49497,7 @@ func (v *Rule328) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue387
 		if veloValue387 != nil {
 			if !(veloValue387.Count >= 1) {
-				veloIssuePart0 := velo.EscapePointerToken(veloKey387)
-				var veloIssuePath string
-				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 13+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePath(dst, "/value/", veloIssuePart0, "/Count")
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/value/" + veloIssuePart0 + "/Count"
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "min"})
+				dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey387) + "/Count", Rule: "min"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -50293,15 +49623,7 @@ func (v *Rule330) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey393
 		veloLength395 := velo.RuneLength(veloKey393)
 		if !(veloLength395 >= 0 && veloLength395 <= 1) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey393)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey393), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -50381,15 +49703,7 @@ func (v *Rule332) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue400
 		veloLength401 := velo.RuneLength(veloValue400.Value)
 		if !(veloLength401 >= 0 && veloLength401 <= 5) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey400)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 13+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePath(dst, "/value/", veloIssuePart0, "/Value")
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0 + "/Value"
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey400) + "/Value", Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -50476,15 +49790,7 @@ func (v *Rule334) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey408
 		veloLength409 := velo.RuneLength(veloKey408)
 		if !(veloLength409 >= 0 && veloLength409 <= 2) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey408)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey408), Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -50492,15 +49798,7 @@ func (v *Rule334) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue408
 		veloLength410 := velo.RuneLength(veloValue408.Value)
 		if !(veloLength410 >= 0 && veloLength410 <= 3) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey408)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 13+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePath(dst, "/value/", veloIssuePart0, "/Value")
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0 + "/Value"
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "max"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey408) + "/Value", Rule: "max"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -50601,15 +49899,7 @@ func (v *Rule336) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey413
 		_ = veloValue413
 		if !(len(veloValue413.Name) > 0) {
-			veloIssuePart0 := strconv.FormatInt(int64(veloKey413), 10)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 12+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePath(dst, "/value/", veloIssuePart0, "/name")
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0 + "/name"
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + strconv.FormatInt(int64(veloKey413), 10) + "/name", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -50821,15 +50111,7 @@ func (v *Rule340) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue416
 		if veloValue416 != nil {
 			if !(veloValue416.Count > 10) {
-				veloIssuePart0 := velo.EscapePointerToken(veloKey416)
-				var veloIssuePath string
-				if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 13+len(veloIssuePart0) {
-					veloIssuePath = velo.CachedIssuePath(dst, "/value/", veloIssuePart0, "/Count")
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/value/" + veloIssuePart0 + "/Count"
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "gt"})
+				dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey416) + "/Count", Rule: "gt"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -50917,15 +50199,7 @@ func (v *Rule342) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey423
 		veloLength424 := velo.RuneLength(veloKey423)
 		if !(veloLength424 >= 0 && veloLength424 >= 2) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey423)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey423), Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -50933,15 +50207,7 @@ func (v *Rule342) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue423
 		veloLength425 := velo.RuneLength(veloValue423.Name)
 		if !(veloLength425 >= 0 && veloLength425 >= 3) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey423)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 12+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePath(dst, "/value/", veloIssuePart0, "/Name")
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0 + "/Name"
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey423) + "/Name", Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -51026,30 +50292,14 @@ func (v *Rule344) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey430
 		veloLength431 := velo.RuneLength(veloKey430)
 		if !(veloLength431 >= 0 && veloLength431 >= 3) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey430)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "min"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey430), Rule: "min"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 		_ = veloValue430
 		if !(len(veloValue430.Name) > 0) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey430)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 12+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePath(dst, "/value/", veloIssuePart0, "/Name")
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0 + "/Name"
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey430) + "/Name", Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -58881,15 +58131,7 @@ func (v *Rule549) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	for veloKey507, veloValue507 := range velo.OrderedMapEntries(v.Value) {
 		_ = veloKey507
 		if !(len(veloKey507) > 0) {
-			veloIssuePart0 := velo.EscapePointerToken(veloKey507)
-			var veloIssuePath string
-			if len(dst) < cap(dst) && len(dst[:len(dst)+1][len(dst)].Path) == 7+len(veloIssuePart0) {
-				veloIssuePath = velo.CachedIssuePathKey(dst, "/value/", veloIssuePart0)
-			}
-			if veloIssuePath == "" {
-				veloIssuePath = "/value/" + veloIssuePart0
-			}
-			dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+			dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey507), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
@@ -58898,16 +58140,7 @@ func (v *Rule549) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		for veloKey508, veloValue508 := range velo.OrderedMapEntries(veloValue507.Items) {
 			_ = veloKey508
 			if !(len(veloKey508) > 0) {
-				veloIssuePart0 := velo.EscapePointerToken(veloKey507)
-				veloIssuePart1 := velo.EscapePointerToken(veloKey508)
-				var veloIssuePath string
-				if len(dst) < cap(dst) {
-					veloIssuePath = velo.CachedIssuePath(dst, "/value/", veloIssuePart0, "/Items/", veloIssuePart1)
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/value/" + veloIssuePart0 + "/Items/" + veloIssuePart1
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "required"})
+				dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey507) + "/Items" + "/" + velo.EscapePointerToken(veloKey508), Rule: "required"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}
@@ -58915,16 +58148,7 @@ func (v *Rule549) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			_ = veloValue508
 			veloLength509 := velo.RuneLength(veloValue508.Code)
 			if !(veloLength509 >= 0 && veloLength509 == 3) {
-				veloIssuePart0 := velo.EscapePointerToken(veloKey507)
-				veloIssuePart1 := velo.EscapePointerToken(veloKey508)
-				var veloIssuePath string
-				if len(dst) < cap(dst) {
-					veloIssuePath = velo.CachedIssuePathPair(dst, "/value/", veloIssuePart0, "/Items/", veloIssuePart1, "/Code")
-				}
-				if veloIssuePath == "" {
-					veloIssuePath = "/value/" + veloIssuePart0 + "/Items/" + veloIssuePart1 + "/Code"
-				}
-				dst = append(dst, velo.Issue{Path: veloIssuePath, Rule: "len"})
+				dst = append(dst, velo.Issue{Path: "/value" + "/" + velo.EscapePointerToken(veloKey507) + "/Items" + "/" + velo.EscapePointerToken(veloKey508) + "/Code", Rule: "len"})
 				if limit > 0 && len(dst)-start >= limit {
 					return dst
 				}

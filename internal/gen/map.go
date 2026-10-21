@@ -101,35 +101,7 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 	valueKind := kind(t.Value)
 	skipValue := keyOnly && (scalarKind(valueKind) || valueKind == "slice" || valueKind == "map" || valueKind == "any")
 	entries := g.mode != "Check" && !skipValue && g.smallMapValue(t.Value)
-	fixedKey := len(keys) == 1 && keys[0].name == "eq"
-	literal := ""
-	if fixedKey {
-		literal, err = equalityLiteral(kind(t.Key), keys[0])
-		if err != nil {
-			return err
-		}
-	}
-	skipValidKeys := g.mode != "Check" && skipValue && fixedKey
-	if skipValidKeys {
-		ok := fmt.Sprintf("veloKeyOK%d", g.serial)
-		g.line("if len(%s) > 0 {", expr)
-		g.line("var %s bool", ok)
-		g.line("if len(%s) == 1 { _, %s = %s[%s] }", expr, ok, expr, literal)
-		g.line("if !%s {", ok)
-	}
-	if g.mode == "Check" && fixedKey {
-		found := fmt.Sprintf("veloFound%d", g.serial)
-		g.line("if len(%s) > 0 {", expr)
-		g.line("if len(%s) > 1 { return false }", expr)
-		g.line("const %s = %s", key, literal)
-		name := value
-		if skipValue {
-			name = "_"
-		}
-		g.line("%s, %s := %s[%s]", name, found, expr, key)
-		g.line("if !%s { return false }", found)
-		keys = nil
-	} else if g.mode == "Check" && !skipValue {
+	if g.mode == "Check" && !skipValue {
 		g.line("for %s, %s := range %s {", key, value, expr)
 	} else if g.mode == "Check" {
 		g.line("for %s := range %s {", key, expr)
@@ -138,11 +110,7 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 		if kind(t.Key) == "bool" {
 			iterator = "BoolMapEntries"
 		}
-		if fixedKey && kind(t.Key) != "bool" {
-			g.line("for %s, %s := range velo.FixedKeyMapEntries(%s, %s) {", key, value, expr, literal)
-		} else {
-			g.line("for %s, %s := range velo.%s(%s) {", key, value, iterator, expr)
-		}
+		g.line("for %s, %s := range velo.%s(%s) {", key, value, iterator, expr)
 	} else {
 		ordered := g.mapKeys(t, expr)
 		g.line("for _, %s := range %s {", key, ordered)
@@ -172,10 +140,6 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 	}
 	if skipValue {
 		g.line("}")
-		if skipValidKeys {
-			g.line("}")
-			g.line("}")
-		}
 		return nil
 	}
 	if g.mode != "Check" && !entries {

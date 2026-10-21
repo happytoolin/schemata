@@ -68,29 +68,6 @@ func TestBoolMapEntries(t *testing.T) {
 	}
 }
 
-func TestFixedKeyMapEntries(t *testing.T) {
-	for _, size := range []int{0, 1, 2, 3, 8, 9, 64} {
-		values := make(map[string]int, size)
-		for i := range size {
-			values[fmt.Sprintf("%04d/~", i)] = i
-		}
-		for _, expected := range []string{"0000/~", "0001/~", "0002/~", "missing"} {
-			verifyMapEntries(t, FixedKeyMapEntries(values, expected), slices.Sorted(maps.Keys(values)), values)
-		}
-	}
-	verifyMapEntries(t, FixedKeyMapEntries(map[int]string{-1: "negative"}, -1), []int{-1}, map[int]string{-1: "negative"})
-	type key int64
-	values := map[key]*int{-1: nil, 2: new(3)}
-	verifyMapEntries(t, FixedKeyMapEntries(values, 2), []key{-1, 2}, values)
-	large := map[string][128]byte{"only": {0: 7, 127: 9}}
-	verifyMapEntries(t, FixedKeyMapEntries(large, "only"), []string{"only"}, large)
-	verifyMapEntries(t, FixedKeyMapEntries(large, "missing"), []string{"only"}, large)
-	large["other"] = [128]byte{0: 11, 127: 13}
-	for _, expected := range []string{"only", "other", "missing"} {
-		verifyMapEntries(t, FixedKeyMapEntries(large, expected), []string{"only", "other"}, large)
-	}
-}
-
 func FuzzOrderedMapEntries(f *testing.F) {
 	for _, seed := range []string{"", "a", "ab", "ba", "a/~b", "\xff\x00", "0123456789"} {
 		f.Add(seed)
@@ -101,6 +78,5 @@ func FuzzOrderedMapEntries(f *testing.F) {
 			values[text[i:i+1]] = i
 		}
 		verifyMapEntries(t, OrderedMapEntries(values), slices.Sorted(maps.Keys(values)), values)
-		verifyMapEntries(t, FixedKeyMapEntries(values, text[:min(len(text), 1)]), slices.Sorted(maps.Keys(values)), values)
 	})
 }
