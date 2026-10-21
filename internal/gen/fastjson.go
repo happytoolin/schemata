@@ -120,7 +120,7 @@ func (g *generator) emitFastJSONValue(f field) {
 	case "bool":
 		g.line("value, ok := p.boolean()")
 		g.line("if !ok { return false }")
-	case "int", "int64", "float64":
+	case "int", "int64", "uint64", "float64":
 		g.needsFastNumber = true
 		g.line("raw, ok := p.number()")
 		g.line("if !ok { return false }")
@@ -131,6 +131,9 @@ func (g *generator) emitFastJSONValue(f field) {
 			g.line("value := int(parsed)")
 		case "int64":
 			g.line("value, err := strconv.ParseInt(raw, 10, 64)")
+			g.line("if err != nil { return false }")
+		case "uint64":
+			g.line("value, err := strconv.ParseUint(raw, 10, 64)")
 			g.line("if err != nil { return false }")
 		case "float64":
 			g.line("value, err := strconv.ParseFloat(raw, 64)")

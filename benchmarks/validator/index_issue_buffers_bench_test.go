@@ -6,20 +6,20 @@ import (
 	"testing"
 
 	"github.com/happytoolin/velo"
-	"github.com/happytoolin/velo/benchmarks/validator/upstream"
+	"github.com/happytoolin/velo/benchmarks/validator/fixtures"
 )
 
-func indexIssueModel(alternate bool) *upstream.Captured9 {
-	model := &upstream.Captured9{Errs: make([][]*upstream.Captured6, 3)}
+func indexIssueModel(alternate bool) *fixtures.ItemErrors {
+	model := &fixtures.ItemErrors{Errs: make([][]*fixtures.Item, 3)}
 	for i := range model.Errs {
-		model.Errs[i] = []*upstream.Captured6{{Name: "ok"}, {}, {}}
+		model.Errs[i] = []*fixtures.Item{{Name: "ok"}, {}, {}}
 		if alternate {
 			model.Errs[i][0].Name, model.Errs[i][1].Name = "", "ok"
 		}
 	}
 	model.Errs[2][2] = nil
 	if alternate {
-		model.Errs = append([][]*upstream.Captured6{nil}, model.Errs...)
+		model.Errs = append([][]*fixtures.Item{nil}, model.Errs...)
 	}
 	return model
 }

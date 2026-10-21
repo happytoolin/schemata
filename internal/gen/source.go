@@ -15,12 +15,22 @@ import (
 type sourcePackage struct {
 	name    string
 	models  map[string]model
+	named   map[string]namedType
 	methods map[string]bool
 	tagged  []string
 }
 
+// namedType is a non-struct type declaration, such as type Role string.
+type namedType struct {
+	typ     ast.Expr
+	scope   string
+	imports []*ast.ImportSpec
+	generic bool
+}
+
 func readPackage(sources map[string][]byte) (*sourcePackage, error) {
 	models := map[string]model{}
+	named := map[string]namedType{}
 	methods := map[string]bool{}
 	declared := map[string]bool{}
 	var tagged []string
@@ -58,6 +68,7 @@ func readPackage(sources map[string][]byte) (*sourcePackage, error) {
 				declared[name] = true
 				st, ok := ts.Type.(*ast.StructType)
 				if !ok {
+					named[name] = namedType{typ: ts.Type, imports: file.Imports, generic: ts.TypeParams != nil}
 					continue
 				}
 				for _, f := range st.Fields.List {
@@ -81,7 +92,7 @@ func readPackage(sources map[string][]byte) (*sourcePackage, error) {
 			}
 		}
 	}
-	return &sourcePackage{packageName, models, methods, tagged}, nil
+	return &sourcePackage{packageName, models, named, methods, tagged}, nil
 }
 
 func (g *generator) loadPackage(path string) (*sourcePackage, error) {
@@ -104,11 +115,85 @@ func (g *generator) loadPackage(path string) (*sourcePackage, error) {
 		m.scope = path + "."
 		g.models[m.scope+name] = m
 	}
+	for name, n := range pkg.named {
+		n.scope = path + "."
+		g.named[n.scope+name] = n
+	}
 	return pkg, nil
 }
 
 func scalarKind(k string) bool {
 	return k == "string" || integerKind(k) || k == "float64" || k == "bool" || k == "time.Time"
+}
+
+// convertedTypes maps sized basic types to the type that checks compare.
+// The conversion keeps bounds outside the field range valid Go.
+var convertedTypes = map[string]string{
+	"int8": "int64", "int16": "int64", "int32": "int64",
+	"uint": "uint64", "uint8": "uint64", "uint16": "uint64", "uint32": "uint64", "uintptr": "uint64",
+	"float32": "float64",
+}
+
+var basicAliases = map[string]string{"byte": "uint8", "rune": "int32"}
+
+// converted returns expr as the compared type of a named or sized scalar.
+func (g *generator) converted(t ast.Expr, expr string) string {
+	if id, ok := t.(*ast.Ident); ok && g.conversions[id] != "" {
+		return id.Name + "(" + expr + ")"
+	}
+	return expr
+}
+
+// basicType returns the Go basic type behind a named or sized scalar.
+func (g *generator) basicType(t ast.Expr) string {
+	if id, ok := t.(*ast.Ident); ok && g.conversions[id] != "" {
+		return g.conversions[id]
+	}
+	return kind(t)
+}
+
+func (g *generator) convert(compared, basic string) *ast.Ident {
+	id := ast.NewIdent(compared)
+	g.conversions[id] = basic
+	return id
+}
+
+// resolve replaces a named type with its underlying type. Generated code
+// converts named scalars, so it never names the type.
+func (g *generator) resolve(name string) (ast.Expr, error) {
+	n := g.named[name]
+	if n.generic || slices.Contains(g.resolving, name) {
+		return nil, fmt.Errorf("named type %s is not supported", name)
+	}
+	g.resolving = append(g.resolving, name)
+	t, err := g.qualify(n.typ, model{scope: n.scope, imports: n.imports})
+	g.resolving = g.resolving[:len(g.resolving)-1]
+	if err != nil {
+		return nil, err
+	}
+	switch u := t.(type) {
+	case *ast.Ident:
+		if g.conversions[u] != "" {
+			return u, nil
+		}
+		// go-playground parses duration bounds only for time.Duration itself.
+		if u.Name == "time.Duration" {
+			return g.convert("int64", "int64"), nil
+		}
+		if scalarKind(u.Name) && u.Name != "time.Time" {
+			return g.convert(u.Name, u.Name), nil
+		}
+		if _, ok := g.models[u.Name]; ok {
+			return u, nil
+		}
+	case *ast.ArrayType:
+		if u.Len == nil {
+			return u, nil
+		}
+	case *ast.MapType:
+		return u, nil
+	}
+	return nil, fmt.Errorf("named type %s has an unsupported underlying type", name)
 }
 
 // qualify keeps names from different packages distinct. Generated expressions
@@ -118,6 +203,16 @@ func (g *generator) qualify(t ast.Expr, m model) (ast.Expr, error) {
 	case *ast.Ident:
 		if scalarKind(t.Name) || t.Name == "any" {
 			return t, nil
+		}
+		if _, ok := g.named[m.scope+t.Name]; ok {
+			return g.resolve(m.scope + t.Name)
+		}
+		basic := t.Name
+		if alias, ok := basicAliases[basic]; ok {
+			basic = alias
+		}
+		if compared, ok := convertedTypes[basic]; ok {
+			return g.convert(compared, basic), nil
 		}
 		return ast.NewIdent(m.scope + t.Name), nil
 	case *ast.StarExpr:
@@ -173,6 +268,9 @@ func (g *generator) qualify(t ast.Expr, m model) (ast.Expr, error) {
 			}
 			if !ast.IsExported(t.Sel.Name) {
 				return nil, fmt.Errorf("unexported imported type %s", t.Sel.Name)
+			}
+			if _, ok := g.named[path+"."+t.Sel.Name]; ok {
+				return g.resolve(path + "." + t.Sel.Name)
 			}
 			return ast.NewIdent(path + "." + t.Sel.Name), nil
 		}

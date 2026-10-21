@@ -66,11 +66,11 @@ var stringMatchers = map[string]struct {
 }
 
 type ruleContext struct {
-	typ                                    ast.Expr
-	kind, expr, length, pointer, valueExpr string
-	parent                                 model
-	parentExpr                             string
-	lower, upper                           *numberBound
+	typ                                           ast.Expr
+	kind, basic, expr, length, pointer, valueExpr string
+	parent                                        model
+	parentExpr                                    string
+	lower, upper                                  *numberBound
 }
 
 func (c *ruleContext) condition(g *generator, r rule) (string, error) {

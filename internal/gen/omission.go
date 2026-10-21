@@ -31,7 +31,7 @@ func omissionCondition(rule, kind, expr, pointer string) (string, error) {
 		condition = expr + ` != ""`
 	case "bool":
 		condition = expr
-	case "int", "int64", "time.Duration", "float64":
+	case "int", "int64", "uint64", "time.Duration", "float64":
 		condition = expr + " != 0"
 	case "time.Time":
 		condition = expr + " != (time.Time{})"

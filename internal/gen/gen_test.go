@@ -247,3 +247,62 @@ func generate(src []byte, names []string, runtimeImport string) ([]byte, error) 
 func generateFiles(sources map[string][]byte, names []string, runtimeImport string) ([]byte, error) {
 	return GeneratePackage(sources, names, runtimeImport, nil)
 }
+
+func TestFieldTypes(t *testing.T) {
+	for _, src := range []string{
+		"type Key string; type Input struct { M map[Key]int }",
+		"type Input struct { M map[uint8]int }",
+		"type Input struct { M map[uint64]int }",
+		"type Input struct { N uint8 `velo:\"min=-1\"` }",
+		"type Input struct { N uint64 `velo:\"min=18446744073709551615,max=1\"` }",
+		"type Input struct { N uint16 `velo:\"required_if=M -1\"`; M uint }",
+		"type Input struct { N float32 `velo:\"max=1e39\"` }",
+		"type Input struct { A uint8; B uint16 `velo:\"gtfield=A\"` }",
+		"type Input struct { A int8; B int16 `velo:\"eqfield=A\"` }",
+		"type Input struct { A float32; B float64 `velo:\"eqfield=A\"` }",
+		"type Fn func(); type Input struct { F Fn }",
+		"type A B; type B A; type Input struct { N A }",
+		"type Pair[T any] []T; type Input struct { N Pair }",
+		"type Ptr *int; type Input struct { N Ptr }",
+		"type Grid [3]int; type Input struct { N Grid }",
+		"type Input struct { N complex128 }",
+	} {
+		if _, err := generate([]byte("package sample\n"+src), []string{"Input"}, "velo"); err == nil {
+			t.Errorf("accepted unsupported field type: %s", src)
+		}
+	}
+
+	for _, src := range []string{
+		"type Input struct { B byte `velo:\"max=200\"`; R rune `velo:\"min=-1\"`; P uintptr `velo:\"max=1\"` }",
+		"type Name = string; type Input struct { N Name `velo:\"min=1\"` }",
+		"type Admin = User; type User struct { Name string `velo:\"min=1\"` }; type Input struct { A Admin }",
+		"type Role string; type Input struct { R Role; S string `velo:\"eqfield=R\"`; L uint8; U uint8 `velo:\"gtfield=L\"` }",
+		"type Flag bool; type Other bool; type Input struct { A Flag; B Other; C int `velo:\"required_with_all=A B\"` }",
+	} {
+		code, err := generate([]byte("package sample\n"+src), []string{"Input"}, "velo")
+		if err != nil {
+			t.Errorf("rejected supported field type: %s: %v", src, err)
+		} else if _, err := parser.ParseFile(token.NewFileSet(), "generated.go", code, 0); err != nil {
+			t.Error(err)
+		}
+	}
+
+	src := []byte("package sample\nimport \"example.com/shared\"\n" +
+		"type Admin User; type User struct { Name string `velo:\"min=1\"` }\n" +
+		"type Input struct { Role shared.Role `velo:\"oneof=admin\"`; Level shared.Level `velo:\"max=300\"`; Admin Admin; Tags shared.Tags `velo:\"dive,min=2\"` }")
+	shared := map[string][]byte{"shared.go": []byte("package shared\ntype Role Name; type Name string; type Level uint8; type Tags []Name")}
+	code, err := GeneratePackage(map[string][]byte{"models.go": src}, []string{"Input"}, "velo", func(path string) (map[string][]byte, error) {
+		if path != "example.com/shared" {
+			t.Fatalf("unexpected import %s", path)
+		}
+		return shared, nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, expected := range []string{`string(v.Role) == "admin"`, "uint64(v.Level) <= 300", "velo.RuneLength(v.Admin.Name)", "velo.RuneLength(string(v.Tags[veloIndex"} {
+		if !strings.Contains(string(code), expected) {
+			t.Errorf("missing %s", expected)
+		}
+	}
+}

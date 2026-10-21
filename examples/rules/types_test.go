@@ -1,0 +1,69 @@
+package rules
+
+import (
+	"math"
+	"testing"
+
+	"github.com/happytoolin/velo"
+)
+
+func validFieldTypes() FieldTypes {
+	return FieldTypes{
+		Role: "member", Level: 3, Limit: 5, Offset: -100, Total: math.MaxUint64,
+		Ratio: 0.1, Weight: 1.5, Timeout: 1000, Roles: Roles{"admin", "member"},
+		Scores: map[string]int16{"a": -1000},
+	}
+}
+
+func TestFieldTypes(t *testing.T) {
+	model := validFieldTypes()
+	assertDurationModes(t, &model, nil)
+
+	model = FieldTypes{
+		Role: "Admin", Backup: new(Role("Admin")), Level: 255, Limit: 1, Offset: -101,
+		Ratio: Ratio(math.Nextafter32(0.1, 1)), Weight: float32(math.Inf(1)), Enabled: true,
+		Timeout: 1001, Roles: Roles{"admin", "admin", "guest"}, Scores: map[string]int16{"a": -1001},
+	}
+	assertDurationModes(t, &model, []velo.Issue{
+		{Path: "/role", Rule: "lowercase"}, {Path: "/role", Rule: "oneof"},
+		{Path: "/backup", Rule: "nefield"}, {Path: "/level", Rule: "ltefield"},
+		{Path: "/offset", Rule: "min"}, {Path: "/total", Rule: "gte"},
+		{Path: "/ratio", Rule: "max"}, {Path: "/weight", Rule: "finite"},
+		{Path: "/timeout", Rule: "max"}, {Path: "/roles", Rule: "unique"},
+		{Path: "/roles/2", Rule: "oneof"}, {Path: "/scores/a", Rule: "gte"},
+	})
+
+	model = validFieldTypes()
+	model.Role, model.Level, model.Enabled, model.Ratio = "admin", 0, true, 0
+	assertDurationModes(t, &model, []velo.Issue{
+		{Path: "/seats", Rule: "required_if"}, {Path: "/ratio", Rule: "gt"}, {Path: "/enabled", Rule: "excluded_if"},
+	})
+
+	model = validFieldTypes()
+	model.Seats = 2
+	assertDurationModes(t, &model, []velo.Issue{{Path: "/enabled", Rule: "required_with"}})
+}
+
+func TestFieldTypesJSON(t *testing.T) {
+	var model FieldTypes
+	body := `{"role":"member","level":3,"limit":5,"total":1,"ratio":0.1,"timeout":1000,"roles":["admin"]}`
+	if err := model.DecodeJSON([]byte(body)); err != nil || model.Role != "member" || model.Level != 3 || !model.Check() {
+		t.Fatal("named type JSON decode", model, err)
+	}
+	if err := model.DecodeJSON([]byte(`{"level":256}`)); err == nil || model.Level != 3 {
+		t.Fatal("out-of-range JSON changed the model", model, err)
+	}
+
+	var counter Counter
+	if err := counter.DecodeJSON([]byte(`{"total":18446744073709551615}`)); err != nil || counter.Total != math.MaxUint64 || !counter.Check() {
+		t.Fatal("uint64 JSON decode", counter, err)
+	}
+	for _, body := range []string{`{"total":-1}`, `{"total":18446744073709551616}`, `{"total":1.5}`} {
+		if err := counter.DecodeJSON([]byte(body)); err == nil || counter.Total != math.MaxUint64 {
+			t.Fatal("invalid uint64 JSON changed the model", body, counter, err)
+		}
+	}
+	if err := counter.DecodeJSON([]byte(`{"total":0}`)); err != nil || counter.Check() {
+		t.Fatal("zero uint64 passed min", counter, err)
+	}
+}

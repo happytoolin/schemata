@@ -32,7 +32,7 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 		return value{"time.Time", expr}, nil
 	}
 	switch n.Kind {
-	case "string", "int", "int64", "float64", "bool":
+	case "string", "int", "int8", "int16", "int32", "int64", "uint", "uint8", "uint16", "uint32", "uint64", "float32", "float64", "bool":
 		return value{n.Kind, n.Kind + "(" + n.Literal + ")"}, nil
 	case "ptr", "pointer", "slice":
 		if n.Element == nil {

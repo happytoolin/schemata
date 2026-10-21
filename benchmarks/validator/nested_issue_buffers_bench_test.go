@@ -5,12 +5,12 @@ import (
 	"testing"
 
 	"github.com/happytoolin/velo"
-	"github.com/happytoolin/velo/benchmarks/validator/upstream"
+	"github.com/happytoolin/velo/benchmarks/validator/fixtures"
 )
 
-func nestedIssueModel(key string) *upstream.Captured331 {
-	return &upstream.Captured331{Levels: map[string]upstream.Captured330{
-		key: {Items: map[string]upstream.Captured329{"item1": {Code: "abcd"}, "item2": {Code: "xyz"}}},
+func nestedIssueModel(key string) *fixtures.CodeLevels {
+	return &fixtures.CodeLevels{Levels: map[string]fixtures.CodeItems{
+		key: {Items: map[string]fixtures.Code{"item1": {Code: "abcd"}, "item2": {Code: "xyz"}}},
 	}}
 }
 
@@ -41,8 +41,8 @@ func TestNestedMapPathPairBuffers(t *testing.T) {
 			dst[0] = prefix
 		}
 		for _, keys := range [][2]string{{"first", "item1"}, {"first", "item1"}, {"a/~", "b/~"}, {"\xff界", "\xff名"}, {"", ""}, {"other", "other"}} {
-			model := &upstream.Captured331{Levels: map[string]upstream.Captured330{
-				keys[0]: {Items: map[string]upstream.Captured329{keys[1]: {Code: "abcd"}, "valid": {Code: "xyz"}}},
+			model := &fixtures.CodeLevels{Levels: map[string]fixtures.CodeItems{
+				keys[0]: {Items: map[string]fixtures.Code{keys[1]: {Code: "abcd"}, "valid": {Code: "xyz"}}},
 			}}
 			want := slices.Clone(dst[:start])
 			outer := "/Levels/" + velo.EscapePointerToken(keys[0])

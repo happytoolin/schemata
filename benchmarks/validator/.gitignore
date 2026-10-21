@@ -4,3 +4,4 @@
 /upstream/inventory.json
 /upstream/velo.gen.go
 /mapvalue/velo.gen.go
+/fixtures/velo.gen.go
