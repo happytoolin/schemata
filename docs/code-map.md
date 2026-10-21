@@ -1,0 +1,46 @@
+# Code map
+
+## Native validation
+
+`cmd/velogen/main.go` selects active packages with `go list`. It checks every output before it writes or removes files. The CLI accepts package patterns. The old `-input` mode has been removed. Use `velogen -type Input .` to select a model in the current package.
+
+The generator has these parts:
+
+| File | Job |
+|---|---|
+| `internal/gen/source.go` | Read model declarations and resolve imported field types. |
+| `internal/gen/gen.go` | Select roots and emit the public methods and imports. |
+| `internal/gen/path.go` | Keep literal fields, slice indices, and map key expressions as path parts. Select the paired-index helper for adjacent slice indices. |
+| `internal/gen/walk.go` | Visit fields and slices, handle omission guards, and keep rule order. |
+| `internal/gen/rules.go` | Parse tags and select the rule expression. |
+| `internal/gen/comparison.go` | Parse exact bounds and build literal and sibling comparisons. |
+| `internal/gen/conditional.go` | Resolve typed field paths and conditional presence. |
+| `internal/gen/map.go` | Check map types and emit key and value traversal. |
+| `internal/gen/time.go` | Compare time instants and handle time paths and storage. |
+| `internal/gen/fastjson.go` | Emit strict decoding and the small-model decoder. |
+
+Rule tables share comparison operators and string predicate metadata. The same string metadata selects the ASCII length shortcut in `Check`. Presence checks share the typed conditional presence code. `walk.go` owns traversal. Rule expression code does not open loops or choose a result mode.
+
+The generator emits a separate traversal for `Check`, `Validate`, and `AppendIssues`. This keeps the boolean path free of diagnostic paths and map sorting. `Validate` returns at the first failure. `ValidateAll` calls `AppendIssues`. The generator shares the rule logic for all modes. Tests require the same acceptance and first issue. Diagnostic map traversal sorts keys from an eight-entry stack buffer. Larger maps use an exact-capacity slice.
+
+Maps with small values use `OrderedMapEntries` or `BoolMapEntries` from `map_entries.go`. These iterators sort up to three entries without a key slice and stop after the known count. Larger maps use the generated key loop.
+
+When key and value rules can both report errors at one map entry, `AppendIssues` creates the entry path at the first failure and reuses it. The path variable belongs to one loop iteration. A child field or index clears that reuse, because it has a different path. Valid entries do not construct paths.
+
+`path.go` escapes JSON Pointer tokens for generated string map paths and JSON Schema object paths. Plain tokens return directly. Escaped tokens share the standard-library replacement paths. Parent paths are concatenated by the caller. `PointerIndexPair` formats adjacent slice indices. Paths of up to 16 bytes with single-digit pairs use a stack buffer. Longer fragments retain concatenation with the three-byte index fragment. Other indices use `strconv.Itoa`.
+
+`address.go` checks email and HTTP URL inputs. Its fast paths accept unchanged mail dot-atoms and plain URL authorities. Invalid mail dot-atoms fail directly. The Go parsers handle IP domain literals, bracketed URL hosts, and path or fragment escapes. Query escapes keep the `net/url.Parse` policy.
+
+## JSON Schema
+
+`schema.go` defines the public API and starts each validation call. `schema_compile.go` checks keywords and builds immutable nodes. `schema_refs.go` resolves local references and checks reference cycles. `schema_json.go` visits JSON tokens and records failures. Decimal helpers compare numbers without conversion to `float64`.
+
+## Upstream comparison
+
+`benchmarks/validator/cmd/upstream-capture` runs the pinned upstream tests from the Go module cache and records their calls. `internal/upstreampin` checks the module checksum against `testdata/upstream/manifest.json`. The importer checks the capture, manifest, and recorder hashes before it accepts that data.
+
+`cmd/upstream-import/capture.go` decides which calls Velo can represent. `models.go` builds typed values. A shared type cache uses the ordered field names, types, JSON names, and both validators' tags as its key. Values are not part of that key. Each case keeps its own value and metadata. A failed generation attempt does not change the cache.
+
+`go generate ./...` runs the importer, which writes `upstream/models.go`, `cases.go`, and `inventory.json`. `velogen` then writes the validation methods. Git ignores these generated files. Shared models reduce generated code without removing input cases. Whole structs and derived field checks keep their separate coverage counts.
+
+`upstream_test.go` checks the fixed contract differences and issue order. `upstream_bench_test.go` groups equivalent cases for timing. Fuzz tests check mode and peer agreement. `scripts/build-upstream-matrix.py` combines the case report, coverage profiles, benchmark samples, and source hashes. Correctness runs finish before timing starts.

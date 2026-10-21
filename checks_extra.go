@@ -4,6 +4,7 @@ import (
 	"strconv"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 )
 
 // Alpha accepts one or more ASCII letters.
@@ -89,11 +90,29 @@ func Number(s string) bool {
 // by more digits. Exponents, whitespace, NaN, infinities, .5 and 1. are rejected.
 // It checks syntax without converting or limiting numeric magnitude.
 func Numeric(s string) bool {
+	i := 0
 	if len(s) > 0 && (s[0] == '+' || s[0] == '-') {
-		s = s[1:]
+		i++
 	}
-	whole, fraction, dot := strings.Cut(s, ".")
-	return Number(whole) && (!dot || Number(fraction))
+	wholeStart := i
+	for i < len(s) && s[i] >= '0' && s[i] <= '9' {
+		i++
+	}
+	if i == wholeStart {
+		return false
+	}
+	if i == len(s) {
+		return true
+	}
+	if s[i] != '.' {
+		return false
+	}
+	i++
+	fractionStart := i
+	for i < len(s) && s[i] >= '0' && s[i] <= '9' {
+		i++
+	}
+	return i == len(s) && i > fractionStart
 }
 
 // Boolean accepts strconv.ParseBool spellings: 1, 0, t, f, T, F,
@@ -102,8 +121,36 @@ func Boolean(s string) bool { _, err := strconv.ParseBool(s); return err == nil 
 
 // Lowercase requires nonempty input unchanged by strings.ToLower.
 // Digits, punctuation and uncased characters are allowed.
-func Lowercase(s string) bool { return s != "" && s == strings.ToLower(s) }
+func Lowercase(s string) bool {
+	if s == "" {
+		return false
+	}
+	for i := range len(s) {
+		c := s[i]
+		if c >= 'A' && c <= 'Z' {
+			return false
+		}
+		if c >= utf8.RuneSelf {
+			return s == strings.ToLower(s)
+		}
+	}
+	return true
+}
 
 // Uppercase requires nonempty input unchanged by strings.ToUpper.
 // Digits, punctuation and uncased characters are allowed.
-func Uppercase(s string) bool { return s != "" && s == strings.ToUpper(s) }
+func Uppercase(s string) bool {
+	if s == "" {
+		return false
+	}
+	for i := range len(s) {
+		c := s[i]
+		if c >= 'a' && c <= 'z' {
+			return false
+		}
+		if c >= utf8.RuneSelf {
+			return s == strings.ToUpper(s)
+		}
+	}
+	return true
+}

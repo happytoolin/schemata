@@ -63,8 +63,6 @@ Signup includes the email parser, which can allocate even for valid input. Neste
 - Generated signup result-mode parity fuzzing passed 189,823 executions.
 - Generated source is checked for deterministic reproduction.
 
-The original logs are [bench-initial.txt](bench-initial.txt), [tests-race.txt](tests-race.txt), [fuzz-predicates.txt](fuzz-predicates.txt), and [fuzz-signup.txt](fuzz-signup.txt). Structured medians are in [bench-initial.json](bench-initial.json).
-
 To repeat the timed run after correctness work ends:
 
 ```sh
@@ -73,3 +71,5 @@ for round in 1 2 3 4 5; do
     -benchmem -benchtime=200ms -count=1 -cpu=1 ./examples/requests
 done
 ```
+
+The raw logs and median files for this report were removed from `docs/` on 21 October 2026. They remain in commit `3c651bc` of PR #23.

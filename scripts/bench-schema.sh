@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 export GOMAXPROCS=1 GOEXPERIMENT=
-output=${1:-docs/bench-json-schema.txt}
+output=${1:-/tmp/velo-json-schema-bench.txt}
 {
   go version
   go env GOOS GOARCH GOEXPERIMENT

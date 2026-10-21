@@ -1,0 +1,75 @@
+package gen
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
+
+type pointerPart struct {
+	literal, expr string
+	index         bool
+}
+
+type pointerPath struct {
+	parts []pointerPart
+	cache string
+}
+
+func (p pointerPath) field(name string) pointerPath {
+	token := strings.ReplaceAll(strings.ReplaceAll(name, "~", "~0"), "/", "~1")
+	return pointerPath{parts: append(p.parts, pointerPart{literal: "/" + token})}
+}
+
+func (p pointerPath) indexed(expr string) pointerPath {
+	return pointerPath{parts: append(p.parts, pointerPart{expr: expr, index: true})}
+}
+
+func (p pointerPath) keyed(expr string) pointerPath {
+	return pointerPath{parts: append(p.parts, pointerPart{literal: "/"}, pointerPart{expr: expr})}
+}
+
+type pointerExpression struct {
+	prefix, suffix string
+	indices, terms []string
+	paired         bool
+}
+
+func (p pointerPath) expression() pointerExpression {
+	x := pointerExpression{paired: true}
+	trailing := false
+	for _, part := range p.parts {
+		switch {
+		case part.index:
+			x.paired = x.paired && !trailing && len(x.indices) < 2
+			x.indices = append(x.indices, part.expr)
+			x.terms = append(x.terms, `"/"`, "strconv.Itoa("+part.expr+")")
+		case part.expr != "":
+			x.paired = false
+			x.terms = append(x.terms, part.expr)
+		default:
+			if len(x.indices) == 0 {
+				x.prefix += part.literal
+			} else {
+				x.suffix += part.literal
+				trailing = true
+			}
+			x.terms = append(x.terms, strconv.Quote(part.literal))
+		}
+	}
+	return x
+}
+
+func (g *generator) pathExpression(p pointerPath) string {
+	x := p.expression()
+	if x.paired && len(x.indices) == 2 {
+		return fmt.Sprintf("velo.PointerIndexPair(%q, %q, %s, %s)", x.prefix+"/", x.suffix, x.indices[0], x.indices[1])
+	}
+	if len(x.indices) > 0 {
+		g.needsIndex = true
+	}
+	if len(x.terms) == 0 {
+		return `""`
+	}
+	return strings.Join(x.terms, "+")
+}

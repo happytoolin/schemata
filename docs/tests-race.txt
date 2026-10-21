@@ -1,4 +1,0 @@
-ok  	velo	(cached)
-?   	velo/cmd/velogen	[no test files]
-ok  	velo/examples/requests	1.535s
-ok  	velo/internal/gen	2.003s

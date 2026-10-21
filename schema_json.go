@@ -1,11 +1,13 @@
 package velo
 
 import (
+	"bytes"
 	"encoding/json/jsontext"
 	"strconv"
 )
 
 type jsonResult struct {
+	prefix  string            // Instance path of a replayed value with reference siblings.
 	decoder *jsontext.Decoder // Non-nil only during streaming validation.
 	issues  []Issue
 	start   int
@@ -25,7 +27,7 @@ func (r *jsonResult) add(path, rule string) {
 	r.failed = true
 	if !r.check {
 		if r.decoder != nil {
-			path = string(r.decoder.StackPointer()) + path
+			path = r.prefix + string(r.decoder.StackPointer()) + path
 		}
 		r.issues = append(r.issues, Issue{Path: path, Rule: rule})
 	}
@@ -51,6 +53,36 @@ func kindType(kind jsontext.Kind) uint8 {
 
 func (n *schemaNode) walk(d *jsontext.Decoder, r *jsonResult) error {
 	if n == nil || r.full() {
+		return d.SkipValue()
+	}
+	if n.ref != nil {
+		if n.types == 0 && !n.reject && n.enum == nil && len(n.bounds) == 0 && len(n.properties) == 0 && len(n.required) == 0 && !n.closed && n.items == nil {
+			return n.ref.walk(d, r)
+		}
+		// Each applicator has its own object closure and required state. Replay
+		// this value when $ref has assertion siblings; merging rules would change
+		// additionalProperties semantics and the documented diagnostic order.
+		raw, err := d.ReadValue()
+		if err != nil {
+			return err
+		}
+		decoder, prefix := r.decoder, r.prefix
+		r.prefix += string(d.StackPointer())
+		defer func() { r.decoder, r.prefix = decoder, prefix }()
+		child := jsontext.NewDecoder(bytes.NewReader(raw))
+		r.decoder = child
+		if err := n.ref.walk(child, r); err != nil {
+			return err
+		}
+		child = jsontext.NewDecoder(bytes.NewReader(raw))
+		r.decoder = child
+		return n.walkLocal(child, r)
+	}
+	return n.walkLocal(d, r)
+}
+
+func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult) error {
+	if r.full() {
 		return d.SkipValue()
 	}
 	kind := d.PeekKind()

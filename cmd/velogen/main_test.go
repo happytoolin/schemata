@@ -126,7 +126,7 @@ func TestGenerated(t *testing.T) {
 	}
 }
 
-func TestDefaultPackageAndLegacySelection(t *testing.T) {
+func TestDefaultPackageAndExplicitSelection(t *testing.T) {
 	fixture(t, map[string]string{
 		"models.go": "package sample; type Input struct { N int `velo:\"min=1\"` }; type Plain struct { N int }",
 	})
@@ -146,12 +146,10 @@ func TestDefaultPackageAndLegacySelection(t *testing.T) {
 	if strings.Contains(string(want), "*Input") || !strings.Contains(string(want), "*Plain") {
 		t.Fatal("explicit selection failed")
 	}
-	if err := run([]string{"-input", "models.go", "-type", "Plain", "-check"}); err != nil {
-		t.Fatal("legacy mode changed", err)
+	if err := run([]string{"-type", "Plain", "-check"}); err != nil {
+		t.Fatal(err)
 	}
-	if !bytes.Equal(want, read(t, "velo.gen.go")) {
-		t.Fatal("legacy check wrote output")
-	}
+
 }
 
 func TestDiscoveryFailuresDoNotWrite(t *testing.T) {
@@ -234,7 +232,7 @@ func TestBuildTagsAndBadArguments(t *testing.T) {
 	}
 	for _, args := range [][]string{
 		{"-input", "models.go", "."},
-		{"-input", "models.go", "-output", "models.go"},
+		{"-output", "models.go"},
 		{"-output", "../velo.gen.go"},
 		{"-output", "velo_test.go"},
 		{"-output", "_velo.go"},
@@ -245,5 +243,69 @@ func TestBuildTagsAndBadArguments(t *testing.T) {
 		if err := run(args); err == nil {
 			t.Errorf("accepted invalid args %q", args)
 		}
+	}
+}
+
+func TestImportedModels(t *testing.T) {
+	fixture(t, map[string]string{
+		"domain/model.go":   "package domain; import renamed \"example.com/models/location\"; type Input struct { Addresses []*renamed.Address `json:\"addresses\" velo:\"dive,required\"`; A *int `velo:\"min=0\"` }",
+		"location/model.go": "package places; import \"example.com/models/codes\"; type Address struct { City string `json:\"city\" velo:\"min=2\"`; Country codes.Country `json:\"country\"` }",
+		"codes/model.go":    "package codes; type Country struct { Code string `json:\"code\" velo:\"len=2\"` }",
+		"domain/model_test.go": `package domain
+import (
+    "testing"
+    "example.com/models/location"
+    "github.com/happytoolin/velo"
+)
+func TestImported(t *testing.T) {
+    v := Input{Addresses: []*places.Address{{City:"x"}}}
+    want := velo.Issue{Path:"/addresses/0/city",Rule:"min"}
+    if v.Check() || v.Validate()!=want || len(v.AppendIssues(nil,0))!=2 { t.Fatal(v.AppendIssues(nil,0)) }
+}
+`,
+	})
+	if err := run([]string{"./domain"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat("location/velo.gen.go"); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("wrote to imported package")
+	}
+	cmd := exec.CommandContext(t.Context(), "go", "test", "./...")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("generated imported models: %v\n%s", err, out)
+	}
+	put(t, "codes/model.go", "package codes; type Country struct { Code string `json:\"code\" velo:\"len=3\"` }")
+	if err := run([]string{"-check", "./domain"}); err == nil {
+		t.Fatal("missed imported rule change")
+	}
+	put(t, "codes/model.go", "package codes; type Country struct { Code string `velo:\"unknown\"` }")
+	before := read(t, "domain/velo.gen.go")
+	if err := run([]string{"./domain"}); err == nil {
+		t.Fatal("skipped unsupported imported assertion")
+	}
+	if !bytes.Equal(before, read(t, "domain/velo.gen.go")) {
+		t.Fatal("wrote after import failure")
+	}
+}
+
+func TestDefaultImportNameAndBuildTags(t *testing.T) {
+	fixture(t, map[string]string{
+		"models.go":           "package sample; import \"example.com/models/location\"; type Input struct { Address places.Address `velo:\"\"` }",
+		"location/base.go":    "//go:build !special\n\npackage places; type Address struct { City string `velo:\"min=2\"` }",
+		"location/special.go": "//go:build special\n\npackage places; type Address struct { City string `velo:\"min=3\"` }",
+	})
+	if err := run(nil); err != nil {
+		t.Fatal(err)
+	}
+	before := read(t, "velo.gen.go")
+	t.Setenv("GOFLAGS", "-tags=special")
+	if err := run([]string{"-check"}); err == nil {
+		t.Fatal("ignored imported build configuration")
+	}
+	if err := run(nil); err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Equal(before, read(t, "velo.gen.go")) {
+		t.Fatal("imported build configuration did not change checks")
 	}
 }

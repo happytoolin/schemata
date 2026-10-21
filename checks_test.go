@@ -3,11 +3,16 @@ package velo
 import (
 	"fmt"
 	"math"
+	"net/mail"
+	"net/netip"
+	"net/url"
 	"regexp"
 	"slices"
 	"strings"
 	"testing"
 	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
 func TestChecks(t *testing.T) {
@@ -100,6 +105,213 @@ func TestChecks(t *testing.T) {
 		}
 	}
 }
+
+func TestEmailParity(t *testing.T) {
+	parts := []string{""}
+	for length := range 4 {
+		if length == 0 {
+			continue
+		}
+		for n := range 1 << (2 * length) {
+			v := n
+			var part [4]byte
+			for i := range length {
+				part[i] = "aA0."[v&3]
+				v >>= 2
+			}
+			parts = append(parts, string(part[:length]))
+		}
+	}
+	for _, local := range parts {
+		for _, domain := range parts {
+			s := local + "@" + domain
+			a, err := mail.ParseAddress(s)
+			want := err == nil && a.Name == "" && a.Address == s
+			if got := Email(s); got != want {
+				t.Fatalf("Email(%q)=%t, mail.ParseAddress=%t", s, got, want)
+			}
+		}
+	}
+	for _, s := range []string{"first.last@example.com", "user+tag@example.com", "a@localhost", "用户@example.com", "Name <a@example.com>", "a..b@example.com", "a@example-.com", "a@a_b", "a@a@b", "a\xff@example.com"} {
+		a, err := mail.ParseAddress(s)
+		want := err == nil && a.Name == "" && a.Address == s
+		if got := Email(s); got != want {
+			t.Fatalf("Email(%q)=%t, mail.ParseAddress=%t", s, got, want)
+		}
+	}
+}
+
+func FuzzEmailParity(f *testing.F) {
+	for _, s := range []string{"user@example.com", "first.last@example.com", "user+tag@example-domain.com", "a@localhost", "用户@example.com", "उपयोगकर्ता@उदाहरण.कॉम", "Name <a@example.com>", "a..b@example.com", "a\xff@example.com", "a@[127.0.0.1]", "a@[::1]", "a@[IPv6:::1]", "a@[IPv6:127.0.0.1]", `"a b"@example.com`, "a@example.com.", "a@example.com (comment)"} {
+		f.Add(s)
+	}
+	f.Fuzz(func(t *testing.T, s string) {
+		a, err := mail.ParseAddress(s)
+		want := err == nil && a.Name == "" && a.Address == s
+		if got := Email(s); got != want {
+			t.Fatalf("Email(%q)=%t, mail.ParseAddress=%t", s, got, want)
+		}
+	})
+}
+
+func TestEmailSyntaxParity(t *testing.T) {
+	for _, local := range []string{"a", "a.b", "a..b", "a.", "a b", `"a"`, `"a b"`, `"a\"b"`, "用户", "a\xff"} {
+		for _, domain := range []string{"example.com", "localhost", ".example", "example.", "a..b", "[127.0.0.1]", "[::1]", "[IPv6:::1]", "[IPv6:127.0.0.1]", "[IPv6:::ffff:127.0.0.1]", "[IPv6:fe80::1%en0]"} {
+			for _, form := range []string{"%s", " %s", "%s ", "<%s>", `"" <%s>`, "Name <%s>", "%s (comment)", "group:%s;"} {
+				s := fmt.Sprintf(form, local+"@"+domain)
+				a, err := mail.ParseAddress(s)
+				want := err == nil && a.Name == "" && a.Address == s
+				if got := Email(s); got != want {
+					t.Fatalf("Email(%q)=%t, mail.ParseAddress=%t", s, got, want)
+				}
+			}
+		}
+	}
+}
+
+func TestHTTPURLParity(t *testing.T) {
+	for _, scheme := range []string{"http://", "https://", "HTTP://", "httpſ://", "httPſ://", "ftp://"} {
+		for _, host := range []string{"a", "localhost", "example.com", "A0.b2", "192.0.2.1", "a..b", ".a", "a.", "a-b", "a_b", "例子.广告", "a\xff", "a:80", "a:", "a:00000", "a:-1", "a:80:80", "user@a", "[::1]", "[::1]:80", "a%25", ""} {
+			for _, path := range []string{"", "/", "/hook", "/a-b_0.~", "/a/b", "/a?x=1", "?q=%xx", "/a#fragment", "#%xx", "#\n", "/%xx", "/a\n", "/a b\\c", "/a?q=%2F#b", "?a#b?c", "#a#b"} {
+				s := scheme + host + path
+				u, err := url.Parse(s)
+				want := err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != "" && u.User == nil
+				if got := HTTPURL(s); got != want {
+					t.Fatalf("HTTPURL(%q)=%t, url.Parse=%t", s, got, want)
+				}
+			}
+		}
+	}
+}
+
+func FuzzHTTPURLParity(f *testing.F) {
+	for _, s := range []string{"https://example.com/hook", "HTTP://localhost:3000", "httpſ://example.com", "https://example.com/a?q=b#c", "https://example.com?q=%xx", "https://user@example.com", "https://[2001:db8::1]/", "https://example.com/%xx", "https://例子.广告/", "https://example.com#\n"} {
+		f.Add(s)
+	}
+	f.Fuzz(func(t *testing.T, s string) {
+		u, err := url.Parse(s)
+		want := err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != "" && u.User == nil
+		if got := HTTPURL(s); got != want {
+			t.Fatalf("HTTPURL(%q)=%t, url.Parse=%t", s, got, want)
+		}
+	})
+}
+
+func TestHTTPURLSchemeParity(t *testing.T) {
+	for _, base := range []string{"http", "https"} {
+		schemes := []string{""}
+		for _, letter := range base {
+			variants := []rune{letter}
+			for r := unicode.SimpleFold(letter); r != letter; r = unicode.SimpleFold(r) {
+				variants = append(variants, r)
+			}
+			var next []string
+			for _, prefix := range schemes {
+				for _, r := range variants {
+					next = append(next, prefix+string(r))
+				}
+			}
+			schemes = next
+		}
+		for _, scheme := range schemes {
+			s := scheme + "://example.com/path?query#fragment"
+			u, err := url.Parse(s)
+			want := err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != "" && u.User == nil
+			if got := HTTPURL(s); got != want {
+				t.Fatalf("HTTPURL(%q)=%t, url.Parse=%t", s, got, want)
+			}
+		}
+	}
+}
+
+func TestAddressByteParity(t *testing.T) {
+	for _, s := range []string{"a.b@example.com", "用户@例子.广告", "a@[127.0.0.1]", "a@[::1]", "a@[IPv6:::1]"} {
+		p := []byte(s)
+		for i := range p {
+			original := p[i]
+			for v := range 256 {
+				p[i] = byte(v)
+				input := string(p)
+				a, err := mail.ParseAddress(input)
+				want := err == nil && a.Name == "" && a.Address == input
+				if got := Email(input); got != want {
+					t.Fatalf("Email(%q)=%t, mail.ParseAddress=%t", input, got, want)
+				}
+			}
+			p[i] = original
+		}
+	}
+	for _, s := range []string{"http://a-b.c:80/path?query=%xx#fragment", "HTTPS://例子.广告/a", "https://[::1]:80/", "https://a/%20?q=%xx#%20"} {
+		p := []byte(s)
+		for i := range p {
+			original := p[i]
+			for v := range 256 {
+				p[i] = byte(v)
+				input := string(p)
+				u, err := url.Parse(input)
+				want := err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != "" && u.User == nil
+				if got := HTTPURL(input); got != want {
+					t.Fatalf("HTTPURL(%q)=%t, url.Parse=%t", input, got, want)
+				}
+			}
+			p[i] = original
+		}
+	}
+}
+
+func FuzzRuneLengthParity(f *testing.F) {
+	for _, s := range []string{"", "User0001", "東京チーム", "🙂界a", "abc\xffdef", strings.Repeat("a", 64), strings.Repeat("a", 65), strings.Repeat("界", 256)} {
+		f.Add(s)
+	}
+	f.Fuzz(func(t *testing.T, s string) {
+		want := -1
+		if utf8.ValidString(s) {
+			want = utf8.RuneCountInString(s)
+		}
+		if got := RuneLength(s); got != want {
+			t.Fatalf("RuneLength(%q)=%d, want %d", s, got, want)
+		}
+	})
+}
+
+func TestIPv4Parity(t *testing.T) {
+	parts := []string{"", "0", "1", "9", "10", "99", "100", "255", "256", "00", "01", "001", "-1", "+1", "999", "1000"}
+	for _, a := range parts {
+		for _, b := range parts {
+			for _, c := range parts {
+				for _, d := range parts {
+					s := a + "." + b + "." + c + "." + d
+					addr, err := netip.ParseAddr(s)
+					want := err == nil && addr.Is4()
+					if got := IPv4(s); got != want {
+						t.Fatalf("IPv4(%q)=%t, netip.ParseAddr=%t", s, got, want)
+					}
+				}
+			}
+		}
+	}
+	for _, s := range []string{"192.0.2.1", "0.0.0.0", "255.255.255.255", "::ffff:192.0.2.1", "1.2.3.4:80", "1.2.3.4%zone", "1.2.3.4\n", "1.2.3.\xff"} {
+		addr, err := netip.ParseAddr(s)
+		want := err == nil && addr.Is4()
+		if got := IPv4(s); got != want {
+			t.Fatalf("IPv4(%q)=%t, netip.ParseAddr=%t", s, got, want)
+		}
+	}
+}
+
+func FuzzIPv4Parity(f *testing.F) {
+	for _, s := range []string{"192.0.2.1", "0.0.0.0", "255.255.255.255", "01.2.3.4", "256.1.1.1", "::ffff:192.0.2.1", "1.2.3.4:80"} {
+		f.Add(s)
+	}
+	f.Fuzz(func(t *testing.T, s string) {
+		addr, err := netip.ParseAddr(s)
+		want := err == nil && addr.Is4()
+		if got := IPv4(s); got != want {
+			t.Fatalf("IPv4(%q)=%t, netip.ParseAddr=%t", s, got, want)
+		}
+	})
+}
+
 func FuzzPredicates(f *testing.F) {
 	alnum := regexp.MustCompile(`^[A-Za-z0-9]*$`)
 	hex := regexp.MustCompile(`^[a-fA-F0-9]+$`)

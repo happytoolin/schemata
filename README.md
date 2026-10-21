@@ -1,85 +1,33 @@
 # Velo
 
-Fast validation for Go structs and JSON documents, with a small API and no runtime dependencies.
+Fast validation for Go structs and JSON documents.
 
-- Generate native struct checks from tags.
-- Compile a limited JSON Schema subset once and share it across requests.
-- Choose a boolean, the first error, or a bounded list of issues.
-- Validate JSON with exact numbers and strict syntax checks.
+Velo generates validation methods from struct tags and compiles JSON schemas for use at runtime. Both APIs let you check a value, return the first error, or collect a list of issues. The runtime uses safe Go and has no external dependencies.
 
-Velo uses safe Go and the standard library. It requires Go 1.27.1 or later. No experimental compiler flag is needed.
+- **Struct validation:** direct, typed checks generated with `go generate`.
+- **JSON validation:** a strict parser and exact decimal comparisons, with no code generation.
+- **Consistent errors:** JSON Pointer paths and rule names, without rejected values.
+- **Standard Go workflow:** commit generated files and use normal `go build` and `go test` commands.
 
-**[Usage guide](docs/usage.md)** · **[Runnable examples](examples/README.md)** · **[Performance](#performance)** · [Native rules](#rules-in-this-version) · [Schema subset](#supported-subset)
+Requires **Go 1.27.1 or later**. No experimental compiler flags are needed.
 
-## Performance
+[Get started](#install) · [Public API](#public-api) · [Native rules](#rules-in-this-version) · [JSON Schema support](#supported-subset) · [Performance](#performance) · [Usage guide](docs/usage.md)
 
-**1.79–2.77× faster than go-playground/validator v10.30.5** across nine shared-rule cases, including strict JSON decoding and all-issue collection. The cases cover text, bounds, and nested string rules with valid, invalid, and 25%-invalid mixed input. Both return the same ordered `Path` and `Rule` list. Both use a warmed validator and reuse the output buffer.
+## Install
 
-| Valid request: decode + all issues | Velo ns/op | go-playground ns/op | Speed ratio | Allocations: Velo / go-playground |
-|---|---:|---:|---:|---:|
-| Text, 12 fields | 800.6 | 2,091.0 | 2.61× | 1 / 13 |
-| Bounds, 13 fields | 701.4 | 1,687.0 | 2.41× | 1 / 22 |
-| Batch, 3 nested entries | 1,788.0 | 3,206.0 | 1.79× | 4 / 40 |
+The repository is currently private. Configure Git credentials with repository access and add `github.com/happytoolin/velo` to `GOPRIVATE`. Keep any existing entries. See the [installation guide](docs/usage.md#install) for setup and CI instructions.
 
-Measured on **Apple M4, Go 1.27.1, darwin/arm64**, on 24 September 2026: five rounds, 200 ms per case, one Go execution thread. These are small synthetic workloads. The ratio includes predicate and error representation costs; it does not isolate reflection alone. Go-playground supports a wider feature set. See [all valid, invalid, and mixed results, raw-error costs, contract differences, and reproduction steps](docs/validator-comparison.md).
-
-### Existing native and JSON Schema baselines
-
-**45.4 ns/op and zero allocations** for `Check` on an already-decoded valid configuration. **0.79–1.08 µs/op** for valid native JSON requests, including strict decoding and validation, across the three example workloads.
-
-The JSON Schema path was **1.19–1.66× faster than the test-only ordered-tree reference** across 27 cases: three workloads, valid/invalid/mixed input, and all three result modes. Both implementations use the same strict parser, rules, exact numbers, and issue order. This measures the benefit of validation during parsing for these implementations. It is not a comparison with another library.
-
-Measured on **Apple M4, Go 1.27.1, darwin/arm64**, on 23 September 2026. Values below are medians of five rounds, with 200 ms per case and `GOMAXPROCS=1`. Mixed input contains 25% invalid documents. Correctness and fuzz runs finished before timing. The workstation was not CPU-pinned; load can affect timing.
-
-| API / workload | Valid ns/op | Invalid ns/op | Mixed ns/op | Valid B/op | Valid allocs/op |
-|---|---:|---:|---:|---:|---:|
-| Native: Signup | 787.2 | 786.5 | 776.7 | 264 | 10 |
-| Native: NestedPayload | 1,083.0 | 957.9 | 1,056.0 | 376 | 7 |
-| Native: Config | 922.7 | 922.0 | 906.3 | 232 | 8 |
-| JSON Schema: SignupSubset | 845.1 | 750.6 | 805.2 | 772 | 19 |
-| JSON Schema: NestedPayloadSubset | 2,843.0 | 2,299.0 | 2,713.0 | 2,208 | 46 |
-| JSON Schema: ConfigSubset | 1,748.0 | 1,560.0 | 1,736.0 | 1,428 | 35 |
-
-Every table row includes strict JSON parsing and first-error validation. Native rows decode into a fresh Go value and call `Validate`. Schema rows call `ValidateJSON`; compilation is outside the request loop. The two APIs use different rule sets, so their times are not a direct speed comparison. These warm-buffer measurements exclude network and disk I/O.
-
-Deferring issue paths and storage until a failure reduced valid `ValidateJSON` median time by **20.8–24.5%** from the first schema implementation. Allocations fell from **26 to 19** for signup, **70 to 46** for nested payloads, and **49 to 35** for configuration. Schema compilation took **11.0–22.4 µs** for these examples.
-
-Native follow-up medians changed by -10.6% to +9.5% across 36 cases, with overlapping sample ranges and unchanged allocation counts. Those runs do not establish a native gain or regression. The schema API still allocates per call. These results do not measure HTTP latency, parallel throughput, or other CPU architectures.
-
-See the [benchmark method and comparisons](docs/json-schema-baseline.md), [raw schema samples](docs/bench-json-schema.txt), [native follow-up samples](docs/bench-native-followup.txt), and [original native baseline](docs/baseline.md). To repeat schema timing after correctness checks finish:
+Then install Velo in your Go module:
 
 ```sh
-sh scripts/bench-schema.sh /tmp/velo-schema-bench.txt
-python3 scripts/bench-summary.py /tmp/velo-schema-bench.txt
-```
-
-## Start here
-
-The repository is currently private. Use Git credentials with repository access. Install Velo in your Go module with its path in `GOPRIVATE`:
-
-```sh
-export GOPRIVATE=github.com/happytoolin/velo
 go get github.com/happytoolin/velo@latest
 ```
 
-If you already use `GOPRIVATE`, add Velo to that comma-separated list. Set it in CI as well. See the [installation guide](docs/usage.md#install). Import Velo with `import "github.com/happytoolin/velo"`. The package name is `velo`. Keep the resolved version in your `go.mod` and `go.sum`.
-
-| Your input | Use | Prepare once |
-|---|---|---|
-| Application structs | Generated `Check`, `Validate`, `AppendIssues` methods | Run `go generate` after changing models or tags. |
-| JSON request bytes or runtime schemas | `Schema.CheckJSON`, `ValidateJSON`, `AppendIssues` | Call `velo.Compile` at startup. |
-
-| Result | Native struct | JSON bytes |
-|---|---|---|
-| Boolean | `request.Check()` | `schema.CheckJSON(body)` |
-| First issue as an error | `request.Validate()` | `schema.ValidateJSON(body)` |
-| Several issues | `request.AppendIssues(dst, 8)` | `schema.AppendIssues(dst, body, 8)` |
-
-Use one result mode per call. `Validate` and `ValidateJSON` return nil on success. An empty issue list means success when you pass an empty destination and a positive limit.
+The import path is `github.com/happytoolin/velo`. The package name is `velo`.
 
 ## Generate checks for structs
 
-Add tags to a struct in your module. The filename is your choice. For example, `models.go`:
+Add a generation directive and validation tags to a model. For example, in `models.go`:
 
 ```go
 package main
@@ -93,7 +41,7 @@ type Signup struct {
 }
 ```
 
-Create `main.go`:
+Call the generated methods from your application. In `main.go`:
 
 ```go
 package main
@@ -106,7 +54,7 @@ func main() {
 }
 ```
 
-Generate the methods, then run the application:
+Generate and run:
 
 ```sh
 go generate ./...
@@ -119,37 +67,13 @@ Output:
 /age: min
 ```
 
-An issue contains `Path` and `Rule`. Paths are JSON Pointers, for example `/users/1/address/country`. Field paths use the `json` name, or the Go field name if no JSON name is given. Rejected values are not copied into errors. `Error()` formats text only when requested.
+Velo writes `velo.gen.go` beside your models. Run `go generate ./...` after changing models or tags, then commit the generated files with those changes. Normal builds use the committed code. There is no Velo build wrapper, and `go build` does not run generation automatically.
 
-`AppendIssues` preserves existing entries in `dst`. Its limit counts only newly appended entries. Zero means unlimited. A negative limit appends nothing. Rules run in field declaration order and then tag order. All failed rules can produce issues, so one field can have more than one issue. Nil roots fail with `required` at the empty path. Validation reads caller data; callers must not mutate that data concurrently.
-
-### Generate across files and packages
-
-The short directive above scans the current package. Put it in one file per package. Models and nested structs can live in different files in that package.
-
-To scan an entire package tree without any directives, run this from your module root:
-
-```sh
-go run github.com/happytoolin/velo/cmd/velogen ./...
-```
-
-Velo finds package-level structs with `velo` tags and writes one `velo.gen.go` per matching package. There is no file list or type list to maintain. Untagged structs are checked only when reached through a selected model. A `velo:""` field tag can select an otherwise untagged wrapper. Packages without selected models need no output.
-
-Discovery follows Go's active build configuration, including `GOFLAGS` build tags, `GOOS`, and `GOARCH`. Test files are excluded. Regenerate when the model files or build configuration change. The generator checks all selected packages before writing, preserves handwritten files, and removes its obsolete output when a package no longer has selected models.
-
-The generator uses the Velo version in your module. Its default runtime import is `github.com/happytoolin/velo`; `-runtime` can override it for a fork. Commit generated files so normal builds do not need to run the generator. Use `-check` in CI to detect stale output. In this repository:
-
-```sh
-go generate ./...
-go test ./...
-go run ./cmd/velogen -check ./...
-```
-
-`-type Signup,Payload` remains available for explicit selection within a package. `-input models.go` retains the original single-file mode. Neither flag is needed for discovery. See the [generation guide](docs/usage.md#generate-across-a-package-tree).
+The directive uses the Velo version selected in your module. Put one directive in each package that owns models. Do not edit generated files by hand.
 
 ## JSON Schema
 
-For a JSON-only application, use this complete `main.go`. No generation step is needed:
+Use a compiled schema when your input is JSON bytes or your schema is supplied at runtime. This complete example needs no generated files.
 
 ```go
 package main
@@ -180,118 +104,337 @@ func main() {
 }
 ```
 
-Run `go run .`. Output:
+Output:
 
 ```text
 /age: minimum
 true
 ```
 
-`18.0` is a mathematical integer. Missing properties, wrong types, and extra properties fail the schema above. Malformed JSON, duplicate keys, and invalid UTF-8 also fail validation.
+Compile once at startup or when the schema changes. Reuse the immutable `Schema` across requests and goroutines. Each call owns its parser state. Compilation does not retain the schema buffer, and validation does not retain the request body. Do not mutate a buffer while a call reads it.
 
-Compile during startup or when the schema changes. Handle compile errors: unsupported assertions are rejected. Reuse the result across requests. The public API adds one type, `Schema`, and one constructor, `Compile([]byte) (*Schema, error)`. Each validation call owns its parser state. The schema is immutable. Compile does not retain the caller's schema buffer. Validation does not retain the body. Do not mutate either input buffer during its call. A nil or zero `Schema` returns a root `schema` issue.
+Velo supports a [defined subset of JSON Schema 2020-12](#supported-subset). Compilation rejects unsupported assertions.
 
-## Work with issues
+## Public API
 
-Use `AppendIssues` to build a form or API response. With the schema above:
+### Generated methods
+
+The generator adds four validation methods and one strict JSON decoding method to each selected model. `T` below is your model type.
+
+| Method | Result |
+|---|---|
+| `(*T).Check() bool` | `true` when all rules pass. |
+| `(*T).Validate() error` | The first `velo.Issue`, or `nil` on success. |
+| `(*T).ValidateAll() []velo.Issue` | All failed rules, or an empty slice on success. |
+| `(*T).AppendIssues(dst []velo.Issue, limit int) []velo.Issue` | Appends failed rules to a caller-owned slice. |
+| `(*T).DecodeJSON(body []byte) error` | Decodes strict JSON into the model. Unknown members cause an error. |
+
+The four validation methods use the same acceptance rules. Diagnostics follow field declaration order, then tag order. `ValidateAll` and `AppendIssues` can report more than one failed rule for a field. A nil model pointer fails with `required` at the root path.
+
+`DecodeJSON` replaces the model on success and leaves it unchanged on error. It does not run validation rules. For small, flat models, generated code uses a fast path for ordinary JSON field names and scalar values. Other inputs use `encoding/json/v2` with `RejectUnknownMembers(true)`. The fast path copies up to 1 KiB of input so decoded strings do not depend on the caller's buffer. A stored string can keep that copy alive. Call `Validate`, `ValidateAll`, or `AppendIssues` after decoding.
+
+### Compiled schemas
+
+| Function or method | Result |
+|---|---|
+| `velo.Compile(schemaJSON []byte) (*velo.Schema, error)` | Compiles a supported schema, or returns a compile error. |
+| `(*Schema).CheckJSON(body []byte) bool` | `true` when the body is valid JSON and satisfies the schema. |
+| `(*Schema).ValidateJSON(body []byte) error` | The first `velo.Issue`, or `nil` on success. |
+| `(*Schema).ValidateAllJSON(body []byte) []velo.Issue` | All issues, or an empty slice on success. |
+| `(*Schema).AppendIssues(dst []velo.Issue, body []byte, limit int) []velo.Issue` | Appends issues while checking the complete JSON input. |
+
+A nil or zero-value `Schema` fails validation. Diagnostic calls report `schema` at the root path. See [schema issue order](#issues-and-order) for traversal and syntax errors.
+
+### Issues and limits
+
+Both APIs return the same issue type:
 
 ```go
-body := []byte(`{"name":"Al","age":17}`)
-issues := schema.AppendIssues(nil, body, 8)
-for _, issue := range issues {
-    fmt.Printf("%s: %s\n", issue.Path, issue.Rule)
+type Issue struct {
+    Path string `json:"path"`
+    Rule string `json:"rule"`
 }
 ```
 
-Output:
+| Method | Result |
+|---|---|
+| `(Issue).Error() string` | Formats `path: rule`, or just `rule` for a root issue. |
 
-```text
-/name: minLength
-/age: minimum
+`Path` is a JSON Pointer, such as `/users/1/age`. An empty path refers to the root. Native paths use the field's `json` name, or its Go name when no JSON name is set. Property names escape `~` as `~0` and `/` as `~1`. `Rule` is the tag or schema keyword that failed. Issues contain no rejected values.
+
+For both `AppendIssues` methods:
+
+- Existing entries in `dst` stay in place.
+- A positive limit caps the number of **new** issues.
+- Zero means unlimited.
+- A negative limit returns `dst` unchanged without validation.
+- Reaching the limit does not tell you the total number of failures.
+
+Reuse a slice for sequential calls:
+
+```go
+issues := make([]velo.Issue, 0, 8)
+issues = schema.AppendIssues(issues[:0], body, 8)
 ```
 
-Both APIs use `velo.Issue`, with `Path` and `Rule` fields. Read those fields instead of parsing the error text. A slice of issues can be encoded directly as JSON:
+Each concurrent call must own its destination slice. Copy results before reusing their backing array if you need to keep them. Model values and input bytes must not change during validation. Use one result mode per call. With an empty destination and a nonnegative limit, an empty result means success.
 
-```json
-[{"path":"/name","rule":"minLength"},{"path":"/age","rule":"minimum"}]
-```
-
-Use `schema.AppendIssues(issues[:0], nextBody, 8)` to reuse a slice for sequential calls. Each concurrent call must own its destination slice. The limit counts new issues, not the total slice length. A full result can have more failures than the limit. See the [usage guide](docs/usage.md#collect-and-reuse-issues) for buffer ownership and [typed error handling](docs/usage.md#choose-the-result-you-need).
-
-## Try the examples
-
-Run these commands from a clone of this repository:
-
-| Example | Command | Shows |
-|---|---|---|
-| [Native structs](examples/native/main.go) | `go run ./examples/native` | Generated methods, cross-field rules, and typed errors. |
-| [JSON Schema](examples/jsonschema/main.go) | `go run ./examples/jsonschema` | An embedded schema, exact numbers, arrays, and strict JSON. |
-| [HTTP handler](examples/http/main.go) | `go run ./examples/http` | Startup compilation, request limits, and JSON error responses. |
-
-The first two commands print results and exit. The HTTP example serves `POST /signup` on `127.0.0.1:8080`. In another terminal:
-
-```sh
-curl -i http://127.0.0.1:8080/signup \
-  -H 'Content-Type: application/json' \
-  -d '{"name":"Ada","age":17}'
-```
-
-Response: status `422`, with this body:
+Read the issue fields instead of parsing error text. You can encode issues directly as JSON:
 
 ```json
 [{"path":"/age","rule":"minimum"}]
 ```
 
-The handler limits bodies to 64 KiB and returns at most eight issues. Valid requests get `204`. Malformed JSON gets `400`. Oversized bodies get `413`. These HTTP choices belong to the example. Velo returns issues and does not set HTTP policy. The example validates input; it does not save accounts.
+See the [usage guide](docs/usage.md#choose-the-result-you-need) for typed error handling.
 
-## Rules in this version
+### Helper functions
 
-| Rule | Meaning |
+These exported functions can be called directly, without tags or generation. In the next table, every function has the signature `func(s string) bool`. The tag column shows its equivalent native rule.
+
+| Function | Tag | Accepted input |
+|---|---|---|
+| `velo.ASCIIAlnum` | `ascii_alnum` | ASCII letters and digits. Empty input passes. |
+| `velo.Alpha` | `alpha` | One or more ASCII letters. |
+| `velo.Alphanum` | `alphanum` | One or more ASCII letters or digits. |
+| `velo.AlphaUnicode` | `alphaunicode` | One or more Unicode letters, category L. |
+| `velo.AlphanumUnicode` | `alphanumunicode` | One or more Unicode letters or numbers, categories L and N. Includes non-decimal numerals. |
+| `velo.ASCII` | `ascii` | Bytes 0–127, including control characters. Empty input passes. |
+| `velo.PrintASCII` | `printascii` | Bytes 32–126, including spaces. Empty input passes. |
+| `velo.Hex` | `hex` | Nonempty ASCII hexadecimal text. Either letter case and odd lengths are allowed. |
+| `velo.Slug` | `slug` | Nonempty lowercase ASCII letters and digits with single internal hyphens. No leading, trailing, or repeated hyphens. |
+| `velo.Number` | `number` | One or more ASCII digits. No sign or decimal point. |
+| `velo.Numeric` | `numeric` | ASCII digits with an optional sign and an optional decimal point followed by more digits. |
+| `velo.Boolean` | `boolean` | `1`, `0`, `t`, `f`, `T`, `F`, `true`, `false`, `TRUE`, `FALSE`, `True`, or `False`. |
+| `velo.Lowercase` | `lowercase` | Nonempty text unchanged by `strings.ToLower`. Digits, punctuation, and uncased characters are allowed. |
+| `velo.Uppercase` | `uppercase` | Nonempty text unchanged by `strings.ToUpper`. Digits, punctuation, and uncased characters are allowed. |
+| `velo.UUIDv4` | `uuid4` | Canonical 36-character, hyphenated version 4 UUIDs with the RFC variant. Either hex letter case is allowed. |
+| `velo.Email` | `email` | `net/mail.ParseAddress` input with no display name and a parsed address equal to the input. Local domains and some international addresses pass. |
+| `velo.HTTPURL` | `http_url` | A `net/url` URL with `http` or `https`, a nonempty hostname, and no user credentials. |
+| `velo.IPv4` | `ipv4` | Dotted decimal IPv4. No leading zeros or IPv4-mapped IPv6. |
+| `velo.IPv6` | `ipv6` | IPv6 without scoped zones or IPv4-mapped addresses. |
+| `velo.Date` | `date` | Gregorian `YYYY-MM-DD`, with years 0000–9999. |
+| `velo.DateTime` | `datetime` | Input accepted by `time.Parse(time.RFC3339, s)`, including its alternate spellings. |
+
+Unicode character checks reject combining marks and invalid UTF-8. They do not normalize text. `Numeric` checks syntax without limiting magnitude; it rejects whitespace, exponents, `.5`, `1.`, NaN, and infinity. `Slug` has no implicit length limit. Email and URL checks do not verify a mailbox or make network requests. These helpers do not implement JSON Schema's `format` vocabulary.
+
+The remaining helpers have these signatures:
+
+| Function | Behavior |
 |---|---|
-| `required` | Nonzero value: nonempty string/slice, non-nil struct pointer, nonzero number, or true boolean. |
-| `min=N`, `max=N` | Inclusive number bounds, slice length, or valid UTF-8 code-point length. |
-| `len=N` | Exact number value, slice length, or valid UTF-8 code-point length. |
-| `gt=N`, `gte=N`, `lt=N`, `lte=N` | Number bounds or string/slice length comparisons. |
-| `eq=value`, `ne=value` | Exact string, boolean, or number comparison; compares length on slices. |
-| `oneof=a\|b\|c` | Exact string alternatives. |
-| `eqfield=Name`, `nefield=Name` | Compare equality with a sibling field of the same supported scalar type. |
-| `gtfield=Name`, `gtefield=Name`, `ltfield=Name`, `ltefield=Name` | Compare sibling numbers of the same type. |
-| `finite` | Reject NaN and infinities in float64. |
-| `unique` | Unique slice elements; strings, int, int64, or bool. Does not sort or mutate input. |
-| `dive` | Apply the following rules to each slice element; nested structs use their own tags. |
-| `ascii_alnum`, `hex`, `slug` | Existing ASCII character rules; see the contracts below. |
-| `alpha`, `alphanum` | Nonempty ASCII letters, or letters and digits. |
-| `alphaunicode`, `alphanumunicode` | Nonempty Unicode letters, or letters and numbers. Combining marks fail. |
-| `ascii`, `printascii` | ASCII bytes 0–127, or printable bytes 32–126. Empty input passes. |
-| `number`, `numeric` | String syntax: ASCII digits, or an optional sign and optional decimal fraction. |
-| `boolean` | String spellings accepted by `strconv.ParseBool`. |
-| `lowercase`, `uppercase` | Nonempty strings unchanged by Go's corresponding case conversion. Uncased characters pass. |
-| `contains=text`, `excludes=text` | Require or forbid a literal substring. |
-| `containsany=chars`, `excludesall=chars` | Require at least one, or forbid all, of the given Unicode characters. |
-| `startswith=text`, `endswith=text` | Require a literal prefix or suffix. |
-| `startsnotwith=text`, `endsnotwith=text` | Forbid a literal prefix or suffix. |
-| `uuid4`, `date`, `datetime` | Canonical UUIDv4, Gregorian YYYY-MM-DD, or Go RFC3339 parser behavior. |
-| `email`, `http_url`, `ipv4`, `ipv6` | The documented parser policies in [checks.go](checks.go). |
-| `-` | Explicitly skip the field, including nested checks. |
+| `velo.RuneLength(s string) int` | Counts Unicode code points. Returns `-1` for invalid UTF-8. Does not normalize text or count grapheme clusters. |
+| `velo.EscapePointerToken(token string) string` | Escapes one JSON Pointer token. Replaces `~` with `~0` and `/` with `~1`. Preserves all other bytes. |
+| `velo.PointerIndexPair(prefix, suffix string, first, second int) string` | Formats `first/second` in decimal between prefix and suffix. The escaped prefix includes the separator before first. The escaped suffix follows second. |
+| `velo.Finite(value float64) bool` | Rejects NaN and positive or negative infinity. Used by the `finite` tag. |
+| `velo.Unique[T comparable](values []T) bool` | Checks uniqueness using Go equality without changing the slice. Small slices use pairwise comparisons; larger slices use a temporary map. |
+| `velo.UniqueMapValues[K, V comparable](values map[K]V) bool` | Checks uniqueness of values using Go equality. Zero or one entry passes directly. Maps of up to eight entries use the slice uniqueness helper. Larger maps use a temporary map. Does not change the input. |
+| `velo.UniqueMapPointers[K, V comparable](values map[K]*V) bool` | Checks uniqueness of pointed-to values. Zero or one entry passes directly. Small maps use a stack buffer and the slice uniqueness helper. Larger maps use a temporary map. Duplicate nil pointers fail; nil is distinct from a zero value. Does not change the input. |
+| `velo.OrderedMapEntries[K interface{ ~string \| ~int \| ~int64 }, V any](values map[K]V) iter.Seq2[K, V]` | Visits entries in ascending Go key order. Stops when the caller stops. The map must remain unchanged during iteration. Copies values. Generated code uses it only for layouts with a known small bound. |
+| `velo.BoolMapEntries[V any](values map[bool]V) iter.Seq2[bool, V]` | Visits `false` before `true`. Stops when the caller stops. The map must remain unchanged during iteration. Copies values. Generated code uses it only for layouts with a known small bound. |
 
-Example: `velo:"min=1,max=8,unique,dive,oneof=go|api|simd"` checks the slice before its items. Nested value structs are always visited. Nested struct pointers are visited when non-nil; add `required` to require the pointer. Slices of structs require `dive`.
+The uniqueness helpers accept comparable value types. The generated `unique` rule supports slices of `string`, `int`, `int64`, `time.Duration`, or `bool`. Maps support scalar or scalar-pointer values, including `float64`. NaN values do not compare equal.
 
-The generator supports string, int, int64, float64, bool, slices, and nested ordinary structs declared anywhere in the same package. Pointers are supported for nested structs. Unsupported field types, rules, invalid bounds, and recursive models stop generation. A package-tree scan processes each package independently. Nested model types imported from another package are not supported. Embedded fields, aliases, generics, maps, fixed arrays, custom callbacks, regex tags, and JSON inline/unknown or quoted-name tags are not supported yet. Bounds are literals; tag arguments cannot contain a comma or `|` within an enum alternative. Generated methods must not already exist.
+<a id="rules-in-this-version"></a>
 
-The [rule examples](examples/rules) exercise the 29 added rules. Character, case, numeric-text, boolean-text, and substring rules apply to strings only. `numeric` accepts `-12.50` but rejects `.5`, `1.`, exponents, NaN, and infinity. Unicode number checks include all category N characters, not just decimal digits. String length rules reject invalid UTF-8. Length arguments must be nonnegative integers. String arguments must be nonempty literal tag text; there is no `0x2C` or `0x7C` parameter unescaping.
+## Native validation rules
 
-These names ease migration from go-playground/validator; they do not promise full compatibility. In particular, native `required` requires a nonempty slice, string length rules reject invalid UTF-8, and `AppendIssues` reports every failed rule on a field. See the [comparison and contract differences](docs/validator-comparison.md).
+Use comma-separated rules in a `velo` field tag. Rules before `dive` apply to the slice or map; rules after it apply to each element. Maps can use `keys` and `endkeys` to select key rules.
 
-`ASCIIAlnum` accepts empty input, so combine it with `required` or `min` if needed. `Hex` is nonempty and permits odd lengths and either letter case. `Slug` allows lowercase letters/digits and single internal hyphens, with no implicit length bound. Unicode length counts code points, not displayed characters. `Email` accepts some international addresses and local domains. URL checks do not perform network calls. These policies are explicit; they are not claims of full JSON Schema format support.
+### Values, bounds, and collections
+
+| Rule | Supported values | Behavior |
+|---|---|---|
+| `required` | Scalars, times, slices, maps, scalar pointers, struct pointers | Requires a nonempty string or slice, a nonzero number or Go time value, `true`, or a non-nil pointer or map. |
+| `min=N`, `max=N` | Numbers, strings, slices, maps | Inclusive numeric bounds or length bounds. |
+| `len=N` | Numbers, strings, slices, maps | Exact numeric value or length. |
+| `gt=N`, `gte=N`, `lt=N`, `lte=N` | Numbers, strings, slices, maps | Numeric or length comparison. |
+| `eq=value`, `ne=value` | Scalars, slices, maps | Exact string, boolean, or numeric comparison. Compares length for slices and maps. |
+| `oneof=a\|b\|c` | Strings | Exact match with one alternative. |
+| `eqfield=Name`, `nefield=Name` | Scalars, times | Compares values with a sibling field of the same type. Time comparisons use instants. |
+| `gtfield=Name`, `gtefield=Name`, `ltfield=Name`, `ltefield=Name` | Numbers, times | Compares numbers or time instants with a compatible sibling field. |
+| `eqcsfield=Path`, `necsfield=Path`, `gtcsfield=Path`, `gtecsfield=Path`, `ltcsfield=Path`, `ltecsfield=Path` | Times | Compares time instants through a typed struct or struct-pointer path. |
+| `finite` | `float64` | Rejects NaN and infinities. |
+| `unique` | Slices of `string`, `int`, `int64`, `time.Duration`, or `bool`; maps with scalar or scalar-pointer values | Requires distinct values. Map pointers compare their underlying values. Nil is distinct from a zero value. |
+| `dive` | Slices, maps | Applies the following rules to elements or map values. Nested structs use their own tags. |
+| `keys`, `endkeys` | Maps after `dive` | Applies the enclosed rules to map keys. Value rules follow `endkeys`. |
+| `omitempty` | Scalars, times, scalar pointers, slices, maps, struct pointers | Skips later checks for a zero scalar or nil pointer/slice/map. A non-nil scalar pointer is present, even when it points to zero. |
+| `omitzero` | Scalars, times, scalar pointers, slices, maps | Skips later checks for a zero scalar, a nil pointer, a pointer to a zero scalar, or an empty slice/map. |
+| `omitnil` | Supported values | Skips later checks for a nil pointer, slice, or map. Has no effect on value scalars or value structs. |
+| `-` | Fields | Skips the field, including nested checks. Use as the complete tag. |
+
+Here, scalars are `string`, `int`, `int64`, `time.Duration`, `float64`, and `bool`. Numbers are `int`, `int64`, `time.Duration`, and `float64`. Scalar pointers use the same value rules when non-nil.
+
+Times are `time.Time` and `*time.Time`. They support presence and omission controls, conditional presence, sibling comparisons, typed nested paths, and slice/map traversal. Presence uses comparison with Go's `time.Time{}` zero value. A zero instant with a non-UTC location can still be a nonzero Go value. A non-nil pointer is present even when it points to zero; `omitzero` also checks the pointed-to value.
+
+Time comparisons use `time.Time.Compare`. Equal instants compare equal across time zones. They preserve Go's monotonic-clock comparison behavior when both values contain monotonic readings. The rules `gt`, `gte`, `lt`, and `lte` without arguments compare against the current UTC wall time. Each rule samples the clock when it runs, so a result can change as time passes. Nil time pointers skip value rules; add `required` to require a pointer.
+
+Nested time paths use ordinary structs and struct pointers, such as `gtcsfield=Window.Start`. A nil referenced value or intermediate pointer fails equality and ordering checks; `necsfield` passes. Missing or incompatible paths fail generation. `eqfield` and the other sibling rules retain their documented nil-sibling policy. Time fields with `velo:"-"` can supply a comparison value. Times do not support literal bounds, `min`, `max`, `len`, `eq`, `ne`, uniqueness, time map keys, or named time aliases. Nested slices of time values or time pointers can use container checks without `dive`; their contents are checked only after `dive`.
+
+Duration bounds accept Go duration text, such as `min=500ms,max=2h`, or signed integer nanoseconds. Comparisons use exact integer nanoseconds. Sibling duration fields must have the same type. For models with duration checks, `DecodeJSON` selects the standard nanosecond option. Duration JSON values are signed integers without fractions or exponents.
+
+String length rules count Unicode code points and reject invalid UTF-8. They do not count displayed characters or normalize text. Length arguments must be nonnegative integers. All bounds are literal values.
+
+### Conditional presence
+
+These rules test the presence of a field when other fields match a condition.
+
+| Rule | Condition that activates the presence check |
+|---|---|
+| `required_if=Field value ...`, `excluded_if=Field value ...` | All field/value pairs match. |
+| `required_unless=Field value ...`, `excluded_unless=Field value ...` | No field/value pair matches. |
+| `required_with=Field ...`, `excluded_with=Field ...` | At least one named field is present. |
+| `required_with_all=Field ...`, `excluded_with_all=Field ...` | All named fields are present. |
+| `required_without=Field ...` | At least one named field is absent. |
+| `excluded_without=Field` | The named field is absent. This rule accepts one field. |
+| `required_without_all=Field ...`, `excluded_without_all=Field ...` | All named fields are absent. |
+| `skip_unless=Field value ...` | All field/value pairs match. This rule has the same presence check as `required_if`. It does not skip later rules. |
+
+An active `required_` rule requires a present value. An active `excluded_` rule requires an absent value. A nonzero scalar or time value, non-nil pointer, or non-nil slice/map is present. An empty non-nil slice/map is present for these conditional rules. The plain `required` rule still requires a nonempty slice. A value struct is present when any of its declared fields is nonzero, including fields with `velo:"-"`.
+
+Field names refer to the parent struct. Dot paths can cross ordinary structs and struct pointers, such as `required_if=Parent.Mode active`. A nil intermediate pointer makes the referenced field absent and prevents an equality match. Fields with `velo:"-"` can supply conditions. Rules after `dive` can refer to fields of the slice's parent struct.
+
+Put strings with spaces in single quotes: `required_if=Mode 'active user'`. Use `''` for an empty string. Boolean values must be `true` or `false`. Integer and duration comparisons use signed integer literals; durations use nanoseconds. Float comparisons use finite numeric literals. Slice/map comparisons accept a nonnegative length or `nil`. Pointer comparisons accept `nil` or a value of the underlying scalar type. For string pointers, `nil` matches both a nil pointer and the text `"nil"`. For boolean pointers, `nil` matches a nil pointer or `false`. These two cases follow the peer library. Numeric pointer checks against `nil` safely test pointer absence, including when the peer library would panic on a non-nil value.
+
+Generation rejects missing fields, map or index paths, unsupported types, malformed arguments, and repeated field names in `required_if`. The other pair rules permit repeated names, so `required_unless=Mode one Mode two` permits either value. Conditional checks run in tag order, including for nil target pointers. An earlier omission control can skip them.
+
+### Text and formats
+
+These rules apply to strings, including non-nil string pointers. The [helper table](#helper-functions) defines their exact acceptance and empty-input behavior.
+
+| Category | Rules |
+|---|---|
+| ASCII and Unicode characters | `ascii_alnum`, `alpha`, `alphanum`, `alphaunicode`, `alphanumunicode`, `ascii`, `printascii` |
+| Text representations | `hex`, `slug`, `number`, `numeric`, `boolean` |
+| Case | `lowercase`, `uppercase` |
+| Identifiers and dates | `uuid4`, `date`, `datetime` |
+| Addresses | `email`, `http_url`, `ipv4`, `ipv6` |
+
+String matching rules are case-sensitive:
+
+| Rule | Behavior |
+|---|---|
+| `contains=text`, `excludes=text` | Requires or forbids a literal substring. |
+| `containsany=chars`, `excludesall=chars` | Requires at least one, or forbids all, of the given Unicode characters. |
+| `startswith=text`, `endswith=text` | Requires a literal prefix or suffix. |
+| `startsnotwith=text`, `endsnotwith=text` | Forbids a literal prefix or suffix. |
+
+String matching arguments must be nonempty literal tag text. Arguments cannot contain commas, and `oneof` alternatives cannot contain `|`. There is no `0x2C` or `0x7C` parameter unescaping.
+
+See the [rule examples](examples/rules) for models that use these tags. Similar names do not imply full compatibility with go-playground/validator. For example, Velo's `required` rejects empty slices, and `AppendIssues` reports every failed rule on a field. See the [contract comparison](docs/validator-comparison.md).
+
+### Pointers and nested models
+
+Nil scalar and time pointers skip value rules. `required` checks pointer presence, so pointers to `0`, `false`, or `""` satisfy it. A `*int` with `velo:"required,min=0,max=130"` requires a value and accepts zero.
+
+Sibling comparisons use the underlying scalar values or time instants. A nil left pointer skips the comparison. A non-nil left value fails when the sibling pointer is nil. Both fields must have the same underlying scalar or time type.
+
+Omission controls take effect at their position in the tag. Earlier failures remain. Later rules, `dive`, and nested traversal are skipped when the control matches. For example, `omitempty,required,min=2` accepts an empty string; `required,omitempty,min=2` rejects it with `required`. A non-nil empty slice is still checked after `omitempty` or `omitnil`. It is skipped after `omitzero`. Ordinary value structs do not support `omitempty` or `omitzero`; times support both controls. Ordinary struct pointers do not support `omitzero`. Generation rejects unsupported assertions even when an omission control could skip their runtime checks.
+
+Nested ordinary value structs are always visited. Nested struct pointers are visited when non-nil; add `required` to require the pointer. Slices of structs require `dive`. Scalar pointer elements are also supported with `dive`.
+
+For example, `velo:"min=1,max=8,unique,dive,oneof=go|api|simd"` checks the slice length and uniqueness, then checks each string against the alternatives.
+
+### Maps
+
+Map keys can be `string`, `int`, `int64`, `time.Duration`, or `bool`. Values can be supported scalars, scalar pointers, times, ordinary structs, struct pointers, slices, or nested maps. Container checks use map length or nil state. An empty non-nil map satisfies `required`. Values are visited only after `dive`.
+
+For example, `velo:"min=1,dive,keys,min=1,endkeys,required"` checks the map length, then checks each key and value. `keys` must directly follow `dive` and must have a matching `endkeys`. With only key rules, struct values and non-nil struct pointers still use their own tags. Slice and map values need their own `dive` to visit their contents.
+
+`Validate` and `AppendIssues` visit keys in ascending order. Strings use Go string order. Integers and durations use numeric order. Boolean keys visit `false` before `true`. Key checks come before value checks for each entry. `Check` can use unsorted iteration because it returns only acceptance. Keys form JSON Pointer segments; `/` and `~` become `~1` and `~0`. A key error and a value error can share the same path. The methods do not change the map.
+
+Maps with `any` values support container checks, conditional presence, omission controls, and key-only validation. They do not support value `dive` assertions or `unique`. Those requests fail generation. Map index paths, unsupported key types, and `unique=Field` remain unsupported. The [map examples](examples/rules/maps.go) show nested traversal and scalar-pointer uniqueness.
+
+### Supported models and limits
+
+The generator supports ordinary structs, the scalar and time types listed above, slices, maps in the scope above, and pointers to scalars or structs. Nested models can be in the current package or an imported package. Imported rules are expanded into the caller's generated code. Imported models need no generated methods, and the generator does not write into dependencies. Regenerate callers when imported models or tags change.
+
+Generation fails for unsupported field types, rules, invalid bounds, or recursive models. The following features are not supported:
+
+- Embedded fields, type aliases, generics, and fixed arrays.
+- Pointers to pointers, slices, or maps.
+- Custom callbacks, rule registration, and regex tags.
+- JSON `inline`, `unknown`, and quoted-name tags.
+- Dot-imported models.
+
+Selected models must not already define `Check`, `Validate`, `ValidateAll`, `AppendIssues`, or `DecodeJSON` methods. Unsupported assertions are never silently skipped.
+
+## Generation workflow
+
+### Generate across files and packages
+
+The generation directive scans the current package. Models and nested structs can be in separate files. Velo selects package-level structs with `velo` field tags and writes one `velo.gen.go` per matching package. No file or type list is required.
+
+A `velo:""` or `velo:"-"` field tag can select an otherwise untagged wrapper. Untagged structs are validated when reached through a selected model. Packages without selected models need no output.
+
+To generate for a package tree directly:
+
+```sh
+go run github.com/happytoolin/velo/cmd/velogen ./...
+```
+
+Discovery follows the active Go build configuration, including `GOFLAGS`, `GOOS`, and `GOARCH`. Test files are excluded. Generation is limited to the main module or modules in the active workspace. Regenerate when models, imported models, tags, or build configuration change.
+
+The generator checks all selected packages before writing. It preserves handwritten files, leaves unchanged output in place, and removes its obsolete output when a package no longer has selected models.
+
+### Generator options
+
+Place flags before package patterns. With no package pattern, the generator uses the current package.
+
+| Flag | Purpose |
+|---|---|
+| `-check` | Reports missing, stale, or obsolete output without writing files. |
+| `-type Signup,Payload` | Selects named roots explicitly. Each name must exist in each selected package. |
+| `-output validation.gen.go` | Sets the output filename in each package. Default: `velo.gen.go`. |
+| `-runtime import/path` | Overrides the runtime import for a fork. Default: `github.com/happytoolin/velo`. |
+
+Keep one generated output file per package. See the [generation guide](docs/usage.md#generate-across-a-package-tree) for build selection.
+
+### Check generated files in CI
+
+Commit generated files with their models. Use this command to detect stale output:
+
+```sh
+go run github.com/happytoolin/velo/cmd/velogen -check ./...
+go test ./...
+```
+
+## Typed JSON boundary
+
+Generated methods validate Go values after decoding. For strict JSON input, use Go's `encoding/json/v2` package:
+
+```go
+var request *Signup
+if err := json.Unmarshal(body, &request, json.RejectUnknownMembers(true)); err != nil {
+    return err // Import json from encoding/json/v2.
+}
+return request.Validate()
+```
+
+The fresh pointer preserves a root `null` as nil, which the validator rejects. The explicit option rejects unknown fields. The parser's defaults reject duplicate names and invalid UTF-8.
+
+For a non-null object model, call the generated decoder directly:
+
+```go
+var request Signup
+if err := request.DecodeJSON(body); err != nil {
+    return err
+}
+return request.Validate()
+```
+
+`DecodeJSON` decodes a root `null` into a zero-value model. Use the pointer form above when a root `null` must remain nil.
+
+Native `required` checks a Go value, not JSON property presence. Decoding can map a missing or null scalar to zero. Scalar pointers preserve a supplied zero value, but both missing and null values decode to nil. Integer decoding follows the Go decoder rather than JSON Schema's mathematical integer rules. Use the schema API when these distinctions are part of your input contract.
 
 ## JSON Schema rules
 
 ### Supported subset
 
-Rules follow JSON Schema 2020-12 for the features below. This is not a complete dialect implementation.
+Velo supports the following subset of JSON Schema 2020-12. Unsupported keywords cause a compile error.
 
 | Keyword | Supported behavior |
 |---|---|
+| `$defs` | Named schemas for reuse. Every definition is checked at compile time, including unused definitions. |
+| `$ref` | Local JSON Pointer fragments such as `#/$defs/address`, including percent escapes. References can target the root, `$defs`, `properties`, or `items` schema locations. Sibling assertions also apply. |
 | Boolean schemas | `true` accepts any strict JSON value. `false` rejects every value. |
 | `type` | `object`, `array`, `string`, `number`, `integer`, `boolean`, `null`; or a nonempty array of distinct type names. |
 | `properties` | Named child schemas. Names compare after JSON decoding, with case preserved. |
@@ -300,7 +443,7 @@ Rules follow JSON Schema 2020-12 for the features below. This is not a complete 
 | `items` | One schema for every array element. Boolean schemas are allowed. |
 | `minimum`, `maximum` | Inclusive exact numeric bounds. |
 | `exclusiveMinimum`, `exclusiveMaximum` | Exclusive exact numeric bounds. Values must be numbers. |
-| `minLength`, `maxLength` | Unicode code-point counts after decoding escapes. Reuses `RuneLength`. |
+| `minLength`, `maxLength` | Unicode code-point counts after decoding escapes. |
 | `minItems`, `maxItems` | Array lengths. |
 | `minProperties`, `maxProperties` | Object member counts. |
 | `enum` | Scalar alternatives: string, number, boolean, or null. Exact numeric equality. An empty enum rejects everything. |
@@ -309,7 +452,25 @@ Length and count bounds must be nonnegative mathematical integers. Decimal spell
 
 The compiler accepts these annotations: `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, and `writeOnly`. They do not change acceptance. `$schema`, when present, must be `https://json-schema.org/draft/2020-12/schema`.
 
-**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$ref`, `$defs`, `$id`, composition and conditional rules, regex, `format`, `multipleOf`, `uniqueItems`, tuple arrays, and unevaluated-member rules. Schema-valued `additionalProperties` and object/array enum alternatives also cause compile errors. Unsupported assertions are rejected even below `items` or an optional property. The native format predicates have different contracts and are not substituted for JSON Schema formats.
+**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$id`, `$anchor`, `$dynamicRef`, composition and conditional rules, regex, `format`, `multipleOf`, `uniqueItems`, tuple arrays, and unevaluated-member rules. Schema-valued `additionalProperties` and object/array enum alternatives also cause compile errors. Unsupported assertions are rejected even below `items` or an optional property. The native format predicates have different contracts and are not substituted for JSON Schema formats.
+
+### Local references
+
+```json
+{
+  "$defs": {
+    "count": {"type": "integer", "minimum": 0}
+  },
+  "type": "object",
+  "properties": {
+    "quantity": {"$ref": "#/$defs/count", "maximum": 999}
+  }
+}
+```
+
+References never read files or use the network. Remote references, named anchors, missing targets, and targets outside supported schema locations cause a compile error. Recursive data schemas are supported through `properties` and `items`. A cycle made only of `$ref` edges is rejected because it does not advance into a child instance. Reference chains are limited to 256 edges.
+
+Reference assertions run before sibling assertions. Each schema keeps its own `additionalProperties` scope. Definitions do not declare properties. When a reference has assertion siblings, validation reads that value for each schema; it does not merge their rules. This can add work for large nested values. References with no assertion siblings use the normal streaming path.
 
 ### Exact numbers and strict input
 
@@ -327,7 +488,7 @@ Paths are JSON Pointers. Rules use the schema keyword, such as `type`, `minimum`
 
 The traversal order is fixed:
 
-1. Check a boolean schema or `type`. A type failure stops rules at that value.
+1. Apply `$ref`, if present, then check the sibling boolean schema or `type`. A type failure stops the remaining rules within that schema. Reference siblings remain independent.
 2. Check `enum`, then scalar bounds in keyword name order.
 3. Visit object members in input order, or array items in index order. An undeclared member of a closed object reports `additionalProperties` at the member path.
 4. Report missing properties in `required` array order, at the missing member path.
@@ -335,44 +496,68 @@ The traversal order is fixed:
 
 All failed applicable bounds can produce issues. Reordering object members can change which issue comes first. Reordering schema keyword members cannot. Once an issue limit is reached, further schema diagnostics stop, but syntax checking continues.
 
-See the [runnable API example](schema_test.go), [request corpus](testdata/schema-requests.json), and [measurements](docs/json-schema-baseline.md). The compiler has no Specout-specific behavior; Specout is one possible consumer.
+See the [API tests and example](schema_test.go), [request corpus](testdata/schema-requests.json), and [schema benchmarks](docs/json-schema-baseline.md).
 
-## Typed JSON boundary
+## Performance
 
-To decode into application structs, use Go's strict parser and then the generated methods:
+Velo's benchmarks separate validation of decoded values from complete decode-and-validate calls. The following request cases include strict JSON decoding and collection of all issues. Both validators return the same ordered paths and rules, use warmed validation state, and reuse the output buffer.
 
-```go
-var request *Signup
-if err := json.Unmarshal(body, &request, json.RejectUnknownMembers(true)); err != nil {
-    return err // Import json from encoding/json/v2.
-}
-return request.Validate()
-```
+| Valid request | Velo ns/op | go-playground ns/op | Speed ratio | Allocations: Velo / go-playground |
+|---|---:|---:|---:|---:|
+| Text, 12 fields | 976.5 | 2,791.0 | 2.86× | 1 / 13 |
+| Bounds, 13 fields | 956.9 | 2,269.0 | 2.37× | 1 / 22 |
+| Batch, 3 nested entries | 2,191.0 | 4,160.0 | 1.90× | 4 / 40 |
 
-The fresh pointer preserves a root `null` as nil, which the validator rejects. Unknown fields are rejected by the explicit option; duplicate names and invalid UTF-8 are rejected by the default parser settings. Native `required` checks a nonzero value, not JSON property presence. Decoding can map a missing or null scalar to zero. Choose the schema API when those states must differ; this version does not offer scalar-pointer rules. Integer decoding follows Go's decoder, not JSON Schema's mathematical integer semantics.
+These are medians of five 200 ms samples on **Apple M4, Go 1.27.1, darwin/arm64**, with `GOMAXPROCS=1`, measured on 26 September 2026. The comparison uses go-playground/validator v10.30.5. Across all nine valid, invalid, and mixed cases, Velo was 1.82–2.94× faster. These are synthetic workloads, not a general speed guarantee. Go-playground supports more features. See the [current full comparison](docs/current-comparison-2026-09-26.md) and [contract differences](docs/validator-comparison.md).
 
-## Examples and evidence
+With generated `DecodeJSON` and all-issue collection, the **median peer/Velo time ratio was 4.29× across 15 complete-request cases**. The standard decoder path measured 2.37× in the same run. Flat models gained most. Nested models use the standard decoder and showed little change. The generated path uses more memory on flat models. See the [generated JSON decoding report](docs/native-generated-json-decode-2026-09-26.md) for every case, allocations, and limits.
 
-[examples/README.md](examples/README.md) lists each runnable example, its output, and HTTP requests to try. The [usage guide](docs/usage.md) covers setup, generation, typed errors, buffer reuse, concurrency, and CI checks.
+A separate eight-field integer fixture measured generated `Check` at **2.365 ns/op with zero allocations** for valid input. That is validation alone. The measured optimization did not establish a gain for diagnostics or complete JSON requests. See the [before-and-after measurements](docs/integer-check-optimization.md).
 
-[examples/requests](examples/requests) includes signup, nested API payload, and configuration models. Their tests cover error order, error limits, nested paths, cross-field checks, malformed JSON, nil values, and concurrent reads. Benchmarks cover valid, invalid, and 25% invalid mixed inputs. They separate already-decoded validation from complete decode-and-validate calls.
+Further comparisons include checkout and partial-update requests, JSON Schema libraries, and alternatives to generation:
+
+| Report | Coverage |
+|---|---|
+| [Generated JSON decoding](docs/native-generated-json-decode-2026-09-26.md) | Complete native request speed, allocation cost, and strict decode checks. |
+| [Upstream rule matrix](docs/upstream-matrix.md) | Pinned go-playground input cases, core checks, support gaps, per-rule speed and allocations. |
+| [Performance log](docs/performance-log.md) | Kept, removed, and rejected speed changes from October 2026, with measured gains and costs. |
+| [Current Velo comparison](docs/current-comparison-2026-09-26.md) | Fresh native and schema request measurements, feature limits, and next steps. |
+| [Interactive comparison](docs/validation-comparison.html) | Charts and tables for the recorded measurements. |
+| [Consumer and schema comparison](docs/consumer-validation.md) | Request fixtures, go-playground, Tekuri v6.0.3, and GoJSONSchema v1.2.0. |
+| [Generation and runtime approaches](docs/validation-approaches.md) | Generated checks and alternative implementations, including preparation costs. |
+| [JSON Schema baseline](docs/json-schema-baseline.md) | Streaming validation, an ordered-tree reference, compilation, and allocation costs. |
+| [Native baseline](docs/baseline.md) | Decoded structs and complete native JSON requests. |
+| [Native format fast paths](docs/native-format-fastpaths.md) | Email, URL, IPv4, and short string checks on decoded structs. |
+| [Native check scan follow-up](docs/native-linear-checks.md) | Scan complexity, generated ASCII length checks, and text predicates. |
+
+The reports include contracts, medians, and reproduction steps. Run comparisons on your deployment hardware before using these numbers for capacity planning. Historical lab results remain separate in [docs/research](docs/research).
+
+## Examples
+
+Run these commands from a clone of the repository:
+
+| Example | Command | Covers |
+|---|---|---|
+| [Native structs](examples/native/main.go) | `go run ./examples/native` | Generated methods, sibling comparisons, and typed errors. |
+| [JSON Schema](examples/jsonschema/main.go) | `go run ./examples/jsonschema` | An embedded schema, exact numbers, arrays, and strict parsing. |
+| [HTTP handler](examples/http/main.go) | `go run ./examples/http` | Startup compilation, body limits, and JSON error responses. |
+
+The [example guide](examples/README.md) includes expected output and HTTP requests. The [rule catalog](examples/rules) and [consumer fixtures](examples/consumer) cover more tags, imported models, scalar pointers, checkout requests, and partial updates.
+
+## Development
+
+After changing generator source or models, regenerate before running checks:
 
 ```sh
+go generate ./...
+go run ./cmd/velogen -check ./...
+go test ./...
 go test -race ./...
 go vet ./...
-go test -run '^$' -fuzz '^FuzzPredicates$' -fuzztime=10s .
-go test -run '^$' -fuzz '^FuzzSignupParity$' -fuzztime=10s ./examples/requests
-GOMAXPROCS=1 go test -run '^$' -bench '^BenchmarkRequests' \
-  -benchmem -benchtime=200ms -count=5 -cpu=1 ./examples/requests
 ```
 
-The earlier [research report](docs/research/validator-study.html), its data, and the complete lab source archive are preserved in `docs/research`. Those numbers describe the lab, not this implementation. New measurements are recorded separately in [docs/baseline.md](docs/baseline.md).
+The [code map](docs/code-map.md) explains the generator, schema runtime, and upstream comparison files.
 
-## Next milestone
+The [CI workflow](.github/workflows/ci.yml) checks the root module and all three benchmark modules. It also checks generated output and runs bounded fuzz tests. Run correctness and fuzz checks separately from timing. See the [release checks](docs/release-checks.md) for recorded results and the benchmark reports for timing commands.
 
-1. Test both APIs with actual consumer models and review the rule contracts.
-2. Add schema features only with complete semantics and tests; local references are a possible next step.
-3. Compare complete requests and equivalent diagnostics with general schema libraries. The current schema benchmark compares streaming with a test-only tree reference.
-4. Add generated byte checks or SIMD only where complete-request measurements justify them. The new schema path uses portable safe Go. Existing native character predicates retain their measured SWAR checks.
-
-No production-readiness, full dialect support, or general speed multiplier is claimed.
+Before you start speed work, read the rules at the end of the [performance log](docs/performance-log.md).

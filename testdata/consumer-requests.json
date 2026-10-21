@@ -1,0 +1,375 @@
+[
+  {
+    "name": "Checkout",
+    "schema": {
+      "type": "object",
+      "$defs": {
+        "address": {
+          "type": "object",
+          "properties": {
+            "street": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "city": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "country": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 2
+            }
+          },
+          "required": [
+            "street",
+            "city",
+            "country"
+          ],
+          "additionalProperties": false
+        },
+        "line": {
+          "type": "object",
+          "properties": {
+            "sku": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            },
+            "quantity": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999
+            },
+            "price": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "sku",
+            "quantity",
+            "price"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "shipping": {
+          "$ref": "#/$defs/address"
+        },
+        "billing": {
+          "$ref": "#/$defs/address"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/line"
+          }
+        },
+        "discount": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "confirmed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "shipping",
+        "billing",
+        "items",
+        "confirmed"
+      ],
+      "additionalProperties": false
+    },
+    "valid": [
+      {
+        "id": "order-1",
+        "shipping": {
+          "street": "12 Main St",
+          "city": "London",
+          "country": "GB"
+        },
+        "billing": {
+          "street": "12 Main St",
+          "city": "London",
+          "country": "GB"
+        },
+        "items": [
+          {
+            "sku": "book",
+            "quantity": 2,
+            "price": 1299
+          },
+          {
+            "sku": "pen",
+            "quantity": 3,
+            "price": 149
+          }
+        ],
+        "discount": 0,
+        "confirmed": false
+      }
+    ],
+    "invalid": [
+      {
+        "id": "order-1",
+        "shipping": {
+          "street": "12 Main St",
+          "city": "",
+          "country": "GB"
+        },
+        "billing": {
+          "street": "12 Main St",
+          "city": "",
+          "country": "GB"
+        },
+        "items": [
+          {
+            "sku": "book",
+            "quantity": 2,
+            "price": 1299
+          },
+          {
+            "sku": "pen",
+            "quantity": 3,
+            "price": 149
+          }
+        ],
+        "discount": 0,
+        "confirmed": false
+      },
+      {
+        "id": "order-1",
+        "shipping": {
+          "street": "12 Main St",
+          "city": "London",
+          "country": "GB"
+        },
+        "billing": {
+          "street": "12 Main St",
+          "city": "London",
+          "country": "GB"
+        },
+        "items": [
+          {
+            "sku": "book",
+            "quantity": 0,
+            "price": 1299
+          },
+          {
+            "sku": "pen",
+            "quantity": 3,
+            "price": 149
+          }
+        ],
+        "discount": 0,
+        "confirmed": false
+      },
+      {
+        "id": "order-1",
+        "shipping": {
+          "street": "12 Main St",
+          "city": "London",
+          "country": "GB"
+        },
+        "billing": {
+          "street": "12 Main St",
+          "city": "London",
+          "country": "GB"
+        },
+        "items": [
+          {
+            "sku": "book",
+            "quantity": 2,
+            "price": 1299
+          },
+          {
+            "sku": "pen",
+            "quantity": 3,
+            "price": 149
+          }
+        ],
+        "discount": 101,
+        "confirmed": false
+      },
+      {
+        "id": "order-1",
+        "shipping": {
+          "street": "12 Main St",
+          "city": "London",
+          "country": "GB"
+        },
+        "billing": {
+          "street": "12 Main St",
+          "city": "London",
+          "country": "GB"
+        },
+        "items": [
+          {
+            "sku": "book",
+            "quantity": 2,
+            "price": 1299
+          },
+          {
+            "sku": "pen",
+            "quantity": 3,
+            "price": 149
+          }
+        ],
+        "discount": 0,
+        "confirmed": null
+      },
+      {
+        "id": "order-1",
+        "shipping": null,
+        "billing": {
+          "street": "12 Main St",
+          "city": "London",
+          "country": "GB"
+        },
+        "items": [
+          {
+            "sku": "book",
+            "quantity": 2,
+            "price": 1299
+          },
+          {
+            "sku": "pen",
+            "quantity": 3,
+            "price": 149
+          }
+        ],
+        "discount": 0,
+        "confirmed": false
+      },
+      {
+        "id": "",
+        "shipping": {
+          "street": "12 Main St",
+          "city": "London",
+          "country": "GBR"
+        },
+        "billing": {
+          "street": "12 Main St",
+          "city": "London",
+          "country": "GBR"
+        },
+        "items": [
+          {
+            "sku": "book",
+            "quantity": 2,
+            "price": 1299
+          },
+          {
+            "sku": "pen",
+            "quantity": 3,
+            "price": -1
+          }
+        ],
+        "discount": 0,
+        "confirmed": false
+      }
+    ]
+  },
+  {
+    "name": "Patch",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "age": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 130
+        },
+        "budget": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "ratio": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "valid": [
+      {
+        "name": "Ada",
+        "age": 0,
+        "budget": 500000,
+        "ratio": 0.5,
+        "enabled": false
+      },
+      {},
+      {
+        "name": null,
+        "age": null,
+        "budget": null,
+        "ratio": null,
+        "enabled": null
+      }
+    ],
+    "invalid": [
+      {
+        "name": "x"
+      },
+      {
+        "age": -1
+      },
+      {
+        "budget": -1
+      },
+      {
+        "ratio": 1.1
+      },
+      {
+        "name": "x",
+        "age": 131,
+        "budget": -1,
+        "ratio": -0.1
+      }
+    ]
+  }
+]

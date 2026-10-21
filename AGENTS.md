@@ -7,4 +7,6 @@
 - Unsupported generation features must return an error. Never silently skip an assertion.
 - Run `go test ./...`, `go test -race ./...`, and `go vet ./...` for behavior changes.
 - Keep correctness/fuzz runs separate from timing. Record new benchmarks separately from docs/research.
+- Keep raw benchmark logs, coverage profiles, and check logs out of git. Record each speed result as one row in docs/performance-log.md.
+- Keep a speed change only if a repeat run confirms the gain and a request workload does not get slower.
 - Do not add unsafe access, runtime reflection, or SIMD merely for expected speed. Require a measured workload and keep a portable path.

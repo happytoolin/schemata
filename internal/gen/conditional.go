@@ -1,0 +1,232 @@
+package gen
+
+import (
+	"fmt"
+	"go/ast"
+	"math"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+func conditionalRule(name string) bool {
+	return slices.Contains([]string{
+		"required_if", "required_unless", "required_with", "required_with_all", "required_without", "required_without_all",
+		"excluded_if", "excluded_unless", "excluded_with", "excluded_with_all", "excluded_without", "excluded_without_all", "skip_unless",
+	}, name)
+}
+
+func conditionalParams(text string) ([]string, error) {
+	var params []string
+	for text = strings.TrimSpace(text); text != ""; text = strings.TrimSpace(text) {
+		if text[0] == '\'' {
+			end := strings.IndexByte(text[1:], '\'')
+			if end < 0 {
+				return nil, fmt.Errorf("unterminated conditional value")
+			}
+			params = append(params, text[1:1+end])
+			text = text[2+end:]
+			if text != "" && !strings.ContainsRune(" \t\r\n", rune(text[0])) {
+				return nil, fmt.Errorf("conditional values must be separated by whitespace")
+			}
+		} else {
+			end := strings.IndexAny(text, " \t\r\n")
+			if end < 0 {
+				end = len(text)
+			}
+			param := text[:end]
+			if strings.ContainsRune(param, '\'') {
+				return nil, fmt.Errorf("conditional quotes must enclose a complete value")
+			}
+			params = append(params, param)
+			text = text[end:]
+		}
+	}
+	if len(params) == 0 {
+		return nil, fmt.Errorf("conditional rule needs fields or field/value pairs")
+	}
+	return params, nil
+}
+
+func (g *generator) conditionalCondition(r rule, typ ast.Expr, expr string, parent model, parentExpr string) (string, error) {
+	params, err := conditionalParams(r.value)
+	if err != nil {
+		return "", err
+	}
+	paired := r.name == "required_if" || r.name == "excluded_if" || r.name == "required_unless" || r.name == "excluded_unless" || r.name == "skip_unless"
+	if paired && len(params)%2 != 0 {
+		return "", fmt.Errorf("%s needs field/value pairs", r.name)
+	}
+	if r.name == "excluded_without" && len(params) != 1 {
+		return "", fmt.Errorf("excluded_without supports exactly one field")
+	}
+	var parts []string
+	seen := map[string]bool{}
+	for i := 0; i < len(params); i++ {
+		name := params[i]
+		if r.name == "required_if" && seen[name] {
+			return "", fmt.Errorf("duplicate conditional field %s", name)
+		}
+		seen[name] = true
+		fieldType, fieldExpr, guard, err := g.conditionalField(parent, parentExpr, name)
+		if err != nil {
+			return "", err
+		}
+		var part string
+		if paired {
+			i++
+			part, err = conditionalValue(fieldType, fieldExpr, params[i])
+		} else {
+			part, err = g.conditionalPresence(fieldType, fieldExpr, nil)
+		}
+		if err != nil {
+			return "", err
+		}
+		if guard != "" {
+			part = "(" + guard + ") && (" + part + ")"
+		}
+		if r.name == "required_unless" || r.name == "excluded_unless" || strings.Contains(r.name, "without") {
+			part = "!(" + part + ")"
+		}
+		parts = append(parts, "("+part+")")
+	}
+	join := " && "
+	if r.name == "required_with" || r.name == "excluded_with" || r.name == "required_without" {
+		join = " || "
+	}
+	trigger := strings.Join(parts, join)
+	present, err := g.conditionalPresence(typ, expr, nil)
+	if err != nil {
+		return "", err
+	}
+	if strings.HasPrefix(r.name, "excluded_") {
+		present = "!(" + present + ")"
+	}
+	return "!(" + trigger + ") || (" + present + ")", nil
+}
+
+func (g *generator) conditionalField(parent model, expr, path string) (ast.Expr, string, string, error) {
+	var guards []string
+	parts := strings.Split(path, ".")
+	var typ ast.Expr
+	for i, name := range parts {
+		if parent.err != nil {
+			return nil, "", "", parent.err
+		}
+		index := slices.IndexFunc(parent.contextFields, func(f field) bool { return f.name == name })
+		if index < 0 || name == "" || expr == "" {
+			return nil, "", "", fmt.Errorf("unknown conditional field %q", path)
+		}
+		var err error
+		typ, err = g.qualify(parent.contextFields[index].typ, parent)
+		if err != nil {
+			return nil, "", "", err
+		}
+		expr += "." + name
+		if i == len(parts)-1 {
+			break
+		}
+		if pointer, ok := typ.(*ast.StarExpr); ok {
+			guards = append(guards, expr+" != nil")
+			typ = pointer.X
+		}
+		var ok bool
+		parent, ok = g.models[kind(typ)]
+		if !ok {
+			return nil, "", "", fmt.Errorf("conditional path %q needs ordinary structs", path)
+		}
+	}
+	return typ, expr, strings.Join(guards, " && "), nil
+}
+
+func (g *generator) conditionalPresence(typ ast.Expr, expr string, stack []string) (string, error) {
+	switch kind(typ) {
+	case "string":
+		return expr + ` != ""`, nil
+	case "bool":
+		return expr, nil
+	case "int", "int64", "time.Duration", "float64":
+		return expr + " != 0", nil
+	case "time.Time":
+		g.needsTime = true
+		return expr + " != (time.Time{})", nil
+	case "slice", "map", "pointer":
+		return expr + " != nil", nil
+	}
+	name := kind(typ)
+	m, ok := g.models[name]
+	if !ok {
+		return "", fmt.Errorf("unsupported conditional field type %s", name)
+	}
+	if m.err != nil {
+		return "", m.err
+	}
+	if slices.Contains(stack, name) {
+		return "", fmt.Errorf("recursive conditional value %s", name)
+	}
+	var parts []string
+	for _, f := range m.contextFields {
+		fieldType, err := g.qualify(f.typ, m)
+		if err != nil {
+			return "", err
+		}
+		part, err := g.conditionalPresence(fieldType, expr+"."+f.name, append(stack, name))
+		if err != nil {
+			return "", err
+		}
+		parts = append(parts, "("+part+")")
+	}
+	if len(parts) == 0 {
+		return "false", nil
+	}
+	return strings.Join(parts, " || "), nil
+}
+
+func conditionalValue(typ ast.Expr, expr, text string) (string, error) {
+	guard := ""
+	if pointer, ok := typ.(*ast.StarExpr); ok {
+		if text == "nil" {
+			if kind(pointer.X) == "string" {
+				return expr + " == nil || (*" + expr + `) == "nil"`, nil
+			}
+			if kind(pointer.X) == "bool" {
+				return expr + " == nil || !(*" + expr + ")", nil
+			}
+			return expr + " == nil", nil
+		}
+		guard = expr + " != nil && "
+		expr, typ = "(*"+expr+")", pointer.X
+	}
+	var literal string
+	switch kind(typ) {
+	case "string":
+		literal = strconv.Quote(text)
+	case "bool":
+		if text != "true" && text != "false" {
+			return "", fmt.Errorf("conditional boolean value must be true or false")
+		}
+		literal = text
+	case "int", "int64", "time.Duration", "slice", "map":
+		collection := kind(typ) == "slice" || kind(typ) == "map"
+		if collection && text == "nil" {
+			return expr + " == nil", nil
+		}
+		value, err := strconv.ParseInt(text, 0, 64)
+		if err != nil || collection && value < 0 {
+			return "", fmt.Errorf("invalid conditional integer value %q", text)
+		}
+		literal = strconv.FormatInt(value, 10)
+		if collection {
+			expr = "len(" + expr + ")"
+		}
+	case "float64":
+		value, err := strconv.ParseFloat(text, 64)
+		if err != nil || math.IsNaN(value) || math.IsInf(value, 0) {
+			return "", fmt.Errorf("invalid conditional float value %q", text)
+		}
+		literal = strconv.FormatFloat(value, 'g', -1, 64)
+	default:
+		return "", fmt.Errorf("conditional equality needs a supported scalar, slice, or nil pointer")
+	}
+	return guard + expr + " == " + literal, nil
+}

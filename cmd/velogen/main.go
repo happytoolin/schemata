@@ -28,7 +28,6 @@ func main() {
 
 func run(args []string) error {
 	flags := flag.NewFlagSet("velogen", flag.ContinueOnError)
-	input := flags.String("input", "", "read only this Go file (legacy mode)")
 	types := flags.String("type", "", "optional comma-separated struct names; default: structs with velo tags")
 	output := flags.String("output", "velo.gen.go", "generated filename in each package")
 	runtimeImport := flags.String("runtime", "github.com/happytoolin/velo", "import path of the Velo runtime")
@@ -47,66 +46,50 @@ func run(args []string) error {
 		}
 	}
 	var changes []change
-	if *input != "" {
-		if flags.NArg() != 0 {
-			return fmt.Errorf("-input cannot be combined with package patterns")
+	if filepath.Base(*output) != *output || !strings.HasSuffix(*output, ".go") ||
+		strings.HasSuffix(*output, "_test.go") || strings.HasPrefix(*output, ".") || strings.HasPrefix(*output, "_") {
+		return fmt.Errorf("-output must be a non-test Go filename")
+	}
+	patterns := flags.Args()
+	if len(patterns) == 0 {
+		patterns = []string{"."}
+	}
+	packages, err := listPackages(patterns)
+	if err != nil {
+		return err
+	}
+	cache := map[string]map[string][]byte{}
+	loader := func(path string) (map[string][]byte, error) {
+		if src, ok := cache[path]; ok {
+			return src, nil
 		}
-		in, err := filepath.Abs(*input)
+		deps, err := listPackages([]string{path})
+		if err != nil {
+			return nil, err
+		}
+		if len(deps) != 1 {
+			return nil, fmt.Errorf("expected one imported package: %s", path)
+		}
+		src, err := packageSources(deps[0], "")
+		if err == nil {
+			cache[path] = src
+		}
+		return src, err
+	}
+	for _, pkg := range packages {
+		if pkg.Module == nil || !pkg.Module.Main {
+			return fmt.Errorf("%s: generation is restricted to the main module or workspace modules", pkg.ImportPath)
+		}
+		out := filepath.Join(pkg.Dir, *output)
+		sources, err := packageSources(pkg, out)
 		if err != nil {
 			return err
 		}
-		out, err := filepath.Abs(*output)
+		code, err := gen.GeneratePackage(sources, names, *runtimeImport, loader)
 		if err != nil {
-			return err
-		}
-		if in == out {
-			return fmt.Errorf("input and output must be different files")
-		}
-		src, err := os.ReadFile(in)
-		if err != nil {
-			return err
-		}
-		code, err := gen.GenerateFiles(map[string][]byte{in: src}, names, *runtimeImport)
-		if err != nil {
-			return err
+			return fmt.Errorf("%s: %w", pkg.ImportPath, err)
 		}
 		changes = append(changes, change{out, code})
-	} else {
-		if filepath.Base(*output) != *output || !strings.HasSuffix(*output, ".go") ||
-			strings.HasSuffix(*output, "_test.go") || strings.HasPrefix(*output, ".") || strings.HasPrefix(*output, "_") {
-			return fmt.Errorf("-output must be a non-test Go filename in package mode")
-		}
-		patterns := flags.Args()
-		if len(patterns) == 0 {
-			patterns = []string{"."}
-		}
-		packages, err := listPackages(patterns)
-		if err != nil {
-			return err
-		}
-		for _, pkg := range packages {
-			if pkg.Module == nil || !pkg.Module.Main {
-				return fmt.Errorf("%s: generation is restricted to the main module or workspace modules", pkg.ImportPath)
-			}
-			out := filepath.Join(pkg.Dir, *output)
-			sources := map[string][]byte{}
-			for _, name := range append(pkg.GoFiles, pkg.CgoFiles...) {
-				path := filepath.Join(pkg.Dir, name)
-				src, err := os.ReadFile(path)
-				if err != nil {
-					return err
-				}
-				if path == out && bytes.HasPrefix(src, []byte(generatedHeader)) {
-					continue
-				}
-				sources[path] = src
-			}
-			code, err := gen.GenerateFiles(sources, names, *runtimeImport)
-			if err != nil {
-				return fmt.Errorf("%s: %w", pkg.ImportPath, err)
-			}
-			changes = append(changes, change{out, code})
-		}
 	}
 
 	// Check every package and destination before changing any generated file.
@@ -140,6 +123,22 @@ type goPackage struct {
 	Dir, ImportPath   string
 	GoFiles, CgoFiles []string
 	Module            *struct{ Main bool }
+}
+
+func packageSources(pkg goPackage, output string) (map[string][]byte, error) {
+	sources := map[string][]byte{}
+	for _, name := range append(pkg.GoFiles, pkg.CgoFiles...) {
+		path := filepath.Join(pkg.Dir, name)
+		src, err := os.ReadFile(path)
+		if err != nil {
+			return nil, err
+		}
+		if (output == "" || path == output) && bytes.HasPrefix(src, []byte(generatedHeader)) {
+			continue
+		}
+		sources[path] = src
+	}
+	return sources, nil
 }
 
 func listPackages(patterns []string) ([]goPackage, error) {

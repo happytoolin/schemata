@@ -27,6 +27,9 @@ func mustCompile(t testing.TB, text string) *Schema {
 func assertJSONModes(t testing.TB, s *Schema, body []byte, valid bool) []Issue {
 	t.Helper()
 	issues := s.AppendIssues(nil, body, 0)
+	if all := s.ValidateAllJSON(body); !slices.Equal(all, issues) {
+		t.Fatalf("ValidateAllJSON: got %v; want %v", all, issues)
+	}
 	err := s.ValidateJSON(body)
 	if s.CheckJSON(body) != valid || (err == nil) != valid || (len(issues) == 0) != valid {
 		t.Fatalf("body %q: want valid=%v; error=%v, issues=%v", body, valid, err, issues)
@@ -114,7 +117,7 @@ func TestSchemaCompileRejects(t *testing.T) {
 			t.Errorf("compiled invalid schema %q: %v", raw, s)
 		}
 	}
-	for _, keyword := range []string{"$ref", "$defs", "$id", "$anchor", "$dynamicRef", "$vocabulary", "pattern", "patternProperties", "format", "multipleOf", "const", "uniqueItems", "prefixItems", "contains", "minContains", "maxContains", "allOf", "anyOf", "oneOf", "not", "if", "then", "else", "dependentSchemas", "dependentRequired", "unevaluatedProperties", "unevaluatedItems", "propertyNames", "nullable", "minLenght"} {
+	for _, keyword := range []string{"$id", "$anchor", "$dynamicRef", "$vocabulary", "pattern", "patternProperties", "format", "multipleOf", "const", "uniqueItems", "prefixItems", "contains", "minContains", "maxContains", "allOf", "anyOf", "oneOf", "not", "if", "then", "else", "dependentSchemas", "dependentRequired", "unevaluatedProperties", "unevaluatedItems", "propertyNames", "nullable", "minLenght"} {
 		for _, raw := range []string{fmt.Sprintf(`{%q:false}`, keyword), fmt.Sprintf(`{"items":{%q:false}}`, keyword)} {
 			if _, err := Compile([]byte(raw)); err == nil || !strings.Contains(err.Error(), keyword) {
 				t.Errorf("unsupported assertion not rejected: %s: %v", raw, err)
@@ -333,6 +336,9 @@ func TestJSONSchemaSuite(t *testing.T) {
 }
 
 func FuzzCompile(f *testing.F) {
+	f.Add([]byte(referenceFixture))
+	f.Add([]byte(`{"$ref":"#"}`))
+	f.Add([]byte(`{"$defs":{"n":{"type":"integer"}},"$ref":"#/$defs/n"}`))
 	for _, raw := range []string{`true`, `{"type":"integer","minimum":0.1}`, `{"enum":[true,1,"x",null]}`, `{"required":[null]}`, `{"properties":{"x":false}}`} {
 		f.Add([]byte(raw))
 	}

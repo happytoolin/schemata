@@ -127,6 +127,46 @@ func TestComparisonKinds(t *testing.T) {
 	}
 }
 
+var textCheckResult bool
+
+func BenchmarkTextCheck(b *testing.B) {
+	valid := Text{
+		Alpha: "Kamran", Alphanum: "User123", Unicode: "Émilie", UnicodeNum: "東京１２",
+		ASCII: "plain text", Printable: "Hello, world!", Digits: "00123456789",
+		Decimal: "-12345.67", Boolean: "True", Lower: "lower-case-123",
+		Upper: "UPPER-CASE-123", Code: "ABCD1234",
+	}
+	invalidNumeric := valid
+	invalidNumeric.Decimal = "-12345.67x"
+	invalidAlpha := valid
+	invalidAlpha.Alpha = "Kamran1"
+	invalidLower := valid
+	invalidLower.Lower = "Lower-case-123"
+	invalidUpper := valid
+	invalidUpper.Upper = "UPPER-CASE-123x"
+	for _, tc := range []struct {
+		name  string
+		value Text
+		want  bool
+	}{
+		{"valid", valid, true},
+		{"invalid-alpha", invalidAlpha, false},
+		{"invalid-numeric", invalidNumeric, false},
+		{"invalid-lower", invalidLower, false},
+		{"invalid-upper", invalidUpper, false},
+	} {
+		if got := tc.value.Check(); got != tc.want {
+			b.Fatalf("%s: Check()=%t, want %t", tc.name, got, tc.want)
+		}
+		b.Run(tc.name, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				textCheckResult = tc.value.Check()
+			}
+		})
+	}
+}
+
 func FuzzComparisonModes(f *testing.F) {
 	f.Add("é🙂", int64(9007199254740993), 1.5, true)
 	f.Add("\xff", int64(-1), 0.0, false)

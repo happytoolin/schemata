@@ -77,15 +77,17 @@ func evaluateReference(s *Schema, body []byte, r *jsonResult) {
 			return
 		}
 	}
-	path := ""
-	if e, ok := errors.AsType[*jsontext.SyntacticError](err); ok {
-		path = string(e.JSONPointer)
-	}
-	r.add(path, "json")
+	r.add(jsonErrorPath(body), "json")
 }
 
 func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) {
 	if n == nil || r.full() {
+		return
+	}
+	if n.ref != nil {
+		walkReference(n.ref, v, r, path)
+	}
+	if r.full() {
 		return
 	}
 	if n.reject {

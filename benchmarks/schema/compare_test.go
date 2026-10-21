@@ -1,0 +1,356 @@
+package compare
+
+import (
+	"bytes"
+	"cmp"
+	legacy "encoding/json" // Both external libraries use Number as their exact-number input type.
+	"encoding/json/jsontext"
+	json "encoding/json/v2"
+	"errors"
+	"os"
+	"slices"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/happytoolin/velo"
+	tekuri "github.com/santhosh-tekuri/jsonschema/v6"
+	"github.com/santhosh-tekuri/jsonschema/v6/kind"
+	xeipuuv "github.com/xeipuuv/gojsonschema"
+)
+
+type workload struct {
+	Name    string           `json:"name"`
+	Schema  jsontext.Value   `json:"schema"`
+	Valid   []jsontext.Value `json:"valid"`
+	Invalid []jsontext.Value `json:"invalid"`
+}
+
+func corpus(tb testing.TB) []workload {
+	tb.Helper()
+	var all []workload
+	for _, file := range []string{"../../testdata/schema-requests.json", "../../testdata/consumer-requests.json"} {
+		data, err := os.ReadFile(file)
+		if err != nil {
+			tb.Fatal(err)
+		}
+		var rows []workload
+		if err := json.Unmarshal(data, &rows); err != nil {
+			tb.Fatal(err)
+		}
+		all = append(all, rows...)
+	}
+	return all
+}
+
+var exactNumbers = json.WithUnmarshalers(json.UnmarshalFromFunc(func(d *jsontext.Decoder, v *any) error {
+	if d.PeekKind() != '0' {
+		return errors.ErrUnsupported
+	}
+	raw, err := d.ReadValue()
+	if err == nil {
+		*v = legacy.Number(string(raw))
+	}
+	return err
+}))
+
+func decode(body []byte) (any, error) {
+	var value any
+	err := json.Unmarshal(body, &value, exactNumbers)
+	return value, err
+}
+
+type engines struct {
+	velo    *velo.Schema
+	tekuri  *tekuri.Schema
+	xeipuuv *xeipuuv.Schema
+}
+
+func compile(tb testing.TB, raw []byte) engines {
+	tb.Helper()
+	v, err := velo.Compile(raw)
+	if err != nil {
+		tb.Fatal(err)
+	}
+	value, err := decode(raw)
+	if err != nil {
+		tb.Fatal(err)
+	}
+	c := tekuri.NewCompiler()
+	c.DefaultDraft(tekuri.Draft2020)
+	if err := c.AddResource("https://bench.example/schema", value); err != nil {
+		tb.Fatal(err)
+	}
+	t, err := c.Compile("https://bench.example/schema")
+	if err != nil {
+		tb.Fatal(err)
+	}
+	// These fixtures use only assertions shared with draft 7. $defs is an
+	// addressable container; none of the shared fixtures has $ref siblings.
+	loader := xeipuuv.NewSchemaLoader()
+	loader.AutoDetect = false
+	loader.Draft = xeipuuv.Draft7
+	x, err := loader.Compile(xeipuuv.NewRawLoader(value))
+	if err != nil {
+		tb.Fatal(err)
+	}
+	return engines{v, t, x}
+}
+
+func child(path, name string) string {
+	return path + "/" + strings.ReplaceAll(strings.ReplaceAll(name, "~", "~0"), "/", "~1")
+}
+func pointer(parts []string) string {
+	path := ""
+	for _, part := range parts {
+		path = child(path, part)
+	}
+	return path
+}
+func sortIssues(dst []velo.Issue) []velo.Issue {
+	slices.SortFunc(dst, func(a, b velo.Issue) int {
+		return cmp.Or(strings.Compare(a.Path, b.Path), strings.Compare(a.Rule, b.Rule))
+	})
+	return dst
+}
+
+func tekuriIssues(dst []velo.Issue, err error) []velo.Issue {
+	if err == nil {
+		return dst
+	}
+	e, ok := errors.AsType[*tekuri.ValidationError](err)
+	if !ok {
+		panic(err)
+	}
+	if len(e.Causes) > 0 {
+		for _, cause := range e.Causes {
+			dst = tekuriIssues(dst, cause)
+		}
+		return dst
+	}
+	path := pointer(e.InstanceLocation)
+	switch k := e.ErrorKind.(type) {
+	case *kind.Required:
+		for _, name := range k.Missing {
+			dst = append(dst, velo.Issue{Path: child(path, name), Rule: "required"})
+		}
+	case *kind.AdditionalProperties:
+		for _, name := range k.Properties {
+			dst = append(dst, velo.Issue{Path: child(path, name), Rule: "additionalProperties"})
+		}
+	case *kind.FalseSchema:
+		dst = append(dst, velo.Issue{Path: path, Rule: "false"})
+	default:
+		keys := e.ErrorKind.KeywordPath()
+		if len(keys) != 1 {
+			panic("unhandled schema diagnostic")
+		}
+		dst = append(dst, velo.Issue{Path: path, Rule: keys[0]})
+	}
+	return dst
+}
+
+var keywords = map[string]string{
+	"invalid_type": "type", "enum": "enum", "false": "false", "required": "required", "additional_property_not_allowed": "additionalProperties",
+	"number_gte": "minimum", "number_lte": "maximum", "number_gt": "exclusiveMinimum", "number_lt": "exclusiveMaximum",
+	"string_gte": "minLength", "string_lte": "maxLength", "array_min_items": "minItems", "array_max_items": "maxItems",
+	"array_min_properties": "minProperties", "array_max_properties": "maxProperties",
+}
+
+func xeipuuvIssues(dst []velo.Issue, result *xeipuuv.Result) []velo.Issue {
+	for _, e := range result.Errors() {
+		// Fixture field names never contain slash, tilde, or dot. gojsonschema's
+		// public context API exposes a delimited string, not path segments.
+		path := strings.TrimPrefix(e.Context().String("/"), "(root)")
+		rule, ok := keywords[e.Type()]
+		if !ok {
+			panic("unhandled diagnostic: " + e.Type())
+		}
+		if rule == "required" || rule == "additionalProperties" {
+			path = child(path, e.Details()["property"].(string))
+		}
+		dst = append(dst, velo.Issue{Path: path, Rule: rule})
+	}
+	return dst
+}
+
+func (e engines) issues(engine string, body []byte, dst []velo.Issue) []velo.Issue {
+	if engine == "Velo" {
+		return sortIssues(e.velo.AppendIssues(dst, body, 0))
+	}
+	value, err := decode(body)
+	if err != nil {
+		path := ""
+		d := jsontext.NewDecoder(bytes.NewReader(body))
+		for {
+			_, err := d.ReadToken()
+			if err == nil {
+				continue
+			}
+			if syntax, ok := errors.AsType[*jsontext.SyntacticError](err); ok {
+				path = string(syntax.JSONPointer)
+			}
+			break
+		}
+		return append(dst, velo.Issue{Path: path, Rule: "json"})
+	}
+	if engine == "Tekuri" {
+		return sortIssues(tekuriIssues(dst, e.tekuri.Validate(value)))
+	}
+	result, err := e.xeipuuv.Validate(xeipuuv.NewRawLoader(value))
+	if err != nil {
+		panic(err)
+	}
+	return sortIssues(xeipuuvIssues(dst, result))
+}
+
+func TestEquivalentRequests(t *testing.T) {
+	for _, w := range corpus(t) {
+		t.Run(w.Name, func(t *testing.T) {
+			e := compile(t, w.Schema)
+			for i, body := range append(slices.Clone(w.Valid), w.Invalid...) {
+				want := e.issues("Velo", body, nil)
+				if (len(want) == 0) != (i < len(w.Valid)) {
+					t.Fatal("fixture acceptance", i, want)
+				}
+				for _, engine := range []string{"Tekuri", "GoJSONSchema"} {
+					if got := e.issues(engine, body, nil); !slices.Equal(got, want) {
+						t.Fatalf("%s/%d: got %v; want %v", engine, i, got, want)
+					}
+				}
+			}
+		})
+	}
+}
+
+func TestExactNumbersAndStrictBoundary(t *testing.T) {
+	e := compile(t, []byte(`{"type":"object","properties":{"n":{"type":"integer","minimum":9007199254740993}},"required":["n"],"additionalProperties":false}`))
+	for _, body := range []string{`{"n":9007199254740993}`, `{"n":9007199254740992}`, `{"n":9007199254740993.0}`, `{"n":0.1}`, `{"n":1,"n":2}`, `{"n":1,"x":"\ud800"}`, `{"n":1} null`, "{\"n\":\"\xff\"}", `{"n":1,"x":[1,]}`, `{}`} {
+		want := e.issues("Velo", []byte(body), nil)
+		for _, engine := range []string{"Tekuri", "GoJSONSchema"} {
+			if got := e.issues(engine, []byte(body), nil); !slices.Equal(got, want) {
+				t.Fatalf("%s %s: got %v; want %v", engine, body, got, want)
+			}
+		}
+	}
+}
+
+// Fuzz acceptance on arbitrary JSON. Full diagnostic comparison is tested on
+// the shared corpus: validators differ in enum/type error suppression.
+func FuzzEquivalentRequests(f *testing.F) {
+	w := corpus(f)[0]
+	e := compile(f, w.Schema)
+	for _, body := range append(slices.Clone(w.Valid), w.Invalid...) {
+		f.Add([]byte(body))
+	}
+	f.Fuzz(func(t *testing.T, body []byte) {
+		if len(body) > 4096 {
+			t.Skip()
+		}
+		value, err := decode(body)
+		// External libraries materialize large powers for numeric comparisons.
+		// Keep arbitrary exponent attacks outside this differential fuzz run.
+		if !boundedNumbers(value) {
+			t.Skip()
+		}
+		want := e.velo.CheckJSON(body)
+		if err != nil {
+			if want {
+				t.Fatal("strict decode mismatch")
+			}
+			return
+		}
+		if got := e.tekuri.Validate(value) == nil; got != want {
+			t.Fatal("Tekuri acceptance", string(body))
+		}
+		result, err := e.xeipuuv.Validate(xeipuuv.NewRawLoader(value))
+		if err != nil || result.Valid() != want {
+			t.Fatal("GoJSONSchema acceptance", string(body), err)
+		}
+	})
+}
+
+func boundedNumbers(value any) bool {
+	switch value := value.(type) {
+	case legacy.Number:
+		text := string(value)
+		if len(text) > 128 {
+			return false
+		}
+		if i := strings.IndexAny(text, "eE"); i >= 0 {
+			exponent, err := strconv.Atoi(text[i+1:])
+			return err == nil && exponent >= -100 && exponent <= 100
+		}
+	case []any:
+		for _, v := range value {
+			if !boundedNumbers(v) {
+				return false
+			}
+		}
+	case map[string]any:
+		for _, v := range value {
+			if !boundedNumbers(v) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+var sink []velo.Issue
+
+func BenchmarkSchemaLibraries(b *testing.B) {
+	for _, w := range corpus(b) {
+		e := compile(b, w.Schema)
+		for _, state := range []string{"valid", "invalid", "mixed"} {
+			raw := make([][]byte, 16)
+			for i := range raw {
+				raw[i] = w.Valid[i%len(w.Valid)]
+				if state == "invalid" {
+					raw[i] = w.Invalid[i%len(w.Invalid)]
+				}
+				if state == "mixed" && i%4 == 0 {
+					raw[i] = w.Invalid[(i/4)%len(w.Invalid)]
+				}
+				want := e.issues("Velo", raw[i], nil)
+				for _, engine := range []string{"Tekuri", "GoJSONSchema"} {
+					if got := e.issues(engine, raw[i], nil); !slices.Equal(got, want) {
+						b.Fatal("diagnostic mismatch", got, want)
+					}
+				}
+			}
+			for _, engine := range []string{"Velo", "Tekuri", "GoJSONSchema"} {
+				b.Run(w.Name+"/"+state+"/"+engine+"/DecodeAllIssues", func(b *testing.B) {
+					dst := make([]velo.Issue, 0, 32)
+					i := 0
+					b.ReportAllocs()
+					for b.Loop() {
+						dst = e.issues(engine, raw[i&15], dst[:0])
+						i++
+					}
+					sink = dst
+				})
+			}
+		}
+	}
+}
+
+func TestReferenceSemanticsWithTekuri(t *testing.T) {
+	for _, tc := range []struct {
+		schema string
+		bodies []string
+	}{
+		{`{"$defs":{"n":{"minimum":2}},"$ref":"#/$defs/n","maximum":3}`, []string{`1`, `2`, `3`, `4`}},
+		{`{"$defs":{"a":{"properties":{"a":true},"additionalProperties":false}},"$ref":"#/$defs/a","properties":{"b":true}}`, []string{`{}`, `{"a":1}`, `{"b":1}`, `{"a":1,"b":1}`}},
+		{`{"type":"object","properties":{"n":{"type":"integer"},"child":{"$ref":"#","maxProperties":2}},"required":["n"]}`, []string{`{"n":1}`, `{"n":1,"child":{"n":2}}`, `{"n":1,"child":{"n":"bad"}}`, `{"child":{}}`}},
+		{`{"$defs":{"a/b~ c":{"type":"string","minLength":2}},"$ref":"#/$defs/a~1b~0%20c"}`, []string{`"ok"`, `"x"`, `1`}},
+	} {
+		e := compile(t, []byte(tc.schema))
+		for _, body := range tc.bodies {
+			want := e.issues("Velo", []byte(body), nil)
+			if got := e.issues("Tekuri", []byte(body), nil); !slices.Equal(got, want) {
+				t.Fatalf("schema %s body %s: got %v want %v", tc.schema, body, got, want)
+			}
+		}
+	}
+}

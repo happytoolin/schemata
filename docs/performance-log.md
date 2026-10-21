@@ -1,0 +1,92 @@
+# Performance log
+
+This log records the speed work from 11 to 13 October 2026 and the cleanup on 21 October 2026. It replaces the separate plan, trial, and speed reports for each change. The raw samples, coverage profiles, and check logs stay in the branches of PRs #2 to #22.
+
+## Method
+
+Each paired run compares two precompiled test binaries from `benchmarks/validator`. The binaries run in alternating serial rounds, with five samples for each binary and `GOMAXPROCS=1`. The machine is an Apple M4 with Go 1.27.1. The samples use 500 ms to 4 s benchmark times. A result counts as a gain or a cost only when the before and after sample ranges are separate. Correctness, race, vet, and fuzz checks run before timing.
+
+Most targets are captured go-playground/validator fixtures, such as `TestKeys` and `TestThreeLevelNestedStructs`. These fixtures exercise single rules and tag shapes. They are not complete requests. The request workloads are in [the current comparison](current-comparison-2026-09-26.md) and [the consumer comparison](consumer-validation.md).
+
+## Kept changes
+
+| PR | Change | Measured result |
+|---|---|---|
+| #1 | Split the generator into files and share test models. `Check` reads map values from the range loop. `UniqueMapValues` uses a stack array for up to eight entries. | Valid map dive `Check`: 42.19 → 36.34 ns. Valid map unique `AllIssues`: 60.32 → 52.04 ns. The upstream generated file fell from 112,901 to 59,455 lines. |
+| #2 | Fast paths for email and HTTP URL inputs. An eight-key stack buffer for sorted map keys. Small pointer-map uniqueness uses the slice helper. | Valid email 4.70×, invalid email 23.82×, valid HTTP URL 4.78×, valid map dive 2.47×, and valid map unique 1.41× faster. |
+| #3 | One shared `EscapePointerToken` for generated map paths and JSON Schema paths. | Plain keys: 74.62 → 68.80 ns. Mixed escapes: 135.10 → 96.94 ns. Long escaped keys: 2,997 → 1,255 ns. |
+| #4 | Typed path parts in the generator. `PointerIndexPair` formats two adjacent slice indices. | Nested slice issues: 196.9 → 173.1 ns. |
+| #5 | `AppendIssues` builds one map entry path at the first failure and reuses it for the key and the value. | Invalid `TestKeys`: 188.5 → 164.5 ns, and 53 → 26 B/op. |
+| #6 | `PointerIndexPair` writes paths of up to 16 bytes into a stack buffer. | `TestInterfaceErrValidation`: 174.0 → 133.2 ns. `TestArrayDiveValidation`: 104.3 → 83.58 ns. |
+| #7 | Skip the sort for zero or one map key. Compare two keys directly. | Invalid `TestKeys`: 155.2 → 149.6 ns. Nested maps: 158.1 → 153.3 ns. |
+| #9 | `OrderedMapEntries` and `BoolMapEntries` yield entries of maps with small values. Other layouts keep the sorted key loop. | Nested diagnostics 1.108× and key diagnostics 1.104× faster. The generated files lost 1,834 lines. |
+| #10 | Stop small map iteration after the known entry count. | Nested diagnostics 1.115× faster. |
+| #11 | Write single-digit index bytes directly into the path buffer. | Interface diagnostics: 135.7 → 120.4 ns. Array diagnostics: 84.82 → 74.92 ns. |
+| #12 | Size the key slice to the map length and stop after that count. Skip setup for empty maps. | `TestKeys`: 136.0 → 128.4 ns. Empty key-only maps: 6.495 → 2.612 ns. |
+
+## Removed in the cleanup
+
+The cleanup on 21 October 2026 removed the changes below. Their gains need one of two narrow conditions:
+
+- **One tag shape.** #13, #14, and #18 apply only to `dive,keys,eq=<literal>,endkeys`. That shape requires a map with exactly one allowed key.
+- **A reused issue slice with the same failures.** #15, #16, #17, #19, #20, and #21 copy a matching path from the unused capacity of the caller's `dst` slice. They gain only when the caller reuses the slice and the same paths fail again. Fresh-slice controls showed no gain.
+
+| PR | Change | Measured result before removal |
+|---|---|---|
+| #13 | `Check` uses one lookup for a fixed-key map. | Valid fixed-key `Check`: 81.19 → 12.54 ns. |
+| #14 | `Validate` and `AppendIssues` skip traversal for a matching fixed key. | Invalid: 129.7 → 109.6 ns. Valid: 80.07 → 58.66 ns. Wrong-key medians rose 3.4–5.0%, with overlapping ranges. |
+| #18 | `FixedKeyMapEntries` looks up a matching singleton map directly. | Valid mixed map keys: 59.42 → 15.00 ns. Invalid ranges overlapped. |
+| #15 | `CachedIssuePath` for nested map paths. | Reused slice: 149 → 93.91 ns. Fresh-slice ranges overlapped. |
+| #16 | `ReusePointerIndexPair` for paired slice indices. | Reused slice: 124.2 → 47.48 ns. |
+| #17 | A byte-length check before each map path cache probe. | Reused-slice fixture: 148 → 94.23 ns. Mixed `TestKeys` ranges overlapped. |
+| #19 | Probe the adjacent saved path when the current slot has a different length. | 13 → 8 B/op. All timing ranges overlapped. |
+| #20 | `CachedIssuePathPair` matches five path fragments. | Nested diagnostics: 87.55 → 84.00 ns. |
+| #21 | `CachedIssuePathKey` matches a prefix and one key. | Mixed map keys: 93.13 → 91.29 ns. No change in bytes or allocations. |
+
+### Cost of the removal
+
+A paired run on 21 October 2026 compares `0725d4a` with the cleanup. It uses 500 ms samples. The machine had a load average near 11 during this run, so all absolute times are higher than in the rows above. Compare the before and after columns only. The removal deletes 112 generator lines, 94 runtime lines, and 138 test lines. The generated files lose 1,262 lines.
+
+The request models `Text`, `Bounds`, `Batch`, `Checkout`, and `Patch` have byte-identical generated code before and after. Their speed cannot change. Fresh-slice controls have overlapping ranges. The affected fixtures are slower:
+
+| Case | Before ns/op | After ns/op | Allocations before → after |
+|---|---:|---:|---|
+| Fixed-key map, matching key, `Check` | 3.78 | 37.79 | 0 → 0 |
+| Fixed-key map, two keys, `Check` | 2.23 | 31.34 | 0 → 0 |
+| `TestKeys` valid, `Check` | 19.10 | 116.10 | 0 → 0 |
+| `TestKeys` invalid, `AllIssues` | 126.70 | 193.30 | 0 → 1 |
+| `TestInterfaceErrValidation` invalid, `AllIssues` | 72.67 | 202.80 | 0 → 6 |
+| `TestArrayDiveValidation` invalid, `AllIssues` | 88.12 | 130.90 | 1 → 3 |
+| Map key paths, reused slice | 122.60 | 264.00 | 0 → 2 |
+| Nested slice paths, reused slice | 61.00 | 204.00 | 0 → 6 |
+| Map key paths, fresh slice | 438.60 | 463.80, ranges overlap | 5 → 5 |
+| Nested slice paths, fresh slice | 541.50 | 548.60, ranges overlap | 10 → 10 |
+
+The upstream matrix reuses its issue slices and repeats the same inputs. Its `AllIssues` rows for maps and nested slices therefore show these costs. Restore #13 first if exact single-key maps become a real workload. It is the smallest of the removed changes.
+
+The [upstream matrix](upstream-matrix.md) of 21 October ran under the same load. Peer times rose about 2× compared with the run of 13 October. Use its peer/Velo ratios. Run `scripts/bench-upstream.sh` again on a quiet machine before you quote its absolute times.
+
+## Rejected trials
+
+These trials were measured and then reverted. None of them is in the source.
+
+| Trial | Result |
+|---|---|
+| Replace `Numeric` digit loops with `Number` and `strings.Cut` (#1) | All four measured inputs were slower. |
+| Collect map keys directly into the sort slice | No clear gain on `TestKeys` or nested maps. |
+| `JoinPointerPath` with a 32-byte output buffer | Targets 1.02–1.04×, with overlapping ranges. Plain keys of 25–64 bytes were up to 16% slower. |
+| Typed entry iterator for all map values | A valid two-entry map with 4 KB values was 14.31× slower. |
+| Key iterator with value loads after key checks | Valid nested diagnostics were 6.07% slower. |
+| Shared `SortedMapKeys` helper | Valid nested diagnostics were 3.85% slower. The helper cannot inline. |
+| Direct two-entry yields, first version | `TestKeys` medians were higher, with overlapping ranges. |
+| Map path cache with a `strings.Join` fallback | Fresh slices were 32.9% slower. A revised version became #15. |
+| Entry pointer order, indexed reads, and pointer swaps for two-entry maps | No clear gain on the target. |
+| Direct lookups for fixed-key map pairs | Valid inputs were about 24% slower. |
+| Length guard before small map traversal | Valid mixed maps: 14.80 → 15.43 ns, slower. |
+| Direct two-entry yields, second version (#22) | The first run showed 84.18 → 81.96 ns. The repeat showed 83.96 → 88.29 ns. 8 of 9 separated controls were slower. |
+
+## Rules for new speed work
+
+- Measure a request workload as well as the target fixture. A fixture gain alone is not enough.
+- Repeat the target run. Keep a change only if the repeat confirms the gain.
+- Keep raw samples outside `docs/`. Record the result here, in one table row.

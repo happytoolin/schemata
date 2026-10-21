@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Measured Go validation results: Velo, generated and handwritten checks, typed getters, cached reflection, go-playground, Tekuri, GoJSONSchema, and an earlier Google JSON Schema study.">
+<title>Go validation, measured — Velo</title>
+<style>
+:root{--bg:#FFFFFF;--ink:#172033;--secondary:#39465B;--muted:#58677C;--faint:#C8D0DC;--grid:#E4E9F0;--bar:#2563EB}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.65}
+a{color:inherit;text-underline-offset:4px}button,select{font:inherit;color:inherit}button,a,select,summary{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:4px}button{border:1px solid var(--faint);background:var(--bg);border-radius:8px;padding:9px 14px;line-height:1.4;font-size:12px;font-weight:600}button:hover{background:var(--grid)}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}button:disabled{cursor:default;opacity:.6}
+.page{max-width:1120px;margin:auto;padding:38px 40px 50px}.masthead{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-bottom:18px;border-bottom:1px solid var(--ink)}.brand{font-weight:800;letter-spacing:-.03em;font-size:22px}.edition{color:var(--muted);font-size:11.5px}.hero{padding:35px 0 27px;display:grid;grid-template-columns:1.5fr 1fr;gap:36px;align-items:end}h1{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin:0 0 12px}h2{font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.4;margin:0 0 8px}h3{font-size:16.5px;letter-spacing:-.02em;margin:0 0 6px}p{margin:0}.lead{font-size:14px;max-width:630px;color:var(--secondary)}.meta{font-size:11.5px;color:var(--secondary);padding-left:22px;border-left:1px solid var(--faint)}.meta span{display:block}.nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}.nav button{flex:0 1 auto}.intro{max-width:850px;color:var(--secondary);margin:0 0 20px}.intro b{color:var(--ink)}.controls{display:grid;grid-template-columns:1.2fr 1.2fr .8fr .8fr;gap:16px;margin:24px 0 22px}.control{min-width:0;display:flex;flex-direction:column;gap:6px}.control label{font-weight:600;font-size:11.5px;color:var(--secondary)}select{appearance:auto;width:100%;min-height:42px;background:var(--bg);border:1px solid var(--faint);border-radius:8px;padding:8px 10px;font-size:12px}.card{background:var(--bg);padding:24px 0 16px;min-width:0}.chart-top{display:flex;justify-content:space-between;align-items:start;gap:20px}.sub{font-size:11.5px;color:var(--muted);margin-bottom:10px}.chart{display:block;width:100%;overflow:visible}.src{font-size:11px;color:var(--muted);letter-spacing:.045em;font-weight:500;margin-top:8px}.chart-note{font-size:12px;color:var(--secondary);margin-top:12px;max-width:870px}.fact-line{font-size:12px;border-top:1px solid var(--grid);padding-top:13px;margin:0 0 20px}.table-scroll{overflow:auto;max-width:100%;margin:14px 0 0}table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;line-height:1.5}caption{text-align:left;color:var(--secondary);font-size:12px;margin:0 0 8px}th,td{padding:12px 10px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}thead th{font-size:11.5px;font-weight:600;color:var(--secondary);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}th:first-child,td:first-child{text-align:left;padding-left:0}tbody th{font-weight:600}td:last-child,th:last-child{padding-right:0}.table-note{color:var(--muted);font-size:11.5px;margin-top:10px}.sources{display:flex;flex-wrap:wrap;gap:8px 18px;margin:20px 0 24px;font-size:11.5px}.sources strong{font-weight:600}.actions{display:flex;flex-wrap:wrap;gap:8px}.method{margin-top:38px;display:grid;grid-template-columns:1fr 1fr;gap:32px;padding-top:27px;border-top:1px solid var(--ink)}.method p,.method li{font-size:12px;color:var(--secondary)}.method ul{padding-left:18px;margin:12px 0}.method li{margin-bottom:8px}.footnote{margin-top:25px;color:var(--muted);font-size:11.5px}.library-table{margin-top:35px}.library-table td{white-space:normal;text-align:left}.library-table th{text-align:left}.library-table th:first-child{min-width:165px}.pill{font-size:11px;font-weight:600;color:var(--secondary)}details{border-top:1px solid var(--grid);padding-top:15px;margin-top:20px}summary{font-size:12px;font-weight:600;cursor:pointer}details p{margin-top:10px;color:var(--secondary);font-size:12px}.download-status{font-size:11.5px;min-height:18px;margin-top:9px;color:var(--muted)}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}[hidden]{display:none!important}svg text{font-family:system-ui,-apple-system,sans-serif}
+@media(max-width:720px){.page{padding:24px 20px 35px}.hero{grid-template-columns:1fr;gap:18px;padding-top:25px}.meta{padding-left:0;border:0}.meta span{display:inline}.meta span+span:before{content:" · "}.controls{grid-template-columns:1fr 1fr;gap:12px}.method{grid-template-columns:1fr;gap:25px}.chart-top{gap:12px}.edition{text-align:right;max-width:140px}.nav{gap:6px}.nav button{font-size:11.5px;padding:9px 11px}.library-table{margin-top:25px}}
+@media(max-width:390px){.page{padding-left:14px;padding-right:14px}.controls{gap:9px}select{font-size:11.5px;padding:7px 6px}.nav button{flex:1 1 30%}}
+@media print{.page{padding:0;max-width:none}.actions,.nav,.controls{display:none}.hero{padding-top:18px}.card,table,tr,.method{break-inside:avoid}a{color:var(--ink)}.table-scroll{overflow:visible}th,td{font-size:10px;padding:7px 5px}.footnote{font-size:10px}.download-status{display:none}}
+</style>
+</head>
+<body>
+<main class="page" id="comparison">
+  <header class="masthead"><div class="brand">velo<span aria-hidden="true">.</span></div><div class="edition">Benchmark notebook<br>23–25 September 2026</div></header>
+  <section class="hero" aria-labelledby="page-title"><div><h1 id="page-title">Go validation, measured.</h1><p class="lead">Generated code, runtime alternatives, and other Go validators. Compare one matched workload at a time. Every value comes from a saved benchmark.</p></div><div class="meta"><span>Apple M4 · Go 1.27.1 · darwin/arm64</span><span>Five samples per case · one Go execution thread</span><span>Lower time and allocation counts are better.</span></div></section>
+  <nav class="nav" aria-label="Benchmark groups" id="groups"></nav>
+  <p class="intro" id="scope"></p>
+  <div class="controls">
+    <div class="control" id="workload-control"><label for="workload">Workload</label><select id="workload"></select></div>
+    <div class="control" id="mode-control"><label for="mode">Measured work</label><select id="mode"></select></div>
+    <div class="control" id="input-control"><label for="input">Input</label><select id="input"></select></div>
+    <div class="control"><label for="metric">Chart measure</label><select id="metric"></select></div>
+  </div>
+  <section class="card" aria-labelledby="chart-title">
+    <div class="chart-top"><div><h2 id="chart-title"></h2><div class="sub" id="chart-sub"></div></div></div>
+    <svg class="chart" id="comparison-chart" role="img" aria-labelledby="svg-title svg-desc"></svg>
+    <div class="src" id="chart-source"></div>
+    <p class="chart-note" id="chart-note"></p>
+  </section>
+  <p class="fact-line" id="fact" aria-live="polite"></p>
+  <div class="table-scroll"><table id="values"><caption id="table-caption">Exact values for this case</caption><thead></thead><tbody></tbody></table></div>
+  <p class="table-note" id="table-note"></p>
+  <div class="sources" id="source-links"></div>
+  <div class="actions"><button type="button" id="download-current">Download this case</button><button type="button" id="download-all">Download all numbers</button><button type="button" id="download-json">Download data (JSON)</button><button type="button" id="print">Print this view</button></div>
+  <p class="download-status" id="download-status" role="status"></p>
+  <section class="library-table" aria-labelledby="library-title"><h2 id="library-title">Libraries in the saved measurements</h2><div class="table-scroll"><table><thead><tr><th scope="col">Library</th><th scope="col">Recorded version</th><th scope="col">Where to compare it</th></tr></thead><tbody>
+    <tr><th scope="row">Velo</th><td>Local checkout</td><td>Native structs and a limited JSON Schema subset.</td></tr>
+    <tr><th scope="row"><a href="https://github.com/go-playground/validator/tree/v10.30.5">go-playground/validator</a></th><td>v10.30.5</td><td>Native Go libraries. Shared rules and identical ordered issues.</td></tr>
+    <tr><th scope="row"><a href="https://github.com/santhosh-tekuri/jsonschema/tree/v6.0.3">Tekuri JSON Schema</a></th><td>v6.0.3</td><td>Schema libraries. Strict parsing and normalized complete diagnostics.</td></tr>
+    <tr><th scope="row"><a href="https://github.com/xeipuuv/gojsonschema/tree/v1.2.0">GoJSONSchema</a></th><td>v1.2.0</td><td>Schema libraries. Common draft-7 assertions only.</td></tr>
+    <tr><th scope="row"><a href="https://github.com/google/jsonschema-go/tree/v0.4.3">Google JSON Schema</a></th><td>v0.4.3</td><td>Earlier JSON study. A separate experimental run, with no current-Velo ratio.</td></tr>
+  </tbody></table></div></section>
+  <section class="method" aria-label="How to read the results"><div><h3>Compare like work.</h3><p>Use one group, workload, input, and result mode. A “Text” fixture in the implementation study has four fields. The native-library “Text” fixture has twelve fields. Their times are not a direct comparison.</p><ul><li>Native comparisons match acceptance, rule paths, and issue order.</li><li>Schema-library comparisons normalize and sort complete issues. They do not establish the same first-error order.</li><li>The earlier Google study uses different fixtures and error handling. It remains separate.</li></ul></div><div><h3>Read the limits.</h3><p>These are small synthetic cases on one workstation. Min–max values show sample variation. They are not confidence intervals. No statistical significance test was used.</p><ul><li>Mixed input is 25% invalid in the current suites.</li><li>Plans, schema compilation, and decoder caches are warmed before request timing.</li><li>Timing excludes network and disk I/O. It does not measure HTTP latency or parallel throughput.</li></ul></div></section>
+  <details><summary>Data sources and reproduction</summary><p id="manifest"></p><p>Current runtime measurements use five 200 ms samples per case. The earlier JSON study uses its recorded timing settings and GOEXPERIMENT=simd. Build tests use isolated warm caches, five samples, and matching executable hashes. The implementation study passed tests, race checks, vet, and 361,147 fuzz cases.</p><p><a href="validation-approaches.md">Implementation and build report</a> · <a href="validator-comparison.md">Native library report</a> · <a href="consumer-validation.md">Consumer and schema report</a> · <a href="research/validator-study.html">Earlier study</a></p><p>The data is embedded in this file. Charts and downloads work offline. Source-file links work when this file remains in the repository’s docs directory.</p></details>
+  <footer class="footnote">Saved measurements, not a ranking of every Go validator. Bars start at zero and use one scale per case. Lower values are better. <a href="integer-check-optimization.md">Later integer Check optimization and before/after results</a>. These charts retain the original study values.</footer>
+  <noscript><p>This view needs JavaScript to select cases. The embedded source data remains in this file. Open the linked reports for static tables.</p></noscript>
+</main>
+<script id="source-data" type="application/json">@@BENCHMARK_DATA@@</script>
+<script>
+'use strict';
+(()=>{
+const payload=JSON.parse(document.getElementById('source-data').textContent);
+const all=payload.rows;
+const root=document.getElementById('comparison');
+const byId=id=>root.querySelector('#'+id);
+const state={suite:'native',workload:'rules-text',mode:'DecodeAllIssues',input:'valid',metric:'ns'};
+const labels={Generated:'Generated',ManualDirect:'Direct handwritten',TypedGetters:'Typed getters',CachedReflect:'Cached reflection',JSONSchema:'Velo JSON Schema',Velo:'Velo',GoPlayground:'go-playground',Tekuri:'Tekuri',GoJSONSchema:'GoJSONSchema',Google:'Google JSON Schema',Existing:'Existing generated files',GenerateBinary:'Installed generator',GoGenerate:'go generate + build',GenerateSingleFile:'Known-file generation',OverlayGenerate:'Known-file overlay',OverlayCached:'Cached overlay'};
+const engineOrder=['Generated','ManualDirect','TypedGetters','CachedReflect','JSONSchema','Velo','GoPlayground','Tekuri','GoJSONSchema','Google','Existing','GenerateBinary','GoGenerate','GenerateSingleFile','OverlayGenerate','OverlayCached'];
+const workloadNames={'rules-text':'Text · 12 fields','rules-bounds':'Bounds · 13 fields','rules-batch':'Batch · 3 nested entries',Checkout:'Checkout',Patch:'Partial update',Bounds:'Bounds · 8 fields',Text:'Text · 4 fields',Nested:'Nested · 2 structs',SignupSubset:'Signup subset',NestedPayloadSubset:'Nested payload subset',ConfigSubset:'Configuration subset',Flat:'Flat object',Union:'Union schema',Batch32:'Batch · 32 entries',Build:'Four structs + one executable'};
+const modeLabels={Check:'Boolean check',FirstIssue:'First issue · reused buffer',AllIssues:'All issues · decoded input',DecodeAllIssues:'JSON parsing + all issues',RawStruct:'Raw go-playground errors',Compile:'Prepare validation plan',Build:'Generate + build',Raw:'JSON parsing + validation',Parsed:'Validation · parsed input'};
+const inputLabels={valid:'Valid',invalid:'Invalid',mixed:'25% invalid',unchanged:'No source change',model_edit:'Source comment edit',setup:'One-time setup'};
+const configs={
+ approaches:{label:'Implementation choices',base:'Generated',start:['Bounds','AllIssues','valid'],modes:['Check','FirstIssue','AllIssues','DecodeAllIssues'],scope:'<b>Same small models, four native implementations.</b> The typed and reflection plans are test-only prototypes. JSON Schema appears only when JSON parsing is included.',note:'String lengths and integer bounds only. Nested fixtures use value structs. Native issues match exactly. JSON Schema matches the complete, ordered corpus after rule-name conversion; arbitrary JSON has a different contract.',report:'validation-approaches.md'},
+ native:{label:'Native Go libraries',base:'Velo',start:['rules-text','DecodeAllIssues','valid'],modes:['DecodeAllIssues','AllIssues'],scope:'<b>Velo vs. go-playground/validator v10.30.5.</b> Both return the same ordered issue list for each case. Each library uses its own built-in rules.',note:'The request mode includes strict JSON decoding into a fresh value and complete issue collection. Error conversion is timed. Consumer cases use different models from the three shared-rule cases.',report:'validator-comparison.md'},
+ schema:{label:'Schema libraries',base:'Velo',start:['SignupSubset','DecodeAllIssues','valid'],modes:['DecodeAllIssues'],scope:'<b>Velo, Tekuri v6.0.3, and GoJSONSchema v1.2.0.</b> Each case includes strict parsing and equivalent complete diagnostics.',note:'Velo validates during parsing. The other engines validate a decoded tree with exact numbers. Error conversion and sorting are timed. Shared assertions only; the external libraries support more schema features.',report:'consumer-validation.md'},
+ build:{label:'Build workflows',base:'Existing',start:['Build','Build','unchanged'],modes:['Build'],scope:'<b>Same generated validation code, six build workflows.</b> All six produced byte-identical executables within each of ten matched comparisons.',note:'Warm dependency caches. “Source edit” adds a comment, not a rule change. Known-file and overlay modes skip package discovery. The overlay cache is a fixed-fixture prototype, not a complete build tool.',report:'validation-approaches.md'},
+ setup:{label:'Startup cost',base:null,start:['Bounds','Compile','setup'],modes:['Compile'],scope:'<b>One-time preparation, outside request timing.</b> Direct and generated checks need no runtime plan.',note:'Typed setup forces a plan to be materialized and stored through an interface. It can instead be static data. Reflection reads and compiles tags. Schema source construction is excluded; schema compilation is measured.',report:'validation-approaches.md'},
+ archive:{label:'Earlier Google study',base:'Tekuri',start:['Flat','Raw','valid'],modes:['Raw','Parsed'],scope:'<b>Separate study · 23 September 2026 · experimental build.</b> Google JSON Schema v0.4.3 and Tekuri v6.0.3. These numbers are not ranked against current Velo.',note:'Earlier fixtures, GOEXPERIMENT=simd, and different timing settings. Raw mode includes decoding; parsed mode excludes it. Error representations are not normalized. Compare only within this earlier study.',report:'research/validator-study.html'}
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const number=(v,d=2)=>Number(v).toLocaleString('en-US',{maximumFractionDigits:d});
+const unique=a=>[...new Set(a)];
+const metrics=()=>state.suite==='build'?{ns:'Total time',generation_ms:'Generation / cache time',build_ms:'Go build time'}:{ns:'Time',allocs:'Allocations',bytes:'Bytes allocated'};
+function setOptions(id,values,label,key){
+ if(!values.includes(state[key]))state[key]=values[0];
+ byId(id).innerHTML=values.map(v=>`<option value="${esc(v)}">${esc(label[v]||v)}</option>`).join('');
+ byId(id).value=state[key];
+}
+function selectedRows(){return all.filter(r=>r.suite===state.suite&&r.workload===state.workload&&r.mode===state.mode&&r.input===state.input).sort((a,b)=>engineOrder.indexOf(a.engine)-engineOrder.indexOf(b.engine));}
+function valueOf(r){return state.metric==='ns'?(state.suite==='build'?r.ns/1e6:r.ns):r[state.metric];}
+function unit(){return state.suite==='build'?'ms':state.metric==='ns'?'ns':state.metric==='bytes'?'B':'allocs';}
+function timeText(ns){return state.suite==='build'?number(ns/1e6,2)+' ms':number(ns,3)+' ns';}
+function refreshOptions(){
+ const c=configs[state.suite];
+ const suiteRows=all.filter(r=>r.suite===state.suite&&c.modes.includes(r.mode));
+ setOptions('workload',unique(suiteRows.map(r=>r.workload)),workloadNames,'workload');
+ const ws=suiteRows.filter(r=>r.workload===state.workload);
+ setOptions('mode',c.modes.filter(m=>ws.some(r=>r.mode===m)),modeLabels,'mode');
+ const available=ws.filter(r=>r.mode===state.mode);
+ setOptions('input',['valid','invalid','mixed','unchanged','model_edit','setup'].filter(s=>available.some(r=>r.input===s)),inputLabels,'input');
+ const ms=metrics();setOptions('metric',Object.keys(ms),ms,'metric');
+ byId('workload-control').hidden=state.suite==='build';
+ byId('mode-control').hidden=c.modes.length===1;
+ byId('input-control').hidden=state.suite==='setup';
+ byId('scope').innerHTML=c.scope;
+ byId('chart-note').textContent=c.note;
+ root.querySelectorAll('[data-suite]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.suite===state.suite)));
+}
+function svgElement(parent,tag,attrs={},text){
+ const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [key,value] of Object.entries(attrs))node.setAttribute(key,String(value));
+ if(text!==undefined)node.textContent=text;
+ parent.appendChild(node);return node;
+}
+function draw(s){
+ const rows=selectedRows(),width=Math.max(280,Math.floor(s.getBoundingClientRect().width)),narrow=width<610;
+ const left=narrow?0:205,right=narrow?0:135,span=width-left-right;
+ const maximum=Math.max(...rows.map(valueOf),0),target=(maximum||1)/4;
+ const power=10**Math.floor(Math.log10(target));
+ const step=[1,2,5,10].find(n=>n*power>=target)*power;
+ const ticks=Math.ceil((maximum||1)/step),domain=ticks*step;
+ const gap=narrow?76:54,top=narrow?32:16,barHeight=22;
+ const axisY=top+rows.length*gap,height=axisY+48;
+ s.setAttribute('viewBox',`0 0 ${width} ${height}`);s.style.height=height+'px';s.replaceChildren();
+ s.dataset.domain=domain;s.dataset.span=span;
+ svgElement(s,'title',{id:'svg-title'},byId('chart-title').textContent);
+ svgElement(s,'desc',{id:'svg-desc'},`${metrics()[state.metric]}, lower is better. Bars start at zero. `+rows.map(r=>`${labels[r.engine]}: ${number(valueOf(r),3)} ${unit()}`).join('; ')+'. Exact values and sample ranges follow in the table.');
+ for(let i=0;i<=ticks;i++){
+  const x=left+span*i/ticks;
+  if(!narrow)svgElement(s,'line',{x1:x,y1:0,x2:x,y2:axisY,stroke:'var(--grid)'});
+  svgElement(s,'line',{x1:x,y1:axisY,x2:x,y2:axisY+5,stroke:'var(--faint)'});
+  svgElement(s,'text',{x,y:axisY+21,'font-size':11,fill:'var(--muted)','text-anchor':i===0?'start':i===ticks?'end':'middle'},number(i*step,3));
+ }
+ svgElement(s,'line',{x1:left,y1:axisY,x2:left+span,y2:axisY,stroke:'var(--faint)'});
+ rows.forEach((r,i)=>{
+  const v=valueOf(r),y=top+i*gap,name=labels[r.engine]||r.engine;
+  svgElement(s,'text',{x:narrow?left:left-16,y:narrow?y-10:y+16,'font-size':12,'font-weight':600,fill:'var(--ink)','text-anchor':narrow?'start':'end'},name);
+  if(narrow)svgElement(s,'line',{x1:left,y1:y+barHeight,x2:left+span,y2:y+barHeight,stroke:'var(--grid)'});
+  const bar=svgElement(s,'rect',{x:left,y,width:span*v/domain,height:barHeight,fill:'var(--bar)','data-bar':r.engine,'data-value':v});
+  svgElement(bar,'title',{},`${name}: ${number(v,6)} ${unit()}`);
+  svgElement(s,'text',{x:width,y:narrow?y-10:y+16,'font-size':12,'font-weight':600,fill:'var(--ink)','text-anchor':'end'},number(v,3)+' '+unit());
+ });
+ svgElement(s,'text',{x:left,y:height-4,'font-size':11,fill:'var(--muted)'},`${metrics()[state.metric]} (${unit()}) · lower is better`);
+}
+function render(){
+ refreshOptions();const rs=selectedRows(),c=configs[state.suite];if(!rs.length)throw new Error('No matching measurements');
+ const baseline=rs.find(r=>r.engine===c.base);
+ byId('chart-title').textContent=`${workloadNames[state.workload]} · ${inputLabels[state.input].toLowerCase()}`;
+ byId('chart-sub').textContent=`${modeLabels[state.mode]} · ${metrics()[state.metric].toLowerCase()} · common zero baseline`;
+ byId('chart-source').textContent=`SAVED MEASUREMENTS · ${unique(rs.map(r=>r.date)).join(' / ')} · FIVE SAMPLES PER ROW`;
+ const names=unique(rs.map(r=>r.source));
+ byId('source-links').innerHTML='<strong>Sources</strong>'+names.map(n=>`<a href="${esc(n)}">${esc(n)}</a>`).join('')+`<a href="${esc(state.suite==='native'&&['Checkout','Patch'].includes(state.workload)?'consumer-validation.md':c.report)}">Method and limits</a>`;
+ const build=state.suite==='build';
+ const cols=['Approach','Median time','Observed min–max',baseline?'Time / '+labels[c.base]:'Time ratio',...(build?['Generation / cache','Go build']:['Bytes / call','Allocs / call']),'Samples'];
+ byId('values').querySelector('thead').innerHTML='<tr>'+cols.map(x=>'<th scope="col">'+esc(x)+'</th>').join('')+'</tr>';
+ byId('values').querySelector('tbody').innerHTML=rs.map(r=>`<tr><th scope="row">${esc(labels[r.engine])}</th><td>${timeText(r.ns)}</td><td>${timeText(r.min_ns)}–${timeText(r.max_ns)}</td><td>${baseline?number(r.ns/baseline.ns,2)+'×':'—'}</td>${build?`<td>${number(r.generation_ms,3)} ms</td><td>${number(r.build_ms,3)} ms</td>`:`<td>${number(r.bytes,0)}</td><td>${number(r.allocs,0)}</td>`}<td>${r.samples}</td></tr>`).join('');
+ byId('table-caption').textContent=`Exact values · ${configs[state.suite].label} · ${modeLabels[state.mode]}`;
+ byId('table-note').textContent=build?'Ranges show the five observed total times. Stage medians need not add to the total median.':`Ranges show observed sample variation, not confidence intervals. ${baseline?'A 2× time ratio means twice as long as '+labels[c.base]+'. ':''}Go rounds allocation counts to integers.`;
+ const sorted=[...rs].sort((a,b)=>a.ns-b.ns),best=sorted[0];
+ if(build)byId('fact').textContent='10 matched comparisons. All 6 workflows produced identical executable hashes in every comparison.';
+ else if(state.suite==='setup')byId('fact').textContent='One-time preparation. These costs are excluded from the request measurements.';
+ else{const minAlloc=Math.min(...rs.map(r=>r.allocs));byId('fact').textContent=`Lowest recorded time median: ${labels[best.engine]}, ${timeText(best.ns)}. ${rs.every(r=>r.allocs===0)?'All shown engines recorded zero allocations per call.':'Lowest recorded allocation count: '+number(minAlloc,0)+' per call.'} Small time differences may be noise.`;}
+ draw(byId('comparison-chart'));
+ const selected={...state};try{localStorage.setItem('velo-comparison-state-v1',JSON.stringify(selected));}catch{}
+}
+function chooseSuite(key){if(!configs[key])return;state.suite=key;[state.workload,state.mode,state.input]=configs[key].start;state.metric='ns';render();}
+byId('groups').innerHTML=Object.entries(configs).map(([key,c])=>`<button type="button" data-suite="${key}" aria-pressed="false">${c.label}</button>`).join('');
+byId('groups').addEventListener('click',e=>{const button=e.target.closest('[data-suite]');if(button)chooseSuite(button.dataset.suite);});
+for(const [id,key] of [['workload','workload'],['mode','mode'],['input','input'],['metric','metric']])byId(id).addEventListener('change',e=>{state[key]=e.target.value;render();});
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);byId('download-status').textContent='Download prepared: '+name;}
+function csv(rs){const headers=['suite','workload','input','mode','engine','ns','min_ns','max_ns','bytes','allocs','samples','generation_ms','build_ms','date','source'];const cell=v=>'"'+String(v??'').replaceAll('"','""')+'"';return [headers.map(cell).join(','),...rs.map(r=>headers.map(h=>cell(r[h])).join(','))].join('\r\n');}
+byId('download-current').addEventListener('click',()=>download(`velo-${state.suite}-${state.workload}-${state.input}-${state.mode}.csv`,csv(selectedRows()),'text/csv;charset=utf-8'));
+byId('download-all').addEventListener('click',()=>download('velo-validation-measurements.csv',csv(all),'text/csv;charset=utf-8'));
+byId('download-json').addEventListener('click',()=>download('velo-validation-sources.json',JSON.stringify(payload,null,2),'application/json'));
+byId('print').addEventListener('click',()=>window.print());
+byId('manifest').innerHTML=payload.sources.map(s=>`<a href="${esc(s.path)}">${esc(s.path)}</a> (${s.count} rows)`).join(' · ')+`. The embedded explorer contains ${all.length} rows. Raw go-playground API measurements are included in the downloads, but excluded from the matched diagnostic chart.`;
+try{const saved=JSON.parse(localStorage.getItem('velo-comparison-state-v1'));if(saved&&configs[saved.suite]){for(const key of Object.keys(state))if(typeof saved[key]==='string')state[key]=saved[key];}}catch{}
+render();
+let previousWidth=0;new ResizeObserver(entries=>{const w=Math.floor(entries[0].contentRect.width);if(w!==previousWidth){previousWidth=w;draw(byId('comparison-chart'));}}).observe(byId('comparison-chart'));
+window.addEventListener('beforeprint',()=>draw(byId('comparison-chart')));
+})();
+</script>
+</body>
+</html>

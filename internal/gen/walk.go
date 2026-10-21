@@ -1,0 +1,210 @@
+package gen
+
+import (
+	"fmt"
+	"go/ast"
+	"strings"
+)
+
+func (g *generator) walkStruct(name, expr string, path pointerPath, stack []string) error {
+	for _, n := range stack {
+		if n == name {
+			return fmt.Errorf("recursive type %s is not supported", name)
+		}
+	}
+	m, ok := g.models[name]
+	if !ok {
+		return fmt.Errorf("unsupported type %s", name)
+	}
+	if m.err != nil {
+		return m.err
+	}
+	stack = append(stack, name)
+	for _, f := range m.fields {
+		rules, err := parseRules(f.tag)
+		if err != nil {
+			return fmt.Errorf("%s.%s: %w", name, f.name, err)
+		}
+		typ, err := g.qualify(f.typ, m)
+		if err != nil {
+			return err
+		}
+		if err := g.walk(typ, expr+"."+f.name, path.field(f.jsonName), rules, m, expr, stack); err != nil {
+			return fmt.Errorf("%s.%s: %w", name, f.name, err)
+		}
+	}
+	return nil
+}
+func kind(t ast.Expr) string {
+	switch t := t.(type) {
+	case *ast.Ident:
+		return t.Name
+	case *ast.StarExpr:
+		return "pointer"
+	case *ast.ArrayType:
+		if t.Len == nil {
+			return "slice"
+		}
+	case *ast.MapType:
+		return "map"
+	case *ast.InterfaceType:
+		if len(t.Methods.List) == 0 {
+			return "any"
+		}
+	}
+	return "unsupported"
+}
+func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule, parent model, parentExpr string, stack []string) error {
+	valueExpr := expr
+	k := kind(t)
+	pointer := ""
+	if p, ok := t.(*ast.StarExpr); ok && scalarKind(kind(p.X)) {
+		pointer, k, expr = expr, kind(p.X), "(*"+expr+")"
+	}
+	scalar := scalarKind(k)
+	if k == "map" {
+		if err := g.mapTypes(t.(*ast.MapType), nil); err != nil {
+			return err
+		}
+	}
+	if !scalar && k != "slice" && k != "map" && k != "pointer" {
+		if _, ok := g.models[k]; !ok {
+			return fmt.Errorf("unsupported field type %s", k)
+		}
+	}
+	before, after := rules, []rule(nil)
+	dived := false
+	for i, r := range rules {
+		if r.name == "dive" {
+			if r.value != "" || k != "slice" && k != "map" {
+				return fmt.Errorf("dive requires a slice or map and no argument")
+			}
+			before, after, dived = rules[:i], rules[i+1:], true
+			break
+		}
+	}
+	length := ""
+	if k == "string" {
+		lengthFunc := "velo.RuneLength"
+		if g.mode == "Check" {
+			// A separate ASCII-only rule rejects every non-ASCII string.
+			// Check needs only a boolean, so byte length is then equivalent
+			// to rune length for every value that could pass all rules.
+			for _, r := range before {
+				if stringRules[r.name].ascii {
+					lengthFunc = "len"
+				}
+
+			}
+		}
+		for _, r := range before {
+			if lengthRule(r.name) {
+				length = fmt.Sprintf("veloLength%d", g.serial)
+				g.serial++
+				if pointer != "" {
+					g.line("var %s int; if %s != nil { %s = %s(%s) }", length, pointer, length, lengthFunc, expr)
+				} else {
+					g.line("%s := %s(%s)", length, lengthFunc, expr)
+				}
+				break
+			}
+		}
+	}
+	checks := ruleContext{typ: t, kind: k, expr: expr, length: length, pointer: pointer, valueExpr: valueExpr, parent: parent, parentExpr: parentExpr}
+	var integerChecks []string
+	flushIntegerChecks := func() {
+		if len(integerChecks) > 0 {
+			g.fail(strings.Join(integerChecks, " || "), path, "")
+			integerChecks = nil
+		}
+	}
+	guards := 0
+	defer func() {
+		for range guards {
+			g.line("}")
+		}
+	}()
+	for _, r := range before {
+		if omissionRule(r.name) {
+			if r.value != "" {
+				return fmt.Errorf("%s takes no argument", r.name)
+			}
+			condition, err := omissionCondition(r.name, k, expr, pointer)
+			if err != nil {
+				return err
+			}
+			if k == "time.Time" && r.name != "omitnil" && (pointer == "" || r.name == "omitzero") {
+				g.needsTime = true
+			}
+			flushIntegerChecks()
+			if condition != "" {
+				g.line("if %s {", condition)
+				guards++
+			}
+			continue
+		}
+		condition, err := checks.condition(g, r)
+		if err != nil {
+			return err
+		}
+
+		failure := "!(" + condition + ")"
+		if pointer != "" && r.name != "required" && !conditionalRule(r.name) {
+			failure = pointer + " != nil && " + failure
+		}
+		if g.mode == "Check" && integerKind(k) {
+			integerChecks = append(integerChecks, failure)
+		} else {
+			g.fail(failure, path, r.name)
+		}
+	}
+	if checks.inconsistentBounds() {
+		return fmt.Errorf("min exceeds max")
+	}
+	flushIntegerChecks()
+	switch t := t.(type) {
+	case *ast.StarExpr:
+		if scalar {
+			return nil
+		}
+		n, ok := t.X.(*ast.Ident)
+		if !ok {
+			return fmt.Errorf("only pointers to supported scalars or ordinary structs are supported")
+		}
+		if _, ok := g.models[n.Name]; !ok {
+			return fmt.Errorf("only pointers to supported scalars or ordinary structs are supported")
+		}
+		g.line("if %s != nil {", expr)
+		if err := g.walkStruct(n.Name, expr, path, stack); err != nil {
+			return err
+		}
+		g.line("}")
+	case *ast.ArrayType:
+		if !dived {
+			ek := kind(t.Elt)
+			if !scalarKind(ek) && !timeStorage(t.Elt) {
+				return fmt.Errorf("nested slice elements require dive")
+			}
+			return nil
+		}
+		index := fmt.Sprintf("veloIndex%d", g.serial)
+		g.serial++
+		nextPath := path
+		if g.mode != "Check" {
+			nextPath = path.indexed(index)
+		}
+		g.line("for %s := range %s {", index, expr)
+		g.line("_ = %s", index)
+		if err := g.walk(t.Elt, expr+"["+index+"]", nextPath, after, parent, parentExpr, stack); err != nil {
+			return err
+		}
+		g.line("}")
+	case *ast.MapType:
+		return g.walkMap(t, expr, path, after, dived, parent, parentExpr, stack)
+	case *ast.Ident:
+		if !scalar {
+			return g.walkStruct(t.Name, expr, path, stack)
+		}
+	}
+	return nil
+}
