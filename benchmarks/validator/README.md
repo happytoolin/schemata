@@ -21,7 +21,7 @@ python3 scripts/bench-summary.py /tmp/velo-validator-bench.txt
 
 Both libraries use the same tagged [models](../../examples/rules/models.go) and [JSON corpus](../../testdata/validator-requests.json). Tests require identical complete issue lists. The benchmark compares warmed validators, reused issue buffers, and strict decoding for full requests. Raw go-playground errors are measured separately from conversion to Velo-shaped issues.
 
-See the [results, method, differences, and limits](../../docs/validator-comparison.md). Root `go test ./...` does not enter this nested module; run its checks explicitly.
+See the [request comparison](../../docs/current-comparison-2026-09-26.md) for results and limits. Root `go test ./...` does not enter this nested module; run its checks explicitly.
 
 ## Pinned upstream cases and rule matrix
 

@@ -38,8 +38,6 @@ repository root:
 ```sh
 sh scripts/bench-approaches.sh /tmp/bench-approaches.txt
 python3 scripts/bench-summary.py /tmp/bench-approaches.txt
-cp /tmp/bench-approaches.json docs/bench-approaches.json
-python3 scripts/bench-approach-builds.py docs/bench-approach-builds.json
 ```
 
 The runtime script uses five 200 ms samples per case, one Go execution thread,
@@ -54,27 +52,4 @@ Setup benchmarks measure materialization of typed plans, reflection tag
 compilation, and JSON Schema compilation. Typed plans can instead be declared
 as static package data. No runtime plan is needed for either direct approach.
 
-The build script uses temporary copies and independent warm build caches. It
-compares an existing generated file, a prebuilt generator, `go generate`, a
-single-file generation control, and two overlay prototypes. It rotates
-workflow order across five rounds. It
-checks generated source equality, executable output, and executable SHA-256.
-The edit scenario adds a source comment to force a model package rebuild while
-keeping rules and generated code unchanged. This is not cold-cache timing.
-
-The overlay prototype has one known model file. It uses `velogen -input` and
-does not implement general package discovery, imported-model tracking, editor
-support, or a production build wrapper. Its cache includes model bytes,
-generator binary hash, Go version, GOOS, and GOARCH for this fixed fixture.
-The single-file control writes directly into the source tree using the same
-input mode as the overlays. The other generation workflows use normal package
-discovery. Read this limit when comparing their build times.
-
-See [the results and limits](../../docs/validation-approaches.md),
-[runtime medians and ranges](../../docs/bench-approaches.json), and
-[build samples](../../docs/bench-approach-builds.json).
-
-The [integer Check follow-up](../../docs/integer-check-optimization.md) compares
-the original and optimized generator with prebuilt test binaries. Its timing
-script alternates before/after order and retains the handwritten control. The
-original approach measurements remain unchanged.
+See [the results and limits](../../docs/validation-approaches.md).

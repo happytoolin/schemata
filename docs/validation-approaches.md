@@ -1,16 +1,12 @@
 # Validation approaches: measured comparison
 
-[Open the interactive HTML comparison](validation-comparison.html) for these results
-and the separately measured Go validator and JSON Schema library comparisons.
-
-The [integer Check follow-up](integer-check-optimization.md) records a later
-generator improvement and separate before/after measurements. The tables below
+The [performance log](performance-log.md#september-2026) records a later
+generator improvement for integer checks. The tables below
 retain the original study values.
 
 Measured on 25 September 2026 with Apple M4, Go 1.27.1, and darwin/arm64.
-These measurements use the current checkout, including implementation changes
-that were already present. [The environment and source hashes](bench-approaches-environment.json)
-identify the measured source state.
+These measurements use the checkout of that date, including implementation changes
+that were already present.
 
 Generated methods and direct handwritten checks were the fastest approaches in
 these tests. Typed getter plans and cached reflection also had low absolute
@@ -198,8 +194,6 @@ Go does not run `go generate` as an automatic part of `go build` or `go test`.
 A script or wrapper must invoke it. The `-overlay` flag lets the build see
 source files backed by files elsewhere. See the [Go command reference](https://pkg.go.dev/cmd/go).
 
-[Build harness](../scripts/bench-approach-builds.py) and
-[all build samples, stage times, and binary hashes](bench-approach-builds.json).
 
 **What these results support**
 
@@ -236,7 +230,6 @@ cold CPU caches, or other processor architectures. The workstation was not
 CPU-pinned. No statistical significance test was used. The
 min/max values are included so that close results can be assessed.
 
-[Benchmark code and reproduction steps](../benchmarks/approaches/README.md) and
-[all runtime medians, ranges, and allocation counts](bench-approaches.json).
+[Benchmark code and reproduction steps](../benchmarks/approaches/README.md).
 
 The raw logs and median files for this report were removed from `docs/` on 21 October 2026. They remain in commit `3c651bc` of PR #23.

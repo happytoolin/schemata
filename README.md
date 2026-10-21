@@ -11,7 +11,7 @@ Velo generates validation methods from struct tags and compiles JSON schemas for
 
 Requires **Go 1.27.1 or later**. No experimental compiler flags are needed.
 
-[Get started](#install) · [Public API](#public-api) · [Native rules](#rules-in-this-version) · [JSON Schema support](#supported-subset) · [Performance](#performance) · [Usage guide](docs/usage.md)
+[Get started](#install) · [Public API](#public-api) · [Native rules](#native-validation-rules) · [JSON Schema support](#supported-subset) · [Performance](#performance) · [Usage guide](docs/usage.md)
 
 ## Install
 
@@ -233,8 +233,6 @@ The remaining helpers have these signatures:
 
 The uniqueness helpers accept comparable value types. The generated `unique` rule supports slices of `string`, `int`, `int64`, `time.Duration`, or `bool`. Maps support scalar or scalar-pointer values, including `float64`. NaN values do not compare equal.
 
-<a id="rules-in-this-version"></a>
-
 ## Native validation rules
 
 Use comma-separated rules in a `velo` field tag. Rules before `dive` apply to the slice or map; rules after it apply to each element. Maps can use `keys` and `endkeys` to select key rules.
@@ -319,7 +317,7 @@ String matching rules are case-sensitive:
 
 String matching arguments must be nonempty literal tag text. Arguments cannot contain commas, and `oneof` alternatives cannot contain `|`. There is no `0x2C` or `0x7C` parameter unescaping.
 
-See the [rule examples](examples/rules) for models that use these tags. Similar names do not imply full compatibility with go-playground/validator. For example, Velo's `required` rejects empty slices, and `AppendIssues` reports every failed rule on a field. See the [contract comparison](docs/validator-comparison.md).
+See the [rule examples](examples/rules) for models that use these tags. Similar names do not imply full compatibility with go-playground/validator. For example, Velo's `required` rejects empty slices, and `AppendIssues` reports every failed rule on a field. See the [fixed contract differences](docs/upstream-matrix.md#fixed-contract-differences).
 
 ### Pointers and nested models
 
@@ -496,7 +494,7 @@ The traversal order is fixed:
 
 All failed applicable bounds can produce issues. Reordering object members can change which issue comes first. Reordering schema keyword members cannot. Once an issue limit is reached, further schema diagnostics stop, but syntax checking continues.
 
-See the [API tests and example](schema_test.go), [request corpus](testdata/schema-requests.json), and [schema benchmarks](docs/json-schema-baseline.md).
+See the [API tests and example](schema_test.go) and the [request corpus](testdata/schema-requests.json). The [consumer comparison](docs/consumer-validation.md) measures schema validation against two other libraries.
 
 ## Performance
 
@@ -508,11 +506,11 @@ Velo's benchmarks separate validation of decoded values from complete decode-and
 | Bounds, 13 fields | 956.9 | 2,269.0 | 2.37× | 1 / 22 |
 | Batch, 3 nested entries | 2,191.0 | 4,160.0 | 1.90× | 4 / 40 |
 
-These are medians of five 200 ms samples on **Apple M4, Go 1.27.1, darwin/arm64**, with `GOMAXPROCS=1`, measured on 26 September 2026. The comparison uses go-playground/validator v10.30.5. Across all nine valid, invalid, and mixed cases, Velo was 1.82–2.94× faster. These are synthetic workloads, not a general speed guarantee. Go-playground supports more features. See the [current full comparison](docs/current-comparison-2026-09-26.md) and [contract differences](docs/validator-comparison.md).
+These are medians of five 200 ms samples on **Apple M4, Go 1.27.1, darwin/arm64**, with `GOMAXPROCS=1`, measured on 26 September 2026. The comparison uses go-playground/validator v10.30.5. Across all nine valid, invalid, and mixed cases, Velo was 1.82–2.94× faster. These are synthetic workloads, not a general speed guarantee. Go-playground supports more features. See the [current full comparison](docs/current-comparison-2026-09-26.md) and the [contract differences](docs/upstream-matrix.md#fixed-contract-differences).
 
 With generated `DecodeJSON` and all-issue collection, the **median peer/Velo time ratio was 4.29× across 15 complete-request cases**. The standard decoder path measured 2.37× in the same run. Flat models gained most. Nested models use the standard decoder and showed little change. The generated path uses more memory on flat models. See the [generated JSON decoding report](docs/native-generated-json-decode-2026-09-26.md) for every case, allocations, and limits.
 
-A separate eight-field integer fixture measured generated `Check` at **2.365 ns/op with zero allocations** for valid input. That is validation alone. The measured optimization did not establish a gain for diagnostics or complete JSON requests. See the [before-and-after measurements](docs/integer-check-optimization.md).
+A separate eight-field integer fixture measured generated `Check` at **2.365 ns/op with zero allocations** for valid input. That is validation alone. The measured optimization did not establish a gain for diagnostics or complete JSON requests. See the [performance log](docs/performance-log.md#september-2026).
 
 Further comparisons include checkout and partial-update requests, JSON Schema libraries, and alternatives to generation:
 
@@ -520,17 +518,12 @@ Further comparisons include checkout and partial-update requests, JSON Schema li
 |---|---|
 | [Generated JSON decoding](docs/native-generated-json-decode-2026-09-26.md) | Complete native request speed, allocation cost, and strict decode checks. |
 | [Upstream rule matrix](docs/upstream-matrix.md) | Pinned go-playground input cases, core checks, support gaps, per-rule speed and allocations. |
-| [Performance log](docs/performance-log.md) | Kept, removed, and rejected speed changes from October 2026, with measured gains and costs. |
-| [Current Velo comparison](docs/current-comparison-2026-09-26.md) | Fresh native and schema request measurements, feature limits, and next steps. |
-| [Interactive comparison](docs/validation-comparison.html) | Charts and tables for the recorded measurements. |
+| [Performance log](docs/performance-log.md) | Kept, removed, and rejected speed changes, with measured gains and costs. |
+| [Request comparison](docs/current-comparison-2026-09-26.md) | Native and schema request measurements from 26 September 2026. |
 | [Consumer and schema comparison](docs/consumer-validation.md) | Request fixtures, go-playground, Tekuri v6.0.3, and GoJSONSchema v1.2.0. |
 | [Generation and runtime approaches](docs/validation-approaches.md) | Generated checks and alternative implementations, including preparation costs. |
-| [JSON Schema baseline](docs/json-schema-baseline.md) | Streaming validation, an ordered-tree reference, compilation, and allocation costs. |
-| [Native baseline](docs/baseline.md) | Decoded structs and complete native JSON requests. |
-| [Native format fast paths](docs/native-format-fastpaths.md) | Email, URL, IPv4, and short string checks on decoded structs. |
-| [Native check scan follow-up](docs/native-linear-checks.md) | Scan complexity, generated ASCII length checks, and text predicates. |
 
-The reports include contracts, medians, and reproduction steps. Run comparisons on your deployment hardware before using these numbers for capacity planning. Historical lab results remain separate in [docs/research](docs/research).
+The reports include contracts, medians, and reproduction steps. Run comparisons on your deployment hardware before using these numbers for capacity planning.
 
 ## Examples
 
@@ -558,6 +551,6 @@ go vet ./...
 
 The [code map](docs/code-map.md) explains the generator, schema runtime, and upstream comparison files.
 
-The [CI workflow](.github/workflows/ci.yml) checks the root module and all three benchmark modules. It also checks generated output and runs bounded fuzz tests. Run correctness and fuzz checks separately from timing. See the [release checks](docs/release-checks.md) for recorded results and the benchmark reports for timing commands.
+The [CI workflow](.github/workflows/ci.yml) checks the root module and all three benchmark modules. It also checks generated output and runs bounded fuzz tests. Run correctness and fuzz checks separately from timing. The benchmark reports list their timing commands.
 
 Before you start speed work, read the rules at the end of the [performance log](docs/performance-log.md).

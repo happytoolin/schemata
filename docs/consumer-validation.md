@@ -50,7 +50,7 @@ The benchmark cycles through 16 prepared requests. Mixed input is 25% invalid. N
 
 Measured on 25 September 2026 (India time), with Go 1.27.1 on Apple M4, darwin/arm64. Values are medians of five 200 ms samples, with `GOMAXPROCS=1` and `-cpu=1`. The workstation was not CPU-pinned. Correctness and fuzz checks finished before timing.
 
-Strict decoding plus all issues was **2.00–2.97× faster** for Velo across these six consumer cases. This is a result for these fixtures, not a general speed claim. See the [medians with sample ranges](bench-consumer.json).
+Strict decoding plus all issues was **2.00–2.97× faster** for Velo across these six consumer cases. This is a result for these fixtures, not a general speed claim.
 
 | Workload / input | Velo ns/op | go-playground ns/op | Ratio | Allocations: Velo / go-playground |
 |---|---:|---:|---:|---:|
@@ -65,7 +65,7 @@ Native invalid Patch bodies contain fewer supplied fields than the full valid bo
 
 ## Measured schema results
 
-The schema batch used the same machine and sampling settings as the native batch. Strict parsing plus equivalent complete diagnostics was **2.88–3.72× faster than Tekuri** and **2.35–6.10× faster than GoJSONSchema** in these 15 cases. See the [medians with ranges, bytes, and allocation counts](bench-schema-libraries.json).
+The schema batch used the same machine and sampling settings as the native batch. Strict parsing plus equivalent complete diagnostics was **2.88–3.72× faster than Tekuri** and **2.35–6.10× faster than GoJSONSchema** in these 15 cases.
 
 | Workload / input | Velo ns/op | Tekuri ns/op | GoJSONSchema ns/op | Allocations: Velo / Tekuri / GoJSONSchema |
 |---|---:|---:|---:|---:|

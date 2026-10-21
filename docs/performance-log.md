@@ -1,14 +1,27 @@
 # Performance log
 
-This log records the speed work from 11 to 13 October 2026 and the cleanup on 21 October 2026. It replaces the separate plan, trial, and speed reports for each change. The raw samples, coverage profiles, and check logs stay in the branches of PRs #2 to #22.
+This log records the speed work from 25 September to 13 October 2026 and the cleanups on 21 October 2026. It replaces the separate plan, trial, and speed reports for each change. The raw samples, coverage profiles, and check logs stay in the commits of PRs #2 to #22 and in commit `3c651bc` of PR #23.
 
 ## Method
 
-Each paired run compares two precompiled test binaries from `benchmarks/validator`. The binaries run in alternating serial rounds, with five samples for each binary and `GOMAXPROCS=1`. The machine is an Apple M4 with Go 1.27.1. The samples use 500 ms to 4 s benchmark times. A result counts as a gain or a cost only when the before and after sample ranges are separate. Correctness, race, vet, and fuzz checks run before timing.
+Each paired run compares two precompiled test binaries from `benchmarks/validator`. `scripts/bench-paired.py` runs them. The binaries run in alternating serial rounds, with five samples for each binary and `GOMAXPROCS=1`. The machine is an Apple M4 with Go 1.27.1. The samples use 500 ms to 4 s benchmark times. A result counts as a gain or a cost only when the before and after sample ranges are separate. Correctness, race, vet, and fuzz checks run before timing.
 
 Most targets are captured go-playground/validator fixtures, such as `TestKeys` and `TestThreeLevelNestedStructs`. These fixtures exercise single rules and tag shapes. They are not complete requests. The request workloads are in [the current comparison](current-comparison-2026-09-26.md) and [the consumer comparison](consumer-validation.md).
 
 ## Kept changes
+
+### September 2026
+
+These changes landed before the stacked PRs. Each row compares the code before and after the change.
+
+| Change | Measured result |
+|---|---|
+| JSON Schema validation reads the token stream. It does not build an ordered tree first. | Across 27 request cases, an ordered-tree reference took 1.19–1.66× the streaming time. |
+| `Email` and `HTTPURL` accept common ASCII forms without the `net/mail` and `net/url` parsers. Other inputs still use those parsers. `RuneLength` checks and counts strings of up to 64 bytes in one pass. | Valid `Signup` `Check`: 207.3 → 35.3 ns, and 5 → 0 allocations. Valid `NestedPayload` `Check`: 186.6 → 53.6 ns. |
+| Generated `Check` uses `len(s)` when the same string has a rule that accepts only ASCII. | Valid `Signup` `Check`: 43.3 → 31.9 ns. Valid `Config` `Check`: 53.8 → 37.2 ns. |
+| Generated integer `Check` joins the conditions of one field into one short-circuit expression. | Eight-field fixture: valid 3.430 → 2.365 ns, invalid 2.124 → 1.967 ns. No gain for diagnostics or complete JSON requests. |
+
+### October 2026
 
 | PR | Change | Measured result |
 |---|---|---|
@@ -68,7 +81,7 @@ The [upstream matrix](upstream-matrix.md) of 21 October ran under the same load.
 
 ## Rejected trials
 
-These trials were measured and then reverted. None of them is in the source.
+These trials were measured and then reverted. None of them is in the source. The trial branches were deleted on 21 October 2026, so the rows below are the only record of the unmerged trials.
 
 | Trial | Result |
 |---|---|
@@ -83,6 +96,12 @@ These trials were measured and then reverted. None of them is in the source.
 | Entry pointer order, indexed reads, and pointer swaps for two-entry maps | No clear gain on the target. |
 | Direct lookups for fixed-key map pairs | Valid inputs were about 24% slower. |
 | Length guard before small map traversal | Valid mixed maps: 14.80 → 15.43 ns, slower. |
+| Separate ASCII prefix scan in `RuneLength` | Valid `min` diagnostics: 16.03 → 12.80 ns. A 1,024-byte ASCII prefix with an invalid UTF-8 tail: 19.64 → 275.9 ns. |
+| ASCII scan limited to 64 bytes | No clear gain for nested diagnostics. Several short Unicode controls were slower. |
+| Two short ASCII wrapper forms | Neither form could inline (cost 91 and 94). They were not timed. |
+| Rune counter that starts at the byte length | No gain on the target. |
+| 300-byte table for index pair paths | Interface diagnostics: 132.2 → 158.1 ns, slower. |
+| In-place `Reset` for an ordered map cursor | `TestKeys` diagnostics: 128.0 → 129.9 ns, with overlapping ranges. |
 | Direct two-entry yields, second version (#22) | The first run showed 84.18 → 81.96 ns. The repeat showed 83.96 → 88.29 ns. 8 of 9 separated controls were slower. |
 
 ## Rules for new speed work
