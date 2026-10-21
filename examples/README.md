@@ -91,4 +91,4 @@ The native and schema output blocks are checked by executable Go examples. The H
 
 ## Compare with go-playground/validator
 
-The optional [benchmark module](../benchmarks/validator) pins the comparison dependency separately from Velo. Its tests compare acceptance and complete issue lists before timing. See the [measured comparison](../docs/validator-comparison.md) for results and reproduction commands.
+The optional [benchmark module](../benchmarks/validator) pins the comparison dependency separately from Velo. Its tests compare acceptance and complete issue lists before timing. See the [request comparison](../docs/current-comparison-2026-09-26.md) for results and reproduction commands.

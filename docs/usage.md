@@ -157,7 +157,7 @@ type Account struct {
 
 `len` compares string code-point counts, slice lengths, or exact numeric values. `eq` and `ne` compare string content, scalar values, or slice lengths. String matching is case-sensitive. Unicode character rules do not normalize text. For example, a composed `é` passes `alphaunicode`; `e` followed by a combining accent does not.
 
-The [README rule table](../README.md#rules-in-this-version) defines the supported types and empty-value behavior. See the [runnable rule catalog](../examples/rules) and the [go-playground comparison](validator-comparison.md). Existing email, URL, and UUID policies have not changed. Custom callbacks and rule registration remain unsupported.
+The [README rule table](../README.md#native-validation-rules) defines the supported types and empty-value behavior. See the [runnable rule catalog](../examples/rules) and the [upstream matrix](upstream-matrix.md). Existing email, URL, and UUID policies have not changed. Custom callbacks and rule registration remain unsupported.
 
 ## First application: JSON bytes
 
