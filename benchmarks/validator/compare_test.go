@@ -199,6 +199,11 @@ var sharedPredicates = []struct {
 	{"cmyk", velo.CMYK}, {"mac", velo.MAC}, {"luhn_checksum", velo.LuhnChecksum}, {"credit_card", velo.CreditCard},
 	{"isbn", velo.ISBN}, {"isbn10", velo.ISBN10}, {"isbn13", velo.ISBN13}, {"issn", velo.ISSN}, {"ssn", velo.SSN},
 	{"ein", velo.EIN}, {"cve", velo.CVE}, {"cron", velo.Cron},
+	{"origin", velo.Origin}, {"hostname_port", velo.HostnamePort}, {"dns_rfc1035_label", velo.DNSRFC1035Label},
+	{"mongodb_connection_string", velo.MongoDBConnectionString}, {"bic", velo.BIC}, {"bic_iso_9362_2014", velo.BIC2014},
+	{"eth_addr", velo.EthereumAddress}, {"btc_addr", velo.BitcoinAddress}, {"btc_addr_bech32", velo.BitcoinBech32Address},
+	{"spicedb", velo.SpiceDBID}, {"spicedb=id", velo.SpiceDBID}, {"spicedb=permission", velo.SpiceDBPermission},
+	{"spicedb=type", velo.SpiceDBType},
 	// The generator emits these expressions for rules with an argument.
 	{"containsrune=é", func(s string) bool { return strings.Contains(s, "é") }},
 	{"excludesrune=a", func(s string) bool { return !strings.Contains(s, "a") }},
@@ -225,7 +230,7 @@ func TestPredicateParity(t *testing.T) {
 	for _, s := range []string{"", "Ab09", "a", "é", "東京Ⅷ", "e\u0301", "-01.50", ".5", "1.", "1e5", "TRUE", "TrUe", "true\n", "api-velo.json", "secret<>.exe", "\xff", "a\x00", strings.Repeat("a", 1024)} {
 		checkPredicates(t, s)
 	}
-	for _, s := range slices.Concat(formatSeeds, encodingSeeds, identifierSeeds) {
+	for _, s := range slices.Concat(formatSeeds, encodingSeeds, identifierSeeds, networkSeeds) {
 		checkPredicates(t, s)
 	}
 	for c := range 256 {
@@ -267,6 +272,32 @@ var identifierSeeds = []string{
 	"@every 1h30m", "@every 1\u00b5s", "@every 1ms5s", "@every ", "-5 * * * *", "MON * * * * * 2024",
 }
 
+// networkSeeds cover the edges of the network, banking, wallet, and SpiceDB rules.
+var networkSeeds = []string{
+	"https://example.com", "http://[::1]:80", "https://example.com/", "https://example.com#", "https://example.com:0",
+	"https://example.com?", "http:example.com", "example.com:80", ":80", "[example.com]:80", "localhost:+80", "[::1]:80",
+	"a:b:80", "[a]b:80", "web-1", "abc-", strings.Repeat("a", 64), "mongodb://localhost:27017",
+	"mongodb+srv://user:p@ss@cluster0.example.com/db?retryWrites=true&w=majority", "mongodb://h1:1,h2:2/admin",
+	"mongodb://h?a=1&&1b=2", "mongodb://u:$:/?#[]@h/a-b_c", "mongodb://h/?", "mongodb://h/db1", "mongodb://h?1a=1",
+	"DEUTDEFF", "DEUTDEFF500", "1234DEFF", "deutdeff", "0x" + strings.Repeat("aB", 20), "1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2",
+	"3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy", "1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN3", "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4",
+	"BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4", "bc1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3qccfmv3",
+	"bc1pw508d6qejxtdg4y5r3zarvary0c5xw7kw508d6qejxtdg4y5r3zarvary0c5xw7k7grplx", "bc1qW508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4",
+	"*", "user_1/a|b-c=d+e", "can_view2", "read_", "tenant/document", "ab/document",
+}
+
+func TestServicesParity(t *testing.T) {
+	for i, model := range []rules.Services{
+		{Origin: "http://1.2.3.4", Upstream: ":80", Label: "a"},
+		{Origin: "HTTP://example.com:65536", Upstream: "[example.com]:80", Label: "a_b", Database: "mongodb://h/", Relation: "Read", Resource: "tenant/"},
+		{Wallet: "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy", Segwit: "BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4", Bank: "1234DEFF", Relation: "", Resource: "document"},
+	} {
+		if got, want := model.AppendIssues(nil, 0), playgroundIssues(nil, &model); !slices.Equal(got, want) {
+			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
+		}
+	}
+}
+
 func TestIdentifierParity(t *testing.T) {
 	for i, model := range []rules.Identifiers{
 		{Color: "#FFF", Account: 18, Schedule: "@hourly"},
@@ -296,7 +327,7 @@ func FuzzLuhnIntegers(f *testing.F) {
 }
 
 func FuzzSharedChecks(f *testing.F) {
-	for _, s := range append([]string{"", "abc123", "Émilie", "東京Ⅷ", "e\u0301", "+12.5", "True", "\xff", "api-velo.json", "secret<>.exe"}, slices.Concat(formatSeeds, encodingSeeds, identifierSeeds)...) {
+	for _, s := range append([]string{"", "abc123", "Émilie", "東京Ⅷ", "e\u0301", "+12.5", "True", "\xff", "api-velo.json", "secret<>.exe"}, slices.Concat(formatSeeds, encodingSeeds, identifierSeeds, networkSeeds)...) {
 		f.Add(s)
 	}
 	f.Fuzz(checkPredicates)

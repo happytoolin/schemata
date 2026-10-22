@@ -201,3 +201,25 @@ func TestIdentifiers(t *testing.T) {
 		{Path: "/schedule", Rule: "cron"},
 	})
 }
+
+func TestServices(t *testing.T) {
+	model := Services{
+		Origin: "https://example.com", Upstream: "api.internal:8443", Label: "web-1",
+		Database: "mongodb+srv://app:secret@cluster0.example.com/orders?retryWrites=true", Bank: "DEUTDEFF500",
+		Wallet: "1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2", Segwit: "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4",
+		Account: "0x" + strings.Repeat("ab", 20), Relation: "can_view", Resource: "tenant/document",
+	}
+	assertDurationModes(t, &model, nil)
+
+	model = Services{
+		Origin: "https://example.com/", Upstream: "api.internal", Label: "Web", Database: "mongodb://H",
+		Bank: "DEUT12FF", Wallet: "1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN3", Segwit: "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t5",
+		Account: "0x12", Relation: "ab", Resource: "a/b",
+	}
+	assertDurationModes(t, &model, []velo.Issue{
+		{Path: "/origin", Rule: "origin"}, {Path: "/upstream", Rule: "hostname_port"}, {Path: "/label", Rule: "dns_rfc1035_label"},
+		{Path: "/database", Rule: "mongodb_connection_string"}, {Path: "/bank", Rule: "bic"}, {Path: "/wallet", Rule: "btc_addr"},
+		{Path: "/segwit", Rule: "btc_addr_bech32"}, {Path: "/account", Rule: "eth_addr"}, {Path: "/relation", Rule: "spicedb"},
+		{Path: "/resource", Rule: "spicedb"},
+	})
+}

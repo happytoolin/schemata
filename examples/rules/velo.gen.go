@@ -8101,6 +8101,502 @@ func (v *Point) DecodeJSON(body []byte) error {
 }
 
 // Check reports whether every rule passes.
+func (v *Services) Check() bool {
+	if v == nil {
+		return false
+	}
+	if !(velo.Origin(v.Origin)) {
+		return false
+	}
+	if !(velo.HostnamePort(v.Upstream)) {
+		return false
+	}
+	if !(velo.DNSRFC1035Label(v.Label)) {
+		return false
+	}
+	if v.Database != "" {
+		if !(velo.MongoDBConnectionString(v.Database)) {
+			return false
+		}
+	}
+	if v.Bank != "" {
+		if !(velo.BIC(v.Bank)) {
+			return false
+		}
+	}
+	if v.Wallet != "" {
+		if !(velo.BitcoinAddress(v.Wallet)) {
+			return false
+		}
+	}
+	if v.Segwit != "" {
+		if !(velo.BitcoinBech32Address(v.Segwit)) {
+			return false
+		}
+	}
+	if v.Account != "" {
+		if !(velo.EthereumAddress(v.Account)) {
+			return false
+		}
+	}
+	if !(velo.SpiceDBPermission(v.Relation)) {
+		return false
+	}
+	if !(velo.SpiceDBType(v.Resource)) {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *Services) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	if !(velo.Origin(v.Origin)) {
+		return velo.Issue{Path: "/origin", Rule: "origin"}
+	}
+	if !(velo.HostnamePort(v.Upstream)) {
+		return velo.Issue{Path: "/upstream", Rule: "hostname_port"}
+	}
+	if !(velo.DNSRFC1035Label(v.Label)) {
+		return velo.Issue{Path: "/label", Rule: "dns_rfc1035_label"}
+	}
+	if v.Database != "" {
+		if !(velo.MongoDBConnectionString(v.Database)) {
+			return velo.Issue{Path: "/database", Rule: "mongodb_connection_string"}
+		}
+	}
+	if v.Bank != "" {
+		if !(velo.BIC(v.Bank)) {
+			return velo.Issue{Path: "/bank", Rule: "bic"}
+		}
+	}
+	if v.Wallet != "" {
+		if !(velo.BitcoinAddress(v.Wallet)) {
+			return velo.Issue{Path: "/wallet", Rule: "btc_addr"}
+		}
+	}
+	if v.Segwit != "" {
+		if !(velo.BitcoinBech32Address(v.Segwit)) {
+			return velo.Issue{Path: "/segwit", Rule: "btc_addr_bech32"}
+		}
+	}
+	if v.Account != "" {
+		if !(velo.EthereumAddress(v.Account)) {
+			return velo.Issue{Path: "/account", Rule: "eth_addr"}
+		}
+	}
+	if !(velo.SpiceDBPermission(v.Relation)) {
+		return velo.Issue{Path: "/relation", Rule: "spicedb"}
+	}
+	if !(velo.SpiceDBType(v.Resource)) {
+		return velo.Issue{Path: "/resource", Rule: "spicedb"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *Services) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *Services) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	if !(velo.Origin(v.Origin)) {
+		dst = append(dst, velo.Issue{Path: "/origin", Rule: "origin"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(velo.HostnamePort(v.Upstream)) {
+		dst = append(dst, velo.Issue{Path: "/upstream", Rule: "hostname_port"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(velo.DNSRFC1035Label(v.Label)) {
+		dst = append(dst, velo.Issue{Path: "/label", Rule: "dns_rfc1035_label"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if v.Database != "" {
+		if !(velo.MongoDBConnectionString(v.Database)) {
+			dst = append(dst, velo.Issue{Path: "/database", Rule: "mongodb_connection_string"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if v.Bank != "" {
+		if !(velo.BIC(v.Bank)) {
+			dst = append(dst, velo.Issue{Path: "/bank", Rule: "bic"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if v.Wallet != "" {
+		if !(velo.BitcoinAddress(v.Wallet)) {
+			dst = append(dst, velo.Issue{Path: "/wallet", Rule: "btc_addr"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if v.Segwit != "" {
+		if !(velo.BitcoinBech32Address(v.Segwit)) {
+			dst = append(dst, velo.Issue{Path: "/segwit", Rule: "btc_addr_bech32"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if v.Account != "" {
+		if !(velo.EthereumAddress(v.Account)) {
+			dst = append(dst, velo.Issue{Path: "/account", Rule: "eth_addr"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if !(velo.SpiceDBPermission(v.Relation)) {
+		dst = append(dst, velo.Issue{Path: "/relation", Rule: "spicedb"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(velo.SpiceDBType(v.Resource)) {
+		dst = append(dst, velo.Issue{Path: "/resource", Rule: "spicedb"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Services) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	if len(body) <= 1024 {
+		var decoded Services
+		if veloJSONDecodeServices(body, &decoded) {
+			*v = decoded
+			return nil
+		}
+	}
+	previous := *v
+	*v = Services{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+func veloJSONDecodeServices(body []byte, dst *Services) bool {
+	p := veloJSONScanner{src: string(body)}
+	if veloJSONDecodeOrderedServices(&p, dst) {
+		return true
+	}
+	p.pos = 0
+	*dst = Services{}
+	if !p.take('{') {
+		return false
+	}
+	if p.take('}') {
+		return p.end()
+	}
+	var seen uint64
+	for {
+		name, ok := p.name()
+		if !ok {
+			return false
+		}
+		switch name {
+		case "origin":
+			if seen&(uint64(1)<<0) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 0
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.Origin = value
+			}
+		case "upstream":
+			if seen&(uint64(1)<<1) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 1
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.Upstream = value
+			}
+		case "label":
+			if seen&(uint64(1)<<2) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 2
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.Label = value
+			}
+		case "database":
+			if seen&(uint64(1)<<3) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 3
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.Database = value
+			}
+		case "bank":
+			if seen&(uint64(1)<<4) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 4
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.Bank = value
+			}
+		case "wallet":
+			if seen&(uint64(1)<<5) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 5
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.Wallet = value
+			}
+		case "segwit":
+			if seen&(uint64(1)<<6) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 6
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.Segwit = value
+			}
+		case "account":
+			if seen&(uint64(1)<<7) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 7
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.Account = value
+			}
+		case "relation":
+			if seen&(uint64(1)<<8) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 8
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.Relation = value
+			}
+		case "resource":
+			if seen&(uint64(1)<<9) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 9
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.Resource = value
+			}
+		default:
+			return false
+		}
+		switch p.separator() {
+		case ',':
+			continue
+		case '}':
+			return p.end()
+		default:
+			return false
+		}
+	}
+}
+func veloJSONDecodeOrderedServices(p *veloJSONScanner, dst *Services) bool {
+	if !p.take('{') {
+		return false
+	}
+	if !p.field("origin") {
+		return false
+	}
+	if !p.null() {
+		value, ok := p.string()
+		if !ok {
+			return false
+		}
+		dst.Origin = value
+	}
+	if !p.take(',') {
+		return false
+	}
+	if !p.field("upstream") {
+		return false
+	}
+	if !p.null() {
+		value, ok := p.string()
+		if !ok {
+			return false
+		}
+		dst.Upstream = value
+	}
+	if !p.take(',') {
+		return false
+	}
+	if !p.field("label") {
+		return false
+	}
+	if !p.null() {
+		value, ok := p.string()
+		if !ok {
+			return false
+		}
+		dst.Label = value
+	}
+	if !p.take(',') {
+		return false
+	}
+	if !p.field("database") {
+		return false
+	}
+	if !p.null() {
+		value, ok := p.string()
+		if !ok {
+			return false
+		}
+		dst.Database = value
+	}
+	if !p.take(',') {
+		return false
+	}
+	if !p.field("bank") {
+		return false
+	}
+	if !p.null() {
+		value, ok := p.string()
+		if !ok {
+			return false
+		}
+		dst.Bank = value
+	}
+	if !p.take(',') {
+		return false
+	}
+	if !p.field("wallet") {
+		return false
+	}
+	if !p.null() {
+		value, ok := p.string()
+		if !ok {
+			return false
+		}
+		dst.Wallet = value
+	}
+	if !p.take(',') {
+		return false
+	}
+	if !p.field("segwit") {
+		return false
+	}
+	if !p.null() {
+		value, ok := p.string()
+		if !ok {
+			return false
+		}
+		dst.Segwit = value
+	}
+	if !p.take(',') {
+		return false
+	}
+	if !p.field("account") {
+		return false
+	}
+	if !p.null() {
+		value, ok := p.string()
+		if !ok {
+			return false
+		}
+		dst.Account = value
+	}
+	if !p.take(',') {
+		return false
+	}
+	if !p.field("relation") {
+		return false
+	}
+	if !p.null() {
+		value, ok := p.string()
+		if !ok {
+			return false
+		}
+		dst.Relation = value
+	}
+	if !p.take(',') {
+		return false
+	}
+	if !p.field("resource") {
+		return false
+	}
+	if !p.null() {
+		value, ok := p.string()
+		if !ok {
+			return false
+		}
+		dst.Resource = value
+	}
+	return p.take('}') && p.end()
+}
+
+// Check reports whether every rule passes.
 func (v *Text) Check() bool {
 	if v == nil {
 		return false
