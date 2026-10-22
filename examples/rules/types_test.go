@@ -127,3 +127,14 @@ func TestEmbeddedJSON(t *testing.T) {
 		t.Fatal("embedded type name accepted as a JSON member", model, err)
 	}
 }
+
+func TestEnums(t *testing.T) {
+	model := Enums{Status: 404, Delta: -2, Level: 1, Color: "GrEeN", Name: "bob"}
+	assertDurationModes(t, &model, nil)
+
+	model = Enums{Status: 201, Level: 3, Color: "blue", Name: "Admin"}
+	assertDurationModes(t, &model, []velo.Issue{
+		{Path: "/status", Rule: "oneof"}, {Path: "/delta", Rule: "noneof"}, {Path: "/level", Rule: "oneof"},
+		{Path: "/color", Rule: "oneofci"}, {Path: "/name", Rule: "noneofci"},
+	})
+}

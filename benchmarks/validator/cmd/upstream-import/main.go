@@ -13,6 +13,7 @@ import (
 	"go/token"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -220,7 +221,7 @@ func translate(tag string, cross bool) (string, error) {
 			} else {
 				return "", fmt.Errorf("Velo does not support this datetime layout")
 			}
-		case "oneof":
+		case "oneof", "noneof", "oneofci", "noneofci":
 			alternatives, err := oneof(param)
 			if err != nil {
 				return "", err
@@ -240,28 +241,15 @@ func translate(tag string, cross bool) (string, error) {
 	return strings.Join(translated, ","), nil
 }
 
+// oneofParam splits alternatives as go-playground does: a quoted token or a
+// run of non-space text, with every quote removed. go-playground decodes the
+// comma and pipe escapes first, so an alternative can contain them.
+var oneofParam = regexp.MustCompile(`'[^']*'|\S+`)
+
 func oneof(param string) ([]string, error) {
 	var values []string
-	for param != "" {
-		param = strings.TrimSpace(param)
-		if param == "" {
-			break
-		}
-		var v string
-		if param[0] == '\'' {
-			end := strings.IndexByte(param[1:], '\'')
-			if end < 0 {
-				return nil, fmt.Errorf("unterminated oneof alternative")
-			}
-			v, param = param[1:1+end], param[2+end:]
-		} else {
-			end := strings.IndexAny(param, " \t\r\n")
-			if end < 0 {
-				v, param = param, ""
-			} else {
-				v, param = param[:end], param[end:]
-			}
-		}
+	for _, v := range oneofParam.FindAllString(param, -1) {
+		v = strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(v, "'", ""), "0x2C", ","), "0x7C", "|")
 		if v == "" || strings.ContainsAny(v, "|,") {
 			return nil, fmt.Errorf("oneof alternative cannot be encoded by Velo")
 		}

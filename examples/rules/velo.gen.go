@@ -3951,6 +3951,119 @@ func veloJSONDecodeEntity(body []byte, dst *Entity) bool {
 }
 
 // Check reports whether every rule passes.
+func (v *Enums) Check() bool {
+	if v == nil {
+		return false
+	}
+	if !(uint64(v.Status) == 200 || uint64(v.Status) == 404) {
+		return false
+	}
+	if !(!(int64(v.Delta) == -1 || int64(v.Delta) == 0)) {
+		return false
+	}
+	if !(uint64(v.Level) == 1 || uint64(v.Level) == 2) {
+		return false
+	}
+	if !(strings.EqualFold(v.Color, "red") || strings.EqualFold(v.Color, "green")) {
+		return false
+	}
+	if !(!(strings.EqualFold(v.Name, "admin") || strings.EqualFold(v.Name, "root"))) {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *Enums) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	if !(uint64(v.Status) == 200 || uint64(v.Status) == 404) {
+		return velo.Issue{Path: "/status", Rule: "oneof"}
+	}
+	if !(!(int64(v.Delta) == -1 || int64(v.Delta) == 0)) {
+		return velo.Issue{Path: "/delta", Rule: "noneof"}
+	}
+	if !(uint64(v.Level) == 1 || uint64(v.Level) == 2) {
+		return velo.Issue{Path: "/level", Rule: "oneof"}
+	}
+	if !(strings.EqualFold(v.Color, "red") || strings.EqualFold(v.Color, "green")) {
+		return velo.Issue{Path: "/color", Rule: "oneofci"}
+	}
+	if !(!(strings.EqualFold(v.Name, "admin") || strings.EqualFold(v.Name, "root"))) {
+		return velo.Issue{Path: "/name", Rule: "noneofci"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *Enums) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *Enums) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	if !(uint64(v.Status) == 200 || uint64(v.Status) == 404) {
+		dst = append(dst, velo.Issue{Path: "/status", Rule: "oneof"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(!(int64(v.Delta) == -1 || int64(v.Delta) == 0)) {
+		dst = append(dst, velo.Issue{Path: "/delta", Rule: "noneof"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(uint64(v.Level) == 1 || uint64(v.Level) == 2) {
+		dst = append(dst, velo.Issue{Path: "/level", Rule: "oneof"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(strings.EqualFold(v.Color, "red") || strings.EqualFold(v.Color, "green")) {
+		dst = append(dst, velo.Issue{Path: "/color", Rule: "oneofci"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(!(strings.EqualFold(v.Name, "admin") || strings.EqualFold(v.Name, "root"))) {
+		dst = append(dst, velo.Issue{Path: "/name", Rule: "noneofci"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Enums) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = Enums{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+
+// Check reports whether every rule passes.
 func (v *FieldTypes) Check() bool {
 	if v == nil {
 		return false

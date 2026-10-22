@@ -14,6 +14,9 @@ func TestTagTranslation(t *testing.T) {
 	}{
 		{"hexadecimal", "hex", false},
 		{"oneof='red green' blue", "oneof=red green|blue", false},
+		// go-playground removes every quote, also an unmatched one.
+		{"noneof='red green' blue'", "noneof=red green|blue", false},
+		{"oneofci='unterminated", "oneofci=unterminated", false},
 		{"datetime=2006-01-02", "date", false},
 		{"eqfield", "eqfield=Other", true},
 		{"excludesall=0x7C", "excludesall=|", false},
@@ -23,7 +26,7 @@ func TestTagTranslation(t *testing.T) {
 			t.Fatalf("%s: %s, %v", test.tag, got, err)
 		}
 	}
-	for _, tag := range []string{"datetime=January", "oneof='unterminated", "oneof='a|b' c", "contains=0x2C"} {
+	for _, tag := range []string{"datetime=January", "oneof='a|b' c", "oneof=a0x7Cb", "contains=0x2C"} {
 		if _, err := translate(tag, false); err == nil {
 			t.Fatalf("untransferable tag %s", tag)
 		}

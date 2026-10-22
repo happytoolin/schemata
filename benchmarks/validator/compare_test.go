@@ -135,6 +135,19 @@ func TestEmbeddedParity(t *testing.T) {
 	}
 }
 
+func TestEnumParity(t *testing.T) {
+	for i, model := range []rules.Enums{
+		{Status: 200, Delta: 1, Level: 2, Color: "RED", Name: "bob"},
+		{Status: 0, Delta: -1, Level: 0, Color: "", Name: "ROOT"},
+		{Status: 65535, Delta: 0, Level: 255, Color: "redd", Name: "admins"},
+		{Status: 404, Delta: -128, Level: 1, Color: "gReEn", Name: "AdMiN"},
+	} {
+		if got, want := model.AppendIssues(nil, 0), playgroundIssues(nil, &model); !slices.Equal(got, want) {
+			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
+		}
+	}
+}
+
 var sharedPredicates = []struct {
 	tag   string
 	check func(string) bool
