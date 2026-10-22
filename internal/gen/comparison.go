@@ -129,25 +129,28 @@ func (c *ruleContext) equality(r rule) (string, error) {
 }
 
 func (c *ruleContext) sibling(g *generator, r rule) (string, error) {
-	siblings := c.parent.fields
+	siblings := func(m model) []field { return m.fields }
 	if c.kind == "time.Time" {
-		siblings = c.parent.contextFields
+		siblings = func(m model) []field { return m.contextFields }
+	}
+	found, ok, err := g.member(c.parent, r.value, siblings)
+	if err != nil {
+		return "", err
 	}
 	var other ast.Expr
-	for _, f := range siblings {
-		if f.name == r.value {
-			var err error
-			other, err = g.qualify(f.typ, c.parent)
-			if err != nil {
-				return "", err
-			}
-			break
+	right, guard := c.parentExpr+"."+r.value, ""
+	if ok {
+		if other, err = g.qualify(found.typ, found.owner); err != nil {
+			return "", err
+		}
+		right = c.parentExpr + found.selector
+		for _, pointer := range found.pointers {
+			guard += c.parentExpr + pointer + " != nil && "
 		}
 	}
-	right, guard := c.parentExpr+"."+r.value, ""
 	if p, ok := other.(*ast.StarExpr); ok {
 		other = p.X
-		guard = right + " != nil && "
+		guard += right + " != nil && "
 		right = "(*" + right + ")"
 	}
 	if kind(other) != c.kind || g.basicType(other) != c.basic || !scalarKind(c.kind) ||

@@ -113,16 +113,21 @@ func (g *generator) conditionalField(parent model, expr, path string) (ast.Expr,
 		if parent.err != nil {
 			return nil, "", "", parent.err
 		}
-		index := slices.IndexFunc(parent.contextFields, func(f field) bool { return f.name == name })
-		if index < 0 || name == "" || expr == "" {
-			return nil, "", "", fmt.Errorf("unknown conditional field %q", path)
-		}
-		var err error
-		typ, err = g.qualify(parent.contextFields[index].typ, parent)
+		found, ok, err := g.member(parent, name, func(m model) []field { return m.contextFields })
 		if err != nil {
 			return nil, "", "", err
 		}
-		expr += "." + name
+		if !ok || name == "" || expr == "" {
+			return nil, "", "", fmt.Errorf("unknown conditional field %q", path)
+		}
+		typ, err = g.qualify(found.typ, found.owner)
+		if err != nil {
+			return nil, "", "", err
+		}
+		for _, pointer := range found.pointers {
+			guards = append(guards, expr+pointer+" != nil")
+		}
+		expr += found.selector
 		if i == len(parts)-1 {
 			break
 		}
@@ -130,7 +135,6 @@ func (g *generator) conditionalField(parent model, expr, path string) (ast.Expr,
 			guards = append(guards, expr+" != nil")
 			typ = pointer.X
 		}
-		var ok bool
 		parent, ok = g.models[kind(typ)]
 		if !ok {
 			return nil, "", "", fmt.Errorf("conditional path %q needs ordinary structs", path)

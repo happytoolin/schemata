@@ -112,6 +112,29 @@ func TestEquivalentCorpus(t *testing.T) {
 	}
 }
 
+// go-playground names an embedded struct without a JSON name in the
+// namespace. JSON promotes its members, so Velo paths omit that segment.
+var embeddedSegments = strings.NewReplacer("/Entity/", "/", "/Audit/", "/", "/stamps/", "/")
+
+func TestEmbeddedParity(t *testing.T) {
+	for i, model := range []rules.Embedded{
+		{Entity: rules.Entity{ID: "a1", Version: 1}, Title: "t", Next: 2},
+		{Entity: rules.Entity{ID: "a1", Version: 1}, Audit: &rules.Audit{By: "me"}, Title: "t", Next: 2},
+		{Audit: &rules.Audit{}, Point: rules.Point{X: -1}, Next: -1},
+		{Entity: rules.Entity{ID: "too-long-id", Version: 3}, Next: 3},
+		{Entity: rules.Entity{ID: "a1"}, Audit: &rules.Audit{}, Title: "t"},
+	} {
+		got := model.AppendIssues(nil, 0)
+		want := playgroundIssues(nil, &model)
+		for j := range want {
+			want[j].Path = embeddedSegments.Replace(want[j].Path)
+		}
+		if !slices.Equal(got, want) {
+			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
+		}
+	}
+}
+
 var sharedPredicates = []struct {
 	tag   string
 	check func(string) bool

@@ -337,6 +337,16 @@ Nested ordinary value structs are always visited. Nested struct pointers are vis
 
 For example, `velo:"min=1,max=8,unique,dive,oneof=go|api|simd"` checks the slice length and uniqueness, then checks each string against the alternatives.
 
+### Embedded structs
+
+An embedded struct without a JSON name follows `encoding/json/v2`: JSON promotes its members into the parent object. Their issue paths use the parent path. For example, `type Create struct { Entity; Title string }` reports a missing `Entity.ID` at `/id`, not `/Entity/id`. An embedded struct with a JSON name, such as ``Point `json:"origin"` ``, stays a nested object at `/origin`.
+
+- An embedded struct pointer is visited when non-nil. `DecodeJSON` allocates it only when the body contains one of its members.
+- Unexported embedded structs are supported. Pointers to them are not, because JSON cannot allocate them.
+- Sibling and conditional rules find promoted fields with the Go selector rules, so the shallowest field wins. If the path to a promoted field passes a nil embedded pointer, a conditional rule treats the field as absent, and a sibling comparison fails, as for a nil sibling pointer. go-playground panics in both cases.
+
+Generation fails when two promoted fields share a JSON name, when a rule names an ambiguous promoted field, when an embedded field without a JSON name is not an ordinary struct, or when that field has rules of its own. The [field type examples](examples/rules/types.go) show embedded structs.
+
 ### Maps
 
 Map keys can be `string`, `int`, `int64`, `time.Duration`, or `bool`. Named and sized key types are not supported. Values can be supported scalars, scalar pointers, times, ordinary structs, struct pointers, slices, arrays, or nested maps. Container checks use map length or nil state. An empty non-nil map satisfies `required`. Values are visited only after `dive`.
@@ -349,11 +359,12 @@ Maps with `any` values support container checks, conditional presence, omission 
 
 ### Supported models and limits
 
-The generator supports ordinary structs, the scalar and time types listed above, slices, fixed arrays, maps in the scope above, and pointers to scalars or structs. Nested models can be in the current package or an imported package. Imported rules are expanded into the caller's generated code. Imported models need no generated methods, and the generator does not write into dependencies. Regenerate callers when imported models or tags change.
+The generator supports ordinary structs, embedded structs, the scalar and time types listed above, slices, fixed arrays, maps in the scope above, and pointers to scalars or structs. Nested models can be in the current package or an imported package. Imported rules are expanded into the caller's generated code. Imported models need no generated methods, and the generator does not write into dependencies. Regenerate callers when imported models or tags change.
 
 Generation fails for unsupported field types, rules, invalid bounds, or recursive models. The following features are not supported:
 
-- Embedded fields and generic types.
+- Generic types, including embedded generic types.
+- Embedded types other than structs, unless the field has a JSON name.
 - Named types over `time.Time`, pointers, functions, channels, or interfaces.
 - Pointers to pointers, slices, arrays, or maps.
 - Custom callbacks, rule registration, and regex tags.

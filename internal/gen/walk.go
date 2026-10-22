@@ -3,6 +3,7 @@ package gen
 import (
 	"fmt"
 	"go/ast"
+	"slices"
 	"strings"
 )
 
@@ -19,6 +20,11 @@ func (g *generator) walkStruct(name, expr string, path pointerPath, stack []stri
 	if m.err != nil {
 		return m.err
 	}
+	if slices.ContainsFunc(m.fields, func(f field) bool { return f.inline }) {
+		if err := g.checkJSONNames(m, map[string]bool{}, append(stack, name)); err != nil {
+			return fmt.Errorf("%s: %w", name, err)
+		}
+	}
 	stack = append(stack, name)
 	for _, f := range m.fields {
 		rules, err := parseRules(f.tag)
@@ -29,7 +35,12 @@ func (g *generator) walkStruct(name, expr string, path pointerPath, stack []stri
 		if err != nil {
 			return fmt.Errorf("%s.%s: %w", name, f.name, err)
 		}
-		if err := g.walk(typ, expr+"."+f.name, path.field(f.jsonName), rules, m, expr, stack); err != nil {
+		// The members of an inline embedded struct share the parent path.
+		fieldPath := path
+		if !f.inline {
+			fieldPath = path.field(f.jsonName)
+		}
+		if err := g.walk(typ, expr+"."+f.name, fieldPath, rules, m, expr, stack); err != nil {
 			return fmt.Errorf("%s.%s: %w", name, f.name, err)
 		}
 	}

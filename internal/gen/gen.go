@@ -14,6 +14,9 @@ type field struct {
 	name, jsonName, tag string
 	typ                 ast.Expr
 	fastJSON            bool
+	// embedded marks a Go embedded field. inline also marks that JSON
+	// promotes its members, because the field has no JSON name.
+	embedded, inline bool
 }
 type model struct {
 	fields        []field

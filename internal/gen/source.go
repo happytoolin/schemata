@@ -282,12 +282,21 @@ func readModel(ts *ast.TypeSpec, st *ast.StructType) (model, error) {
 	var m model
 	paths := map[string]bool{}
 	for _, f := range st.Fields.List {
-		if len(f.Names) != 1 {
-			return model{}, fmt.Errorf("%s: use one named field per declaration; embedded fields are not supported", ts.Name.Name)
-		}
-		name := f.Names[0].Name
-		if !ast.IsExported(name) {
-			return model{}, fmt.Errorf("%s.%s: unexported fields are not supported", ts.Name.Name, name)
+		embedded := len(f.Names) == 0
+		var name string
+		switch {
+		case embedded:
+			var err error
+			if name, err = embeddedName(f.Type); err != nil {
+				return model{}, fmt.Errorf("%s: %w", ts.Name.Name, err)
+			}
+		case len(f.Names) == 1:
+			name = f.Names[0].Name
+			if !ast.IsExported(name) {
+				return model{}, fmt.Errorf("%s.%s: unexported fields are not supported", ts.Name.Name, name)
+			}
+		default:
+			return model{}, fmt.Errorf("%s: use one named field per declaration", ts.Name.Name)
 		}
 		tag := reflect.StructTag("")
 		if f.Tag != nil {
@@ -301,7 +310,7 @@ func readModel(ts *ast.TypeSpec, st *ast.StructType) (model, error) {
 		if !found && strings.Contains(string(tag), "velo:") {
 			return model{}, fmt.Errorf("%s.%s: malformed velo tag", ts.Name.Name, name)
 		}
-		m.contextFields = append(m.contextFields, field{name: name, typ: f.Type})
+		m.contextFields = append(m.contextFields, field{name: name, typ: f.Type, embedded: embedded})
 		if vt == "-" {
 			continue
 		}
@@ -315,6 +324,14 @@ func readModel(ts *ast.TypeSpec, st *ast.StructType) (model, error) {
 		if strings.HasPrefix(jn, "'") {
 			return model{}, fmt.Errorf("%s.%s: quoted JSON field names are not supported", ts.Name.Name, name)
 		}
+		if embedded && jn == "" {
+			// JSON promotes the members, so the field has no path of its own.
+			if vt != "" {
+				return model{}, fmt.Errorf("%s.%s: rules on an embedded field need a JSON name", ts.Name.Name, name)
+			}
+			m.fields = append(m.fields, field{name: name, typ: f.Type, embedded: true, inline: true})
+			continue
+		}
 		if jn == "" {
 			jn = name
 		}
@@ -325,7 +342,31 @@ func readModel(ts *ast.TypeSpec, st *ast.StructType) (model, error) {
 			return model{}, fmt.Errorf("%s: duplicate JSON field name %q", ts.Name.Name, jn)
 		}
 		paths[jn] = true
-		m.fields = append(m.fields, field{name: name, jsonName: jn, tag: vt, typ: f.Type, fastJSON: len(jsonParts) == 1})
+		m.fields = append(m.fields, field{name: name, jsonName: jn, tag: vt, typ: f.Type, fastJSON: len(jsonParts) == 1, embedded: embedded})
 	}
 	return m, nil
+}
+
+// embeddedName returns the Go field name of an embedded type. Generated code
+// is in the model package, so it can select an unexported embedded struct.
+// JSON cannot allocate a pointer to one.
+func embeddedName(t ast.Expr) (string, error) {
+	pointer := false
+	if p, ok := t.(*ast.StarExpr); ok {
+		t, pointer = p.X, true
+	}
+	var name string
+	switch t := t.(type) {
+	case *ast.Ident:
+		name = t.Name
+	case *ast.SelectorExpr:
+		name = t.Sel.Name
+	default:
+		// Go allows only a type name or a generic instance here.
+		return "", fmt.Errorf("embedded generic types are not supported")
+	}
+	if pointer && !ast.IsExported(name) {
+		return "", fmt.Errorf("embedded pointer to unexported type %s is not supported", name)
+	}
+	return name, nil
 }
