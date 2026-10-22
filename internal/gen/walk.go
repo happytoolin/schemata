@@ -106,7 +106,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 			// Check needs only a boolean, so byte length is then equivalent
 			// to rune length for every value that could pass all rules.
 			for _, r := range before {
-				if stringRules[r.name].ascii {
+				if asciiRule(r.name) {
 					lengthFunc = "len"
 				}
 
