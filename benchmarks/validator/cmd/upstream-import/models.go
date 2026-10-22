@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 )
@@ -18,6 +19,10 @@ type captureBuilder struct {
 	times       bool
 	timeOrigin  string
 }
+
+// testTempDir matches the start of a quoted path in a directory that
+// t.TempDir created: the test name with a random number, then 001.
+var testTempDir = regexp.MustCompile(`^"[^"]*/Test[^/"]*/\d{3}/`)
 
 func (b *captureBuilder) render(n capturedNode) (value, error) {
 	if n.Reason != "" {
@@ -54,7 +59,12 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 		return value{"time.Time", expr}, nil
 	}
 	switch n.Kind {
-	case "string", "int", "int8", "int16", "int32", "int64", "uint", "uint8", "uint16", "uint32", "uint64", "uintptr", "float32", "float64", "bool":
+	case "string":
+		// The upstream tests create files in t.TempDir. The replay creates
+		// the same files in testdata/tmp.
+		literal := testTempDir.ReplaceAllString(n.Literal, `"testdata/tmp/`)
+		return value{"string", "string(" + literal + ")"}, nil
+	case "int", "int8", "int16", "int32", "int64", "uint", "uint8", "uint16", "uint32", "uint64", "uintptr", "float32", "float64", "bool":
 		return value{n.Kind, n.Kind + "(" + n.Literal + ")"}, nil
 	case "ptr", "pointer", "slice", "array":
 		if n.Element == nil {

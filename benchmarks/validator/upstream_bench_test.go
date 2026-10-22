@@ -59,7 +59,7 @@ func benchmarkCaptured(b *testing.B, group string) {
 			continue
 		}
 		// A file-system case measures the operating system, so it is not timed.
-		if slices.Contains([]string{"file", "filepath", "dir", "dirpath", "uds_exists"}, c.Rule) {
+		if slices.Contains([]string{"file", "filepath", "dir", "dirpath", "uds_exists", "image", "mimetype"}, c.Rule) {
 			continue
 		}
 		if c.Model.Check() != c.Expected {

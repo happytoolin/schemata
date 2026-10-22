@@ -37,7 +37,7 @@ NATIVE = {
     "iso3166_1_alpha_numeric_eu", "country_code", "eu_country_code", "iso3166_2", "iso4217", "iso4217_numeric",
     "postcode_iso3166_alpha2", "postcode_iso3166_alpha2_field", "eth_addr_checksum", "timezone", "fieldcontains",
     "fieldexcludes", "isdefault", "ip_addr", "ip4_addr", "ip6_addr", "tcp_addr", "tcp4_addr", "tcp6_addr", "udp_addr",
-    "udp4_addr", "udp6_addr", "unix_addr", "validateFn", "file", "filepath", "dir", "dirpath", "uds_exists",
+    "udp4_addr", "udp6_addr", "unix_addr", "validateFn", "file", "filepath", "dir", "dirpath", "uds_exists", "image", "mimetype",
 } | CONDITIONALS
 MAPPINGS = {"hexadecimal": "hex", "uuid4_rfc4122": "uuid4", "datetime": "date / datetime"}
 SCOPES = {
@@ -131,6 +131,10 @@ SCOPES["validateFn"] = ("Values of a declared named type and pointers to them. C
                         "or error; the error text is not kept. A nil pointer skips the call. A generated method name fails generation.")
 SCOPES.update({name: "Strings and non-nil string pointers. Calls os.Stat, as go-playground does; a differential fuzz test compares them."
                for name in ["file", "filepath", "dir", "dirpath", "uds_exists"]})
+SCOPES["image"] = ("Strings and non-nil string pointers. Reads the file and detects the image type as mimetype v1.4.15 does; "
+                   "a differential fuzz test compares the detection.")
+SCOPES["mimetype"] = ("Strings and non-nil string pointers, with image/* or one of the 35 image types that mimetype v1.4.15 "
+                      "detects. Other arguments fail generation, because Velo detects only image types.")
 SCOPES["excluded_without"] += " One sibling field only."
 SCOPES["skip_unless"] += " Same presence check as required_if; later rules still run."
 SCOPES.update({name: "Scalars, times, slices, arrays and maps through a typed ordinary struct/pointer path to a field of the same basic type. Collections compare lengths. Nil paths fail; necsfield passes. No bool ordering, dynamic paths or missing fields."
