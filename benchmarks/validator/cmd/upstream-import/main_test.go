@@ -19,6 +19,7 @@ func TestTagTranslation(t *testing.T) {
 		{"oneofci='unterminated", "oneofci=unterminated", false},
 		{"datetime=2006-01-02", "date", false},
 		{"eqfield", "eqfield=Other", true},
+		{"fieldexcludes", "fieldexcludes=Other", true},
 		{"excludesall=0x7C", "excludesall=|", false},
 	} {
 		got, err := translate(test.tag, test.cross)
@@ -125,6 +126,30 @@ func TestCapturedConditionalContext(t *testing.T) {
 	i.addCaptured(capturedCall{Method: "Rule", Tag: context.Fields[1].Tag, Context: &context})
 	if r := i.data.Records[0]; r.Imported || !strings.Contains(r.Reason, "unknown conditional field") {
 		t.Fatalf("missing context accepted: %#v", r)
+	}
+}
+
+func TestCapturedStructDefault(t *testing.T) {
+	value := capturedNode{Kind: "struct", Type: "Inner", Fields: []capturedField{
+		{Name: "Text", JSON: "text", Tag: "isdefault", Value: capturedNode{Kind: "string", Literal: `""`}},
+	}}
+	for _, n := range []capturedNode{value, {Kind: "ptr", Element: &value}} {
+		i := &importer{models: map[string]string{}}
+		i.addCaptured(capturedCall{Method: "Field", Tag: "isdefault", Value: n})
+		if r := i.data.Records[0]; r.Imported || !strings.Contains(r.Reason, "skips isdefault") {
+			t.Fatalf("struct isdefault projection accepted: %#v", r)
+		}
+	}
+	// Var runs the rules of a nil pointer, so the projection stays.
+	i := &importer{models: map[string]string{}}
+	i.addCaptured(capturedCall{Method: "Field", Tag: "isdefault", Value: capturedNode{Kind: "ptr", Nil: true, Element: &value}})
+	if r := i.data.Records[0]; !r.Imported {
+		t.Fatalf("nil pointer projection rejected: %#v", r)
+	}
+	i = &importer{models: map[string]string{}}
+	i.addCaptured(capturedCall{Method: "Field", Tag: "required", Value: capturedNode{Kind: "ptr", Element: &value}})
+	if r := i.data.Records[0]; !r.Imported {
+		t.Fatalf("required struct projection rejected: %#v", r)
 	}
 }
 

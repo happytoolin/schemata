@@ -201,6 +201,40 @@ func EthereumAddress(s string) bool {
 	return true
 }
 
+// EthereumAddressChecksum accepts an address that EthereumAddress accepts and
+// that has a valid EIP-55 checksum. Each letter is uppercase exactly when the
+// matching digit of the Keccak-256 hash of the lowercase address is 8 or more.
+// As in go-playground, an address in one letter case also needs the checksum.
+func EthereumAddressChecksum(s string) bool {
+	if !EthereumAddress(s) {
+		return false
+	}
+	// The 40 lowercase digits fit in one block. Keccak pads the block with
+	// 0x01 after the data and 0x80 in its last byte.
+	var state [25]uint64
+	for i := range 40 {
+		// Digits already have the 0x20 bit, so this only lowercases letters.
+		state[i/8] |= uint64(s[2+i]|0x20) << (8 * (i % 8))
+	}
+	state[5] ^= 0x01
+	state[16] ^= 0x80 << 56
+	keccakF1600(&state)
+	for i := range 40 {
+		c := s[2+i]
+		if c <= '9' {
+			continue
+		}
+		digit := byte(state[i/16]>>(8*(i/2%8))) >> 4
+		if i%2 == 1 {
+			digit = byte(state[i/16]>>(8*(i/2%8))) & 0xf
+		}
+		if (digit >= 8) != (c <= 'F') {
+			return false
+		}
+	}
+	return true
+}
+
 const base58Alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
 // BitcoinAddress accepts a Base58Check P2PKH or P2SH address: 26 to 35

@@ -8,6 +8,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -165,6 +166,15 @@ func (i *importer) addCaptured(c capturedCall) {
 		}
 		if r.Struct && root.Kind == "struct" && len(root.Fields) == 0 {
 			r.Reason = "empty struct has no transferable assertions"
+		}
+		// Var skips the rules of a struct value and checks only its fields.
+		// required and omitempty pass on a non-nil struct, but isdefault can fail.
+		target := n
+		for (target.Kind == "ptr" || target.Kind == "pointer") && !target.Nil && target.Element != nil {
+			target = *target.Element
+		}
+		if !r.Struct && !r.Context && target.Kind == "struct" && slices.Contains(strings.Split(c.Tag, ","), "isdefault") {
+			r.Reason = "peer Var skips isdefault on a struct value; the Struct case checks it"
 		}
 		v, err := b.render(n)
 		if err != nil {

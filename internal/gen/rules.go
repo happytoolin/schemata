@@ -78,6 +78,7 @@ var stringRules = map[string]struct {
 	"iso3166_1_alpha3_eu": {"EUCountryAlpha3", true}, "iso3166_1_alpha_numeric": {"CountryNumeric", true},
 	"iso3166_1_alpha_numeric_eu": {"EUCountryNumeric", true}, "country_code": {"CountryCode", true},
 	"eu_country_code": {"EUCountryCode", true}, "iso3166_2": {"CountrySubdivision", true}, "iso4217": {"Currency", true},
+	"eth_addr_checksum": {"EthereumAddressChecksum", true}, "timezone": {"TimeZone", false},
 }
 
 // numberRules maps each code rule that also applies to integers to its
@@ -247,6 +248,18 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		return "velo.Postcode(" + strconv.Quote(r.value) + ", " + c.expr + ")", nil
 	case "postcode_iso3166_alpha2_field":
 		return c.postcodeField(g, r)
+	case "fieldcontains", "fieldexcludes":
+		return c.fieldText(g, r)
+	case "isdefault":
+		if r.value != "" {
+			return "", fmt.Errorf("isdefault takes no argument")
+		}
+		// A value is default when the conditional rules see it as absent.
+		present, err := g.conditionalPresence(c.typ, c.valueExpr, nil)
+		if err != nil {
+			return "", err
+		}
+		return "!(" + present + ")", nil
 	case "finite":
 		if c.kind != "float64" || r.value != "" {
 			return "", fmt.Errorf("finite requires float64 and no argument")
@@ -285,6 +298,33 @@ func (c *ruleContext) postcodeField(g *generator, r rule) (string, error) {
 		guard += " && "
 	}
 	return guard + "velo.Postcode(" + g.converted(typ, country) + ", " + c.expr + ")", nil
+}
+
+// fieldText checks whether the value contains the text of a string field. As
+// in go-playground, a nil pointer on the field path fails fieldcontains and
+// passes fieldexcludes.
+func (c *ruleContext) fieldText(g *generator, r rule) (string, error) {
+	if c.kind != "string" || r.value == "" {
+		return "", fmt.Errorf("%s requires a string and a field", r.name)
+	}
+	typ, other, guard, err := g.conditionalField(c.parent, c.parentExpr, r.value)
+	if err != nil {
+		return "", err
+	}
+	if kind(typ) != "string" {
+		return "", fmt.Errorf("%s needs a string field", r.name)
+	}
+	g.needsStrings = true
+	contains := "strings.Contains(" + c.expr + ", " + g.converted(typ, other) + ")"
+	switch {
+	case r.name == "fieldexcludes" && guard != "":
+		return "!(" + guard + ") || !" + contains, nil
+	case r.name == "fieldexcludes":
+		return "!" + contains, nil
+	case guard != "":
+		return guard + " && " + contains, nil
+	}
+	return contains, nil
 }
 
 // enum compares the value with each alternative. go-playground compares an
