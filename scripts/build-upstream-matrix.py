@@ -129,6 +129,9 @@ SCOPES.update({name: "Scalars, times, slices, arrays and maps through a typed or
                for name in ("eqcsfield", "necsfield", "gtcsfield", "gtecsfield", "ltcsfield", "ltecsfield")})
 
 
+FULL_PATTERN = "^BenchmarkUpstream(Rules|Core|Structs|Durations|Conditionals|Maps|Times)$"
+
+
 def read_json(path):
     return json.loads(Path(path).read_text())
 
@@ -264,6 +267,8 @@ def main():
     parser.add_argument("--history", help="earlier matrix whose progress rows are kept")
     args = parser.parse_args()
     environment = read_json(args.environment)
+    if environment.get("pattern", FULL_PATTERN) != FULL_PATTERN or environment["samples"] != 5:
+        raise ValueError("The matrix needs a full timing run with five samples")
     for name, expected_hash in environment["source_sha256"].items():
         if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != expected_hash:
             raise ValueError(f"Source changed after timing: {name}")
