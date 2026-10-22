@@ -14,13 +14,15 @@ func TestArrayGeneration(t *testing.T) {
 		"Grid [2][2]int `velo:\"dive,dive,min=1\"`\n" +
 		"Note string `velo:\"required_if=Codes 3\"`\n" +
 		"Values map[string][2]*int `velo:\"dive,omitzero,dive,required\"`\n" +
+		"Ratios [2]float32 `velo:\"unique\"`\n" +
+		"Picks [2]*int `velo:\"unique\"`\n" +
 		"}")
 	code, err := generate(src, []string{"Input"}, "velo")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, expected := range []string{
-		"len(v.Codes) == 3", "velo.Unique(v.Codes[:])", `v.Note != ""`,
+		"len(v.Codes) == 3", "velo.Unique(v.Codes[:])", "velo.Unique(v.Ratios[:])", "velo.UniquePointers(v.Picks[:])", `v.Note != ""`,
 		"for veloIndex", "v.Codes[veloIndex", "v.Items[veloIndex", "v.Grid[veloIndex",
 	} {
 		if !strings.Contains(string(code), expected) {
@@ -33,7 +35,7 @@ func TestArrayGenerationErrors(t *testing.T) {
 	for _, src := range []string{
 		"type Input struct { N [3]int `velo:\"min=-1\"` }",
 		"type Input struct { N [3]int `velo:\"oneof=1\"` }",
-		"type Input struct { N [3]float64 `velo:\"unique\"` }",
+		"type Input struct { N [3]**int `velo:\"unique\"` }",
 		"type Input struct { N [3]int `velo:\"dive=1\"` }",
 		"type Item struct { Name string }; type Input struct { N [3]Item }",
 		"type Input struct { N [2][2]int }",

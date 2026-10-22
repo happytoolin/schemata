@@ -190,3 +190,32 @@ type Profile struct {
 	Zone    string `json:"zone" velo:"timezone" validate:"timezone"`
 	Wallet  string `json:"wallet" velo:"omitempty,eth_addr_checksum" validate:"omitempty,eth_addr_checksum"`
 }
+
+// Endpoints shows IP, TCP, UDP, and Unix address rules and JSON in a byte
+// slice. Each rule accepts the same values as go-playground.
+type Endpoints struct {
+	Host    string `json:"host" velo:"ip_addr" validate:"ip_addr"`
+	Listen  string `json:"listen" velo:"tcp_addr" validate:"tcp_addr"`
+	Metrics string `json:"metrics" velo:"omitempty,udp4_addr" validate:"omitempty,udp4_addr"`
+	Mirror  string `json:"mirror" velo:"omitempty,tcp6_addr" validate:"omitempty,tcp6_addr"`
+	Socket  string `json:"socket" velo:"unix_addr" validate:"unix_addr"`
+	Payload []byte `json:"payload" velo:"json" validate:"json"`
+}
+
+// Plan supplies the values that Quota compares with.
+type Plan struct {
+	Limit   int
+	Name    string
+	Seats   []string
+	Enabled *bool
+}
+
+// Quota shows cross-struct rules on numbers, text, bools, and collections. A
+// nil plan fails each rule except necsfield.
+type Quota struct {
+	Plan    *Plan    `json:"plan" velo:"-" validate:"-"`
+	Used    int      `json:"used" velo:"ltecsfield=Plan.Limit" validate:"ltecsfield=Plan.Limit"`
+	Name    string   `json:"name" velo:"necsfield=Plan.Name" validate:"necsfield=Plan.Name"`
+	Members []string `json:"members" velo:"ltecsfield=Plan.Seats" validate:"ltecsfield=Plan.Seats"`
+	Active  bool     `json:"active" velo:"eqcsfield=Plan.Enabled" validate:"eqcsfield=Plan.Enabled"`
+}

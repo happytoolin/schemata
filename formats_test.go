@@ -16,6 +16,7 @@ func TestFormatChecks(t *testing.T) {
 		{"https_url", HTTPSURL, []string{"https://example.com", "HTTPS://Example.com/x?y"}, []string{"", "http://example.com", "https://", "https:/x", "https:x"}},
 		{"uri", URI, []string{"/path", "https://example.com", "x:y", "/a#%zz"}, []string{"", "#x", "path", "http://%zz"}},
 		{"json", JSON, []string{"{}", `{"a":[1,true,null]}`, " 1 ", `"é"`}, []string{"", "{", "{a:1}", "[1,]", "01"}},
+		{"json bytes", func(s string) bool { return JSONBytes([]byte(s)) }, []string{"{}", "null", " 1 "}, []string{"", "{", "\xff"}},
 		{"uuid", UUID, []string{"a987fbc9-4bed-3078-cf07-9141ba07c9f3", "A987FBC9-4BED-3078-CF07-9141BA07C9F3"}, []string{"", "a987fbc94bed3078cf079141ba07c9f3", "a987fbc9-4bed-3078-cf07-9141ba07c9f", "g987fbc9-4bed-3078-cf07-9141ba07c9f3"}},
 		{"uuid3", UUID3, []string{"a987fbc9-4bed-3078-cf07-9141ba07c9f3"}, []string{"A987FBC9-4BED-3078-CF07-9141BA07C9F3", "a987fbc9-4bed-4078-8f07-9141ba07c9f3"}},
 		{"uuid5", UUID5, []string{"987fbc97-4bed-5078-9f07-9141ba07c9f3"}, []string{"987fbc97-4bed-5078-cf07-9141ba07c9f3", "987FBC97-4BED-5078-AF07-9141BA07C9F3"}},

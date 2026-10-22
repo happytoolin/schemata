@@ -218,6 +218,7 @@ These exported functions can be called directly, without tags or generation. In 
 | `velo.HTTPSURL` | `https_url` | A URL that `url` accepts, with the `https` scheme and a host. |
 | `velo.URI` | `uri` | Nonempty text before the first `#` that `net/url.ParseRequestURI` accepts. |
 | `velo.JSON` | `json` | Text that `encoding/json.Valid` accepts. Converts the string to bytes, so it can allocate. |
+| `velo.JSONBytes` | `json` | Bytes that `encoding/json.Valid` accepts. The tag applies to a slice of `byte` or `uint8`, also through a named slice type, as go-playground converts it to `[]byte`. A slice of a named element type is a generation error, because go-playground panics on it. |
 | `velo.UUID` | `uuid`, `uuid_rfc4122` | Canonical 36-character, hyphenated UUIDs of any version or variant. Either hex letter case is allowed. |
 | `velo.UUID3`, `velo.UUID5` | `uuid3`, `uuid5` | Lowercase version 3 or 5 UUIDs. Version 5 also needs the RFC variant. |
 | `velo.UUID3RFC4122`, `velo.UUID5RFC4122` | `uuid3_rfc4122`, `uuid5_rfc4122` | Same as `uuid3` and `uuid5`, with either hex letter case. |
@@ -273,6 +274,9 @@ These exported functions can be called directly, without tags or generation. In 
 | `velo.Postcode`, `velo.PostcodeCountry` | `postcode_iso3166_alpha2=CC`, `postcode_iso3166_alpha2_field=Field` | A match for go-playground's postcode regular expression for the country. Some of these expressions are not anchored at both ends. The field form reads the country from a string field, and a country without a pattern fails. A fixed country without a pattern is a generation error. |
 | `velo.EthereumAddressChecksum` | `eth_addr_checksum` | `0x` and 40 hex digits with a valid EIP-55 checksum. Each letter is uppercase exactly when the matching digit of the Keccak-256 hash is 8 or more. An address in one letter case also needs the checksum. |
 | `velo.TimeZone` | `timezone` | A name that `time.LoadLocation` loads, such as `Europe/Oslo` or `UTC`. Empty text and `Local` in any case fail. The result depends on the system time zone database and file system, and each call can read files. |
+| `velo.IPAddr`, `velo.IP4Addr`, `velo.IP6Addr` | `ip_addr`, `ip4_addr`, `ip6_addr` | An IP address that `net.ParseIP` parses and `net.ResolveIPAddr` resolves. Unlike `ipv4`, `ip4_addr` accepts IPv4-mapped IPv6, as go-playground does. |
+| `velo.TCPAddr`, `velo.TCP4Addr`, `velo.TCP6Addr`, `velo.UDPAddr`, `velo.UDP4Addr`, `velo.UDP6Addr` | `tcp_addr`, `tcp4_addr`, `tcp6_addr`, `udp_addr`, `udp4_addr`, `udp6_addr` | `host:port` that `net.ResolveTCPAddr` or `net.ResolveUDPAddr` resolves. The host is an IP address of the rule's version; an IPv6 host is in brackets. The port is a number or a service name, such as `http`, from the system services database. Text that starts with `]:` and has no other colon fails; go-playground panics on it. |
+| `velo.UnixAddr` | `unix_addr` | Text that `net.ResolveUnixAddr` accepts. In Go 1.27 this is all text, including empty text. |
 
 Unicode character checks reject combining marks and invalid UTF-8. They do not normalize text. `Numeric` checks syntax without limiting magnitude; it rejects whitespace, exponents, `.5`, `1.`, NaN, and infinity. `Slug` has no implicit length limit. Email and URL checks do not verify a mailbox or make network requests. These helpers do not implement JSON Schema's `format` vocabulary.
 
@@ -285,12 +289,13 @@ The remaining helpers have these signatures:
 | `velo.PointerIndexPair(prefix, suffix string, first, second int) string` | Formats `first/second` in decimal between prefix and suffix. The escaped prefix includes the separator before first. The escaped suffix follows second. |
 | `velo.Finite(value float64) bool` | Rejects NaN and positive or negative infinity. Used by the `finite` tag. |
 | `velo.Unique[T comparable](values []T) bool` | Checks uniqueness using Go equality without changing the slice. Small slices use pairwise comparisons; larger slices use a temporary map. |
+| `velo.UniquePointers[T comparable](values []*T) bool` | Checks uniqueness of pointed-to values in the same way as `Unique`. Duplicate nil pointers fail; nil is distinct from a zero value. go-playground panics on a nil element. Does not change the input. |
 | `velo.UniqueMapValues[K, V comparable](values map[K]V) bool` | Checks uniqueness of values using Go equality. Zero or one entry passes directly. Maps of up to eight entries use the slice uniqueness helper. Larger maps use a temporary map. Does not change the input. |
 | `velo.UniqueMapPointers[K, V comparable](values map[K]*V) bool` | Checks uniqueness of pointed-to values. Zero or one entry passes directly. Small maps use a stack buffer and the slice uniqueness helper. Larger maps use a temporary map. Duplicate nil pointers fail; nil is distinct from a zero value. Does not change the input. |
 | `velo.OrderedMapEntries[K interface{ ~string \| ~int \| ~int64 }, V any](values map[K]V) iter.Seq2[K, V]` | Visits entries in ascending Go key order. Stops when the caller stops. The map must remain unchanged during iteration. Copies values. Generated code uses it only for layouts with a known small bound. |
 | `velo.BoolMapEntries[V any](values map[bool]V) iter.Seq2[bool, V]` | Visits `false` before `true`. Stops when the caller stops. The map must remain unchanged during iteration. Copies values. Generated code uses it only for layouts with a known small bound. |
 
-The uniqueness helpers accept comparable value types. The generated `unique` rule supports slices of strings, integers, durations, or bools. Maps support scalar or scalar-pointer values, including floats. NaN values do not compare equal.
+The uniqueness helpers accept comparable value types. The generated `unique` rule supports slices and arrays of strings, numbers, durations, or bools, and of pointers to them. Maps support scalar or scalar-pointer values, including floats. NaN values do not compare equal.
 
 ## Native validation rules
 
@@ -309,11 +314,11 @@ Use comma-separated rules in a `velo` field tag. Rules before `dive` apply to th
 | `oneofci=a\|b`, `noneofci=a\|b` | Strings | Same as `oneof` and `noneof`, but compares with `strings.EqualFold`. |
 | `eqfield=Name`, `nefield=Name` | Scalars, times | Compares values with a sibling field of the same type. Time comparisons use instants. |
 | `gtfield=Name`, `gtefield=Name`, `ltfield=Name`, `ltefield=Name` | Numbers, times | Compares numbers or time instants with a compatible sibling field. |
-| `eqcsfield=Path`, `necsfield=Path`, `gtcsfield=Path`, `gtecsfield=Path`, `ltcsfield=Path`, `ltecsfield=Path` | Times | Compares time instants through a typed struct or struct-pointer path. |
+| `eqcsfield=Path`, `necsfield=Path`, `gtcsfield=Path`, `gtecsfield=Path`, `ltcsfield=Path`, `ltecsfield=Path` | Scalars, times, slices, arrays, maps | Compares with a field of the same Go basic type through a typed struct or struct-pointer path. Numbers and strings compare values, times compare instants, and slices, arrays, and maps compare lengths. Bools support only `eqcsfield` and `necsfield`. A nil pointer on the path fails each rule except `necsfield`. |
 | `fieldcontains=Path`, `fieldexcludes=Path` | Strings | Requires the value to contain, or not contain, the text of a string field. The path can name a nested field, such as `Owner.Name`. A nil pointer on the path fails `fieldcontains` and passes `fieldexcludes`. |
 | `isdefault` | Scalars, times, scalar pointers, slices, arrays, maps, ordinary structs, struct pointers | Requires a value that the conditional rules see as absent: zero, nil, or a struct with no present field. A non-nil pointer fails, even when it points to zero. Nested values are checked only when the value is default. Float `-0` counts as zero, but go-playground counts it as a value. |
 | `finite` | Floats | Rejects NaN and infinities. |
-| `unique` | Slices or arrays of strings, integers, durations, or bools; maps with scalar or scalar-pointer values | Requires distinct values. Map pointers compare their underlying values. Nil is distinct from a zero value. |
+| `unique` | Slices or arrays of strings, numbers, durations, or bools, or of pointers to them; maps with scalar or scalar-pointer values | Requires distinct values. Pointers compare their underlying values. Nil is distinct from a zero value. |
 | `dive` | Slices, arrays, maps | Applies the following rules to elements or map values. Nested structs use their own tags. |
 | `keys`, `endkeys` | Maps after `dive` | Applies the enclosed rules to map keys. Value rules follow `endkeys`. |
 | `omitempty` | Scalars, times, scalar pointers, slices, arrays, maps, struct pointers | Skips later checks for a zero scalar or array, or a nil pointer/slice/map. A non-nil scalar pointer is present, even when it points to zero. |
@@ -379,9 +384,10 @@ These rules apply to strings, including non-nil string pointers. The [helper tab
 | Case | `lowercase`, `uppercase` |
 | Identifiers and dates | `uuid`, `uuid_rfc4122`, `uuid3`, `uuid3_rfc4122`, `uuid4`, `uuid5`, `uuid5_rfc4122`, `ulid`, `semver`, `json`, `date`, `datetime` |
 | Addresses | `email`, `url`, `https_url`, `http_url`, `uri`, `hostname`, `hostname_rfc1123`, `fqdn`, `e164`, `ip`, `ipv4`, `ipv6`, `cidr`, `cidrv4`, `cidrv6` |
+| Socket addresses | `ip_addr`, `ip4_addr`, `ip6_addr`, `tcp_addr`, `tcp4_addr`, `tcp6_addr`, `udp_addr`, `udp4_addr`, `udp6_addr`, `unix_addr` |
 | Geography | `latitude`, `longitude` |
 
-`latitude` and `longitude` also apply to integers and floats. They check -90 to 90, or -180 to 180; NaN fails. `port` applies to integers and requires 1 to 65535. `luhn_checksum`, `iso3166_1_alpha_numeric`, `iso3166_1_alpha_numeric_eu`, `country_code`, and `eu_country_code` also apply to integers, and `iso4217_numeric` applies only to integers. go-playground rejects these values in the same way. These rules match go-playground for every string: the format rules from `url` to `longitude`, the encoding, digest, color, checksum, identifier, service, account, country, currency, postcode, and time zone rules, `alphaspace`, `alphanumspace`, and `multibyte`. `uuid4` and `http_url` keep Velo's own contracts.
+`latitude` and `longitude` also apply to integers and floats. They check -90 to 90, or -180 to 180; NaN fails. `port` applies to integers and requires 1 to 65535. `luhn_checksum`, `iso3166_1_alpha_numeric`, `iso3166_1_alpha_numeric_eu`, `country_code`, and `eu_country_code` also apply to integers, and `iso4217_numeric` applies only to integers. `json` also applies to byte slices. go-playground rejects these values in the same way. These rules match go-playground for every string: the format rules from `url` to `longitude`, the encoding, digest, color, checksum, identifier, service, account, country, currency, postcode, time zone, and socket address rules, `alphaspace`, `alphanumspace`, and `multibyte`. `uuid4` and `http_url` keep Velo's own contracts.
 
 String matching rules are case-sensitive, except `eq_ignore_case` and `ne_ignore_case`:
 
@@ -406,7 +412,7 @@ Sibling comparisons use the underlying scalar values or time instants. A nil lef
 
 Omission controls take effect at their position in the tag. Earlier failures remain. Later rules, `dive`, and nested traversal are skipped when the control matches. For example, `omitempty,required,min=2` accepts an empty string; `required,omitempty,min=2` rejects it with `required`. A non-nil empty slice is still checked after `omitempty` or `omitnil`. It is skipped after `omitzero`. Ordinary value structs do not support `omitempty` or `omitzero`; times support both controls. Ordinary struct pointers do not support `omitzero`. Generation rejects unsupported assertions even when an omission control could skip their runtime checks.
 
-Nested ordinary value structs are always visited. Nested struct pointers are visited when non-nil; add `required` to require the pointer. Slices and arrays of structs require `dive`. Scalar pointer elements are also supported with `dive`.
+Nested ordinary value structs are always visited. Nested struct pointers are visited when non-nil; add `required` to require the pointer. Slices and arrays of structs require `dive`. Slices and arrays of scalar pointers can use container checks and `unique` without `dive`; their elements are checked only after `dive`.
 
 For example, `velo:"min=1,max=8,unique,dive,oneof=go|api|simd"` checks the slice length and uniqueness, then checks each string against the alternatives.
 

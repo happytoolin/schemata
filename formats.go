@@ -51,6 +51,9 @@ func URI(s string) bool {
 // JSON accepts text that encoding/json.Valid accepts.
 func JSON(s string) bool { return json.Valid([]byte(s)) }
 
+// JSONBytes accepts bytes that encoding/json.Valid accepts.
+func JSONBytes(b []byte) bool { return json.Valid(b) }
+
 // UUID accepts a hyphenated UUID of any version or variant, in either case.
 func UUID(s string) bool { return uuidText(s, 0, false, true) }
 

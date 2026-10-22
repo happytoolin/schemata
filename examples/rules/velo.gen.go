@@ -4406,6 +4406,143 @@ func veloJSONDecodeOrderedEncodings(p *veloJSONScanner, dst *Encodings) bool {
 }
 
 // Check reports whether every rule passes.
+func (v *Endpoints) Check() bool {
+	if v == nil {
+		return false
+	}
+	if !(velo.IPAddr(v.Host)) {
+		return false
+	}
+	if !(velo.TCPAddr(v.Listen)) {
+		return false
+	}
+	if v.Metrics != "" {
+		if !(velo.UDP4Addr(v.Metrics)) {
+			return false
+		}
+	}
+	if v.Mirror != "" {
+		if !(velo.TCP6Addr(v.Mirror)) {
+			return false
+		}
+	}
+	if !(velo.UnixAddr(v.Socket)) {
+		return false
+	}
+	if !(velo.JSONBytes(v.Payload)) {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *Endpoints) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	if !(velo.IPAddr(v.Host)) {
+		return velo.Issue{Path: "/host", Rule: "ip_addr"}
+	}
+	if !(velo.TCPAddr(v.Listen)) {
+		return velo.Issue{Path: "/listen", Rule: "tcp_addr"}
+	}
+	if v.Metrics != "" {
+		if !(velo.UDP4Addr(v.Metrics)) {
+			return velo.Issue{Path: "/metrics", Rule: "udp4_addr"}
+		}
+	}
+	if v.Mirror != "" {
+		if !(velo.TCP6Addr(v.Mirror)) {
+			return velo.Issue{Path: "/mirror", Rule: "tcp6_addr"}
+		}
+	}
+	if !(velo.UnixAddr(v.Socket)) {
+		return velo.Issue{Path: "/socket", Rule: "unix_addr"}
+	}
+	if !(velo.JSONBytes(v.Payload)) {
+		return velo.Issue{Path: "/payload", Rule: "json"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *Endpoints) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *Endpoints) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	if !(velo.IPAddr(v.Host)) {
+		dst = append(dst, velo.Issue{Path: "/host", Rule: "ip_addr"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(velo.TCPAddr(v.Listen)) {
+		dst = append(dst, velo.Issue{Path: "/listen", Rule: "tcp_addr"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if v.Metrics != "" {
+		if !(velo.UDP4Addr(v.Metrics)) {
+			dst = append(dst, velo.Issue{Path: "/metrics", Rule: "udp4_addr"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if v.Mirror != "" {
+		if !(velo.TCP6Addr(v.Mirror)) {
+			dst = append(dst, velo.Issue{Path: "/mirror", Rule: "tcp6_addr"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if !(velo.UnixAddr(v.Socket)) {
+		dst = append(dst, velo.Issue{Path: "/socket", Rule: "unix_addr"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(velo.JSONBytes(v.Payload)) {
+		dst = append(dst, velo.Issue{Path: "/payload", Rule: "json"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Endpoints) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = Endpoints{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+
+// Check reports whether every rule passes.
 func (v *Entity) Check() bool {
 	if v == nil {
 		return false
@@ -8527,6 +8664,107 @@ func (v *Profile) DecodeJSON(body []byte) error {
 	}
 	previous := *v
 	*v = Profile{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+
+// Check reports whether every rule passes.
+func (v *Quota) Check() bool {
+	if v == nil {
+		return false
+	}
+	if !((v.Plan != nil) && v.Used <= v.Plan.Limit) {
+		return false
+	}
+	if !(!(v.Plan != nil) || v.Name != v.Plan.Name) {
+		return false
+	}
+	if !((v.Plan != nil) && len(v.Members) <= len(v.Plan.Seats)) {
+		return false
+	}
+	if !((v.Plan != nil && v.Plan.Enabled != nil) && v.Active == (*v.Plan.Enabled)) {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *Quota) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	if !((v.Plan != nil) && v.Used <= v.Plan.Limit) {
+		return velo.Issue{Path: "/used", Rule: "ltecsfield"}
+	}
+	if !(!(v.Plan != nil) || v.Name != v.Plan.Name) {
+		return velo.Issue{Path: "/name", Rule: "necsfield"}
+	}
+	if !((v.Plan != nil) && len(v.Members) <= len(v.Plan.Seats)) {
+		return velo.Issue{Path: "/members", Rule: "ltecsfield"}
+	}
+	if !((v.Plan != nil && v.Plan.Enabled != nil) && v.Active == (*v.Plan.Enabled)) {
+		return velo.Issue{Path: "/active", Rule: "eqcsfield"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *Quota) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *Quota) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	if !((v.Plan != nil) && v.Used <= v.Plan.Limit) {
+		dst = append(dst, velo.Issue{Path: "/used", Rule: "ltecsfield"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(!(v.Plan != nil) || v.Name != v.Plan.Name) {
+		dst = append(dst, velo.Issue{Path: "/name", Rule: "necsfield"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !((v.Plan != nil) && len(v.Members) <= len(v.Plan.Seats)) {
+		dst = append(dst, velo.Issue{Path: "/members", Rule: "ltecsfield"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !((v.Plan != nil && v.Plan.Enabled != nil) && v.Active == (*v.Plan.Enabled)) {
+		dst = append(dst, velo.Issue{Path: "/active", Rule: "eqcsfield"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Quota) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = Quota{}
 	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
 		*v = previous
 		return err

@@ -174,6 +174,7 @@ func (g *generator) resolve(name string) (ast.Expr, error) {
 	switch u := t.(type) {
 	case *ast.Ident:
 		if g.conversions[u] != "" {
+			g.namedScalars[u] = true
 			return u, nil
 		}
 		// go-playground parses duration bounds only for time.Duration itself.
@@ -181,7 +182,9 @@ func (g *generator) resolve(name string) (ast.Expr, error) {
 			return g.convert("int64", "int64"), nil
 		}
 		if scalarKind(u.Name) && u.Name != "time.Time" {
-			return g.convert(u.Name, u.Name), nil
+			id := g.convert(u.Name, u.Name)
+			g.namedScalars[id] = true
+			return id, nil
 		}
 		if _, ok := g.models[u.Name]; ok {
 			return u, nil

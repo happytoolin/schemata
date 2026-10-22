@@ -207,6 +207,9 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 	case *ast.ArrayType:
 		if !dived {
 			ek := kind(t.Elt)
+			if pointer, ok := t.Elt.(*ast.StarExpr); ok {
+				ek = kind(pointer.X)
+			}
 			if !scalarKind(ek) && !timeStorage(t.Elt) {
 				return fmt.Errorf("nested %s elements require dive", k)
 			}

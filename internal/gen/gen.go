@@ -31,6 +31,7 @@ type generator struct {
 	models            map[string]model
 	named             map[string]namedType
 	conversions       map[*ast.Ident]string
+	namedScalars      map[*ast.Ident]bool
 	resolving         []string
 	mode              string
 	serial            int
@@ -68,7 +69,7 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 	if len(names) == 0 {
 		return nil, nil
 	}
-	g := generator{models: models, named: pkg.named, conversions: map[*ast.Ident]string{}, loader: loader, packages: map[string]*sourcePackage{}}
+	g := generator{models: models, named: pkg.named, conversions: map[*ast.Ident]string{}, namedScalars: map[*ast.Ident]bool{}, loader: loader, packages: map[string]*sourcePackage{}}
 	selected := map[string]bool{}
 	for _, name := range names {
 		g.durationJSON = false

@@ -203,5 +203,41 @@ func Unique[T comparable](values []T) bool {
 	return true
 }
 
+// UniquePointers compares pointed-to values. Nil is distinct from a zero
+// value, and duplicate nil pointers fail. go-playground panics on a nil
+// element.
+func UniquePointers[T comparable](values []*T) bool {
+	if len(values) <= 32 {
+		for i, x := range values {
+			for _, y := range values[:i] {
+				if x == nil || y == nil {
+					if x == y {
+						return false
+					}
+				} else if *x == *y {
+					return false
+				}
+			}
+		}
+		return true
+	}
+	seen := make(map[T]struct{}, len(values))
+	nilSeen := false
+	for _, x := range values {
+		if x == nil {
+			if nilSeen {
+				return false
+			}
+			nilSeen = true
+			continue
+		}
+		if _, ok := seen[*x]; ok {
+			return false
+		}
+		seen[*x] = struct{}{}
+	}
+	return true
+}
+
 // Finite rejects NaN and positive or negative infinity.
 func Finite(value float64) bool { return !math.IsNaN(value) && !math.IsInf(value, 0) }
