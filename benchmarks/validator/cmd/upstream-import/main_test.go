@@ -139,7 +139,7 @@ func TestCapturedStructDefault(t *testing.T) {
 	for _, n := range []capturedNode{value, {Kind: "ptr", Element: &value}} {
 		i := &importer{models: map[string]string{}}
 		i.addCaptured(capturedCall{Method: "Field", Tag: "isdefault", Value: n})
-		if r := i.data.Records[0]; r.Imported || !strings.Contains(r.Reason, "skips isdefault") {
+		if r := i.data.Records[0]; r.Imported || !strings.Contains(r.Reason, "skips the rules") {
 			t.Fatalf("struct isdefault projection accepted: %#v", r)
 		}
 	}
@@ -153,6 +153,31 @@ func TestCapturedStructDefault(t *testing.T) {
 	i.addCaptured(capturedCall{Method: "Field", Tag: "required", Value: capturedNode{Kind: "ptr", Element: &value}})
 	if r := i.data.Records[0]; !r.Imported {
 		t.Fatalf("required struct projection rejected: %#v", r)
+	}
+	// Var does not check required on a zero value struct, but Velo does.
+	i = &importer{models: map[string]string{}}
+	i.addCaptured(capturedCall{Method: "Field", Tag: "required", RequiredStruct: true, Value: value})
+	if r := i.data.Records[0]; r.Imported {
+		t.Fatalf("required value struct projection accepted: %#v", r)
+	}
+}
+
+func TestCapturedLegacyRequired(t *testing.T) {
+	inner := capturedNode{Kind: "struct", Type: "Inner", Fields: []capturedField{{Name: "Text", JSON: "text", Value: capturedNode{Kind: "string", Literal: `""`}}}}
+	for _, test := range []struct {
+		tag     string
+		value   capturedNode
+		blocked bool
+	}{
+		{"required", inner, true},
+		{"dive,required", capturedNode{Kind: "slice", Type: "[]Inner", Elements: []capturedNode{inner}}, true},
+		{"dive,keys,required,endkeys", capturedNode{Kind: "map", Entries: []capturedEntry{{Key: capturedNode{Kind: "string", Literal: `"k"`}, Value: inner}}}, false},
+		{"required", capturedNode{Kind: "ptr", Element: &inner}, false},
+	} {
+		outer := capturedNode{Kind: "struct", Type: "Outer", Fields: []capturedField{{Name: "Value", JSON: "value", Tag: test.tag, Value: test.value}}}
+		if got := legacyRequired(outer, ""); got != test.blocked {
+			t.Errorf("%s: legacyRequired=%v", test.tag, got)
+		}
 	}
 }
 

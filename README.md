@@ -305,7 +305,7 @@ Use comma-separated rules in a `velo` field tag. Rules before `dive` apply to th
 
 | Rule | Supported values | Behavior |
 |---|---|---|
-| `required` | Scalars, times, slices, arrays, maps, scalar pointers, struct pointers | Requires a nonempty string or slice, a nonzero number or Go time value, `true`, an array with a present element, or a non-nil pointer or map. |
+| `required` | Scalars, times, slices, arrays, maps, scalar pointers, ordinary structs, struct pointers | Requires a nonempty string or slice, a nonzero number or Go time value, `true`, an array with a present element, a non-nil pointer or map, or a value struct with a present field. On a value struct, Velo works as go-playground does with `WithRequiredStructEnabled`, and checks nested values only when the struct is present. |
 | `min=N`, `max=N` | Numbers, strings, slices, arrays, maps | Inclusive numeric bounds or length bounds. |
 | `len=N` | Numbers, strings, slices, arrays, maps | Exact numeric value or length. |
 | `gt=N`, `gte=N`, `lt=N`, `lte=N` | Numbers, strings, slices, arrays, maps | Numeric or length comparison. |
@@ -316,13 +316,14 @@ Use comma-separated rules in a `velo` field tag. Rules before `dive` apply to th
 | `gtfield=Name`, `gtefield=Name`, `ltfield=Name`, `ltefield=Name` | Numbers, times | Compares numbers or time instants with a compatible sibling field. |
 | `eqcsfield=Path`, `necsfield=Path`, `gtcsfield=Path`, `gtecsfield=Path`, `ltcsfield=Path`, `ltecsfield=Path` | Scalars, times, slices, arrays, maps | Compares with a field of the same Go basic type through a typed struct or struct-pointer path. Numbers and strings compare values, times compare instants, and slices, arrays, and maps compare lengths. Bools support only `eqcsfield` and `necsfield`. A nil pointer on the path fails each rule except `necsfield`. |
 | `fieldcontains=Path`, `fieldexcludes=Path` | Strings | Requires the value to contain, or not contain, the text of a string field. The path can name a nested field, such as `Owner.Name`. A nil pointer on the path fails `fieldcontains` and passes `fieldexcludes`. |
-| `isdefault` | Scalars, times, scalar pointers, slices, arrays, maps, ordinary structs, struct pointers | Requires a value that the conditional rules see as absent: zero, nil, or a struct with no present field. A non-nil pointer fails, even when it points to zero. Nested values are checked only when the value is default. Float `-0` counts as zero, but go-playground counts it as a value. |
+| `isdefault` | Scalars, times, scalar pointers, slices, arrays, maps, ordinary structs, struct pointers | Requires a value that the conditional rules see as absent: zero, nil, or a struct with no present field. A non-nil pointer fails, even when it points to zero. Nested values are checked only when the value is default. Float `-0` is zero and NaN is a value, as in go-playground. |
 | `finite` | Floats | Rejects NaN and infinities. |
 | `unique` | Slices or arrays of strings, numbers, durations, or bools, or of pointers to them; maps with scalar or scalar-pointer values | Requires distinct values. Pointers compare their underlying values. Nil is distinct from a zero value. |
 | `dive` | Slices, arrays, maps | Applies the following rules to elements or map values. Nested structs use their own tags. |
 | `keys`, `endkeys` | Maps after `dive` | Applies the enclosed rules to map keys. Value rules follow `endkeys`. |
-| `omitempty` | Scalars, times, scalar pointers, slices, arrays, maps, struct pointers | Skips later checks for a zero scalar or array, or a nil pointer/slice/map. A non-nil scalar pointer is present, even when it points to zero. |
-| `omitzero` | Scalars, times, scalar pointers, slices, arrays, maps | Skips later checks for a zero scalar or array, a nil pointer, a pointer to a zero scalar, or an empty slice/map. |
+| `omitempty` | Scalars, times, scalar pointers, slices, arrays, maps, ordinary structs, struct pointers | Skips later checks for a zero scalar, array, or value struct, or a nil pointer/slice/map. A non-nil scalar pointer is present, even when it points to zero. |
+| `omitzero` | Scalars, times, scalar pointers, slices, arrays, maps, ordinary structs | Skips later checks for a zero scalar, array, or value struct, a nil pointer, a pointer to a zero scalar, or an empty slice/map. |
+| `structonly`, `nostructlevel` | Ordinary structs | Must be the last rule. Skips the nested fields, as go-playground does. Velo has no struct-level rules, so the two tags are the same. |
 | `omitnil` | Supported values | Skips later checks for a nil pointer, slice, or map. Has no effect on value scalars, arrays, or value structs. |
 | `-` | Fields | Skips the field, including nested checks. Use as the complete tag. |
 
@@ -359,7 +360,7 @@ These rules test the presence of a field when other fields match a condition.
 | `required_without_all=Field ...`, `excluded_without_all=Field ...` | All named fields are absent. |
 | `skip_unless=Field value ...` | All field/value pairs match. This rule has the same presence check as `required_if`. It does not skip later rules. |
 
-An active `required_` rule requires a present value. An active `excluded_` rule requires an absent value. A nonzero scalar or time value, non-nil pointer, non-nil slice/map, or array with a present element is present. An empty non-nil slice/map is present for these conditional rules. The plain `required` rule still requires a nonempty slice. A value struct is present when any of its declared fields is nonzero, including fields with `velo:"-"`.
+An active `required_` rule requires a present value. An active `excluded_` rule requires an absent value. A nonzero scalar or time value, non-nil pointer, non-nil slice/map, or array with a present element is present. Float `-0` is absent and NaN is present. An empty non-nil slice/map is present for these conditional rules. The plain `required` rule still requires a nonempty slice. A value struct is present when any of its declared fields is nonzero, including fields with `velo:"-"`.
 
 Field names refer to the parent struct. Dot paths can cross ordinary structs and struct pointers, such as `required_if=Parent.Mode active`. A nil intermediate pointer makes the referenced field absent and prevents an equality match. Fields with `velo:"-"` can supply conditions. Rules after `dive` can refer to fields of the slice's parent struct.
 
@@ -416,9 +417,9 @@ Nil scalar and time pointers skip value rules. `required` checks pointer presenc
 
 Sibling comparisons use the underlying scalar values or time instants. A nil left pointer skips the comparison. A non-nil left value fails when the sibling pointer is nil. Both fields must have the same basic type or time type. A `Role` field can compare with a `string` field. A `uint8` field cannot compare with a `uint16` field.
 
-Omission controls take effect at their position in the tag. Earlier failures remain. Later rules, `dive`, and nested traversal are skipped when the control matches. For example, `omitempty,required,min=2` accepts an empty string; `required,omitempty,min=2` rejects it with `required`. A non-nil empty slice is still checked after `omitempty` or `omitnil`. It is skipped after `omitzero`. Ordinary value structs do not support `omitempty` or `omitzero`; times support both controls. Ordinary struct pointers do not support `omitzero`. Generation rejects unsupported assertions even when an omission control could skip their runtime checks.
+Omission controls take effect at their position in the tag. Earlier failures remain. Later rules, `dive`, and nested traversal are skipped when the control matches. For example, `omitempty,required,min=2` accepts an empty string; `required,omitempty,min=2` rejects it with `required`. A non-nil empty slice is still checked after `omitempty` or `omitnil`. It is skipped after `omitzero`. Ordinary value structs and times support both `omitempty` and `omitzero`. Ordinary struct pointers do not support `omitzero`. Generation rejects unsupported assertions even when an omission control could skip their runtime checks.
 
-Nested ordinary value structs are always visited. Nested struct pointers are visited when non-nil; add `required` to require the pointer. Slices and arrays of structs require `dive`. Slices and arrays of scalar pointers can use container checks and `unique` without `dive`; their elements are checked only after `dive`.
+Nested ordinary value structs are visited unless an omission control, a failed `required` or `isdefault`, or `structonly` skips them. Nested struct pointers are visited when non-nil; add `required` to require the pointer. Slices and arrays of structs require `dive`. Slices and arrays of scalar pointers can use container checks and `unique` without `dive`; their elements are checked only after `dive`.
 
 For example, `velo:"min=1,max=8,unique,dive,oneof=go|api|simd"` checks the slice length and uniqueness, then checks each string against the alternatives.
 

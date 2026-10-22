@@ -9,7 +9,7 @@ func TestOmissionRejectsUnsupportedAssertions(t *testing.T) {
 		"Value string `velo:\"omitnil=1\"`",
 		"Value int `velo:\"omitzero=1\"`",
 		"Value *int `velo:\"omitempty=1\"`",
-		"Value Child `velo:\"omitempty\"`",
+		"Value Child `velo:\"omitempty=1\"`",
 		"Value *Child `velo:\"omitzero\"`",
 	} {
 		source := []byte("package fixture;type Child struct{Name string};type Input struct{" + field + "}")

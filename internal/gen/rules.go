@@ -215,9 +215,8 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		if c.kind == "string" || c.kind == "slice" {
 			return "len(" + c.valueExpr + ") > 0", nil
 		}
-		if !scalarKind(c.kind) && c.kind != "array" && c.kind != "map" && c.kind != "pointer" {
-			return "", fmt.Errorf("required is not supported on a value struct")
-		}
+		// A value struct is present when one of its fields is present, as
+		// go-playground checks it with WithRequiredStructEnabled.
 		return g.conditionalPresence(c.typ, c.valueExpr, nil)
 	case "eq", "ne":
 		if r.value == "" {
