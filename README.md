@@ -265,6 +265,12 @@ These exported functions can be called directly, without tags or generation. In 
 | `velo.BitcoinAddress` | `btc_addr` | A Base58Check address that starts with `1` or `3`, with a valid double SHA-256 checksum. |
 | `velo.BitcoinBech32Address` | `btc_addr_bech32` | A `bc1` segwit address in one letter case, with a valid bech32 checksum and a 2–40 byte program. As in go-playground, every version uses the bech32 constant, not bech32m. |
 | `velo.SpiceDBID`, `velo.SpiceDBPermission`, `velo.SpiceDBType` | `spicedb`, `spicedb=id`, `spicedb=permission`, `spicedb=type` | SpiceDB object IDs, permission names, and object type names, with go-playground's character and length rules. A permission can be empty. |
+| `velo.CountryAlpha2`, `velo.CountryAlpha3`, `velo.EUCountryAlpha2`, `velo.EUCountryAlpha3` | `iso3166_1_alpha2`, `iso3166_1_alpha3`, `iso3166_1_alpha2_eu`, `iso3166_1_alpha3_eu` | An uppercase ISO 3166-1 country code, such as `NO` or `NOR`. The `_eu` rules accept the European Union members. |
+| `velo.CountryNumeric`, `velo.EUCountryNumeric`, `velo.CountryNumber`, `velo.EUCountryNumber` | `iso3166_1_alpha_numeric`, `iso3166_1_alpha_numeric_eu` | Decimal text that `strconv.Atoi` reads, or an integer, where the value modulo 1000 is an ISO 3166-1 numeric code. A sign and leading zeros pass, and `1578` passes as `578`. Negative values fail. |
+| `velo.CountryCode`, `velo.EUCountryCode` | `country_code`, `eu_country_code` | Text that the alpha-2, alpha-3, or numeric check accepts. An integer uses the numeric check. |
+| `velo.CountrySubdivision` | `iso3166_2` | An uppercase ISO 3166-2 subdivision code, such as `US-CA`. |
+| `velo.Currency`, `velo.CurrencyNumber` | `iso4217`, `iso4217_numeric` | An uppercase ISO 4217 currency code, such as `EUR`, or its numeric code, such as `978`. `iso4217_numeric` applies only to integers. |
+| `velo.Postcode`, `velo.PostcodeCountry` | `postcode_iso3166_alpha2=CC`, `postcode_iso3166_alpha2_field=Field` | A match for go-playground's postcode regular expression for the country. Some of these expressions are not anchored at both ends. The field form reads the country from a string field, and a country without a pattern fails. A fixed country without a pattern is a generation error. |
 
 Unicode character checks reject combining marks and invalid UTF-8. They do not normalize text. `Numeric` checks syntax without limiting magnitude; it rejects whitespace, exponents, `.5`, `1.`, NaN, and infinity. `Slug` has no implicit length limit. Email and URL checks do not verify a mailbox or make network requests. These helpers do not implement JSON Schema's `format` vocabulary.
 
@@ -365,12 +371,13 @@ These rules apply to strings, including non-nil string pointers. The [helper tab
 | Colors | `hexcolor`, `rgb`, `rgba`, `hsl`, `hsla`, `cmyk` |
 | Checksums and identifiers | `luhn_checksum`, `credit_card`, `isbn`, `isbn10`, `isbn13`, `issn`, `ssn`, `ein`, `cve`, `mac`, `cron` |
 | Services and accounts | `origin`, `hostname_port`, `dns_rfc1035_label`, `mongodb_connection_string`, `bic`, `bic_iso_9362_2014`, `eth_addr`, `btc_addr`, `btc_addr_bech32`, `spicedb` |
+| Countries and currencies | `iso3166_1_alpha2`, `iso3166_1_alpha2_eu`, `iso3166_1_alpha3`, `iso3166_1_alpha3_eu`, `iso3166_1_alpha_numeric`, `iso3166_1_alpha_numeric_eu`, `country_code`, `eu_country_code`, `iso3166_2`, `iso4217`, `postcode_iso3166_alpha2`, `postcode_iso3166_alpha2_field` |
 | Case | `lowercase`, `uppercase` |
 | Identifiers and dates | `uuid`, `uuid_rfc4122`, `uuid3`, `uuid3_rfc4122`, `uuid4`, `uuid5`, `uuid5_rfc4122`, `ulid`, `semver`, `json`, `date`, `datetime` |
 | Addresses | `email`, `url`, `https_url`, `http_url`, `uri`, `hostname`, `hostname_rfc1123`, `fqdn`, `e164`, `ip`, `ipv4`, `ipv6`, `cidr`, `cidrv4`, `cidrv6` |
 | Geography | `latitude`, `longitude` |
 
-`latitude` and `longitude` also apply to integers and floats. They check -90 to 90, or -180 to 180; NaN fails. `port` applies to integers and requires 1 to 65535. `luhn_checksum` also applies to integers. go-playground rejects these values in the same way. These rules match go-playground for every string: the format rules from `url` to `longitude`, the encoding, digest, color, checksum, identifier, service, and account rules, `alphaspace`, `alphanumspace`, and `multibyte`. `uuid4` and `http_url` keep Velo's own contracts.
+`latitude` and `longitude` also apply to integers and floats. They check -90 to 90, or -180 to 180; NaN fails. `port` applies to integers and requires 1 to 65535. `luhn_checksum`, `iso3166_1_alpha_numeric`, `iso3166_1_alpha_numeric_eu`, `country_code`, and `eu_country_code` also apply to integers, and `iso4217_numeric` applies only to integers. go-playground rejects these values in the same way. These rules match go-playground for every string: the format rules from `url` to `longitude`, the encoding, digest, color, checksum, identifier, service, account, country, currency, and postcode rules, `alphaspace`, `alphanumspace`, and `multibyte`. `uuid4` and `http_url` keep Velo's own contracts.
 
 String matching rules are case-sensitive, except `eq_ignore_case` and `ne_ignore_case`:
 

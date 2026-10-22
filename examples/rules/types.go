@@ -159,3 +159,16 @@ type Services struct {
 	Relation string `json:"relation" velo:"spicedb=permission" validate:"spicedb=permission"`
 	Resource string `json:"resource" velo:"spicedb=type" validate:"spicedb=type"`
 }
+
+// Locations shows ISO 3166 and ISO 4217 code rules and postcode patterns. Each
+// rule accepts the same values as go-playground.
+type Locations struct {
+	Country    string `json:"country" velo:"iso3166_1_alpha2" validate:"iso3166_1_alpha2"`
+	Origin     string `json:"origin" velo:"country_code" validate:"country_code"`
+	Member     uint16 `json:"member" velo:"omitempty,eu_country_code" validate:"omitempty,eu_country_code"`
+	Region     string `json:"region" velo:"omitempty,iso3166_2" validate:"omitempty,iso3166_2"`
+	Currency   string `json:"currency" velo:"iso4217" validate:"iso4217"`
+	CurrencyID int    `json:"currency_id" velo:"iso4217_numeric" validate:"iso4217_numeric"`
+	Zip        string `json:"zip" velo:"omitempty,postcode_iso3166_alpha2=US" validate:"omitempty,postcode_iso3166_alpha2=US"`
+	Postcode   string `json:"postcode" velo:"postcode_iso3166_alpha2_field=Country" validate:"postcode_iso3166_alpha2_field=Country"`
+}

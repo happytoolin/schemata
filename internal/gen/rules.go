@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/happytoolin/velo"
 )
 
 func parseRules(tag string) ([]rule, error) {
@@ -71,7 +73,18 @@ var stringRules = map[string]struct {
 	"origin": {"Origin", false}, "hostname_port": {"HostnamePort", true}, "dns_rfc1035_label": {"DNSRFC1035Label", true},
 	"mongodb_connection_string": {"MongoDBConnectionString", true}, "bic": {"BIC", true},
 	"bic_iso_9362_2014": {"BIC2014", true}, "eth_addr": {"EthereumAddress", true}, "btc_addr": {"BitcoinAddress", true},
-	"btc_addr_bech32": {"BitcoinBech32Address", true},
+	"btc_addr_bech32": {"BitcoinBech32Address", true}, "iso3166_1_alpha2": {"CountryAlpha2", true},
+	"iso3166_1_alpha2_eu": {"EUCountryAlpha2", true}, "iso3166_1_alpha3": {"CountryAlpha3", true},
+	"iso3166_1_alpha3_eu": {"EUCountryAlpha3", true}, "iso3166_1_alpha_numeric": {"CountryNumeric", true},
+	"iso3166_1_alpha_numeric_eu": {"EUCountryNumeric", true}, "country_code": {"CountryCode", true},
+	"eu_country_code": {"EUCountryCode", true}, "iso3166_2": {"CountrySubdivision", true}, "iso4217": {"Currency", true},
+}
+
+// numberRules maps each code rule that also applies to integers to its
+// integer helper. go-playground panics for other kinds.
+var numberRules = map[string]string{
+	"iso3166_1_alpha_numeric": "CountryNumber", "iso3166_1_alpha_numeric_eu": "EUCountryNumber",
+	"country_code": "CountryNumber", "eu_country_code": "EUCountryNumber", "iso4217_numeric": "CurrencyNumber",
 }
 
 // spiceDBRules maps each spicedb argument to its helper. go-playground panics
@@ -212,6 +225,28 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 			return "velo.LuhnChecksumUint(" + c.expr + ")", nil
 		}
 		return c.expr + " >= 0 && velo.LuhnChecksumUint(uint64(" + c.expr + "))", nil
+	case "iso3166_1_alpha_numeric", "iso3166_1_alpha_numeric_eu", "country_code", "eu_country_code", "iso4217_numeric":
+		if c.kind == "string" && r.name != "iso4217_numeric" {
+			break
+		}
+		if r.value != "" || !integerKind(c.kind) || c.kind == "time.Duration" {
+			if r.name == "iso4217_numeric" {
+				return "", fmt.Errorf("iso4217_numeric requires an integer and no argument")
+			}
+			return "", fmt.Errorf("%s requires a string or integer and no argument", r.name)
+		}
+		// A negative value has a negative remainder, which is never a code.
+		if c.kind == "uint64" {
+			return "velo." + numberRules[r.name] + "(" + c.expr + ")", nil
+		}
+		return c.expr + " >= 0 && velo." + numberRules[r.name] + "(uint64(" + c.expr + "))", nil
+	case "postcode_iso3166_alpha2":
+		if c.kind != "string" || !velo.PostcodeCountry(r.value) {
+			return "", fmt.Errorf("postcode_iso3166_alpha2 requires a string and a country with a postcode pattern")
+		}
+		return "velo.Postcode(" + strconv.Quote(r.value) + ", " + c.expr + ")", nil
+	case "postcode_iso3166_alpha2_field":
+		return c.postcodeField(g, r)
 	case "finite":
 		if c.kind != "float64" || r.value != "" {
 			return "", fmt.Errorf("finite requires float64 and no argument")
@@ -230,6 +265,26 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		return "velo.LowerHex(" + c.expr + ", " + strconv.Itoa(size) + ")", nil
 	}
 	return "velo." + predicate.function + "(" + c.expr + ")", nil
+}
+
+// postcodeField checks the value with the postcode pattern of the country in
+// a string field. As in go-playground, a country without a pattern fails, and
+// the field path can name nested fields.
+func (c *ruleContext) postcodeField(g *generator, r rule) (string, error) {
+	if c.kind != "string" || r.value == "" || c.parentExpr == "" {
+		return "", fmt.Errorf("postcode_iso3166_alpha2_field requires a string and a country field")
+	}
+	typ, country, guard, err := g.conditionalField(c.parent, c.parentExpr, r.value)
+	if err != nil {
+		return "", err
+	}
+	if kind(typ) != "string" {
+		return "", fmt.Errorf("postcode_iso3166_alpha2_field needs a string country field")
+	}
+	if guard != "" {
+		guard += " && "
+	}
+	return guard + "velo.Postcode(" + g.converted(typ, country) + ", " + c.expr + ")", nil
 }
 
 // enum compares the value with each alternative. go-playground compares an

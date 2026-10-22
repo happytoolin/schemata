@@ -33,6 +33,9 @@ NATIVE = {
     "hexcolor", "rgb", "rgba", "hsl", "hsla", "cmyk", "mac", "luhn_checksum", "credit_card", "isbn", "isbn10", "isbn13",
     "issn", "ssn", "ein", "cve", "cron", "origin", "hostname_port", "dns_rfc1035_label", "mongodb_connection_string", "bic",
     "bic_iso_9362_2014", "eth_addr", "btc_addr", "btc_addr_bech32", "spicedb",
+    "iso3166_1_alpha2", "iso3166_1_alpha2_eu", "iso3166_1_alpha3", "iso3166_1_alpha3_eu", "iso3166_1_alpha_numeric",
+    "iso3166_1_alpha_numeric_eu", "country_code", "eu_country_code", "iso3166_2", "iso4217", "iso4217_numeric",
+    "postcode_iso3166_alpha2", "postcode_iso3166_alpha2_field",
 } | CONDITIONALS
 MAPPINGS = {"hexadecimal": "hex", "uuid4_rfc4122": "uuid4", "datetime": "date / datetime"}
 SCOPES = {
@@ -95,6 +98,14 @@ SCOPES.update({name: "Strings and non-nil string pointers. Same acceptance as go
                             "eth_addr", "btc_addr", "btc_addr_bech32"]})
 SCOPES["spicedb"] = "Strings and non-nil string pointers, with no argument, id, permission or type. Same acceptance as go-playground."
 SCOPES["luhn_checksum"] = "Strings, non-nil string pointers and integers. Same acceptance as go-playground; negative integers fail."
+SCOPES.update({name: "Strings and non-nil string pointers. Same code table as go-playground; a test compares the tables."
+               for name in ["iso3166_1_alpha2", "iso3166_1_alpha2_eu", "iso3166_1_alpha3", "iso3166_1_alpha3_eu",
+                            "iso3166_2", "iso4217"]})
+SCOPES.update({name: "Strings, non-nil string pointers and integers. Same code table as go-playground; negative integers fail."
+               for name in ["iso3166_1_alpha_numeric", "iso3166_1_alpha_numeric_eu", "country_code", "eu_country_code"]})
+SCOPES["iso4217_numeric"] = "Integers. Same code table as go-playground; negative integers fail."
+SCOPES["postcode_iso3166_alpha2"] = "Strings and non-nil string pointers, with a country that has a pattern. Same regular expression as go-playground."
+SCOPES["postcode_iso3166_alpha2_field"] = "Strings and non-nil string pointers, with a string country field path. Same regular expression as go-playground."
 SCOPES.update({name: "Strings and non-nil string pointers, with one literal character other than U+FFFD. Same acceptance as go-playground."
                for name in ["containsrune", "excludesrune"]})
 SCOPES.update({name: "Strings and non-nil string pointers, with a literal argument. Compares with strings.EqualFold, as go-playground does."
