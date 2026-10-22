@@ -98,3 +98,19 @@ type Enums struct {
 	Color  string `json:"color" velo:"oneofci=red|green" validate:"oneofci=red green"`
 	Name   string `json:"name" velo:"noneofci=admin|root" validate:"noneofci=admin root"`
 }
+
+// Formats shows common format rules. Each rule accepts the same text as
+// go-playground. latitude, longitude, and port also accept numbers.
+type Formats struct {
+	Website  string  `json:"website" velo:"omitempty,url" validate:"omitempty,url"`
+	Callback string  `json:"callback" velo:"omitempty,https_url" validate:"omitempty,https_url"`
+	ID       string  `json:"id" velo:"uuid" validate:"uuid"`
+	Version  string  `json:"version" velo:"semver" validate:"semver"`
+	Host     string  `json:"host" velo:"hostname_rfc1123" validate:"hostname_rfc1123"`
+	Port     uint16  `json:"port" velo:"port" validate:"port"`
+	Phone    string  `json:"phone" velo:"omitempty,e164" validate:"omitempty,e164"`
+	Network  string  `json:"network" velo:"omitempty,cidr" validate:"omitempty,cidr"`
+	Lat      float64 `json:"lat" velo:"latitude" validate:"latitude"`
+	Lng      int32   `json:"lng" velo:"longitude" validate:"longitude"`
+	Meta     string  `json:"meta" velo:"omitempty,json" validate:"omitempty,json"`
+}

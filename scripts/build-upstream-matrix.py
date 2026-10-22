@@ -24,6 +24,9 @@ NATIVE = {
     "ipv6", "date", "datetime", "finite", "contains", "containsany", "excludes",
     "excludesall", "startswith", "endswith", "startsnotwith", "endsnotwith",
     "omitempty", "omitzero", "omitnil",
+    "url", "https_url", "uri", "json", "uuid", "uuid_rfc4122", "uuid3", "uuid5", "uuid3_rfc4122", "uuid5_rfc4122",
+    "ulid", "e164", "semver", "hostname", "hostname_rfc1123", "fqdn", "ip", "cidr", "cidrv4", "cidrv6",
+    "latitude", "longitude", "port",
 } | CONDITIONALS
 MAPPINGS = {"hexadecimal": "hex", "uuid4_rfc4122": "uuid4", "datetime": "date / datetime"}
 SCOPES = {
@@ -59,6 +62,9 @@ SCOPES = {
     "http_url": "Velo permits HTTP/HTTPS with a hostname and forbids user credentials.",
     "ipv4": "Dotted decimal IPv4 without leading zeros or mapped IPv6.",
     "ipv6": "IPv6 without zones or mapped IPv4 addresses.",
+    "port": "Integers only; 1 to 65535.",
+    "latitude": "Strings, integers and floats; same text grammar and range as go-playground. NaN fails.",
+    "longitude": "Strings, integers and floats; same text grammar and range as go-playground. NaN fails.",
     "datetime": "Only date and RFC3339 layouts can map to Velo. Copied cases test the date layout.",
     "date": "Velo Gregorian YYYY-MM-DD rule; reached through upstream datetime mapping.",
     "hex": "Velo nonempty ASCII hex digits. Upstream calls this hexadecimal.",
@@ -71,6 +77,10 @@ SCOPES = {
 }
 SCOPES.update({name: "Conditional presence on supported scalars, times, pointers, slices, arrays, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present; an array with any present element is present. No map index paths."
                for name in CONDITIONALS})
+SCOPES.update({name: "Strings and non-nil string pointers. Same acceptance as go-playground; a differential fuzz test compares them."
+               for name in ["url", "https_url", "uri", "json", "uuid", "uuid_rfc4122", "uuid3", "uuid5", "uuid3_rfc4122",
+                            "uuid5_rfc4122", "ulid", "e164", "semver", "hostname", "hostname_rfc1123", "fqdn", "ip",
+                            "cidr", "cidrv4", "cidrv6"]})
 SCOPES["excluded_without"] += " One sibling field only."
 SCOPES["skip_unless"] += " Same presence check as required_if; later rules still run."
 SCOPES.update({name: "time.Time or *time.Time through a typed ordinary struct/pointer path. Nil paths fail equality and ordering; necsfield passes. No non-time values, dynamic paths or missing fields."
