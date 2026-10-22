@@ -223,3 +223,18 @@ func TestServices(t *testing.T) {
 		{Path: "/resource", Rule: "spicedb"},
 	})
 }
+
+func TestLocations(t *testing.T) {
+	model := Locations{
+		Country: "GB", Origin: "248", Member: 1752, Region: "GB-ABE", Currency: "EUR", CurrencyID: 978,
+		Zip: "12345-6789", Postcode: "EC1A 1BB",
+	}
+	assertDurationModes(t, &model, nil)
+
+	model = Locations{Country: "gb", Origin: "1", Member: 826, Region: "GB-XX", Currency: "USA", CurrencyID: -978, Zip: "1234", Postcode: "EC1A 1BB"}
+	assertDurationModes(t, &model, []velo.Issue{
+		{Path: "/country", Rule: "iso3166_1_alpha2"}, {Path: "/origin", Rule: "country_code"}, {Path: "/member", Rule: "eu_country_code"},
+		{Path: "/region", Rule: "iso3166_2"}, {Path: "/currency", Rule: "iso4217"}, {Path: "/currency_id", Rule: "iso4217_numeric"},
+		{Path: "/zip", Rule: "postcode_iso3166_alpha2"}, {Path: "/postcode", Rule: "postcode_iso3166_alpha2_field"},
+	})
+}

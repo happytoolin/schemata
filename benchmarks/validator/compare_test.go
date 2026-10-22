@@ -204,11 +204,19 @@ var sharedPredicates = []struct {
 	{"eth_addr", velo.EthereumAddress}, {"btc_addr", velo.BitcoinAddress}, {"btc_addr_bech32", velo.BitcoinBech32Address},
 	{"spicedb", velo.SpiceDBID}, {"spicedb=id", velo.SpiceDBID}, {"spicedb=permission", velo.SpiceDBPermission},
 	{"spicedb=type", velo.SpiceDBType},
+	{"iso3166_1_alpha2", velo.CountryAlpha2}, {"iso3166_1_alpha2_eu", velo.EUCountryAlpha2},
+	{"iso3166_1_alpha3", velo.CountryAlpha3}, {"iso3166_1_alpha3_eu", velo.EUCountryAlpha3},
+	{"iso3166_1_alpha_numeric", velo.CountryNumeric}, {"iso3166_1_alpha_numeric_eu", velo.EUCountryNumeric},
+	{"country_code", velo.CountryCode}, {"eu_country_code", velo.EUCountryCode}, {"iso3166_2", velo.CountrySubdivision},
+	{"iso4217", velo.Currency},
 	// The generator emits these expressions for rules with an argument.
 	{"containsrune=é", func(s string) bool { return strings.Contains(s, "é") }},
 	{"excludesrune=a", func(s string) bool { return !strings.Contains(s, "a") }},
 	{"eq_ignore_case=Straße", func(s string) bool { return strings.EqualFold(s, "Straße") }},
 	{"ne_ignore_case=k", func(s string) bool { return !strings.EqualFold(s, "k") }},
+	{"postcode_iso3166_alpha2=GB", func(s string) bool { return velo.Postcode("GB", s) }},
+	{"postcode_iso3166_alpha2=CA", func(s string) bool { return velo.Postcode("CA", s) }},
+	{"postcode_iso3166_alpha2=NL", func(s string) bool { return velo.Postcode("NL", s) }},
 }
 
 func lowerHex(n int) func(string) bool { return func(s string) bool { return velo.LowerHex(s, n) } }
@@ -230,7 +238,7 @@ func TestPredicateParity(t *testing.T) {
 	for _, s := range []string{"", "Ab09", "a", "é", "東京Ⅷ", "e\u0301", "-01.50", ".5", "1.", "1e5", "TRUE", "TrUe", "true\n", "api-velo.json", "secret<>.exe", "\xff", "a\x00", strings.Repeat("a", 1024)} {
 		checkPredicates(t, s)
 	}
-	for _, s := range slices.Concat(formatSeeds, encodingSeeds, identifierSeeds, networkSeeds) {
+	for _, s := range slices.Concat(formatSeeds, encodingSeeds, identifierSeeds, networkSeeds, codeSeeds, postcodeSeeds) {
 		checkPredicates(t, s)
 	}
 	for c := range 256 {
@@ -327,7 +335,7 @@ func FuzzLuhnIntegers(f *testing.F) {
 }
 
 func FuzzSharedChecks(f *testing.F) {
-	for _, s := range append([]string{"", "abc123", "Émilie", "東京Ⅷ", "e\u0301", "+12.5", "True", "\xff", "api-velo.json", "secret<>.exe"}, slices.Concat(formatSeeds, encodingSeeds, identifierSeeds, networkSeeds)...) {
+	for _, s := range append([]string{"", "abc123", "Émilie", "東京Ⅷ", "e\u0301", "+12.5", "True", "\xff", "api-velo.json", "secret<>.exe"}, slices.Concat(formatSeeds, encodingSeeds, identifierSeeds, networkSeeds, codeSeeds, postcodeSeeds)...) {
 		f.Add(s)
 	}
 	f.Fuzz(checkPredicates)

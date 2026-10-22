@@ -5340,6 +5340,173 @@ func (v *Identifiers) DecodeJSON(body []byte) error {
 }
 
 // Check reports whether every rule passes.
+func (v *Locations) Check() bool {
+	if v == nil {
+		return false
+	}
+	if !(velo.CountryAlpha2(v.Country)) {
+		return false
+	}
+	if !(velo.CountryCode(v.Origin)) {
+		return false
+	}
+	if uint64(v.Member) != 0 {
+		if !(velo.EUCountryNumber(uint64(v.Member))) {
+			return false
+		}
+	}
+	if v.Region != "" {
+		if !(velo.CountrySubdivision(v.Region)) {
+			return false
+		}
+	}
+	if !(velo.Currency(v.Currency)) {
+		return false
+	}
+	if !(v.CurrencyID >= 0 && velo.CurrencyNumber(uint64(v.CurrencyID))) {
+		return false
+	}
+	if v.Zip != "" {
+		if !(velo.Postcode("US", v.Zip)) {
+			return false
+		}
+	}
+	if !(velo.Postcode(v.Country, v.Postcode)) {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *Locations) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	if !(velo.CountryAlpha2(v.Country)) {
+		return velo.Issue{Path: "/country", Rule: "iso3166_1_alpha2"}
+	}
+	if !(velo.CountryCode(v.Origin)) {
+		return velo.Issue{Path: "/origin", Rule: "country_code"}
+	}
+	if uint64(v.Member) != 0 {
+		if !(velo.EUCountryNumber(uint64(v.Member))) {
+			return velo.Issue{Path: "/member", Rule: "eu_country_code"}
+		}
+	}
+	if v.Region != "" {
+		if !(velo.CountrySubdivision(v.Region)) {
+			return velo.Issue{Path: "/region", Rule: "iso3166_2"}
+		}
+	}
+	if !(velo.Currency(v.Currency)) {
+		return velo.Issue{Path: "/currency", Rule: "iso4217"}
+	}
+	if !(v.CurrencyID >= 0 && velo.CurrencyNumber(uint64(v.CurrencyID))) {
+		return velo.Issue{Path: "/currency_id", Rule: "iso4217_numeric"}
+	}
+	if v.Zip != "" {
+		if !(velo.Postcode("US", v.Zip)) {
+			return velo.Issue{Path: "/zip", Rule: "postcode_iso3166_alpha2"}
+		}
+	}
+	if !(velo.Postcode(v.Country, v.Postcode)) {
+		return velo.Issue{Path: "/postcode", Rule: "postcode_iso3166_alpha2_field"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *Locations) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *Locations) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	if !(velo.CountryAlpha2(v.Country)) {
+		dst = append(dst, velo.Issue{Path: "/country", Rule: "iso3166_1_alpha2"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(velo.CountryCode(v.Origin)) {
+		dst = append(dst, velo.Issue{Path: "/origin", Rule: "country_code"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if uint64(v.Member) != 0 {
+		if !(velo.EUCountryNumber(uint64(v.Member))) {
+			dst = append(dst, velo.Issue{Path: "/member", Rule: "eu_country_code"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if v.Region != "" {
+		if !(velo.CountrySubdivision(v.Region)) {
+			dst = append(dst, velo.Issue{Path: "/region", Rule: "iso3166_2"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if !(velo.Currency(v.Currency)) {
+		dst = append(dst, velo.Issue{Path: "/currency", Rule: "iso4217"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(v.CurrencyID >= 0 && velo.CurrencyNumber(uint64(v.CurrencyID))) {
+		dst = append(dst, velo.Issue{Path: "/currency_id", Rule: "iso4217_numeric"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if v.Zip != "" {
+		if !(velo.Postcode("US", v.Zip)) {
+			dst = append(dst, velo.Issue{Path: "/zip", Rule: "postcode_iso3166_alpha2"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if !(velo.Postcode(v.Country, v.Postcode)) {
+		dst = append(dst, velo.Issue{Path: "/postcode", Rule: "postcode_iso3166_alpha2_field"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Locations) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = Locations{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+
+// Check reports whether every rule passes.
 func (v *MapBoolKeys) Check() bool {
 	if v == nil {
 		return false
