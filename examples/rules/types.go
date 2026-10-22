@@ -144,3 +144,18 @@ type Identifiers struct {
 	Vuln     string `json:"vuln" velo:"omitempty,cve" validate:"omitempty,cve"`
 	Schedule string `json:"schedule" velo:"cron" validate:"cron"`
 }
+
+// Services shows network, banking, wallet, and SpiceDB rules. Each rule
+// accepts the same text as go-playground.
+type Services struct {
+	Origin   string `json:"origin" velo:"origin" validate:"origin"`
+	Upstream string `json:"upstream" velo:"hostname_port" validate:"hostname_port"`
+	Label    string `json:"label" velo:"dns_rfc1035_label" validate:"dns_rfc1035_label"`
+	Database string `json:"database" velo:"omitempty,mongodb_connection_string" validate:"omitempty,mongodb_connection_string"`
+	Bank     string `json:"bank" velo:"omitempty,bic" validate:"omitempty,bic"`
+	Wallet   string `json:"wallet" velo:"omitempty,btc_addr" validate:"omitempty,btc_addr"`
+	Segwit   string `json:"segwit" velo:"omitempty,btc_addr_bech32" validate:"omitempty,btc_addr_bech32"`
+	Account  string `json:"account" velo:"omitempty,eth_addr" validate:"omitempty,eth_addr"`
+	Relation string `json:"relation" velo:"spicedb=permission" validate:"spicedb=permission"`
+	Resource string `json:"resource" velo:"spicedb=type" validate:"spicedb=type"`
+}

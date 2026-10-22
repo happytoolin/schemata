@@ -31,7 +31,8 @@ NATIVE = {
     "jwt", "md4", "md5", "sha256", "sha384", "sha512", "ripemd128", "ripemd160", "tiger128", "tiger160", "tiger192",
     "mongodb", "alphaspace", "alphanumspace", "containsrune", "excludesrune", "eq_ignore_case", "ne_ignore_case",
     "hexcolor", "rgb", "rgba", "hsl", "hsla", "cmyk", "mac", "luhn_checksum", "credit_card", "isbn", "isbn10", "isbn13",
-    "issn", "ssn", "ein", "cve", "cron",
+    "issn", "ssn", "ein", "cve", "cron", "origin", "hostname_port", "dns_rfc1035_label", "mongodb_connection_string", "bic",
+    "bic_iso_9362_2014", "eth_addr", "btc_addr", "btc_addr_bech32", "spicedb",
 } | CONDITIONALS
 MAPPINGS = {"hexadecimal": "hex", "uuid4_rfc4122": "uuid4", "datetime": "date / datetime"}
 SCOPES = {
@@ -89,7 +90,10 @@ SCOPES.update({name: "Strings and non-nil string pointers. Same acceptance as go
                             "html_encoded", "url_encoded", "datauri", "multibyte", "jwt", "md4", "md5", "sha256", "sha384",
                             "sha512", "ripemd128", "ripemd160", "tiger128", "tiger160", "tiger192", "mongodb",
                             "alphaspace", "alphanumspace", "hexcolor", "rgb", "rgba", "hsl", "hsla", "cmyk", "mac",
-                            "credit_card", "isbn", "isbn10", "isbn13", "issn", "ssn", "ein", "cve", "cron"]})
+                            "credit_card", "isbn", "isbn10", "isbn13", "issn", "ssn", "ein", "cve", "cron", "origin",
+                            "hostname_port", "dns_rfc1035_label", "mongodb_connection_string", "bic", "bic_iso_9362_2014",
+                            "eth_addr", "btc_addr", "btc_addr_bech32"]})
+SCOPES["spicedb"] = "Strings and non-nil string pointers, with no argument, id, permission or type. Same acceptance as go-playground."
 SCOPES["luhn_checksum"] = "Strings, non-nil string pointers and integers. Same acceptance as go-playground; negative integers fail."
 SCOPES.update({name: "Strings and non-nil string pointers, with one literal character other than U+FFFD. Same acceptance as go-playground."
                for name in ["containsrune", "excludesrune"]})

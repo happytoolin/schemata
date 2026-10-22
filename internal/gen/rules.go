@@ -68,7 +68,15 @@ var stringRules = map[string]struct {
 	"hsla": {"HSLA", false}, "cmyk": {"CMYK", true}, "mac": {"MAC", true}, "luhn_checksum": {"LuhnChecksum", true},
 	"credit_card": {"CreditCard", true}, "isbn": {"ISBN", true}, "isbn10": {"ISBN10", true}, "isbn13": {"ISBN13", true},
 	"issn": {"ISSN", true}, "ssn": {"SSN", true}, "ein": {"EIN", true}, "cve": {"CVE", false}, "cron": {"Cron", false},
+	"origin": {"Origin", false}, "hostname_port": {"HostnamePort", true}, "dns_rfc1035_label": {"DNSRFC1035Label", true},
+	"mongodb_connection_string": {"MongoDBConnectionString", true}, "bic": {"BIC", true},
+	"bic_iso_9362_2014": {"BIC2014", true}, "eth_addr": {"EthereumAddress", true}, "btc_addr": {"BitcoinAddress", true},
+	"btc_addr_bech32": {"BitcoinBech32Address", true},
 }
+
+// spiceDBRules maps each spicedb argument to its helper. go-playground panics
+// for other arguments.
+var spiceDBRules = map[string]string{"": "SpiceDBID", "id": "SpiceDBID", "permission": "SpiceDBPermission", "type": "SpiceDBType"}
 
 // digestLengths maps each lowercase hexadecimal digest rule to its length.
 var digestLengths = map[string]int{
@@ -186,6 +194,12 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 			return c.expr + " <= " + limit, nil
 		}
 		return c.expr + " >= -" + limit + " && " + c.expr + " <= " + limit, nil
+	case "spicedb":
+		function, ok := spiceDBRules[r.value]
+		if c.kind != "string" || !ok {
+			return "", fmt.Errorf("spicedb requires a string and no argument, id, permission, or type")
+		}
+		return "velo." + function + "(" + c.expr + ")", nil
 	case "luhn_checksum":
 		if c.kind == "string" {
 			break
