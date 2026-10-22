@@ -85,9 +85,25 @@ func TestCapturedModels(t *testing.T) {
 	}
 }
 
+func TestCapturedNamedAndUnexported(t *testing.T) {
+	i := &importer{models: map[string]string{}}
+	i.addCaptured(capturedCall{Function: "Fixture", Line: 1, Sequence: 1, Method: "Var", Tag: "json", Expected: true,
+		Value: capturedNode{Kind: "slice", Type: "jsontext.Value", Named: true, Element: &capturedNode{Kind: "uint8", Literal: "0"},
+			Elements: []capturedNode{{Kind: "uint8", Literal: "49"}}}})
+	i.addCaptured(capturedCall{Function: "Fixture", Line: 2, Sequence: 1, Method: "Struct", Expected: false,
+		Value: capturedNode{Kind: "struct", Fields: []capturedField{{Name: "hidden", Tag: "required", Unexported: true, Value: capturedNode{Kind: "string", Literal: `""`}}}}})
+	definitions := strings.Join(i.definitions, "")
+	if r := i.data.Records[0]; !r.Imported || !strings.HasPrefix(r.Value, r.Kind+"([]uint8{") || !strings.Contains(definitions, "type "+r.Kind+" []uint8") {
+		t.Fatalf("named type: %#v\n%s", r, definitions)
+	}
+	if r := i.data.Records[1]; !r.Imported || !strings.Contains(definitions, "hidden string `validate:\"required\" velo:\"-\"`") {
+		t.Fatalf("unexported field: %#v\n%s", r, definitions)
+	}
+}
+
 func TestCapturedExclusions(t *testing.T) {
 	for _, c := range []capturedCall{
-		{Method: "Var", Tag: "required", Value: capturedNode{Kind: "uintptr", Type: "uintptr", Literal: "1"}},
+		{Method: "Var", Tag: "required", Value: capturedNode{Kind: "complex128", Type: "complex128", Literal: "1"}},
 		{Method: "Var", Tag: "omitempty,future_rule", Value: capturedNode{Kind: "string", Literal: `""`}},
 		{Method: "Var", Tag: "hexadecimal|rgb", Value: capturedNode{Kind: "string", Literal: `"ff"`}},
 		{Method: "StructPartial", Value: capturedNode{Kind: "struct"}},

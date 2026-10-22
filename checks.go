@@ -241,3 +241,37 @@ func UniquePointers[T comparable](values []*T) bool {
 
 // Finite rejects NaN and positive or negative infinity.
 func Finite(value float64) bool { return !math.IsNaN(value) && !math.IsInf(value, 0) }
+
+// UniqueBy reports whether the keys of n values are distinct. key returns
+// false for a missing key, such as a nil pointer. Missing keys equal each
+// other and differ from every present key, as go-playground compares them.
+func UniqueBy[K comparable](n int, key func(int) (K, bool)) bool {
+	if n <= 32 {
+		for i := range n {
+			x, xok := key(i)
+			for j := range i {
+				if y, yok := key(j); xok == yok && x == y {
+					return false
+				}
+			}
+		}
+		return true
+	}
+	seen := make(map[K]struct{}, n)
+	missing := false
+	for i := range n {
+		x, ok := key(i)
+		if !ok {
+			if missing {
+				return false
+			}
+			missing = true
+			continue
+		}
+		if _, ok := seen[x]; ok {
+			return false
+		}
+		seen[x] = struct{}{}
+	}
+	return true
+}

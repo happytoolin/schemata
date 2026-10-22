@@ -21,6 +21,24 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 	if n.Reason != "" {
 		return value{}, fmt.Errorf("%s: %s", n.Type, n.Reason)
 	}
+	if n.Named {
+		// go-playground checks the kind of a named type, so a local type with
+		// the same underlying type behaves the same.
+		u := n
+		u.Named = false
+		v, err := b.render(u)
+		if err != nil {
+			return value{}, err
+		}
+		key := "named:" + n.Type + "=" + v.kind
+		name, exists := b.types[key]
+		if !exists {
+			name = b.prefix + strconv.Itoa(len(b.types))
+			b.types[key] = name
+			b.definitions = append(b.definitions, "type "+name+" "+v.kind+"\n")
+		}
+		return value{name, name + "(" + v.expr + ")"}, nil
+	}
 	if n.Type == "time.Duration" {
 		b.needsTime = true
 		return value{"time.Duration", "time.Duration(" + n.Literal + ")"}, nil
@@ -34,7 +52,7 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 		return value{"time.Time", expr}, nil
 	}
 	switch n.Kind {
-	case "string", "int", "int8", "int16", "int32", "int64", "uint", "uint8", "uint16", "uint32", "uint64", "float32", "float64", "bool":
+	case "string", "int", "int8", "int16", "int32", "int64", "uint", "uint8", "uint16", "uint32", "uint64", "uintptr", "float32", "float64", "bool":
 		return value{n.Kind, n.Kind + "(" + n.Literal + ")"}, nil
 	case "ptr", "pointer", "slice", "array":
 		if n.Element == nil {
@@ -83,6 +101,12 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 			v, err := b.render(f.Value)
 			if err != nil {
 				return value{}, err
+			}
+			if f.Unexported {
+				// go-playground and JSON ignore the field, so it has no Velo rules.
+				fields = append(fields, fmt.Sprintf("%s %s `validate:%q velo:\"-\"`", f.Name, v.kind, f.Tag))
+				values = append(values, f.Name+":"+v.expr)
+				continue
 			}
 			tag := ""
 			if f.Tag != "" {
@@ -142,6 +166,12 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 			entries = append(entries, k.expr+":"+v.expr)
 		}
 		return value{kind, kind + "{" + strings.Join(entries, ",") + "}"}, nil
+	case "chan", "func":
+		// Velo rejects these types, so the value is only a placeholder.
+		if n.Kind == "chan" && !n.Nil {
+			return value{n.Type, "make(" + n.Type + ")"}, nil
+		}
+		return value{n.Type, "(" + n.Type + ")(nil)"}, nil
 	default:
 		return value{}, fmt.Errorf("Velo does not support captured type %s", n.Type)
 	}

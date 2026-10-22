@@ -107,6 +107,10 @@ func (g *generator) member(m model, name string, fields func(model) []field) (me
 			}
 			level = next
 		case 1:
+			// go-playground cannot read every unexported field.
+			if !found[0].embedded && !ast.IsExported(name) {
+				return member{}, false, fmt.Errorf("a rule cannot refer to unexported field %s", name)
+			}
 			return found[0], true, nil
 		default:
 			return member{}, false, fmt.Errorf("field %s is ambiguous between embedded structs", name)

@@ -27,6 +27,7 @@ type capturedNode struct {
 	Key      *capturedNode   `json:"key"`
 	Entries  []capturedEntry `json:"entries"`
 	Reason   string          `json:"reason"`
+	Named    bool            `json:"named"`
 }
 type capturedEntry struct {
 	Key   capturedNode `json:"key"`
@@ -39,6 +40,8 @@ type capturedField struct {
 	Value    capturedNode `json:"value"`
 	Embedded bool         `json:"embedded"`
 	KeepType bool         `json:"keep_type"`
+	// Unexported marks a field that go-playground does not check.
+	Unexported bool `json:"unexported"`
 }
 type capturedCall struct {
 	TimeOrigin     string
@@ -177,6 +180,14 @@ func contractReason(err error) string {
 		{"conditional boolean value must be true or false", "go-playground compares the bool text, so another value never matches; Velo rejects the value"},
 		{"requires a string and a country with a postcode pattern", "go-playground fails every value for a country without a postcode pattern; Velo rejects the country"},
 		{"json:- requires velo:-", `JSON never sets a json:"-" field, but go-playground checks it; Velo requires velo:"-" on it`},
+		{"unsupported field type chan", "Velo models hold JSON data, so Velo rejects channel fields"},
+		{"unsupported field type func", "Velo models hold JSON data, so Velo rejects function fields"},
+		{"a rule cannot refer to unexported field", "go-playground cannot read every unexported field; Velo rejects a rule that refers to one"},
+		{"elements require dive", "go-playground checks no element without dive; Velo requires dive when an element holds a struct with rules"},
+		{"unsupported map key type", "JSON object keys are text; Velo rejects map keys that are not scalars"},
+		{"unique needs struct elements that Go can compare", "go-playground panics when it hashes a struct element that Go cannot compare; Velo rejects the element type"},
+		{"needs a field of the element struct", "go-playground panics on a missing field once an element exists; Velo rejects the field name"},
+		{"needs a sibling field of the same unnamed type", "go-playground compares values of different types as distinct and panics for different kinds; Velo needs a sibling of the same unnamed type"},
 	} {
 		if strings.Contains(text, class.pattern) {
 			return class.reason
@@ -248,12 +259,13 @@ func (i *importer) build(c capturedCall, prefix string, panicked bool) (record, 
 			r.Reason = "empty struct has no transferable assertions"
 		}
 		// Var skips the rules of a struct value and checks only its fields.
-		// isdefault can fail on a non-nil struct pointer. On a value struct,
-		// required can also fail, and the other rules can skip the fields.
+		// On a non-nil struct pointer, isdefault can fail and structonly and
+		// nostructlevel can skip the fields. On a value struct, required can
+		// also fail, and omitempty and omitzero can skip the fields.
 		// The case compares Velo with go-playground Struct on the model.
 		target, skipped := n, []string{"isdefault", "required", "omitempty", "omitzero", "structonly", "nostructlevel"}
 		for (target.Kind == "ptr" || target.Kind == "pointer") && !target.Nil && target.Element != nil {
-			target, skipped = *target.Element, []string{"isdefault"}
+			target, skipped = *target.Element, []string{"isdefault", "structonly", "nostructlevel"}
 		}
 		if !r.Struct && !r.Context && target.Kind == "struct" && slices.ContainsFunc(strings.Split(c.Tag, ","), func(rule string) bool {
 			return slices.Contains(skipped, rule)

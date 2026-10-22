@@ -57,7 +57,7 @@ SCOPES = {
     "gtefield": "Same-type numeric, duration or time siblings. No string length comparison.",
     "ltfield": "Same-type numeric, duration or time siblings. No string length comparison.",
     "ltefield": "Same-type numeric, duration or time siblings. No string length comparison.",
-    "unique": "Scalar or scalar-pointer slices and arrays; maps with scalar or scalar-pointer values. Pointer values are dereferenced; nil is distinct from zero. No dynamic values or unique=Field.",
+    "unique": "Scalar, struct or pointer slices and arrays; maps with scalar or scalar-pointer values. Pointer values are dereferenced; nil is distinct from zero. unique=Field on struct elements or a same-type scalar sibling. No dynamic values.",
     "dive": "Slices, fixed arrays and typed maps, including nested structs and pointers. Map keys use keys/endkeys. No dynamic-value assertions.",
     "keys": "Map key rules directly after dive; matching endkeys required. Keys: string, int, int64, time.Duration or bool.",
     "endkeys": "Ends map key rules. Value rules follow; key-only struct values still use their own tags.",
@@ -84,7 +84,7 @@ SCOPES = {
     "finite": "Velo float64 finiteness rule.",
     "omitempty": "Zero scalars/times/arrays or nil slices/maps/pointers skip later checks. Non-nil scalar/time pointers and empty non-nil slices/maps stay present. A value struct with no present field is zero.",
     "omitzero": "Zero scalars/times/arrays, nil/zero scalar/time pointers and empty slices/maps skip later checks. A value struct with no present field is zero. No struct pointers.",
-    "structonly": "Last rule of an ordinary value struct. Velo checks no later rule and no nested field. No struct pointers.",
+    "structonly": "Last rule of an ordinary struct or struct pointer. Velo checks no later rule and no nested field.",
     "nostructlevel": "Same as structonly, because Velo has no struct-level rules.",
     "omitnil": "Nil slices/maps/pointers skip later checks. Value scalars and value structs are unchanged.",
 }
@@ -113,6 +113,9 @@ SCOPES.update({name: "Strings and non-nil string pointers. Calls the same net fu
                for name in ["ip_addr", "ip4_addr", "ip6_addr", "tcp_addr", "tcp4_addr", "tcp6_addr", "udp_addr", "udp4_addr",
                             "udp6_addr", "unix_addr"]})
 SCOPES["json"] = "Strings, non-nil string pointers and byte slices. Same acceptance as go-playground; a differential fuzz test compares them."
+SCOPES["boolean"] = "Strings, non-nil string pointers and bools. Same acceptance as go-playground; every bool passes."
+SCOPES["number"] = "Strings, non-nil string pointers, integers and floats. Same acceptance as go-playground; every number passes."
+SCOPES["numeric"] = SCOPES["number"]
 SCOPES["timezone"] = "Strings and non-nil string pointers. Calls time.LoadLocation, as go-playground does."
 SCOPES.update({name: "Strings and non-nil string pointers, with a typed string field path. Same acceptance as go-playground."
                for name in ["fieldcontains", "fieldexcludes"]})
