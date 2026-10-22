@@ -232,6 +232,17 @@ These exported functions can be called directly, without tags or generation. In 
 | `velo.CIDRv4` | `cidrv4` | An IPv4 network address and prefix length, such as `10.0.0.0/8`, with no host bits. IPv4-mapped IPv6 prefixes also pass. |
 | `velo.CIDRv6` | `cidrv6` | An IPv6 address and prefix length that is not IPv4-mapped. Host bits are allowed. |
 | `velo.Latitude`, `velo.Longitude` | `latitude`, `longitude` | Decimal degrees from -90 to 90, or -180 to 180, with an optional sign and fraction. No leading zeros or exponents. |
+| `velo.Base64`, `velo.Base64URL` | `base64`, `base64url` | Padded base64 with the standard or the URL-safe alphabet. The length is a nonzero multiple of 4. |
+| `velo.Base64RawURL` | `base64rawurl` | URL-safe base64 without padding and with at least 2 characters. A length of 4n+1 fails. |
+| `velo.Base32` | `base32` | Padded uppercase base32. The length is a nonzero multiple of 8. |
+| `velo.HTML` | `html` | Text that contains a tag: `<`, an optional `/`, an ASCII letter, and a later `>` before the next line feed. |
+| `velo.HTMLEncoded` | `html_encoded` | Text that contains `&lt`, `&gt`, `&quot`, `&amp`, or `&#` with two hex digits, or `&#x` with two hex digits. The semicolon is optional. |
+| `velo.URLEncoded` | `url_encoded` | Text in which each `%` starts an escape with two hex digits. Other characters are not checked. Empty input passes. |
+| `velo.DataURI` | `datauri` | Text that starts with `data:` and has a comma, followed by padded standard base64. The media type is not checked. |
+| `velo.Multibyte` | `multibyte` | Text with at least one byte above 127. Empty input passes. |
+| `velo.JWT` | `jwt` | Three dot-separated parts of URL-safe base64 characters without padding. The first two parts are nonempty. The token is not decoded or verified. |
+| `velo.LowerHex` | `md4`, `md5`, `ripemd128`, `tiger128`, `ripemd160`, `tiger160`, `tiger192`, `sha256`, `sha384`, `sha512`, `mongodb` | Exactly n lowercase hex digits: 32 for the 128-bit digests, 40 for the 160-bit digests, 48 for `tiger192`, 64, 96, or 128 for SHA-2, and 24 for a MongoDB ObjectID. |
+| `velo.AlphaSpace`, `velo.AlphanumSpace` | `alphaspace`, `alphanumspace` | One or more ASCII letters and spaces, or ASCII letters, digits, and spaces. |
 
 Unicode character checks reject combining marks and invalid UTF-8. They do not normalize text. `Numeric` checks syntax without limiting magnitude; it rejects whitespace, exponents, `.5`, `1.`, NaN, and infinity. `Slug` has no implicit length limit. Email and URL checks do not verify a mailbox or make network requests. These helpers do not implement JSON Schema's `format` vocabulary.
 
@@ -325,16 +336,18 @@ These rules apply to strings, including non-nil string pointers. The [helper tab
 
 | Category | Rules |
 |---|---|
-| ASCII and Unicode characters | `ascii_alnum`, `alpha`, `alphanum`, `alphaunicode`, `alphanumunicode`, `ascii`, `printascii` |
+| ASCII and Unicode characters | `ascii_alnum`, `alpha`, `alphanum`, `alphaspace`, `alphanumspace`, `alphaunicode`, `alphanumunicode`, `ascii`, `printascii`, `multibyte` |
 | Text representations | `hex`, `slug`, `number`, `numeric`, `boolean` |
+| Encodings | `base64`, `base64url`, `base64rawurl`, `base32`, `url_encoded`, `html`, `html_encoded`, `datauri`, `jwt` |
+| Digests and object IDs | `md4`, `md5`, `ripemd128`, `ripemd160`, `tiger128`, `tiger160`, `tiger192`, `sha256`, `sha384`, `sha512`, `mongodb` |
 | Case | `lowercase`, `uppercase` |
 | Identifiers and dates | `uuid`, `uuid_rfc4122`, `uuid3`, `uuid3_rfc4122`, `uuid4`, `uuid5`, `uuid5_rfc4122`, `ulid`, `semver`, `json`, `date`, `datetime` |
 | Addresses | `email`, `url`, `https_url`, `http_url`, `uri`, `hostname`, `hostname_rfc1123`, `fqdn`, `e164`, `ip`, `ipv4`, `ipv6`, `cidr`, `cidrv4`, `cidrv6` |
 | Geography | `latitude`, `longitude` |
 
-`latitude` and `longitude` also apply to integers and floats. They check -90 to 90, or -180 to 180; NaN fails. `port` applies to integers and requires 1 to 65535. go-playground rejects these values in the same way. The new format rules from `url` to `longitude` match go-playground for every string. `uuid4` and `http_url` keep Velo's own contracts.
+`latitude` and `longitude` also apply to integers and floats. They check -90 to 90, or -180 to 180; NaN fails. `port` applies to integers and requires 1 to 65535. go-playground rejects these values in the same way. These rules match go-playground for every string: the format rules from `url` to `longitude`, the encoding and digest rules, `alphaspace`, `alphanumspace`, and `multibyte`. `uuid4` and `http_url` keep Velo's own contracts.
 
-String matching rules are case-sensitive:
+String matching rules are case-sensitive, except `eq_ignore_case` and `ne_ignore_case`:
 
 | Rule | Behavior |
 |---|---|
@@ -342,6 +355,8 @@ String matching rules are case-sensitive:
 | `containsany=chars`, `excludesall=chars` | Requires at least one, or forbids all, of the given Unicode characters. |
 | `startswith=text`, `endswith=text` | Requires a literal prefix or suffix. |
 | `startsnotwith=text`, `endsnotwith=text` | Forbids a literal prefix or suffix. |
+| `containsrune=c`, `excludesrune=c` | Requires or forbids one Unicode character. The argument must be one valid character other than U+FFFD. |
+| `eq_ignore_case=text`, `ne_ignore_case=text` | Requires or forbids text that equals the argument under Unicode case folding, as `strings.EqualFold` compares. |
 
 String matching arguments must be nonempty literal tag text. Arguments cannot contain commas, and `oneof`, `noneof`, `oneofci`, and `noneofci` alternatives cannot contain `|`. There is no `0x2C` or `0x7C` parameter unescaping.
 

@@ -2,6 +2,7 @@ package rules
 
 import (
 	"math"
+	"strings"
 	"testing"
 
 	"github.com/happytoolin/velo"
@@ -156,5 +157,26 @@ func TestFormats(t *testing.T) {
 		{Path: "/version", Rule: "semver"}, {Path: "/host", Rule: "hostname_rfc1123"}, {Path: "/port", Rule: "port"},
 		{Path: "/phone", Rule: "e164"}, {Path: "/network", Rule: "cidr"}, {Path: "/lat", Rule: "latitude"},
 		{Path: "/lng", Rule: "longitude"}, {Path: "/meta", Rule: "json"},
+	})
+}
+
+func TestEncodings(t *testing.T) {
+	digest := strings.Repeat("ab", 32)
+	model := Encodings{
+		Token: "eyJhbGci.eyJzdWIi.SflKx-_w", Payload: "dmVsbw==", Key: "dmVsbw", Digest: digest,
+		ObjectID: "507f1f77bcf86cd799439011", Query: "a%20b", Image: "data:text/plain;base64,dmVsbw==",
+		Name: "Velo Rules", Note: "plain", Mode: "STRICT",
+	}
+	assertDurationModes(t, &model, nil)
+
+	model = Encodings{
+		Token: "a.b", Payload: "dmVsbw", Key: "a", Digest: strings.ToUpper(digest), ObjectID: "507f",
+		Query: "100%", Image: "data:,", Name: "Velo 2", Note: "smile ☻", Mode: "lax",
+	}
+	assertDurationModes(t, &model, []velo.Issue{
+		{Path: "/token", Rule: "jwt"}, {Path: "/payload", Rule: "base64"}, {Path: "/key", Rule: "base64rawurl"},
+		{Path: "/digest", Rule: "sha256"}, {Path: "/object_id", Rule: "mongodb"}, {Path: "/query", Rule: "url_encoded"},
+		{Path: "/image", Rule: "datauri"}, {Path: "/name", Rule: "alphaspace"}, {Path: "/note", Rule: "excludesrune"},
+		{Path: "/mode", Rule: "eq_ignore_case"},
 	})
 }

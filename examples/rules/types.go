@@ -114,3 +114,18 @@ type Formats struct {
 	Lng      int32   `json:"lng" velo:"longitude" validate:"longitude"`
 	Meta     string  `json:"meta" velo:"omitempty,json" validate:"omitempty,json"`
 }
+
+// Encodings shows text and encoding rules. Each rule accepts the same text as
+// go-playground.
+type Encodings struct {
+	Token    string `json:"token" velo:"jwt" validate:"jwt"`
+	Payload  string `json:"payload" velo:"omitempty,base64" validate:"omitempty,base64"`
+	Key      string `json:"key" velo:"base64rawurl" validate:"base64rawurl"`
+	Digest   string `json:"digest" velo:"sha256" validate:"sha256"`
+	ObjectID string `json:"object_id" velo:"omitempty,mongodb" validate:"omitempty,mongodb"`
+	Query    string `json:"query" velo:"url_encoded" validate:"url_encoded"`
+	Image    string `json:"image" velo:"omitempty,datauri" validate:"omitempty,datauri"`
+	Name     string `json:"name" velo:"alphaspace,max=20" validate:"alphaspace,max=20"`
+	Note     string `json:"note" velo:"excludesrune=☻" validate:"excludesrune=☻"`
+	Mode     string `json:"mode" velo:"eq_ignore_case=strict" validate:"eq_ignore_case=strict"`
+}

@@ -5,6 +5,7 @@ import (
 	"go/ast"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 func parseRules(tag string) ([]rule, error) {
@@ -59,7 +60,20 @@ var stringRules = map[string]struct {
 	"e164": {"E164", true}, "semver": {"Semver", true}, "hostname": {"Hostname", true},
 	"hostname_rfc1123": {"HostnameRFC1123", true}, "fqdn": {"FQDN", true}, "ip": {"IP", true}, "cidr": {"CIDR", true},
 	"cidrv4": {"CIDRv4", true}, "cidrv6": {"CIDRv6", true}, "latitude": {"Latitude", true}, "longitude": {"Longitude", true},
+	"base64": {"Base64", true}, "base64url": {"Base64URL", true}, "base64rawurl": {"Base64RawURL", true},
+	"base32": {"Base32", true}, "html": {"HTML", false}, "html_encoded": {"HTMLEncoded", false},
+	"url_encoded": {"URLEncoded", false}, "datauri": {"DataURI", false}, "multibyte": {"Multibyte", false},
+	"jwt": {"JWT", true}, "alphaspace": {"AlphaSpace", true}, "alphanumspace": {"AlphanumSpace", true},
 }
+
+// digestLengths maps each lowercase hexadecimal digest rule to its length.
+var digestLengths = map[string]int{
+	"md4": 32, "md5": 32, "ripemd128": 32, "tiger128": 32, "ripemd160": 40, "tiger160": 40,
+	"tiger192": 48, "sha256": 64, "sha384": 96, "sha512": 128, "mongodb": 24,
+}
+
+// asciiRule reports whether a rule rejects every string with a non-ASCII byte.
+func asciiRule(name string) bool { return stringRules[name].ascii || digestLengths[name] > 0 }
 
 var stringMatchers = map[string]struct {
 	function string
@@ -69,6 +83,9 @@ var stringMatchers = map[string]struct {
 	"excludes": {"Contains", true}, "excludesall": {"ContainsAny", true},
 	"startswith": {"HasPrefix", false}, "endswith": {"HasSuffix", false},
 	"startsnotwith": {"HasPrefix", true}, "endsnotwith": {"HasSuffix", true},
+	// A one-rune argument makes Contains equal to strings.ContainsRune.
+	"containsrune": {"Contains", false}, "excludesrune": {"Contains", true},
+	"eq_ignore_case": {"EqualFold", false}, "ne_ignore_case": {"EqualFold", true},
 }
 
 type ruleContext struct {
@@ -89,6 +106,9 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 	if matcher, ok := stringMatchers[r.name]; ok {
 		if c.kind != "string" || r.value == "" {
 			return "", fmt.Errorf("%s requires a string and a nonempty argument", r.name)
+		}
+		if v, size := utf8.DecodeRuneInString(r.value); strings.HasSuffix(r.name, "rune") && (v == utf8.RuneError || size != len(r.value)) {
+			return "", fmt.Errorf("%s requires one valid character", r.name)
 		}
 		g.needsStrings = true
 		condition := "strings." + matcher.function + "(" + c.expr + ", " + strconv.Quote(r.value) + ")"
@@ -169,11 +189,15 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		return "velo.Finite(" + c.expr + ")", nil
 	}
 	predicate, ok := stringRules[r.name]
-	if !ok {
+	size, digest := digestLengths[r.name]
+	if !ok && !digest {
 		return "", fmt.Errorf("unknown rule %q", r.name)
 	}
 	if c.kind != "string" || r.value != "" {
 		return "", fmt.Errorf("%s requires a string and no argument", r.name)
+	}
+	if digest {
+		return "velo.LowerHex(" + c.expr + ", " + strconv.Itoa(size) + ")", nil
 	}
 	return "velo." + predicate.function + "(" + c.expr + ")", nil
 }

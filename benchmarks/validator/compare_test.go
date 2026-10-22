@@ -162,6 +162,18 @@ func TestFormatParity(t *testing.T) {
 	}
 }
 
+func TestEncodingParity(t *testing.T) {
+	for i, model := range []rules.Encodings{
+		{Token: "a.b.", Key: "ab", Digest: strings.Repeat("f", 64), Name: " ", Mode: "STRICT"},
+		{Token: "a.b.c=", Payload: "dmVs===", Key: "abcde", ObjectID: strings.Repeat("A", 24), Query: "%", Image: "data:,"},
+		{Name: strings.Repeat("a", 21), Note: "☻", Mode: "ſtrict"},
+	} {
+		if got, want := model.AppendIssues(nil, 0), playgroundIssues(nil, &model); !slices.Equal(got, want) {
+			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
+		}
+	}
+}
+
 var sharedPredicates = []struct {
 	tag   string
 	check func(string) bool
@@ -177,7 +189,20 @@ var sharedPredicates = []struct {
 	{"e164", velo.E164}, {"semver", velo.Semver}, {"hostname", velo.Hostname}, {"hostname_rfc1123", velo.HostnameRFC1123},
 	{"fqdn", velo.FQDN}, {"ip", velo.IP}, {"cidr", velo.CIDR}, {"cidrv4", velo.CIDRv4}, {"cidrv6", velo.CIDRv6},
 	{"latitude", velo.Latitude}, {"longitude", velo.Longitude},
+	{"base64", velo.Base64}, {"base64url", velo.Base64URL}, {"base64rawurl", velo.Base64RawURL}, {"base32", velo.Base32},
+	{"html", velo.HTML}, {"html_encoded", velo.HTMLEncoded}, {"url_encoded", velo.URLEncoded}, {"datauri", velo.DataURI},
+	{"multibyte", velo.Multibyte}, {"jwt", velo.JWT}, {"alphaspace", velo.AlphaSpace}, {"alphanumspace", velo.AlphanumSpace},
+	{"md4", lowerHex(32)}, {"md5", lowerHex(32)}, {"ripemd128", lowerHex(32)}, {"tiger128", lowerHex(32)},
+	{"ripemd160", lowerHex(40)}, {"tiger160", lowerHex(40)}, {"tiger192", lowerHex(48)}, {"sha256", lowerHex(64)},
+	{"sha384", lowerHex(96)}, {"sha512", lowerHex(128)}, {"mongodb", lowerHex(24)},
+	// The generator emits these expressions for rules with an argument.
+	{"containsrune=é", func(s string) bool { return strings.Contains(s, "é") }},
+	{"excludesrune=a", func(s string) bool { return !strings.Contains(s, "a") }},
+	{"eq_ignore_case=Straße", func(s string) bool { return strings.EqualFold(s, "Straße") }},
+	{"ne_ignore_case=k", func(s string) bool { return !strings.EqualFold(s, "k") }},
 }
+
+func lowerHex(n int) func(string) bool { return func(s string) bool { return velo.LowerHex(s, n) } }
 
 func checkPredicates(t *testing.T, s string) {
 	t.Helper()
@@ -196,7 +221,7 @@ func TestPredicateParity(t *testing.T) {
 	for _, s := range []string{"", "Ab09", "a", "é", "東京Ⅷ", "e\u0301", "-01.50", ".5", "1.", "1e5", "TRUE", "TrUe", "true\n", "api-velo.json", "secret<>.exe", "\xff", "a\x00", strings.Repeat("a", 1024)} {
 		checkPredicates(t, s)
 	}
-	for _, s := range formatSeeds {
+	for _, s := range append(formatSeeds, encodingSeeds...) {
 		checkPredicates(t, s)
 	}
 	for c := range 256 {
@@ -216,8 +241,17 @@ var formatSeeds = []string{
 	"-90", "+90.000", "90.001", "05", "-180", "180.0", "179.9999", "099",
 }
 
+// encodingSeeds cover the edges of the text and encoding rules.
+var encodingSeeds = []string{
+	"dmVsbw==", "dmVsbzE=", "dmVs===", "-_-_", "ab-=", "abcde", "MZXW6===", "MZXW6Y==", "M=======", "MZXW6YTBOI======",
+	"<b>", "</p>", "<a\n>", "<a\n<b>", "< b>", "&lt", "&#x2F;", "&#X41", "&#4", "a%20b", "%2", "%zz",
+	"data:text/plain;base64,dmVsbw==", "data:,", "data:x,a,bc", "Data:,velo", "abc東", "a.b.", "a.b.c.d", "a+.b.c",
+	strings.Repeat("0a", 12), strings.Repeat("0a", 16), strings.Repeat("0a", 32), strings.Repeat("0A", 32),
+	"Velo Rules", "Velo 2", "a\tb", "é", "\u212a", "STRASSE", "straße", "K",
+}
+
 func FuzzSharedChecks(f *testing.F) {
-	for _, s := range append([]string{"", "abc123", "Émilie", "東京Ⅷ", "e\u0301", "+12.5", "True", "\xff", "api-velo.json", "secret<>.exe"}, formatSeeds...) {
+	for _, s := range append([]string{"", "abc123", "Émilie", "東京Ⅷ", "e\u0301", "+12.5", "True", "\xff", "api-velo.json", "secret<>.exe"}, append(formatSeeds, encodingSeeds...)...) {
 		f.Add(s)
 	}
 	f.Fuzz(checkPredicates)

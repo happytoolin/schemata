@@ -27,6 +27,9 @@ NATIVE = {
     "url", "https_url", "uri", "json", "uuid", "uuid_rfc4122", "uuid3", "uuid5", "uuid3_rfc4122", "uuid5_rfc4122",
     "ulid", "e164", "semver", "hostname", "hostname_rfc1123", "fqdn", "ip", "cidr", "cidrv4", "cidrv6",
     "latitude", "longitude", "port",
+    "base64", "base64url", "base64rawurl", "base32", "html", "html_encoded", "url_encoded", "datauri", "multibyte",
+    "jwt", "md4", "md5", "sha256", "sha384", "sha512", "ripemd128", "ripemd160", "tiger128", "tiger160", "tiger192",
+    "mongodb", "alphaspace", "alphanumspace", "containsrune", "excludesrune", "eq_ignore_case", "ne_ignore_case",
 } | CONDITIONALS
 MAPPINGS = {"hexadecimal": "hex", "uuid4_rfc4122": "uuid4", "datetime": "date / datetime"}
 SCOPES = {
@@ -80,7 +83,14 @@ SCOPES.update({name: "Conditional presence on supported scalars, times, pointers
 SCOPES.update({name: "Strings and non-nil string pointers. Same acceptance as go-playground; a differential fuzz test compares them."
                for name in ["url", "https_url", "uri", "json", "uuid", "uuid_rfc4122", "uuid3", "uuid5", "uuid3_rfc4122",
                             "uuid5_rfc4122", "ulid", "e164", "semver", "hostname", "hostname_rfc1123", "fqdn", "ip",
-                            "cidr", "cidrv4", "cidrv6"]})
+                            "cidr", "cidrv4", "cidrv6", "base64", "base64url", "base64rawurl", "base32", "html",
+                            "html_encoded", "url_encoded", "datauri", "multibyte", "jwt", "md4", "md5", "sha256", "sha384",
+                            "sha512", "ripemd128", "ripemd160", "tiger128", "tiger160", "tiger192", "mongodb",
+                            "alphaspace", "alphanumspace"]})
+SCOPES.update({name: "Strings and non-nil string pointers, with one literal character other than U+FFFD. Same acceptance as go-playground."
+               for name in ["containsrune", "excludesrune"]})
+SCOPES.update({name: "Strings and non-nil string pointers, with a literal argument. Compares with strings.EqualFold, as go-playground does."
+               for name in ["eq_ignore_case", "ne_ignore_case"]})
 SCOPES["excluded_without"] += " One sibling field only."
 SCOPES["skip_unless"] += " Same presence check as required_if; later rules still run."
 SCOPES.update({name: "time.Time or *time.Time through a typed ordinary struct/pointer path. Nil paths fail equality and ordering; necsfield passes. No non-time values, dynamic paths or missing fields."
