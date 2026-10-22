@@ -164,6 +164,47 @@ func (c *ruleContext) sibling(g *generator, r rule) (string, error) {
 	return guard + c.expr + " " + comparisonOperator(r.name) + " " + right, nil
 }
 
+// crossField compares the value with the field at a struct path, as
+// go-playground's cross-struct rules do. Both values must have the same Go
+// basic type. Times compare instants; slices, arrays, and maps compare
+// lengths. A nil pointer on the path fails, except for necsfield.
+func (c *ruleContext) crossField(g *generator, r rule) (string, error) {
+	typ, right, guard, err := g.conditionalField(c.parent, c.parentExpr, r.value)
+	if err != nil {
+		return "", err
+	}
+	if pointer, ok := typ.(*ast.StarExpr); ok {
+		if guard != "" {
+			guard += " && "
+		}
+		guard += right + " != nil"
+		typ, right = pointer.X, "(*"+right+")"
+	}
+	operator := comparisonOperator(r.name)
+	var condition string
+	switch {
+	case kind(typ) != c.kind:
+		return "", fmt.Errorf("%s needs a path to a field of the same kind", r.name)
+	case c.kind == "time.Time":
+		condition = timeComparison(r.name, c.expr, right)
+	case collectionKind(c.kind):
+		condition = "len(" + c.expr + ") " + operator + " len(" + right + ")"
+	// go-playground orders bools by their reflect text, so only eq and ne are
+	// meaningful.
+	case scalarKind(c.kind) && g.basicType(typ) == c.basic && (c.kind != "bool" || r.name == "eqcsfield" || r.name == "necsfield"):
+		condition = c.expr + " " + operator + " " + g.converted(typ, right)
+	default:
+		return "", fmt.Errorf("%s needs a path to a field of the same kind", r.name)
+	}
+	if guard == "" {
+		return condition, nil
+	}
+	if r.name == "necsfield" {
+		return "!(" + guard + ") || " + condition, nil
+	}
+	return "(" + guard + ") && " + condition, nil
+}
+
 func (c *ruleContext) inconsistentBounds() bool {
 	if c.lower == nil || c.upper == nil {
 		return false

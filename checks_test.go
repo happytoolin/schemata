@@ -77,6 +77,22 @@ func TestChecks(t *testing.T) {
 			}
 		}
 	}
+	zero, one, nan := 0.0, 1.0, math.NaN()
+	for _, tc := range []struct {
+		values []*float64
+		unique bool
+	}{
+		{nil, true}, {[]*float64{nil, &zero}, true}, {[]*float64{&nan, &nan}, true},
+		{[]*float64{nil, nil}, false}, {[]*float64{&zero, &one, new(0.0)}, false},
+	} {
+		long := slices.Clone(tc.values)
+		for i := range 40 {
+			long = append(long, new(float64(i+2)))
+		}
+		if UniquePointers(tc.values) != tc.unique || UniquePointers(long) != tc.unique {
+			t.Fatalf("UniquePointers(%v)", tc.values)
+		}
+	}
 	// Differential calendar and all-byte word-boundary checks.
 	for y := 0; y <= 9999; y += 37 {
 		for m := 0; m <= 13; m++ {

@@ -36,7 +36,8 @@ NATIVE = {
     "iso3166_1_alpha2", "iso3166_1_alpha2_eu", "iso3166_1_alpha3", "iso3166_1_alpha3_eu", "iso3166_1_alpha_numeric",
     "iso3166_1_alpha_numeric_eu", "country_code", "eu_country_code", "iso3166_2", "iso4217", "iso4217_numeric",
     "postcode_iso3166_alpha2", "postcode_iso3166_alpha2_field", "eth_addr_checksum", "timezone", "fieldcontains",
-    "fieldexcludes", "isdefault",
+    "fieldexcludes", "isdefault", "ip_addr", "ip4_addr", "ip6_addr", "tcp_addr", "tcp4_addr", "tcp6_addr", "udp_addr",
+    "udp4_addr", "udp6_addr", "unix_addr",
 } | CONDITIONALS
 MAPPINGS = {"hexadecimal": "hex", "uuid4_rfc4122": "uuid4", "datetime": "date / datetime"}
 SCOPES = {
@@ -56,7 +57,7 @@ SCOPES = {
     "gtefield": "Same-type numeric, duration or time siblings. No string length comparison.",
     "ltfield": "Same-type numeric, duration or time siblings. No string length comparison.",
     "ltefield": "Same-type numeric, duration or time siblings. No string length comparison.",
-    "unique": "Supported scalar slices and arrays; maps with scalar or scalar-pointer values. Pointer values are dereferenced; nil is distinct from zero. No dynamic values or unique=Field.",
+    "unique": "Scalar or scalar-pointer slices and arrays; maps with scalar or scalar-pointer values. Pointer values are dereferenced; nil is distinct from zero. No dynamic values or unique=Field.",
     "dive": "Slices, fixed arrays and typed maps, including nested structs and pointers. Map keys use keys/endkeys. No dynamic-value assertions.",
     "keys": "Map key rules directly after dive; matching endkeys required. Keys: string, int, int64, time.Duration or bool.",
     "endkeys": "Ends map key rules. Value rules follow; key-only struct values still use their own tags.",
@@ -105,6 +106,10 @@ SCOPES.update({name: "Strings and non-nil string pointers. Same code table as go
 SCOPES.update({name: "Strings, non-nil string pointers and integers. Same code table as go-playground; negative integers fail."
                for name in ["iso3166_1_alpha_numeric", "iso3166_1_alpha_numeric_eu", "country_code", "eu_country_code"]})
 SCOPES["eth_addr_checksum"] = "Strings and non-nil string pointers. Same acceptance as go-playground; a differential fuzz test compares them."
+SCOPES.update({name: "Strings and non-nil string pointers. Calls the same net functions as go-playground; a differential fuzz test compares them."
+               for name in ["ip_addr", "ip4_addr", "ip6_addr", "tcp_addr", "tcp4_addr", "tcp6_addr", "udp_addr", "udp4_addr",
+                            "udp6_addr", "unix_addr"]})
+SCOPES["json"] = "Strings, non-nil string pointers and byte slices. Same acceptance as go-playground; a differential fuzz test compares them."
 SCOPES["timezone"] = "Strings and non-nil string pointers. Calls time.LoadLocation, as go-playground does."
 SCOPES.update({name: "Strings and non-nil string pointers, with a typed string field path. Same acceptance as go-playground."
                for name in ["fieldcontains", "fieldexcludes"]})
@@ -118,7 +123,7 @@ SCOPES.update({name: "Strings and non-nil string pointers, with a literal argume
                for name in ["eq_ignore_case", "ne_ignore_case"]})
 SCOPES["excluded_without"] += " One sibling field only."
 SCOPES["skip_unless"] += " Same presence check as required_if; later rules still run."
-SCOPES.update({name: "time.Time or *time.Time through a typed ordinary struct/pointer path. Nil paths fail equality and ordering; necsfield passes. No non-time values, dynamic paths or missing fields."
+SCOPES.update({name: "Scalars, times, slices, arrays and maps through a typed ordinary struct/pointer path to a field of the same basic type. Collections compare lengths. Nil paths fail; necsfield passes. No bool ordering, dynamic paths or missing fields."
                for name in ("eqcsfield", "necsfield", "gtcsfield", "gtecsfield", "ltcsfield", "ltecsfield")})
 
 

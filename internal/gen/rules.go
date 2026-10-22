@@ -79,6 +79,12 @@ var stringRules = map[string]struct {
 	"iso3166_1_alpha_numeric_eu": {"EUCountryNumeric", true}, "country_code": {"CountryCode", true},
 	"eu_country_code": {"EUCountryCode", true}, "iso3166_2": {"CountrySubdivision", true}, "iso4217": {"Currency", true},
 	"eth_addr_checksum": {"EthereumAddressChecksum", true}, "timezone": {"TimeZone", false},
+	"ip_addr": {"IPAddr", true}, "ip4_addr": {"IP4Addr", true}, "ip6_addr": {"IP6Addr", true},
+	// A port can be a service name from the system database, so these rules
+	// do not promise ASCII text.
+	"tcp_addr": {"TCPAddr", false}, "tcp4_addr": {"TCP4Addr", false}, "tcp6_addr": {"TCP6Addr", false},
+	"udp_addr": {"UDPAddr", false}, "udp4_addr": {"UDP4Addr", false}, "udp6_addr": {"UDP6Addr", false},
+	"unix_addr": {"UnixAddr", false},
 }
 
 // numberRules maps each code rule that also applies to integers to its
@@ -172,21 +178,22 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		if r.value != "" || c.kind != "slice" && c.kind != "array" {
 			return "", fmt.Errorf("unique requires a slice or array and no argument")
 		}
-		ek := kind(c.typ.(*ast.ArrayType).Elt)
-		if ek != "string" && !integerKind(ek) && ek != "bool" {
-			return "", fmt.Errorf("unique supports slices or arrays of strings, integers, or bools")
+		element, function := c.typ.(*ast.ArrayType).Elt, "Unique"
+		if pointer, ok := element.(*ast.StarExpr); ok {
+			element, function = pointer.X, "UniquePointers"
+		}
+		ek := kind(element)
+		if ek != "string" && !integerKind(ek) && ek != "float64" && ek != "bool" {
+			return "", fmt.Errorf("unique supports slices or arrays of strings, numbers, or bools, or pointers to them")
 		}
 		if c.kind == "array" {
-			return "velo.Unique(" + c.expr + "[:])", nil
+			return "velo." + function + "(" + c.expr + "[:])", nil
 		}
-		return "velo.Unique(" + c.expr + ")", nil
+		return "velo." + function + "(" + c.expr + ")", nil
 	case "eqfield", "nefield", "gtefield", "gtfield", "ltefield", "ltfield":
 		return c.sibling(g, r)
 	case "eqcsfield", "necsfield", "gtecsfield", "gtcsfield", "ltecsfield", "ltcsfield":
-		if c.kind != "time.Time" {
-			return "", fmt.Errorf("%s supports time.Time paths only", r.name)
-		}
-		return g.timePathCondition(r, c.expr, c.parent, c.parentExpr)
+		return c.crossField(g, r)
 	case "port":
 		if !integerKind(c.kind) || c.kind == "time.Duration" || r.value != "" {
 			return "", fmt.Errorf("port requires an integer and no argument")
@@ -260,6 +267,14 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 			return "", err
 		}
 		return "!(" + present + ")", nil
+	case "json":
+		if c.kind == "string" {
+			break
+		}
+		if r.value != "" || !g.byteSlice(c.typ) {
+			return "", fmt.Errorf("json requires a string or byte slice and no argument")
+		}
+		return "velo.JSONBytes(" + c.expr + ")", nil
 	case "finite":
 		if c.kind != "float64" || r.value != "" {
 			return "", fmt.Errorf("finite requires float64 and no argument")
@@ -278,6 +293,17 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		return "velo.LowerHex(" + c.expr + ", " + strconv.Itoa(size) + ")", nil
 	}
 	return "velo." + predicate.function + "(" + c.expr + ")", nil
+}
+
+// byteSlice reports whether go-playground converts a value of type t to
+// []byte: a slice of byte or uint8, not of a named element type.
+func (g *generator) byteSlice(t ast.Expr) bool {
+	slice, ok := t.(*ast.ArrayType)
+	if !ok || slice.Len != nil {
+		return false
+	}
+	element, ok := slice.Elt.(*ast.Ident)
+	return ok && g.conversions[element] == "uint8" && !g.namedScalars[element]
 }
 
 // postcodeField checks the value with the postcode pattern of the country in

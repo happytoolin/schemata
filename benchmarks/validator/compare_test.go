@@ -209,6 +209,9 @@ var sharedPredicates = []struct {
 	{"iso3166_1_alpha_numeric", velo.CountryNumeric}, {"iso3166_1_alpha_numeric_eu", velo.EUCountryNumeric},
 	{"country_code", velo.CountryCode}, {"eu_country_code", velo.EUCountryCode}, {"iso3166_2", velo.CountrySubdivision},
 	{"iso4217", velo.Currency}, {"eth_addr_checksum", velo.EthereumAddressChecksum},
+	{"ip_addr", velo.IPAddr}, {"ip4_addr", velo.IP4Addr}, {"ip6_addr", velo.IP6Addr}, {"tcp_addr", velo.TCPAddr},
+	{"tcp4_addr", velo.TCP4Addr}, {"tcp6_addr", velo.TCP6Addr}, {"udp_addr", velo.UDPAddr}, {"udp4_addr", velo.UDP4Addr},
+	{"udp6_addr", velo.UDP6Addr}, {"unix_addr", velo.UnixAddr},
 	// The generator emits these expressions for rules with an argument.
 	{"containsrune=é", func(s string) bool { return strings.Contains(s, "é") }},
 	{"excludesrune=a", func(s string) bool { return !strings.Contains(s, "a") }},
@@ -221,12 +224,30 @@ var sharedPredicates = []struct {
 
 func lowerHex(n int) func(string) bool { return func(s string) bool { return velo.LowerHex(s, n) } }
 
+// playgroundAccepts reports whether go-playground accepts s for tag. Its IPv6
+// host check panics when the only colon follows a leading "]". Velo rejects
+// that text; TestKnownContractDifferences keeps the panic visible.
+func playgroundAccepts(s, tag string) (ok bool) {
+	defer func() {
+		if r := recover(); r != nil {
+			if strings.LastIndexByte(s, ':') != 1 || s[0] != ']' {
+				panic(r)
+			}
+			ok = false
+		}
+	}()
+	return validate.Var(s, tag) == nil
+}
+
 func checkPredicates(t *testing.T, s string) {
 	t.Helper()
 	for _, p := range sharedPredicates {
-		if got, want := p.check(s), validate.Var(s, p.tag) == nil; got != want {
+		if got, want := p.check(s), playgroundAccepts(s, p.tag); got != want {
 			t.Fatalf("%s(%q): velo=%t playground=%t", p.tag, s, got, want)
 		}
+	}
+	if got, want := velo.JSONBytes([]byte(s)), validate.Var([]byte(s), "json") == nil; got != want {
+		t.Fatalf("json bytes %q: velo=%t playground=%t", s, got, want)
 	}
 	content := rules.Content{Contains: s, ContainsAny: s, Excludes: s, ExcludesAll: s, Starts: s, Ends: s, StartsNot: s, EndsNot: s}
 	if got, want := content.AppendIssues(nil, 0), playgroundIssues(nil, &content); !slices.Equal(got, want) {
@@ -238,7 +259,7 @@ func TestPredicateParity(t *testing.T) {
 	for _, s := range []string{"", "Ab09", "a", "é", "東京Ⅷ", "e\u0301", "-01.50", ".5", "1.", "1e5", "TRUE", "TrUe", "true\n", "api-velo.json", "secret<>.exe", "\xff", "a\x00", strings.Repeat("a", 1024)} {
 		checkPredicates(t, s)
 	}
-	for _, s := range slices.Concat(formatSeeds, encodingSeeds, identifierSeeds, networkSeeds, codeSeeds, postcodeSeeds) {
+	for _, s := range slices.Concat(formatSeeds, encodingSeeds, identifierSeeds, networkSeeds, codeSeeds, postcodeSeeds, socketSeeds) {
 		checkPredicates(t, s)
 	}
 	for c := range 256 {
@@ -336,7 +357,7 @@ func FuzzLuhnIntegers(f *testing.F) {
 }
 
 func FuzzSharedChecks(f *testing.F) {
-	for _, s := range append([]string{"", "abc123", "Émilie", "東京Ⅷ", "e\u0301", "+12.5", "True", "\xff", "api-velo.json", "secret<>.exe"}, slices.Concat(formatSeeds, encodingSeeds, identifierSeeds, networkSeeds, codeSeeds, postcodeSeeds)...) {
+	for _, s := range append([]string{"", "abc123", "Émilie", "東京Ⅷ", "e\u0301", "+12.5", "True", "\xff", "api-velo.json", "secret<>.exe"}, slices.Concat(formatSeeds, encodingSeeds, identifierSeeds, networkSeeds, codeSeeds, postcodeSeeds, socketSeeds)...) {
 		f.Add(s)
 	}
 	f.Fuzz(checkPredicates)
@@ -370,6 +391,15 @@ func TestKnownContractDifferences(t *testing.T) {
 	if !ok || len(failures) != 1 {
 		t.Fatal("go-playground must stop at first failed field rule")
 	}
+	if velo.TCP6Addr("]:80") || !panicked(func() { _ = validate.Var("]:80", "tcp6_addr") }) {
+		t.Fatal("IPv6 host panic policy")
+	}
+}
+
+func panicked(f func()) (ok bool) {
+	defer func() { ok = recover() != nil }()
+	f()
+	return false
 }
 
 var sinkIssues []velo.Issue

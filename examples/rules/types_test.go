@@ -255,3 +255,28 @@ func TestProfile(t *testing.T) {
 		{Path: "/draft", Rule: "isdefault"}, {Path: "/zone", Rule: "timezone"}, {Path: "/wallet", Rule: "eth_addr_checksum"},
 	})
 }
+
+func TestEndpoints(t *testing.T) {
+	model := Endpoints{Host: "::1", Listen: "127.0.0.1:8080", Metrics: "10.0.0.1:9125", Socket: "/tmp/velo.sock", Payload: []byte(`{"ok":true}`)}
+	assertDurationModes(t, &model, nil)
+
+	model = Endpoints{Host: "localhost", Listen: "localhost:8080", Metrics: "[::1]:9125", Mirror: "127.0.0.1:80", Payload: []byte("{")}
+	assertDurationModes(t, &model, []velo.Issue{
+		{Path: "/host", Rule: "ip_addr"}, {Path: "/listen", Rule: "tcp_addr"}, {Path: "/metrics", Rule: "udp4_addr"},
+		{Path: "/mirror", Rule: "tcp6_addr"}, {Path: "/payload", Rule: "json"},
+	})
+}
+
+func TestQuota(t *testing.T) {
+	model := Quota{Plan: &Plan{Limit: 3, Name: "pro", Seats: []string{"a", "b"}, Enabled: new(true)}, Used: 3, Name: "team", Members: []string{"a"}, Active: true}
+	assertDurationModes(t, &model, nil)
+
+	model = Quota{Plan: &Plan{Limit: 3, Name: "pro", Seats: []string{"a"}}, Used: 4, Name: "pro", Members: []string{"a", "b"}}
+	assertDurationModes(t, &model, []velo.Issue{
+		{Path: "/used", Rule: "ltecsfield"}, {Path: "/name", Rule: "necsfield"}, {Path: "/members", Rule: "ltecsfield"},
+		{Path: "/active", Rule: "eqcsfield"},
+	})
+
+	model = Quota{Name: "pro"}
+	assertDurationModes(t, &model, []velo.Issue{{Path: "/used", Rule: "ltecsfield"}, {Path: "/members", Rule: "ltecsfield"}, {Path: "/active", Rule: "eqcsfield"}})
+}
