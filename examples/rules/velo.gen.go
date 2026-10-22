@@ -3367,6 +3367,118 @@ func veloJSONDecodeCounter(body []byte, dst *Counter) bool {
 }
 
 // Check reports whether every rule passes.
+func (v *Draft) Check() bool {
+	if v == nil {
+		return false
+	}
+	if !(len(v.Body) > 0) {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *Draft) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	if !(len(v.Body) > 0) {
+		return velo.Issue{Path: "/body", Rule: "required"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *Draft) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *Draft) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	if !(len(v.Body) > 0) {
+		dst = append(dst, velo.Issue{Path: "/body", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Draft) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	if len(body) <= 1024 {
+		var decoded Draft
+		if veloJSONDecodeDraft(body, &decoded) {
+			*v = decoded
+			return nil
+		}
+	}
+	previous := *v
+	*v = Draft{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+func veloJSONDecodeDraft(body []byte, dst *Draft) bool {
+	p := veloJSONScanner{src: string(body)}
+	if !p.take('{') {
+		return false
+	}
+	if p.take('}') {
+		return p.end()
+	}
+	var seen uint64
+	for {
+		name, ok := p.name()
+		if !ok {
+			return false
+		}
+		switch name {
+		case "body":
+			if seen&(uint64(1)<<0) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 0
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.Body = value
+			}
+		default:
+			return false
+		}
+		switch p.separator() {
+		case ',':
+			continue
+		case '}':
+			return p.end()
+		default:
+			return false
+		}
+	}
+}
+
+// Check reports whether every rule passes.
 func (v *DurationExact) Check() bool {
 	if v == nil {
 		return false
@@ -8260,6 +8372,161 @@ func (v *Point) DecodeJSON(body []byte) error {
 	}
 	previous := *v
 	*v = Point{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+
+// Check reports whether every rule passes.
+func (v *Profile) Check() bool {
+	if v == nil {
+		return false
+	}
+	if !(strings.Contains(v.Title, v.Keyword)) {
+		return false
+	}
+	if !(!strings.Contains(v.Summary, v.Secret)) {
+		return false
+	}
+	if !(!(v.Legacy != "")) {
+		return false
+	}
+	if !(!(v.Draft != nil)) {
+		return false
+	}
+	if !(v.Draft != nil) {
+		if v.Draft != nil {
+			if !(len(v.Draft.Body) > 0) {
+				return false
+			}
+		}
+	}
+	if !(velo.TimeZone(v.Zone)) {
+		return false
+	}
+	if v.Wallet != "" {
+		if !(velo.EthereumAddressChecksum(v.Wallet)) {
+			return false
+		}
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *Profile) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	if !(strings.Contains(v.Title, v.Keyword)) {
+		return velo.Issue{Path: "/title", Rule: "fieldcontains"}
+	}
+	if !(!strings.Contains(v.Summary, v.Secret)) {
+		return velo.Issue{Path: "/summary", Rule: "fieldexcludes"}
+	}
+	if !(!(v.Legacy != "")) {
+		return velo.Issue{Path: "/legacy", Rule: "isdefault"}
+	}
+	if !(!(v.Draft != nil)) {
+		return velo.Issue{Path: "/draft", Rule: "isdefault"}
+	}
+	if !(v.Draft != nil) {
+		if v.Draft != nil {
+			if !(len(v.Draft.Body) > 0) {
+				return velo.Issue{Path: "/draft" + "/body", Rule: "required"}
+			}
+		}
+	}
+	if !(velo.TimeZone(v.Zone)) {
+		return velo.Issue{Path: "/zone", Rule: "timezone"}
+	}
+	if v.Wallet != "" {
+		if !(velo.EthereumAddressChecksum(v.Wallet)) {
+			return velo.Issue{Path: "/wallet", Rule: "eth_addr_checksum"}
+		}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *Profile) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *Profile) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	if !(strings.Contains(v.Title, v.Keyword)) {
+		dst = append(dst, velo.Issue{Path: "/title", Rule: "fieldcontains"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(!strings.Contains(v.Summary, v.Secret)) {
+		dst = append(dst, velo.Issue{Path: "/summary", Rule: "fieldexcludes"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(!(v.Legacy != "")) {
+		dst = append(dst, velo.Issue{Path: "/legacy", Rule: "isdefault"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(!(v.Draft != nil)) {
+		dst = append(dst, velo.Issue{Path: "/draft", Rule: "isdefault"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(v.Draft != nil) {
+		if v.Draft != nil {
+			if !(len(v.Draft.Body) > 0) {
+				dst = append(dst, velo.Issue{Path: "/draft" + "/body", Rule: "required"})
+				if limit > 0 && len(dst)-start >= limit {
+					return dst
+				}
+			}
+		}
+	}
+	if !(velo.TimeZone(v.Zone)) {
+		dst = append(dst, velo.Issue{Path: "/zone", Rule: "timezone"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if v.Wallet != "" {
+		if !(velo.EthereumAddressChecksum(v.Wallet)) {
+			dst = append(dst, velo.Issue{Path: "/wallet", Rule: "eth_addr_checksum"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Profile) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = Profile{}
 	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
 		*v = previous
 		return err

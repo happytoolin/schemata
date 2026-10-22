@@ -172,3 +172,21 @@ type Locations struct {
 	Zip        string `json:"zip" velo:"omitempty,postcode_iso3166_alpha2=US" validate:"omitempty,postcode_iso3166_alpha2=US"`
 	Postcode   string `json:"postcode" velo:"postcode_iso3166_alpha2_field=Country" validate:"postcode_iso3166_alpha2_field=Country"`
 }
+
+// Draft is a nested value that Profile requires to stay empty.
+type Draft struct {
+	Body string `json:"body" velo:"required" validate:"required"`
+}
+
+// Profile shows rules that compare with another field, require a default
+// value, check an EIP-55 checksum, or load a time zone.
+type Profile struct {
+	Title   string `json:"title" velo:"fieldcontains=Keyword" validate:"fieldcontains=Keyword"`
+	Keyword string `json:"keyword"`
+	Summary string `json:"summary" velo:"fieldexcludes=Secret" validate:"fieldexcludes=Secret"`
+	Secret  string `json:"-" velo:"-" validate:"-"`
+	Legacy  string `json:"legacy" velo:"isdefault" validate:"isdefault"`
+	Draft   *Draft `json:"draft" velo:"isdefault" validate:"isdefault"`
+	Zone    string `json:"zone" velo:"timezone" validate:"timezone"`
+	Wallet  string `json:"wallet" velo:"omitempty,eth_addr_checksum" validate:"omitempty,eth_addr_checksum"`
+}

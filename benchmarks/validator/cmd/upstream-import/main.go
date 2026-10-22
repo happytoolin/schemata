@@ -199,7 +199,7 @@ func translate(tag string, cross bool) (string, error) {
 		return "", fmt.Errorf("tag is not a constant")
 	}
 	if cross {
-		if slices.Contains([]string{"eqfield", "nefield", "gtfield", "gtefield", "ltfield", "ltefield", "eqcsfield", "necsfield", "gtcsfield", "gtecsfield", "ltcsfield", "ltecsfield"}, tag) {
+		if slices.Contains([]string{"eqfield", "nefield", "gtfield", "gtefield", "ltfield", "ltefield", "eqcsfield", "necsfield", "gtcsfield", "gtecsfield", "ltcsfield", "ltecsfield", "fieldcontains", "fieldexcludes"}, tag) {
 			return tag + "=Other", nil
 		}
 		return "", fmt.Errorf("cross-struct or dynamic sibling rule is not supported")

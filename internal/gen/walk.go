@@ -134,6 +134,9 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 		}
 	}
 	guards := 0
+	// go-playground stops at a failed isdefault, so nested values are visited
+	// only when the value is default.
+	var defaults []string
 	defer func() {
 		for range guards {
 			g.line("}")
@@ -163,8 +166,11 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 			return err
 		}
 
+		if r.name == "isdefault" {
+			defaults = append(defaults, condition)
+		}
 		failure := "!(" + condition + ")"
-		if pointer != "" && r.name != "required" && !conditionalRule(r.name) {
+		if pointer != "" && r.name != "required" && r.name != "isdefault" && !conditionalRule(r.name) {
 			failure = pointer + " != nil && " + failure
 		}
 		if g.mode == "Check" && integerKind(k) {
@@ -177,6 +183,10 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 		return fmt.Errorf("min exceeds max")
 	}
 	flushIntegerChecks()
+	if len(defaults) > 0 && !scalar {
+		g.line("if %s {", strings.Join(defaults, " && "))
+		guards++
+	}
 	switch t := t.(type) {
 	case *ast.StarExpr:
 		if scalar {

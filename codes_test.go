@@ -20,6 +20,7 @@ func TestCodeChecks(t *testing.T) {
 		{"country_code", CountryCode, []string{"NO", "POL", "248"}, []string{"", "1", "0", "pol"}},
 		{"eu_country_code", EUCountryCode, []string{"POL", "PL", "724"}, []string{"NO", "1", "826"}},
 		{"iso3166_2", CountrySubdivision, []string{"US-CA", "AD-02", "GB-ABE"}, []string{"", "US", "US-", "US-XX", "us-ca", "GB-ABEX"}},
+		{"timezone", TimeZone, []string{"UTC", "Europe/Oslo", "America/New_York"}, []string{"", "Local", "LOCAL", "local", "Mars/Base", "../etc/passwd", "/etc/passwd"}},
 		{"iso4217", Currency, []string{"EUR", "TRY", "SLE", "XCG"}, []string{"", "USA", "SLL", "eur", "EU"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

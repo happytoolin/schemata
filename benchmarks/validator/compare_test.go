@@ -208,7 +208,7 @@ var sharedPredicates = []struct {
 	{"iso3166_1_alpha3", velo.CountryAlpha3}, {"iso3166_1_alpha3_eu", velo.EUCountryAlpha3},
 	{"iso3166_1_alpha_numeric", velo.CountryNumeric}, {"iso3166_1_alpha_numeric_eu", velo.EUCountryNumeric},
 	{"country_code", velo.CountryCode}, {"eu_country_code", velo.EUCountryCode}, {"iso3166_2", velo.CountrySubdivision},
-	{"iso4217", velo.Currency},
+	{"iso4217", velo.Currency}, {"eth_addr_checksum", velo.EthereumAddressChecksum},
 	// The generator emits these expressions for rules with an argument.
 	{"containsrune=é", func(s string) bool { return strings.Contains(s, "é") }},
 	{"excludesrune=a", func(s string) bool { return !strings.Contains(s, "a") }},
@@ -290,6 +290,7 @@ var networkSeeds = []string{
 	"DEUTDEFF", "DEUTDEFF500", "1234DEFF", "deutdeff", "0x" + strings.Repeat("aB", 20), "1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2",
 	"3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy", "1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN3", "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4",
 	"BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4", "bc1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3qccfmv3",
+	"0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed", "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAeD",
 	"bc1pw508d6qejxtdg4y5r3zarvary0c5xw7kw508d6qejxtdg4y5r3zarvary0c5xw7k7grplx", "bc1qW508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4",
 	"*", "user_1/a|b-c=d+e", "can_view2", "read_", "tenant/document", "ab/document",
 }

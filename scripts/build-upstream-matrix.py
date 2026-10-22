@@ -35,7 +35,8 @@ NATIVE = {
     "bic_iso_9362_2014", "eth_addr", "btc_addr", "btc_addr_bech32", "spicedb",
     "iso3166_1_alpha2", "iso3166_1_alpha2_eu", "iso3166_1_alpha3", "iso3166_1_alpha3_eu", "iso3166_1_alpha_numeric",
     "iso3166_1_alpha_numeric_eu", "country_code", "eu_country_code", "iso3166_2", "iso4217", "iso4217_numeric",
-    "postcode_iso3166_alpha2", "postcode_iso3166_alpha2_field",
+    "postcode_iso3166_alpha2", "postcode_iso3166_alpha2_field", "eth_addr_checksum", "timezone", "fieldcontains",
+    "fieldexcludes", "isdefault",
 } | CONDITIONALS
 MAPPINGS = {"hexadecimal": "hex", "uuid4_rfc4122": "uuid4", "datetime": "date / datetime"}
 SCOPES = {
@@ -103,6 +104,11 @@ SCOPES.update({name: "Strings and non-nil string pointers. Same code table as go
                             "iso3166_2", "iso4217"]})
 SCOPES.update({name: "Strings, non-nil string pointers and integers. Same code table as go-playground; negative integers fail."
                for name in ["iso3166_1_alpha_numeric", "iso3166_1_alpha_numeric_eu", "country_code", "eu_country_code"]})
+SCOPES["eth_addr_checksum"] = "Strings and non-nil string pointers. Same acceptance as go-playground; a differential fuzz test compares them."
+SCOPES["timezone"] = "Strings and non-nil string pointers. Calls time.LoadLocation, as go-playground does."
+SCOPES.update({name: "Strings and non-nil string pointers, with a typed string field path. Same acceptance as go-playground."
+               for name in ["fieldcontains", "fieldexcludes"]})
+SCOPES["isdefault"] = "Scalars, times, pointers, slices, arrays, maps and ordinary structs. Uses the conditional presence test; float -0 counts as zero."
 SCOPES["iso4217_numeric"] = "Integers. Same code table as go-playground; negative integers fail."
 SCOPES["postcode_iso3166_alpha2"] = "Strings and non-nil string pointers, with a country that has a pattern. Same regular expression as go-playground."
 SCOPES["postcode_iso3166_alpha2_field"] = "Strings and non-nil string pointers, with a string country field path. Same regular expression as go-playground."

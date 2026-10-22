@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 	"sync/atomic"
+	"time"
 )
 
 // The checks in this file match go-playground/validator v10.30.5 and use its
@@ -73,6 +74,17 @@ func Currency(s string) bool { return len(s) == 3 && tableCode(currencies, s) }
 
 // CurrencyNumber reports whether n is an ISO 4217 numeric currency code.
 func CurrencyNumber(n uint64) bool { return n < 1000 && numberCode(currencyNumbers, n) }
+
+// TimeZone accepts a name that time.LoadLocation loads, such as Europe/Oslo
+// or UTC. Empty text and Local in any letter case fail. The result depends on
+// the time zone database of the system, and each call can read it.
+func TimeZone(s string) bool {
+	if s == "" || strings.ToLower(s) == "local" {
+		return false
+	}
+	_, err := time.LoadLocation(s)
+	return err == nil
+}
 
 // tableCode reports whether s is in table, which holds sorted codes of len(s)
 // bytes, each followed by a space.
