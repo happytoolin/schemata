@@ -235,33 +235,33 @@ The uniqueness helpers accept comparable value types. The generated `unique` rul
 
 ## Native validation rules
 
-Use comma-separated rules in a `velo` field tag. Rules before `dive` apply to the slice or map; rules after it apply to each element. Maps can use `keys` and `endkeys` to select key rules.
+Use comma-separated rules in a `velo` field tag. Rules before `dive` apply to the slice, array, or map; rules after it apply to each element. Maps can use `keys` and `endkeys` to select key rules.
 
 ### Values, bounds, and collections
 
 | Rule | Supported values | Behavior |
 |---|---|---|
-| `required` | Scalars, times, slices, maps, scalar pointers, struct pointers | Requires a nonempty string or slice, a nonzero number or Go time value, `true`, or a non-nil pointer or map. |
-| `min=N`, `max=N` | Numbers, strings, slices, maps | Inclusive numeric bounds or length bounds. |
-| `len=N` | Numbers, strings, slices, maps | Exact numeric value or length. |
-| `gt=N`, `gte=N`, `lt=N`, `lte=N` | Numbers, strings, slices, maps | Numeric or length comparison. |
-| `eq=value`, `ne=value` | Scalars, slices, maps | Exact string, boolean, or numeric comparison. Compares length for slices and maps. |
+| `required` | Scalars, times, slices, arrays, maps, scalar pointers, struct pointers | Requires a nonempty string or slice, a nonzero number or Go time value, `true`, an array with a present element, or a non-nil pointer or map. |
+| `min=N`, `max=N` | Numbers, strings, slices, arrays, maps | Inclusive numeric bounds or length bounds. |
+| `len=N` | Numbers, strings, slices, arrays, maps | Exact numeric value or length. |
+| `gt=N`, `gte=N`, `lt=N`, `lte=N` | Numbers, strings, slices, arrays, maps | Numeric or length comparison. |
+| `eq=value`, `ne=value` | Scalars, slices, arrays, maps | Exact string, boolean, or numeric comparison. Compares length for slices, arrays, and maps. |
 | `oneof=a\|b\|c` | Strings | Exact match with one alternative. |
 | `eqfield=Name`, `nefield=Name` | Scalars, times | Compares values with a sibling field of the same type. Time comparisons use instants. |
 | `gtfield=Name`, `gtefield=Name`, `ltfield=Name`, `ltefield=Name` | Numbers, times | Compares numbers or time instants with a compatible sibling field. |
 | `eqcsfield=Path`, `necsfield=Path`, `gtcsfield=Path`, `gtecsfield=Path`, `ltcsfield=Path`, `ltecsfield=Path` | Times | Compares time instants through a typed struct or struct-pointer path. |
 | `finite` | Floats | Rejects NaN and infinities. |
-| `unique` | Slices of strings, integers, durations, or bools; maps with scalar or scalar-pointer values | Requires distinct values. Map pointers compare their underlying values. Nil is distinct from a zero value. |
-| `dive` | Slices, maps | Applies the following rules to elements or map values. Nested structs use their own tags. |
+| `unique` | Slices or arrays of strings, integers, durations, or bools; maps with scalar or scalar-pointer values | Requires distinct values. Map pointers compare their underlying values. Nil is distinct from a zero value. |
+| `dive` | Slices, arrays, maps | Applies the following rules to elements or map values. Nested structs use their own tags. |
 | `keys`, `endkeys` | Maps after `dive` | Applies the enclosed rules to map keys. Value rules follow `endkeys`. |
-| `omitempty` | Scalars, times, scalar pointers, slices, maps, struct pointers | Skips later checks for a zero scalar or nil pointer/slice/map. A non-nil scalar pointer is present, even when it points to zero. |
-| `omitzero` | Scalars, times, scalar pointers, slices, maps | Skips later checks for a zero scalar, a nil pointer, a pointer to a zero scalar, or an empty slice/map. |
-| `omitnil` | Supported values | Skips later checks for a nil pointer, slice, or map. Has no effect on value scalars or value structs. |
+| `omitempty` | Scalars, times, scalar pointers, slices, arrays, maps, struct pointers | Skips later checks for a zero scalar or array, or a nil pointer/slice/map. A non-nil scalar pointer is present, even when it points to zero. |
+| `omitzero` | Scalars, times, scalar pointers, slices, arrays, maps | Skips later checks for a zero scalar or array, a nil pointer, a pointer to a zero scalar, or an empty slice/map. |
+| `omitnil` | Supported values | Skips later checks for a nil pointer, slice, or map. Has no effect on value scalars, arrays, or value structs. |
 | `-` | Fields | Skips the field, including nested checks. Use as the complete tag. |
 
 Here, scalars are strings, integers, floats, `time.Duration`, and `bool`. Integers are `int`, `int8`, `int16`, `int32`, `int64`, `uint`, `uint8`, `uint16`, `uint32`, `uint64`, and `uintptr`, including `byte` and `rune`. Floats are `float32` and `float64`. Numbers are integers, floats, and `time.Duration`. Scalar pointers use the same value rules when non-nil.
 
-A named type uses the rules of its underlying type. For example, `type Role string` uses the string rules, and `type Roles []Role` uses the slice rules. A named struct type, such as `type Admin User`, uses the tags of `User`. A named `time.Duration` type, such as `type Timeout time.Duration`, uses integer nanosecond bounds. go-playground also parses duration text only for `time.Duration`. Named `time.Time` types are not supported. The [field type examples](examples/rules/types.go) show these types.
+A named type uses the rules of its underlying type. For example, `type Role string` uses the string rules, `type Roles []Role` uses the slice rules, and `type Pair [2]string` uses the array rules. A named struct type, such as `type Admin User`, uses the tags of `User`. A named `time.Duration` type, such as `type Timeout time.Duration`, uses integer nanosecond bounds. go-playground also parses duration text only for `time.Duration`. Named `time.Time` types are not supported. The [field type examples](examples/rules/types.go) show these types.
 
 Generated code converts named and sized values to `string`, `bool`, `int`, `int64`, `uint64`, or `float64` before each comparison. Thus a bound outside the field range is valid: `max=300` always passes for a `uint8`. Unsigned bounds must be nonnegative. A `float32` bound is rounded to `float32` precision, as in go-playground, so `max=0.1` accepts `float32(0.1)`.
 
@@ -272,6 +272,8 @@ Time comparisons use `time.Time.Compare`. Equal instants compare equal across ti
 Nested time paths use ordinary structs and struct pointers, such as `gtcsfield=Window.Start`. A nil referenced value or intermediate pointer fails equality and ordering checks; `necsfield` passes. Missing or incompatible paths fail generation. `eqfield` and the other sibling rules retain their documented nil-sibling policy. Time fields with `velo:"-"` can supply a comparison value. Times do not support literal bounds, `min`, `max`, `len`, `eq`, `ne`, uniqueness, time map keys, or named time aliases. Nested slices of time values or time pointers can use container checks without `dive`; their contents are checked only after `dive`.
 
 Duration bounds accept Go duration text, such as `min=500ms,max=2h`, or signed integer nanoseconds. Comparisons use exact integer nanoseconds. Sibling duration fields must have the same type. For models with duration checks, `DecodeJSON` selects the standard nanosecond option. Duration JSON values are signed integers without fractions or exponents.
+
+Fixed arrays, such as `[3]uint16`, have a constant length. Length rules compare that length, so the Go compiler evaluates them at build time. An array is present when any element is present. Elements use the conditional presence rules below, so `[2]string{"", ""}` is absent. Pointers to arrays are not supported. `DecodeJSON` requires a JSON array with exactly the array length. Byte arrays, such as `[32]byte`, decode from base64 text, as in `encoding/json/v2`.
 
 String length rules count Unicode code points and reject invalid UTF-8. They do not count displayed characters or normalize text. Length arguments must be nonnegative integers. All bounds are literal values.
 
@@ -290,11 +292,11 @@ These rules test the presence of a field when other fields match a condition.
 | `required_without_all=Field ...`, `excluded_without_all=Field ...` | All named fields are absent. |
 | `skip_unless=Field value ...` | All field/value pairs match. This rule has the same presence check as `required_if`. It does not skip later rules. |
 
-An active `required_` rule requires a present value. An active `excluded_` rule requires an absent value. A nonzero scalar or time value, non-nil pointer, or non-nil slice/map is present. An empty non-nil slice/map is present for these conditional rules. The plain `required` rule still requires a nonempty slice. A value struct is present when any of its declared fields is nonzero, including fields with `velo:"-"`.
+An active `required_` rule requires a present value. An active `excluded_` rule requires an absent value. A nonzero scalar or time value, non-nil pointer, non-nil slice/map, or array with a present element is present. An empty non-nil slice/map is present for these conditional rules. The plain `required` rule still requires a nonempty slice. A value struct is present when any of its declared fields is nonzero, including fields with `velo:"-"`.
 
 Field names refer to the parent struct. Dot paths can cross ordinary structs and struct pointers, such as `required_if=Parent.Mode active`. A nil intermediate pointer makes the referenced field absent and prevents an equality match. Fields with `velo:"-"` can supply conditions. Rules after `dive` can refer to fields of the slice's parent struct.
 
-Put strings with spaces in single quotes: `required_if=Mode 'active user'`. Use `''` for an empty string. Boolean values must be `true` or `false`. Signed integer and duration comparisons use signed integer literals; durations use nanoseconds. Unsigned comparisons use nonnegative integer literals. Float comparisons use finite numeric literals. Slice/map comparisons accept a nonnegative length or `nil`. Pointer comparisons accept `nil` or a value of the underlying scalar type. For string pointers, `nil` matches both a nil pointer and the text `"nil"`. For boolean pointers, `nil` matches a nil pointer or `false`. These two cases follow the peer library. Numeric pointer checks against `nil` safely test pointer absence, including when the peer library would panic on a non-nil value.
+Put strings with spaces in single quotes: `required_if=Mode 'active user'`. Use `''` for an empty string. Boolean values must be `true` or `false`. Signed integer and duration comparisons use signed integer literals; durations use nanoseconds. Unsigned comparisons use nonnegative integer literals. Float comparisons use finite numeric literals. Slice/map comparisons accept a nonnegative length or `nil`. Array comparisons accept a nonnegative length. Pointer comparisons accept `nil` or a value of the underlying scalar type. For string pointers, `nil` matches both a nil pointer and the text `"nil"`. For boolean pointers, `nil` matches a nil pointer or `false`. These two cases follow the peer library. Numeric pointer checks against `nil` safely test pointer absence, including when the peer library would panic on a non-nil value.
 
 Generation rejects missing fields, map or index paths, unsupported types, malformed arguments, and repeated field names in `required_if`. The other pair rules permit repeated names, so `required_unless=Mode one Mode two` permits either value. Conditional checks run in tag order, including for nil target pointers. An earlier omission control can skip them.
 
@@ -331,15 +333,15 @@ Sibling comparisons use the underlying scalar values or time instants. A nil lef
 
 Omission controls take effect at their position in the tag. Earlier failures remain. Later rules, `dive`, and nested traversal are skipped when the control matches. For example, `omitempty,required,min=2` accepts an empty string; `required,omitempty,min=2` rejects it with `required`. A non-nil empty slice is still checked after `omitempty` or `omitnil`. It is skipped after `omitzero`. Ordinary value structs do not support `omitempty` or `omitzero`; times support both controls. Ordinary struct pointers do not support `omitzero`. Generation rejects unsupported assertions even when an omission control could skip their runtime checks.
 
-Nested ordinary value structs are always visited. Nested struct pointers are visited when non-nil; add `required` to require the pointer. Slices of structs require `dive`. Scalar pointer elements are also supported with `dive`.
+Nested ordinary value structs are always visited. Nested struct pointers are visited when non-nil; add `required` to require the pointer. Slices and arrays of structs require `dive`. Scalar pointer elements are also supported with `dive`.
 
 For example, `velo:"min=1,max=8,unique,dive,oneof=go|api|simd"` checks the slice length and uniqueness, then checks each string against the alternatives.
 
 ### Maps
 
-Map keys can be `string`, `int`, `int64`, `time.Duration`, or `bool`. Named and sized key types are not supported. Values can be supported scalars, scalar pointers, times, ordinary structs, struct pointers, slices, or nested maps. Container checks use map length or nil state. An empty non-nil map satisfies `required`. Values are visited only after `dive`.
+Map keys can be `string`, `int`, `int64`, `time.Duration`, or `bool`. Named and sized key types are not supported. Values can be supported scalars, scalar pointers, times, ordinary structs, struct pointers, slices, arrays, or nested maps. Container checks use map length or nil state. An empty non-nil map satisfies `required`. Values are visited only after `dive`.
 
-For example, `velo:"min=1,dive,keys,min=1,endkeys,required"` checks the map length, then checks each key and value. `keys` must directly follow `dive` and must have a matching `endkeys`. With only key rules, struct values and non-nil struct pointers still use their own tags. Slice and map values need their own `dive` to visit their contents.
+For example, `velo:"min=1,dive,keys,min=1,endkeys,required"` checks the map length, then checks each key and value. `keys` must directly follow `dive` and must have a matching `endkeys`. With only key rules, struct values and non-nil struct pointers still use their own tags. Slice, array, and map values need their own `dive` to visit their contents.
 
 `Validate` and `AppendIssues` visit keys in ascending order. Strings use Go string order. Integers and durations use numeric order. Boolean keys visit `false` before `true`. Key checks come before value checks for each entry. `Check` can use unsorted iteration because it returns only acceptance. Keys form JSON Pointer segments; `/` and `~` become `~1` and `~0`. A key error and a value error can share the same path. The methods do not change the map.
 
@@ -347,13 +349,13 @@ Maps with `any` values support container checks, conditional presence, omission 
 
 ### Supported models and limits
 
-The generator supports ordinary structs, the scalar and time types listed above, slices, maps in the scope above, and pointers to scalars or structs. Nested models can be in the current package or an imported package. Imported rules are expanded into the caller's generated code. Imported models need no generated methods, and the generator does not write into dependencies. Regenerate callers when imported models or tags change.
+The generator supports ordinary structs, the scalar and time types listed above, slices, fixed arrays, maps in the scope above, and pointers to scalars or structs. Nested models can be in the current package or an imported package. Imported rules are expanded into the caller's generated code. Imported models need no generated methods, and the generator does not write into dependencies. Regenerate callers when imported models or tags change.
 
 Generation fails for unsupported field types, rules, invalid bounds, or recursive models. The following features are not supported:
 
-- Embedded fields, generic types, and fixed arrays.
+- Embedded fields and generic types.
 - Named types over `time.Time`, pointers, functions, channels, or interfaces.
-- Pointers to pointers, slices, or maps.
+- Pointers to pointers, slices, arrays, or maps.
 - Custom callbacks, rule registration, and regex tags.
 - JSON `inline`, `unknown`, and quoted-name tags.
 - Dot-imported models.

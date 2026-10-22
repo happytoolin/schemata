@@ -45,6 +45,7 @@ func kind(t ast.Expr) string {
 		if t.Len == nil {
 			return "slice"
 		}
+		return "array"
 	case *ast.MapType:
 		return "map"
 	case *ast.InterfaceType:
@@ -70,7 +71,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 			return err
 		}
 	}
-	if !scalar && k != "slice" && k != "map" && k != "pointer" {
+	if !scalar && k != "slice" && k != "array" && k != "map" && k != "pointer" {
 		if _, ok := g.models[k]; !ok {
 			return fmt.Errorf("unsupported field type %s", k)
 		}
@@ -79,8 +80,8 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 	dived := false
 	for i, r := range rules {
 		if r.name == "dive" {
-			if r.value != "" || k != "slice" && k != "map" {
-				return fmt.Errorf("dive requires a slice or map and no argument")
+			if r.value != "" || k != "slice" && k != "array" && k != "map" {
+				return fmt.Errorf("dive requires a slice, array, or map and no argument")
 			}
 			before, after, dived = rules[:i], rules[i+1:], true
 			break
@@ -132,7 +133,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 			if r.value != "" {
 				return fmt.Errorf("%s takes no argument", r.name)
 			}
-			condition, err := omissionCondition(r.name, k, expr, pointer)
+			condition, err := g.omissionCondition(r.name, t, k, expr, pointer)
 			if err != nil {
 				return err
 			}
@@ -186,7 +187,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 		if !dived {
 			ek := kind(t.Elt)
 			if !scalarKind(ek) && !timeStorage(t.Elt) {
-				return fmt.Errorf("nested slice elements require dive")
+				return fmt.Errorf("nested %s elements require dive", k)
 			}
 			return nil
 		}

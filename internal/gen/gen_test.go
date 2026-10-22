@@ -93,7 +93,7 @@ func TestRejectUnsupported(t *testing.T) {
 		"type Input struct { N **int }",
 		"type Input struct { N any }",
 		"type Input struct { N *Input }",
-		"type Input struct { N [3]int }",
+		"type Input struct { N [3]Input }",
 		"type Input struct { N []Input }",
 		"type Input struct { N string `json:\"-\"` }",
 		"type Input struct { A string `json:\"x\"`; B string `json:\"x\"` }",
@@ -264,7 +264,6 @@ func TestFieldTypes(t *testing.T) {
 		"type A B; type B A; type Input struct { N A }",
 		"type Pair[T any] []T; type Input struct { N Pair }",
 		"type Ptr *int; type Input struct { N Ptr }",
-		"type Grid [3]int; type Input struct { N Grid }",
 		"type Input struct { N complex128 }",
 	} {
 		if _, err := generate([]byte("package sample\n"+src), []string{"Input"}, "velo"); err == nil {
@@ -278,6 +277,7 @@ func TestFieldTypes(t *testing.T) {
 		"type Admin = User; type User struct { Name string `velo:\"min=1\"` }; type Input struct { A Admin }",
 		"type Role string; type Input struct { R Role; S string `velo:\"eqfield=R\"`; L uint8; U uint8 `velo:\"gtfield=L\"` }",
 		"type Flag bool; type Other bool; type Input struct { A Flag; B Other; C int `velo:\"required_with_all=A B\"` }",
+		"type Grid [3]Level; type Level uint8; type Input struct { N Grid `velo:\"required,dive,max=9\"` }",
 	} {
 		code, err := generate([]byte("package sample\n"+src), []string{"Input"}, "velo")
 		if err != nil {

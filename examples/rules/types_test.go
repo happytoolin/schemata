@@ -67,3 +67,32 @@ func TestFieldTypesJSON(t *testing.T) {
 		t.Fatal("zero uint64 passed min", counter, err)
 	}
 }
+
+func TestArrays(t *testing.T) {
+	model := Arrays{Color: [3]uint16{1, 2, 3}}
+	assertDurationModes(t, &model, nil)
+
+	model = Arrays{
+		Codes: Pair{"ab", "abc"}, Color: [3]uint16{1, 256, 0},
+		Points: [2]Point{{X: 1}, {X: -1}}, Backup: [2]*Role{nil, new(Role("guest"))},
+	}
+	assertDurationModes(t, &model, []velo.Issue{
+		{Path: "/codes/1", Rule: "len"}, {Path: "/color/1", Rule: "max"},
+		{Path: "/points/1/x", Rule: "min"}, {Path: "/backup/1", Rule: "oneof"},
+		{Path: "/label", Rule: "required_with"},
+	})
+
+	model = Arrays{Codes: Pair{"ab", "ab"}, Label: "set"}
+	assertDurationModes(t, &model, []velo.Issue{{Path: "/codes", Rule: "unique"}, {Path: "/color", Rule: "required"}})
+}
+
+func TestArraysJSON(t *testing.T) {
+	var model Arrays
+	if err := model.DecodeJSON([]byte(`{"codes":["ab","cd"],"color":[1,2,3],"label":"set"}`)); err != nil || model.Codes != (Pair{"ab", "cd"}) || !model.Check() {
+		t.Fatal("array JSON decode", model, err)
+	}
+	// encoding/json/v2 requires the exact array length.
+	if err := model.DecodeJSON([]byte(`{"codes":["ab"]}`)); err == nil || model.Codes != (Pair{"ab", "cd"}) {
+		t.Fatal("short array JSON changed the model", model, err)
+	}
+}

@@ -17,6 +17,11 @@ func comparisonOperator(name string) string {
 	return comparisonOperators[strings.TrimSuffix(strings.TrimSuffix(name, "csfield"), "field")]
 }
 
+// collectionKind reports kinds whose bounds compare their length.
+func collectionKind(kind string) bool {
+	return kind == "slice" || kind == "array" || kind == "map"
+}
+
 func lengthRule(name string) bool {
 	return name != "eq" && name != "ne" && comparisonOperators[name] != ""
 }
@@ -55,7 +60,7 @@ func parseBound(kind, basic, text string) (numberBound, error) {
 	default:
 		b.integer, err = strconv.ParseInt(text, 10, 64)
 		b.literal = strconv.FormatInt(b.integer, 10)
-		if (kind == "string" || kind == "slice" || kind == "map") && b.integer < 0 {
+		if (kind == "string" || collectionKind(kind)) && b.integer < 0 {
 			err = fmt.Errorf("length bounds must be nonnegative")
 		}
 	}
@@ -73,7 +78,7 @@ func (c *ruleContext) bound(g *generator, r rule) (string, error) {
 		g.needsTime = true
 		return timeComparison(r.name, c.expr, "time.Now().UTC()"), nil
 	}
-	if c.kind != "string" && c.kind != "slice" && c.kind != "map" && !integerKind(c.kind) && c.kind != "float64" {
+	if c.kind != "string" && !collectionKind(c.kind) && !integerKind(c.kind) && c.kind != "float64" {
 		return "", fmt.Errorf("%s not supported on %s", r.name, c.kind)
 	}
 	b, err := parseBound(c.kind, c.basic, r.value)
@@ -90,7 +95,8 @@ func (c *ruleContext) bound(g *generator, r rule) (string, error) {
 	switch c.kind {
 	case "string":
 		left, guard = c.length, c.length+" >= 0 && "
-	case "slice", "map":
+	case "slice", "array", "map":
+		// An array length is a constant, so the compiler folds this check.
 		left = "len(" + left + ")"
 	}
 	return guard + left + " " + comparisonOperator(r.name) + " " + b.literal, nil
@@ -107,13 +113,13 @@ func (c *ruleContext) equality(r rule) (string, error) {
 			return "", fmt.Errorf("%s needs a boolean value", r.name)
 		}
 		right = strconv.FormatBool(v)
-	case "int", "int64", "uint64", "time.Duration", "float64", "slice", "map":
+	case "int", "int64", "uint64", "time.Duration", "float64", "slice", "array", "map":
 		b, err := parseBound(c.kind, c.basic, r.value)
 		if err != nil {
 			return "", err
 		}
 		right = b.literal
-		if c.kind == "slice" || c.kind == "map" {
+		if collectionKind(c.kind) {
 			left = "len(" + left + ")"
 		}
 	default:

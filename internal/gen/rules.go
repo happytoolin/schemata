@@ -102,7 +102,7 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		if c.kind == "string" || c.kind == "slice" {
 			return "len(" + c.valueExpr + ") > 0", nil
 		}
-		if !scalarKind(c.kind) && c.kind != "map" && c.kind != "pointer" {
+		if !scalarKind(c.kind) && c.kind != "array" && c.kind != "map" && c.kind != "pointer" {
 			return "", fmt.Errorf("required is not supported on a value struct")
 		}
 		return g.conditionalPresence(c.typ, c.valueExpr, nil)
@@ -127,12 +127,15 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		if c.kind == "map" && r.value == "" {
 			return mapUnique(c.typ.(*ast.MapType), c.expr)
 		}
-		if r.value != "" || c.kind != "slice" {
-			return "", fmt.Errorf("unique requires a slice and no argument")
+		if r.value != "" || c.kind != "slice" && c.kind != "array" {
+			return "", fmt.Errorf("unique requires a slice or array and no argument")
 		}
 		ek := kind(c.typ.(*ast.ArrayType).Elt)
 		if ek != "string" && !integerKind(ek) && ek != "bool" {
-			return "", fmt.Errorf("unique supports slices of strings, integers, or bools")
+			return "", fmt.Errorf("unique supports slices or arrays of strings, integers, or bools")
+		}
+		if c.kind == "array" {
+			return "velo.Unique(" + c.expr + "[:])", nil
 		}
 		return "velo.Unique(" + c.expr + ")", nil
 	case "eqfield", "nefield", "gtefield", "gtfield", "ltefield", "ltfield":
