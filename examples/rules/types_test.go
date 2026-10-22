@@ -96,3 +96,34 @@ func TestArraysJSON(t *testing.T) {
 		t.Fatal("short array JSON changed the model", model, err)
 	}
 }
+
+func TestEmbedded(t *testing.T) {
+	model := Embedded{Entity: Entity{ID: "a1", Version: 1}, Title: "t", Next: 2}
+	assertDurationModes(t, &model, nil)
+
+	model = Embedded{Audit: &Audit{}, stamps: stamps{Created: -1}, Point: Point{X: -1}}
+	assertDurationModes(t, &model, []velo.Issue{
+		{Path: "/id", Rule: "required"}, {Path: "/version", Rule: "min"}, {Path: "/by", Rule: "required"},
+		{Path: "/created", Rule: "min"}, {Path: "/origin/x", Rule: "min"}, {Path: "/next", Rule: "gtfield"},
+	})
+
+	model = Embedded{Entity: Entity{ID: "too-long-id", Version: 3}, Next: 3}
+	assertDurationModes(t, &model, []velo.Issue{
+		{Path: "/id", Rule: "max"}, {Path: "/title", Rule: "required_with"}, {Path: "/next", Rule: "gtfield"},
+	})
+}
+
+func TestEmbeddedJSON(t *testing.T) {
+	var model Embedded
+	body := `{"id":"a1","version":1,"by":"me","created":3,"origin":{"x":1},"title":"t","next":2}`
+	if err := model.DecodeJSON([]byte(body)); err != nil || model.Audit == nil || model.By != "me" || model.Created != 3 || !model.Check() {
+		t.Fatal("embedded JSON decode", model, err)
+	}
+	// JSON allocates an embedded pointer only when one of its members is present.
+	if err := model.DecodeJSON([]byte(`{"id":"a1","version":1,"title":"t","next":2}`)); err != nil || model.Audit != nil || !model.Check() {
+		t.Fatal("embedded pointer allocated without members", model, err)
+	}
+	if err := model.DecodeJSON([]byte(`{"Entity":{"id":"b2"}}`)); err == nil || model.ID != "a1" {
+		t.Fatal("embedded type name accepted as a JSON member", model, err)
+	}
+}

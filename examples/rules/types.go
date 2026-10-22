@@ -47,7 +47,7 @@ type Pair [2]string
 
 // Point is an array element with its own rules.
 type Point struct {
-	X int16 `json:"x" velo:"min=0"`
+	X int16 `json:"x" velo:"min=0" validate:"min=0"`
 }
 
 // Arrays shows rules on fixed arrays. An array is present when any element
@@ -58,4 +58,33 @@ type Arrays struct {
 	Points [2]Point  `json:"points" velo:"dive"`
 	Backup [2]*Role  `json:"backup" velo:"dive,omitnil,oneof=admin|member"`
 	Label  string    `json:"label" velo:"required_with=Codes"`
+}
+
+// Entity holds fields that many requests share.
+type Entity struct {
+	ID      string `json:"id" velo:"required,max=8" validate:"required,max=8"`
+	Version int    `json:"version" velo:"min=1" validate:"min=1"`
+}
+
+// Audit is embedded through a pointer. A nil pointer skips its rules.
+type Audit struct {
+	By string `json:"by" velo:"required" validate:"required"`
+}
+
+// stamps is an unexported embedded struct. Its exported fields still decode.
+type stamps struct {
+	Created int64 `json:"created" velo:"min=0" validate:"min=0"`
+}
+
+// Embedded shows embedded structs. An embedded struct without a JSON name
+// promotes its members, so their issue paths use the parent path. Point has a
+// JSON name, so it stays a nested object. Sibling and conditional rules find
+// promoted fields, such as ID and Version.
+type Embedded struct {
+	Entity
+	*Audit
+	stamps
+	Point `json:"origin"`
+	Title string `json:"title" velo:"required_with=ID" validate:"required_with=ID"`
+	Next  int    `json:"next" velo:"gtfield=Version" validate:"gtfield=Version"`
 }
