@@ -136,7 +136,7 @@ var stringRules = map[string]struct {
 	// do not promise ASCII text.
 	"tcp_addr": {"TCPAddr", false}, "tcp4_addr": {"TCP4Addr", false}, "tcp6_addr": {"TCP6Addr", false},
 	"udp_addr": {"UDPAddr", false}, "udp4_addr": {"UDP4Addr", false}, "udp6_addr": {"UDP6Addr", false},
-	"unix_addr": {"UnixAddr", false},
+	"unix_addr": {"UnixAddr", false}, "urn_rfc2141": {"URNRFC2141", true}, "urn_rfc8141": {"URNRFC8141", true},
 }
 
 // numberRules maps each code rule that also applies to integers to its

@@ -256,6 +256,8 @@ These exported functions can be called directly, without tags or generation. In 
 | `velo.SSN` | `ssn` | A US Social Security number such as `123-45-6789`. Each separator is a hyphen or a space. Group `00` and serial `0000` fail. The area number is not checked. |
 | `velo.EIN` | `ein` | A US Employer Identification Number such as `12-3456789`. |
 | `velo.CVE` | `cve` | `CVE-YYYY-NNNN` with year 1999 or 2000–2999. As go-playground's pattern allows, a sequence that starts with 0 can contain one character that is not a digit, such as `CVE-2020-0a12`. |
+| `velo.URNRFC2141` | `urn_rfc2141` | A URN in go-urn v1.5.0's default RFC 2141 mode: `urn:` in any case, a namespace identifier of 1–32 ASCII letters, digits, and hyphens that starts with a letter or digit, a colon, and a nonempty string of letters, digits, `()+,-.:=@;$_!*'`, and percent escapes. As in go-urn, a percent escape is `%` and any two letters or digits, and an identifier that starts with `u` fails when the third character after the `u` is a colon, as in `urn:uab:x`. |
+| `velo.URNRFC8141` | `urn_rfc8141` | A URN in go-urn v1.5.0's RFC 8141 mode. The identifier has 2–32 characters, ends with a letter or digit, and cannot be `urn-` followed by a letter or `0`. The specific string also allows `~` and `&`, and `/` after its first character. An r-component (`?+`), a q-component (`?=`), and a fragment (`#`) can follow. As in go-urn, a second `?+` or `?=` passes only before `/`. |
 | `velo.Cron` | `cron` | A macro such as `@daily`, `@every` with a duration such as `1h30m`, or 5–7 space-separated fields. Only field characters are checked, not values or ranges. |
 | `velo.Origin` | `origin` | A web origin: `http` or `https`, an IP address or RFC 1123 host name, and an optional port from 1 to 65535. A path, query, fragment, or user information fails. |
 | `velo.HostnamePort` | `hostname_port` | `host:port`, as `net.SplitHostPort` splits it. The port is 1–65535; `strconv.ParseInt` reads it, so `+80` and `080` pass. The host is empty or an RFC 1123 host name, so IPv6 fails. |
@@ -379,7 +381,7 @@ These rules apply to strings, including non-nil string pointers. The [helper tab
 | Encodings | `base64`, `base64url`, `base64rawurl`, `base32`, `url_encoded`, `html`, `html_encoded`, `datauri`, `jwt` |
 | Digests and object IDs | `md4`, `md5`, `ripemd128`, `ripemd160`, `tiger128`, `tiger160`, `tiger192`, `sha256`, `sha384`, `sha512`, `mongodb` |
 | Colors | `hexcolor`, `rgb`, `rgba`, `hsl`, `hsla`, `cmyk` |
-| Checksums and identifiers | `luhn_checksum`, `credit_card`, `isbn`, `isbn10`, `isbn13`, `issn`, `ssn`, `ein`, `cve`, `mac`, `cron` |
+| Checksums and identifiers | `luhn_checksum`, `credit_card`, `isbn`, `isbn10`, `isbn13`, `issn`, `ssn`, `ein`, `cve`, `urn_rfc2141`, `urn_rfc8141`, `mac`, `cron` |
 | Services and accounts | `origin`, `hostname_port`, `dns_rfc1035_label`, `mongodb_connection_string`, `bic`, `bic_iso_9362_2014`, `eth_addr`, `eth_addr_checksum`, `btc_addr`, `btc_addr_bech32`, `spicedb` |
 | Countries and currencies | `iso3166_1_alpha2`, `iso3166_1_alpha2_eu`, `iso3166_1_alpha3`, `iso3166_1_alpha3_eu`, `iso3166_1_alpha_numeric`, `iso3166_1_alpha_numeric_eu`, `country_code`, `eu_country_code`, `iso3166_2`, `iso4217`, `postcode_iso3166_alpha2`, `postcode_iso3166_alpha2_field`, `timezone` |
 | Case | `lowercase`, `uppercase` |
