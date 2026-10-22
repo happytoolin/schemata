@@ -17,7 +17,7 @@ CONDITIONALS = {
 }
 NATIVE = {
     "-", "required", "min", "max", "len", "gt", "gte", "lt", "lte", "eq", "ne",
-    "oneof", "eqfield", "nefield", "gtfield", "gtefield", "ltfield", "ltefield",
+    "oneof", "noneof", "oneofci", "noneofci", "eqfield", "nefield", "gtfield", "gtefield", "ltfield", "ltefield",
     "unique", "dive", "keys", "endkeys", "eqcsfield", "necsfield", "gtcsfield", "gtecsfield", "ltcsfield", "ltecsfield", "ascii_alnum", "alpha", "alphanum", "alphaunicode",
     "alphanumunicode", "ascii", "printascii", "hex", "slug", "number", "numeric",
     "boolean", "lowercase", "uppercase", "uuid4", "email", "http_url", "ipv4",
@@ -48,7 +48,10 @@ SCOPES = {
     "keys": "Map key rules directly after dive; matching endkeys required. Keys: string, int, int64, time.Duration or bool.",
     "endkeys": "Ends map key rules. Value rules follow; key-only struct values still use their own tags.",
     "-": "Skips a field. No validation work is done for that field.",
-    "oneof": "Strings only. Test adapter translates whitespace/quoted alternatives to Velo pipes.",
+    "oneof": "Strings and integers. Integer alternatives must be decimal text the field type can hold. Test adapter translates whitespace/quoted alternatives to Velo pipes.",
+    "noneof": "Strings and integers. Integer alternatives must be decimal text the field type can hold. Test adapter translates whitespace/quoted alternatives to Velo pipes.",
+    "oneofci": "Strings only, compared with strings.EqualFold. Test adapter translates whitespace/quoted alternatives to Velo pipes.",
+    "noneofci": "Strings only, compared with strings.EqualFold. Test adapter translates whitespace/quoted alternatives to Velo pipes.",
     "hexadecimal": "Mapped to hex. Velo rejects 0x and 0X prefixes.",
     "uuid4": "Canonical version 4 UUID with RFC variant; either hex letter case.",
     "uuid4_rfc4122": "Mapped to uuid4. Only copied canonical test values establish agreement.",

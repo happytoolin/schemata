@@ -246,7 +246,8 @@ Use comma-separated rules in a `velo` field tag. Rules before `dive` apply to th
 | `len=N` | Numbers, strings, slices, arrays, maps | Exact numeric value or length. |
 | `gt=N`, `gte=N`, `lt=N`, `lte=N` | Numbers, strings, slices, arrays, maps | Numeric or length comparison. |
 | `eq=value`, `ne=value` | Scalars, slices, arrays, maps | Exact string, boolean, or numeric comparison. Compares length for slices, arrays, and maps. |
-| `oneof=a\|b\|c` | Strings | Exact match with one alternative. |
+| `oneof=a\|b\|c`, `noneof=a\|b\|c` | Strings, integers | Requires a match with one alternative, or with none. An integer alternative is decimal text that the field type can hold, such as `-1` or `404`. Text such as `05`, `+5`, or `red` fails generation, because go-playground compares decimal text and it can never match. |
+| `oneofci=a\|b`, `noneofci=a\|b` | Strings | Same as `oneof` and `noneof`, but compares with `strings.EqualFold`. |
 | `eqfield=Name`, `nefield=Name` | Scalars, times | Compares values with a sibling field of the same type. Time comparisons use instants. |
 | `gtfield=Name`, `gtefield=Name`, `ltfield=Name`, `ltefield=Name` | Numbers, times | Compares numbers or time instants with a compatible sibling field. |
 | `eqcsfield=Path`, `necsfield=Path`, `gtcsfield=Path`, `gtecsfield=Path`, `ltcsfield=Path`, `ltecsfield=Path` | Times | Compares time instants through a typed struct or struct-pointer path. |
@@ -321,7 +322,7 @@ String matching rules are case-sensitive:
 | `startswith=text`, `endswith=text` | Requires a literal prefix or suffix. |
 | `startsnotwith=text`, `endsnotwith=text` | Forbids a literal prefix or suffix. |
 
-String matching arguments must be nonempty literal tag text. Arguments cannot contain commas, and `oneof` alternatives cannot contain `|`. There is no `0x2C` or `0x7C` parameter unescaping.
+String matching arguments must be nonempty literal tag text. Arguments cannot contain commas, and `oneof`, `noneof`, `oneofci`, and `noneofci` alternatives cannot contain `|`. There is no `0x2C` or `0x7C` parameter unescaping.
 
 See the [rule examples](examples/rules) for models that use these tags. Similar names do not imply full compatibility with go-playground/validator. For example, Velo's `required` rejects empty slices, and `AppendIssues` reports every failed rule on a field. See the [fixed contract differences](docs/upstream-matrix.md#fixed-contract-differences).
 

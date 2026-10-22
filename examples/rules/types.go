@@ -88,3 +88,13 @@ type Embedded struct {
 	Title string `json:"title" velo:"required_with=ID" validate:"required_with=ID"`
 	Next  int    `json:"next" velo:"gtfield=Version" validate:"gtfield=Version"`
 }
+
+// Enums shows oneof and noneof on strings and integers. An integer
+// alternative is decimal text, and the ci rules ignore letter case.
+type Enums struct {
+	Status uint16 `json:"status" velo:"oneof=200|404" validate:"oneof=200 404"`
+	Delta  int8   `json:"delta" velo:"noneof=-1|0" validate:"noneof=-1 0"`
+	Level  Level  `json:"level" velo:"oneof=1|2" validate:"oneof=1 2"`
+	Color  string `json:"color" velo:"oneofci=red|green" validate:"oneofci=red green"`
+	Name   string `json:"name" velo:"noneofci=admin|root" validate:"noneofci=admin root"`
+}

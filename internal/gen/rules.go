@@ -111,18 +111,8 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 			return "", fmt.Errorf("%s needs a value", r.name)
 		}
 		return c.equality(r)
-	case "oneof":
-		if c.kind != "string" || r.value == "" {
-			return "", fmt.Errorf("oneof needs string alternatives")
-		}
-		var parts []string
-		for v := range strings.SplitSeq(r.value, "|") {
-			if v == "" {
-				return "", fmt.Errorf("empty enum alternative")
-			}
-			parts = append(parts, c.expr+" == "+strconv.Quote(v))
-		}
-		return strings.Join(parts, " || "), nil
+	case "oneof", "noneof", "oneofci", "noneofci":
+		return c.enum(g, r)
 	case "unique":
 		if c.kind == "map" && r.value == "" {
 			return mapUnique(c.typ.(*ast.MapType), c.expr)
@@ -159,4 +149,53 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		return "", fmt.Errorf("%s requires a string and no argument", r.name)
 	}
 	return "velo." + predicate.function + "(" + c.expr + ")", nil
+}
+
+// enum compares the value with each alternative. go-playground compares an
+// integer as decimal text, so an integer alternative must be that text for a
+// value of the field type. Other text can never match.
+func (c *ruleContext) enum(g *generator, r rule) (string, error) {
+	fold := strings.HasSuffix(r.name, "ci")
+	if c.kind != "string" && (fold || !integerKind(c.kind) || c.kind == "time.Duration") {
+		if fold {
+			return "", fmt.Errorf("%s needs a string", r.name)
+		}
+		return "", fmt.Errorf("%s needs a string or integer", r.name)
+	}
+	var parts []string
+	for v := range strings.SplitSeq(r.value, "|") {
+		switch {
+		case v == "":
+			return "", fmt.Errorf("empty enum alternative")
+		case fold:
+			g.needsStrings = true
+			parts = append(parts, "strings.EqualFold("+c.expr+", "+strconv.Quote(v)+")")
+		case c.kind == "string":
+			parts = append(parts, c.expr+" == "+strconv.Quote(v))
+		case !decimalText(v, c.basic):
+			return "", fmt.Errorf("%s alternative %q is not a decimal %s value", r.name, v, c.basic)
+		default:
+			parts = append(parts, c.expr+" == "+v)
+		}
+	}
+	condition := strings.Join(parts, " || ")
+	if strings.HasPrefix(r.name, "none") {
+		condition = "!(" + condition + ")"
+	}
+	return condition, nil
+}
+
+// decimalText reports whether text is how strconv formats a value of the
+// basic integer type.
+func decimalText(text, basic string) bool {
+	bits := 64
+	if size, err := strconv.Atoi(strings.TrimPrefix(strings.TrimPrefix(basic, "u"), "int")); err == nil {
+		bits = size
+	}
+	if strings.HasPrefix(basic, "u") {
+		v, err := strconv.ParseUint(text, 10, bits)
+		return err == nil && strconv.FormatUint(v, 10) == text
+	}
+	v, err := strconv.ParseInt(text, 10, bits)
+	return err == nil && strconv.FormatInt(v, 10) == text
 }
