@@ -138,6 +138,8 @@ var stringRules = map[string]struct {
 	"tcp_addr": {"TCPAddr", false}, "tcp4_addr": {"TCP4Addr", false}, "tcp6_addr": {"TCP6Addr", false},
 	"udp_addr": {"UDPAddr", false}, "udp4_addr": {"UDP4Addr", false}, "udp6_addr": {"UDP6Addr", false},
 	"unix_addr": {"UnixAddr", false}, "urn_rfc2141": {"URNRFC2141", true}, "urn_rfc8141": {"URNRFC8141", true},
+	"file": {"File", false}, "filepath": {"FilePath", false}, "dir": {"Dir", false}, "dirpath": {"DirPath", false},
+	"uds_exists": {"UnixSocketExists", false},
 }
 
 // numberRules maps each code rule that also applies to integers to its
@@ -228,6 +230,8 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		return c.enum(g, r)
 	case "unique":
 		return c.unique(g, r)
+	case "validateFn":
+		return c.validateFn(g, r)
 	case "eqfield", "nefield", "gtefield", "gtfield", "ltefield", "ltfield":
 		return c.sibling(g, r)
 	case "eqcsfield", "necsfield", "gtecsfield", "gtcsfield", "ltecsfield", "ltcsfield":

@@ -58,6 +58,10 @@ func benchmarkCaptured(b *testing.B, group string) {
 		if _, different := upstreamDifferences[c.ID]; different || c.Contract != "" {
 			continue
 		}
+		// A file-system case measures the operating system, so it is not timed.
+		if slices.Contains([]string{"file", "filepath", "dir", "dirpath", "uds_exists"}, c.Rule) {
+			continue
+		}
 		if c.Model.Check() != c.Expected {
 			b.Fatal("unclassified acceptance difference", c.ID)
 		}

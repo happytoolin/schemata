@@ -9,6 +9,8 @@ import (
 type captureBuilder struct {
 	types       map[string]string
 	models      map[string]string
+	methods     map[string]upstreamMethods
+	imports     map[string]bool
 	prefix      string
 	definitions []string
 	needsTime   bool
@@ -119,15 +121,35 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 			if jsonName == "" {
 				jsonName = f.Name
 			}
-			fields = append(fields, fmt.Sprintf("%s %s `json:%q validate:%q velo:%q`", f.Name, v.kind, jsonName, f.Tag, tag))
+			if _, ok := b.methods[n.Type]; ok && f.Tag == "" {
+				// Without a velo tag, velogen does not select the type, so its
+				// copied methods cannot collide with generated methods.
+				fields = append(fields, fmt.Sprintf("%s %s `json:%q validate:%q`", f.Name, v.kind, jsonName, f.Tag))
+			} else {
+				fields = append(fields, fmt.Sprintf("%s %s `json:%q validate:%q velo:%q`", f.Name, v.kind, jsonName, f.Tag, tag))
+			}
 			values = append(values, f.Name+":"+v.expr)
 		}
 		key := strings.Join(fields, ";")
+		methods, hasMethods := b.methods[n.Type]
+		if hasMethods {
+			// The methods belong to this type, so it stays distinct.
+			key = n.Type + "|" + key
+		}
 		name, exists := b.types[key]
 		if !exists {
 			name = b.prefix + strconv.Itoa(len(b.types))
 			b.types[key] = name
-			b.definitions = append(b.definitions, "type "+name+" struct {"+key+"}\n")
+			b.definitions = append(b.definitions, "type "+name+" struct {"+strings.TrimPrefix(key, n.Type+"|")+"}\n")
+			if hasMethods {
+				b.definitions = append(b.definitions, strings.ReplaceAll(methods.source, methodReceiver, name))
+				for _, path := range methods.imports {
+					if b.imports == nil {
+						b.imports = map[string]bool{}
+					}
+					b.imports[path] = true
+				}
+			}
 		}
 		return value{name, name + "{" + strings.Join(values, ",") + "}"}, nil
 	case "map":

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"go/ast"
 	"go/format"
+	"maps"
 	"slices"
 	"strings"
 )
@@ -38,6 +39,9 @@ type generator struct {
 	named             map[string]namedType
 	conversions       map[*ast.Ident]string
 	namedScalars      map[*ast.Ident]bool
+	typeNames         map[ast.Expr]string
+	methods           map[string]method
+	selected          map[string]bool
 	resolving         []string
 	mode              string
 	serial            int
@@ -75,7 +79,11 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 	if len(names) == 0 {
 		return nil, nil
 	}
-	g := generator{models: models, named: pkg.named, conversions: map[*ast.Ident]string{}, namedScalars: map[*ast.Ident]bool{}, loader: loader, packages: map[string]*sourcePackage{}}
+	g := generator{models: models, named: pkg.named, conversions: map[*ast.Ident]string{}, namedScalars: map[*ast.Ident]bool{},
+		typeNames: map[ast.Expr]string{}, methods: maps.Clone(methods), selected: map[string]bool{}, loader: loader, packages: map[string]*sourcePackage{}}
+	for _, name := range names {
+		g.selected[name] = true
+	}
 	selected := map[string]bool{}
 	for _, name := range names {
 		g.durationJSON = false
@@ -86,8 +94,8 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 		if _, ok := models[name]; !ok {
 			return nil, fmt.Errorf("%s: struct not found in input package", name)
 		}
-		for _, mode := range []string{"Check", "Validate", "ValidateAll", "AppendIssues", "DecodeJSON"} {
-			if methods[name+"."+mode] {
+		for _, mode := range generatedMethods {
+			if _, ok := methods[name+"."+mode]; ok {
 				return nil, fmt.Errorf("%s.%s already exists", name, mode)
 			}
 			if mode == "DecodeJSON" {
