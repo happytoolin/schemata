@@ -138,3 +138,23 @@ func TestEnums(t *testing.T) {
 		{Path: "/color", Rule: "oneofci"}, {Path: "/name", Rule: "noneofci"},
 	})
 }
+
+func TestFormats(t *testing.T) {
+	model := Formats{
+		Website: "https://example.com", Callback: "https://hooks.example.com/x", ID: "A987FBC9-4BED-3078-CF07-9141BA07C9F3",
+		Version: "1.2.3-rc.1", Host: "api-1.example.com", Port: 8080, Phone: "+12025550123", Network: "10.0.0.0/8",
+		Lat: -33.8688, Lng: 151, Meta: `{"a":1}`,
+	}
+	assertDurationModes(t, &model, nil)
+
+	model = Formats{
+		Website: "example.com", Callback: "http://example.com", ID: "a987fbc9", Version: "1.2", Host: "-api",
+		Phone: "+0123", Network: "10.0.0.0/33", Lat: 90.5, Lng: -181, Meta: "{",
+	}
+	assertDurationModes(t, &model, []velo.Issue{
+		{Path: "/website", Rule: "url"}, {Path: "/callback", Rule: "https_url"}, {Path: "/id", Rule: "uuid"},
+		{Path: "/version", Rule: "semver"}, {Path: "/host", Rule: "hostname_rfc1123"}, {Path: "/port", Rule: "port"},
+		{Path: "/phone", Rule: "e164"}, {Path: "/network", Rule: "cidr"}, {Path: "/lat", Rule: "latitude"},
+		{Path: "/lng", Rule: "longitude"}, {Path: "/meta", Rule: "json"},
+	})
+}

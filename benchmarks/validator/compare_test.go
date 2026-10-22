@@ -4,6 +4,7 @@ import (
 	"encoding/json/jsontext"
 	json "encoding/json/v2"
 	"errors"
+	"math"
 	"os"
 	"reflect"
 	"slices"
@@ -148,6 +149,19 @@ func TestEnumParity(t *testing.T) {
 	}
 }
 
+func TestFormatParity(t *testing.T) {
+	for i, model := range []rules.Formats{
+		{ID: "a987fbc9-4bed-3078-cf07-9141ba07c9f3", Version: "0.0.0", Host: "a", Port: 1, Lat: 90, Lng: -180},
+		{Lat: math.NaN(), Lng: 181, Port: 0},
+		{Website: "file:///", Callback: "https://", Lat: -90.000001, Lng: 180, Port: 65535},
+		{Website: "a:#x", Phone: "12345678", Network: "::/0", Lat: math.Inf(1), Lng: -1, Meta: "01"},
+	} {
+		if got, want := model.AppendIssues(nil, 0), playgroundIssues(nil, &model); !slices.Equal(got, want) {
+			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
+		}
+	}
+}
+
 var sharedPredicates = []struct {
 	tag   string
 	check func(string) bool
@@ -157,6 +171,12 @@ var sharedPredicates = []struct {
 	{"ascii", velo.ASCII}, {"printascii", velo.PrintASCII},
 	{"number", velo.Number}, {"numeric", velo.Numeric}, {"boolean", velo.Boolean},
 	{"lowercase", velo.Lowercase}, {"uppercase", velo.Uppercase},
+	{"url", velo.URL}, {"https_url", velo.HTTPSURL}, {"uri", velo.URI}, {"json", velo.JSON},
+	{"uuid", velo.UUID}, {"uuid_rfc4122", velo.UUID}, {"uuid3", velo.UUID3}, {"uuid5", velo.UUID5},
+	{"uuid3_rfc4122", velo.UUID3RFC4122}, {"uuid5_rfc4122", velo.UUID5RFC4122}, {"ulid", velo.ULID},
+	{"e164", velo.E164}, {"semver", velo.Semver}, {"hostname", velo.Hostname}, {"hostname_rfc1123", velo.HostnameRFC1123},
+	{"fqdn", velo.FQDN}, {"ip", velo.IP}, {"cidr", velo.CIDR}, {"cidrv4", velo.CIDRv4}, {"cidrv6", velo.CIDRv6},
+	{"latitude", velo.Latitude}, {"longitude", velo.Longitude},
 }
 
 func checkPredicates(t *testing.T, s string) {
@@ -176,13 +196,28 @@ func TestPredicateParity(t *testing.T) {
 	for _, s := range []string{"", "Ab09", "a", "é", "東京Ⅷ", "e\u0301", "-01.50", ".5", "1.", "1e5", "TRUE", "TrUe", "true\n", "api-velo.json", "secret<>.exe", "\xff", "a\x00", strings.Repeat("a", 1024)} {
 		checkPredicates(t, s)
 	}
+	for _, s := range formatSeeds {
+		checkPredicates(t, s)
+	}
 	for c := range 256 {
 		checkPredicates(t, string([]byte{byte(c)}))
 	}
 }
 
+// formatSeeds cover the edges of the format rules.
+var formatSeeds = []string{
+	"https://example.com/a?b#c", "HTTP://EXAMPLE.COM", "file:///tmp", "file:///", "mailto:a@b.c", "a:#x", "http://%zz", "/a#%zz", "x:y",
+	"{}", `{"a":[1,true,null]}`, "01", "{\"a\":\"\xff\"}", `{"a":1,"a":2}`,
+	"a987fbc9-4bed-3078-cf07-9141ba07c9f3", "A987FBC9-4BED-3078-CF07-9141BA07C9F3", "987fbc97-4bed-5078-9f07-9141ba07c9f3", "987FBC97-4BED-5078-AF07-9141BA07C9F3",
+	"01G65Z755AFWAKHE12NY0CQ9FH", "01G65Z755AFWAKHE12NY0CQ9F\u212a", "01G65Z755AFWAKHE12NY0CQ9F\u017f", "01G65Z755AFWAKHE12NY0CQ9FI",
+	"+12025550123", "+02025550123", "1.2.3-rc.1+build.5", "1.2.3-01", "1.2.3.", "01.2.3",
+	"example.com", "example.com.", "1a.b", "a-.b", "a.1", strings.Repeat("a", 63) + ".com", strings.Repeat("a.", 127) + "aa",
+	"1.2.3.4", "01.2.3.4", "::ffff:1.2.3.4", "fe80::1%eth0", "1.2.3.4/24", "10.0.0.0/8", "::ffff:1.2.3.0/120", "::1.2.3.4/96", "1.2.3.4/024", "fe80::1%eth0/64",
+	"-90", "+90.000", "90.001", "05", "-180", "180.0", "179.9999", "099",
+}
+
 func FuzzSharedChecks(f *testing.F) {
-	for _, s := range []string{"", "abc123", "Émilie", "東京Ⅷ", "e\u0301", "+12.5", "True", "\xff", "api-velo.json", "secret<>.exe"} {
+	for _, s := range append([]string{"", "abc123", "Émilie", "東京Ⅷ", "e\u0301", "+12.5", "True", "\xff", "api-velo.json", "secret<>.exe"}, formatSeeds...) {
 		f.Add(s)
 	}
 	f.Fuzz(checkPredicates)

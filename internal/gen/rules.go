@@ -53,6 +53,12 @@ var stringRules = map[string]struct {
 	"alphaunicode": {"AlphaUnicode", false}, "alphanumunicode": {"AlphanumUnicode", false}, "ascii": {"ASCII", true},
 	"printascii": {"PrintASCII", true}, "number": {"Number", true}, "numeric": {"Numeric", true}, "boolean": {"Boolean", true},
 	"lowercase": {"Lowercase", false}, "uppercase": {"Uppercase", false},
+	"url": {"URL", false}, "https_url": {"HTTPSURL", false}, "uri": {"URI", false}, "json": {"JSON", false},
+	"uuid": {"UUID", true}, "uuid_rfc4122": {"UUID", true}, "uuid3": {"UUID3", true}, "uuid5": {"UUID5", true},
+	"uuid3_rfc4122": {"UUID3RFC4122", true}, "uuid5_rfc4122": {"UUID5RFC4122", true}, "ulid": {"ULID", false},
+	"e164": {"E164", true}, "semver": {"Semver", true}, "hostname": {"Hostname", true},
+	"hostname_rfc1123": {"HostnameRFC1123", true}, "fqdn": {"FQDN", true}, "ip": {"IP", true}, "cidr": {"CIDR", true},
+	"cidrv4": {"CIDRv4", true}, "cidrv6": {"CIDRv6", true}, "latitude": {"Latitude", true}, "longitude": {"Longitude", true},
 }
 
 var stringMatchers = map[string]struct {
@@ -135,6 +141,27 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 			return "", fmt.Errorf("%s supports time.Time paths only", r.name)
 		}
 		return g.timePathCondition(r, c.expr, c.parent, c.parentExpr)
+	case "port":
+		if !integerKind(c.kind) || c.kind == "time.Duration" || r.value != "" {
+			return "", fmt.Errorf("port requires an integer and no argument")
+		}
+		return c.expr + " >= 1 && " + c.expr + " <= 65535", nil
+	case "latitude", "longitude":
+		if c.kind == "string" {
+			break
+		}
+		if r.value != "" || c.kind != "float64" && (!integerKind(c.kind) || c.kind == "time.Duration") {
+			return "", fmt.Errorf("%s requires a string or number and no argument", r.name)
+		}
+		limit := "90"
+		if r.name == "longitude" {
+			limit = "180"
+		}
+		// NaN fails both comparisons. Unsigned values cannot be negative.
+		if c.kind == "uint64" {
+			return c.expr + " <= " + limit, nil
+		}
+		return c.expr + " >= -" + limit + " && " + c.expr + " <= " + limit, nil
 	case "finite":
 		if c.kind != "float64" || r.value != "" {
 			return "", fmt.Errorf("finite requires float64 and no argument")

@@ -214,6 +214,24 @@ These exported functions can be called directly, without tags or generation. In 
 | `velo.IPv6` | `ipv6` | IPv6 without scoped zones or IPv4-mapped addresses. |
 | `velo.Date` | `date` | Gregorian `YYYY-MM-DD`, with years 0000–9999. |
 | `velo.DateTime` | `datetime` | Input accepted by `time.Parse(time.RFC3339, s)`, including its alternate spellings. |
+| `velo.URL` | `url` | A URL with a scheme, as `net/url.Parse` reads its lowercase form. A `file` URL needs a path. Another URL needs a host, a fragment, or opaque data, such as `mailto:a@b.c`. |
+| `velo.HTTPSURL` | `https_url` | A URL that `url` accepts, with the `https` scheme and a host. |
+| `velo.URI` | `uri` | Nonempty text before the first `#` that `net/url.ParseRequestURI` accepts. |
+| `velo.JSON` | `json` | Text that `encoding/json.Valid` accepts. Converts the string to bytes, so it can allocate. |
+| `velo.UUID` | `uuid`, `uuid_rfc4122` | Canonical 36-character, hyphenated UUIDs of any version or variant. Either hex letter case is allowed. |
+| `velo.UUID3`, `velo.UUID5` | `uuid3`, `uuid5` | Lowercase version 3 or 5 UUIDs. Version 5 also needs the RFC variant. |
+| `velo.UUID3RFC4122`, `velo.UUID5RFC4122` | `uuid3_rfc4122`, `uuid5_rfc4122` | Same as `uuid3` and `uuid5`, with either hex letter case. |
+| `velo.ULID` | `ulid` | 26 Crockford base32 characters in either case. As in go-playground, the Kelvin sign and the long s also match, through Unicode case folding. |
+| `velo.E164` | `e164` | An optional `+` and 8–15 digits, with no leading zero. No separators. |
+| `velo.Semver` | `semver` | A Semantic Versioning 2.0.0 version, such as `1.2.3-rc.1+build.5`. No `v` prefix. |
+| `velo.Hostname` | `hostname` | RFC 952 host names: dot-separated labels of 1–63 ASCII letters, digits, or hyphens, with no hyphen at either end. The first label starts with a letter. No trailing dot or length limit. |
+| `velo.HostnameRFC1123` | `hostname_rfc1123` | Same as `hostname`, but the first label can start with a digit. |
+| `velo.FQDN` | `fqdn` | Two or more labels and at most 253 characters, with one optional trailing dot. Labels start with a letter or digit and can end with a hyphen. The last label starts with a letter. |
+| `velo.IP` | `ip` | IPv4 or IPv6 without a zone, as `net.ParseIP` accepts. IPv4-mapped IPv6 is allowed. |
+| `velo.CIDR` | `cidr` | An IP address and prefix length, as `net.ParseCIDR` accepts. |
+| `velo.CIDRv4` | `cidrv4` | An IPv4 network address and prefix length, such as `10.0.0.0/8`, with no host bits. IPv4-mapped IPv6 prefixes also pass. |
+| `velo.CIDRv6` | `cidrv6` | An IPv6 address and prefix length that is not IPv4-mapped. Host bits are allowed. |
+| `velo.Latitude`, `velo.Longitude` | `latitude`, `longitude` | Decimal degrees from -90 to 90, or -180 to 180, with an optional sign and fraction. No leading zeros or exponents. |
 
 Unicode character checks reject combining marks and invalid UTF-8. They do not normalize text. `Numeric` checks syntax without limiting magnitude; it rejects whitespace, exponents, `.5`, `1.`, NaN, and infinity. `Slug` has no implicit length limit. Email and URL checks do not verify a mailbox or make network requests. These helpers do not implement JSON Schema's `format` vocabulary.
 
@@ -310,8 +328,11 @@ These rules apply to strings, including non-nil string pointers. The [helper tab
 | ASCII and Unicode characters | `ascii_alnum`, `alpha`, `alphanum`, `alphaunicode`, `alphanumunicode`, `ascii`, `printascii` |
 | Text representations | `hex`, `slug`, `number`, `numeric`, `boolean` |
 | Case | `lowercase`, `uppercase` |
-| Identifiers and dates | `uuid4`, `date`, `datetime` |
-| Addresses | `email`, `http_url`, `ipv4`, `ipv6` |
+| Identifiers and dates | `uuid`, `uuid_rfc4122`, `uuid3`, `uuid3_rfc4122`, `uuid4`, `uuid5`, `uuid5_rfc4122`, `ulid`, `semver`, `json`, `date`, `datetime` |
+| Addresses | `email`, `url`, `https_url`, `http_url`, `uri`, `hostname`, `hostname_rfc1123`, `fqdn`, `e164`, `ip`, `ipv4`, `ipv6`, `cidr`, `cidrv4`, `cidrv6` |
+| Geography | `latitude`, `longitude` |
+
+`latitude` and `longitude` also apply to integers and floats. They check -90 to 90, or -180 to 180; NaN fails. `port` applies to integers and requires 1 to 65535. go-playground rejects these values in the same way. The new format rules from `url` to `longitude` match go-playground for every string. `uuid4` and `http_url` keep Velo's own contracts.
 
 String matching rules are case-sensitive:
 

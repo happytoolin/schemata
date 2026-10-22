@@ -4411,6 +4411,221 @@ func (v *FieldTypes) DecodeJSON(body []byte) error {
 }
 
 // Check reports whether every rule passes.
+func (v *Formats) Check() bool {
+	if v == nil {
+		return false
+	}
+	if v.Website != "" {
+		if !(velo.URL(v.Website)) {
+			return false
+		}
+	}
+	if v.Callback != "" {
+		if !(velo.HTTPSURL(v.Callback)) {
+			return false
+		}
+	}
+	if !(velo.UUID(v.ID)) {
+		return false
+	}
+	if !(velo.Semver(v.Version)) {
+		return false
+	}
+	if !(velo.HostnameRFC1123(v.Host)) {
+		return false
+	}
+	if !(uint64(v.Port) >= 1 && uint64(v.Port) <= 65535) {
+		return false
+	}
+	if v.Phone != "" {
+		if !(velo.E164(v.Phone)) {
+			return false
+		}
+	}
+	if v.Network != "" {
+		if !(velo.CIDR(v.Network)) {
+			return false
+		}
+	}
+	if !(v.Lat >= -90 && v.Lat <= 90) {
+		return false
+	}
+	if !(int64(v.Lng) >= -180 && int64(v.Lng) <= 180) {
+		return false
+	}
+	if v.Meta != "" {
+		if !(velo.JSON(v.Meta)) {
+			return false
+		}
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *Formats) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	if v.Website != "" {
+		if !(velo.URL(v.Website)) {
+			return velo.Issue{Path: "/website", Rule: "url"}
+		}
+	}
+	if v.Callback != "" {
+		if !(velo.HTTPSURL(v.Callback)) {
+			return velo.Issue{Path: "/callback", Rule: "https_url"}
+		}
+	}
+	if !(velo.UUID(v.ID)) {
+		return velo.Issue{Path: "/id", Rule: "uuid"}
+	}
+	if !(velo.Semver(v.Version)) {
+		return velo.Issue{Path: "/version", Rule: "semver"}
+	}
+	if !(velo.HostnameRFC1123(v.Host)) {
+		return velo.Issue{Path: "/host", Rule: "hostname_rfc1123"}
+	}
+	if !(uint64(v.Port) >= 1 && uint64(v.Port) <= 65535) {
+		return velo.Issue{Path: "/port", Rule: "port"}
+	}
+	if v.Phone != "" {
+		if !(velo.E164(v.Phone)) {
+			return velo.Issue{Path: "/phone", Rule: "e164"}
+		}
+	}
+	if v.Network != "" {
+		if !(velo.CIDR(v.Network)) {
+			return velo.Issue{Path: "/network", Rule: "cidr"}
+		}
+	}
+	if !(v.Lat >= -90 && v.Lat <= 90) {
+		return velo.Issue{Path: "/lat", Rule: "latitude"}
+	}
+	if !(int64(v.Lng) >= -180 && int64(v.Lng) <= 180) {
+		return velo.Issue{Path: "/lng", Rule: "longitude"}
+	}
+	if v.Meta != "" {
+		if !(velo.JSON(v.Meta)) {
+			return velo.Issue{Path: "/meta", Rule: "json"}
+		}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *Formats) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *Formats) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	if v.Website != "" {
+		if !(velo.URL(v.Website)) {
+			dst = append(dst, velo.Issue{Path: "/website", Rule: "url"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if v.Callback != "" {
+		if !(velo.HTTPSURL(v.Callback)) {
+			dst = append(dst, velo.Issue{Path: "/callback", Rule: "https_url"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if !(velo.UUID(v.ID)) {
+		dst = append(dst, velo.Issue{Path: "/id", Rule: "uuid"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(velo.Semver(v.Version)) {
+		dst = append(dst, velo.Issue{Path: "/version", Rule: "semver"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(velo.HostnameRFC1123(v.Host)) {
+		dst = append(dst, velo.Issue{Path: "/host", Rule: "hostname_rfc1123"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(uint64(v.Port) >= 1 && uint64(v.Port) <= 65535) {
+		dst = append(dst, velo.Issue{Path: "/port", Rule: "port"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if v.Phone != "" {
+		if !(velo.E164(v.Phone)) {
+			dst = append(dst, velo.Issue{Path: "/phone", Rule: "e164"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if v.Network != "" {
+		if !(velo.CIDR(v.Network)) {
+			dst = append(dst, velo.Issue{Path: "/network", Rule: "cidr"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if !(v.Lat >= -90 && v.Lat <= 90) {
+		dst = append(dst, velo.Issue{Path: "/lat", Rule: "latitude"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(int64(v.Lng) >= -180 && int64(v.Lng) <= 180) {
+		dst = append(dst, velo.Issue{Path: "/lng", Rule: "longitude"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if v.Meta != "" {
+		if !(velo.JSON(v.Meta)) {
+			dst = append(dst, velo.Issue{Path: "/meta", Rule: "json"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Formats) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = Formats{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+
+// Check reports whether every rule passes.
 func (v *MapBoolKeys) Check() bool {
 	if v == nil {
 		return false
