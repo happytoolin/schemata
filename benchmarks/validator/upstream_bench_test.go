@@ -54,7 +54,8 @@ func benchmarkCaptured(b *testing.B, group string) {
 		if capturedBenchmarkGroup(c) != group {
 			continue
 		}
-		if _, different := upstreamDifferences[c.ID]; different {
+		// A contract case uses another peer configuration, so it is not timed.
+		if _, different := upstreamDifferences[c.ID]; different || c.Contract != "" {
 			continue
 		}
 		if c.Model.Check() != c.Expected {

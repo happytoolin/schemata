@@ -8,6 +8,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -117,8 +118,86 @@ func (i *importer) captured(source string) error {
 }
 
 func (i *importer) addCaptured(c capturedCall) {
+	// An expected panic is a programming error in go-playground, so Velo must
+	// reject the same input when it generates the model.
+	panicked := c.Reason == "upstream call expects a panic" || c.Reason == "field assertion needs original struct context or expects a panic"
+	r, b, err := i.build(c, "Captured", panicked)
+	switch {
+	case err != nil && panicked:
+		i.reject(&r, c, true, "go-playground panics on this input")
+	case err != nil:
+		if reason := contractReason(err); reason != "" {
+			i.reject(&r, c, false, reason)
+		}
+	case panicked && r.Reason == "":
+		r.Reason = "Velo accepts an input that panics in go-playground"
+	case r.Reason == "":
+		i.types = b.types
+		maps.Copy(i.models, b.models)
+		i.definitions = append(i.definitions, b.definitions...)
+		i.needsTime = i.needsTime || b.needsTime
+		r.Maps = b.maps
+		r.Times = b.times
+		r.ClockRebased = b.timeOrigin != ""
+		r.Imported = true
+	}
+	if panicked && !r.Imported && !r.Rejected {
+		r.Reason = c.Reason + ": " + r.Reason
+	}
+	i.data.Records = append(i.data.Records, r)
+}
+
+// reject records r as a check that Velo rejects the model at generation. It
+// builds the model again with new type names, so the check does not depend
+// on the names of later cases.
+func (i *importer) reject(r *record, c capturedCall, panicked bool, reason string) {
+	prefix := fmt.Sprintf("Rejected%d_", len(i.data.Records))
+	again, b, err := i.build(c, prefix, panicked)
+	if err == nil {
+		r.Reason = "Velo generation rejects this input only with the shared type names"
+		return
+	}
+	r.Rejected, r.Reason, r.VeloError = true, reason, err.Error()
+	r.model, r.definitions, r.needsTime = again.model, strings.Join(b.definitions, ""), b.needsTime
+}
+
+// contractReason returns why Velo rejects an input that go-playground checks
+// at runtime, if the rejection is part of the Velo contract.
+func contractReason(err error) string {
+	text := err.Error()
+	if match := regexp.MustCompile(`(\w+) requires a string and no argument`).FindStringSubmatch(text); match != nil &&
+		!slices.Contains([]string{"boolean", "number", "numeric"}, match[1]) {
+		return "go-playground checks the reflect.Value.String text of a value that is not a string; Velo accepts the rule only on strings"
+	}
+	for _, class := range []struct{ pattern, reason string }{
+		{"is not a decimal", "go-playground compares the decimal text of an integer, so the alternative never matches; Velo rejects the alternative"},
+		{"needs a compatible sibling field", "go-playground gives a fixed result for a missing field or a field of another kind; Velo needs a field of the same type"},
+		{"needs a path to a field of the same kind", "go-playground gives a fixed result for a missing field or a field of another kind; Velo needs a field of the same type"},
+		{"unknown conditional field", "go-playground treats a missing field as absent or failed; Velo rejects a reference to a missing field"},
+		{"conditional boolean value must be true or false", "go-playground compares the bool text, so another value never matches; Velo rejects the value"},
+		{"requires a string and a country with a postcode pattern", "go-playground fails every value for a country without a postcode pattern; Velo rejects the country"},
+		{"json:- requires velo:-", `JSON never sets a json:"-" field, but go-playground checks it; Velo requires velo:"-" on it`},
+	} {
+		if strings.Contains(text, class.pattern) {
+			return class.reason
+		}
+	}
+	if regexp.MustCompile(`invalid rule "[^"]*=(\||")`).MatchString(text) {
+		return "go-playground uses an empty argument as empty text; Velo rejects an empty argument"
+	}
+	return ""
+}
+
+// build converts a capture to a record and the definitions of its model.
+// The error is not nil only when Velo generation rejects the model. prefix
+// names new struct types. A panic case keeps its capture reason out of the
+// build, so the model is still built.
+func (i *importer) build(c capturedCall, prefix string, panicked bool) (record, *captureBuilder, error) {
 	r := record{ID: fmt.Sprintf("%s:%d:run-%d", c.Function, c.Line, c.Sequence), Function: c.Function, Line: c.Line,
 		Tag: c.Tag, Expected: c.Expected, Reason: c.Reason, Source: "var", SourcePath: c.Path, SourceTag: c.OriginTag, RequiredStruct: c.RequiredStruct, cross: c.Other != nil}
+	if panicked {
+		r.Reason = ""
+	}
 	if c.Method == "Field" || c.Method == "Rule" {
 		r.Source = strings.ToLower(c.Method)
 	}
@@ -139,7 +218,7 @@ func (i *importer) addCaptured(c capturedCall) {
 	if types == nil {
 		types = map[string]string{}
 	}
-	b := &captureBuilder{types: types}
+	b := &captureBuilder{types: types, models: map[string]string{}, prefix: prefix}
 	if c.Context != nil {
 		r.Context = true
 		if tag, err := translate(r.Tag, false); err != nil {
@@ -171,6 +250,7 @@ func (i *importer) addCaptured(c capturedCall) {
 		// Var skips the rules of a struct value and checks only its fields.
 		// isdefault can fail on a non-nil struct pointer. On a value struct,
 		// required can also fail, and the other rules can skip the fields.
+		// The case compares Velo with go-playground Struct on the model.
 		target, skipped := n, []string{"isdefault", "required", "omitempty", "omitzero", "structonly", "nostructlevel"}
 		for (target.Kind == "ptr" || target.Kind == "pointer") && !target.Nil && target.Element != nil {
 			target, skipped = *target.Element, []string{"isdefault"}
@@ -178,11 +258,12 @@ func (i *importer) addCaptured(c capturedCall) {
 		if !r.Struct && !r.Context && target.Kind == "struct" && slices.ContainsFunc(strings.Split(c.Tag, ","), func(rule string) bool {
 			return slices.Contains(skipped, rule)
 		}) {
-			r.Reason = "peer Var skips the rules of a struct value; the Struct case checks them"
+			r.Contract = "var_struct"
 		}
-		// A conditional projection activates only the tag of its target value.
-		if !c.RequiredStruct && legacyRequired(c.Value, c.Tag) {
-			r.Reason = "Velo checks required on a value struct, as go-playground does with WithRequiredStructEnabled"
+		// Without WithRequiredStructEnabled, go-playground skips required on
+		// a value struct. The case compares Velo with the option enabled.
+		if r.Contract == "" && !c.RequiredStruct && legacyRequired(c.Value, c.Tag) {
+			r.Contract = "legacy_required"
 		}
 		v, err := b.render(n)
 		if err != nil {
@@ -192,51 +273,41 @@ func (i *importer) addCaptured(c capturedCall) {
 		}
 	}
 	if r.Reason == "" && r.cross {
+		// A sibling of another type stays, so Velo can reject the rule.
 		other, err := b.render(*c.Other)
-		if err != nil || other.kind != r.Kind {
-			r.Reason = "sibling comparison needs equal supported scalar types"
+		if err != nil {
+			r.Reason = "sibling comparison needs a supported sibling type"
 		} else {
 			r.other = other
 		}
 	}
-	if r.Reason == "" {
-		if r.Struct || r.Context {
-			name := strings.TrimPrefix(r.Kind, "*")
-			r.model = name
-			r.modelExpr = r.Value
-			if !strings.HasPrefix(r.Kind, "*") {
-				r.modelExpr = "new(" + r.Value + ")"
-			}
-			key := "struct:" + name
-			var err error
-			if i.models[key] == "" {
-				err = i.checkModel(name, b, "")
-			}
-			if err != nil {
-				r.Reason = "Velo generation rejects this struct: " + err.Error()
-			} else {
-				i.models[key] = name
-			}
-		} else {
-			tag, err := translate(r.Tag, r.cross)
-			if err != nil {
-				r.Reason = err.Error()
-			} else {
-				r.VeloTag = tag
-				i.installScalar(&r, b)
-			}
+	if r.Reason != "" {
+		return r, b, nil
+	}
+	if r.Struct || r.Context {
+		name := strings.TrimPrefix(r.Kind, "*")
+		r.model = name
+		r.modelExpr = r.Value
+		if !strings.HasPrefix(r.Kind, "*") {
+			r.modelExpr = "new(" + r.Value + ")"
 		}
+		key := "struct:" + name
+		if i.models[key] == "" {
+			if err := i.checkModel(name, b, ""); err != nil {
+				r.Reason = "Velo generation rejects this struct: " + err.Error()
+				return r, b, err
+			}
+			b.models[key] = name
+		}
+		return r, b, nil
 	}
-	if r.Reason == "" {
-		i.types = b.types
-		i.definitions = append(i.definitions, b.definitions...)
-		i.needsTime = i.needsTime || b.needsTime
-		r.Maps = b.maps
-		r.Times = b.times
-		r.ClockRebased = b.timeOrigin != ""
-		r.Imported = true
+	tag, err := translate(r.Tag, r.cross)
+	if err != nil {
+		r.Reason = err.Error()
+		return r, b, nil
 	}
-	i.data.Records = append(i.data.Records, r)
+	r.VeloTag = tag
+	return r, b, i.installScalar(&r, b)
 }
 
 // legacyRequired reports whether n has required on a value struct. Without
@@ -265,25 +336,42 @@ func legacyRequired(n capturedNode, tag string) bool {
 		slices.ContainsFunc(n.Entries, func(e capturedEntry) bool { return legacyRequired(e.Value, elementTag) })
 }
 
-func (i *importer) installScalar(r *record, b *captureBuilder) {
+func (i *importer) installScalar(r *record, b *captureBuilder) error {
 	key := r.Kind + "\x00" + r.VeloTag
-	name, exists := i.models[key]
-	if !exists {
+	if r.cross {
+		key += "\x00" + r.other.kind
+	}
+	// The peer checks a var_struct case with Struct, so its model keeps the
+	// original tag.
+	validate := ""
+	if r.Contract == "var_struct" {
+		key += "\x00" + r.Tag
+		validate = fmt.Sprintf(" validate:%q", r.Tag)
+	}
+	name := i.models[key]
+	if name == "" {
+		name = b.models[key]
+	}
+	if name == "" {
 		name = fmt.Sprintf("Rule%03d", len(i.models))
-		definition := fmt.Sprintf("type %s struct { Value %s `json:\"value\" velo:%q`", name, r.Kind, r.VeloTag)
+		if b.prefix != "Captured" {
+			name = b.prefix + "Rule"
+		}
+		definition := fmt.Sprintf("type %s struct { Value %s `json:\"value\" velo:%q%s`", name, r.Kind, r.VeloTag, validate)
 		if r.cross {
-			definition += fmt.Sprintf("; Other %s `json:\"other\"`", r.Kind)
+			definition += fmt.Sprintf("; Other %s `json:\"other\"`", r.other.kind)
 		}
 		definition += " }\n"
-		err := i.checkModel(name, b, definition)
-		if err != nil {
-			r.Reason = "Velo generation rejects this type or tag: " + err.Error()
-			return
-		}
-		i.models[key] = name
 		b.definitions = append(b.definitions, definition)
+		if err := i.checkModel(name, b, ""); err != nil {
+			r.Reason = "Velo generation rejects this type or tag: " + err.Error()
+			r.model = name
+			return err
+		}
+		b.models[key] = name
 	}
 	r.model = name
+	return nil
 }
 
 func (i *importer) checkModel(name string, b *captureBuilder, definition string) error {

@@ -41,6 +41,8 @@ Time captures retain nanoseconds, zero state, and the observed zone offset. Stab
 
 All Velo result modes must agree. Tests check first-error order, issue limits and retained destination entries. Known contract differences have fixed outcomes. A new difference fails the tests. The 29 local core cases are separate from upstream cases.
 
+Some inputs are generation checks, not runnable cases. go-playground panics on some of them. For the others, the Velo contract rejects an input that go-playground checks at runtime, for example a string rule on an integer. The importer records the reason of each check. `TestUpstreamRejections` generates each model again and requires the same error. Two fixed contract classes compare Velo with another go-playground configuration. `legacy_required` cases use `WithRequiredStructEnabled`. `var_struct` cases use `Struct` on the model, because `Var` skips the rules of a struct value. Contract cases are not timed.
+
 After changing the source pin or recorder, capture again:
 
 ```sh
