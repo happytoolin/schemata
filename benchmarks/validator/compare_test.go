@@ -195,6 +195,10 @@ var sharedPredicates = []struct {
 	{"md4", lowerHex(32)}, {"md5", lowerHex(32)}, {"ripemd128", lowerHex(32)}, {"tiger128", lowerHex(32)},
 	{"ripemd160", lowerHex(40)}, {"tiger160", lowerHex(40)}, {"tiger192", lowerHex(48)}, {"sha256", lowerHex(64)},
 	{"sha384", lowerHex(96)}, {"sha512", lowerHex(128)}, {"mongodb", lowerHex(24)},
+	{"hexcolor", velo.HexColor}, {"rgb", velo.RGB}, {"rgba", velo.RGBA}, {"hsl", velo.HSL}, {"hsla", velo.HSLA},
+	{"cmyk", velo.CMYK}, {"mac", velo.MAC}, {"luhn_checksum", velo.LuhnChecksum}, {"credit_card", velo.CreditCard},
+	{"isbn", velo.ISBN}, {"isbn10", velo.ISBN10}, {"isbn13", velo.ISBN13}, {"issn", velo.ISSN}, {"ssn", velo.SSN},
+	{"ein", velo.EIN}, {"cve", velo.CVE}, {"cron", velo.Cron},
 	// The generator emits these expressions for rules with an argument.
 	{"containsrune=é", func(s string) bool { return strings.Contains(s, "é") }},
 	{"excludesrune=a", func(s string) bool { return !strings.Contains(s, "a") }},
@@ -221,7 +225,7 @@ func TestPredicateParity(t *testing.T) {
 	for _, s := range []string{"", "Ab09", "a", "é", "東京Ⅷ", "e\u0301", "-01.50", ".5", "1.", "1e5", "TRUE", "TrUe", "true\n", "api-velo.json", "secret<>.exe", "\xff", "a\x00", strings.Repeat("a", 1024)} {
 		checkPredicates(t, s)
 	}
-	for _, s := range append(formatSeeds, encodingSeeds...) {
+	for _, s := range slices.Concat(formatSeeds, encodingSeeds, identifierSeeds) {
 		checkPredicates(t, s)
 	}
 	for c := range 256 {
@@ -250,8 +254,49 @@ var encodingSeeds = []string{
 	"Velo Rules", "Velo 2", "a\tb", "é", "\u212a", "STRASSE", "straße", "K",
 }
 
+// identifierSeeds cover the edges of the color, checksum, and identifier rules.
+var identifierSeeds = []string{
+	"#fff", "#ffff", "#ffffff80", "#fffff", "rgb(0,0,0)", "rgb( 255 , 255 , 255 )", "rgb(10%,20%,255%)", "rgb(01,0,0)",
+	"rgb(1 %,2%,3%)", "rgb(1,2,3\v)", "rgba(0,0,0,0.5)", "rgba(0,0,0,0x5)", "rgba(0,0,0,0))", "rgba(0,0,0,0.05)",
+	"rgba(0,0,0,0\n5)", "hsl(360,100%,100%)", "hsl(361,0%,0%)", "hsla(120,50%,50%,0.3)", "cmyk(0%, 50% ,100%,10%)",
+	"cmyk( 0%,0%,0%,0%)", "00:00:5e:00:53:01", "00-00-5E-00-53-01", "0000.5e00.5301", "00:00:5e-00:53:01",
+	"00:00:5e:00:53:01:02:03", "00005e005301", "00005e00530102", "00005E0053010203", "79927398713", "7992 7398713", "4111 1111 1111 1111", "411 1111111111111",
+	"0-306-40615-2", "080442957X", "0-3-0-6-406152", "978-0-306-40615-7", "9-7-8-0-3-06406157", "0378-5955", "2434-561X",
+	"123-45-6789", "123 45 6789", "123-00-6789", "12-3456789", "CVE-2021-44228", "CVE-1999-0001", "CVE-2020-0a12",
+	"CVE-2020-00\n1", "CVE-2020-0000", "CVE-2020-01234", "* * * * *", "*/5 * * * * *", "*  * * * *", "@daily",
+	"@every 1h30m", "@every 1\u00b5s", "@every 1ms5s", "@every ", "-5 * * * *", "MON * * * * * 2024",
+}
+
+func TestIdentifierParity(t *testing.T) {
+	for i, model := range []rules.Identifiers{
+		{Color: "#FFF", Account: 18, Schedule: "@hourly"},
+		{Color: "#fff0", Accent: "rgba(1%,2%,3%, 0.)", Device: "0000.5e00.5301", Card: "41 11111111111111", Account: 9, Ref: -18, Schedule: "* * * *"},
+		{Color: "#", Book: "080442957X", Journal: "2434-561X", Vuln: "CVE-2020-0a12", Ref: 2147483647, Account: 1<<64 - 1, Schedule: "@every 1ms"},
+	} {
+		if got, want := model.AppendIssues(nil, 0), playgroundIssues(nil, &model); !slices.Equal(got, want) {
+			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
+		}
+	}
+}
+
+// FuzzLuhnIntegers compares the expressions that the generator emits for
+// luhn_checksum on signed and unsigned integers.
+func FuzzLuhnIntegers(f *testing.F) {
+	for _, n := range []int64{0, 9, 18, -18, 79927398713, 79927398710, math.MaxInt64, math.MinInt64} {
+		f.Add(n)
+	}
+	f.Fuzz(func(t *testing.T, n int64) {
+		if got, want := n >= 0 && velo.LuhnChecksumUint(uint64(n)), validate.Var(n, "luhn_checksum") == nil; got != want {
+			t.Fatalf("int64 %d: velo=%t playground=%t", n, got, want)
+		}
+		if got, want := velo.LuhnChecksumUint(uint64(n)), validate.Var(uint64(n), "luhn_checksum") == nil; got != want {
+			t.Fatalf("uint64 %d: velo=%t playground=%t", uint64(n), got, want)
+		}
+	})
+}
+
 func FuzzSharedChecks(f *testing.F) {
-	for _, s := range append([]string{"", "abc123", "Émilie", "東京Ⅷ", "e\u0301", "+12.5", "True", "\xff", "api-velo.json", "secret<>.exe"}, append(formatSeeds, encodingSeeds...)...) {
+	for _, s := range append([]string{"", "abc123", "Émilie", "東京Ⅷ", "e\u0301", "+12.5", "True", "\xff", "api-velo.json", "secret<>.exe"}, slices.Concat(formatSeeds, encodingSeeds, identifierSeeds)...) {
 		f.Add(s)
 	}
 	f.Fuzz(checkPredicates)

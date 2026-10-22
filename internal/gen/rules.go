@@ -64,6 +64,10 @@ var stringRules = map[string]struct {
 	"base32": {"Base32", true}, "html": {"HTML", false}, "html_encoded": {"HTMLEncoded", false},
 	"url_encoded": {"URLEncoded", false}, "datauri": {"DataURI", false}, "multibyte": {"Multibyte", false},
 	"jwt": {"JWT", true}, "alphaspace": {"AlphaSpace", true}, "alphanumspace": {"AlphanumSpace", true},
+	"hexcolor": {"HexColor", true}, "rgb": {"RGB", true}, "rgba": {"RGBA", false}, "hsl": {"HSL", true},
+	"hsla": {"HSLA", false}, "cmyk": {"CMYK", true}, "mac": {"MAC", true}, "luhn_checksum": {"LuhnChecksum", true},
+	"credit_card": {"CreditCard", true}, "isbn": {"ISBN", true}, "isbn10": {"ISBN10", true}, "isbn13": {"ISBN13", true},
+	"issn": {"ISSN", true}, "ssn": {"SSN", true}, "ein": {"EIN", true}, "cve": {"CVE", false}, "cron": {"Cron", false},
 }
 
 // digestLengths maps each lowercase hexadecimal digest rule to its length.
@@ -182,6 +186,18 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 			return c.expr + " <= " + limit, nil
 		}
 		return c.expr + " >= -" + limit + " && " + c.expr + " <= " + limit, nil
+	case "luhn_checksum":
+		if c.kind == "string" {
+			break
+		}
+		if r.value != "" || !integerKind(c.kind) || c.kind == "time.Duration" {
+			return "", fmt.Errorf("luhn_checksum requires a string or integer and no argument")
+		}
+		// go-playground formats a negative integer with a sign, which fails.
+		if c.kind == "uint64" {
+			return "velo.LuhnChecksumUint(" + c.expr + ")", nil
+		}
+		return c.expr + " >= 0 && velo.LuhnChecksumUint(uint64(" + c.expr + "))", nil
 	case "finite":
 		if c.kind != "float64" || r.value != "" {
 			return "", fmt.Errorf("finite requires float64 and no argument")

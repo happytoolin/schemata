@@ -129,3 +129,18 @@ type Encodings struct {
 	Note     string `json:"note" velo:"excludesrune=☻" validate:"excludesrune=☻"`
 	Mode     string `json:"mode" velo:"eq_ignore_case=strict" validate:"eq_ignore_case=strict"`
 }
+
+// Identifiers shows color, checksum, and identifier rules. Each rule accepts
+// the same text as go-playground. luhn_checksum also accepts integers.
+type Identifiers struct {
+	Color    string `json:"color" velo:"hexcolor" validate:"hexcolor"`
+	Accent   string `json:"accent" velo:"omitempty,rgba" validate:"omitempty,rgba"`
+	Device   string `json:"device" velo:"omitempty,mac" validate:"omitempty,mac"`
+	Card     string `json:"card" velo:"omitempty,credit_card" validate:"omitempty,credit_card"`
+	Account  uint64 `json:"account" velo:"luhn_checksum" validate:"luhn_checksum"`
+	Ref      int32  `json:"ref" velo:"omitempty,luhn_checksum" validate:"omitempty,luhn_checksum"`
+	Book     string `json:"book" velo:"omitempty,isbn" validate:"omitempty,isbn"`
+	Journal  string `json:"journal" velo:"omitempty,issn" validate:"omitempty,issn"`
+	Vuln     string `json:"vuln" velo:"omitempty,cve" validate:"omitempty,cve"`
+	Schedule string `json:"schedule" velo:"cron" validate:"cron"`
+}
