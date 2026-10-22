@@ -280,3 +280,14 @@ func TestQuota(t *testing.T) {
 	model = Quota{Name: "pro"}
 	assertDurationModes(t, &model, []velo.Issue{{Path: "/used", Rule: "ltecsfield"}, {Path: "/members", Rule: "ltecsfield"}, {Path: "/active", Rule: "eqcsfield"}})
 }
+
+func TestPalette(t *testing.T) {
+	model := Palette{Color: "#fff", Accent: "abcd", Level: 5, Label: "a;b"}
+	assertDurationModes(t, &model, nil)
+
+	model = Palette{Color: "red", Accent: "abc", Level: 7, Label: "a,b|c"}
+	assertDurationModes(t, &model, []velo.Issue{
+		{Path: "/color", Rule: "rgb|rgba|hexcolor"}, {Path: "/accent", Rule: "hexcolor|len=4"}, {Path: "/level", Rule: "eq=1|lt=7"},
+		{Path: "/label", Rule: "excludesall"},
+	})
+}

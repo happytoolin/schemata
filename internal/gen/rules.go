@@ -3,6 +3,7 @@ package gen
 import (
 	"fmt"
 	"go/ast"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -17,21 +18,72 @@ func parseRules(tag string) ([]rule, error) {
 	var rules []rule
 	seen := map[string]bool{}
 	for text := range strings.SplitSeq(tag, ",") {
-		name, value, has := strings.Cut(text, "=")
-		if name == "" || strings.TrimSpace(text) != text || has && value == "" {
-			return nil, fmt.Errorf("invalid rule %q", text)
+		r, err := parseRule(text)
+		if err != nil {
+			return nil, err
 		}
-		if name == "dive" || name == "keys" || name == "endkeys" {
+		if r.name == "dive" || r.name == "keys" || r.name == "endkeys" {
 			clear(seen)
 		} else {
-			if seen[name] {
-				return nil, fmt.Errorf("duplicate rule %s", name)
+			if seen[r.name] {
+				return nil, fmt.Errorf("duplicate rule %s", r.name)
 			}
-			seen[name] = true
+			seen[r.name] = true
 		}
-		rules = append(rules, rule{name, value})
+		rules = append(rules, r)
 	}
 	return rules, nil
+}
+
+// argumentEscapes are the escapes that go-playground decodes in an argument
+// after it splits the tag, so an argument can contain a comma or a pipe.
+var argumentEscapes = strings.NewReplacer("0x2C", ",", "0x7C", "|")
+
+// parseRule reads one rule. "|" separates OR alternatives, except in an enum
+// rule, which uses it to separate its values.
+func parseRule(text string) (rule, error) {
+	name, value, has := strings.Cut(text, "=")
+	if name == "" || strings.TrimSpace(text) != text || has && value == "" {
+		return rule{}, fmt.Errorf("invalid rule %q", text)
+	}
+	if enumRule(name) {
+		return rule{name: name, value: value}, nil
+	}
+	if !strings.Contains(text, "|") {
+		return rule{name: name, value: argumentEscapes.Replace(value)}, nil
+	}
+	group := rule{name: text}
+	for alternative := range strings.SplitSeq(text, "|") {
+		name, value, has := strings.Cut(alternative, "=")
+		if name == "" || has && value == "" {
+			return rule{}, fmt.Errorf("invalid rule %q", text)
+		}
+		if omissionRule(name) || conditionalRule(name) || enumRule(name) || slices.Contains([]string{"dive", "keys", "endkeys", "required", "isdefault"}, name) {
+			return rule{}, fmt.Errorf("%s cannot be an OR alternative", name)
+		}
+		group.alternatives = append(group.alternatives, rule{name: name, value: argumentEscapes.Replace(value)})
+	}
+	return group, nil
+}
+
+func enumRule(name string) bool {
+	return name == "oneof" || name == "noneof" || name == "oneofci" || name == "noneofci"
+}
+
+// anyOf joins the conditions of OR alternatives. Each alternative has its
+// own bounds, because one passing alternative is enough.
+func (c *ruleContext) anyOf(g *generator, r rule) (string, error) {
+	var parts []string
+	for _, a := range r.alternatives {
+		alternative := *c
+		alternative.lower, alternative.upper = nil, nil
+		condition, err := alternative.condition(g, a)
+		if err != nil {
+			return "", err
+		}
+		parts = append(parts, "("+condition+")")
+	}
+	return strings.Join(parts, " || "), nil
 }
 
 func hasChecksBeforeDive(rules []rule) bool {
@@ -129,6 +181,9 @@ type ruleContext struct {
 }
 
 func (c *ruleContext) condition(g *generator, r rule) (string, error) {
+	if len(r.alternatives) > 0 {
+		return c.anyOf(g, r)
+	}
 	if conditionalRule(r.name) {
 		return g.conditionalCondition(r, c.typ, c.valueExpr, c.parent, c.parentExpr)
 	}
@@ -366,6 +421,7 @@ func (c *ruleContext) enum(g *generator, r rule) (string, error) {
 	}
 	var parts []string
 	for v := range strings.SplitSeq(r.value, "|") {
+		v = argumentEscapes.Replace(v)
 		switch {
 		case v == "":
 			return "", fmt.Errorf("empty enum alternative")

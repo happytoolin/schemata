@@ -400,9 +400,15 @@ String matching rules are case-sensitive, except `eq_ignore_case` and `ne_ignore
 | `containsrune=c`, `excludesrune=c` | Requires or forbids one Unicode character. The argument must be one valid character other than U+FFFD. |
 | `eq_ignore_case=text`, `ne_ignore_case=text` | Requires or forbids text that equals the argument under Unicode case folding, as `strings.EqualFold` compares. |
 
-String matching arguments must be nonempty literal tag text. Arguments cannot contain commas, and `oneof`, `noneof`, `oneofci`, and `noneofci` alternatives cannot contain `|`. There is no `0x2C` or `0x7C` parameter unescaping.
+String matching arguments must be nonempty tag text. As in go-playground, write a comma as `0x2C` and a pipe as `0x7C` in an argument. Velo decodes these escapes in every argument and in each `oneof`, `noneof`, `oneofci`, and `noneofci` alternative.
 
 See the [rule examples](examples/rules) for models that use these tags. Similar names do not imply full compatibility with go-playground/validator. For example, Velo's `required` rejects empty slices, and `AppendIssues` reports every failed rule on a field. See the [fixed contract differences](docs/upstream-matrix.md#fixed-contract-differences).
+
+### OR rules
+
+`|` joins rules into an OR group, as in go-playground. `velo:"rgb|rgba|len=10"` passes when one alternative passes. Each alternative is a rule with its usual argument, such as `eq=1|gte=5`. A failed group reports one issue. Its rule is the group text, such as `eq=1|gte=5`, which is also go-playground's tag.
+
+The enum rules are an exception: in `oneof=a|b`, `|` separates the values, so an enum rule cannot be an alternative. Omission controls, `required`, `isdefault`, the conditional rules, `dive`, `keys`, and `endkeys` cannot be alternatives either. Each alternative has its own bounds, so `min=5|max=3` is valid.
 
 ### Pointers and nested models
 
