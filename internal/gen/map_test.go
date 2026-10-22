@@ -53,7 +53,7 @@ func TestMapGenerationErrors(t *testing.T) {
 		}
 	}
 	for _, field := range []string{
-		"map[float64]string", "map[string]chan int", "map[string]**int", "map[string][2]string", "map[string]*[]int",
+		"map[float64]string", "map[string]chan int", "map[string]**int", "map[string][2]chan int", "map[string]*[]int",
 	} {
 		if _, err := generate([]byte("package fixture; type Input struct { Values "+field+" `velo:\"omitempty\"` }"), nil, "velo"); err == nil {
 			t.Fatalf("unsupported map type accepted: %s", field)

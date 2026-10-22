@@ -153,6 +153,16 @@ func (g *generator) conditionalPresence(typ ast.Expr, expr string, stack []strin
 		return expr + " != (time.Time{})", nil
 	case "slice", "map", "pointer":
 		return expr + " != nil", nil
+	case "array":
+		// An array is present when any element is present. The loop also
+		// supports elements that Go cannot compare with ==.
+		index := fmt.Sprintf("veloIndex%d", g.serial)
+		g.serial++
+		part, err := g.conditionalPresence(typ.(*ast.ArrayType).Elt, expr+"["+index+"]", stack)
+		if err != nil {
+			return "", err
+		}
+		return "func() bool { for " + index + " := range " + expr + " { if " + part + " { return true } }; return false }()", nil
 	}
 	name := kind(typ)
 	m, ok := g.models[name]
@@ -209,9 +219,12 @@ func (g *generator) conditionalValue(typ ast.Expr, expr, text string) (string, e
 			return "", fmt.Errorf("conditional boolean value must be true or false")
 		}
 		literal = text
-	case "int", "int64", "time.Duration", "slice", "map":
-		collection := kind(typ) == "slice" || kind(typ) == "map"
+	case "int", "int64", "time.Duration", "slice", "array", "map":
+		collection := collectionKind(kind(typ))
 		if collection && text == "nil" {
+			if kind(typ) == "array" {
+				return "", fmt.Errorf("an array is never nil")
+			}
 			return expr + " == nil", nil
 		}
 		value, err := strconv.ParseInt(text, 0, 64)
@@ -239,7 +252,7 @@ func (g *generator) conditionalValue(typ ast.Expr, expr, text string) (string, e
 		}
 		literal = strconv.FormatFloat(value, 'g', -1, 64)
 	default:
-		return "", fmt.Errorf("conditional equality needs a supported scalar, slice, or nil pointer")
+		return "", fmt.Errorf("conditional equality needs a supported scalar, slice, array, map, or nil pointer")
 	}
 	return guard + expr + " == " + literal, nil
 }

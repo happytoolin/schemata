@@ -41,3 +41,21 @@ type FieldTypes struct {
 type Counter struct {
 	Total uint64 `json:"total" velo:"min=1"`
 }
+
+// Pair is a named fixed array. Length rules compare its fixed length.
+type Pair [2]string
+
+// Point is an array element with its own rules.
+type Point struct {
+	X int16 `json:"x" velo:"min=0"`
+}
+
+// Arrays shows rules on fixed arrays. An array is present when any element
+// is nonzero.
+type Arrays struct {
+	Codes  Pair      `json:"codes" velo:"omitempty,unique,dive,len=2"`
+	Color  [3]uint16 `json:"color" velo:"required,len=3,dive,max=255"`
+	Points [2]Point  `json:"points" velo:"dive"`
+	Backup [2]*Role  `json:"backup" velo:"dive,omitnil,oneof=admin|member"`
+	Label  string    `json:"label" velo:"required_with=Codes"`
+}

@@ -26,9 +26,7 @@ func (g *generator) mapValueType(t ast.Expr, stack []string) error {
 	case *ast.MapType:
 		return g.mapTypes(t, stack)
 	case *ast.ArrayType:
-		if t.Len == nil {
-			return g.mapValueType(t.Elt, stack)
-		}
+		return g.mapValueType(t.Elt, stack)
 	case *ast.StarExpr:
 		if scalarKind(kind(t.X)) {
 			return nil
@@ -103,7 +101,7 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 	cache := fmt.Sprintf("veloPath%d", g.serial)
 	g.serial++
 	valueKind := kind(t.Value)
-	skipValue := keyOnly && (scalarKind(valueKind) || valueKind == "slice" || valueKind == "map" || valueKind == "any")
+	skipValue := keyOnly && (scalarKind(valueKind) || collectionKind(valueKind) || valueKind == "any")
 	entries := g.mode != "Check" && !skipValue && g.smallMapValue(t.Value)
 	if g.mode == "Check" && !skipValue {
 		g.line("for %s, %s := range %s {", key, value, expr)

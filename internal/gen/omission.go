@@ -1,14 +1,21 @@
 package gen
 
-import "fmt"
+import (
+	"fmt"
+	"go/ast"
+)
 
 func omissionRule(name string) bool {
 	return name == "omitempty" || name == "omitzero" || name == "omitnil"
 }
 
-func omissionCondition(rule, kind, expr, pointer string) (string, error) {
+func (g *generator) omissionCondition(rule string, typ ast.Expr, kind, expr, pointer string) (string, error) {
 	if pointer != "" && rule != "omitzero" {
 		return pointer + " != nil", nil
+	}
+	// An array is never nil. go-playground skips it when every element is zero.
+	if kind == "array" && rule != "omitnil" {
+		return g.conditionalPresence(typ, expr, nil)
 	}
 	if kind == "slice" || kind == "map" {
 		if rule == "omitzero" {

@@ -34,7 +34,7 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 	switch n.Kind {
 	case "string", "int", "int8", "int16", "int32", "int64", "uint", "uint8", "uint16", "uint32", "uint64", "float32", "float64", "bool":
 		return value{n.Kind, n.Kind + "(" + n.Literal + ")"}, nil
-	case "ptr", "pointer", "slice":
+	case "ptr", "pointer", "slice", "array":
 		if n.Element == nil {
 			return value{}, fmt.Errorf("missing element type")
 		}
@@ -43,13 +43,17 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 			return value{}, err
 		}
 		kind := "*" + e.kind
-		if n.Kind == "slice" {
+		switch n.Kind {
+		case "slice":
 			kind = "[]" + e.kind
+		case "array":
+			// The capture records every element, so its count is the length.
+			kind = "[" + strconv.Itoa(len(n.Elements)) + "]" + e.kind
 		}
 		if n.Nil {
 			return value{kind, "(" + kind + ")(nil)"}, nil
 		}
-		if n.Kind != "slice" {
+		if n.Kind == "ptr" || n.Kind == "pointer" {
 			return value{kind, "new(" + e.expr + ")"}, nil
 		}
 		var values []string

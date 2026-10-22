@@ -186,11 +186,7 @@ func (g *generator) resolve(name string) (ast.Expr, error) {
 		if _, ok := g.models[u.Name]; ok {
 			return u, nil
 		}
-	case *ast.ArrayType:
-		if u.Len == nil {
-			return u, nil
-		}
-	case *ast.MapType:
+	case *ast.ArrayType, *ast.MapType:
 		return u, nil
 	}
 	return nil, fmt.Errorf("named type %s has an unsupported underlying type", name)

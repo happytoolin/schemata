@@ -43,8 +43,8 @@ SCOPES = {
     "gtefield": "Same-type numeric, duration or time siblings. No string length comparison.",
     "ltfield": "Same-type numeric, duration or time siblings. No string length comparison.",
     "ltefield": "Same-type numeric, duration or time siblings. No string length comparison.",
-    "unique": "Supported scalar slices; maps with scalar or scalar-pointer values. Pointer values are dereferenced; nil is distinct from zero. No dynamic values, arrays or unique=Field.",
-    "dive": "Slices and typed maps, including nested structs and pointers. Map keys use keys/endkeys. No array or dynamic-value assertions.",
+    "unique": "Supported scalar slices and arrays; maps with scalar or scalar-pointer values. Pointer values are dereferenced; nil is distinct from zero. No dynamic values or unique=Field.",
+    "dive": "Slices, fixed arrays and typed maps, including nested structs and pointers. Map keys use keys/endkeys. No dynamic-value assertions.",
     "keys": "Map key rules directly after dive; matching endkeys required. Keys: string, int, int64, time.Duration or bool.",
     "endkeys": "Ends map key rules. Value rules follow; key-only struct values still use their own tags.",
     "-": "Skips a field. No validation work is done for that field.",
@@ -62,11 +62,11 @@ SCOPES = {
     "ascii_alnum": "Velo ASCII letters/digits rule; empty input passes.",
     "slug": "Velo lowercase ASCII letters/digits with single internal hyphens.",
     "finite": "Velo float64 finiteness rule.",
-    "omitempty": "Zero scalars/times or nil slices/maps/pointers skip later checks. Non-nil scalar/time pointers and empty non-nil slices/maps stay present. No ordinary value structs.",
-    "omitzero": "Zero scalars/times, nil/zero scalar/time pointers and empty slices/maps skip later checks. No ordinary value structs or struct pointers.",
+    "omitempty": "Zero scalars/times/arrays or nil slices/maps/pointers skip later checks. Non-nil scalar/time pointers and empty non-nil slices/maps stay present. No ordinary value structs.",
+    "omitzero": "Zero scalars/times/arrays, nil/zero scalar/time pointers and empty slices/maps skip later checks. No ordinary value structs or struct pointers.",
     "omitnil": "Nil slices/maps/pointers skip later checks. Value scalars and value structs are unchanged.",
 }
-SCOPES.update({name: "Conditional presence on supported scalars, times, pointers, slices, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present. No map index paths or arrays."
+SCOPES.update({name: "Conditional presence on supported scalars, times, pointers, slices, arrays, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present; an array with any present element is present. No map index paths."
                for name in CONDITIONALS})
 SCOPES["excluded_without"] += " One sibling field only."
 SCOPES["skip_unless"] += " Same presence check as required_if; later rules still run."
@@ -130,8 +130,6 @@ def feature_blocker(reason):
         return "time.Time"
     if "unsupported kind: map" in reason:
         return "Maps and map traversal"
-    if "unsupported kind: array" in reason:
-        return "Fixed arrays"
     if "unsupported map key type" in reason:
         return "Additional map key types"
     if "nil interface" in reason or "unsupported field type any" in reason or "unique requires scalar or scalar-pointer map values" in reason:

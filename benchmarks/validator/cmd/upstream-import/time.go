@@ -25,7 +25,7 @@ func clockTimeNode(n capturedNode, tag string) bool {
 				return true
 			}
 		}
-	case "slice", "map":
+	case "slice", "array", "map":
 		parts := strings.Split(tag, ",")
 		index := slices.Index(parts, "dive")
 		if index >= 0 && n.Element != nil {
