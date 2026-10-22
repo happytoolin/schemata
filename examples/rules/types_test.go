@@ -180,3 +180,24 @@ func TestEncodings(t *testing.T) {
 		{Path: "/mode", Rule: "eq_ignore_case"},
 	})
 }
+
+func TestIdentifiers(t *testing.T) {
+	model := Identifiers{
+		Color: "#1e90ff", Accent: "rgba(30, 144, 255, 0.5)", Device: "00:00:5e:00:53:01", Card: "4111 1111 1111 1111",
+		Account: 79927398713, Ref: 18, Book: "978-0-306-40615-7", Journal: "0378-5955", Vuln: "CVE-2021-44228",
+		Schedule: "*/5 * * * *",
+	}
+	assertDurationModes(t, &model, nil)
+
+	model = Identifiers{
+		Color: "1e90ff", Accent: "rgba(30,144,255)", Device: "00:00:5e:00:53", Card: "4111111111111112",
+		Account: 79927398710, Ref: -18, Book: "9780306406158", Journal: "0378-5956", Vuln: "CVE-2021-0000",
+		Schedule: "@every",
+	}
+	assertDurationModes(t, &model, []velo.Issue{
+		{Path: "/color", Rule: "hexcolor"}, {Path: "/accent", Rule: "rgba"}, {Path: "/device", Rule: "mac"},
+		{Path: "/card", Rule: "credit_card"}, {Path: "/account", Rule: "luhn_checksum"}, {Path: "/ref", Rule: "luhn_checksum"},
+		{Path: "/book", Rule: "isbn"}, {Path: "/journal", Rule: "issn"}, {Path: "/vuln", Rule: "cve"},
+		{Path: "/schedule", Rule: "cron"},
+	})
+}

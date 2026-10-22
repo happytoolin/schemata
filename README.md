@@ -243,6 +243,19 @@ These exported functions can be called directly, without tags or generation. In 
 | `velo.JWT` | `jwt` | Three dot-separated parts of URL-safe base64 characters without padding. The first two parts are nonempty. The token is not decoded or verified. |
 | `velo.LowerHex` | `md4`, `md5`, `ripemd128`, `tiger128`, `ripemd160`, `tiger160`, `tiger192`, `sha256`, `sha384`, `sha512`, `mongodb` | Exactly n lowercase hex digits: 32 for the 128-bit digests, 40 for the 160-bit digests, 48 for `tiger192`, 64, 96, or 128 for SHA-2, and 24 for a MongoDB ObjectID. |
 | `velo.AlphaSpace`, `velo.AlphanumSpace` | `alphaspace`, `alphanumspace` | One or more ASCII letters and spaces, or ASCII letters, digits, and spaces. |
+| `velo.HexColor` | `hexcolor` | `#` and 3, 4, 6, or 8 hex digits. |
+| `velo.RGB`, `velo.RGBA` | `rgb`, `rgba` | `rgb()` with three numbers from 0 to 255, or three percentages from 0% to 255%. `rgba()` adds an alpha value: 0, 1, or 0 followed by any one character and digits 1–9, such as `0.5`. Spaces are allowed around the values. |
+| `velo.HSL`, `velo.HSLA` | `hsl`, `hsla` | `hsl()` with a hue from 0 to 360 and two percentages from 0% to 100%. `hsla()` adds the `rgba` alpha value. |
+| `velo.CMYK` | `cmyk` | `cmyk()` with four percentages from 0% to 100%. Spaces are allowed only around the commas. |
+| `velo.MAC` | `mac` | Input that `net.ParseMAC` accepts in Go 1.27: 6, 8, or 20 bytes as hex pairs separated by colons or hyphens, as four-digit groups separated by dots, or as hex digits with no separator. |
+| `velo.LuhnChecksum`, `velo.LuhnChecksumUint` | `luhn_checksum` | Two or more ASCII digits with a valid Luhn check digit. The tag also applies to integers; negative integers fail. |
+| `velo.CreditCard` | `credit_card` | 12–19 ASCII digits with a valid Luhn check digit. Single spaces can separate groups of three or more digits. Card networks are not checked. |
+| `velo.ISBN`, `velo.ISBN10`, `velo.ISBN13` | `isbn`, `isbn10`, `isbn13` | ISBN-10 or ISBN-13 with a valid check character. As in go-playground, the first three hyphens and spaces (four for ISBN-13) are removed before the check. ISBN-13 starts with 978 or 979. |
+| `velo.ISSN` | `issn` | `NNNN-NNNC` with a valid check character. C is a digit or `X`. |
+| `velo.SSN` | `ssn` | A US Social Security number such as `123-45-6789`. Each separator is a hyphen or a space. Group `00` and serial `0000` fail. The area number is not checked. |
+| `velo.EIN` | `ein` | A US Employer Identification Number such as `12-3456789`. |
+| `velo.CVE` | `cve` | `CVE-YYYY-NNNN` with year 1999 or 2000–2999. As go-playground's pattern allows, a sequence that starts with 0 can contain one character that is not a digit, such as `CVE-2020-0a12`. |
+| `velo.Cron` | `cron` | A macro such as `@daily`, `@every` with a duration such as `1h30m`, or 5–7 space-separated fields. Only field characters are checked, not values or ranges. |
 
 Unicode character checks reject combining marks and invalid UTF-8. They do not normalize text. `Numeric` checks syntax without limiting magnitude; it rejects whitespace, exponents, `.5`, `1.`, NaN, and infinity. `Slug` has no implicit length limit. Email and URL checks do not verify a mailbox or make network requests. These helpers do not implement JSON Schema's `format` vocabulary.
 
@@ -340,12 +353,14 @@ These rules apply to strings, including non-nil string pointers. The [helper tab
 | Text representations | `hex`, `slug`, `number`, `numeric`, `boolean` |
 | Encodings | `base64`, `base64url`, `base64rawurl`, `base32`, `url_encoded`, `html`, `html_encoded`, `datauri`, `jwt` |
 | Digests and object IDs | `md4`, `md5`, `ripemd128`, `ripemd160`, `tiger128`, `tiger160`, `tiger192`, `sha256`, `sha384`, `sha512`, `mongodb` |
+| Colors | `hexcolor`, `rgb`, `rgba`, `hsl`, `hsla`, `cmyk` |
+| Checksums and identifiers | `luhn_checksum`, `credit_card`, `isbn`, `isbn10`, `isbn13`, `issn`, `ssn`, `ein`, `cve`, `mac`, `cron` |
 | Case | `lowercase`, `uppercase` |
 | Identifiers and dates | `uuid`, `uuid_rfc4122`, `uuid3`, `uuid3_rfc4122`, `uuid4`, `uuid5`, `uuid5_rfc4122`, `ulid`, `semver`, `json`, `date`, `datetime` |
 | Addresses | `email`, `url`, `https_url`, `http_url`, `uri`, `hostname`, `hostname_rfc1123`, `fqdn`, `e164`, `ip`, `ipv4`, `ipv6`, `cidr`, `cidrv4`, `cidrv6` |
 | Geography | `latitude`, `longitude` |
 
-`latitude` and `longitude` also apply to integers and floats. They check -90 to 90, or -180 to 180; NaN fails. `port` applies to integers and requires 1 to 65535. go-playground rejects these values in the same way. These rules match go-playground for every string: the format rules from `url` to `longitude`, the encoding and digest rules, `alphaspace`, `alphanumspace`, and `multibyte`. `uuid4` and `http_url` keep Velo's own contracts.
+`latitude` and `longitude` also apply to integers and floats. They check -90 to 90, or -180 to 180; NaN fails. `port` applies to integers and requires 1 to 65535. `luhn_checksum` also applies to integers. go-playground rejects these values in the same way. These rules match go-playground for every string: the format rules from `url` to `longitude`, the encoding, digest, color, checksum, and identifier rules, `alphaspace`, `alphanumspace`, and `multibyte`. `uuid4` and `http_url` keep Velo's own contracts.
 
 String matching rules are case-sensitive, except `eq_ignore_case` and `ne_ignore_case`:
 

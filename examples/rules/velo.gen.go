@@ -5125,6 +5125,221 @@ func (v *Formats) DecodeJSON(body []byte) error {
 }
 
 // Check reports whether every rule passes.
+func (v *Identifiers) Check() bool {
+	if v == nil {
+		return false
+	}
+	if !(velo.HexColor(v.Color)) {
+		return false
+	}
+	if v.Accent != "" {
+		if !(velo.RGBA(v.Accent)) {
+			return false
+		}
+	}
+	if v.Device != "" {
+		if !(velo.MAC(v.Device)) {
+			return false
+		}
+	}
+	if v.Card != "" {
+		if !(velo.CreditCard(v.Card)) {
+			return false
+		}
+	}
+	if !(velo.LuhnChecksumUint(v.Account)) {
+		return false
+	}
+	if int64(v.Ref) != 0 {
+		if !(int64(v.Ref) >= 0 && velo.LuhnChecksumUint(uint64(int64(v.Ref)))) {
+			return false
+		}
+	}
+	if v.Book != "" {
+		if !(velo.ISBN(v.Book)) {
+			return false
+		}
+	}
+	if v.Journal != "" {
+		if !(velo.ISSN(v.Journal)) {
+			return false
+		}
+	}
+	if v.Vuln != "" {
+		if !(velo.CVE(v.Vuln)) {
+			return false
+		}
+	}
+	if !(velo.Cron(v.Schedule)) {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *Identifiers) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	if !(velo.HexColor(v.Color)) {
+		return velo.Issue{Path: "/color", Rule: "hexcolor"}
+	}
+	if v.Accent != "" {
+		if !(velo.RGBA(v.Accent)) {
+			return velo.Issue{Path: "/accent", Rule: "rgba"}
+		}
+	}
+	if v.Device != "" {
+		if !(velo.MAC(v.Device)) {
+			return velo.Issue{Path: "/device", Rule: "mac"}
+		}
+	}
+	if v.Card != "" {
+		if !(velo.CreditCard(v.Card)) {
+			return velo.Issue{Path: "/card", Rule: "credit_card"}
+		}
+	}
+	if !(velo.LuhnChecksumUint(v.Account)) {
+		return velo.Issue{Path: "/account", Rule: "luhn_checksum"}
+	}
+	if int64(v.Ref) != 0 {
+		if !(int64(v.Ref) >= 0 && velo.LuhnChecksumUint(uint64(int64(v.Ref)))) {
+			return velo.Issue{Path: "/ref", Rule: "luhn_checksum"}
+		}
+	}
+	if v.Book != "" {
+		if !(velo.ISBN(v.Book)) {
+			return velo.Issue{Path: "/book", Rule: "isbn"}
+		}
+	}
+	if v.Journal != "" {
+		if !(velo.ISSN(v.Journal)) {
+			return velo.Issue{Path: "/journal", Rule: "issn"}
+		}
+	}
+	if v.Vuln != "" {
+		if !(velo.CVE(v.Vuln)) {
+			return velo.Issue{Path: "/vuln", Rule: "cve"}
+		}
+	}
+	if !(velo.Cron(v.Schedule)) {
+		return velo.Issue{Path: "/schedule", Rule: "cron"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *Identifiers) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *Identifiers) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	if !(velo.HexColor(v.Color)) {
+		dst = append(dst, velo.Issue{Path: "/color", Rule: "hexcolor"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if v.Accent != "" {
+		if !(velo.RGBA(v.Accent)) {
+			dst = append(dst, velo.Issue{Path: "/accent", Rule: "rgba"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if v.Device != "" {
+		if !(velo.MAC(v.Device)) {
+			dst = append(dst, velo.Issue{Path: "/device", Rule: "mac"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if v.Card != "" {
+		if !(velo.CreditCard(v.Card)) {
+			dst = append(dst, velo.Issue{Path: "/card", Rule: "credit_card"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if !(velo.LuhnChecksumUint(v.Account)) {
+		dst = append(dst, velo.Issue{Path: "/account", Rule: "luhn_checksum"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if int64(v.Ref) != 0 {
+		if !(int64(v.Ref) >= 0 && velo.LuhnChecksumUint(uint64(int64(v.Ref)))) {
+			dst = append(dst, velo.Issue{Path: "/ref", Rule: "luhn_checksum"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if v.Book != "" {
+		if !(velo.ISBN(v.Book)) {
+			dst = append(dst, velo.Issue{Path: "/book", Rule: "isbn"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if v.Journal != "" {
+		if !(velo.ISSN(v.Journal)) {
+			dst = append(dst, velo.Issue{Path: "/journal", Rule: "issn"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if v.Vuln != "" {
+		if !(velo.CVE(v.Vuln)) {
+			dst = append(dst, velo.Issue{Path: "/vuln", Rule: "cve"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if !(velo.Cron(v.Schedule)) {
+		dst = append(dst, velo.Issue{Path: "/schedule", Rule: "cron"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Identifiers) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = Identifiers{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+
+// Check reports whether every rule passes.
 func (v *MapBoolKeys) Check() bool {
 	if v == nil {
 		return false
