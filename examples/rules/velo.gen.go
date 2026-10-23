@@ -403,10 +403,10 @@ func (v *Batch) Check() bool {
 		if !(strings.ContainsAny(v.Entries[veloIndex25].ContainsAny, "abc")) {
 			return false
 		}
-		if !(!strings.Contains(v.Entries[veloIndex25].Excludes, "secret")) {
+		if strings.Contains(v.Entries[veloIndex25].Excludes, "secret") {
 			return false
 		}
-		if !(!strings.ContainsAny(v.Entries[veloIndex25].ExcludesAll, "<>")) {
+		if strings.ContainsAny(v.Entries[veloIndex25].ExcludesAll, "<>") {
 			return false
 		}
 		if !(strings.HasPrefix(v.Entries[veloIndex25].Starts, "api-")) {
@@ -415,10 +415,10 @@ func (v *Batch) Check() bool {
 		if !(strings.HasSuffix(v.Entries[veloIndex25].Ends, ".json")) {
 			return false
 		}
-		if !(!strings.HasPrefix(v.Entries[veloIndex25].StartsNot, "tmp-")) {
+		if strings.HasPrefix(v.Entries[veloIndex25].StartsNot, "tmp-") {
 			return false
 		}
-		if !(!strings.HasSuffix(v.Entries[veloIndex25].EndsNot, ".exe")) {
+		if strings.HasSuffix(v.Entries[veloIndex25].EndsNot, ".exe") {
 			return false
 		}
 	}
@@ -442,10 +442,10 @@ func (v *Batch) Validate() error {
 		if !(strings.ContainsAny(v.Entries[veloIndex27].ContainsAny, "abc")) {
 			return velo.Issue{Path: "/entries" + "/" + strconv.Itoa(veloIndex27) + "/contains_any", Rule: "containsany"}
 		}
-		if !(!strings.Contains(v.Entries[veloIndex27].Excludes, "secret")) {
+		if strings.Contains(v.Entries[veloIndex27].Excludes, "secret") {
 			return velo.Issue{Path: "/entries" + "/" + strconv.Itoa(veloIndex27) + "/excludes", Rule: "excludes"}
 		}
-		if !(!strings.ContainsAny(v.Entries[veloIndex27].ExcludesAll, "<>")) {
+		if strings.ContainsAny(v.Entries[veloIndex27].ExcludesAll, "<>") {
 			return velo.Issue{Path: "/entries" + "/" + strconv.Itoa(veloIndex27) + "/excludes_all", Rule: "excludesall"}
 		}
 		if !(strings.HasPrefix(v.Entries[veloIndex27].Starts, "api-")) {
@@ -454,10 +454,10 @@ func (v *Batch) Validate() error {
 		if !(strings.HasSuffix(v.Entries[veloIndex27].Ends, ".json")) {
 			return velo.Issue{Path: "/entries" + "/" + strconv.Itoa(veloIndex27) + "/ends", Rule: "endswith"}
 		}
-		if !(!strings.HasPrefix(v.Entries[veloIndex27].StartsNot, "tmp-")) {
+		if strings.HasPrefix(v.Entries[veloIndex27].StartsNot, "tmp-") {
 			return velo.Issue{Path: "/entries" + "/" + strconv.Itoa(veloIndex27) + "/starts_not", Rule: "startsnotwith"}
 		}
-		if !(!strings.HasSuffix(v.Entries[veloIndex27].EndsNot, ".exe")) {
+		if strings.HasSuffix(v.Entries[veloIndex27].EndsNot, ".exe") {
 			return velo.Issue{Path: "/entries" + "/" + strconv.Itoa(veloIndex27) + "/ends_not", Rule: "endsnotwith"}
 		}
 	}
@@ -504,13 +504,13 @@ func (v *Batch) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				return dst
 			}
 		}
-		if !(!strings.Contains(v.Entries[veloIndex29].Excludes, "secret")) {
+		if strings.Contains(v.Entries[veloIndex29].Excludes, "secret") {
 			dst = append(dst, velo.Issue{Path: "/entries" + "/" + strconv.Itoa(veloIndex29) + "/excludes", Rule: "excludes"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
-		if !(!strings.ContainsAny(v.Entries[veloIndex29].ExcludesAll, "<>")) {
+		if strings.ContainsAny(v.Entries[veloIndex29].ExcludesAll, "<>") {
 			dst = append(dst, velo.Issue{Path: "/entries" + "/" + strconv.Itoa(veloIndex29) + "/excludes_all", Rule: "excludesall"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
@@ -528,13 +528,13 @@ func (v *Batch) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				return dst
 			}
 		}
-		if !(!strings.HasPrefix(v.Entries[veloIndex29].StartsNot, "tmp-")) {
+		if strings.HasPrefix(v.Entries[veloIndex29].StartsNot, "tmp-") {
 			dst = append(dst, velo.Issue{Path: "/entries" + "/" + strconv.Itoa(veloIndex29) + "/starts_not", Rule: "startsnotwith"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
-		if !(!strings.HasSuffix(v.Entries[veloIndex29].EndsNot, ".exe")) {
+		if strings.HasSuffix(v.Entries[veloIndex29].EndsNot, ".exe") {
 			dst = append(dst, velo.Issue{Path: "/entries" + "/" + strconv.Itoa(veloIndex29) + "/ends_not", Rule: "endsnotwith"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
@@ -1946,7 +1946,7 @@ func (v *ConditionalPath) Check() bool {
 	if !(!((v.Parent != nil) && (v.Parent.Text != nil && (*v.Parent.Text) == "red green")) || (v.Value != "")) {
 		return false
 	}
-	if !(!(!((v.Parent != nil) && (v.Parent.Pointer != nil))) || (v.Value != "")) {
+	if !(((v.Parent != nil) && (v.Parent.Pointer != nil)) || (v.Value != "")) {
 		return false
 	}
 	return true
@@ -1960,7 +1960,7 @@ func (v *ConditionalPath) Validate() error {
 	if !(!((v.Parent != nil) && (v.Parent.Text != nil && (*v.Parent.Text) == "red green")) || (v.Value != "")) {
 		return velo.Issue{Path: "/value", Rule: "required_if"}
 	}
-	if !(!(!((v.Parent != nil) && (v.Parent.Pointer != nil))) || (v.Value != "")) {
+	if !(((v.Parent != nil) && (v.Parent.Pointer != nil)) || (v.Value != "")) {
 		return velo.Issue{Path: "/value", Rule: "required_without"}
 	}
 	return nil
@@ -1991,7 +1991,7 @@ func (v *ConditionalPath) AppendIssues(dst []velo.Issue, limit int) []velo.Issue
 			return dst
 		}
 	}
-	if !(!(!((v.Parent != nil) && (v.Parent.Pointer != nil))) || (v.Value != "")) {
+	if !(((v.Parent != nil) && (v.Parent.Pointer != nil)) || (v.Value != "")) {
 		dst = append(dst, velo.Issue{Path: "/value", Rule: "required_without"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
@@ -2097,7 +2097,7 @@ func (v *ConditionalRules) Check() bool {
 	if !(!((v.Mode != "") && (v.Enabled)) || (!(v.ExcludedWithAll != nil))) {
 		return false
 	}
-	if !(!(!(v.Mode != "")) || (!(v.ExcludedWithout != nil))) {
+	if !((v.Mode != "") || (!(v.ExcludedWithout != nil))) {
 		return false
 	}
 	if !(!((!(v.Mode != "")) && (!(v.Enabled))) || (!(v.ExcludedWithoutAll != nil))) {
@@ -2144,7 +2144,7 @@ func (v *ConditionalRules) Validate() error {
 	if !(!((v.Mode != "") && (v.Enabled)) || (!(v.ExcludedWithAll != nil))) {
 		return velo.Issue{Path: "/excluded_with_all", Rule: "excluded_with_all"}
 	}
-	if !(!(!(v.Mode != "")) || (!(v.ExcludedWithout != nil))) {
+	if !((v.Mode != "") || (!(v.ExcludedWithout != nil))) {
 		return velo.Issue{Path: "/excluded_without", Rule: "excluded_without"}
 	}
 	if !(!((!(v.Mode != "")) && (!(v.Enabled))) || (!(v.ExcludedWithoutAll != nil))) {
@@ -2235,7 +2235,7 @@ func (v *ConditionalRules) AppendIssues(dst []velo.Issue, limit int) []velo.Issu
 			return dst
 		}
 	}
-	if !(!(!(v.Mode != "")) || (!(v.ExcludedWithout != nil))) {
+	if !((v.Mode != "") || (!(v.ExcludedWithout != nil))) {
 		dst = append(dst, velo.Issue{Path: "/excluded_without", Rule: "excluded_without"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
@@ -2869,10 +2869,10 @@ func (v *Content) Check() bool {
 	if !(strings.ContainsAny(v.ContainsAny, "abc")) {
 		return false
 	}
-	if !(!strings.Contains(v.Excludes, "secret")) {
+	if strings.Contains(v.Excludes, "secret") {
 		return false
 	}
-	if !(!strings.ContainsAny(v.ExcludesAll, "<>")) {
+	if strings.ContainsAny(v.ExcludesAll, "<>") {
 		return false
 	}
 	if !(strings.HasPrefix(v.Starts, "api-")) {
@@ -2881,10 +2881,10 @@ func (v *Content) Check() bool {
 	if !(strings.HasSuffix(v.Ends, ".json")) {
 		return false
 	}
-	if !(!strings.HasPrefix(v.StartsNot, "tmp-")) {
+	if strings.HasPrefix(v.StartsNot, "tmp-") {
 		return false
 	}
-	if !(!strings.HasSuffix(v.EndsNot, ".exe")) {
+	if strings.HasSuffix(v.EndsNot, ".exe") {
 		return false
 	}
 	return true
@@ -2901,10 +2901,10 @@ func (v *Content) Validate() error {
 	if !(strings.ContainsAny(v.ContainsAny, "abc")) {
 		return velo.Issue{Path: "/contains_any", Rule: "containsany"}
 	}
-	if !(!strings.Contains(v.Excludes, "secret")) {
+	if strings.Contains(v.Excludes, "secret") {
 		return velo.Issue{Path: "/excludes", Rule: "excludes"}
 	}
-	if !(!strings.ContainsAny(v.ExcludesAll, "<>")) {
+	if strings.ContainsAny(v.ExcludesAll, "<>") {
 		return velo.Issue{Path: "/excludes_all", Rule: "excludesall"}
 	}
 	if !(strings.HasPrefix(v.Starts, "api-")) {
@@ -2913,10 +2913,10 @@ func (v *Content) Validate() error {
 	if !(strings.HasSuffix(v.Ends, ".json")) {
 		return velo.Issue{Path: "/ends", Rule: "endswith"}
 	}
-	if !(!strings.HasPrefix(v.StartsNot, "tmp-")) {
+	if strings.HasPrefix(v.StartsNot, "tmp-") {
 		return velo.Issue{Path: "/starts_not", Rule: "startsnotwith"}
 	}
-	if !(!strings.HasSuffix(v.EndsNot, ".exe")) {
+	if strings.HasSuffix(v.EndsNot, ".exe") {
 		return velo.Issue{Path: "/ends_not", Rule: "endsnotwith"}
 	}
 	return nil
@@ -2953,13 +2953,13 @@ func (v *Content) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
-	if !(!strings.Contains(v.Excludes, "secret")) {
+	if strings.Contains(v.Excludes, "secret") {
 		dst = append(dst, velo.Issue{Path: "/excludes", Rule: "excludes"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
-	if !(!strings.ContainsAny(v.ExcludesAll, "<>")) {
+	if strings.ContainsAny(v.ExcludesAll, "<>") {
 		dst = append(dst, velo.Issue{Path: "/excludes_all", Rule: "excludesall"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
@@ -2977,13 +2977,13 @@ func (v *Content) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
-	if !(!strings.HasPrefix(v.StartsNot, "tmp-")) {
+	if strings.HasPrefix(v.StartsNot, "tmp-") {
 		dst = append(dst, velo.Issue{Path: "/starts_not", Rule: "startsnotwith"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
-	if !(!strings.HasSuffix(v.EndsNot, ".exe")) {
+	if strings.HasSuffix(v.EndsNot, ".exe") {
 		dst = append(dst, velo.Issue{Path: "/ends_not", Rule: "endsnotwith"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
@@ -3945,7 +3945,7 @@ func (v *Encodings) Check() bool {
 	if !(veloLength48 >= 0 && veloLength48 <= 20) {
 		return false
 	}
-	if !(!strings.Contains(v.Note, "☻")) {
+	if strings.Contains(v.Note, "☻") {
 		return false
 	}
 	if !(strings.EqualFold(v.Mode, "strict")) {
@@ -3993,7 +3993,7 @@ func (v *Encodings) Validate() error {
 	if !(veloLength49 >= 0 && veloLength49 <= 20) {
 		return velo.Issue{Path: "/name", Rule: "max"}
 	}
-	if !(!strings.Contains(v.Note, "☻")) {
+	if strings.Contains(v.Note, "☻") {
 		return velo.Issue{Path: "/note", Rule: "excludesrune"}
 	}
 	if !(strings.EqualFold(v.Mode, "strict")) {
@@ -4082,7 +4082,7 @@ func (v *Encodings) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
-	if !(!strings.Contains(v.Note, "☻")) {
+	if strings.Contains(v.Note, "☻") {
 		dst = append(dst, velo.Issue{Path: "/note", Rule: "excludesrune"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
@@ -4706,7 +4706,7 @@ func (v *Enums) Check() bool {
 	if !(uint64(v.Status) == 200 || uint64(v.Status) == 404) {
 		return false
 	}
-	if !(!(int64(v.Delta) == -1 || int64(v.Delta) == 0)) {
+	if int64(v.Delta) == -1 || int64(v.Delta) == 0 {
 		return false
 	}
 	if !(uint64(v.Level) == 1 || uint64(v.Level) == 2) {
@@ -4715,7 +4715,7 @@ func (v *Enums) Check() bool {
 	if !(strings.EqualFold(v.Color, "red") || strings.EqualFold(v.Color, "green")) {
 		return false
 	}
-	if !(!(strings.EqualFold(v.Name, "admin") || strings.EqualFold(v.Name, "root"))) {
+	if strings.EqualFold(v.Name, "admin") || strings.EqualFold(v.Name, "root") {
 		return false
 	}
 	return true
@@ -4729,7 +4729,7 @@ func (v *Enums) Validate() error {
 	if !(uint64(v.Status) == 200 || uint64(v.Status) == 404) {
 		return velo.Issue{Path: "/status", Rule: "oneof"}
 	}
-	if !(!(int64(v.Delta) == -1 || int64(v.Delta) == 0)) {
+	if int64(v.Delta) == -1 || int64(v.Delta) == 0 {
 		return velo.Issue{Path: "/delta", Rule: "noneof"}
 	}
 	if !(uint64(v.Level) == 1 || uint64(v.Level) == 2) {
@@ -4738,7 +4738,7 @@ func (v *Enums) Validate() error {
 	if !(strings.EqualFold(v.Color, "red") || strings.EqualFold(v.Color, "green")) {
 		return velo.Issue{Path: "/color", Rule: "oneofci"}
 	}
-	if !(!(strings.EqualFold(v.Name, "admin") || strings.EqualFold(v.Name, "root"))) {
+	if strings.EqualFold(v.Name, "admin") || strings.EqualFold(v.Name, "root") {
 		return velo.Issue{Path: "/name", Rule: "noneofci"}
 	}
 	return nil
@@ -4769,7 +4769,7 @@ func (v *Enums) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
-	if !(!(int64(v.Delta) == -1 || int64(v.Delta) == 0)) {
+	if int64(v.Delta) == -1 || int64(v.Delta) == 0 {
 		dst = append(dst, velo.Issue{Path: "/delta", Rule: "noneof"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
@@ -4787,7 +4787,7 @@ func (v *Enums) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
-	if !(!(strings.EqualFold(v.Name, "admin") || strings.EqualFold(v.Name, "root"))) {
+	if strings.EqualFold(v.Name, "admin") || strings.EqualFold(v.Name, "root") {
 		dst = append(dst, velo.Issue{Path: "/name", Rule: "noneofci"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
@@ -5386,7 +5386,7 @@ func (v *Gauge) Check() bool {
 			return false
 		}
 	}
-	if !(!(v.Bias != 0)) {
+	if v.Bias != 0 {
 		return false
 	}
 	if !((v.Unit.Name != "") || (v.Unit.Code != 0)) {
@@ -5418,7 +5418,7 @@ func (v *Gauge) Validate() error {
 			return velo.Issue{Path: "/scale", Rule: "gt"}
 		}
 	}
-	if !(!(v.Bias != 0)) {
+	if v.Bias != 0 {
 		return velo.Issue{Path: "/bias", Rule: "isdefault"}
 	}
 	if !((v.Unit.Name != "") || (v.Unit.Code != 0)) {
@@ -5470,7 +5470,7 @@ func (v *Gauge) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			}
 		}
 	}
-	if !(!(v.Bias != 0)) {
+	if v.Bias != 0 {
 		dst = append(dst, velo.Issue{Path: "/bias", Rule: "isdefault"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
@@ -8611,7 +8611,7 @@ func (v *Palette) Check() bool {
 	if !((v.Level == 1) || (v.Level >= 5)) || !((v.Level == 1) || (v.Level < 7)) {
 		return false
 	}
-	if !(!strings.ContainsAny(v.Label, ",|")) {
+	if strings.ContainsAny(v.Label, ",|") {
 		return false
 	}
 	return true
@@ -8637,7 +8637,7 @@ func (v *Palette) Validate() error {
 	if !((v.Level == 1) || (v.Level < 7)) {
 		return velo.Issue{Path: "/level", Rule: "eq=1|lt=7"}
 	}
-	if !(!strings.ContainsAny(v.Label, ",|")) {
+	if strings.ContainsAny(v.Label, ",|") {
 		return velo.Issue{Path: "/label", Rule: "excludesall"}
 	}
 	return nil
@@ -8689,7 +8689,7 @@ func (v *Palette) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
-	if !(!strings.ContainsAny(v.Label, ",|")) {
+	if strings.ContainsAny(v.Label, ",|") {
 		dst = append(dst, velo.Issue{Path: "/label", Rule: "excludesall"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
@@ -8874,13 +8874,13 @@ func (v *Profile) Check() bool {
 	if !(strings.Contains(v.Title, v.Keyword)) {
 		return false
 	}
-	if !(!strings.Contains(v.Summary, v.Secret)) {
+	if strings.Contains(v.Summary, v.Secret) {
 		return false
 	}
-	if !(!(v.Legacy != "")) {
+	if v.Legacy != "" {
 		return false
 	}
-	if !(!(v.Draft != nil)) {
+	if v.Draft != nil {
 		return false
 	}
 	if !(v.Draft != nil) {
@@ -8909,13 +8909,13 @@ func (v *Profile) Validate() error {
 	if !(strings.Contains(v.Title, v.Keyword)) {
 		return velo.Issue{Path: "/title", Rule: "fieldcontains"}
 	}
-	if !(!strings.Contains(v.Summary, v.Secret)) {
+	if strings.Contains(v.Summary, v.Secret) {
 		return velo.Issue{Path: "/summary", Rule: "fieldexcludes"}
 	}
-	if !(!(v.Legacy != "")) {
+	if v.Legacy != "" {
 		return velo.Issue{Path: "/legacy", Rule: "isdefault"}
 	}
-	if !(!(v.Draft != nil)) {
+	if v.Draft != nil {
 		return velo.Issue{Path: "/draft", Rule: "isdefault"}
 	}
 	if !(v.Draft != nil) {
@@ -8961,19 +8961,19 @@ func (v *Profile) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
-	if !(!strings.Contains(v.Summary, v.Secret)) {
+	if strings.Contains(v.Summary, v.Secret) {
 		dst = append(dst, velo.Issue{Path: "/summary", Rule: "fieldexcludes"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
-	if !(!(v.Legacy != "")) {
+	if v.Legacy != "" {
 		dst = append(dst, velo.Issue{Path: "/legacy", Rule: "isdefault"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
 		}
 	}
-	if !(!(v.Draft != nil)) {
+	if v.Draft != nil {
 		dst = append(dst, velo.Issue{Path: "/draft", Rule: "isdefault"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst

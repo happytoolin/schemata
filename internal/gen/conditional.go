@@ -86,7 +86,7 @@ func (g *generator) conditionalCondition(r rule, typ ast.Expr, expr string, pare
 			part = "(" + guard + ") && (" + part + ")"
 		}
 		if r.name == "required_unless" || r.name == "excluded_unless" || strings.Contains(r.name, "without") {
-			part = "!(" + part + ")"
+			part = negate(part)
 		}
 		parts = append(parts, "("+part+")")
 	}
@@ -100,9 +100,9 @@ func (g *generator) conditionalCondition(r rule, typ ast.Expr, expr string, pare
 		return "", err
 	}
 	if strings.HasPrefix(r.name, "excluded_") {
-		present = "!(" + present + ")"
+		present = negate(present)
 	}
-	return "!(" + trigger + ") || (" + present + ")", nil
+	return negate(trigger) + " || (" + present + ")", nil
 }
 
 func (g *generator) conditionalField(parent model, expr, path string) (ast.Expr, string, string, error) {

@@ -205,6 +205,6 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 		}
 		return value{n.Type, "(" + n.Type + ")(nil)"}, nil
 	default:
-		return value{}, fmt.Errorf("Velo does not support captured type %s", n.Type)
+		return value{}, fmt.Errorf("unsupported captured type %s", n.Type)
 	}
 }

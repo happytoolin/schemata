@@ -13,10 +13,9 @@ The generator has these parts:
 | `internal/gen/path.go` | Keep literal fields, slice indices, and map key expressions as path parts. Select the paired-index helper for adjacent slice indices. |
 | `internal/gen/walk.go` | Visit fields and slices, handle omission guards, and keep rule order. |
 | `internal/gen/rules.go` | Parse tags and select the rule expression. |
-| `internal/gen/comparison.go` | Parse exact bounds and build literal and sibling comparisons. |
+| `internal/gen/comparison.go` | Parse exact bounds and build literal, sibling, and time instant comparisons. |
 | `internal/gen/conditional.go` | Resolve typed field paths and conditional presence. |
 | `internal/gen/map.go` | Check map types and emit key and value traversal. |
-| `internal/gen/time.go` | Compare time instants and handle time paths and storage. |
 | `internal/gen/fastjson.go` | Emit strict decoding and the small-model decoder. |
 
 Rule tables share comparison operators and string predicate metadata. The same string metadata selects the ASCII length shortcut in `Check`. Presence checks share the typed conditional presence code. `walk.go` owns traversal. Rule expression code does not open loops or choose a result mode.

@@ -27,7 +27,7 @@ func TestOrGeneration(t *testing.T) {
 		"(v.Level == 1) || (v.Level >= 5)", "(v.Level == 1) || (v.Level < 7)", `Rule: "eq=1|lt=7"`,
 		"(v.Range >= 5) || (v.Range <= 3)",
 		"v.Name != nil && !((velo.Email((*v.Name))) || (velo.UUID((*v.Name))))",
-		`(veloKey`, `Rule: "eq=a|eq=b"`, `!strings.ContainsAny(v.Text, ",|")`, `v.Pick == "a|b" || v.Pick == "c"`,
+		`(veloKey`, `Rule: "eq=a|eq=b"`, `if strings.ContainsAny(v.Text, ",|") {`, `v.Pick == "a|b" || v.Pick == "c"`,
 	} {
 		if !strings.Contains(string(code), expected) {
 			t.Errorf("missing %s", expected)

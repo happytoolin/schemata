@@ -3,6 +3,8 @@ package gen
 import (
 	"fmt"
 	"go/ast"
+	"go/parser"
+	"go/token"
 	"slices"
 	"strconv"
 	"strings"
@@ -10,6 +12,34 @@ import (
 
 	"github.com/happytoolin/velo"
 )
+
+// negate returns the negation of the boolean expression expr. It removes a
+// leading negation, also inside parentheses, instead of adding a second one,
+// which staticcheck reports in generated code. The operand of a unary
+// expression binds tighter than any binary operator, so the result can be part
+// of a larger expression.
+func negate(expr string) string {
+	expr = strings.TrimSpace(expr)
+	switch expr {
+	case "true":
+		return "false"
+	case "false":
+		return "true"
+	}
+	parsed, err := parser.ParseExpr(expr)
+	if err != nil {
+		return "!(" + expr + ")"
+	}
+	e := parsed
+	for paren, ok := e.(*ast.ParenExpr); ok; paren, ok = e.(*ast.ParenExpr) {
+		e = paren.X
+	}
+	// The expression starts at offset zero, so positions give offsets.
+	if not, ok := e.(*ast.UnaryExpr); ok && not.Op == token.NOT {
+		return expr[not.X.Pos()-parsed.Pos() : not.X.End()-parsed.Pos()]
+	}
+	return "!(" + expr + ")"
+}
 
 func parseRules(tag string) ([]rule, error) {
 	if tag == "" {
@@ -317,7 +347,7 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		return "!(" + present + ")", nil
+		return negate(present), nil
 	case "json":
 		if c.kind == "string" {
 			break
@@ -417,7 +447,7 @@ func (c *ruleContext) fieldText(g *generator, r rule) (string, error) {
 	contains := "strings.Contains(" + c.expr + ", " + g.converted(typ, other) + ")"
 	switch {
 	case r.name == "fieldexcludes" && guard != "":
-		return "!(" + guard + ") || !" + contains, nil
+		return negate(guard) + " || !" + contains, nil
 	case r.name == "fieldexcludes":
 		return "!" + contains, nil
 	case guard != "":
@@ -456,7 +486,7 @@ func (c *ruleContext) enum(g *generator, r rule) (string, error) {
 	}
 	condition := strings.Join(parts, " || ")
 	if strings.HasPrefix(r.name, "none") {
-		condition = "!(" + condition + ")"
+		condition = negate(condition)
 	}
 	return condition, nil
 }
