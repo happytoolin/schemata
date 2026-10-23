@@ -113,7 +113,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 			}
 		}
 		for _, r := range before {
-			if lengthRule(r.name) {
+			if lengthRule(r.name) || slices.ContainsFunc(r.alternatives, func(a rule) bool { return lengthRule(a.name) }) {
 				length = fmt.Sprintf("veloLength%d", g.serial)
 				g.serial++
 				if pointer != "" {

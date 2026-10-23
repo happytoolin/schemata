@@ -192,9 +192,6 @@ func run(source, output string, check bool) error {
 }
 
 func translate(tag string, cross bool) (string, error) {
-	if strings.Contains(tag, "|") {
-		return "", fmt.Errorf("Velo does not support upstream OR assertions")
-	}
 	if tag == "" {
 		return "", fmt.Errorf("tag is not a constant")
 	}
@@ -206,51 +203,75 @@ func translate(tag string, cross bool) (string, error) {
 	}
 	var translated []string
 	for rule := range strings.SplitSeq(tag, ",") {
-		name, param, has := strings.Cut(rule, "=")
-		switch name {
-		case "hexadecimal":
-			name = "hex"
-		case "uuid4_rfc4122":
-			name = "uuid4"
-		case "datetime":
-			if param == "2006-01-02" {
-				name = "date"
-				has = false
-			} else if param == "2006-01-02T15:04:05Z07:00" {
-				has = false
-			} else {
-				return "", fmt.Errorf("Velo does not support this datetime layout")
-			}
-		case "oneof", "noneof", "oneofci", "noneofci":
-			alternatives, err := oneof(param)
+		if !strings.Contains(rule, "|") {
+			text, err := translateRule(rule)
 			if err != nil {
 				return "", err
 			}
-			param = strings.Join(alternatives, "|")
+			translated = append(translated, text)
+			continue
 		}
-		if has {
-			param = strings.ReplaceAll(strings.ReplaceAll(param, "0x2C", ","), "0x7C", "|")
-			if strings.Contains(param, ",") {
-				return "", fmt.Errorf("Velo tags cannot encode comma arguments")
+		// go-playground reports a failed OR group with its text, so Velo
+		// must keep each alternative unchanged. An enum alternative would
+		// read the next alternatives as its values.
+		for alternative := range strings.SplitSeq(rule, "|") {
+			name, _, _ := strings.Cut(alternative, "=")
+			if slices.Contains([]string{"oneof", "noneof", "oneofci", "noneofci"}, name) {
+				return "", fmt.Errorf("Velo cannot encode an enum OR alternative")
 			}
-			translated = append(translated, name+"="+param)
-		} else {
-			translated = append(translated, name)
+			if text, err := translateRule(alternative); err != nil {
+				return "", err
+			} else if text != alternative {
+				return "", fmt.Errorf("Velo would change the text of an OR alternative")
+			}
 		}
+		translated = append(translated, rule)
 	}
 	return strings.Join(translated, ","), nil
 }
 
+// translateRule converts one go-playground rule without "|" to Velo syntax.
+func translateRule(rule string) (string, error) {
+	name, param, has := strings.Cut(rule, "=")
+	switch name {
+	case "hexadecimal":
+		name = "hex"
+	case "uuid4_rfc4122":
+		name = "uuid4"
+	case "datetime":
+		if param == "2006-01-02" {
+			name = "date"
+			has = false
+		} else if param == "2006-01-02T15:04:05Z07:00" {
+			has = false
+		} else {
+			return "", fmt.Errorf("Velo does not support this datetime layout")
+		}
+	case "oneof", "noneof", "oneofci", "noneofci":
+		alternatives, err := oneof(param)
+		if err != nil {
+			return "", err
+		}
+		param = strings.Join(alternatives, "|")
+	}
+	if !has {
+		return name, nil
+	}
+	// Velo decodes the 0x2C and 0x7C escapes in the same way.
+	return name + "=" + param, nil
+}
+
 // oneofParam splits alternatives as go-playground does: a quoted token or a
 // run of non-space text, with every quote removed. go-playground decodes the
-// comma and pipe escapes first, so an alternative can contain them.
+// comma and pipe escapes first. Decoding adds no space, so the alternatives
+// keep the escapes, and Velo decodes each alternative.
 var oneofParam = regexp.MustCompile(`'[^']*'|\S+`)
 
 func oneof(param string) ([]string, error) {
 	var values []string
 	for _, v := range oneofParam.FindAllString(param, -1) {
-		v = strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(v, "'", ""), "0x2C", ","), "0x7C", "|")
-		if v == "" || strings.ContainsAny(v, "|,") {
+		v = strings.ReplaceAll(v, "'", "")
+		if v == "" {
 			return nil, fmt.Errorf("oneof alternative cannot be encoded by Velo")
 		}
 		values = append(values, v)

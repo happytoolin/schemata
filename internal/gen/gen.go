@@ -25,7 +25,13 @@ type model struct {
 	scope         string
 	imports       []*ast.ImportSpec
 }
-type rule struct{ name, value string }
+
+// rule is one tag rule. An OR group keeps its text as its name, because
+// go-playground reports that text, and holds the alternatives.
+type rule struct {
+	name, value  string
+	alternatives []rule
+}
 type generator struct {
 	out               bytes.Buffer
 	models            map[string]model

@@ -202,6 +202,15 @@ type Endpoints struct {
 	Payload []byte `json:"payload" velo:"json" validate:"json"`
 }
 
+// Palette shows OR rules and argument escapes. A failed OR group reports
+// its text, such as "eq=1|gte=5", as go-playground does.
+type Palette struct {
+	Color  string `json:"color" velo:"rgb|rgba|hexcolor" validate:"rgb|rgba|hexcolor"`
+	Accent string `json:"accent" velo:"omitempty,hexcolor|len=4" validate:"omitempty,hexcolor|len=4"`
+	Level  int    `json:"level" velo:"eq=1|gte=5,eq=1|lt=7" validate:"eq=1|gte=5,eq=1|lt=7"`
+	Label  string `json:"label" velo:"excludesall=0x2C0x7C" validate:"excludesall=0x2C0x7C"`
+}
+
 // Plan supplies the values that Quota compares with.
 type Plan struct {
 	Limit   int

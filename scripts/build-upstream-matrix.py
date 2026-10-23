@@ -196,7 +196,7 @@ def feature_blocker(reason):
         return name
     if "required is not supported on a value struct" in reason:
         return "Required value structs"
-    if "OR assertions" in reason:
+    if "OR alternative" in reason:
         return "OR assertions"
     if "cross-struct or dynamic sibling" in reason or "csfield" in reason:
         return "Cross-struct sibling checks"
@@ -480,7 +480,7 @@ def main():
         "Velo Check uses unsorted iteration because it returns only acceptance.",
         "",
         "The importer attempts complete structs, variable calls, field groups and isolated rules. "
-        "It rejects unsupported types, rules, OR assertions and APIs with a reason. "
+        "It rejects unsupported types, rules, OR alternatives that Velo cannot keep unchanged, and APIs with a reason. "
         "It does not strip unsupported assertions to make a complete struct appear compatible. "
         "Partial/filtered struct APIs, custom callbacks and runtime registration remain feature gaps. "
         "Whole-struct acceptance preserves the recorded required-struct option. "

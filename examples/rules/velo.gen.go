@@ -8452,6 +8452,213 @@ func (v *OmitZero) DecodeJSON(body []byte) error {
 }
 
 // Check reports whether every rule passes.
+func (v *Palette) Check() bool {
+	if v == nil {
+		return false
+	}
+	if !((velo.RGB(v.Color)) || (velo.RGBA(v.Color)) || (velo.HexColor(v.Color))) {
+		return false
+	}
+	veloLength173 := velo.RuneLength(v.Accent)
+	if v.Accent != "" {
+		if !((velo.HexColor(v.Accent)) || (veloLength173 >= 0 && veloLength173 == 4)) {
+			return false
+		}
+	}
+	if !((v.Level == 1) || (v.Level >= 5)) || !((v.Level == 1) || (v.Level < 7)) {
+		return false
+	}
+	if !(!strings.ContainsAny(v.Label, ",|")) {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *Palette) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	if !((velo.RGB(v.Color)) || (velo.RGBA(v.Color)) || (velo.HexColor(v.Color))) {
+		return velo.Issue{Path: "/color", Rule: "rgb|rgba|hexcolor"}
+	}
+	veloLength174 := velo.RuneLength(v.Accent)
+	if v.Accent != "" {
+		if !((velo.HexColor(v.Accent)) || (veloLength174 >= 0 && veloLength174 == 4)) {
+			return velo.Issue{Path: "/accent", Rule: "hexcolor|len=4"}
+		}
+	}
+	if !((v.Level == 1) || (v.Level >= 5)) {
+		return velo.Issue{Path: "/level", Rule: "eq=1|gte=5"}
+	}
+	if !((v.Level == 1) || (v.Level < 7)) {
+		return velo.Issue{Path: "/level", Rule: "eq=1|lt=7"}
+	}
+	if !(!strings.ContainsAny(v.Label, ",|")) {
+		return velo.Issue{Path: "/label", Rule: "excludesall"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *Palette) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *Palette) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	if !((velo.RGB(v.Color)) || (velo.RGBA(v.Color)) || (velo.HexColor(v.Color))) {
+		dst = append(dst, velo.Issue{Path: "/color", Rule: "rgb|rgba|hexcolor"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	veloLength175 := velo.RuneLength(v.Accent)
+	if v.Accent != "" {
+		if !((velo.HexColor(v.Accent)) || (veloLength175 >= 0 && veloLength175 == 4)) {
+			dst = append(dst, velo.Issue{Path: "/accent", Rule: "hexcolor|len=4"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if !((v.Level == 1) || (v.Level >= 5)) {
+		dst = append(dst, velo.Issue{Path: "/level", Rule: "eq=1|gte=5"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !((v.Level == 1) || (v.Level < 7)) {
+		dst = append(dst, velo.Issue{Path: "/level", Rule: "eq=1|lt=7"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !(!strings.ContainsAny(v.Label, ",|")) {
+		dst = append(dst, velo.Issue{Path: "/label", Rule: "excludesall"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Palette) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	if len(body) <= 1024 {
+		var decoded Palette
+		if veloJSONDecodePalette(body, &decoded) {
+			*v = decoded
+			return nil
+		}
+	}
+	previous := *v
+	*v = Palette{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+func veloJSONDecodePalette(body []byte, dst *Palette) bool {
+	p := veloJSONScanner{src: string(body)}
+	if !p.take('{') {
+		return false
+	}
+	if p.take('}') {
+		return p.end()
+	}
+	var seen uint64
+	for {
+		name, ok := p.name()
+		if !ok {
+			return false
+		}
+		switch name {
+		case "color":
+			if seen&(uint64(1)<<0) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 0
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.Color = value
+			}
+		case "accent":
+			if seen&(uint64(1)<<1) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 1
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.Accent = value
+			}
+		case "level":
+			if seen&(uint64(1)<<2) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 2
+			if !p.null() {
+				raw, ok := p.number()
+				if !ok {
+					return false
+				}
+				parsed, err := strconv.ParseInt(raw, 10, 0)
+				if err != nil {
+					return false
+				}
+				value := int(parsed)
+				dst.Level = value
+			}
+		case "label":
+			if seen&(uint64(1)<<3) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 3
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.Label = value
+			}
+		default:
+			return false
+		}
+		switch p.separator() {
+		case ',':
+			continue
+		case '}':
+			return p.end()
+		default:
+			return false
+		}
+	}
+}
+
+// Check reports whether every rule passes.
 func (v *Point) Check() bool {
 	if v == nil {
 		return false
@@ -9306,8 +9513,8 @@ func (v *Text) Check() bool {
 	if !(velo.Uppercase(v.Upper)) {
 		return false
 	}
-	veloLength173 := velo.RuneLength(v.Code)
-	if !(veloLength173 >= 0 && veloLength173 == 8) {
+	veloLength176 := velo.RuneLength(v.Code)
+	if !(veloLength176 >= 0 && veloLength176 == 8) {
 		return false
 	}
 	return true
@@ -9351,8 +9558,8 @@ func (v *Text) Validate() error {
 	if !(velo.Uppercase(v.Upper)) {
 		return velo.Issue{Path: "/upper", Rule: "uppercase"}
 	}
-	veloLength174 := velo.RuneLength(v.Code)
-	if !(veloLength174 >= 0 && veloLength174 == 8) {
+	veloLength177 := velo.RuneLength(v.Code)
+	if !(veloLength177 >= 0 && veloLength177 == 8) {
 		return velo.Issue{Path: "/code", Rule: "len"}
 	}
 	return nil
@@ -9443,8 +9650,8 @@ func (v *Text) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 			return dst
 		}
 	}
-	veloLength175 := velo.RuneLength(v.Code)
-	if !(veloLength175 >= 0 && veloLength175 == 8) {
+	veloLength178 := velo.RuneLength(v.Code)
+	if !(veloLength178 >= 0 && veloLength178 == 8) {
 		dst = append(dst, velo.Issue{Path: "/code", Rule: "len"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
@@ -10505,16 +10712,16 @@ func (v *TimeTraversal) Check() bool {
 	if v == nil {
 		return false
 	}
-	for veloIndex176 := range v.List {
-		_ = veloIndex176
-		if !(v.List[veloIndex176] != (time.Time{})) {
+	for veloIndex179 := range v.List {
+		_ = veloIndex179
+		if !(v.List[veloIndex179] != (time.Time{})) {
 			return false
 		}
 	}
-	for veloKey177, veloValue177 := range v.Values {
-		_ = veloKey177
-		_ = veloValue177
-		if !(veloValue177 != nil) {
+	for veloKey180, veloValue180 := range v.Values {
+		_ = veloKey180
+		_ = veloValue180
+		if !(veloValue180 != nil) {
 			return false
 		}
 	}
@@ -10526,17 +10733,17 @@ func (v *TimeTraversal) Validate() error {
 	if v == nil {
 		return velo.Issue{Path: "", Rule: "required"}
 	}
-	for veloIndex178 := range v.List {
-		_ = veloIndex178
-		if !(v.List[veloIndex178] != (time.Time{})) {
-			return velo.Issue{Path: "/list" + "/" + strconv.Itoa(veloIndex178), Rule: "required"}
+	for veloIndex181 := range v.List {
+		_ = veloIndex181
+		if !(v.List[veloIndex181] != (time.Time{})) {
+			return velo.Issue{Path: "/list" + "/" + strconv.Itoa(veloIndex181), Rule: "required"}
 		}
 	}
-	for veloKey179, veloValue179 := range velo.OrderedMapEntries(v.Values) {
-		_ = veloKey179
-		_ = veloValue179
-		if !(veloValue179 != nil) {
-			return velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey179), Rule: "required"}
+	for veloKey182, veloValue182 := range velo.OrderedMapEntries(v.Values) {
+		_ = veloKey182
+		_ = veloValue182
+		if !(veloValue182 != nil) {
+			return velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey182), Rule: "required"}
 		}
 	}
 	return nil
@@ -10561,20 +10768,20 @@ func (v *TimeTraversal) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		}
 		return dst
 	}
-	for veloIndex180 := range v.List {
-		_ = veloIndex180
-		if !(v.List[veloIndex180] != (time.Time{})) {
-			dst = append(dst, velo.Issue{Path: "/list" + "/" + strconv.Itoa(veloIndex180), Rule: "required"})
+	for veloIndex183 := range v.List {
+		_ = veloIndex183
+		if !(v.List[veloIndex183] != (time.Time{})) {
+			dst = append(dst, velo.Issue{Path: "/list" + "/" + strconv.Itoa(veloIndex183), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}
 		}
 	}
-	for veloKey181, veloValue181 := range velo.OrderedMapEntries(v.Values) {
-		_ = veloKey181
-		_ = veloValue181
-		if !(veloValue181 != nil) {
-			dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey181), Rule: "required"})
+	for veloKey184, veloValue184 := range velo.OrderedMapEntries(v.Values) {
+		_ = veloKey184
+		_ = veloValue184
+		if !(veloValue184 != nil) {
+			dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey184), Rule: "required"})
 			if limit > 0 && len(dst)-start >= limit {
 				return dst
 			}

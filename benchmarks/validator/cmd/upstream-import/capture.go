@@ -130,6 +130,7 @@ func (i *importer) addCaptured(c capturedCall) {
 	if !r.Struct {
 		r.Rule, _, _ = strings.Cut(c.Tag, "=")
 		r.Rule, _, _ = strings.Cut(r.Rule, ",")
+		r.Rule, _, _ = strings.Cut(r.Rule, "|")
 	}
 	if r.Reason == "" && r.Struct && c.Method != "Struct" && c.Method != "StructCtx" {
 		r.Reason = "partial, excluded, and filtered struct APIs need a separate Velo model"

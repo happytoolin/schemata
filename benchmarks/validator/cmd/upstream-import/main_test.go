@@ -20,14 +20,17 @@ func TestTagTranslation(t *testing.T) {
 		{"datetime=2006-01-02", "date", false},
 		{"eqfield", "eqfield=Other", true},
 		{"fieldexcludes", "fieldexcludes=Other", true},
-		{"excludesall=0x7C", "excludesall=|", false},
+		{"excludesall=0x7C", "excludesall=0x7C", false},
+		{"contains=0x2C", "contains=0x2C", false},
+		{"oneof=a0x7Cb c", "oneof=a0x7Cb|c", false},
+		{"rgb|rgba,len=3|eq=5", "rgb|rgba,len=3|eq=5", false},
 	} {
 		got, err := translate(test.tag, test.cross)
 		if err != nil || got != test.want {
 			t.Fatalf("%s: %s, %v", test.tag, got, err)
 		}
 	}
-	for _, tag := range []string{"datetime=January", "oneof='a|b' c", "oneof=a0x7Cb", "contains=0x2C"} {
+	for _, tag := range []string{"datetime=January", "oneof='a|b' c", "oneof=''", "hexadecimal|rgb", "rgb|oneof=a b"} {
 		if _, err := translate(tag, false); err == nil {
 			t.Fatalf("untransferable tag %s", tag)
 		}
@@ -81,7 +84,7 @@ func TestCapturedExclusions(t *testing.T) {
 	for _, c := range []capturedCall{
 		{Method: "Var", Tag: "required", Value: capturedNode{Kind: "uintptr", Type: "uintptr", Literal: "1"}},
 		{Method: "Var", Tag: "omitempty,future_rule", Value: capturedNode{Kind: "string", Literal: `""`}},
-		{Method: "Var", Tag: "eq=red|eq=blue", Value: capturedNode{Kind: "string", Literal: `"blue"`}},
+		{Method: "Var", Tag: "hexadecimal|rgb", Value: capturedNode{Kind: "string", Literal: `"ff"`}},
 		{Method: "StructPartial", Value: capturedNode{Kind: "struct"}},
 		{Method: "Struct", Value: capturedNode{Kind: "struct", Fields: []capturedField{{Name: "Value", Tag: "future_rule", Value: capturedNode{Kind: "int", Literal: "1"}}}}},
 	} {
