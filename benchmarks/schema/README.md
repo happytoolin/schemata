@@ -4,13 +4,11 @@ This test-only module compares Velo with Tekuri JSON Schema v6 and GoJSONSchema.
 
 Both external libraries receive values from the same strict `encoding/json/v2` decoder. A custom number decoder preserves `encoding/json.Number` for their APIs. GoJSONSchema uses `NewRawLoader`, so it does not encode and decode the value again.
 
-Run correctness checks from this directory:
+Run the correctness checks from the repository root:
 
 ```sh
-go test ./...
-go test -race ./...
-go vet ./...
-GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzEquivalentRequests$' -fuzztime=10s -parallel=4 .
+sh scripts/check.sh benchmarks/schema
+sh scripts/fuzz.sh benchmarks/schema
 ```
 
 After those checks finish, run timing from the repository root:

@@ -22,14 +22,11 @@ interchangeable for arbitrary JSON. For example, missing and null fields,
 different member order, or alternate number spellings can differ. Schema
 validation also does not return a decoded Go struct.
 
-Run correctness checks from this directory:
+Run the correctness checks from the repository root:
 
 ```sh
-go generate ./...
-go test ./...
-go test -race ./...
-go vet ./...
-GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzEquivalence$' -fuzztime=15s -parallel=4 .
+sh scripts/check.sh benchmarks/approaches
+sh scripts/fuzz.sh benchmarks/approaches
 ```
 
 After correctness checks finish, run each timing command separately from the

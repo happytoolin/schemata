@@ -16,27 +16,18 @@ func TestUniqueGeneration(t *testing.T) {
 		"Left string `velo:\"unique=Right\"`\n" +
 		"Right string\n" +
 		"}")
-	code, err := generate(src, []string{"Input"}, "velo")
-	if err != nil {
-		t.Fatal(err)
-	}
-	text := string(code)
-	for _, expected := range []string{
+	requireGenerated(t, src,
 		"velo.Unique(v.Items)", "velo.UniquePointers(v.Pointers)",
 		"velo.UniqueBy(len(v.Names), func(veloIndex0 int) (string, bool) { return v.Names[veloIndex0].Name, true })",
 		"func(veloIndex1 int) (key int64, ok bool) {",
 		"if v.Codes[veloIndex1] != nil && v.Codes[veloIndex1].Code != nil {",
 		"key, ok = int64((*v.Codes[veloIndex1].Code)), true",
 		"v.Left != v.Right",
-	} {
-		if !strings.Contains(text, expected) {
-			t.Errorf("missing %s", expected)
-		}
-	}
+	)
 }
 
 func TestUniqueGenerationErrors(t *testing.T) {
-	for _, src := range []string{
+	requireRejected(t,
 		"type Item struct { Tags []string }; type Input struct { N []Item `velo:\"unique\"` }",
 		"type Item struct { Value any }; type Input struct { N []Item `velo:\"unique\"` }",
 		"type Item struct { Name string }; type Input struct { N []Item `velo:\"unique=Missing\"` }",
@@ -46,11 +37,7 @@ func TestUniqueGenerationErrors(t *testing.T) {
 		"type Input struct { A string `velo:\"unique=B\"`; B int }",
 		"type Role string; type Input struct { A Role `velo:\"unique=B\"`; B Role }",
 		"type Input struct { A string `velo:\"unique=b\"`; b string }",
-	} {
-		if _, err := generate([]byte("package sample\n"+src), []string{"Input"}, "velo"); err == nil {
-			t.Errorf("accepted unsupported unique model: %s", src)
-		}
-	}
+	)
 }
 
 func TestCoverageShapes(t *testing.T) {
@@ -69,18 +56,9 @@ func TestCoverageShapes(t *testing.T) {
 		"Wrapper Wrapper `velo:\"required\"`\n" +
 		"hidden string\n" +
 		"}")
-	code, err := generate(src, []string{"Input"}, "velo")
-	if err != nil {
-		t.Fatal(err)
-	}
-	text := string(code)
-	for _, expected := range []string{
+	text := requireGenerated(t, src,
 		"if v.Shallow == nil {", `strings.ContainsAny(v.Text, "@ ")`, `v.Wrapper.note != ""`, "len(v.Grid) >= 1",
-	} {
-		if !strings.Contains(text, expected) {
-			t.Errorf("missing %s", expected)
-		}
-	}
+	)
 	for _, unexpected := range []string{"v.Skipped == nil", "v.Shallow.Name", "v.Flag", "v.Count", "v.hidden"} {
 		if strings.Contains(text, unexpected) {
 			t.Errorf("unexpected %s", unexpected)

@@ -1,9 +1,6 @@
 package gen
 
-import (
-	"strings"
-	"testing"
-)
+import "testing"
 
 func TestCodeGeneration(t *testing.T) {
 	src := []byte("package sample\n" +
@@ -21,24 +18,16 @@ func TestCodeGeneration(t *testing.T) {
 		"Postcode string `velo:\"postcode_iso3166_alpha2_field=Home.Country\"`\n" +
 		"Short string `velo:\"iso3166_2,max=6\"`\n" +
 		"}")
-	code, err := generate(src, []string{"Input"}, "velo")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, expected := range []string{
+	requireGenerated(t, src,
 		"velo.CountryAlpha2(v.Country)", "int64(v.Code) >= 0 && velo.CountryNumber(uint64(int64(v.Code)))",
 		"velo.EUCountryNumber(uint64(v.Number))", "velo.EUCountryCode(v.Text)", "velo.CurrencyNumber(uint64(v.Price))",
 		"velo.Currency((*v.Currency))", `velo.Postcode("US", v.Zip)`,
 		"v.Home != nil && velo.Postcode(string(v.Home.Country), v.Postcode)", ":= len(v.Short)",
-	} {
-		if !strings.Contains(string(code), expected) {
-			t.Errorf("missing %s", expected)
-		}
-	}
+	)
 }
 
 func TestCodeGenerationErrors(t *testing.T) {
-	for _, src := range []string{
+	requireRejected(t,
 		"type Input struct { N int `velo:\"iso3166_1_alpha2\"` }",
 		"type Input struct { N string `velo:\"iso4217_numeric\"` }",
 		"type Input struct { N float64 `velo:\"country_code\"` }",
@@ -51,9 +40,5 @@ func TestCodeGenerationErrors(t *testing.T) {
 		"type Input struct { N string `velo:\"postcode_iso3166_alpha2_field=Missing\"` }",
 		"type Input struct { N string `velo:\"postcode_iso3166_alpha2_field=C\"`; C int }",
 		"type Input struct { N string `velo:\"postcode_iso3166_alpha2_field=C\"`; C *string }",
-	} {
-		if _, err := generate([]byte("package sample\n"+src), []string{"Input"}, "velo"); err == nil {
-			t.Errorf("accepted unsupported code rule: %s", src)
-		}
-	}
+	)
 }

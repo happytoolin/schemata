@@ -60,7 +60,7 @@ func TestEmbeddedPointerSibling(t *testing.T) {
 }
 
 func TestEmbeddedGenerationErrors(t *testing.T) {
-	for _, src := range []string{
+	requireRejected(t,
 		"type Base struct { ID string `json:\"id\"` }; type Input struct { Base; ID string `json:\"id\"` }",
 		"type A struct { X string `json:\"x\"` }; type B struct { Y string `json:\"x\"` }; type Input struct { A; B }",
 		"type A struct { B }; type B struct { X string `json:\"x\"` }; type Input struct { A; X int `json:\"x\"` }",
@@ -73,11 +73,7 @@ func TestEmbeddedGenerationErrors(t *testing.T) {
 		"type A struct { X string `json:\"a\"` }; type B struct { X string `json:\"b\"` }; type Input struct { A; B; Y string `velo:\"required_with=X\"` }",
 		"type A struct { X int `json:\"a\"` }; type B struct { X int `json:\"b\"` }; type Input struct { A; B; Y int `velo:\"eqfield=X\"` }",
 		"type Base struct { hidden string `velo:\"required\"` }; type Input struct { Base }",
-	} {
-		if _, err := generate([]byte("package sample\n"+src), []string{"Input"}, "velo"); err == nil {
-			t.Errorf("accepted unsupported embedded model: %s", src)
-		}
-	}
+	)
 	for _, src := range []string{
 		"type Tags []string; type Input struct { Tags `velo:\"-\"`; Name string `velo:\"required\"` }",
 		"type A struct { X string `json:\"a\"` }; type B struct { X string `json:\"b\"` }; type Input struct { A; B; X string `json:\"x\"`; Y string `velo:\"required_with=X\"` }",

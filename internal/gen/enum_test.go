@@ -1,9 +1,6 @@
 package gen
 
-import (
-	"strings"
-	"testing"
-)
+import "testing"
 
 func TestEnumGeneration(t *testing.T) {
 	src := []byte("package sample\n" +
@@ -18,25 +15,17 @@ func TestEnumGeneration(t *testing.T) {
 		"Kind string `velo:\"noneof=a b|c\"`\n" +
 		"Codes []uint16 `velo:\"dive,oneof=200|404\"`\n" +
 		"}")
-	code, err := generate(src, []string{"Input"}, "velo")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, expected := range []string{
+	requireGenerated(t, src,
 		"v.Count == -1 || v.Count == 0 || v.Count == 7", "uint64(v.Level) == 1 || uint64(v.Level) == 255",
 		"if v.Small != nil && (int64((*v.Small)) == -128 || int64((*v.Small)) == 127) {", "v.Big == 18446744073709551615",
 		`strings.EqualFold(v.Color, "red") || strings.EqualFold(v.Color, "green")`,
 		`if strings.EqualFold(v.Name, "admin") || strings.EqualFold(v.Name, "root") {`,
 		`if v.Kind == "a b" || v.Kind == "c" {`, "uint64(v.Codes[veloIndex", `import "strings"`,
-	} {
-		if !strings.Contains(string(code), expected) {
-			t.Errorf("missing %s", expected)
-		}
-	}
+	)
 }
 
 func TestEnumGenerationErrors(t *testing.T) {
-	for _, src := range []string{
+	requireRejected(t,
 		"type Input struct { N int `velo:\"oneof=red\"` }",
 		"type Input struct { N int `velo:\"oneof=05\"` }",
 		"type Input struct { N int `velo:\"oneof=+5\"` }",
@@ -49,9 +38,5 @@ func TestEnumGenerationErrors(t *testing.T) {
 		"import \"time\"; type Input struct { N time.Duration `velo:\"oneof=1\"` }",
 		"type Input struct { N string `velo:\"oneof=a||b\"` }",
 		"type Input struct { N string `velo:\"noneofci\"` }",
-	} {
-		if _, err := generate([]byte("package sample\n"+src), []string{"Input"}, "velo"); err == nil {
-			t.Errorf("accepted unsupported enum rule: %s", src)
-		}
-	}
+	)
 }

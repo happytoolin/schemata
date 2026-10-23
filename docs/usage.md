@@ -288,7 +288,7 @@ go run github.com/happytoolin/velo/cmd/velogen -check ./...
 go test ./...
 ```
 
-The [CI workflow](../.github/workflows/ci.yml) runs tests, race tests, vet, and module-file checks in the root and all three benchmark modules. It also checks generated output in the root, approaches, and validator modules. A separate job runs bounded fuzz tests, including parity between the validation approaches. Timing is run separately.
+The [CI workflow](../.github/workflows/ci.yml) runs `scripts/check.sh` and `scripts/fuzz.sh` in the root module and all three benchmark modules. Timing is run separately.
 
 For this repository, run `go generate ./...` and `go test ./...`. The request model tests also compare generated output with the generator. Runnable example output is checked by Go example tests. HTTP tests cover valid requests, schema issues, malformed JSON, duplicate keys, and the body limit.
 

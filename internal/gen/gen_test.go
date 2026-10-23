@@ -2,6 +2,7 @@ package gen
 
 import (
 	"bytes"
+	"go/ast"
 	"go/parser"
 	"go/token"
 	"strings"
@@ -104,11 +105,7 @@ func TestRejectUnsupported(t *testing.T) {
 		"type Input struct { Name string };func (*Input) DecodeJSON([]byte) error {return nil}",
 		"type Input[T any] struct { Name string }",
 	}
-	for _, src := range cases {
-		if _, err := generate([]byte("package sample\n"+src), []string{"Input"}, "velo"); err == nil {
-			t.Errorf("accepted unsupported model: %s", src)
-		}
-	}
+	requireRejected(t, cases...)
 	for _, names := range [][]string{{""}, {"Missing"}, {"Input", "Input"}} {
 		if _, err := generate([]byte("package sample;type Input struct{}"), names, "velo"); err == nil {
 			t.Fatal("accepted invalid selected types")
@@ -250,7 +247,7 @@ func generateFiles(sources map[string][]byte, names []string, runtimeImport stri
 }
 
 func TestFieldTypes(t *testing.T) {
-	for _, src := range []string{
+	requireRejected(t,
 		"type Key string; type Input struct { M map[Key]int }",
 		"type Input struct { M map[uint8]int }",
 		"type Input struct { M map[uint64]int }",
@@ -266,11 +263,7 @@ func TestFieldTypes(t *testing.T) {
 		"type Pair[T any] []T; type Input struct { N Pair }",
 		"type Ptr *int; type Input struct { N Ptr }",
 		"type Input struct { N complex128 }",
-	} {
-		if _, err := generate([]byte("package sample\n"+src), []string{"Input"}, "velo"); err == nil {
-			t.Errorf("accepted unsupported field type: %s", src)
-		}
-	}
+	)
 
 	for _, src := range []string{
 		"type Input struct { B byte `velo:\"max=200\"`; R rune `velo:\"min=-1\"`; P uintptr `velo:\"max=1\"` }",
@@ -343,4 +336,51 @@ func TestZeroLengthBounds(t *testing.T) {
 	if !strings.Contains(text, "len(v.Short) <= 0") || !strings.Contains(text, `Rule: "lt"`) {
 		t.Errorf("missing a zero length rule:\n%s", text)
 	}
+}
+
+// requireGenerated generates the model Input of the package source src and
+// checks that the generated code contains each fragment.
+func requireGenerated(t *testing.T, src []byte, fragments ...string) string {
+	t.Helper()
+	code, err := generate(src, []string{"Input"}, "velo")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(code)
+	for _, fragment := range fragments {
+		if !strings.Contains(text, fragment) {
+			t.Errorf("missing %s", fragment)
+		}
+	}
+	return text
+}
+
+// requireRejected checks that generation of Input fails for each source. A
+// source holds the declarations after the package clause. It must parse and
+// declare Input, so that a typo cannot pass as a rejected model.
+func requireRejected(t *testing.T, sources ...string) {
+	t.Helper()
+	for _, src := range sources {
+		file, err := parser.ParseFile(token.NewFileSet(), "models.go", "package sample\n"+src, 0)
+		if err != nil || !declaresType(file, "Input") {
+			t.Errorf("invalid test source %s: %v", src, err)
+			continue
+		}
+		if _, err := generate([]byte("package sample\n"+src), []string{"Input"}, "velo"); err == nil {
+			t.Errorf("accepted %s", src)
+		}
+	}
+}
+
+func declaresType(file *ast.File, name string) bool {
+	for _, decl := range file.Decls {
+		if decl, ok := decl.(*ast.GenDecl); ok {
+			for _, spec := range decl.Specs {
+				if spec, ok := spec.(*ast.TypeSpec); ok && spec.Name.Name == name {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
