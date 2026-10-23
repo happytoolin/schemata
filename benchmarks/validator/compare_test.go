@@ -212,6 +212,7 @@ var sharedPredicates = []struct {
 	{"ip_addr", velo.IPAddr}, {"ip4_addr", velo.IP4Addr}, {"ip6_addr", velo.IP6Addr}, {"tcp_addr", velo.TCPAddr},
 	{"tcp4_addr", velo.TCP4Addr}, {"tcp6_addr", velo.TCP6Addr}, {"udp_addr", velo.UDPAddr}, {"udp4_addr", velo.UDP4Addr},
 	{"udp6_addr", velo.UDP6Addr}, {"unix_addr", velo.UnixAddr},
+	{"urn_rfc2141", velo.URNRFC2141}, {"urn_rfc8141", velo.URNRFC8141},
 	// The generator emits these expressions for rules with an argument.
 	{"containsrune=é", func(s string) bool { return strings.Contains(s, "é") }},
 	{"excludesrune=a", func(s string) bool { return !strings.Contains(s, "a") }},
@@ -259,7 +260,7 @@ func TestPredicateParity(t *testing.T) {
 	for _, s := range []string{"", "Ab09", "a", "é", "東京Ⅷ", "e\u0301", "-01.50", ".5", "1.", "1e5", "TRUE", "TrUe", "true\n", "api-velo.json", "secret<>.exe", "\xff", "a\x00", strings.Repeat("a", 1024)} {
 		checkPredicates(t, s)
 	}
-	for _, s := range slices.Concat(formatSeeds, encodingSeeds, identifierSeeds, networkSeeds, codeSeeds, postcodeSeeds, socketSeeds) {
+	for _, s := range slices.Concat(formatSeeds, encodingSeeds, identifierSeeds, networkSeeds, codeSeeds, postcodeSeeds, socketSeeds, urnSeeds) {
 		checkPredicates(t, s)
 	}
 	for c := range 256 {
@@ -357,7 +358,7 @@ func FuzzLuhnIntegers(f *testing.F) {
 }
 
 func FuzzSharedChecks(f *testing.F) {
-	for _, s := range append([]string{"", "abc123", "Émilie", "東京Ⅷ", "e\u0301", "+12.5", "True", "\xff", "api-velo.json", "secret<>.exe"}, slices.Concat(formatSeeds, encodingSeeds, identifierSeeds, networkSeeds, codeSeeds, postcodeSeeds, socketSeeds)...) {
+	for _, s := range append([]string{"", "abc123", "Émilie", "東京Ⅷ", "e\u0301", "+12.5", "True", "\xff", "api-velo.json", "secret<>.exe"}, slices.Concat(formatSeeds, encodingSeeds, identifierSeeds, networkSeeds, codeSeeds, postcodeSeeds, socketSeeds, urnSeeds)...) {
 		f.Add(s)
 	}
 	f.Fuzz(checkPredicates)

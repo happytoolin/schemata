@@ -31,7 +31,7 @@ NATIVE = {
     "jwt", "md4", "md5", "sha256", "sha384", "sha512", "ripemd128", "ripemd160", "tiger128", "tiger160", "tiger192",
     "mongodb", "alphaspace", "alphanumspace", "containsrune", "excludesrune", "eq_ignore_case", "ne_ignore_case",
     "hexcolor", "rgb", "rgba", "hsl", "hsla", "cmyk", "mac", "luhn_checksum", "credit_card", "isbn", "isbn10", "isbn13",
-    "issn", "ssn", "ein", "cve", "cron", "origin", "hostname_port", "dns_rfc1035_label", "mongodb_connection_string", "bic",
+    "issn", "ssn", "ein", "cve", "urn_rfc2141", "urn_rfc8141", "cron", "origin", "hostname_port", "dns_rfc1035_label", "mongodb_connection_string", "bic",
     "bic_iso_9362_2014", "eth_addr", "btc_addr", "btc_addr_bech32", "spicedb",
     "iso3166_1_alpha2", "iso3166_1_alpha2_eu", "iso3166_1_alpha3", "iso3166_1_alpha3_eu", "iso3166_1_alpha_numeric",
     "iso3166_1_alpha_numeric_eu", "country_code", "eu_country_code", "iso3166_2", "iso4217", "iso4217_numeric",
@@ -97,7 +97,8 @@ SCOPES.update({name: "Strings and non-nil string pointers. Same acceptance as go
                             "html_encoded", "url_encoded", "datauri", "multibyte", "jwt", "md4", "md5", "sha256", "sha384",
                             "sha512", "ripemd128", "ripemd160", "tiger128", "tiger160", "tiger192", "mongodb",
                             "alphaspace", "alphanumspace", "hexcolor", "rgb", "rgba", "hsl", "hsla", "cmyk", "mac",
-                            "credit_card", "isbn", "isbn10", "isbn13", "issn", "ssn", "ein", "cve", "cron", "origin",
+                            "credit_card", "isbn", "isbn10", "isbn13", "issn", "ssn", "ein", "cve", "urn_rfc2141", "urn_rfc8141",
+                            "cron", "origin",
                             "hostname_port", "dns_rfc1035_label", "mongodb_connection_string", "bic", "bic_iso_9362_2014",
                             "eth_addr", "btc_addr", "btc_addr_bech32"]})
 SCOPES["spicedb"] = "Strings and non-nil string pointers, with no argument, id, permission or type. Same acceptance as go-playground."
