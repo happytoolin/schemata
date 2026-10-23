@@ -98,7 +98,7 @@ func TestRejectUnsupported(t *testing.T) {
 		"type Input struct { N string `json:\"-\"` }",
 		"type Input struct { A string `json:\"x\"`; B string `json:\"x\"` }",
 		"type Input struct { A, B string }",
-		"type Input struct { hidden string }",
+		"type Input struct { hidden string `velo:\"required\"` }",
 		"type Input struct { Name string };func (*Input) Check() bool {return true}",
 		"type Input struct { Name string };func (*Input) ValidateAll() []velo.Issue {return nil}",
 		"type Input struct { Name string };func (*Input) DecodeJSON([]byte) error {return nil}",
@@ -175,7 +175,8 @@ func TestDiscoveryErrors(t *testing.T) {
 	root := "package sample; type Input struct { Child Child `velo:\"\"` }"
 	for _, tc := range []struct{ name, root, other, want string }{
 		{"method conflict", root, "package sample; type Child struct {}; func (*Input) Validate() error { return nil }", "already exists"},
-		{"nested unsupported field", root, "package sample; type Child struct { hidden int }", "unexported"},
+		{"nested unexported rule", root, "package sample; type Child struct { hidden int `velo:\"min=1\"` }", "unexported"},
+		{"unexported sibling", "package sample; type Input struct { N int `velo:\"eqfield=hidden\"`; hidden int }", "package sample", "unexported"},
 		{"nested unknown rule", root, "package sample; type Child struct { N int `velo:\"unknown\"` }", "unknown rule"},
 		{"recursive across files", root, "package sample; type Child struct { Parent *Input }", "recursive"},
 		{"package mismatch", root, "package other; type Child struct {}", "does not match"},

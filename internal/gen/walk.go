@@ -46,6 +46,34 @@ func (g *generator) walkStruct(name, expr string, path pointerPath, stack []stri
 	}
 	return nil
 }
+// checked reports whether a value of type t holds a struct with rules, so
+// that not visiting it would skip checks.
+func (g *generator) checked(t ast.Expr, stack []string) bool {
+	switch t := t.(type) {
+	case *ast.StarExpr:
+		return g.checked(t.X, stack)
+	case *ast.ArrayType:
+		return g.checked(t.Elt, stack)
+	case *ast.MapType:
+		return g.checked(t.Key, stack) || g.checked(t.Value, stack)
+	}
+	name := kind(t)
+	m, ok := g.models[name]
+	if !ok {
+		return false
+	}
+	if m.err != nil || slices.Contains(stack, name) {
+		return true
+	}
+	for _, f := range m.fields {
+		typ, err := g.qualify(f.typ, m)
+		if f.tag != "" || err != nil || g.checked(typ, append(stack, name)) {
+			return true
+		}
+	}
+	return false
+}
+
 func kind(t ast.Expr) string {
 	switch t := t.(type) {
 	case *ast.Ident:
@@ -63,6 +91,10 @@ func kind(t ast.Expr) string {
 		if len(t.Methods.List) == 0 {
 			return "any"
 		}
+	case *ast.ChanType:
+		return "chan"
+	case *ast.FuncType:
+		return "func"
 	}
 	return "unsupported"
 }
@@ -146,8 +178,18 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 		if r.name == "structonly" || r.name == "nostructlevel" {
 			// go-playground checks no later rule and no nested field after
 			// these tags. Velo has no struct-level rules, so they are the same.
-			if _, ok := g.models[k]; !ok || r.value != "" || i != len(rules)-1 {
-				return fmt.Errorf("%s must be the last rule of a value struct and takes no argument", r.name)
+			name := k
+			if p, ok := t.(*ast.StarExpr); ok {
+				name = kind(p.X)
+			}
+			if _, ok := g.models[name]; !ok || r.value != "" || i != len(rules)-1 {
+				return fmt.Errorf("%s must be the last rule of a struct or struct pointer and takes no argument", r.name)
+			}
+			// go-playground checks only the first rule of a nil pointer. An
+			// earlier rule already checks it or skips it.
+			if k == "pointer" && i == 0 {
+				flushIntegerChecks()
+				g.fail(expr+" == nil", path, r.name)
 			}
 			return nil
 		}
@@ -172,6 +214,9 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 		condition, err := checks.condition(g, r)
 		if err != nil {
 			return err
+		}
+		if condition == "true" {
+			continue
 		}
 
 		if _, ok := g.models[k]; r.name == "isdefault" || r.name == "required" && ok {
@@ -214,11 +259,10 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 		g.line("}")
 	case *ast.ArrayType:
 		if !dived {
-			ek := kind(t.Elt)
-			if pointer, ok := t.Elt.(*ast.StarExpr); ok {
-				ek = kind(pointer.X)
-			}
-			if !scalarKind(ek) && !timeStorage(t.Elt) {
+			// go-playground checks no element without dive. Velo requires dive
+			// when an element holds a struct with rules, so they are not
+			// skipped silently.
+			if g.checked(t.Elt, nil) {
 				return fmt.Errorf("nested %s elements require dive", k)
 			}
 			return nil

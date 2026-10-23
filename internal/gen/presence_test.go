@@ -40,7 +40,8 @@ func TestPresenceGeneration(t *testing.T) {
 func TestPresenceGenerationErrors(t *testing.T) {
 	for _, field := range []string{
 		"Value string `velo:\"structonly\"`",
-		"Value *Child `velo:\"structonly\"`",
+		"Value *string `velo:\"structonly\"`",
+		"Value *Child `velo:\"structonly,required\"`",
 		"Value []Child `velo:\"nostructlevel\"`",
 		"Value Child `velo:\"structonly,required\"`",
 		"Value Child `velo:\"structonly=1\"`",

@@ -202,9 +202,9 @@ These exported functions can be called directly, without tags or generation. In 
 | `velo.PrintASCII` | `printascii` | Bytes 32–126, including spaces. Empty input passes. |
 | `velo.Hex` | `hex` | Nonempty ASCII hexadecimal text. Either letter case and odd lengths are allowed. |
 | `velo.Slug` | `slug` | Nonempty lowercase ASCII letters and digits with single internal hyphens. No leading, trailing, or repeated hyphens. |
-| `velo.Number` | `number` | One or more ASCII digits. No sign or decimal point. |
-| `velo.Numeric` | `numeric` | ASCII digits with an optional sign and an optional decimal point followed by more digits. |
-| `velo.Boolean` | `boolean` | `1`, `0`, `t`, `f`, `T`, `F`, `true`, `false`, `TRUE`, `FALSE`, `True`, or `False`. |
+| `velo.Number` | `number` | One or more ASCII digits. No sign or decimal point. As in go-playground, the tag also accepts every integer and float. |
+| `velo.Numeric` | `numeric` | ASCII digits with an optional sign and an optional decimal point followed by more digits. As in go-playground, the tag also accepts every integer and float. |
+| `velo.Boolean` | `boolean` | `1`, `0`, `t`, `f`, `T`, `F`, `true`, `false`, `TRUE`, `FALSE`, `True`, or `False`. As in go-playground, the tag also accepts every bool. |
 | `velo.Lowercase` | `lowercase` | Nonempty text unchanged by `strings.ToLower`. Digits, punctuation, and uncased characters are allowed. |
 | `velo.Uppercase` | `uppercase` | Nonempty text unchanged by `strings.ToUpper`. Digits, punctuation, and uncased characters are allowed. |
 | `velo.UUIDv4` | `uuid4` | Canonical 36-character, hyphenated version 4 UUIDs with the RFC variant. Either hex letter case is allowed. |
@@ -293,11 +293,12 @@ The remaining helpers have these signatures:
 | `velo.Unique[T comparable](values []T) bool` | Checks uniqueness using Go equality without changing the slice. Small slices use pairwise comparisons; larger slices use a temporary map. |
 | `velo.UniquePointers[T comparable](values []*T) bool` | Checks uniqueness of pointed-to values in the same way as `Unique`. Duplicate nil pointers fail; nil is distinct from a zero value. go-playground panics on a nil element. Does not change the input. |
 | `velo.UniqueMapValues[K, V comparable](values map[K]V) bool` | Checks uniqueness of values using Go equality. Zero or one entry passes directly. Maps of up to eight entries use the slice uniqueness helper. Larger maps use a temporary map. Does not change the input. |
+| `velo.UniqueBy[K comparable](n int, key func(int) (K, bool)) bool` | Checks that the keys of `n` values are distinct. `key` returns false for a missing key, such as a nil pointer. Missing keys equal each other and differ from every present key. Generated code uses it for `unique=Field`. |
 | `velo.UniqueMapPointers[K, V comparable](values map[K]*V) bool` | Checks uniqueness of pointed-to values. Zero or one entry passes directly. Small maps use a stack buffer and the slice uniqueness helper. Larger maps use a temporary map. Duplicate nil pointers fail; nil is distinct from a zero value. Does not change the input. |
 | `velo.OrderedMapEntries[K interface{ ~string \| ~int \| ~int64 }, V any](values map[K]V) iter.Seq2[K, V]` | Visits entries in ascending Go key order. Stops when the caller stops. The map must remain unchanged during iteration. Copies values. Generated code uses it only for layouts with a known small bound. |
 | `velo.BoolMapEntries[V any](values map[bool]V) iter.Seq2[bool, V]` | Visits `false` before `true`. Stops when the caller stops. The map must remain unchanged during iteration. Copies values. Generated code uses it only for layouts with a known small bound. |
 
-The uniqueness helpers accept comparable value types. The generated `unique` rule supports slices and arrays of strings, numbers, durations, or bools, and of pointers to them. Maps support scalar or scalar-pointer values, including floats. NaN values do not compare equal.
+The uniqueness helpers accept comparable value types. The generated `unique` rule supports slices and arrays of strings, numbers, durations, bools, or structs, and of pointers to them. Maps support scalar or scalar-pointer values, including floats. NaN values do not compare equal.
 
 ## Native validation rules
 
@@ -320,12 +321,13 @@ Use comma-separated rules in a `velo` field tag. Rules before `dive` apply to th
 | `fieldcontains=Path`, `fieldexcludes=Path` | Strings | Requires the value to contain, or not contain, the text of a string field. The path can name a nested field, such as `Owner.Name`. A nil pointer on the path fails `fieldcontains` and passes `fieldexcludes`. |
 | `isdefault` | Scalars, times, scalar pointers, slices, arrays, maps, ordinary structs, struct pointers | Requires a value that the conditional rules see as absent: zero, nil, or a struct with no present field. A non-nil pointer fails, even when it points to zero. Nested values are checked only when the value is default. Float `-0` is zero and NaN is a value, as in go-playground. |
 | `finite` | Floats | Rejects NaN and infinities. |
-| `unique` | Slices or arrays of strings, numbers, durations, or bools, or of pointers to them; maps with scalar or scalar-pointer values | Requires distinct values. Pointers compare their underlying values. Nil is distinct from a zero value. |
+| `unique` | Slices or arrays of strings, numbers, durations, bools, or structs, or of pointers to them; maps with scalar or scalar-pointer values | Requires distinct values. Pointers compare their underlying values. Nil is distinct from a zero value. Structs compare with Go equality, so every field must be comparable and no field can be an interface. |
+| `unique=Field` | Slices or arrays of structs or struct pointers; scalars | On a slice or array, requires distinct values of the scalar or scalar-pointer field `Field` in each element. As in go-playground, a nil element and a nil field pointer give the same key. On a scalar, requires a value that differs from the sibling `Field`, which must have the same unnamed type. |
 | `dive` | Slices, arrays, maps | Applies the following rules to elements or map values. Nested structs use their own tags. |
 | `keys`, `endkeys` | Maps after `dive` | Applies the enclosed rules to map keys. Value rules follow `endkeys`. |
 | `omitempty` | Scalars, times, scalar pointers, slices, arrays, maps, ordinary structs, struct pointers | Skips later checks for a zero scalar, array, or value struct, or a nil pointer/slice/map. A non-nil scalar pointer is present, even when it points to zero. |
 | `omitzero` | Scalars, times, scalar pointers, slices, arrays, maps, ordinary structs | Skips later checks for a zero scalar, array, or value struct, a nil pointer, a pointer to a zero scalar, or an empty slice/map. |
-| `structonly`, `nostructlevel` | Ordinary structs | Must be the last rule. Skips the nested fields, as go-playground does. Velo has no struct-level rules, so the two tags are the same. |
+| `structonly`, `nostructlevel` | Ordinary structs, struct pointers | Must be the last rule. Skips the nested fields, as go-playground does. Velo has no struct-level rules, so the two tags are the same. As in go-playground, a nil pointer fails the tag when no earlier rule checks it, such as `required`, or skips it, such as `omitempty`. |
 | `omitnil` | Supported values | Skips later checks for a nil pointer, slice, or map. Has no effect on value scalars, arrays, or value structs. |
 | `-` | Fields | Skips the field, including nested checks. Use as the complete tag. |
 
@@ -421,7 +423,7 @@ Sibling comparisons use the underlying scalar values or time instants. The sibli
 
 Omission controls take effect at their position in the tag. Earlier failures remain. Later rules, `dive`, and nested traversal are skipped when the control matches. For example, `omitempty,required,min=2` accepts an empty string; `required,omitempty,min=2` rejects it with `required`. A non-nil empty slice is still checked after `omitempty` or `omitnil`. It is skipped after `omitzero`. Ordinary value structs and times support both `omitempty` and `omitzero`. Ordinary struct pointers do not support `omitzero`. Generation rejects unsupported assertions even when an omission control could skip their runtime checks.
 
-Nested ordinary value structs are visited unless an omission control, a failed `required` or `isdefault`, or `structonly` skips them. Nested struct pointers are visited when non-nil; add `required` to require the pointer. Slices and arrays of structs require `dive`. Slices and arrays of scalar pointers can use container checks and `unique` without `dive`; their elements are checked only after `dive`.
+Nested ordinary value structs are visited unless an omission control, a failed `required` or `isdefault`, or `structonly` skips them. Nested struct pointers are visited when non-nil; add `required` to require the pointer. go-playground checks no element of a slice or array without `dive`. Velo requires `dive` when an element can hold a struct with rules, so that those rules are not skipped silently. Other slices and arrays, such as `[][]string` or slices of structs without rules, can use container checks and `unique` without `dive`; their elements are checked only after `dive`.
 
 For example, `velo:"min=1,max=8,unique,dive,oneof=go|api|simd"` checks the slice length and uniqueness, then checks each string against the alternatives.
 
@@ -434,6 +436,10 @@ An embedded struct without a JSON name follows `encoding/json/v2`: JSON promotes
 - Sibling and conditional rules find promoted fields with the Go selector rules, so the shallowest field wins. If the path to a promoted field passes a nil embedded pointer, a conditional rule treats the field as absent, and a sibling comparison fails, as for a nil sibling pointer. go-playground panics in both cases.
 
 Generation fails when two promoted fields share a JSON name, when a rule names an ambiguous promoted field, when an embedded field without a JSON name is not an ordinary struct, or when that field has rules of its own. The [field type examples](examples/rules/types.go) show embedded structs.
+
+### Unexported fields
+
+go-playground and JSON ignore unexported fields, so they cannot have rules. A rule cannot refer to an unexported field, because go-playground cannot read every unexported value. An unexported field still counts for the presence of its struct, as go-playground's `reflect.Value.IsZero` counts it. For example, `required` passes for `Wrapper{note: "x"}` when `note` is the only field.
 
 ### Maps
 

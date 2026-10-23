@@ -295,9 +295,6 @@ func readModel(ts *ast.TypeSpec, st *ast.StructType) (model, error) {
 			}
 		case len(f.Names) == 1:
 			name = f.Names[0].Name
-			if !ast.IsExported(name) {
-				return model{}, fmt.Errorf("%s.%s: unexported fields are not supported", ts.Name.Name, name)
-			}
 		default:
 			return model{}, fmt.Errorf("%s: use one named field per declaration", ts.Name.Name)
 		}
@@ -314,6 +311,14 @@ func readModel(ts *ast.TypeSpec, st *ast.StructType) (model, error) {
 			return model{}, fmt.Errorf("%s.%s: malformed velo tag", ts.Name.Name, name)
 		}
 		m.contextFields = append(m.contextFields, field{name: name, typ: f.Type, embedded: embedded})
+		if !embedded && !ast.IsExported(name) {
+			// go-playground and JSON ignore an unexported field, but it counts
+			// for the presence of its struct.
+			if vt != "" && vt != "-" {
+				return model{}, fmt.Errorf("%s.%s: an unexported field cannot have rules", ts.Name.Name, name)
+			}
+			continue
+		}
 		if vt == "-" {
 			continue
 		}

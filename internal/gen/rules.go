@@ -43,7 +43,8 @@ var argumentEscapes = strings.NewReplacer("0x2C", ",", "0x7C", "|")
 // rule, which uses it to separate its values.
 func parseRule(text string) (rule, error) {
 	name, value, has := strings.Cut(text, "=")
-	if name == "" || strings.TrimSpace(text) != text || has && value == "" {
+	// go-playground keeps spaces in an argument, such as excludesall=@ and a space.
+	if name == "" || strings.TrimSpace(name) != name || has && value == "" {
 		return rule{}, fmt.Errorf("invalid rule %q", text)
 	}
 	if enumRule(name) {
@@ -226,24 +227,7 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 	case "oneof", "noneof", "oneofci", "noneofci":
 		return c.enum(g, r)
 	case "unique":
-		if c.kind == "map" && r.value == "" {
-			return mapUnique(c.typ.(*ast.MapType), c.expr)
-		}
-		if r.value != "" || c.kind != "slice" && c.kind != "array" {
-			return "", fmt.Errorf("unique requires a slice or array and no argument")
-		}
-		element, function := c.typ.(*ast.ArrayType).Elt, "Unique"
-		if pointer, ok := element.(*ast.StarExpr); ok {
-			element, function = pointer.X, "UniquePointers"
-		}
-		ek := kind(element)
-		if ek != "string" && !integerKind(ek) && ek != "float64" && ek != "bool" {
-			return "", fmt.Errorf("unique supports slices or arrays of strings, numbers, or bools, or pointers to them")
-		}
-		if c.kind == "array" {
-			return "velo." + function + "(" + c.expr + "[:])", nil
-		}
-		return "velo." + function + "(" + c.expr + ")", nil
+		return c.unique(g, r)
 	case "eqfield", "nefield", "gtefield", "gtfield", "ltefield", "ltfield":
 		return c.sibling(g, r)
 	case "eqcsfield", "necsfield", "gtecsfield", "gtcsfield", "ltecsfield", "ltcsfield":
@@ -329,6 +313,16 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 			return "", fmt.Errorf("json requires a string or byte slice and no argument")
 		}
 		return "velo.JSONBytes(" + c.expr + ")", nil
+	case "boolean":
+		// go-playground accepts every bool.
+		if c.kind == "bool" && r.value == "" {
+			return "true", nil
+		}
+	case "number", "numeric":
+		// go-playground accepts every integer and float.
+		if (integerKind(c.kind) || c.kind == "float64") && r.value == "" {
+			return "true", nil
+		}
 	case "finite":
 		if c.kind != "float64" || r.value != "" {
 			return "", fmt.Errorf("finite requires float64 and no argument")

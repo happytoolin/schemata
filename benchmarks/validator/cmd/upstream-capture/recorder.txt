@@ -29,6 +29,7 @@ type veloNode struct {
 	Key      *veloNode   `json:"key,omitempty"`
 	Entries  []veloEntry `json:"entries,omitempty"`
 	Reason   string      `json:"reason,omitempty"`
+	Named    bool        `json:"named,omitempty"`
 }
 type veloEntry struct {
 	Key   veloNode `json:"key"`
@@ -41,6 +42,9 @@ type veloField struct {
 	Value    veloNode `json:"value"`
 	Embedded bool     `json:"embedded,omitempty"`
 	KeepType bool     `json:"keep_type,omitempty"`
+	// Unexported marks a field that go-playground does not check. It still
+	// counts for the presence of its struct.
+	Unexported bool `json:"unexported,omitempty"`
 }
 type veloCapture struct {
 	Function       string    `json:"function"`
@@ -145,6 +149,10 @@ func veloEncode(v reflect.Value, tagName string, depth int) veloNode {
 	t := v.Type()
 	n := veloNode{Kind: t.Kind().String(), Type: t.String()}
 	if t == reflect.TypeFor[time.Time]() {
+		if !v.CanInterface() {
+			n.Reason = "unexported time value"
+			return n
+		}
 		value := v.Interface().(time.Time)
 		n.Kind = "time"
 		if value == (time.Time{}) {
@@ -159,9 +167,10 @@ func veloEncode(v reflect.Value, tagName string, depth int) veloNode {
 		n.Reason = "recursive or deeply nested type"
 		return n
 	}
-	if t.PkgPath() != "" && t.Kind() != reflect.Struct && t != reflect.TypeFor[time.Duration]() {
-		n.Reason = "named non-struct type"
-		return n
+	// go-playground checks the kind of a named type, so the importer can
+	// declare a local type with the same underlying type.
+	if t.PkgPath() != "" && t.Kind() != reflect.Struct && t.Kind() != reflect.Interface && t != reflect.TypeFor[time.Duration]() {
+		n.Named = true
 	}
 	switch t.Kind() {
 	case reflect.Interface:
@@ -176,7 +185,7 @@ func veloEncode(v reflect.Value, tagName string, depth int) veloNode {
 		n.Literal = strconv.FormatBool(v.Bool())
 	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
 		n.Literal = strconv.FormatInt(v.Int(), 10)
-	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
 		n.Literal = strconv.FormatUint(v.Uint(), 10)
 	case reflect.Float32, reflect.Float64:
 		f := v.Float()
@@ -220,12 +229,15 @@ func veloEncode(v reflect.Value, tagName string, depth int) veloNode {
 		}
 		for i := range t.NumField() {
 			f := t.Field(i)
-			if f.PkgPath != "" {
-				n.Reason = "unexported struct field"
+			if f.PkgPath != "" && f.Anonymous {
+				n.Reason = "unexported embedded field"
 				continue
 			}
-			n.Fields = append(n.Fields, veloField{Name: f.Name, JSON: f.Tag.Get("json"), Tag: f.Tag.Get(tagName), Value: veloEncode(v.Field(i), tagName, depth+1), Embedded: f.Anonymous})
+			n.Fields = append(n.Fields, veloField{Name: f.Name, JSON: f.Tag.Get("json"), Tag: f.Tag.Get(tagName), Value: veloEncode(v.Field(i), tagName, depth+1), Embedded: f.Anonymous, Unexported: f.PkgPath != ""})
 		}
+	case reflect.Chan, reflect.Func:
+		// Velo rejects these types, so only the nil state is needed.
+		n.Nil = v.IsNil()
 	default:
 		n.Reason = "unsupported kind: " + t.Kind().String()
 	}
@@ -368,14 +380,24 @@ func veloProjectField(v *Validate, fn string, line int, field, parent reflect.Va
 		err = v.Struct(proxy.Interface())
 	} else if has && slices.Contains([]string{"eqfield", "nefield", "gtfield", "gtefield", "ltfield", "ltefield"}, name) && !strings.Contains(param, ",") {
 		other := parent.FieldByName(param)
-		if !other.IsValid() || !other.CanInterface() {
+		switch {
+		case !other.IsValid() && parent.IsValid() && parent.Kind() == reflect.Struct:
+			// A missing sibling gives a fixed result. The case keeps the rule
+			// in a struct, so Velo can reject the missing field.
+			target := "VeloCapturedValue"
+			r.Context = &veloNode{Kind: "struct", Type: "conditional field context", Fields: []veloField{{Name: target, JSON: "value", Tag: tag, Value: r.Value}}}
+			proxy := reflect.New(reflect.StructOf([]reflect.StructField{{Name: target, Type: field.Type(), Tag: reflect.StructTag(fmt.Sprintf("json:%q %s:%q", "value", v.tagName, tag))}})).Elem()
+			proxy.Field(0).Set(field)
+			err = v.Struct(proxy.Interface())
+		case !other.IsValid() || !other.CanInterface():
 			r.Reason = "sibling field is not transferable"
 			return
+		default:
+			n := veloEncode(other, v.tagName, 0)
+			r.Other = &n
+			r.Tag = name
+			err = v.VarWithValue(field.Interface(), other.Interface(), name)
 		}
-		n := veloEncode(other, v.tagName, 0)
-		r.Other = &n
-		r.Tag = name
-		err = v.VarWithValue(field.Interface(), other.Interface(), name)
 	} else {
 		err = v.Var(field.Interface(), tag)
 	}

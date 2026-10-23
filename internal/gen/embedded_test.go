@@ -72,7 +72,7 @@ func TestEmbeddedGenerationErrors(t *testing.T) {
 		"type Input struct { *Input }",
 		"type A struct { X string `json:\"a\"` }; type B struct { X string `json:\"b\"` }; type Input struct { A; B; Y string `velo:\"required_with=X\"` }",
 		"type A struct { X int `json:\"a\"` }; type B struct { X int `json:\"b\"` }; type Input struct { A; B; Y int `velo:\"eqfield=X\"` }",
-		"type Base struct { hidden string }; type Input struct { Base }",
+		"type Base struct { hidden string `velo:\"required\"` }; type Input struct { Base }",
 	} {
 		if _, err := generate([]byte("package sample\n"+src), []string{"Input"}, "velo"); err == nil {
 			t.Errorf("accepted unsupported embedded model: %s", src)
