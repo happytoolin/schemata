@@ -1,11 +1,21 @@
 package velo
 
 import (
+	"encoding/binary"
 	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
 )
+
+const highBits uint64 = 0x8080808080808080
+const byteOnes uint64 = 0x0101010101010101
+
+// byteRange sets the high bit of each ASCII byte of x that is in [low, high].
+func byteRange(x uint64, low, high byte) uint64 {
+	x |= highBits
+	return (x - uint64(low)*byteOnes) & ^(x - uint64(high+1)*byteOnes) & highBits
+}
 
 // Alpha accepts one or more ASCII letters.
 func Alpha(s string) bool {
@@ -153,4 +163,93 @@ func Uppercase(s string) bool {
 		}
 	}
 	return true
+}
+
+// AlphaSpace accepts one or more ASCII letters or spaces.
+func AlphaSpace(s string) bool {
+	for i := range len(s) {
+		if !letter(s[i]) && s[i] != ' ' {
+			return false
+		}
+	}
+	return s != ""
+}
+
+// AlphanumSpace accepts one or more ASCII letters, digits, or spaces.
+func AlphanumSpace(s string) bool {
+	for i := range len(s) {
+		if c := s[i]; !letter(c) && (c < '0' || c > '9') && c != ' ' {
+			return false
+		}
+	}
+	return s != ""
+}
+
+// ASCIIAlnum reports whether s contains only ASCII letters and digits.
+// Empty input passes; use required or min for a nonempty value.
+func ASCIIAlnum(s string) bool {
+	p := []byte(s)
+	for len(p) >= 8 {
+		x := binary.LittleEndian.Uint64(p)
+		if x&highBits != 0 || byteRange(x, '0', '9')|byteRange(x|0x2020202020202020, 'a', 'z') != highBits {
+			return false
+		}
+		p = p[8:]
+	}
+	for _, c := range p {
+		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z') {
+			return false
+		}
+	}
+	return true
+}
+
+// Slug accepts lowercase ASCII letters and digits separated by single hyphens.
+// Empty input and leading, trailing, or repeated hyphens are rejected.
+func Slug(s string) bool {
+	if len(s) == 0 || s[0] == '-' || s[len(s)-1] == '-' {
+		return false
+	}
+	dash := false
+	for i := range len(s) {
+		c := s[i]
+		if c == '-' {
+			if dash {
+				return false
+			}
+			dash = true
+			continue
+		}
+		if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9') {
+			return false
+		}
+		dash = false
+	}
+	return true
+}
+
+// RuneLength counts Unicode code points. It returns -1 for invalid UTF-8.
+// Code points are not grapheme clusters. No normalization is performed.
+func RuneLength(s string) int {
+	if len(s) <= 64 {
+		count := 0
+		for i := 0; i < len(s); {
+			if s[i] < utf8.RuneSelf {
+				i++
+				count++
+				continue
+			}
+			_, size := utf8.DecodeRuneInString(s[i:])
+			if size == 1 {
+				return -1
+			}
+			i += size
+			count++
+		}
+		return count
+	}
+	if !utf8.ValidString(s) {
+		return -1
+	}
+	return utf8.RuneCountInString(s)
 }

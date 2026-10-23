@@ -1,6 +1,3 @@
-// Package velo provides generated Go validators and a compiled JSON Schema
-// subset. The velogen command creates Check, Validate, and AppendIssues methods.
-// Compile creates a concurrent-safe validator for raw JSON documents.
 package velo
 
 // Issue identifies one failed rule. Path is a JSON Pointer using json field

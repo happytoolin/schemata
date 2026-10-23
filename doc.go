@@ -1,0 +1,23 @@
+// Package velo validates Go structs and JSON documents.
+//
+// Velo has two entry points that return the same [Issue] type:
+//
+//   - The velogen command generates Check, Validate, ValidateAll,
+//     AppendIssues, and DecodeJSON methods from velo struct tags. Add
+//     //go:generate go run github.com/happytoolin/velo/cmd/velogen to a
+//     package with tagged structs and run go generate.
+//   - [Compile] builds a [Schema] from a supported subset of JSON Schema
+//     2020-12. A Schema validates raw JSON bytes and is safe for concurrent
+//     use.
+//
+// Each API can report a boolean result, the first issue as an error, all
+// issues, or issues appended to a caller-owned slice. All result modes accept
+// the same values and report the same first issue. An issue holds a JSON
+// Pointer path and a rule name; it never holds the rejected value.
+//
+// The exported check functions, such as [Email], [UUID], and [Unique], are the
+// helpers that generated code calls. Each one can also be called directly.
+//
+// See https://github.com/happytoolin/velo for the rule reference and the
+// guide.
+package velo

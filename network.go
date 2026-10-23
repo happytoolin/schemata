@@ -2,6 +2,7 @@ package velo
 
 import (
 	"crypto/sha256"
+	"net/netip"
 	"net/url"
 	"strconv"
 	"strings"
@@ -354,4 +355,37 @@ func spiceDBName(s string, limit int) bool {
 		}
 	}
 	return true
+}
+
+// IPv4 accepts dotted decimal IPv4, with no leading zeroes or mapped IPv6.
+func IPv4(s string) bool {
+	i := 0
+	for part := range 4 {
+		start := i
+		value := 0
+		for i < len(s) && s[i] >= '0' && s[i] <= '9' {
+			if i-start == 3 || i > start && s[start] == '0' {
+				return false
+			}
+			value = value*10 + int(s[i]-'0')
+			i++
+		}
+		if i == start || value > 255 {
+			return false
+		}
+		if part == 3 {
+			return i == len(s)
+		}
+		if i >= len(s) || s[i] != '.' {
+			return false
+		}
+		i++
+	}
+	return false
+}
+
+// IPv6 rejects scoped zones and IPv4-mapped addresses.
+func IPv6(s string) bool {
+	a, err := netip.ParseAddr(s)
+	return err == nil && a.Is6() && !a.Is4In6() && a.Zone() == ""
 }

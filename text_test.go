@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-func TestExtraChecks(t *testing.T) {
+func TestTextChecks(t *testing.T) {
 	for _, tc := range []struct {
 		name           string
 		check          func(string) bool
@@ -40,7 +40,7 @@ func TestExtraChecks(t *testing.T) {
 	}
 }
 
-func FuzzExtraChecks(f *testing.F) {
+func FuzzTextChecks(f *testing.F) {
 	checks := []struct {
 		check  func(string) bool
 		oracle *regexp.Regexp

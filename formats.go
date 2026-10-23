@@ -5,7 +5,9 @@ import (
 	"net/netip"
 	"net/url"
 	"strings"
+	"time"
 	"unicode/utf8"
+	"uuid"
 )
 
 // The checks in this file match go-playground/validator v10.30.5. They use
@@ -297,3 +299,42 @@ func degrees(s string, limit int) bool {
 	}
 	return value < limit || value == limit && strings.Trim(fraction, "0") == ""
 }
+
+// UUIDv4 accepts only canonical, hyphenated v4 UUIDs with the RFC variant.
+// Hexadecimal digits may use either letter case.
+func UUIDv4(s string) bool {
+	if len(s) != 36 {
+		return false
+	}
+	u, err := uuid.Parse(s)
+	return err == nil && u[6]>>4 == 4 && u[8]&0xc0 == 0x80
+}
+
+// Date accepts exactly YYYY-MM-DD, with Gregorian calendar checks.
+// Years 0000 through 9999 are supported, as in time.Parse(time.DateOnly, s).
+func Date(s string) bool {
+	if len(s) != 10 || s[4] != '-' || s[7] != '-' {
+		return false
+	}
+	for _, i := range [...]int{0, 1, 2, 3, 5, 6, 8, 9} {
+		if s[i] < '0' || s[i] > '9' {
+			return false
+		}
+	}
+	y := int(s[0]-'0')*1000 + int(s[1]-'0')*100 + int(s[2]-'0')*10 + int(s[3]-'0')
+	m := int(s[5]-'0')*10 + int(s[6]-'0')
+	d := int(s[8]-'0')*10 + int(s[9]-'0')
+	if m < 1 || m > 12 || d < 1 {
+		return false
+	}
+	days := [...]int{31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}
+	limit := days[m-1]
+	if m == 2 && y%4 == 0 && (y%100 != 0 || y%400 == 0) {
+		limit++
+	}
+	return d <= limit
+}
+
+// DateTime follows time.Parse(time.RFC3339, s), including its accepted alternate
+// spellings. It is not an assertion of a JSON Schema format vocabulary.
+func DateTime(s string) bool { _, err := time.Parse(time.RFC3339, s); return err == nil }
