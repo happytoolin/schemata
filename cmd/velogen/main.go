@@ -1,4 +1,31 @@
-// Command velogen generates typed validation methods from velo struct tags.
+// Velogen generates typed validation methods from velo struct tags.
+//
+// Usage:
+//
+//	velogen [flags] [packages]
+//
+// Velogen writes velo.gen.go in each selected package that has a struct with a
+// velo field tag. The file adds Check, Validate, ValidateAll, AppendIssues, and
+// DecodeJSON methods to each tagged struct. With no package pattern, velogen
+// uses the current package. Use ./... for a package tree.
+//
+// The flags are:
+//
+//	-check
+//		Report missing, stale, or obsolete output without writing files.
+//	-type Signup,Payload
+//		Select named structs instead of the structs with velo tags.
+//	-output name
+//		Set the generated file name in each package (default velo.gen.go).
+//	-runtime path
+//		Set the import path of the Velo runtime, for a fork.
+//
+// Velogen checks every selected package before it writes a file. An
+// unsupported rule or field type stops generation with an error.
+//
+// Add this directive to one file of each package that owns models:
+//
+//	//go:generate go run github.com/happytoolin/velo/cmd/velogen
 package main
 
 import (
