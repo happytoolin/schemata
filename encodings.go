@@ -1,6 +1,9 @@
 package velo
 
-import "strings"
+import (
+	"encoding/binary"
+	"strings"
+)
 
 // The checks in this file match go-playground/validator v10.30.5. They use
 // no regular expressions.
@@ -154,22 +157,24 @@ func LowerHex(s string, n int) bool {
 	return true
 }
 
-// AlphaSpace accepts one or more ASCII letters or spaces.
-func AlphaSpace(s string) bool {
-	for i := range len(s) {
-		if !letter(s[i]) && s[i] != ' ' {
+// Hex reports whether s is a nonempty sequence of ASCII hexadecimal digits.
+// Either letter case and odd lengths are allowed.
+func Hex(s string) bool {
+	if s == "" {
+		return false
+	}
+	p := []byte(s)
+	for len(p) >= 8 {
+		x := binary.LittleEndian.Uint64(p)
+		if x&highBits != 0 || byteRange(x, '0', '9')|byteRange(x|0x2020202020202020, 'a', 'f') != highBits {
+			return false
+		}
+		p = p[8:]
+	}
+	for _, c := range p {
+		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F') {
 			return false
 		}
 	}
-	return s != ""
-}
-
-// AlphanumSpace accepts one or more ASCII letters, digits, or spaces.
-func AlphanumSpace(s string) bool {
-	for i := range len(s) {
-		if c := s[i]; !letter(c) && (c < '0' || c > '9') && c != ' ' {
-			return false
-		}
-	}
-	return s != ""
+	return true
 }
