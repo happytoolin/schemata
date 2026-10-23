@@ -96,6 +96,14 @@ func (c *ruleContext) bound(g *generator, r rule) (string, error) {
 	case "string":
 		left, guard = c.length, c.length+" >= 0 && "
 	case "slice", "array", "map":
+		// A length is never negative, so a zero bound decides some rules.
+		// staticcheck reports such a comparison in generated code.
+		switch {
+		case b.literal == "0" && r.name == "lt":
+			return "false", nil
+		case b.literal == "0" && (r.name == "min" || r.name == "gte"):
+			return "true", nil
+		}
 		// An array length is a constant, so the compiler folds this check.
 		left = "len(" + left + ")"
 	}
@@ -197,7 +205,7 @@ func (c *ruleContext) crossField(g *generator, r rule) (string, error) {
 		return condition, nil
 	}
 	if r.name == "necsfield" {
-		return "!(" + guard + ") || " + condition, nil
+		return negate(guard) + " || " + condition, nil
 	}
 	return "(" + guard + ") && " + condition, nil
 }
@@ -213,4 +221,10 @@ func (c *ruleContext) inconsistentBounds() bool {
 		return c.lower.unsigned > c.upper.unsigned
 	}
 	return c.lower.integer > c.upper.integer
+}
+
+func timeComparison(rule, left, right string) string {
+	comparison := "(" + left + ").Compare(" + right + ")"
+	op := comparisonOperator(rule)
+	return comparison + " " + op + " 0"
 }

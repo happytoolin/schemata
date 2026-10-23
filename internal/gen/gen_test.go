@@ -307,3 +307,40 @@ func TestFieldTypes(t *testing.T) {
 		}
 	}
 }
+
+func TestNegate(t *testing.T) {
+	for _, test := range []struct{ expr, want string }{
+		{"true", "false"},
+		{"false", "true"},
+		{"v.N > 1", "!(v.N > 1)"},
+		{"!strings.Contains(v.S, \"x\")", "strings.Contains(v.S, \"x\")"},
+		{"!(v.N > 1)", "(v.N > 1)"},
+		{"(!(v.A != nil))", "(v.A != nil)"},
+		{" !ok ", "ok"},
+		{"!a || b", "!(!a || b)"},
+		{"!!a", "!a"},
+	} {
+		if got := negate(test.expr); got != test.want {
+			t.Errorf("negate(%q) = %q, want %q", test.expr, got, test.want)
+		}
+	}
+}
+
+func TestZeroLengthBounds(t *testing.T) {
+	src := []byte("package sample\ntype Input struct {\n" +
+		"Never []int `velo:\"lt=0\"`\n" +
+		"Always []int `velo:\"min=0,gte=0\"`\n" +
+		"Short []int `velo:\"lte=0\"`\n" +
+		"}")
+	code, err := generate(src, []string{"Input"}, "velo")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(code)
+	if strings.Contains(text, "len(v.Never)") || strings.Contains(text, "len(v.Always)") {
+		t.Error("generated a length comparison with zero that cannot change")
+	}
+	if !strings.Contains(text, "len(v.Short) <= 0") || !strings.Contains(text, `Rule: "lt"`) {
+		t.Errorf("missing a zero length rule:\n%s", text)
+	}
+}

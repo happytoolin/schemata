@@ -223,7 +223,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 		if _, ok := g.models[k]; r.name == "isdefault" || r.name == "required" && ok {
 			nestedGuards = append(nestedGuards, condition)
 		}
-		failure := "!(" + condition + ")"
+		failure := negate(condition)
 		if pointer != "" && r.name != "required" && r.name != "isdefault" && !conditionalRule(r.name) {
 			failure = pointer + " != nil && " + failure
 		}

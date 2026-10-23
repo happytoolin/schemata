@@ -22,7 +22,7 @@ func TestEncodingGeneration(t *testing.T) {
 	}
 	for _, expected := range []string{
 		"velo.JWT(v.Token)", "velo.LowerHex(v.Sums[veloIndex", ", 64)", "velo.LowerHex((*v.ID), 24)",
-		`!strings.Contains(v.Note, "☻")`, `strings.EqualFold(v.Mode, "Strict")`, `!strings.EqualFold(v.Other, "admin")`,
+		`if strings.Contains(v.Note, "☻") {`, `strings.EqualFold(v.Mode, "Strict")`, `if strings.EqualFold(v.Other, "admin") {`,
 	} {
 		if !strings.Contains(string(code), expected) {
 			t.Errorf("missing %s", expected)

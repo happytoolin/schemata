@@ -24,10 +24,10 @@ func TestEnumGeneration(t *testing.T) {
 	}
 	for _, expected := range []string{
 		"v.Count == -1 || v.Count == 0 || v.Count == 7", "uint64(v.Level) == 1 || uint64(v.Level) == 255",
-		"v.Small != nil && !(!(int64((*v.Small)) == -128 || int64((*v.Small)) == 127))", "v.Big == 18446744073709551615",
+		"if v.Small != nil && (int64((*v.Small)) == -128 || int64((*v.Small)) == 127) {", "v.Big == 18446744073709551615",
 		`strings.EqualFold(v.Color, "red") || strings.EqualFold(v.Color, "green")`,
-		`!(strings.EqualFold(v.Name, "admin") || strings.EqualFold(v.Name, "root"))`,
-		`!(v.Kind == "a b" || v.Kind == "c")`, "uint64(v.Codes[veloIndex", `import "strings"`,
+		`if strings.EqualFold(v.Name, "admin") || strings.EqualFold(v.Name, "root") {`,
+		`if v.Kind == "a b" || v.Kind == "c" {`, "uint64(v.Codes[veloIndex", `import "strings"`,
 	} {
 		if !strings.Contains(string(code), expected) {
 			t.Errorf("missing %s", expected)

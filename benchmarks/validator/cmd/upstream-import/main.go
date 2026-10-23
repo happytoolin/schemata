@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"encoding/json/jsontext"
 	json "encoding/json/v2"
+	"errors"
 	"flag"
 	"fmt"
 	"go/ast"
@@ -256,12 +257,12 @@ func translate(tag string, cross bool) (string, error) {
 		for alternative := range strings.SplitSeq(rule, "|") {
 			name, _, _ := strings.Cut(alternative, "=")
 			if slices.Contains([]string{"oneof", "noneof", "oneofci", "noneofci"}, name) {
-				return "", fmt.Errorf("Velo cannot encode an enum OR alternative")
+				return "", errors.New("an enum OR alternative cannot be encoded")
 			}
 			if text, err := translateRule(alternative); err != nil {
 				return "", err
 			} else if text != alternative {
-				return "", fmt.Errorf("Velo would change the text of an OR alternative")
+				return "", errors.New("the generated tag would change the text of an OR alternative")
 			}
 		}
 		translated = append(translated, rule)
@@ -284,7 +285,7 @@ func translateRule(rule string) (string, error) {
 		} else if param == "2006-01-02T15:04:05Z07:00" {
 			has = false
 		} else {
-			return "", fmt.Errorf("Velo does not support this datetime layout")
+			return "", errors.New("unsupported datetime layout")
 		}
 	case "oneof", "noneof", "oneofci", "noneofci":
 		alternatives, err := oneof(param)

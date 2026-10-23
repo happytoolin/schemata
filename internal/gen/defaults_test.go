@@ -26,7 +26,7 @@ func TestFieldTextAndDefaultGeneration(t *testing.T) {
 	}
 	for _, expected := range []string{
 		"strings.Contains(v.Title, string(v.Word))", "!(v.Inner != nil) || !strings.Contains(v.Note, v.Inner.Text)",
-		"!(v.Inner != nil)", "if !(v.Value.Text != \"\") {", "!(v.Count != nil)", "if !(v.Tags != nil) {",
+		"!(v.Inner != nil)", "if !(v.Value.Text != \"\") {", "if v.Count != nil {", "if !(v.Tags != nil) {",
 		"velo.TimeZone(v.Zone)", "velo.EthereumAddressChecksum(v.Wallet)",
 	} {
 		if !strings.Contains(string(code), expected) {
