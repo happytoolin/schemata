@@ -46,6 +46,7 @@ func (g *generator) walkStruct(name, expr string, path pointerPath, stack []stri
 	}
 	return nil
 }
+
 // checked reports whether a value of type t holds a struct with rules, so
 // that not visiting it would skip checks.
 func (g *generator) checked(t ast.Expr, stack []string) bool {

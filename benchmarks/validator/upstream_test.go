@@ -65,6 +65,8 @@ var upstreamDifferences = map[string]contractDifference{
 	"TestHexadecimal:9724:run-1":                                         {false, "Velo hex accepts digits without a 0x or 0X prefix."},
 	"TestHexadecimal:9728:run-1":                                         {false, "Velo hex accepts digits without a 0x or 0X prefix."},
 	"TestHttpUrl:9008:run-13":                                            {false, "Velo forbids URL credentials."},
+	"TestValidateFn:16009:run-1":                                         {true, "Velo skips validateFn for a nil pointer, as it skips nested checks; go-playground rejects nil without an omission directive."},
+	"TestValidateFn:16009:run-2":                                         {true, "Velo skips validateFn for a nil pointer, as it skips nested checks; go-playground rejects nil without an omission directive."},
 	"TestOmitNilAndRequired:15763:run-7":                                 {true, "Velo skips value rules for nil scalar pointers; go-playground rejects nil without an omission directive."},
 	"TestOmitNilAndRequired:15764:run-7":                                 {true, "Velo skips value rules for nil scalar pointers; go-playground rejects nil without an omission directive."},
 	"TestOmitNilAndRequired:15771:run-7":                                 {true, "Velo skips value rules for nil scalar pointers; go-playground rejects nil without an omission directive."},

@@ -16,8 +16,14 @@ type sourcePackage struct {
 	name    string
 	models  map[string]model
 	named   map[string]namedType
-	methods map[string]bool
+	methods map[string]method
 	tagged  []string
+}
+
+// method is the signature of a declared method.
+type method struct {
+	params  int
+	results []ast.Expr
 }
 
 // namedType is a non-struct type declaration, such as type Role string.
@@ -31,7 +37,7 @@ type namedType struct {
 func readPackage(sources map[string][]byte) (*sourcePackage, error) {
 	models := map[string]model{}
 	named := map[string]namedType{}
-	methods := map[string]bool{}
+	methods := map[string]method{}
 	declared := map[string]bool{}
 	var tagged []string
 	packageName := ""
@@ -52,7 +58,18 @@ func readPackage(sources map[string][]byte) (*sourcePackage, error) {
 					e = p.X
 				}
 				if n, ok := e.(*ast.Ident); ok {
-					methods[n.Name+"."+f.Name.Name] = true
+					m := method{}
+					for _, p := range f.Type.Params.List {
+						m.params += max(1, len(p.Names))
+					}
+					if f.Type.Results != nil {
+						for _, r := range f.Type.Results.List {
+							for range max(1, len(r.Names)) {
+								m.results = append(m.results, r.Type)
+							}
+						}
+					}
+					methods[n.Name+"."+f.Name.Name] = m
 				}
 			}
 			d, ok := decl.(*ast.GenDecl)
@@ -111,6 +128,9 @@ func (g *generator) loadPackage(path string) (*sourcePackage, error) {
 		return nil, err
 	}
 	g.packages[path] = pkg
+	for name, m := range pkg.methods {
+		g.methods[path+"."+name] = m
+	}
 	for name, m := range pkg.models {
 		m.scope = path + "."
 		g.models[m.scope+name] = m
@@ -171,25 +191,32 @@ func (g *generator) resolve(name string) (ast.Expr, error) {
 	if err != nil {
 		return nil, err
 	}
+	// typeNames keeps the name for method lookups, such as validateFn.
 	switch u := t.(type) {
 	case *ast.Ident:
 		if g.conversions[u] != "" {
 			g.namedScalars[u] = true
+			g.typeNames[u] = name
 			return u, nil
 		}
 		// go-playground parses duration bounds only for time.Duration itself.
 		if u.Name == "time.Duration" {
-			return g.convert("int64", "int64"), nil
+			id := g.convert("int64", "int64")
+			g.typeNames[id] = name
+			return id, nil
 		}
 		if scalarKind(u.Name) && u.Name != "time.Time" {
 			id := g.convert(u.Name, u.Name)
 			g.namedScalars[id] = true
+			g.typeNames[id] = name
 			return id, nil
 		}
 		if _, ok := g.models[u.Name]; ok {
+			g.typeNames[u] = name
 			return u, nil
 		}
 	case *ast.ArrayType, *ast.MapType:
+		g.typeNames[u] = name
 		return u, nil
 	}
 	return nil, fmt.Errorf("named type %s has an unsupported underlying type", name)

@@ -139,6 +139,12 @@ func (i *importer) addCaptured(c capturedCall) {
 		maps.Copy(i.models, b.models)
 		i.definitions = append(i.definitions, b.definitions...)
 		i.needsTime = i.needsTime || b.needsTime
+		if len(b.imports) > 0 {
+			if i.imports == nil {
+				i.imports = map[string]bool{}
+			}
+			maps.Copy(i.imports, b.imports)
+		}
 		r.Maps = b.maps
 		r.Times = b.times
 		r.ClockRebased = b.timeOrigin != ""
@@ -183,6 +189,7 @@ func contractReason(err error) string {
 		{"unsupported field type chan", "Velo models hold JSON data, so Velo rejects channel fields"},
 		{"unsupported field type func", "Velo models hold JSON data, so Velo rejects function fields"},
 		{"a rule cannot refer to unexported field", "go-playground cannot read every unexported field; Velo rejects a rule that refers to one"},
+		{"validateFn needs", "go-playground fails every value when the method is missing or does not return bool or error; Velo rejects the method"},
 		{"elements require dive", "go-playground checks no element without dive; Velo requires dive when an element holds a struct with rules"},
 		{"unsupported map key type", "JSON object keys are text; Velo rejects map keys that are not scalars"},
 		{"unique needs struct elements that Go can compare", "go-playground panics when it hashes a struct element that Go cannot compare; Velo rejects the element type"},
@@ -229,7 +236,7 @@ func (i *importer) build(c capturedCall, prefix string, panicked bool) (record, 
 	if types == nil {
 		types = map[string]string{}
 	}
-	b := &captureBuilder{types: types, models: map[string]string{}, prefix: prefix}
+	b := &captureBuilder{types: types, models: map[string]string{}, methods: i.methods, prefix: prefix}
 	if c.Context != nil {
 		r.Context = true
 		if tag, err := translate(r.Tag, false); err != nil {
@@ -259,16 +266,17 @@ func (i *importer) build(c capturedCall, prefix string, panicked bool) (record, 
 			r.Reason = "empty struct has no transferable assertions"
 		}
 		// Var skips the rules of a struct value and checks only its fields.
-		// On a non-nil struct pointer, isdefault can fail and structonly and
-		// nostructlevel can skip the fields. On a value struct, required can
+		// On a non-nil struct pointer, isdefault and validateFn can fail and
+		// structonly and nostructlevel can skip the fields. On a value struct, required can
 		// also fail, and omitempty and omitzero can skip the fields.
 		// The case compares Velo with go-playground Struct on the model.
-		target, skipped := n, []string{"isdefault", "required", "omitempty", "omitzero", "structonly", "nostructlevel"}
+		target, skipped := n, []string{"isdefault", "required", "omitempty", "omitzero", "structonly", "nostructlevel", "validateFn"}
 		for (target.Kind == "ptr" || target.Kind == "pointer") && !target.Nil && target.Element != nil {
-			target, skipped = *target.Element, []string{"isdefault", "structonly", "nostructlevel"}
+			target, skipped = *target.Element, []string{"isdefault", "structonly", "nostructlevel", "validateFn"}
 		}
 		if !r.Struct && !r.Context && target.Kind == "struct" && slices.ContainsFunc(strings.Split(c.Tag, ","), func(rule string) bool {
-			return slices.Contains(skipped, rule)
+			name, _, _ := strings.Cut(rule, "=")
+			return slices.Contains(skipped, name)
 		}) {
 			r.Contract = "var_struct"
 		}

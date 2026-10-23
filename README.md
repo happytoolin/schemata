@@ -279,6 +279,11 @@ These exported functions can be called directly, without tags or generation. In 
 | `velo.IPAddr`, `velo.IP4Addr`, `velo.IP6Addr` | `ip_addr`, `ip4_addr`, `ip6_addr` | An IP address that `net.ParseIP` parses and `net.ResolveIPAddr` resolves. Unlike `ipv4`, `ip4_addr` accepts IPv4-mapped IPv6, as go-playground does. |
 | `velo.TCPAddr`, `velo.TCP4Addr`, `velo.TCP6Addr`, `velo.UDPAddr`, `velo.UDP4Addr`, `velo.UDP6Addr` | `tcp_addr`, `tcp4_addr`, `tcp6_addr`, `udp_addr`, `udp4_addr`, `udp6_addr` | `host:port` that `net.ResolveTCPAddr` or `net.ResolveUDPAddr` resolves. The host is an IP address of the rule's version; an IPv6 host is in brackets. The port is a number or a service name, such as `http`, from the system services database. Text that starts with `]:` and has no other colon fails; go-playground panics on it. |
 | `velo.UnixAddr` | `unix_addr` | Text that `net.ResolveUnixAddr` accepts. In Go 1.27 this is all text, including empty text. |
+| `velo.File` | `file` | A path that `os.Stat` finds and that is not a directory. A socket or device passes. |
+| `velo.Dir` | `dir` | A path that `os.Stat` finds and that is a directory. |
+| `velo.FilePath` | `filepath` | A path to an entry that is not a directory, or text that could name a file: it is not blank, does not end with the path separator, and `os.Stat` does not reject it as an invalid argument, as it rejects a NUL byte. A missing parent directory passes. |
+| `velo.DirPath` | `dirpath` | A path to a directory, or text that ends with the path separator and could name a directory: it is not blank, and `os.Stat` does not reject it as an invalid argument. |
+| `velo.UnixSocketExists` | `uds_exists` | A path to an existing Unix domain socket. On Linux, text that starts with `@` names an abstract socket, which must appear in `/proc/net/unix`. It always fails on Windows. |
 
 Unicode character checks reject combining marks and invalid UTF-8. They do not normalize text. `Numeric` checks syntax without limiting magnitude; it rejects whitespace, exponents, `.5`, `1.`, NaN, and infinity. `Slug` has no implicit length limit. Email and URL checks do not verify a mailbox or make network requests. These helpers do not implement JSON Schema's `format` vocabulary.
 
@@ -327,6 +332,7 @@ Use comma-separated rules in a `velo` field tag. Rules before `dive` apply to th
 | `keys`, `endkeys` | Maps after `dive` | Applies the enclosed rules to map keys. Value rules follow `endkeys`. |
 | `omitempty` | Scalars, times, scalar pointers, slices, arrays, maps, ordinary structs, struct pointers | Skips later checks for a zero scalar, array, or value struct, or a nil pointer/slice/map. A non-nil scalar pointer is present, even when it points to zero. |
 | `omitzero` | Scalars, times, scalar pointers, slices, arrays, maps, ordinary structs | Skips later checks for a zero scalar, array, or value struct, a nil pointer, a pointer to a zero scalar, or an empty slice/map. |
+| `validateFn`, `validateFn=Method` | Values of a declared named type, and pointers to them | Calls the method, by default `Validate`, as go-playground does. The method takes no arguments and returns one `bool` or `error`. `true` or a nil error passes. Velo does not keep the error text. A nil pointer skips the call, as it skips nested checks. |
 | `structonly`, `nostructlevel` | Ordinary structs, struct pointers | Must be the last rule. Skips the nested fields, as go-playground does. Velo has no struct-level rules, so the two tags are the same. As in go-playground, a nil pointer fails the tag when no earlier rule checks it, such as `required`, or skips it, such as `omitempty`. |
 | `omitnil` | Supported values | Skips later checks for a nil pointer, slice, or map. Has no effect on value scalars, arrays, or value structs. |
 | `-` | Fields | Skips the field, including nested checks. Use as the complete tag. |
@@ -409,6 +415,14 @@ String matching arguments must be nonempty tag text. As in go-playground, write 
 
 See the [rule examples](examples/rules) for models that use these tags. Similar names do not imply full compatibility with go-playground/validator. For example, Velo's `required` rejects empty slices, and `AppendIssues` reports every failed rule on a field. See the [fixed contract differences](docs/upstream-matrix.md#fixed-contract-differences).
 
+### Method rules
+
+`validateFn` runs your own method inside `Check`, `Validate`, `ValidateAll`, and `AppendIssues`. Velo's speed and allocation figures cover only Velo's code, not your method. Generation fails when the method is missing, when its signature differs, or when the field type has no declared name. It also fails when the method is one that Velo generates for a selected model, such as `Validate`, because that call would only repeat the model's own rules. Name another method in that case, such as `validateFn=Valid`.
+
+### File-system rules
+
+`file`, `filepath`, `dir`, `dirpath`, and `uds_exists` apply to strings and read the file system with `os.Stat`. The [helper table](#helper-functions) defines their acceptance, which matches go-playground. Each check makes a system call and can allocate. The result depends on the machine and the working directory, and it can change between two calls. Do not use these rules as the only access check before you open a file. Write the tag only when the model must check the local file system.
+
 ### OR rules
 
 `|` joins rules into an OR group, as in go-playground. `velo:"rgb|rgba|len=10"` passes when one alternative passes. Each alternative is a rule with its usual argument, such as `eq=1|gte=5`. A failed group reports one issue. Its rule is the group text, such as `eq=1|gte=5`, which is also go-playground's tag.
@@ -461,7 +475,7 @@ Generation fails for unsupported field types, rules, invalid bounds, or recursiv
 - Embedded types other than structs, unless the field has a JSON name.
 - Named types over `time.Time`, pointers, functions, channels, or interfaces.
 - Pointers to pointers, slices, arrays, or maps.
-- Custom callbacks, rule registration, and regex tags.
+- Custom callbacks other than `validateFn`, rule registration, and regex tags.
 - JSON `inline`, `unknown`, and quoted-name tags.
 - Dot-imported models.
 
