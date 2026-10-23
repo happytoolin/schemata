@@ -19,6 +19,8 @@ func TestTagTranslation(t *testing.T) {
 		{"oneofci='unterminated", "oneofci=unterminated", false},
 		{"datetime=2006-01-02", "date", false},
 		{"eqfield", "eqfield=Other", true},
+		{"omitempty,gtcsfield", "omitempty,gtcsfield=Other", true},
+		{"required", "required", true},
 		{"fieldexcludes", "fieldexcludes=Other", true},
 		{"excludesall=0x7C", "excludesall=0x7C", false},
 		{"contains=0x2C", "contains=0x2C", false},
@@ -34,6 +36,9 @@ func TestTagTranslation(t *testing.T) {
 		if _, err := translate(tag, false); err == nil {
 			t.Fatalf("untransferable tag %s", tag)
 		}
+	}
+	if _, err := translate("eqfield=Inner", true); err == nil {
+		t.Fatal("dynamic sibling path transferred")
 	}
 }
 
@@ -127,7 +132,7 @@ func TestCapturedConditionalContext(t *testing.T) {
 	context.Fields[1].Tag = "required_if=Missing active"
 	i = &importer{models: map[string]string{}}
 	i.addCaptured(capturedCall{Method: "Rule", Tag: context.Fields[1].Tag, Context: &context})
-	if r := i.data.Records[0]; r.Imported || !strings.Contains(r.Reason, "unknown conditional field") {
+	if r := i.data.Records[0]; r.Imported || !r.Rejected || !strings.Contains(r.VeloError, "unknown conditional field") {
 		t.Fatalf("missing context accepted: %#v", r)
 	}
 }
@@ -136,11 +141,13 @@ func TestCapturedStructDefault(t *testing.T) {
 	value := capturedNode{Kind: "struct", Type: "Inner", Fields: []capturedField{
 		{Name: "Text", JSON: "text", Tag: "isdefault", Value: capturedNode{Kind: "string", Literal: `""`}},
 	}}
+	// go-playground Var skips these rules, so the cases compare Velo with
+	// go-playground Struct on the model.
 	for _, n := range []capturedNode{value, {Kind: "ptr", Element: &value}} {
 		i := &importer{models: map[string]string{}}
 		i.addCaptured(capturedCall{Method: "Field", Tag: "isdefault", Value: n})
-		if r := i.data.Records[0]; r.Imported || !strings.Contains(r.Reason, "skips the rules") {
-			t.Fatalf("struct isdefault projection accepted: %#v", r)
+		if r := i.data.Records[0]; !r.Imported || r.Contract != "var_struct" || !strings.Contains(i.definitions[len(i.definitions)-1], `validate:"isdefault"`) {
+			t.Fatalf("struct isdefault projection has no contract: %#v", r)
 		}
 	}
 	// Var runs the rules of a nil pointer, so the projection stays.
@@ -157,8 +164,52 @@ func TestCapturedStructDefault(t *testing.T) {
 	// Var does not check required on a zero value struct, but Velo does.
 	i = &importer{models: map[string]string{}}
 	i.addCaptured(capturedCall{Method: "Field", Tag: "required", RequiredStruct: true, Value: value})
-	if r := i.data.Records[0]; r.Imported {
-		t.Fatalf("required value struct projection accepted: %#v", r)
+	if r := i.data.Records[0]; !r.Imported || r.Contract != "var_struct" {
+		t.Fatalf("required value struct projection has no contract: %#v", r)
+	}
+	// Without WithRequiredStructEnabled, Struct skips required on a value struct.
+	outer := capturedNode{Kind: "struct", Fields: []capturedField{{Name: "Inner", Tag: "required", Value: value}}}
+	i = &importer{models: map[string]string{}}
+	i.addCaptured(capturedCall{Method: "Struct", Value: outer})
+	if r := i.data.Records[0]; !r.Imported || r.Contract != "legacy_required" {
+		t.Fatalf("legacy required struct has no contract: %#v", r)
+	}
+}
+
+func TestCapturedRejections(t *testing.T) {
+	text := capturedNode{Kind: "string", Literal: `"abc"`}
+	number := capturedNode{Kind: "int", Literal: "1"}
+	for _, test := range []struct {
+		call   capturedCall
+		reason string
+	}{
+		{capturedCall{Method: "Var", Tag: "len=a", Reason: "upstream call expects a panic", Value: text}, "panics"},
+		{capturedCall{Method: "Var", Tag: "alpha", Value: number}, "reflect.Value.String"},
+		{capturedCall{Method: "Var", Tag: "oneof=red green", Value: number}, "decimal text"},
+		{capturedCall{Method: "VarWithValue", Tag: "gtfield", Value: number, Other: &text}, "another kind"},
+	} {
+		i := &importer{models: map[string]string{}}
+		i.addCaptured(test.call)
+		r := i.data.Records[0]
+		if r.Imported || !r.Rejected || !strings.Contains(r.Reason, test.reason) || r.VeloError == "" {
+			t.Fatalf("%s: not a rejection: %#v", test.call.Tag, r)
+		}
+		// The check builds its own model, so it adds no shared definition.
+		if len(i.definitions) > 0 || len(i.models) > 0 || !strings.Contains(r.definitions, "type "+r.model+" ") {
+			t.Fatalf("%s: rejection changed shared models: %#v", test.call.Tag, r)
+		}
+	}
+	// A rejection that is not a Velo contract stays excluded.
+	i := &importer{models: map[string]string{}}
+	i.addCaptured(capturedCall{Method: "Var", Tag: "future_rule", Value: text})
+	if r := i.data.Records[0]; r.Imported || r.Rejected {
+		t.Fatalf("missing feature counted as a contract: %#v", r)
+	}
+	// Velo must not accept an input that panics in go-playground.
+	i = &importer{models: map[string]string{}}
+	i.addCaptured(capturedCall{Method: "Var", Tag: "alpha", Reason: "upstream call expects a panic", Value: text})
+	if r := i.data.Records[0]; r.Imported || r.Rejected || !strings.Contains(r.Reason, "Velo accepts") {
+		t.Fatalf("accepted panic input was not reported: %#v", r)
 	}
 }
 

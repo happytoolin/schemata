@@ -213,7 +213,7 @@ def feature_blocker(reason):
 def feature_priorities(records):
     groups = {}
     for record in records:
-        if record["imported"] or not (name := feature_blocker(record["reason"])):
+        if record["imported"] or record.get("rejected") or not (name := feature_blocker(record["reason"])):
             continue
         groups.setdefault(name, []).append(record)
     rows = []
@@ -280,12 +280,19 @@ def main():
     if expected_ids != {r["id"] for r in results} or len(results) != len(expected_ids):
         raise ValueError("Correctness report does not match the imported corpus")
     for r in results:
+        if r.get("contract"):
+            if not r["issues_equal"]:
+                raise ValueError(f"Contract case differs from its peer configuration: {r['id']}")
+            continue
         if r["velo_accepted"] != r["expected"] and not r.get("difference"):
             raise ValueError(f"Unclassified acceptance difference: {r['id']}")
         if r["velo_accepted"] == r["expected"] and not r["issues_equal"] and not r.get("issue_difference"):
             raise ValueError(f"Unclassified issue difference: {r['id']}")
     imported = Counter(r["rule"] for r in results if r["source"] != "struct")
-    excluded = Counter(r["rule"] for r in inventory["records"] if not r["imported"] and r["source"] != "struct")
+    excluded = Counter(r["rule"] for r in inventory["records"] if not r["imported"] and not r.get("rejected") and r["source"] != "struct")
+    rejected = Counter(r["rule"] for r in inventory["records"] if r.get("rejected") and r["source"] != "struct")
+    rejections = [r for r in inventory["records"] if r.get("rejected")]
+    contracts = Counter(r["contract"] for r in results if r.get("contract"))
     differences = Counter(r["rule"] for r in results if r["source"] != "struct" and (r.get("difference") or r.get("issue_difference")))
     by_function = Counter(r["function"] for r in results)
     sources = Counter(r["source"] for r in results)
@@ -314,7 +321,7 @@ def main():
                     benchmarks[f"{state}/{mode}"] = pair
         rows.append({
             "upstream_rule": rule, "velo_rule": native, "status": status, "scope": scope,
-            "imported_cases": imported[rule], "excluded_extracted_cases": excluded[rule],
+            "imported_cases": imported[rule], "excluded_extracted_cases": excluded[rule], "rejection_checks": rejected[rule],
             "difference_cases": differences[rule], "benchmarks": benchmarks,
         })
     core = []
@@ -381,7 +388,7 @@ def main():
                            "case_ids": [r["id"] for r in entries]})
     benchmark_groups = {}
     for r in results:
-        if r.get("difference") or not r["issues_equal"]:
+        if r.get("difference") or r.get("contract") or not r["issues_equal"]:
             continue
         group = "Structs" if r["source"] == "struct" else "Maps" if r.get("maps") else "Times" if r.get("times") else "Conditionals" if r.get("context") else "Durations" if "time.Duration" in r["kind"] else "Rules"
         name = r["function"] if group == "Structs" else r["rule"]
@@ -403,6 +410,10 @@ def main():
         "source_test_functions": len(inventory["test_functions"]),
         "functions_with_imported_cases": len(by_function),
         "acceptance_differences": [r for r in results if r.get("difference")],
+        "contract_cases": dict(contracts),
+        "rejection_checks": len(rejections),
+        "rejection_reasons": dict(Counter(r["reason"] for r in rejections)),
+        "rejection_case_ids": [r["id"] for r in rejections],
         "issue_differences": [r for r in results if r.get("issue_difference")],
         "rules": rows, "core": core, "structs": structs, "durations": durations, "conditionals": conditionals, "maps": map_timings, "times": time_timings,
         "time_cases": sum(bool(r.get("times")) for r in results),
@@ -455,8 +466,11 @@ def main():
         f"{report['clock_rebased_cases']} cases use an explicit clock replay offset. "
         "The time table includes conditional and nested-path projections. Complete structs and map cases keep their existing tables.",
         "",
-        f"**{len(results) - len(report['acceptance_differences'])} runnable cases agree on acceptance.** "
+        f"**{len(results) - len(report['acceptance_differences']) - sum(contracts.values())} runnable cases agree on acceptance.** "
         f"{len(report['acceptance_differences'])} cases have fixed acceptance differences. "
+        f"{sum(contracts.values())} cases belong to fixed contract classes. They must equal go-playground in the configuration that the Velo contract follows. "
+        f"{len(rejections)} further inputs are generation checks: Velo must reject the model, because go-playground panics or because the Velo contract rejects the input. "
+        "Rejection checks are not runnable cases. "
         f"{len(report['issue_differences'])} further cases have fixed error-list differences. "
         "A new difference fails the tests. There are also 29 local core cases, outside these counts.",
         "",
@@ -638,12 +652,12 @@ def main():
         "Agreement on replayed values does not prove complete semantic equivalence. "
         "Velo's own contract remains authoritative. Unsupported rules have no Velo speed result.",
         "",
-        "| Upstream rule | Velo rule | Support | Run / blocked entries | Difference cases | Check valid / invalid | AllIssues valid / invalid | Scope |",
+        "| Upstream rule | Velo rule | Support | Run / rejected / blocked entries | Difference cases | Check valid / invalid | AllIssues valid / invalid | Scope |",
         "|---|---|---|---:|---:|---:|---:|---|",
     ]
     for r in rows:
         b = r["benchmarks"]
-        text.append(f"| {r['upstream_rule']} | {r['velo_rule'] or '—'} | {r['status']} | {r['imported_cases']} / {r['excluded_extracted_cases']} | "
+        text.append(f"| {r['upstream_rule']} | {r['velo_rule'] or '—'} | {r['status']} | {r['imported_cases']} / {r['rejection_checks']} / {r['excluded_extracted_cases']} | "
                     f"{r['difference_cases']} | {ratio(b.get('valid/Check'))} / {ratio(b.get('invalid/Check'))} | "
                     f"{ratio(b.get('valid/AllIssues'))} / {ratio(b.get('invalid/AllIssues'))} | {r['scope']} |")
     text += ["", "## Fixed contract differences", "",
@@ -652,6 +666,19 @@ def main():
         text.append(f"| {r['id']} | {r['difference']['reason']} | {r['velo_accepted']} / {r['expected']} |")
     for r in report["issue_differences"]:
         text.append(f"| {r['id']} | {r['issue_difference']} | Both reject; issue lists differ |")
+    text += ["", "## Fixed contract classes", "",
+             "go-playground has an option or an API path that changes the outcome of these cases. "
+             "Velo follows one configuration. The tests compare Velo with go-playground in that configuration and require identical issue lists. "
+             "These cases are not timed.", "",
+             "| Class | Cases | Velo contract | Peer configuration |", "|---|---:|---|---|",
+             f"| legacy_required | {contracts['legacy_required']} | Velo checks required on a value struct. | Struct or Var with WithRequiredStructEnabled. |",
+             f"| var_struct | {contracts['var_struct']} | Velo checks the rules of a struct value. go-playground Var skips them. | Struct on the model, which keeps the original tag. |",
+             "", "## Generation rejection checks", "",
+             "Velo must reject these inputs when it generates the model. A test generates each model again and requires the same error. "
+             "go-playground panics on some inputs. For the others, go-playground gives a runtime result that the Velo contract does not accept.", "",
+             "| Reason | Inputs |", "|---|---:|"]
+    for reason, count in sorted(report["rejection_reasons"].items(), key=lambda item: (-item[1], item[0])):
+        text.append(f"| {reason} | {count} |")
     text += [
         "",
         "Local core tests also fix the empty-slice and invalid UTF-8 length differences. "
@@ -724,7 +751,7 @@ def main():
         "A zero means no runnable cases were transferred by the current extraction patterns.", "",
         "| Upstream test function | Var | Struct | Field | Rule | Blocked entries |", "|---|---:|---:|---:|---:|---:|",
     ]
-    excluded_functions = Counter(r["function"] for r in inventory["records"] if not r["imported"])
+    excluded_functions = Counter(r["function"] for r in inventory["records"] if not r["imported"] and not r.get("rejected"))
     for fn in inventory["test_functions"]:
         c = source_counts[fn]
         text.append(f"| {fn} | {c['var']} | {c['struct']} | {c['field']} | {c['rule']} | {excluded_functions[fn]} |")

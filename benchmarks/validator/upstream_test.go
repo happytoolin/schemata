@@ -15,6 +15,7 @@ import (
 	"github.com/happytoolin/velo"
 	"github.com/happytoolin/velo/benchmarks/validator/upstream"
 	"github.com/happytoolin/velo/examples/rules"
+	"github.com/happytoolin/velo/internal/gen"
 )
 
 type contractDifference struct {
@@ -140,6 +141,18 @@ func upstreamIssues(dst []velo.Issue, c upstream.Case) []velo.Issue {
 	return dst
 }
 
+// contractIssues returns the issues of go-playground in the configuration
+// that the Velo contract of c follows. go-playground Var skips the rules of
+// a struct value, so a var_struct case uses Struct on the model, which keeps
+// the original tag.
+func contractIssues(c upstream.Case) []velo.Issue {
+	if c.Contract == "var_struct" {
+		return playgroundIssues(nil, c.Model)
+	}
+	c.RequiredStruct = true
+	return upstreamIssues(nil, c)
+}
+
 func verifyModes(t *testing.T, model upstream.Model) []velo.Issue {
 	t.Helper()
 	all := model.ValidateAll()
@@ -194,6 +207,7 @@ type caseResult struct {
 	PeerIssues      []velo.Issue        `json:"peer_issues"`
 	Difference      *contractDifference `json:"difference,omitempty"`
 	IssueDifference string              `json:"issue_difference,omitempty"`
+	Contract        string              `json:"contract,omitempty"`
 }
 
 func TestUpstreamCases(t *testing.T) {
@@ -211,7 +225,18 @@ func TestUpstreamCases(t *testing.T) {
 			issues := verifyModes(t, c.Model)
 			accepted := len(issues) == 0
 			peer := upstreamIssues(nil, c)
-			r := caseResult{Context: c.Context, Maps: c.Maps, Times: c.Times, ClockRebased: c.ClockRebased, PeerMapOrder: c.Maps, Source: c.Source, SourcePath: c.SourcePath, SourceTag: c.SourceTag, ID: c.ID, Rule: c.Rule, Tag: c.Tag, VeloTag: c.VeloTag, Kind: c.Kind, Function: c.Function, Line: c.Line, Expected: c.Expected, VeloAccepted: accepted, IssuesEqual: slices.Equal(issues, peer), VeloIssues: issues, PeerIssues: peer}
+			r := caseResult{Context: c.Context, Maps: c.Maps, Times: c.Times, ClockRebased: c.ClockRebased, PeerMapOrder: c.Maps, Source: c.Source, SourcePath: c.SourcePath, SourceTag: c.SourceTag, ID: c.ID, Rule: c.Rule, Tag: c.Tag, VeloTag: c.VeloTag, Kind: c.Kind, Function: c.Function, Line: c.Line, Expected: c.Expected, VeloAccepted: accepted, IssuesEqual: slices.Equal(issues, peer), VeloIssues: issues, PeerIssues: peer, Contract: c.Contract}
+			if c.Contract != "" {
+				// The original outcome can differ only through the contract
+				// class, so Velo must equal the peer in the matching configuration.
+				r.PeerIssues = contractIssues(c)
+				r.IssuesEqual = slices.Equal(issues, r.PeerIssues)
+				if !r.IssuesEqual {
+					t.Errorf("%s contract differs: Velo=%v peer=%v", c.Contract, issues, r.PeerIssues)
+				}
+				results = append(results, r)
+				return
+			}
 			if difference, ok := upstreamDifferences[c.ID]; ok {
 				r.Difference = &difference
 				if accepted == c.Expected || accepted != difference.Accepted {
@@ -269,8 +294,12 @@ func TestUpstreamInventory(t *testing.T) {
 	for _, c := range upstream.Cases {
 		seen[c.ID] = true
 	}
+	rejected := map[string]bool{}
+	for _, r := range upstream.Rejections {
+		rejected[r.ID] = true
+	}
 	for _, r := range inventory.Records {
-		if r.Imported != seen[r.ID] {
+		if r.Imported != seen[r.ID] || r.Rejected != rejected[r.ID] || r.Imported && r.Rejected {
 			t.Errorf("inventory does not match generated cases: %s", r.ID)
 		}
 		if !r.Imported && r.Reason == "" {
@@ -280,6 +309,28 @@ func TestUpstreamInventory(t *testing.T) {
 	if inventory.Version != "v10.30.5" {
 		t.Fatal("update the explicit upstream version with the source pin")
 	}
+}
+
+// TestUpstreamRejections checks that Velo still rejects each rejected input
+// when it generates the model, with the same error.
+func TestUpstreamRejections(t *testing.T) {
+	models, err := os.ReadFile("upstream/models.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range upstream.Rejections {
+		t.Run(r.ID, func(t *testing.T) {
+			if r.Time && !strings.Contains(string(models), "import \"time\"") {
+				t.Fatal("the imported models do not import time")
+			}
+			source := map[string][]byte{"models.go": append(slices.Clip(models), r.Definitions...)}
+			_, err := gen.GeneratePackage(source, []string{r.Model}, "github.com/happytoolin/velo", nil)
+			if err == nil || err.Error() != r.Error {
+				t.Fatalf("generation result changed: got %v, want %s", err, r.Error)
+			}
+		})
+	}
+	t.Logf("checked %d generation rejections", len(upstream.Rejections))
 }
 
 type coreCase struct {

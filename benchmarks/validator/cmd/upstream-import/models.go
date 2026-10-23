@@ -8,6 +8,8 @@ import (
 
 type captureBuilder struct {
 	types       map[string]string
+	models      map[string]string
+	prefix      string
 	definitions []string
 	needsTime   bool
 	maps        bool
@@ -99,7 +101,7 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 		key := strings.Join(fields, ";")
 		name, exists := b.types[key]
 		if !exists {
-			name = "Captured" + strconv.Itoa(len(b.types))
+			name = b.prefix + strconv.Itoa(len(b.types))
 			b.types[key] = name
 			b.definitions = append(b.definitions, "type "+name+" struct {"+key+"}\n")
 		}

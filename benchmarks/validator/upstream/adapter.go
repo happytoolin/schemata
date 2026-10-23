@@ -33,6 +33,22 @@ type Case struct {
 	Cross          bool
 	Model          Model
 	NewString      func(string) Model
+	// Contract names a fixed contract class. The case then compares Velo
+	// with go-playground in the configuration that matches the Velo contract.
+	Contract string
+}
+
+// Rejection is an upstream input that Velo rejects when it generates the
+// model. Definitions holds the new types, to add to the imported models.
+type Rejection struct {
+	ID, Function  string
+	Line          int
+	Rule, Tag     string
+	Expected      bool
+	Model         string
+	Definitions   string
+	Time          bool
+	Error, Reason string
 }
 
 type Record struct {
@@ -55,6 +71,9 @@ type Record struct {
 	Value          string `json:"value"`
 	Expected       bool   `json:"expected"`
 	Imported       bool   `json:"imported"`
+	Contract       string `json:"contract,omitempty"`
+	Rejected       bool   `json:"rejected,omitzero"`
+	VeloError      string `json:"velo_error,omitempty"`
 	Reason         string `json:"reason"`
 }
 

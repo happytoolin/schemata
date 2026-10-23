@@ -129,11 +129,8 @@ func (c *ruleContext) equality(r rule) (string, error) {
 }
 
 func (c *ruleContext) sibling(g *generator, r rule) (string, error) {
-	siblings := func(m model) []field { return m.fields }
-	if c.kind == "time.Time" {
-		siblings = func(m model) []field { return m.contextFields }
-	}
-	found, ok, err := g.member(c.parent, r.value, siblings)
+	// As in go-playground, the sibling can be any field, also one with velo:"-".
+	found, ok, err := g.member(c.parent, r.value, func(m model) []field { return m.contextFields })
 	if err != nil {
 		return "", err
 	}
