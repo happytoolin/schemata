@@ -37,8 +37,11 @@ NATIVE = {
     "iso3166_1_alpha_numeric_eu", "country_code", "eu_country_code", "iso3166_2", "iso4217", "iso4217_numeric",
     "postcode_iso3166_alpha2", "postcode_iso3166_alpha2_field", "eth_addr_checksum", "timezone", "fieldcontains",
     "fieldexcludes", "isdefault", "ip_addr", "ip4_addr", "ip6_addr", "tcp_addr", "tcp4_addr", "tcp6_addr", "udp_addr",
-    "udp4_addr", "udp6_addr", "unix_addr", "validateFn", "file", "filepath", "dir", "dirpath", "uds_exists",
+    "udp4_addr", "udp6_addr", "unix_addr", "validateFn", "file", "filepath", "dir", "dirpath", "uds_exists", "image", "mimetype",
 } | CONDITIONALS
+# File-system rules measure the operating system, so the timing harness skips
+# them, as benchmarkCaptured does.
+UNTIMED_RULES = {"file", "filepath", "dir", "dirpath", "uds_exists", "image", "mimetype"}
 MAPPINGS = {"hexadecimal": "hex", "uuid4_rfc4122": "uuid4", "datetime": "date / datetime"}
 SCOPES = {
     "required": "Supported scalars, times, slices, maps, pointers and ordinary value structs. Times use Go's zero value. Maps must be non-nil; empty maps pass. Empty-slice policy differs. A value struct needs one present field, as with WithRequiredStructEnabled.",
@@ -131,6 +134,10 @@ SCOPES["validateFn"] = ("Values of a declared named type and pointers to them. C
                         "or error; the error text is not kept. A nil pointer skips the call. A generated method name fails generation.")
 SCOPES.update({name: "Strings and non-nil string pointers. Calls os.Stat, as go-playground does; a differential fuzz test compares them."
                for name in ["file", "filepath", "dir", "dirpath", "uds_exists"]})
+SCOPES["image"] = ("Strings and non-nil string pointers. Reads the file and detects the image type as mimetype v1.4.15 does; "
+                   "a differential fuzz test compares the detection.")
+SCOPES["mimetype"] = ("Strings and non-nil string pointers, with image/* or one of the 35 image types that mimetype v1.4.15 "
+                      "detects. Other arguments fail generation, because Velo detects only image types.")
 SCOPES["excluded_without"] += " One sibling field only."
 SCOPES["skip_unless"] += " Same presence check as required_if; later rules still run."
 SCOPES.update({name: "Scalars, times, slices, arrays and maps through a typed ordinary struct/pointer path to a field of the same basic type. Collections compare lengths. Nil paths fail; necsfield passes. No bool ordering, dynamic paths or missing fields."
@@ -396,7 +403,7 @@ def main():
                            "case_ids": [r["id"] for r in entries]})
     benchmark_groups = {}
     for r in results:
-        if r.get("difference") or r.get("contract") or not r["issues_equal"]:
+        if r.get("difference") or r.get("contract") or not r["issues_equal"] or r["rule"] in UNTIMED_RULES:
             continue
         group = "Structs" if r["source"] == "struct" else "Maps" if r.get("maps") else "Times" if r.get("times") else "Conditionals" if r.get("context") else "Durations" if "time.Duration" in r["kind"] else "Rules"
         name = r["function"] if group == "Structs" else r["rule"]
@@ -658,7 +665,8 @@ def main():
         "", "## Rule matrix", "",
         "A supported subset describes Velo's model and rule scope. Duration, conditional, map and time timings have separate tables above. "
         "Agreement on replayed values does not prove complete semantic equivalence. "
-        "Velo's own contract remains authoritative. Unsupported rules have no Velo speed result.",
+        "Velo's own contract remains authoritative. Unsupported rules have no Velo speed result. "
+        "File-system rules (" + ", ".join(f"`{r}`" for r in sorted(UNTIMED_RULES)) + ") read the file system, so they are not timed.",
         "",
         "| Upstream rule | Velo rule | Support | Run / rejected / blocked entries | Difference cases | Check valid / invalid | AllIssues valid / invalid | Scope |",
         "|---|---|---|---:|---:|---:|---:|---|",

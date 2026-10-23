@@ -139,7 +139,16 @@ var stringRules = map[string]struct {
 	"udp_addr": {"UDPAddr", false}, "udp4_addr": {"UDP4Addr", false}, "udp6_addr": {"UDP6Addr", false},
 	"unix_addr": {"UnixAddr", false}, "urn_rfc2141": {"URNRFC2141", true}, "urn_rfc8141": {"URNRFC8141", true},
 	"file": {"File", false}, "filepath": {"FilePath", false}, "dir": {"Dir", false}, "dirpath": {"DirPath", false},
-	"uds_exists": {"UnixSocketExists", false},
+	"uds_exists": {"UnixSocketExists", false}, "image": {"Image", false},
+}
+
+// imageSubtypes are the image types that gabriel-vasile/mimetype v1.4.15
+// detects. velo.FileImageType names the same types.
+var imageSubtypes = []string{
+	"apng", "avif", "bmp", "bpg", "gif", "heic", "heic-sequence", "heif", "heif-sequence", "jp2", "jpeg", "jpm", "jpx",
+	"jxl", "jxr", "jxs", "png", "svg+xml", "tiff", "vnd.adobe.photoshop", "vnd.djvu", "vnd.dwg", "vnd.dxf",
+	"vnd.radiance", "webp", "x-gimp-gbr", "x-gimp-pat", "x-icns", "x-icon", "x-portable-arbitrarymap",
+	"x-portable-bitmap", "x-portable-graymap", "x-portable-pixmap", "x-xcf", "x-xpixmap",
 }
 
 // numberRules maps each code rule that also applies to integers to its
@@ -327,6 +336,18 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		if (integerKind(c.kind) || c.kind == "float64") && r.value == "" {
 			return "true", nil
 		}
+	case "mimetype":
+		// go-playground compares the type that mimetype detects in the file.
+		// Velo detects only image types, and a type that mimetype never
+		// detects could never match.
+		subtype, ok := strings.CutPrefix(r.value, "image/")
+		if c.kind != "string" || !ok || subtype != "*" && !slices.Contains(imageSubtypes, subtype) {
+			return "", fmt.Errorf("mimetype requires a string and image/* or a detected image type, such as image/png")
+		}
+		if subtype == "*" {
+			return "velo.FileImageType(" + c.expr + `) != ""`, nil
+		}
+		return "velo.FileImageType(" + c.expr + ") == " + strconv.Quote(r.value), nil
 	case "finite":
 		if c.kind != "float64" || r.value != "" {
 			return "", fmt.Errorf("finite requires float64 and no argument")

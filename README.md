@@ -283,6 +283,7 @@ These exported functions can be called directly, without tags or generation. In 
 | `velo.Dir` | `dir` | A path that `os.Stat` finds and that is a directory. |
 | `velo.FilePath` | `filepath` | A path to an entry that is not a directory, or text that could name a file: it is not blank, does not end with the path separator, and `os.Stat` does not reject it as an invalid argument, as it rejects a NUL byte. A missing parent directory passes. |
 | `velo.DirPath` | `dirpath` | A path to a directory, or text that ends with the path separator and could name a directory: it is not blank, and `os.Stat` does not reject it as an invalid argument. |
+| `velo.Image` | `image` | A path to a file whose first 4096 bytes `velo.ImageType` names as BMP, GIF, JPEG, JPEG 2000 (`jp2`, `jpx`, `jpm`), PNG, SVG, TIFF, WebP, ICO, PBM, PGM, PPM, or XPM. These are the types of go-playground's list that mimetype detects. Animated PNG, AVIF, HEIC, and the other image types fail. |
 | `velo.UnixSocketExists` | `uds_exists` | A path to an existing Unix domain socket. On Linux, text that starts with `@` names an abstract socket, which must appear in `/proc/net/unix`. It always fails on Windows. |
 
 Unicode character checks reject combining marks and invalid UTF-8. They do not normalize text. `Numeric` checks syntax without limiting magnitude; it rejects whitespace, exponents, `.5`, `1.`, NaN, and infinity. `Slug` has no implicit length limit. Email and URL checks do not verify a mailbox or make network requests. These helpers do not implement JSON Schema's `format` vocabulary.
@@ -294,6 +295,8 @@ The remaining helpers have these signatures:
 | `velo.RuneLength(s string) int` | Counts Unicode code points. Returns `-1` for invalid UTF-8. Does not normalize text or count grapheme clusters. |
 | `velo.EscapePointerToken(token string) string` | Escapes one JSON Pointer token. Replaces `~` with `~0` and `/` with `~1`. Preserves all other bytes. |
 | `velo.PointerIndexPair(prefix, suffix string, first, second int) string` | Formats `first/second` in decimal between prefix and suffix. The escaped prefix includes the separator before first. The escaped suffix follows second. |
+| `velo.ImageType(data []byte) string` | Returns the image MIME type, such as `image/png`, that gabriel-vasile/mimetype v1.4.15 detects in the first 4096 bytes of `data`, or empty text for a type that is not an image. It names the 35 image types of mimetype. mimetype tests about 110 formats in a fixed order, and a format that comes first hides an image signature. `ImageType` tests the same formats in the same order. A differential fuzz test compares it with mimetype. |
+| `velo.FileImageType(path string) string` | Reads the first 4096 bytes of the file and returns their `ImageType`. Returns empty text when the path is missing, names a directory, or cannot be read. Used by the `mimetype` tag. |
 | `velo.Finite(value float64) bool` | Rejects NaN and positive or negative infinity. Used by the `finite` tag. |
 | `velo.Unique[T comparable](values []T) bool` | Checks uniqueness using Go equality without changing the slice. Small slices use pairwise comparisons; larger slices use a temporary map. |
 | `velo.UniquePointers[T comparable](values []*T) bool` | Checks uniqueness of pointed-to values in the same way as `Unique`. Duplicate nil pointers fail; nil is distinct from a zero value. go-playground panics on a nil element. Does not change the input. |
@@ -421,7 +424,9 @@ See the [rule examples](examples/rules) for models that use these tags. Similar 
 
 ### File-system rules
 
-`file`, `filepath`, `dir`, `dirpath`, and `uds_exists` apply to strings and read the file system with `os.Stat`. The [helper table](#helper-functions) defines their acceptance, which matches go-playground. Each check makes a system call and can allocate. The result depends on the machine and the working directory, and it can change between two calls. Do not use these rules as the only access check before you open a file. Write the tag only when the model must check the local file system.
+`file`, `filepath`, `dir`, `dirpath`, `uds_exists`, `image`, and `mimetype` apply to strings and read the file system. The [helper table](#helper-functions) defines their acceptance, which matches go-playground. `image` and `mimetype` also read the first 4096 bytes of the file. Each check makes a system call and can allocate. The result depends on the machine and the working directory, and it can change between two calls. Do not use these rules as the only access check before you open a file. Write the tag only when the model must check the local file system.
+
+`mimetype=image/png` requires a file of that type, and `mimetype=image/*` requires a file of any of the 35 image types that `velo.ImageType` names. go-playground uses the third-party mimetype library for all of its types. Velo has no dependencies, so it detects only image types. Generation fails for other types, such as `mimetype=text/plain`, for an image type that mimetype never detects, such as `image/x-bmp`, and for `mimetype=image`, which go-playground never matches.
 
 ### OR rules
 
