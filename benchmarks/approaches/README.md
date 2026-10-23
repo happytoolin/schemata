@@ -49,4 +49,4 @@ Setup benchmarks measure materialization of typed plans, reflection tag
 compilation, and JSON Schema compilation. Typed plans can instead be declared
 as static package data. No runtime plan is needed for either direct approach.
 
-See [the results and limits](../../docs/validation-approaches.md).
+See [the results and limits](../../docs/benchmarks/validation-approaches.md).

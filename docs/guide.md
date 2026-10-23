@@ -1,4 +1,4 @@
-# Using Velo
+# Guide
 
 Velo has two entry points. Generated methods validate application structs. A compiled schema validates JSON bytes. Both return the same `velo.Issue` type. Use one result mode per call.
 
@@ -81,7 +81,7 @@ AppendIssues(dst []velo.Issue, limit int) []velo.Issue
 DecodeJSON(body []byte) error
 ```
 
-`DecodeJSON` reads strict JSON into the model. It rejects unknown members, duplicate names, and invalid UTF-8. It replaces the model on success and leaves it unchanged on error. Call a validation method after it. For small, flat models, it can avoid the standard decoder's struct field lookup. It may use more memory because one decoded string can keep a copy of the whole small input alive. See the [measured cost](native-generated-json-decode-2026-09-26.md).
+`DecodeJSON` reads strict JSON into the model. It rejects unknown members, duplicate names, and invalid UTF-8. It replaces the model on success and leaves it unchanged on error. Call a validation method after it. For small, flat models, it can avoid the standard decoder's struct field lookup. It may use more memory because one decoded string can keep a copy of the whole small input alive. See the [measured cost](benchmarks/generated-decode.md).
 
 Models and their nested types can use different files in the same package. The directive selects structs with `velo` tags automatically. Put the directive in only one file per package. Regenerate after changing fields or tags. Unsupported field types and tags in selected or nested models stop generation. Do not edit `velo.gen.go` by hand. The [request examples](../examples/requests) split models across `models.go`, `people.go`, and `config.go`.
 
@@ -102,43 +102,7 @@ See the [consumer fixtures](../examples/consumer) for checkout, imported address
 
 ## Generate across a package tree
 
-You can also run the generator directly. No directives are needed for this command:
-
-```sh
-go run github.com/happytoolin/velo/cmd/velogen ./...
-```
-
-This scans packages below the current directory and writes `velo.gen.go` in each package that has tagged structs. For only the current package, omit `./...`. For selected packages, pass paths such as `./internal/account ./internal/config`. Package patterns follow `go list`. Generation is limited to the main module or modules in the active workspace; it does not write into dependencies.
-
-For example, these files can stay separate:
-
-```text
-internal/account/
-  signup.go       # Signup has velo tags and an Address field.
-  address.go      # Address has its own tags.
-  handler.go      # Untagged handler types are not selected.
-  velo.gen.go     # Generated methods for Signup and Address.
-internal/config/
-  config.go       # Config has velo tags.
-  velo.gen.go     # Generated methods for Config.
-```
-
-Every package-level struct with a `velo` field tag is selected, including `velo:""` or `velo:"-"`. Use an empty tag on a nested field to select a wrapper that has no rules of its own. Untagged nested structs are still validated when reached from a selected model. Unrelated untagged structs can use private fields, maps, and other types outside Velo's model subset.
-
-Only active, non-test source files are scanned. Build selection uses `GOFLAGS`, `GOOS`, and `GOARCH`. The generated file reflects that build configuration; regenerate if it changes. Existing methods in another source file are detected as conflicts. Unsupported rules still fail generation. Imported ordinary structs are supported in package mode. Their tags are expanded into the caller's checks; they need no generated methods. Build selection also applies to imported sources. Regenerate callers after imported models change. Aliases, generics, and dot-imported models remain unsupported.
-
-The generator validates all selected packages and output ownership before it writes any files. Unchanged output is left in place. If all tagged models are removed from a package, the generator removes its old output. `-check` reports that obsolete file as stale and does not remove it. Handwritten files are never replaced or removed.
-
-Optional flags:
-
-| Flag | Use |
-|---|---|
-| `-check` | Fail if output is missing, stale, or obsolete; write nothing. |
-| `-type Signup,Payload` | Select named roots explicitly instead of discovering tagged structs. Each name must exist in each selected package. |
-| `-output validation.gen.go` | Change the output filename in each package. |
-| `-runtime import/path` | Override the Velo runtime import for a fork. |
-
-Put flags before package patterns. Keep one Velo output file per package.
+To generate for many packages with one command, run `go run github.com/happytoolin/velo/cmd/velogen ./...`. The [generator reference](generator.md) describes model selection, build configuration, and flags.
 
 ## More native rules
 
@@ -157,7 +121,7 @@ type Account struct {
 
 `len` compares string code-point counts, slice lengths, or exact numeric values. `eq` and `ne` compare string content, scalar values, or slice lengths. String matching is case-sensitive. Unicode character rules do not normalize text. For example, a composed `é` passes `alphaunicode`; `e` followed by a combining accent does not.
 
-The [README rule table](../README.md#native-validation-rules) defines the supported types and empty-value behavior. See the [runnable rule catalog](../examples/rules) and the [upstream matrix](upstream-matrix.md). Existing email, URL, and UUID policies have not changed. Custom callbacks and rule registration remain unsupported.
+The [struct rule reference](rules.md) defines the supported types and empty-value behavior. See the [runnable rule catalog](../examples/rules) and the [upstream matrix](benchmarks/upstream-matrix.md). Existing email, URL, and UUID policies have not changed. Custom callbacks and rule registration remain unsupported.
 
 ## First application: JSON bytes
 
@@ -196,7 +160,7 @@ Output:
 true
 ```
 
-Compile during startup or when a schema changes. A compile error means the schema is invalid or outside the [supported subset](../README.md#supported-subset). Do not discard that error. Reuse the compiled schema for requests. The [JSON Schema example](../examples/jsonschema) embeds its schema from a separate JSON file.
+Compile during startup or when a schema changes. A compile error means the schema is invalid or outside the [supported subset](json-schema.md#supported-subset). Do not discard that error. Reuse the compiled schema for requests. The [JSON Schema example](../examples/jsonschema) embeds its schema from a separate JSON file.
 
 ## Choose the result you need
 
@@ -287,11 +251,3 @@ Commit generated files with their models. This CI command checks every package a
 go run github.com/happytoolin/velo/cmd/velogen -check ./...
 go test ./...
 ```
-
-The [CI workflow](../.github/workflows/ci.yml) runs `scripts/check.sh` and `scripts/fuzz.sh` in the root module and all three benchmark modules. Timing is run separately.
-
-For this repository, run `go generate ./...` and `go test ./...`. The request model tests also compare generated output with the generator. Runnable example output is checked by Go example tests. HTTP tests cover valid requests, schema issues, malformed JSON, duplicate keys, and the body limit.
-
-## Update from the early local module
-
-If you used the earlier `module velo` checkout, change imports from `velo` to `github.com/happytoolin/velo`. Update generator directives to `github.com/happytoolin/velo/cmd/velogen`. Remove the old local `require velo` and `replace velo` entries from your `go.mod`, if present. Install the module from GitHub, regenerate, and run `go mod tidy` after generated imports exist. Method signatures and validation rules are unchanged.

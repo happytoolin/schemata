@@ -6,7 +6,7 @@ This log records the speed work from 25 September to 13 October 2026 and the cle
 
 Each paired run compares two precompiled test binaries from `benchmarks/validator`. `scripts/bench-paired.py` runs them. The binaries run in alternating serial rounds, with five samples for each binary and `GOMAXPROCS=1`. The machine is an Apple M4 with Go 1.27.1. The samples use 500 ms to 4 s benchmark times. A result counts as a gain or a cost only when the before and after sample ranges are separate. Correctness, race, vet, and fuzz checks run before timing.
 
-Most targets are captured go-playground/validator fixtures, such as `TestKeys` and `TestThreeLevelNestedStructs`. These fixtures exercise single rules and tag shapes. They are not complete requests. The request workloads are in [the current comparison](current-comparison-2026-09-26.md) and [the consumer comparison](consumer-validation.md).
+Most targets are captured go-playground/validator fixtures, such as `TestKeys` and `TestThreeLevelNestedStructs`. These fixtures exercise single rules and tag shapes. They are not complete requests. The request workloads are in [the current comparison](requests.md) and [the consumer comparison](consumer-validation.md).
 
 ## Kept changes
 
