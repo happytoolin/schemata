@@ -15,8 +15,11 @@ for line in source.read_text().splitlines():
     )
     if match:
         samples.setdefault(match[1], []).append(tuple(map(float, match.groups()[1:])))
-if not samples or any(len(values) != 5 for values in samples.values()):
-    raise SystemExit("Expected five samples for every benchmark")
+if not samples:
+    raise SystemExit("No benchmark results")
+# A partial round means the run stopped early, so every count must match.
+if len({len(values) for values in samples.values()}) != 1:
+    raise SystemExit("Expected the same number of samples for every benchmark")
 rows = [
     {
         "name": name,

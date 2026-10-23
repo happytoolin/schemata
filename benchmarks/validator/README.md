@@ -69,6 +69,17 @@ sh scripts/bench-upstream.sh /tmp/upstream-bench.txt
 python3 scripts/bench-summary.py /tmp/upstream-bench.txt
 ```
 
-The timing script measures map cases, time cases, conditional projections, duration rules, other rule groups, complete upstream structs and local core cases separately. Map cases that need sibling context stay in the map table. Complete structs have their own table. The script uses five serial samples and alternates engine order. It saves an environment file with source hashes beside the log. It rejects a peer version or checksum that differs from the source pin. It refuses to overwrite an existing log. See the matrix for coverage commands and report generation.
+The timing script measures map cases, time cases, conditional projections, duration rules, other rule groups, complete upstream structs and local core cases separately. Map cases that need sibling context stay in the map table. Complete structs have their own table. The script uses five serial samples and alternates engine order. It saves an environment file with source hashes beside the log. It rejects a peer version or checksum that differs from the source pin. It refuses to overwrite an existing log. It keeps macOS awake while it runs. See the matrix for coverage commands and report generation.
+
+A full run has about 2,600 sub-benchmarks in each round and takes about 30 minutes. A run with `VELO_UPSTREAM_ROUNDS=3 VELO_UPSTREAM_BENCHTIME=20ms` takes about 4 minutes. In a test on 22 October 2026, its group ratios were within 4% of a full run, but the ratios of single sub-benchmarks were about 1.5 times as noisy. Use it to find regressions, not for the matrix. To check a change sooner, time only the groups or rules that it touches. The second argument is a `-test.bench` pattern. `VELO_UPSTREAM_ROUNDS` and `VELO_UPSTREAM_BENCHTIME` set the number and length of the samples:
+
+```sh
+sh scripts/bench-upstream.sh /tmp/times.txt '^BenchmarkUpstreamTimes$'
+VELO_UPSTREAM_ROUNDS=3 VELO_UPSTREAM_BENCHTIME=20ms \
+  sh scripts/bench-upstream.sh /tmp/rgb.txt '^BenchmarkUpstreamRules$/^rgb'
+python3 scripts/bench-summary.py /tmp/rgb.txt
+```
+
+Each level of the pattern matches one part of the name: group, rule or test function, `valid` or `invalid`, `Check` or `AllIssues`, and engine. An OR rule uses the name of its first alternative. The matrix accepts only a full run with five samples.
 
 To extend this baseline, add support to the recorder or importer, or add a local core fixture. Preserve Velo's public contracts. Add the upstream input before changing a rule. Run mode parity and differential tests first. Then measure that rule and the complete requests that use it. Per-rule API ratios do not predict complete JSON request speed.
