@@ -230,6 +230,6 @@ cold CPU caches, or other processor architectures. The workstation was not
 CPU-pinned. No statistical significance test was used. The
 min/max values are included so that close results can be assessed.
 
-[Benchmark code and reproduction steps](../benchmarks/approaches/README.md).
+[Benchmark code and reproduction steps](../../benchmarks/approaches/README.md).
 
 The raw logs and median files for this report were removed from `docs/` on 21 October 2026. They remain in commit `3c651bc` of PR #23.

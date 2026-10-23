@@ -4,7 +4,7 @@ This change adds scalar pointers, imported nested structs, local schema referenc
 
 ## Checked behavior
 
-The [consumer models](../examples/consumer/models.go) use an imported [address model](../examples/consumer/shared/address.go), nested line items, prices in integer minor units, a discount pointer, and a required confirmation pointer. The patch model covers pointers to string, int, int64, float64, and bool. The [shared corpus](../testdata/consumer-requests.json) contains valid, invalid, omitted, null, zero, false, and multiple-failure cases.
+The [consumer models](../../examples/consumer/models.go) use an imported [address model](../../examples/consumer/shared/address.go), nested line items, prices in integer minor units, a discount pointer, and a required confirmation pointer. The patch model covers pointers to string, int, int64, float64, and bool. The [shared corpus](../../testdata/consumer-requests.json) contains valid, invalid, omitted, null, zero, false, and multiple-failure cases.
 
 - Both APIs agree on acceptance for the shared request corpus. Each API preserves its own issue names and order.
 - Native tests cover nil roots, required pointers, optional pointers, sibling comparisons, pointer slice elements, NaN, issue limits, prefixes, and concurrent reads.
@@ -16,11 +16,11 @@ Scalar-pointer `required` means non-nil. Other rules apply only when the pointer
 
 Local `$ref` supports JSON Pointer fragments at supported schema locations. `$defs` entries are checked even when unused. References run before sibling rules. Cycles through `properties` or `items` work; cycles through only `$ref` are rejected. Remote references, anchors, and unsupported schema locations are rejected. These choices follow the [2020-12 reference and sibling rules](https://json-schema.org/draft/2020-12/json-schema-core#section-8.2.3.1) within Velo's documented subset.
 
-Fuzzing found that token reads and bulk value reads could report different pointers for the malformed input `[,`. Syntax failures now use a token scan for their path. This keeps paths stable across schemas and result modes. The [failing input](../testdata/fuzz/FuzzReferences/728700bd4873c2f7) and the initial failure log are retained. Only malformed JSON pays for the extra token scan.
+Fuzzing found that token reads and bulk value reads could report different pointers for the malformed input `[,`. Syntax failures now use a token scan for their path. This keeps paths stable across schemas and result modes. The [failing input](../../testdata/fuzz/FuzzReferences/728700bd4873c2f7) and the initial failure log are retained. Only malformed JSON pays for the extra token scan.
 
 ## CI and correctness
 
-The [workflow](../.github/workflows/ci.yml) runs `scripts/check.sh` and `scripts/fuzz.sh` in the root module and each benchmark module. The checks include generated output, module files, staticcheck, tests, race tests, and vet. They also check that the runtime module has no external modules. The fuzz job runs every fuzz target for 10 seconds. No timing results are used as CI pass thresholds.
+The [workflow](../../.github/workflows/ci.yml) runs `scripts/check.sh` and `scripts/fuzz.sh` in the root module and each benchmark module. The checks include generated output, module files, staticcheck, tests, race tests, and vet. They also check that the runtime module has no external modules. The fuzz job runs every fuzz target for 10 seconds. No timing results are used as CI pass thresholds.
 
 Local checks use Go 1.27.1. They ran separately from timing:
 

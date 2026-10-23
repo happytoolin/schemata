@@ -1,6 +1,6 @@
-# Current Velo comparison — 26 September 2026
+# Request comparison — 26 September 2026
 
-This report records the standard native JSON decoder path from the earlier run. The later [generated native JSON decoder report](native-generated-json-decode-2026-09-26.md) measures an explicit `DecodeJSON` API and reaches a 4.29× median peer/Velo time ratio across the 15 native cases. The JSON Schema results below are separate.
+This report records the standard native JSON decoder path from the earlier run. The later [generated native JSON decoder report](generated-decode.md) measures an explicit `DecodeJSON` API and reaches a 4.29× median peer/Velo time ratio across the 15 native cases. The JSON Schema results below are separate.
 
 ## Summary
 
@@ -68,25 +68,6 @@ Each cell with a slash shows **ns/op / allocations per operation**. Ratios are p
 | Patch | mixed | 748.9 / 12 | 2,104.0 / 35 | 2,859.0 / 38 | 2.81× / 3.82× |
 
 Velo's schema path has lower request time and fewer allocations on every measured case. This does not make the libraries interchangeable: the measured schemas omit the features that separate their supported drafts and rule sets.
-
-## Capability and API comparison
-
-| Need | Velo | Measured alternative |
-|---|---|---|
-| Typed Go request models | Generates direct `Check`, first-error `Validate`, all-error `ValidateAll`, and buffer-reusing `AppendIssues` methods. The runtime has no external dependencies. | go-playground checks structs from tags at runtime. It supports maps, arrays, map keys, custom validators, aliases, and translated errors. See its [feature list](https://github.com/go-playground/validator). |
-| Native rule coverage | Supports the documented scalar, pointer, slice, map, time, nested-struct, and string rules. Generation rejects unsupported rules and model types. It has no custom callbacks, regex tags, fixed arrays, embedded fields, or generics. See the [current limits](../README.md#supported-models-and-limits). | go-playground has a much larger built-in rule set and supports runtime extension. Similar rule names can have different acceptance rules. See the [native contract](../README.md#native-validation-rules) and the [fixed contract differences](upstream-matrix.md#fixed-contract-differences). |
-| Diagnostic detail | `Issue` has a JSON Pointer `Path` and a `Rule`. Velo reports every applicable failed rule per field in `ValidateAll` and `AppendIssues`. | go-playground returns field error metadata and supports translations. Its struct validator stops at the first failed tag on a field. See its [error API and feature list](https://github.com/go-playground/validator). |
-| JSON Schema | Streams strict JSON and compares exact decimal numbers. Implements a defined subset of draft 2020-12. Unsupported keywords cause compile errors. Only local JSON Pointer references are supported. See the [exact supported subset](../README.md#supported-subset). | [Tekuri v6](https://github.com/santhosh-tekuri/jsonschema) supports drafts 4, 6, 7, 2019-09, and 2020-12, with custom vocabularies, formats, and structured errors. [GoJSONSchema](https://github.com/xeipuuv/gojsonschema) supports drafts 4, 6, and 7, plus formats and configurable errors. |
-| Setup | Native models need a generation step and committed generated code. Schemas compile at runtime. Requires Go 1.27.1 or later. | The peers do not need Velo's model generation step. They bring their own APIs and dependency sets. |
-
-This is a comparison of **three measured peers**, not a survey of every Go validator. The native and schema benchmarks answer different questions. Velo's feature limits can be decisive even when the shared subset is faster.
-
-## What to do next
-
-1. **Measure a real request mix.** Use representative request bodies and models from the target service. Keep the current equality tests. Measure complete request time, allocations, and parallel throughput on the deployment CPU. This is the main missing evidence before making a broad speed claim.
-2. **Profile that request mix before more check tuning.** Native checks are already a small part of many complete request timings. The Text and Checkout examples above suggest that decode, allocation, and request shape deserve the next profile. Change code only after a profile shows a specific cost.
-3. **State the intended use clearly.** Position native Velo for fixed, typed request models with supported rules. Use go-playground when an application needs its larger rule set or extension and error APIs. Use Tekuri when it needs broad JSON Schema support; use GoJSONSchema for applications tied to its supported older drafts.
-4. **Add a regression gate for representative workloads.** Keep the shared diagnostic equality tests and a small set of stable end-to-end benchmarks. Record raw samples and environment details on every comparison. Continue to run correctness and fuzz checks separately from timing.
 
 ## Verification and records
 

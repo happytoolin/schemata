@@ -18,11 +18,11 @@ python3 scripts/bench-summary.py /tmp/velo-validator-bench.txt
 
 Both libraries use the same tagged [models](../../examples/rules/models.go) and [JSON corpus](../../testdata/validator-requests.json). Tests require identical complete issue lists. The benchmark compares warmed validators, reused issue buffers, and strict decoding for full requests. Raw go-playground errors are measured separately from conversion to Velo-shaped issues.
 
-See the [request comparison](../../docs/current-comparison-2026-09-26.md) for results and limits. Root `go test ./...` does not enter this nested module; run its checks explicitly.
+See the [request comparison](../../docs/benchmarks/requests.md) for results and limits. Root `go test ./...` does not enter this nested module; run its checks explicitly.
 
 ## Pinned upstream cases and rule matrix
 
-The [upstream matrix](../../docs/upstream-matrix.md) separates core behavior from individual rules. It records support scope, copied and excluded cases, fixed contract differences, absolute times, allocations and per-rule speed ratios. The matrix builder also writes a JSON file with source hashes and sample ranges.
+The [upstream matrix](../../docs/benchmarks/upstream-matrix.md) separates core behavior from individual rules. It records support scope, copied and excluded cases, fixed contract differences, absolute times, allocations and per-rule speed ratios. The matrix builder also writes a JSON file with source hashes and sample ranges.
 
 The commands read go-playground/validator v10.30.5 from the Go module cache. `go.sum` and [the manifest](testdata/upstream/manifest.json) pin its module checksum. The upstream MIT license is in `testdata/upstream/LICENSE`. The dependency stays inside this optional test module. Velo's runtime has no new dependencies.
 

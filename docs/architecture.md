@@ -1,8 +1,10 @@
-# Code map
+# Architecture
 
-## Native validation
+Velo has three parts: the `velogen` generator, the runtime package that generated code calls, and the JSON Schema runtime. The benchmark modules compare each part with other validators.
 
-`cmd/velogen/main.go` selects active packages with `go list`. It checks every output before it writes or removes files. The CLI accepts package patterns. The old `-input` mode has been removed. Use `velogen -type Input .` to select a model in the current package.
+## Generator
+
+`cmd/velogen/main.go` selects active packages with `go list`. It checks every output before it writes or removes files. The CLI accepts package patterns.
 
 The generator has these parts:
 
@@ -16,6 +18,11 @@ The generator has these parts:
 | `internal/gen/comparison.go` | Parse exact bounds and build literal, sibling, and time instant comparisons. |
 | `internal/gen/conditional.go` | Resolve typed field paths and conditional presence. |
 | `internal/gen/map.go` | Check map types and emit key and value traversal. |
+| `internal/gen/unique.go` | Emit `unique` checks for elements, map values, and struct fields. |
+| `internal/gen/omission.go` | Emit the `omitempty`, `omitzero`, and `omitnil` guards. |
+| `internal/gen/duration.go` | Parse `time.Duration` bounds. |
+| `internal/gen/embedded.go` | Resolve embedded structs and reject JSON names that two embedded fields share. |
+| `internal/gen/method.go` | Emit `validateFn` method calls. A call to a generated method is rejected. |
 | `internal/gen/fastjson.go` | Emit strict decoding and the small-model decoder. |
 
 Rule tables share comparison operators and string predicate metadata. The same string metadata selects the ASCII length shortcut in `Check`. Presence checks share the typed conditional presence code. `walk.go` owns traversal. Rule expression code does not open loops or choose a result mode.
@@ -25,6 +32,29 @@ The generator emits a separate traversal for `Check`, `Validate`, and `AppendIss
 Maps with small values use `OrderedMapEntries` or `BoolMapEntries` from `map_entries.go`. These iterators sort up to three entries without a key slice and stop after the known count. Larger maps use the generated key loop.
 
 When key and value rules can both report errors at one map entry, `AppendIssues` creates the entry path at the first failure and reuses it. The path variable belongs to one loop iteration. A child field or index clears that reuse, because it has a different path. Valid entries do not construct paths.
+
+## Runtime
+
+The root package holds the exported checks that generated code calls. Each file covers one topic:
+
+| File | Checks |
+|---|---|
+| `issue.go` | The `Issue` type and its error text. |
+| `text.go` | Character classes, letter case, slugs, and code-point length. |
+| `formats.go` | URLs, URIs, JSON, UUIDs, ULIDs, E.164, semantic versions, host names, dates, and times. |
+| `address.go` | Email addresses and HTTP URLs, with fast paths for common inputs. |
+| `encodings.go` | Base64, Base32, hexadecimal, HTML, URL encoding, data URIs, and JWTs. |
+| `network.go` | IP addresses, origins, host and port pairs, DNS labels, MongoDB connection strings, BICs, crypto addresses, and SpiceDB names. |
+| `sockets.go` | IP, TCP, UDP, and Unix addresses, resolved by `net` without a DNS lookup. |
+| `identifiers.go` | MAC addresses, Luhn checksums, ISBN, ISSN, SSN, EIN, CVE, cron, and URN. |
+| `codes.go`, `codes_tables.go` | Country, subdivision, currency, and time zone codes. |
+| `colors.go` | Hex, RGB, HSL, and CMYK colors. |
+| `files.go`, `images.go` | File-system checks and image types. |
+| `unique.go` | Distinct slice elements, map values, and struct keys. |
+| `numbers.go` | Finite floating-point values. |
+| `map_entries.go` | Sorted map iteration for small generated maps. |
+| `path.go` | JSON Pointer tokens and paths. |
+| `keccak.go` | Keccak-256 for Ethereum address checksums. |
 
 `path.go` escapes JSON Pointer tokens for generated string map paths and JSON Schema object paths. Plain tokens return directly. Escaped tokens share the standard-library replacement paths. Parent paths are concatenated by the caller. `PointerIndexPair` formats adjacent slice indices. Paths of up to 16 bytes with single-digit pairs use a stack buffer. Longer fragments retain concatenation with the three-byte index fragment. Other indices use `strconv.Itoa`.
 

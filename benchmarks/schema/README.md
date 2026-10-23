@@ -18,4 +18,4 @@ sh scripts/bench-schema-libraries.sh /tmp/velo-schema-libraries.txt
 python3 scripts/bench-summary.py /tmp/velo-schema-libraries.txt
 ```
 
-See [the comparison report](../../docs/consumer-validation.md) for workload definitions, equivalent issue handling, results, and limits. The adapters are specific to the fixtures. They are not public APIs.
+See [the comparison report](../../docs/benchmarks/consumer-validation.md) for workload definitions, equivalent issue handling, results, and limits. The adapters are specific to the fixtures. They are not public APIs.

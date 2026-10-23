@@ -16,7 +16,7 @@ cd velo
 | [Consumer requests](consumer) | `go test -v ./examples/consumer` | Checkout, partial updates, scalar pointers, imported addresses, and both validation APIs. |
 | [Application models](requests) | `go test -v ./examples/requests` | Signup, nested payloads, configuration, and generation checks. |
 
-The application models span [models.go](requests/models.go), [people.go](requests/people.go), and [config.go](requests/config.go). One short directive discovers the tagged structs in that package. Generated files are committed. To rebuild them after a model change, run `go generate ./...`. To scan all packages directly, run `go run ./cmd/velogen ./...`. For a new application, use the [usage guide](../docs/usage.md).
+The application models span [models.go](requests/models.go), [people.go](requests/people.go), and [config.go](requests/config.go). One short directive discovers the tagged structs in that package. Generated files are committed. To rebuild them after a model change, run `go generate ./...`. To scan all packages directly, run `go run ./cmd/velogen ./...`. For a new application, use the [guide](../docs/guide.md).
 
 ## Native structs
 
@@ -91,4 +91,4 @@ The native and schema output blocks are checked by executable Go examples. The H
 
 ## Compare with go-playground/validator
 
-The optional [benchmark module](../benchmarks/validator) pins the comparison dependency separately from Velo. Its tests compare acceptance and complete issue lists before timing. See the [request comparison](../docs/current-comparison-2026-09-26.md) for results and reproduction commands.
+The optional [benchmark module](../benchmarks/validator) pins the comparison dependency separately from Velo. Its tests compare acceptance and complete issue lists before timing. See the [request comparison](../docs/benchmarks/requests.md) for results and reproduction commands.
