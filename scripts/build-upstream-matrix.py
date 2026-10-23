@@ -23,7 +23,7 @@ NATIVE = {
     "boolean", "lowercase", "uppercase", "uuid4", "email", "http_url", "ipv4",
     "ipv6", "date", "datetime", "finite", "contains", "containsany", "excludes",
     "excludesall", "startswith", "endswith", "startsnotwith", "endsnotwith",
-    "omitempty", "omitzero", "omitnil",
+    "omitempty", "omitzero", "omitnil", "structonly", "nostructlevel",
     "url", "https_url", "uri", "json", "uuid", "uuid_rfc4122", "uuid3", "uuid5", "uuid3_rfc4122", "uuid5_rfc4122",
     "ulid", "e164", "semver", "hostname", "hostname_rfc1123", "fqdn", "ip", "cidr", "cidrv4", "cidrv6",
     "latitude", "longitude", "port",
@@ -41,7 +41,7 @@ NATIVE = {
 } | CONDITIONALS
 MAPPINGS = {"hexadecimal": "hex", "uuid4_rfc4122": "uuid4", "datetime": "date / datetime"}
 SCOPES = {
-    "required": "Supported scalars, times, slices, maps and pointers. Times use Go's zero value. Maps must be non-nil; empty maps pass. Empty-slice policy differs.",
+    "required": "Supported scalars, times, slices, maps, pointers and ordinary value structs. Times use Go's zero value. Maps must be non-nil; empty maps pass. Empty-slice policy differs. A value struct needs one present field, as with WithRequiredStructEnabled.",
     "min": "Numeric, exact duration, or rune/slice/map length bounds. No time.Time.",
     "max": "Numeric, exact duration, or rune/slice/map length bounds. No time.Time.",
     "len": "Numeric equality or rune/slice/map length. Invalid UTF-8 fails.",
@@ -82,8 +82,10 @@ SCOPES = {
     "ascii_alnum": "Velo ASCII letters/digits rule; empty input passes.",
     "slug": "Velo lowercase ASCII letters/digits with single internal hyphens.",
     "finite": "Velo float64 finiteness rule.",
-    "omitempty": "Zero scalars/times/arrays or nil slices/maps/pointers skip later checks. Non-nil scalar/time pointers and empty non-nil slices/maps stay present. No ordinary value structs.",
-    "omitzero": "Zero scalars/times/arrays, nil/zero scalar/time pointers and empty slices/maps skip later checks. No ordinary value structs or struct pointers.",
+    "omitempty": "Zero scalars/times/arrays or nil slices/maps/pointers skip later checks. Non-nil scalar/time pointers and empty non-nil slices/maps stay present. A value struct with no present field is zero.",
+    "omitzero": "Zero scalars/times/arrays, nil/zero scalar/time pointers and empty slices/maps skip later checks. A value struct with no present field is zero. No struct pointers.",
+    "structonly": "Last rule of an ordinary value struct. Velo checks no later rule and no nested field. No struct pointers.",
+    "nostructlevel": "Same as structonly, because Velo has no struct-level rules.",
     "omitnil": "Nil slices/maps/pointers skip later checks. Value scalars and value structs are unchanged.",
 }
 SCOPES.update({name: "Conditional presence on supported scalars, times, pointers, slices, arrays, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present; an array with any present element is present. No map index paths."

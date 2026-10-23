@@ -291,3 +291,15 @@ func TestPalette(t *testing.T) {
 		{Path: "/label", Rule: "excludesall"},
 	})
 }
+
+func TestGauge(t *testing.T) {
+	negative := math.Copysign(0, -1)
+	model := Gauge{Offset: math.NaN(), Scale: float32(negative), Bias: negative, Unit: Unit{Name: "kPa"}, Shell: Unit{Code: 1}}
+	assertDurationModes(t, &model, nil)
+
+	model = Gauge{Offset: negative, Scale: 0.5, Bias: math.NaN(), Spare: Unit{Code: 1}}
+	assertDurationModes(t, &model, []velo.Issue{
+		{Path: "/offset", Rule: "required"}, {Path: "/scale", Rule: "gt"}, {Path: "/bias", Rule: "isdefault"},
+		{Path: "/unit", Rule: "required"}, {Path: "/spare/name", Rule: "required"},
+	})
+}

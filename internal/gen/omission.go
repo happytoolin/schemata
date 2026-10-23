@@ -43,7 +43,8 @@ func (g *generator) omissionCondition(rule string, typ ast.Expr, kind, expr, poi
 	case "time.Time":
 		condition = expr + " != (time.Time{})"
 	default:
-		return "", fmt.Errorf("%s is not supported on value structs", rule)
+		// go-playground skips a value struct when all of its fields are zero.
+		return g.conditionalPresence(typ, expr, nil)
 	}
 	if pointer != "" {
 		condition = pointer + " != nil && " + condition

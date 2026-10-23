@@ -5374,6 +5374,149 @@ func (v *Formats) DecodeJSON(body []byte) error {
 }
 
 // Check reports whether every rule passes.
+func (v *Gauge) Check() bool {
+	if v == nil {
+		return false
+	}
+	if !(v.Offset != 0) {
+		return false
+	}
+	if float64(v.Scale) != 0 {
+		if !(float64(v.Scale) > 1) {
+			return false
+		}
+	}
+	if !(!(v.Bias != 0)) {
+		return false
+	}
+	if !((v.Unit.Name != "") || (v.Unit.Code != 0)) {
+		return false
+	}
+	if (v.Unit.Name != "") || (v.Unit.Code != 0) {
+		if !(len(v.Unit.Name) > 0) {
+			return false
+		}
+	}
+	if (v.Spare.Name != "") || (v.Spare.Code != 0) {
+		if !(len(v.Spare.Name) > 0) {
+			return false
+		}
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *Gauge) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	if !(v.Offset != 0) {
+		return velo.Issue{Path: "/offset", Rule: "required"}
+	}
+	if float64(v.Scale) != 0 {
+		if !(float64(v.Scale) > 1) {
+			return velo.Issue{Path: "/scale", Rule: "gt"}
+		}
+	}
+	if !(!(v.Bias != 0)) {
+		return velo.Issue{Path: "/bias", Rule: "isdefault"}
+	}
+	if !((v.Unit.Name != "") || (v.Unit.Code != 0)) {
+		return velo.Issue{Path: "/unit", Rule: "required"}
+	}
+	if (v.Unit.Name != "") || (v.Unit.Code != 0) {
+		if !(len(v.Unit.Name) > 0) {
+			return velo.Issue{Path: "/unit" + "/name", Rule: "required"}
+		}
+	}
+	if (v.Spare.Name != "") || (v.Spare.Code != 0) {
+		if !(len(v.Spare.Name) > 0) {
+			return velo.Issue{Path: "/spare" + "/name", Rule: "required"}
+		}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *Gauge) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *Gauge) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	if !(v.Offset != 0) {
+		dst = append(dst, velo.Issue{Path: "/offset", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if float64(v.Scale) != 0 {
+		if !(float64(v.Scale) > 1) {
+			dst = append(dst, velo.Issue{Path: "/scale", Rule: "gt"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if !(!(v.Bias != 0)) {
+		dst = append(dst, velo.Issue{Path: "/bias", Rule: "isdefault"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if !((v.Unit.Name != "") || (v.Unit.Code != 0)) {
+		dst = append(dst, velo.Issue{Path: "/unit", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	if (v.Unit.Name != "") || (v.Unit.Code != 0) {
+		if !(len(v.Unit.Name) > 0) {
+			dst = append(dst, velo.Issue{Path: "/unit" + "/name", Rule: "required"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	if (v.Spare.Name != "") || (v.Spare.Code != 0) {
+		if !(len(v.Spare.Name) > 0) {
+			dst = append(dst, velo.Issue{Path: "/spare" + "/name", Rule: "required"})
+			if limit > 0 && len(dst)-start >= limit {
+				return dst
+			}
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Gauge) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	previous := *v
+	*v = Gauge{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+
+// Check reports whether every rule passes.
 func (v *Identifiers) Check() bool {
 	if v == nil {
 		return false
@@ -10803,6 +10946,135 @@ func (v *TimeTraversal) DecodeJSON(body []byte) error {
 		return err
 	}
 	return nil
+}
+
+// Check reports whether every rule passes.
+func (v *Unit) Check() bool {
+	if v == nil {
+		return false
+	}
+	if !(len(v.Name) > 0) {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *Unit) Validate() error {
+	if v == nil {
+		return velo.Issue{Path: "", Rule: "required"}
+	}
+	if !(len(v.Name) > 0) {
+		return velo.Issue{Path: "/name", Rule: "required"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order.
+func (v *Unit) ValidateAll() []velo.Issue {
+	return v.AppendIssues(nil, 0)
+}
+
+// AppendIssues preserves dst and appends up to limit new issues.
+// A limit of zero is unlimited. A negative limit appends nothing.
+func (v *Unit) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
+	if limit < 0 {
+		return dst
+	}
+	start := len(dst)
+	if v == nil {
+		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+		return dst
+	}
+	if !(len(v.Name) > 0) {
+		dst = append(dst, velo.Issue{Path: "/name", Rule: "required"})
+		if limit > 0 && len(dst)-start >= limit {
+			return dst
+		}
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Unit) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	if len(body) <= 1024 {
+		var decoded Unit
+		if veloJSONDecodeUnit(body, &decoded) {
+			*v = decoded
+			return nil
+		}
+	}
+	previous := *v
+	*v = Unit{}
+	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
+		*v = previous
+		return err
+	}
+	return nil
+}
+func veloJSONDecodeUnit(body []byte, dst *Unit) bool {
+	p := veloJSONScanner{src: string(body)}
+	if !p.take('{') {
+		return false
+	}
+	if p.take('}') {
+		return p.end()
+	}
+	var seen uint64
+	for {
+		name, ok := p.name()
+		if !ok {
+			return false
+		}
+		switch name {
+		case "name":
+			if seen&(uint64(1)<<0) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 0
+			if !p.null() {
+				value, ok := p.string()
+				if !ok {
+					return false
+				}
+				dst.Name = value
+			}
+		case "code":
+			if seen&(uint64(1)<<1) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 1
+			if !p.null() {
+				raw, ok := p.number()
+				if !ok {
+					return false
+				}
+				parsed, err := strconv.ParseInt(raw, 10, 0)
+				if err != nil {
+					return false
+				}
+				value := int(parsed)
+				dst.Code = value
+			}
+		default:
+			return false
+		}
+		switch p.separator() {
+		case ',':
+			continue
+		case '}':
+			return p.end()
+		default:
+			return false
+		}
+	}
 }
 
 // Check reports whether every rule passes.

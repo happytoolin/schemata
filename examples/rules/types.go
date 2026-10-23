@@ -211,6 +211,23 @@ type Palette struct {
 	Label  string `json:"label" velo:"excludesall=0x2C0x7C" validate:"excludesall=0x2C0x7C"`
 }
 
+// Gauge shows presence rules on floats and value structs. Float -0 is zero,
+// NaN is a value, and a value struct is present when one of its fields is.
+type Gauge struct {
+	Offset float64 `json:"offset" velo:"required" validate:"required"`
+	Scale  float32 `json:"scale" velo:"omitempty,gt=1" validate:"omitempty,gt=1"`
+	Bias   float64 `json:"bias" velo:"isdefault" validate:"isdefault"`
+	Unit   Unit    `json:"unit" velo:"required" validate:"required"`
+	Spare  Unit    `json:"spare" velo:"omitempty" validate:"omitempty"`
+	Shell  Unit    `json:"shell" velo:"structonly" validate:"structonly"`
+}
+
+// Unit is a nested value struct of Gauge.
+type Unit struct {
+	Name string `json:"name" velo:"required" validate:"required"`
+	Code int    `json:"code"`
+}
+
 // Plan supplies the values that Quota compares with.
 type Plan struct {
 	Limit   int

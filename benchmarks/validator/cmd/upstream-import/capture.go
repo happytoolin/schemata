@@ -169,13 +169,20 @@ func (i *importer) addCaptured(c capturedCall) {
 			r.Reason = "empty struct has no transferable assertions"
 		}
 		// Var skips the rules of a struct value and checks only its fields.
-		// required and omitempty pass on a non-nil struct, but isdefault can fail.
-		target := n
+		// isdefault can fail on a non-nil struct pointer. On a value struct,
+		// required can also fail, and the other rules can skip the fields.
+		target, skipped := n, []string{"isdefault", "required", "omitempty", "omitzero", "structonly", "nostructlevel"}
 		for (target.Kind == "ptr" || target.Kind == "pointer") && !target.Nil && target.Element != nil {
-			target = *target.Element
+			target, skipped = *target.Element, []string{"isdefault"}
 		}
-		if !r.Struct && !r.Context && target.Kind == "struct" && slices.Contains(strings.Split(c.Tag, ","), "isdefault") {
-			r.Reason = "peer Var skips isdefault on a struct value; the Struct case checks it"
+		if !r.Struct && !r.Context && target.Kind == "struct" && slices.ContainsFunc(strings.Split(c.Tag, ","), func(rule string) bool {
+			return slices.Contains(skipped, rule)
+		}) {
+			r.Reason = "peer Var skips the rules of a struct value; the Struct case checks them"
+		}
+		// A conditional projection activates only the tag of its target value.
+		if !c.RequiredStruct && legacyRequired(c.Value, c.Tag) {
+			r.Reason = "Velo checks required on a value struct, as go-playground does with WithRequiredStructEnabled"
 		}
 		v, err := b.render(n)
 		if err != nil {
@@ -230,6 +237,32 @@ func (i *importer) addCaptured(c capturedCall) {
 		r.Imported = true
 	}
 	i.data.Records = append(i.data.Records, r)
+}
+
+// legacyRequired reports whether n has required on a value struct. Without
+// WithRequiredStructEnabled, go-playground skips that rule when it is first.
+// The rules after dive apply to the elements or map values, except the rules
+// between keys and endkeys, which apply to the map keys.
+func legacyRequired(n capturedNode, tag string) bool {
+	rules, elements := strings.Split(tag, ","), []string(nil)
+	if i := slices.Index(rules, "dive"); i >= 0 {
+		rules, elements = rules[:i], rules[i+1:]
+	}
+	if n.Kind == "struct" && slices.Contains(rules, "required") {
+		return true
+	}
+	if len(elements) > 0 && elements[0] == "keys" {
+		if i := slices.Index(elements, "endkeys"); i >= 0 {
+			elements = elements[i+1:]
+		}
+	}
+	elementTag := strings.Join(elements, ",")
+	if (n.Kind == "ptr" || n.Kind == "pointer") && n.Element != nil && legacyRequired(*n.Element, "") {
+		return true
+	}
+	return slices.ContainsFunc(n.Fields, func(f capturedField) bool { return legacyRequired(f.Value, f.Tag) }) ||
+		slices.ContainsFunc(n.Elements, func(e capturedNode) bool { return legacyRequired(e, elementTag) }) ||
+		slices.ContainsFunc(n.Entries, func(e capturedEntry) bool { return legacyRequired(e.Value, elementTag) })
 }
 
 func (i *importer) installScalar(r *record, b *captureBuilder) {

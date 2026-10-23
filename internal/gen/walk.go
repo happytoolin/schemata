@@ -134,15 +134,23 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 		}
 	}
 	guards := 0
-	// go-playground stops at a failed isdefault, so nested values are visited
-	// only when the value is default.
-	var defaults []string
+	// go-playground stops at a failed rule. After isdefault, or required on a
+	// value struct, nested values are visited only when the rule passes.
+	var nestedGuards []string
 	defer func() {
 		for range guards {
 			g.line("}")
 		}
 	}()
-	for _, r := range before {
+	for i, r := range before {
+		if r.name == "structonly" || r.name == "nostructlevel" {
+			// go-playground checks no later rule and no nested field after
+			// these tags. Velo has no struct-level rules, so they are the same.
+			if _, ok := g.models[k]; !ok || r.value != "" || i != len(rules)-1 {
+				return fmt.Errorf("%s must be the last rule of a value struct and takes no argument", r.name)
+			}
+			return nil
+		}
 		if omissionRule(r.name) {
 			if r.value != "" {
 				return fmt.Errorf("%s takes no argument", r.name)
@@ -166,8 +174,8 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 			return err
 		}
 
-		if r.name == "isdefault" {
-			defaults = append(defaults, condition)
+		if _, ok := g.models[k]; r.name == "isdefault" || r.name == "required" && ok {
+			nestedGuards = append(nestedGuards, condition)
 		}
 		failure := "!(" + condition + ")"
 		if pointer != "" && r.name != "required" && r.name != "isdefault" && !conditionalRule(r.name) {
@@ -183,8 +191,8 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 		return fmt.Errorf("min exceeds max")
 	}
 	flushIntegerChecks()
-	if len(defaults) > 0 && !scalar {
-		g.line("if %s {", strings.Join(defaults, " && "))
+	if len(nestedGuards) > 0 && !scalar {
+		g.line("if %s {", strings.Join(nestedGuards, " && "))
 		guards++
 	}
 	switch t := t.(type) {
