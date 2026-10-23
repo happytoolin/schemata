@@ -1,9 +1,6 @@
 package gen
 
-import (
-	"strings"
-	"testing"
-)
+import "testing"
 
 func TestSocketAddressGeneration(t *testing.T) {
 	src := []byte("package sample\n" +
@@ -18,22 +15,14 @@ func TestSocketAddressGeneration(t *testing.T) {
 		"Parts [][]uint8 `velo:\"dive,json\"`\n" +
 		"Text string `velo:\"json\"`\n" +
 		"}")
-	code, err := generate(src, []string{"Input"}, "velo")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, expected := range []string{
+	requireGenerated(t, src,
 		"velo.IPAddr(v.Host)", "velo.TCP4Addr((*v.Listen))", "velo.UDP6Addr(v.Peers[veloIndex", "velo.UnixAddr(v.Socket)",
 		"velo.JSONBytes(v.Body)", "velo.JSONBytes(v.Meta)", "velo.JSONBytes(v.Parts[veloIndex", "velo.JSON(v.Text)",
-	} {
-		if !strings.Contains(string(code), expected) {
-			t.Errorf("missing %s", expected)
-		}
-	}
+	)
 }
 
 func TestSocketAddressGenerationErrors(t *testing.T) {
-	for _, src := range []string{
+	requireRejected(t,
 		"type Input struct { N int `velo:\"ip_addr\"` }",
 		"type Input struct { N string `velo:\"tcp_addr=1\"` }",
 		"type Input struct { N []byte `velo:\"json=1\"` }",
@@ -43,9 +32,5 @@ func TestSocketAddressGenerationErrors(t *testing.T) {
 		"type Input struct { N []rune `velo:\"json\"` }",
 		// go-playground cannot convert a slice of a named element type to []byte.
 		"type Small uint8; type Input struct { N []Small `velo:\"json\"` }",
-	} {
-		if _, err := generate([]byte("package sample\n"+src), []string{"Input"}, "velo"); err == nil {
-			t.Errorf("accepted unsupported rule: %s", src)
-		}
-	}
+	)
 }

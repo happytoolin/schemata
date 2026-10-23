@@ -1,9 +1,6 @@
 package gen
 
-import (
-	"strings"
-	"testing"
-)
+import "testing"
 
 func TestFormatGeneration(t *testing.T) {
 	src := []byte("package sample\n" +
@@ -16,23 +13,15 @@ func TestFormatGeneration(t *testing.T) {
 		"Text string `velo:\"latitude\"`\n" +
 		"Port int `velo:\"port\"`\n" +
 		"}")
-	code, err := generate(src, []string{"Input"}, "velo")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, expected := range []string{
+	requireGenerated(t, src,
 		"velo.URL(v.Site)", "velo.FQDN(v.Hosts[veloIndex", "velo.UUID((*v.ID))",
 		"float64(v.Lat) >= -90 && float64(v.Lat) <= 90", "!(uint64(v.Lng) <= 180)", "velo.Latitude(v.Text)",
 		"v.Port >= 1 && v.Port <= 65535",
-	} {
-		if !strings.Contains(string(code), expected) {
-			t.Errorf("missing %s", expected)
-		}
-	}
+	)
 }
 
 func TestFormatGenerationErrors(t *testing.T) {
-	for _, src := range []string{
+	requireRejected(t,
 		"type Input struct { N int `velo:\"url\"` }",
 		"type Input struct { N string `velo:\"uuid=4\"` }",
 		"type Input struct { N string `velo:\"port\"` }",
@@ -42,9 +31,5 @@ func TestFormatGenerationErrors(t *testing.T) {
 		"type Input struct { N float64 `velo:\"longitude=1\"` }",
 		"import \"time\"; type Input struct { N time.Duration `velo:\"latitude\"` }",
 		"import \"time\"; type Input struct { N time.Duration `velo:\"port\"` }",
-	} {
-		if _, err := generate([]byte("package sample\n"+src), []string{"Input"}, "velo"); err == nil {
-			t.Errorf("accepted unsupported format rule: %s", src)
-		}
-	}
+	)
 }

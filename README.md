@@ -674,14 +674,12 @@ After changing generator source or models, regenerate before running checks:
 
 ```sh
 go generate ./...
-go run ./cmd/velogen -check ./...
-go test ./...
-go test -race ./...
-go vet ./...
+sh scripts/check.sh    # generated files, staticcheck, tests, race tests, and vet in every module
+sh scripts/fuzz.sh     # every fuzz target, 10 seconds each
 ```
 
 The [code map](docs/code-map.md) explains the generator, schema runtime, and upstream comparison files.
 
-The [CI workflow](.github/workflows/ci.yml) checks the root module and all three benchmark modules. It also checks generated output and runs bounded fuzz tests. Run correctness and fuzz checks separately from timing. The benchmark reports list their timing commands.
+The [CI workflow](.github/workflows/ci.yml) runs the same two scripts for the root module and all three benchmark modules. Run correctness and fuzz checks separately from timing. The benchmark reports list their timing commands.
 
 Before you start speed work, read the rules at the end of the [performance log](docs/performance-log.md).

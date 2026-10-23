@@ -20,26 +20,18 @@ func TestFieldTextAndDefaultGeneration(t *testing.T) {
 		"Zone string `velo:\"timezone\"`\n" +
 		"Wallet string `velo:\"eth_addr_checksum\"`\n" +
 		"}")
-	code, err := generate(src, []string{"Input"}, "velo")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, expected := range []string{
+	text := requireGenerated(t, src,
 		"strings.Contains(v.Title, string(v.Word))", "!(v.Inner != nil) || !strings.Contains(v.Note, v.Inner.Text)",
 		"!(v.Inner != nil)", "if !(v.Value.Text != \"\") {", "if v.Count != nil {", "if !(v.Tags != nil) {",
 		"velo.TimeZone(v.Zone)", "velo.EthereumAddressChecksum(v.Wallet)",
-	} {
-		if !strings.Contains(string(code), expected) {
-			t.Errorf("missing %s", expected)
-		}
-	}
-	if strings.Contains(string(code), "v.Count != nil && !(") {
+	)
+	if strings.Contains(text, "v.Count != nil && ") {
 		t.Error("isdefault kept the pointer guard")
 	}
 }
 
 func TestFieldTextAndDefaultGenerationErrors(t *testing.T) {
-	for _, src := range []string{
+	requireRejected(t,
 		"type Input struct { N int `velo:\"fieldcontains=S\"`; S string }",
 		"type Input struct { N string `velo:\"fieldcontains=S\"`; S int }",
 		"type Input struct { N string `velo:\"fieldexcludes=S\"`; S *string }",
@@ -48,9 +40,5 @@ func TestFieldTextAndDefaultGenerationErrors(t *testing.T) {
 		"type Input struct { N string `velo:\"isdefault=1\"` }",
 		"type Input struct { N int `velo:\"timezone\"` }",
 		"type Input struct { N string `velo:\"eth_addr_checksum=1\"` }",
-	} {
-		if _, err := generate([]byte("package sample\n"+src), []string{"Input"}, "velo"); err == nil {
-			t.Errorf("accepted unsupported rule: %s", src)
-		}
-	}
+	)
 }

@@ -18,18 +18,9 @@ func TestValidateFnGeneration(t *testing.T) {
 		"Ptr *Child `velo:\"validateFn=Ok\"`\n" +
 		"Opt *Color `velo:\"validateFn=Valid\"`\n" +
 		"}")
-	code, err := generate(src, []string{"Input"}, "velo")
-	if err != nil {
-		t.Fatal(err)
-	}
-	text := string(code)
-	for _, expected := range []string{
+	requireGenerated(t, src,
 		"v.Color.Valid()", "v.Child.Validate() == nil", "v.Ptr == nil || v.Ptr.Ok()", "v.Opt.Valid()",
-	} {
-		if !strings.Contains(text, expected) {
-			t.Errorf("missing %s", expected)
-		}
-	}
+	)
 }
 
 func TestValidateFnGenerationErrors(t *testing.T) {

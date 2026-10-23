@@ -5,7 +5,7 @@
 - Edit internal/gen and model files, then run `go generate ./...`. Do not hand-edit generated files.
 - Keep Check, Validate, and AppendIssues acceptance and first-error order consistent.
 - Unsupported generation features must return an error. Never silently skip an assertion.
-- Run `go test ./...`, `go test -race ./...`, and `go vet ./...` for behavior changes.
+- Run `sh scripts/check.sh` for behavior changes, and `sh scripts/fuzz.sh` when a rule, parser, or generator path changes.
 - Keep correctness/fuzz runs separate from timing.
 - Keep raw benchmark logs, coverage profiles, and check logs out of git. Record each speed result as one row in docs/performance-log.md.
 - Keep a speed change only if a repeat run confirms the gain and a request workload does not get slower.

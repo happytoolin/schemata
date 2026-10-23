@@ -1,6 +1,7 @@
 package compare
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"image"
@@ -9,6 +10,7 @@ import (
 	"io/fs"
 	"net"
 	"os"
+	"path/filepath"
 	"runtime"
 	"testing"
 )
@@ -24,12 +26,12 @@ func TestMain(m *testing.M) {
 
 func runUpstream(m *testing.M) int {
 	if runtime.GOOS != "windows" {
-		if _, err := os.Lstat(upstreamSocket); errors.Is(err, fs.ErrNotExist) {
-			listener, err := net.Listen("unix", upstreamSocket)
-			if err != nil {
-				fmt.Fprintln(os.Stderr, err)
-				return 1
-			}
+		listener, err := listenUpstreamSocket()
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
+		if listener != nil {
 			defer listener.Close()
 		}
 	}
@@ -41,23 +43,53 @@ func runUpstream(m *testing.M) int {
 	return m.Run()
 }
 
+// listenUpstreamSocket creates the upstream socket. It returns no listener when
+// another test process serves the socket, such as the coordinator of a fuzz
+// worker. It replaces a socket that an interrupted run left behind, because
+// the upstream test cannot bind a stale socket.
+func listenUpstreamSocket() (net.Listener, error) {
+	if conn, err := net.Dial("unix", upstreamSocket); err == nil {
+		return nil, conn.Close()
+	}
+	if err := os.Remove(upstreamSocket); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return nil, err
+	}
+	return net.Listen("unix", upstreamSocket)
+}
+
 // writeUpstreamImages writes the images that the upstream image and mimetype
 // tests encode in t.TempDir. The importer maps that directory to testdata/tmp.
 func writeUpstreamImages() error {
 	if err := os.MkdirAll("testdata/tmp", 0o755); err != nil {
 		return err
 	}
-	file, err := os.Create("testdata/tmp/image.png")
+	var data bytes.Buffer
+	if err := png.Encode(&data, image.NewRGBA(image.Rect(0, 0, 10, 10))); err != nil {
+		return err
+	}
+	if err := replaceFile("testdata/tmp/image.png", data.Bytes()); err != nil {
+		return err
+	}
+	data.Reset()
+	if err := jpeg.Encode(&data, image.NewGray(image.Rect(0, 0, 10, 10)), &jpeg.Options{}); err != nil {
+		return err
+	}
+	return replaceFile("testdata/tmp/image.jpg", data.Bytes())
+}
+
+// replaceFile writes name in one rename, so a parallel fuzz worker never reads
+// a partial image.
+func replaceFile(name string, data []byte) error {
+	file, err := os.CreateTemp(filepath.Dir(name), "image-")
 	if err != nil {
 		return err
 	}
-	err = png.Encode(file, image.NewRGBA(image.Rect(0, 0, 10, 10)))
-	if err = errors.Join(err, file.Close()); err != nil {
-		return err
+	_, err = file.Write(data)
+	if err = errors.Join(err, file.Close()); err == nil {
+		err = os.Rename(file.Name(), name)
 	}
-	if file, err = os.Create("testdata/tmp/image.jpg"); err != nil {
-		return err
+	if err != nil {
+		os.Remove(file.Name())
 	}
-	err = jpeg.Encode(file, image.NewGray(image.Rect(0, 0, 10, 10)), &jpeg.Options{})
-	return errors.Join(err, file.Close())
+	return err
 }

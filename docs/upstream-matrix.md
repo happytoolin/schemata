@@ -1172,17 +1172,10 @@ Run correctness first in benchmarks/validator:
 go run ./cmd/upstream-capture
 # Normal deterministic generation:
 go generate ./...
-go run github.com/happytoolin/velo/cmd/velogen -check ./...
-go test ./...
-go test -race ./...
-go vet ./...
+sh ../../scripts/check.sh benchmarks/validator
+FUZZ=Upstream FUZZTIME=60s sh ../../scripts/fuzz.sh benchmarks/validator
 VELO_UPSTREAM_REPORT=/tmp/upstream-cases.json go test -run '^TestUpstream' \
   -coverpkg github.com/happytoolin/velo -coverprofile /tmp/upstream-added.cover .
-GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamModes$' -fuzztime=15s -parallel=4 .
-GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamDurations$' -fuzztime=15s -parallel=4 .
-GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamConditionals$' -fuzztime=15s -parallel=4 .
-GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamMaps$' -fuzztime=15s -parallel=4 .
-GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamTimes$' -fuzztime=15s -parallel=4 .
 ```
 
 Then run the baseline coverage and timing from the repository root:

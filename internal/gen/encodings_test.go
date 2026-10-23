@@ -16,26 +16,18 @@ func TestEncodingGeneration(t *testing.T) {
 		"Mode string `velo:\"eq_ignore_case=Strict\"`\n" +
 		"Other string `velo:\"ne_ignore_case=admin\"`\n" +
 		"}")
-	code, err := generate(src, []string{"Input"}, "velo")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, expected := range []string{
+	text := requireGenerated(t, src,
 		"velo.JWT(v.Token)", "velo.LowerHex(v.Sums[veloIndex", ", 64)", "velo.LowerHex((*v.ID), 24)",
 		`if strings.Contains(v.Note, "☻") {`, `strings.EqualFold(v.Mode, "Strict")`, `if strings.EqualFold(v.Other, "admin") {`,
-	} {
-		if !strings.Contains(string(code), expected) {
-			t.Errorf("missing %s", expected)
-		}
-	}
+	)
 	// md5 accepts only ASCII, so Check can count bytes for max.
-	if !strings.Contains(string(code), ":= len(v.Short)") {
+	if !strings.Contains(text, ":= len(v.Short)") {
 		t.Error("md5 does not allow a byte length")
 	}
 }
 
 func TestEncodingGenerationErrors(t *testing.T) {
-	for _, src := range []string{
+	requireRejected(t,
 		"type Input struct { N int `velo:\"base64\"` }",
 		"type Input struct { N string `velo:\"sha256=1\"` }",
 		"type Input struct { N []byte `velo:\"md5\"` }",
@@ -43,9 +35,5 @@ func TestEncodingGenerationErrors(t *testing.T) {
 		"type Input struct { N string `velo:\"containsrune=�\"` }",
 		"type Input struct { N int `velo:\"eq_ignore_case=1\"` }",
 		"type Input struct { N string `velo:\"ne_ignore_case\"` }",
-	} {
-		if _, err := generate([]byte("package sample\n"+src), []string{"Input"}, "velo"); err == nil {
-			t.Errorf("accepted unsupported encoding rule: %s", src)
-		}
-	}
+	)
 }

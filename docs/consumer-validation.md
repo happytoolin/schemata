@@ -20,7 +20,7 @@ Fuzzing found that token reads and bulk value reads could report different point
 
 ## CI and correctness
 
-The [workflow](../.github/workflows/ci.yml) runs tests, race tests, vet, and module checks in the root module and both benchmark modules. It checks generated output before regeneration and verifies that regeneration produces no diff. It also checks that the runtime module has no external modules. A separate job runs bounded fuzz tests. No timing results are used as CI pass thresholds.
+The [workflow](../.github/workflows/ci.yml) runs `scripts/check.sh` and `scripts/fuzz.sh` in the root module and each benchmark module. The checks include generated output, module files, staticcheck, tests, race tests, and vet. They also check that the runtime module has no external modules. The fuzz job runs every fuzz target for 10 seconds. No timing results are used as CI pass thresholds.
 
 Local checks use Go 1.27.1. They ran separately from timing:
 
@@ -92,17 +92,11 @@ These are complete implementation comparisons. Velo streams validation; the exte
 Finish all correctness and fuzz runs first. From the root:
 
 ```sh
-go generate ./...
-go run ./cmd/velogen -check ./...
-go test ./...
-go test -race ./...
-go vet ./...
-GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzReferences$' -fuzztime=10s -parallel=4 .
-GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzCompile$' -fuzztime=10s -parallel=4 .
-GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzConsumer$' -fuzztime=10s -parallel=4 ./examples/consumer
+sh scripts/check.sh
+sh scripts/fuzz.sh . benchmarks/schema
 ```
 
-Run `go test ./...`, `go test -race ./...`, and `go vet ./...` in each benchmark module. In `benchmarks/schema`, also run its differential fuzz target. Then run the timing scripts one at a time:
+Then run the timing scripts one at a time:
 
 ```sh
 sh scripts/bench-consumer.sh /tmp/velo-consumer.txt

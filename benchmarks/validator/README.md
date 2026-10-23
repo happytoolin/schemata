@@ -2,14 +2,11 @@
 
 This is an optional test and benchmark module. It pins go-playground/validator v10.30.5 without adding dependencies to Velo's runtime module. The local `replace` directive uses the Velo checkout two directories above.
 
-From this directory:
+From the repository root:
 
 ```sh
-go mod download
-go test ./...
-go test -race ./...
-go vet ./...
-GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzSharedChecks$' -fuzztime=15s -parallel=4 .
+sh scripts/check.sh benchmarks/validator
+sh scripts/fuzz.sh benchmarks/validator
 ```
 
 When correctness work finishes, run timing from the repository root:
@@ -49,19 +46,11 @@ After changing the source pin or recorder, capture again:
 go run ./cmd/upstream-capture
 ```
 
-Regenerate and check:
+Regenerate and check from the repository root. `FuzzUpstreamModes` needs at least 60 seconds before it fuzzes new inputs:
 
 ```sh
-go generate ./...
-go run github.com/happytoolin/velo/cmd/velogen -check ./...
-go test ./...
-go test -race ./...
-go vet ./...
-GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamModes$' -fuzztime=15s -parallel=4 .
-GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamDurations$' -fuzztime=15s -parallel=4 .
-GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamConditionals$' -fuzztime=15s -parallel=4 .
-GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamMaps$' -fuzztime=15s -parallel=4 .
-GOMAXPROCS=4 go test -run '^$' -fuzz '^FuzzUpstreamTimes$' -fuzztime=15s -parallel=4 .
+sh scripts/check.sh benchmarks/validator
+FUZZ=Upstream FUZZTIME=60s sh scripts/fuzz.sh benchmarks/validator
 ```
 
 After correctness and fuzz work ends, run from the repository root:
