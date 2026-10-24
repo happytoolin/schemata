@@ -213,6 +213,7 @@ var sharedPredicates = []struct {
 	{"iso3166_1_alpha_numeric", velo.CountryNumeric}, {"iso3166_1_alpha_numeric_eu", velo.EUCountryNumeric},
 	{"country_code", velo.CountryCode}, {"eu_country_code", velo.EUCountryCode}, {"iso3166_2", velo.CountrySubdivision},
 	{"iso4217", velo.Currency}, {"eth_addr_checksum", velo.EthereumAddressChecksum},
+	{"bcp47_language_tag", velo.BCP47LanguageTag}, {"bcp47_strict_language_tag", velo.BCP47StrictLanguageTag},
 	{"ip_addr", velo.IPAddr}, {"ip4_addr", velo.IP4Addr}, {"ip6_addr", velo.IP6Addr}, {"tcp_addr", velo.TCPAddr},
 	{"tcp4_addr", velo.TCP4Addr}, {"tcp6_addr", velo.TCP6Addr}, {"udp_addr", velo.UDPAddr}, {"udp4_addr", velo.UDP4Addr},
 	{"udp6_addr", velo.UDP6Addr}, {"unix_addr", velo.UnixAddr},
@@ -266,7 +267,7 @@ func TestPredicateParity(t *testing.T) {
 	for _, s := range []string{"", "Ab09", "a", "é", "東京Ⅷ", "e\u0301", "-01.50", ".5", "1.", "1e5", "TRUE", "TrUe", "true\n", "api-velo.json", "secret<>.exe", "\xff", "a\x00", strings.Repeat("a", 1024)} {
 		checkPredicates(t, s)
 	}
-	for _, s := range slices.Concat(formatSeeds, encodingSeeds, identifierSeeds, networkSeeds, codeSeeds, postcodeSeeds, socketSeeds, urnSeeds, fileSeeds) {
+	for _, s := range slices.Concat(formatSeeds, encodingSeeds, identifierSeeds, networkSeeds, codeSeeds, postcodeSeeds, socketSeeds, urnSeeds, fileSeeds, bcp47Seeds) {
 		checkPredicates(t, s)
 	}
 	for c := range 256 {
@@ -373,7 +374,7 @@ func FuzzLuhnIntegers(f *testing.F) {
 }
 
 func FuzzSharedChecks(f *testing.F) {
-	for _, s := range append([]string{"", "abc123", "Émilie", "東京Ⅷ", "e\u0301", "+12.5", "True", "\xff", "api-velo.json", "secret<>.exe"}, slices.Concat(formatSeeds, encodingSeeds, identifierSeeds, networkSeeds, codeSeeds, postcodeSeeds, socketSeeds, urnSeeds, fileSeeds)...) {
+	for _, s := range append([]string{"", "abc123", "Émilie", "東京Ⅷ", "e\u0301", "+12.5", "True", "\xff", "api-velo.json", "secret<>.exe"}, slices.Concat(formatSeeds, encodingSeeds, identifierSeeds, networkSeeds, codeSeeds, postcodeSeeds, socketSeeds, urnSeeds, fileSeeds, bcp47Seeds)...) {
 		f.Add(s)
 	}
 	f.Fuzz(checkPredicates)
