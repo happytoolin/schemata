@@ -88,6 +88,9 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 		return value{"string", "string(" + literal + ")"}, nil
 	case "int", "int8", "int16", "int32", "int64", "uint", "uint8", "uint16", "uint32", "uint64", "uintptr", "float32", "float64", "bool":
 		return value{n.Kind, n.Kind + "(" + n.Literal + ")"}, nil
+	case "complex64", "complex128":
+		// Velo rejects complex fields, so the value only needs to compile.
+		return value{n.Kind, n.Kind + n.Literal}, nil
 	case "ptr", "pointer", "slice", "array":
 		if n.Element == nil {
 			return value{}, fmt.Errorf("missing element type")

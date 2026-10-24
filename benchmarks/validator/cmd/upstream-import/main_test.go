@@ -395,3 +395,26 @@ func TestCapturedValuer(t *testing.T) {
 		t.Fatalf("plain call: %#v", plain)
 	}
 }
+
+func TestCapturedNotApplicable(t *testing.T) {
+	i := &importer{models: map[string]string{}}
+	value := capturedNode{Kind: "struct", Type: "validator.Partial", Fields: []capturedField{
+		{Name: "Name", Tag: "required", Value: capturedNode{Kind: "string", Type: "string", Literal: `"a"`}},
+	}}
+	i.addCaptured(capturedCall{Function: "Fixture", Line: 1, Sequence: 1, Method: "StructPartial", Value: value})
+	i.addCaptured(capturedCall{Function: "Fixture", Line: 2, Sequence: 1, Method: "Var", Tag: "required", Value: capturedNode{Kind: "invalid", Reason: "untyped nil"}})
+	i.addCaptured(capturedCall{Function: "Fixture", Line: 3, Sequence: 1, Method: "Struct", Reason: "upstream call returns InvalidValidationError", Value: value})
+	i.addCaptured(capturedCall{Function: "Fixture", Line: 4, Sequence: 1, Method: "Var", Tag: "datetime", Reason: "upstream call expects a panic", Value: capturedNode{Kind: "int", Type: "int", Literal: "2"}})
+	// A missing feature is not marked.
+	i.addCaptured(capturedCall{Function: "Fixture", Line: 5, Sequence: 1, Method: "Var", Tag: "required", Reason: "custom validator registration", Value: value})
+	for n, r := range i.data.Records {
+		if r.Imported || r.Rejected || (r.NotApplicable == "") != (n == 4) {
+			t.Errorf("record %d: %#v", n, r)
+		}
+	}
+	// Velo rejects complex fields when it generates the model.
+	i.addCaptured(capturedCall{Function: "Fixture", Line: 6, Sequence: 1, Method: "Var", Tag: "required", Value: capturedNode{Kind: "complex64", Type: "complex64", Literal: "(1+2i)"}})
+	if r := i.data.Records[5]; !r.Rejected || !strings.Contains(r.Reason, "complex") {
+		t.Errorf("complex value: %#v", r)
+	}
+}

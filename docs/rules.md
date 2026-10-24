@@ -260,6 +260,7 @@ Generation fails for unsupported field types, rules, or invalid bounds. The foll
 - Pointers to pointers or to `any`.
 - Recursive types from another package.
 - Custom callbacks other than `validateFn`, `AppendStructIssues`, and valuer types, rule registration, and regex tags.
+- Checks of a part of a struct, such as go-playground's `StructPartial`, `StructExcept`, and `StructFiltered`. Declare a model with only the fields to check.
 - JSON `inline`, `unknown`, and quoted-name tags.
 - Dot-imported models.
 

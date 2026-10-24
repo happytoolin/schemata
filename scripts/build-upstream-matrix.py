@@ -222,15 +222,18 @@ def feature_blocker(reason):
         return "OR assertions"
     if "cross-struct or dynamic sibling" in reason or "csfield" in reason:
         return "Cross-struct sibling checks"
-    if "partial, excluded, and filtered" in reason:
-        return "Partial/filtered struct APIs"
     return None
+
+
+def blocked(record):
+    """Report whether an entry is excluded for a missing feature."""
+    return not record["imported"] and not record.get("rejected") and not record.get("not_applicable")
 
 
 def feature_priorities(records):
     groups = {}
     for record in records:
-        if record["imported"] or record.get("rejected") or not (name := feature_blocker(record["reason"])):
+        if record["imported"] or record.get("rejected") or record.get("not_applicable") or not (name := feature_blocker(record["reason"])):
             continue
         groups.setdefault(name, []).append(record)
     rows = []
@@ -306,9 +309,10 @@ def main():
         if r["velo_accepted"] == r["expected"] and not r["issues_equal"] and not r.get("issue_difference"):
             raise ValueError(f"Unclassified issue difference: {r['id']}")
     imported = Counter(r["rule"] for r in results if r["source"] != "struct")
-    excluded = Counter(r["rule"] for r in inventory["records"] if not r["imported"] and not r.get("rejected") and r["source"] != "struct")
+    excluded = Counter(r["rule"] for r in inventory["records"] if blocked(r) and r["source"] != "struct")
     rejected = Counter(r["rule"] for r in inventory["records"] if r.get("rejected") and r["source"] != "struct")
     rejections = [r for r in inventory["records"] if r.get("rejected")]
+    not_applicable = [r for r in inventory["records"] if r.get("not_applicable")]
     contracts = Counter(r["contract"] for r in results if r.get("contract"))
     differences = Counter(r["rule"] for r in results if r["source"] != "struct" and (r.get("difference") or r.get("issue_difference")))
     by_function = Counter(r["function"] for r in results)
@@ -430,6 +434,7 @@ def main():
         "contract_cases": dict(contracts),
         "rejection_checks": len(rejections),
         "rejection_reasons": dict(Counter(r["reason"] for r in rejections)),
+        "not_applicable_reasons": dict(Counter(r["not_applicable"] for r in not_applicable)),
         "rejection_case_ids": [r["id"] for r in rejections],
         "issue_differences": [r for r in results if r.get("issue_difference")],
         "rules": rows, "core": core, "structs": structs, "durations": durations, "conditionals": conditionals, "maps": map_timings, "times": time_timings,
@@ -488,6 +493,7 @@ def main():
         f"{sum(contracts.values())} cases belong to fixed contract classes. They must equal go-playground in the configuration that the Velo contract follows. "
         f"{len(rejections)} further inputs are generation checks: Velo must reject the model, because go-playground panics or because the Velo contract rejects the input. "
         "Rejection checks are not runnable cases. "
+        f"{len(not_applicable)} entries are not applicable, because they have no Velo form. "
         f"{len(report['issue_differences'])} further cases have fixed error-list differences. "
         "A new difference fails the tests. There are also 29 local core cases, outside these counts.",
         "",
@@ -520,7 +526,8 @@ def main():
         "The importer attempts complete structs, variable calls, field groups and isolated rules. "
         "It rejects unsupported types, rules, OR alternatives that Velo cannot keep unchanged, and APIs with a reason. "
         "It does not strip unsupported assertions to make a complete struct appear compatible. "
-        "Partial/filtered struct APIs, custom callbacks and runtime registration remain feature gaps. "
+        "Custom validators, custom type functions other than driver.Valuer, and aliases that replace a built-in rule remain gaps. "
+        "Partial/filtered struct APIs, untyped nil values, invalid-value errors and expected panics are not applicable. "
         "Whole-struct acceptance preserves the recorded required-struct option. "
         "Independent field/rule checks use Var or VarWithValue and preserve sibling values. "
         "Conditional field/rule projections use Struct on the same typed sibling context in both engines. "
@@ -697,6 +704,12 @@ def main():
              "| Reason | Inputs |", "|---|---:|"]
     for reason, count in sorted(report["rejection_reasons"].items(), key=lambda item: (-item[1], item[0])):
         text.append(f"| {reason} | {count} |")
+    text += ["", "## Not applicable entries", "",
+             "These entries have no Velo form. Velo checks a typed struct model with generated methods. "
+             "The entries are not runnable cases and not feature gaps.", "",
+             "| Reason | Entries |", "|---|---:|"]
+    for reason, count in sorted(report["not_applicable_reasons"].items(), key=lambda item: (-item[1], item[0])):
+        text.append(f"| {reason} | {count} |")
     text += [
         "",
         "Local core tests also fix the empty-slice and invalid UTF-8 length differences. "
@@ -764,7 +777,7 @@ def main():
         "A zero means no runnable cases were transferred by the current extraction patterns.", "",
         "| Upstream test function | Var | Struct | Field | Rule | Blocked entries |", "|---|---:|---:|---:|---:|---:|",
     ]
-    excluded_functions = Counter(r["function"] for r in inventory["records"] if not r["imported"] and not r.get("rejected"))
+    excluded_functions = Counter(r["function"] for r in inventory["records"] if blocked(r))
     for fn in inventory["test_functions"]:
         c = source_counts[fn]
         text.append(f"| {fn} | {c['var']} | {c['struct']} | {c['field']} | {c['rule']} | {excluded_functions[fn]} |")
