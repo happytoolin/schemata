@@ -39,7 +39,10 @@ func translatedSet(pattern string) (ecmaSet, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %v", pattern, err)
 	}
-	tree, err := syntax.Parse(re.String(), syntax.Perl)
+	if re.re == nil {
+		return nil, fmt.Errorf("%s: no RE2 translation", pattern)
+	}
+	tree, err := syntax.Parse(re.re.String(), syntax.Perl)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %v", pattern, err)
 	}
@@ -52,7 +55,7 @@ func translatedSet(pattern string) (ecmaSet, error) {
 		}
 	case syntax.OpLiteral:
 		if len(tree.Rune) != 1 {
-			return nil, fmt.Errorf("%s: translation %s is not one code point", pattern, re)
+			return nil, fmt.Errorf("%s: translation %s is not one code point", pattern, re.re)
 		}
 		c := tree.Rune[0]
 		set = append(set, ecmaRange{c, c})
@@ -63,9 +66,29 @@ func translatedSet(pattern string) (ecmaSet, error) {
 		set = ecmaSet{{0, unicode.MaxRune}}
 	case syntax.OpNoMatch:
 	default:
-		return nil, fmt.Errorf("%s: translation %s is not one class", pattern, re)
+		return nil, fmt.Errorf("%s: translation %s is not one class", pattern, re.re)
 	}
-	return ecmaIntersect(set.normalize(), ecmaScalars), nil
+	set = ecmaIntersect(set.normalize(), ecmaScalars)
+	// The backtracking program must read the same set.
+	prog, err := compileECMAProgram(pattern)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %v", pattern, err)
+	}
+	if len(prog.sets) != 1 || !slices.Equal(ecmaIntersect(prog.sets[0].ranges(), ecmaScalars), set) {
+		return nil, fmt.Errorf("%s: the program set is not the translated set", pattern)
+	}
+	return set, nil
+}
+
+// ranges returns the code points of s.
+func (s *ecmaCharSet) ranges() ecmaSet {
+	var set ecmaSet
+	for c := rune(0); c < 0x80; c++ {
+		if s.has(c) {
+			set = append(set, ecmaRange{c, c})
+		}
+	}
+	return append(set, s.more...).normalize()
 }
 
 // ecmaSetCase is a pattern for one code point and a pattern for the other code

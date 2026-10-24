@@ -8,7 +8,6 @@ import (
 	"math/rand/v2"
 	"os"
 	"os/exec"
-	"regexp"
 	"strings"
 	"testing"
 	"unicode"
@@ -38,6 +37,9 @@ var ecmaSpecDifferences = map[string]bool{
 	// because no code point has it.
 	`\p{sc=Hrkt}`:                 true,
 	`\p{sc=Katakana_Or_Hiragana}`: true,
+	// Two groups with the same name after a first alternative, each in an inner
+	// disjunction, can both participate. V8 does not see it.
+	`()|(?:x|(?<a>y))(?:z|(?<a>w))`: false,
 }
 
 // ecmaMatchDifferences lists the match results where ECMA-262 2025 and the
@@ -67,7 +69,8 @@ var ecmaMatchDifferences = map[[2]string]bool{
 }
 
 // checkECMASyntax compares the parser with the expected validity of pattern.
-// compileECMA must report a syntax error exactly for an invalid pattern.
+// compileECMA must compile each valid pattern, and report a syntax error for
+// each invalid one.
 func checkECMASyntax(t *testing.T, pattern string, valid bool) {
 	t.Helper()
 	if want, ok := ecmaSpecDifferences[pattern]; ok {
@@ -78,7 +81,7 @@ func checkECMASyntax(t *testing.T, pattern string, valid bool) {
 	}
 	_, err := compileECMA(pattern)
 	var syntax ecmaError
-	if errors.As(err, &syntax) == valid {
+	if valid && err != nil || !valid && !errors.As(err, &syntax) {
 		t.Errorf("compileECMA(%q): %v; want a syntax error: %v", pattern, err, !valid)
 	}
 }
@@ -116,8 +119,8 @@ func TestECMARegexCorpus(t *testing.T) {
 			t.Errorf("%s: %v", e.Pattern, err)
 			continue
 		}
-		if re.MatchString(e.Input) != want {
-			t.Errorf("%s with %q: %v; want %v", e.Pattern, e.Input, !want, want)
+		if matched, limited := re.match(e.Input); limited || matched != want {
+			t.Errorf("%s with %q: %v, limited %v; want %v", e.Pattern, e.Input, matched, limited, want)
 		}
 	}
 }
@@ -371,8 +374,7 @@ func ecmaRandomMatchPattern(r *rand.Rand, depth int) string {
 }
 
 // TestECMAMatchNode compares the match results of random patterns and inputs
-// with Node when node is on PATH. It skips a pattern that compileECMA cannot
-// translate.
+// with Node when node is on PATH.
 //
 // Node 25 gives wrong results for some patterns with an i modifier, and in a
 // long run the results also depend on the timing. So for half of the patterns,
@@ -437,7 +439,7 @@ console.log(out.join(""));
 		t.Fatalf("node returned %d results for %d pairs", len(results), len(pairs))
 	}
 	checked, skipped := 0, 0
-	var re *regexp.Regexp
+	var re ecmaPattern
 	last := ""
 	for i, p := range pairs {
 		if results[i] == '-' {
@@ -447,24 +449,29 @@ console.log(out.join(""));
 		if p.Flags == "iuy" {
 			pattern = "(?i:" + pattern + ")"
 		}
-		if pattern != last {
-			re, _ = compileECMA(pattern)
-			last = pattern
-		}
-		if re == nil {
+		// V8 accepts some duplicate group names that the specification
+		// rejects. See ecmaSpecDifferences.
+		if !formatRegex(pattern) {
 			skipped++
 			continue
 		}
+		if pattern != last {
+			if re, err = compileECMA(pattern); err != nil {
+				t.Fatalf("%s: %v", pattern, err)
+			}
+			last = pattern
+		}
 		checked++
-		if want := results[i] == '1'; re.MatchString(p.Input) != want {
-			t.Errorf("%s with %q: %v; Node %v", pattern, p.Input, !want, want)
+		want := results[i] == '1'
+		if matched, limited := re.match(p.Input); limited || matched != want {
+			t.Errorf("%s with %q: %v, limited %v; Node %v", pattern, p.Input, matched, limited, want)
 		}
 	}
-	t.Logf("%d pairs checked; %d pairs skipped", checked, skipped)
+	t.Logf("%d pairs checked; %d pairs with a pattern that only V8 accepts", checked, skipped)
 }
 
-// FuzzECMARegex checks that the parser does not panic, that the syntax check
-// and the translation agree, and that a translated pattern is valid.
+// FuzzECMARegex checks that the parser does not panic, and that compileECMA
+// compiles each pattern that the syntax check accepts.
 func FuzzECMARegex(f *testing.F) {
 	raw, err := os.ReadFile("testdata/ecma-regex-corpus.json")
 	if err != nil {
@@ -484,7 +491,7 @@ func FuzzECMARegex(f *testing.F) {
 		}
 		_, err := compileECMA(pattern)
 		var syntax ecmaError
-		if errors.As(err, &syntax) == valid {
+		if valid && err != nil || !valid && !errors.As(err, &syntax) {
 			t.Fatalf("pattern %q: formatRegex %v; compileECMA %v", pattern, valid, err)
 		}
 	})

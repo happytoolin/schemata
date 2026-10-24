@@ -8,4 +8,6 @@ Unmodified source files for `schema_ecmaregex_tables.go`:
 - `CaseFolding.txt`: the case folding of [Unicode 17.0.0](https://www.unicode.org/Public/17.0.0/ucd/CaseFolding.txt). The tests use it to check that `unicode.SimpleFold` has the simple case folding of ECMA-262. The [Unicode License v3](https://www.unicode.org/license.txt) applies.
 - `table-nonbinary-unicode-properties.html` and `table-binary-unicode-properties.html`: the property name tables of ECMA-262 2025 (16th edition), from [tc39/ecma262](https://github.com/tc39/ecma262/tree/2e1eeda78a104b5e50eec93214fb800309ee379f) at tag `es2025`, commit `2e1eeda78a104b5e50eec93214fb800309ee379f`. The [Ecma text copyright policy](https://ecma-international.org/policies/by-ipr/ecma-text-copyright-policy/#alternative-copyright-notice) applies.
 
+`LICENSE` is a copy of <https://www.unicode.org/license.txt>, the Unicode License v3.
+
 Run `go generate ./...` in `benchmarks/schema` after a change.

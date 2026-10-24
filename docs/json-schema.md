@@ -275,11 +275,14 @@ Velo computes the RFC 5892 derived property for Unicode 17.0.0. `benchmarks/sche
 - A modifier group, such as `(?i-m:a)`, needs at least one of `i`, `m`, and `s`, and each can occur once.
 - A `\p{...}` name or value must be in the tables of the specification. The values come from `PropertyValueAliases.txt` of Unicode 17.0.0, the Unicode version of the Go 1.27 `unicode` package.
 
-The `regex` format checks only the syntax. Every valid construct passes, including the constructs below that `pattern` rejects. The format has no nesting limit.
+The `regex` format checks only the syntax.
 
-At compile time, Velo translates each `pattern` to a Go `regexp` (RE2) expression with the same meaning. A pattern that is not valid ECMA-262 causes a compile error. A valid construct that RE2 cannot express also causes a compile error. Velo never runs a pattern with a different meaning.
+`pattern` and `patternProperties` compile each valid pattern. A pattern that is not valid ECMA-262 causes a compile error. Velo never runs a pattern with a different meaning. Velo uses one of two matchers for a pattern:
 
-Patterns are not anchored. Use `^` and `$` to match the full string. `$` does not match before a final newline. Matching time is linear in the input length.
+- Go `regexp` (RE2) runs each pattern that it can express. At compile time, Velo translates the pattern to an RE2 expression with the same meaning. Matching time is linear in the input length.
+- A [backtracking engine](#backtracking-engine) runs the other patterns. These patterns have a lookahead or a lookbehind, a backreference, `^` or `$` in a group with the `m` modifier, `\b` or `\B` in a group with the `i` modifier, a count above 1000, or groups that nest deeper than 1000. The engine also runs a pattern that is too large for Go `regexp`, such as `(?:a{2}){600}`.
+
+Patterns are not anchored. Use `^` and `$` to match the full string. `$` does not match before a final newline.
 
 | Construct | Behavior |
 |---|---|
@@ -288,32 +291,56 @@ Patterns are not anchored. Use `^` and `$` to match the full string. `$` does no
 | `\s`, `\S` | The ECMA-262 white space and line terminator set, which includes U+00A0 and U+FEFF. Both are valid inside a class. |
 | Escapes | `\t`, `\n`, `\v`, `\f`, `\r`, `\0`, `\cA` to `\cZ`, `\xHH`, `\uHHHH`, surrogate pairs such as `\uD83D\uDE00`, `\u{HHHHH}`, and escaped syntax characters. A lone surrogate, such as `\uD83D`, matches nothing, because a valid string has no lone surrogate. |
 | `\p{...}`, `\P{...}` | Each property of ECMA-262: a general category by short or long name, such as `L`, `LC`, `Letter`, or `digit`; `Script=` or `sc=`, and `Script_Extensions=` or `scx=`, with a script name or alias, such as `Greek` or `Grek`; and each binary property, such as `White_Space`, `Alphabetic`, `Emoji`, `Any`, `ASCII`, or `Assigned`. `sc=Unknown` holds the code points that have no script. No code point has `sc=Katakana_Or_Hiragana`. Each form is valid inside a class. |
-| Groups | Capture groups, named groups, and `(?:...)`. Captures do not change whether a pattern matches. Groups can nest 1000 deep. |
-| Modifiers | `(?i:...)`, `(?s:...)`, `(?-i:...)`, and the other combinations. See below for `m`. |
-| Quantifiers | `*`, `+`, `?`, `{n}`, `{n,}`, `{n,m}`, and their lazy forms. A count above 1000 causes a compile error. |
+| Groups | Capture groups, named groups, and `(?:...)`, at any depth. |
+| Lookarounds | `(?=...)`, `(?!...)`, `(?<=...)`, and `(?<!...)`. |
+| Backreferences | `\1` and `\k<name>`. |
+| Modifiers | `(?i:...)`, `(?m:...)`, `(?s:...)`, `(?-i:...)`, and the other combinations. |
+| Quantifiers | `*`, `+`, `?`, `{n}`, `{n,}`, `{n,m}`, and their lazy forms. A count above 2^31-1 counts as 2^31-1. |
 
 The binary properties and Script_Extensions come from tables that [`ecma-property-tables`](../benchmarks/schema/cmd/ecma-property-tables) generates from the Unicode 17.0.0 files. The tables hold 26,260 bytes. The general categories and scripts come from the Go `unicode` package. A test keeps the two at the same Unicode version.
 
 The `i` modifier uses simple case folding, as the `Canonicalize` operation of ECMA-262 does with the `u` flag. A code point matches when its simple case folding is that of a code point of the pattern. So `(?i:k)` matches K (U+212A), `(?i:ſ)` matches `s`, and `(?i:ẞ)` matches `ß`. `(?i:İ)` matches only `İ`, because `İ` has no simple case folding. Inside the modifier, `\w` also matches ſ and K, and `\W` does not. `\P{...}` takes the complement before the fold: `(?i:\P{Lu})` matches `A`, because `a` is not in `Lu`.
 
-These valid ECMA-262 constructs cause a compile error in `pattern` and `patternProperties`:
+### Backtracking engine
 
-- Lookahead and lookbehind: `(?=`, `(?!`, `(?<=`, `(?<!`.
-- Backreferences: `\1` and `\k<name>`.
-- `^` and `$` in a group with the `m` modifier, such as `(?m:^a)`. ECMA-262 then also matches them at `\r`, U+2028, and U+2029.
-- `\b` and `\B` in a group with the `i` modifier. ECMA-262 then counts ſ and K as word characters.
+The engine follows the pattern semantics of ECMA-262 2025:
 
-[`ecma-regex-corpus.json`](../testdata/ecma-regex-corpus.json) records the results of Node 25.9.0 (V8 14.1, Unicode 17.0). It holds the result of `new RegExp(pattern, "u")` for 593 patterns, and 365 match results of `test` for pairs of a pattern and an input. The pairs come from a list of cases and from each pattern of the test suite with each string of its tests. [`ecma-regex-corpus.mjs`](../scripts/ecma-regex-corpus.mjs) writes the corpus. Velo agrees with Node, except in these cases. Velo follows the specification in these cases:
+- It tries the alternatives from left to right. A greedy quantifier tries the most iterations first, and a lazy quantifier tries the fewest first.
+- After the minimum count, an iteration that matches the empty string fails.
+- Each iteration starts with the capture groups inside it undefined.
+- A lookbehind matches from right to left. A lookaround keeps only its first match. A negative lookaround keeps no captures.
+- A backreference to a group without a match matches the empty string. In a group with the `i` modifier, a backreference compares the simple case folding of each code point.
+- In a group with the `m` modifier, `^` and `$` also match after or before `\n`, `\r`, U+2028, and U+2029. In a group with the `i` modifier, `\b` and `\B` also count ſ and K as word characters.
+
+The engine reads each character set from its RE2 translation, so the two matchers use the same sets. A match tries each code point index in turn, as `RegExp.prototype.test` does.
+
+A backtracking match can take exponential time. An example is `^(?:a+)+(?=b)` with a long run of `a`. So each match has a limit of 1,000,000 steps. Each instruction, each backtrack, each start index, and each code point that a loop or a backreference reads is one step. The count does not depend on the computer or on the time, so a value gets the same result in each run. The memory of a match also grows at most linearly with its steps.
+
+When a match reaches the limit, its result is not known. The value then fails with the `patternLimit` rule:
+
+- `pattern` reports `patternLimit` at the string path, instead of `pattern`.
+- A schema that Velo tests without issues, such as an `anyOf`, `oneOf`, `not`, `if`, `contains`, or `propertyNames` schema, adds `patternLimit` at the path of the value that it tests. The value fails, also when the result of the schema has no effect on the result.
+- In `patternProperties`, a member name that reaches the limit matches no pattern. The member path gets `patternLimit`.
+- `unevaluatedProperties` and `unevaluatedItems` add `patternLimit` at the value path when a match of an evaluated keyword reaches the limit.
+
+`anyOf` stops at the first schema that passes. So `{"anyOf":[{"type":"string"},{"pattern":"^(?:a+)+(?=b)"}]}` accepts a long run of `a`, and the reverse order of the two schemas fails with `patternLimit`.
+
+### Tests and differences from Node
+
+[`ecma-regex-corpus.json`](../testdata/ecma-regex-corpus.json) records the results of Node 25.9.0 (V8 14.1, Unicode 17.0). It holds the result of `new RegExp(pattern, "u")` for 634 patterns, and 471 match results of `test` for pairs of a pattern and an input. The pairs come from a list of cases and from each pattern of the test suite with each string of its tests. [`ecma-regex-corpus.mjs`](../scripts/ecma-regex-corpus.mjs) writes the corpus. Velo agrees with Node, except in these cases. Velo follows the specification in these cases:
 
 - `a{99999999999999999999,99999999999999999998}` fails, because the first count is larger. V8 caps both counts at 2^31-1 before it compares them.
 - `\p{sc=Hrkt}` and `\p{sc=Katakana_Or_Hiragana}` pass the `regex` format, because `PropertyValueAliases.txt` lists the value. V8 rejects the value, because no code point has it.
+- V8 accepts `()|(?:x|(?<a>y))(?:z|(?<a>w))`. The two groups named `a` can both participate in a match, so the specification rejects the pattern.
 - In a group with the `i` modifier, V8 does not match some literals with their simple case folding. `(?i:\u212A)` does not match `k`, and `(?i:\u{1E9E})` does not match `ß`. The `i` flag and a class match them.
 - After a group with the `i` modifier, V8 gives `\w` and `\W` the word characters of the `i` flag. `^(?i:a)\W$` does not match `aſ`.
 - V8 also tries a match between the two halves of a surrogate pair. So `\B` matches `a😀a`.
 - V8 does not match `(?i:\p{L}é)|\p{L}\Sé` with `😀sÉ`, but it matches `sÉ`.
 - In a long run with many patterns, the machine code of V8 can ignore an `i` modifier, and the result changes from run to run. The script uses the V8 bytecode interpreter, which gives stable results.
 
-The Go tests read the corpus and do not need Node. When `node` is on `PATH`, more tests compare Velo with Node: the syntax of random patterns, the match results of random patterns and inputs, and the code points of each property escape. The random match test uses the `i` flag instead of the `i` modifier.
+The Go tests read the corpus and do not need Node. When `node` is on `PATH`, more tests compare Velo with Node: the syntax of random patterns, the match results of random patterns and inputs, and the code points of each property escape. The random patterns include lookarounds and backreferences. The random match test uses the `i` flag instead of the `i` modifier, and it skips a pattern that only V8 accepts.
+
+`FuzzECMAEngine` runs the engine on random patterns and inputs. The result must not change from run to run or with a larger step limit. For a pattern that RE2 can express, the engine must agree with RE2.
 
 ## Exact numbers and strict input
 
@@ -327,7 +354,7 @@ The parser allows at most 10,000 nested containers. Compilation allows 256 neste
 
 `ValidateJSON` returns a `velo.Issue` or nil. `AppendIssues` preserves existing entries. Its limit counts only new issues; zero means unlimited and a negative value returns the destination unchanged without reading the body. All modes have the same acceptance and first-error order.
 
-Paths are JSON Pointers. Rules use the schema keyword, such as `type`, `minimum`, or `required`. A boolean false schema uses `false`. Syntax errors produce one `json` issue at the parser's path and replace this call's schema issues. Existing caller entries remain. Issues contain no rejected values and remain valid after later calls.
+Paths are JSON Pointers. Rules use the schema keyword, such as `type`, `minimum`, or `required`. A boolean false schema uses `false`. A pattern match that reaches the step limit uses `patternLimit` where the match runs. See [Backtracking engine](#backtracking-engine). Syntax errors produce one `json` issue at the parser's path and replace this call's schema issues. Existing caller entries remain. Issues contain no rejected values and remain valid after later calls.
 
 The traversal order is fixed:
 

@@ -14,6 +14,7 @@ type jsonResult struct {
 	limit   int
 	check   bool
 	failed  bool
+	limited bool // The first failure is patternLimit.
 }
 
 func (r *jsonResult) full() bool {
@@ -24,12 +25,20 @@ func (r *jsonResult) add(path, rule string) {
 	if r.full() {
 		return
 	}
+	if !r.failed && rule == "patternLimit" {
+		r.limited = true
+	}
 	r.failed = true
 	if !r.check {
 		if r.decoder != nil {
 			path = string(r.decoder.StackPointer()) + path
 		}
-		r.issues = append(r.issues, Issue{Path: r.prefix + path, Rule: rule})
+		issue := Issue{Path: r.prefix + path, Rule: rule}
+		// Probes of one value can each reach the step limit.
+		if rule == "patternLimit" && len(r.issues) > r.start && r.issues[len(r.issues)-1] == issue {
+			return
+		}
+		r.issues = append(r.issues, issue)
 	}
 }
 
@@ -99,7 +108,7 @@ func (n *schemaNode) walkRaw(raw []byte, pointer jsontext.Pointer, r *jsonResult
 		}
 	}
 	if n.ifNode != nil && !r.full() {
-		passed, err := probe(n.ifNode, raw)
+		passed, err := r.probe(n.ifNode, raw)
 		if err != nil {
 			return err
 		}
@@ -130,7 +139,7 @@ func (n *schemaNode) walkRaw(raw []byte, pointer jsontext.Pointer, r *jsonResult
 	if len(n.anyOf) > 0 && !r.full() {
 		passed := false
 		for _, sub := range n.anyOf {
-			if passed, err = probe(sub, raw); passed || err != nil {
+			if passed, err = r.probe(sub, raw); passed || err != nil {
 				break
 			}
 		}
@@ -142,7 +151,7 @@ func (n *schemaNode) walkRaw(raw []byte, pointer jsontext.Pointer, r *jsonResult
 		}
 	}
 	if n.not != nil && !r.full() {
-		passed, err := probe(n.not, raw)
+		passed, err := r.probe(n.not, raw)
 		if err != nil {
 			return err
 		}
@@ -153,7 +162,7 @@ func (n *schemaNode) walkRaw(raw []byte, pointer jsontext.Pointer, r *jsonResult
 	if len(n.oneOf) > 0 && !r.full() {
 		count := 0
 		for _, sub := range n.oneOf {
-			passed, err := probe(sub, raw)
+			passed, err := r.probe(sub, raw)
 			if err != nil {
 				return err
 			}
@@ -207,13 +216,25 @@ func hasMember(raw []byte, name string) (bool, error) {
 	return false, nil
 }
 
-// probe reports whether raw satisfies n. It adds no issues.
-func probe(n *schemaNode, raw []byte) (bool, error) {
+// probe reports whether raw satisfies n. It adds no issues. Limited reports
+// that a pattern reached the step limit before the result was known.
+func probe(n *schemaNode, raw []byte) (passed, limited bool, err error) {
 	child := replay(raw)
 	defer child.release()
 	r := jsonResult{check: true, decoder: child.decoder}
-	err := n.walk(child.decoder, &r)
-	return !r.failed, err
+	err = n.walk(child.decoder, &r)
+	return !r.failed, r.limited, err
+}
+
+// probe reports whether raw satisfies n, as the function probe does. When a
+// pattern reaches the step limit, it adds patternLimit at the value path, so
+// that the value fails whatever the result of n does to the schema.
+func (r *jsonResult) probe(n *schemaNode, raw []byte) (bool, error) {
+	passed, limited, err := probe(n, raw)
+	if limited {
+		r.add("", "patternLimit")
+	}
+	return passed, err
 }
 
 // walkLocal checks the keywords of n that apply to the value itself and to its
@@ -388,8 +409,13 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 		if len(n.bounds) > 0 {
 			n.checkBounds(r, "", bit, parseDecimal(strconv.Itoa(RuneLength(text))))
 		}
-		if n.pattern != nil && !r.full() && !n.pattern.MatchString(text) {
-			r.add("", "pattern")
+		if (n.pattern != ecmaPattern{}) && !r.full() {
+			switch matched, limited := n.pattern.match(text); {
+			case limited:
+				r.add("", "patternLimit")
+			case !matched:
+				r.add("", "pattern")
+			}
 		}
 	case '0':
 		n.checkBounds(r, "", bit, num)
@@ -416,7 +442,7 @@ func (n *schemaNode) walkItem(d *jsontext.Decoder, r *jsonResult, item *schemaNo
 			return false, err
 		}
 	}
-	return probe(n.contains, raw)
+	return r.probe(n.contains, raw)
 }
 
 // walkMember checks the member value that d reads next. Name selects the
@@ -427,7 +453,7 @@ func (n *schemaNode) walkMember(d *jsontext.Decoder, r *jsonResult, name string,
 		if err != nil {
 			return err
 		}
-		passed, err := probe(n.names, quoted)
+		passed, err := r.probe(n.names, quoted)
 		if err != nil {
 			return err
 		}
@@ -440,7 +466,11 @@ func (n *schemaNode) walkMember(d *jsontext.Decoder, r *jsonResult, name string,
 		count++
 	}
 	for _, pattern := range n.patterns {
-		if pattern.re.MatchString(name) {
+		matched, limited := pattern.re.match(name)
+		if limited {
+			r.add("", "patternLimit")
+		}
+		if matched {
 			if count++; count == 1 {
 				only = pattern.node
 			}
@@ -472,7 +502,7 @@ func (n *schemaNode) walkMember(d *jsontext.Decoder, r *jsonResult, name string,
 		}
 	}
 	for _, pattern := range n.patterns {
-		if pattern.re.MatchString(name) {
+		if matched, _ := pattern.re.match(name); matched {
 			if err := r.apply(pattern.node, raw); err != nil {
 				return err
 			}

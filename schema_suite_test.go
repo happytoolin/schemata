@@ -266,7 +266,8 @@ func (run suiteRun) write(t *testing.T, rejected map[string]string, table string
 }
 
 // referenceCovers reports whether the test-only tree reference implements every
-// keyword that s uses.
+// keyword that s uses. The reference runs only RE2 patterns, which have no
+// step limit.
 func referenceCovers(s *Schema) bool {
 	seen := map[*schemaNode]bool{}
 	var covers func(n *schemaNode) bool
@@ -275,7 +276,7 @@ func referenceCovers(s *Schema) bool {
 			return true
 		}
 		seen[n] = true
-		if n.containers || n.format != nil || n.unevalObj != nil || n.unevalArr != nil || len(n.inPlace(nil)) > 0 && !n.refOnly && n.ref == nil {
+		if n.containers || n.format != nil || n.pattern.prog != nil || n.unevalObj != nil || n.unevalArr != nil || len(n.inPlace(nil)) > 0 && !n.refOnly && n.ref == nil {
 			return false
 		}
 		for _, p := range n.properties {
@@ -284,7 +285,7 @@ func referenceCovers(s *Schema) bool {
 			}
 		}
 		for _, p := range n.patterns {
-			if !covers(p.node) {
+			if p.re.prog != nil || !covers(p.node) {
 				return false
 			}
 		}

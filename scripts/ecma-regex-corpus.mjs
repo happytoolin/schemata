@@ -62,6 +62,7 @@ const cases = [
   "(?<a>x)(?:y|(?<a>z))", "(?:(?<a>x)|(?<a>y))\\k<a>", "(?<a>(?<a>x))", "(?<a>x)|((?<a>y)|(?<a>z))",
   "((?<a>x)|(?<b>y))|(?<a>z)", "(?:(?<a>x)|y)(?:(?<a>z)|w)", "(?<a>.)(?:\\k<a>|(?<a>.))",
   "(?:(?<a>x)|(?<a>y))|(?<a>z)", "(?:(?<a>x)(?<a>y)|z)", "(?<a>x)|(?<\\u0061>y)", "(?<a>x)(?<\\u0061>y)",
+  "()|(?:x|(?<a>y))(?:z|(?<a>w))",
   // Character classes.
   "[]", "[^]", "[a]", "[^a]", "[a-z]", "[z-a]", "[a-a]", "[-]", "[--]", "[---]", "[--a]", "[a--]",
   "[a-]", "[-a]", "[^-]", "[a-b-c]", "[a-b--c]", "[\\w-]", "[-\\w]", "[\\w-a]", "[a-\\w]", "[\\s-\\d]",
@@ -193,6 +194,55 @@ const matchCases = [
   ["^(?i:a)(?:\\W)$", ["a\u017f"]],
   // V8 does not find this match after a code point outside the BMP.
   ["(?i:\\p{L}\u00e9)|\\p{L}\\S\u00e9", ["\u{1f600}s\u00c9", "s\u00c9"]],
+  // The backtracking engine runs the patterns below. Lookarounds.
+  ["(?=a)", ["a", "ba", "", "b"]],
+  ["^(?!a)", ["b", "", "a"]],
+  ["(?<=a)b", ["ab", "b", "cb"]],
+  ["(?<!a)b", ["b", "cb", "ab"]],
+  ["(?<!^|\\d)x", ["ax", "x", "1x"]],
+  ["(?<=\\p{Lu})b", ["Ab", "ab"]],
+  ["(?<=(?i:[a-c]))d", ["Bd", "dd"]],
+  ["(?<=\u{1f600})a", ["\u{1f600}a", "a"]],
+  ["(?<=^.)a", ["\u{1f600}a", "xxa"]],
+  ["^(?=.*\\d)(?=.*[a-z])\\S{6,}$", ["abc123", "abcdef", "123456", "ab 123"]],
+  ["^(?:(?!ab).)*$", ["aabb", "aab", "ba"]],
+  // Backreferences. A reference to a group without a match matches empty.
+  ["^(?<n>a)\\k<n>$", ["aa", "ab", "a"]],
+  ["^(a)\\1$", ["aa", "a"]],
+  ["^(.)\\1$", ["\u{1f600}\u{1f600}", "\u{1f600}a"]],
+  ["^(\\w+)\\s\\1$", ["hello hello", "hello world"]],
+  ["^(?:(?<n>a)|(?<n>b))\\k<n>$", ["aa", "bb", "ab"]],
+  ["^\\1(a)$", ["a", "aa"]],
+  ["^(a\\1)$", ["a", "aa"]],
+  ["^(?i:(a)\\1)$", ["aA", "Aa", "ab"]],
+  ["^(?i:(\\w)\\1)$", ["kK", "k\u212a", "s\u017f", "ab"]],
+  // Each iteration starts with its groups undefined, and an empty iteration
+  // after the minimum fails.
+  ["^(?:(a)|b)+\\1$", ["ab", "aa", "aba", "b"]],
+  ["^(?:b|(?=(a)))*\\1a$", ["a", "aa"]],
+  ["^(?:a?){3}$", ["", "a", "aaa", "aaaa"]],
+  // A lookaround keeps only its first match, and a negative lookaround keeps
+  // no captures.
+  ["^(?=(a+?))\\1b", ["ab", "aab"]],
+  ["^(?=(a+))\\1b", ["ab", "aab"]],
+  ["^(?=(\\w))\\1\\1$", ["aa", "ab"]],
+  ["^(?!(a)b)\\w\\1c$", ["ac", "aac"]],
+  // A lookbehind matches right to left.
+  ["(?<=(a+))b\\1$", ["aaba", "aabaa"]],
+  ["(?<=(a+?))b\\1$", ["aaba", "ab"]],
+  ["(?<=\\1(a))b", ["aab", "ab"]],
+  ["^(?=.*(?<=(\\d+)(\\d+))$)\\1\\d{3}$", ["1053", "105"]],
+  // ^ and $ with the m flag, and \b and \B with the i flag.
+  ["(?m:^b)", ["a\nb", "a\rb", "a\u2028b", "a\u2029b", "b", "ab"]],
+  ["(?m:a$)", ["a\nb", "a\rb", "a", "ab"]],
+  ["a(?m:$\\s^)b", ["a\nb", "a b"]],
+  ["^(?i:a\\B\\w)$", ["a\u017f", "a\u212a", "ab", "a!"]],
+  ["^(?i:\\w\\b)$", ["\u212a", "k", "!"]],
+  ["^a\\B\\u017f$", ["a\u017f"]],
+  // Counts above 1000, and groups that nest deeper than 1000.
+  ["^a{1001}$", ["a".repeat(1001), "a".repeat(1000)]],
+  ["^(?:a{2}){600}$", ["a".repeat(1200), "a".repeat(1199)]],
+  ["(".repeat(1001) + "a" + ")".repeat(1001), ["a", "b"]],
 ];
 
 // patterns walks a schema and collects each pattern and patternProperties key.

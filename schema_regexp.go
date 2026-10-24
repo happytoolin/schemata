@@ -1,8 +1,8 @@
 package velo
 
 import (
-	"errors"
 	"fmt"
+	"math"
 	"regexp"
 	"strings"
 	"unicode"
@@ -12,21 +12,27 @@ import (
 
 // compileECMA compiles a JSON Schema pattern. JSON Schema patterns use the
 // ECMA-262 dialect with the u flag. compileECMA translates each construct to an
-// RE2 form with the same meaning, and returns an error for a construct that is
-// not valid ECMA-262 or that RE2 cannot express, such as a lookaround or a
-// backreference. The flags of a modifier group change the translation: Go
+// RE2 form with the same meaning, and returns an error for a pattern that is
+// not valid ECMA-262. The flags of a modifier group change the translation: Go
 // regexp folds case as ECMA-262 does with the u flag, and the translation
-// handles the m and s flags itself.
-func compileECMA(pattern string) (*regexp.Regexp, error) {
+// handles the m and s flags itself. A pattern that RE2 cannot express, such as
+// a lookaround or a backreference, compiles to a backtracking program.
+func compileECMA(pattern string) (ecmaPattern, error) {
 	var out strings.Builder
 	p := ecmaParser{src: pattern, out: &out}
 	if err := p.parse(); err != nil {
-		return nil, err
+		return ecmaPattern{}, err
 	}
-	if p.unsupported != "" {
-		return nil, errors.New(p.unsupported)
+	if !p.unsupported {
+		if re, err := regexp.Compile(out.String()); err == nil {
+			return ecmaPattern{re: re}, nil
+		}
 	}
-	return regexp.Compile(out.String())
+	prog, err := compileECMAProgram(pattern)
+	if err != nil {
+		return ecmaPattern{}, err
+	}
+	return ecmaPattern{prog: prog}, nil
 }
 
 // formatRegex reports whether s is a valid ECMA-262 pattern with the u flag.
@@ -70,9 +76,12 @@ type ecmaParser struct {
 	// out receives the RE2 translation. With out nil, the parser checks only
 	// the syntax.
 	out *strings.Builder
-	// unsupported is the first valid construct that RE2 cannot express. It is
-	// set only when out is not nil.
-	unsupported string
+	// unsupported reports a valid construct that RE2 cannot express.
+	unsupported bool
+	// b receives each construct for the backtracking engine. It needs out,
+	// because it reads each character set from its RE2 form.
+	b   *ecmaBuilder
+	ref bool // The last escape was a backreference.
 
 	groups  int                  // Capturing groups.
 	backref int                  // The largest decimal escape, such as 2 for \2.
@@ -117,8 +126,6 @@ const (
 	ecmaOtherSpace = `\x{0}-\x{8}\x{e}-\x{1f}\x{21}-\x{9f}\x{a1}-\x{167f}\x{1681}-\x{1fff}\x{200b}-\x{2027}\x{202a}-\x{202e}\x{2030}-\x{205e}\x{2060}-\x{2fff}\x{3001}-\x{fefe}\x{ff00}-\x{10ffff}`
 )
 
-const ecmaUnsupportedGroup = "lookaround assertions are not supported"
-
 func (p *ecmaParser) peek(offset int) rune {
 	if p.i+offset < len(p.src) {
 		return rune(p.src[p.i+offset])
@@ -132,12 +139,6 @@ func (p *ecmaParser) write(s string) {
 	}
 }
 
-func (p *ecmaParser) unsupport(message string) {
-	if p.out != nil && p.unsupported == "" {
-		p.unsupported = message
-	}
-}
-
 // flags returns the modifier flags of the innermost group.
 func (p *ecmaParser) flags() uint8 {
 	return p.frames.at(p.frames.n - 1).flags
@@ -147,12 +148,18 @@ func (p *ecmaParser) parse() error {
 	p.frames.push(ecmaFrame{})
 	for p.i < len(p.src) {
 		c := p.src[p.i]
-		quantifiable := true
+		quantifiable, atom, start := true, true, 0
+		if p.b != nil {
+			start = p.out.Len()
+		}
 		switch c {
 		case '|':
 			p.i++
 			p.frames.at(p.frames.n - 1).altStart = p.names.n
 			p.write("|")
+			if p.b != nil {
+				p.b.alternate()
+			}
 			continue
 		case '(':
 			if err := p.group(); err != nil {
@@ -164,27 +171,36 @@ func (p *ecmaParser) parse() error {
 				return ecmaError("unmatched )")
 			}
 			p.i++
-			quantifiable = !p.frames.at(p.frames.n - 1).lookaround
+			quantifiable, atom = !p.frames.at(p.frames.n-1).lookaround, false
 			p.frames.n--
 			p.write(")")
+			if p.b != nil {
+				p.b.close()
+			}
 		case '^', '$':
 			// With the m flag, ^ and $ also match at \r, U+2028, and U+2029.
 			if p.flags()&ecmaMultiline != 0 {
-				p.unsupport("^ and $ with the m flag are not supported")
+				p.unsupported = true
 			}
 			p.i++
 			p.write(p.src[p.i-1 : p.i])
-			quantifiable = false
+			quantifiable, atom = false, false
+			if p.b != nil {
+				p.b.assert(c, p.flags())
+			}
 		case '\\':
 			if b := p.peek(1); b == 'b' || b == 'B' {
 				// With the i flag, \b also treats U+017F and U+212A as word
 				// characters.
 				if p.flags()&ecmaIgnoreCase != 0 {
-					p.unsupport(`\b and \B with the i flag are not supported`)
+					p.unsupported = true
 				}
 				p.i += 2
 				p.write(p.src[p.i-2 : p.i])
-				quantifiable = false
+				quantifiable, atom = false, false
+				if p.b != nil {
+					p.b.assert(byte(b), p.flags())
+				}
 				break
 			}
 			p.i++
@@ -192,9 +208,12 @@ func (p *ecmaParser) parse() error {
 			if err != nil {
 				return err
 			}
-			if isSet {
+			switch {
+			case p.ref:
+				p.ref, atom = false, false
+			case isSet:
 				p.write(set)
-			} else {
+			default:
 				p.literal(cp)
 			}
 		case '[':
@@ -216,6 +235,9 @@ func (p *ecmaParser) parse() error {
 			r, size := utf8.DecodeRuneInString(p.src[p.i:])
 			p.i += size
 			p.literal(r)
+		}
+		if p.b != nil && atom {
+			p.b.atom(p.out.String()[start:], p.flags()&ecmaIgnoreCase != 0)
 		}
 		if err := p.quantifier(quantifiable); err != nil {
 			return err
@@ -244,17 +266,29 @@ func (p *ecmaParser) group() error {
 	case p.peek(0) != '?':
 		p.groups++
 		p.write("(?:")
+		if p.b != nil {
+			p.b.open(ecmaCapture, "")
+		}
 	case p.peek(1) == ':':
 		p.i += 2
 		p.write("(?:")
+		if p.b != nil {
+			p.b.open(ecmaGroup, "")
+		}
 	case p.peek(1) == '=' || p.peek(1) == '!':
 		p.i += 2
 		lookaround = true
-		p.unsupport(ecmaUnsupportedGroup)
+		p.unsupported = true // RE2 has no lookaround.
+		if p.b != nil {
+			p.b.openLook(p.src[p.i-1] == '!', false)
+		}
 	case p.peek(1) == '<' && (p.peek(2) == '=' || p.peek(2) == '!'):
 		p.i += 3
 		lookaround = true
-		p.unsupport(ecmaUnsupportedGroup)
+		p.unsupported = true // RE2 has no lookaround.
+		if p.b != nil {
+			p.b.openLook(p.src[p.i-1] == '!', true)
+		}
 	case p.peek(1) == '<':
 		p.i++
 		name, err := p.groupName()
@@ -267,6 +301,9 @@ func (p *ecmaParser) group() error {
 		p.groups++
 		// Captures do not change whether a pattern matches.
 		p.write("(?:")
+		if p.b != nil {
+			p.b.open(ecmaCapture, p.nameKey(name))
+		}
 	default:
 		p.i++
 		add, remove, err := p.modifiers()
@@ -285,9 +322,12 @@ func (p *ecmaParser) group() error {
 		default:
 			p.write("(?:")
 		}
+		if p.b != nil {
+			p.b.open(ecmaGroup, "")
+		}
 	}
 	if p.frames.n > 1000 {
-		p.unsupport("groups nest deeper than 1000")
+		p.unsupported = true // Go regexp allows 1000 levels.
 	}
 	p.frames.push(ecmaFrame{lookaround: lookaround, flags: flags, nameStart: p.names.n, altStart: p.names.n})
 	return nil
@@ -500,6 +540,7 @@ func ecmaNameEqual(s string, a, b ecmaSpan) bool {
 
 // quantifier reads an optional quantifier after an atom or assertion.
 func (p *ecmaParser) quantifier(quantifiable bool) error {
+	low, high := 0, -1 // The counts for the backtracking engine.
 	switch p.peek(0) {
 	case '*', '+', '?':
 		if !quantifiable {
@@ -507,20 +548,26 @@ func (p *ecmaParser) quantifier(quantifiable bool) error {
 		}
 		p.i++
 		p.write(p.src[p.i-1 : p.i])
+		switch p.src[p.i-1] {
+		case '+':
+			low = 1
+		case '?':
+			high = 1
+		}
 	case '{':
 		lowStart := p.i + 1
 		lowEnd := ecmaDigits(p.src, lowStart)
-		high, hasComma, end := p.src[lowStart:lowEnd], false, lowEnd
+		highText, hasComma, end := p.src[lowStart:lowEnd], false, lowEnd
 		if end < len(p.src) && p.src[end] == ',' {
 			hasComma = true
 			end = ecmaDigits(p.src, end+1)
-			high = p.src[lowEnd+1 : end]
+			highText = p.src[lowEnd+1 : end]
 		}
 		if lowEnd == lowStart || end >= len(p.src) || p.src[end] != '}' {
 			return ecmaError("incomplete quantifier")
 		}
-		low := p.src[lowStart:lowEnd]
-		if high != "" && ecmaDecimalLess(high, low) {
+		lowText := p.src[lowStart:lowEnd]
+		if highText != "" && ecmaDecimalLess(highText, lowText) {
 			return ecmaError("numbers out of order in {} quantifier")
 		}
 		if !quantifiable {
@@ -528,24 +575,37 @@ func (p *ecmaParser) quantifier(quantifiable bool) error {
 		}
 		p.i = end + 1
 		if p.out != nil {
-			n, m := ecmaNumber(low, 1001), ecmaNumber(high, 1001)
+			n, m := ecmaNumber(lowText, 1001), ecmaNumber(highText, 1001)
 			switch {
 			case n > 1000 || m > 1000:
-				p.unsupport(fmt.Sprintf("quantifier {%s} exceeds 1000", p.src[lowStart:end]))
+				p.unsupported = true // Go regexp allows counts up to 1000.
 			case !hasComma:
 				fmt.Fprintf(p.out, "{%d}", n)
-			case high == "":
+			case highText == "":
 				fmt.Fprintf(p.out, "{%d,}", n)
 			default:
 				fmt.Fprintf(p.out, "{%d,%d}", n, m)
 			}
 		}
+		// A count above 2^31-1 needs more steps than the limit allows.
+		low = ecmaNumber(lowText, math.MaxInt32)
+		switch {
+		case !hasComma:
+			high = low
+		case highText != "":
+			high = ecmaNumber(highText, math.MaxInt32)
+		}
 	default:
 		return nil
 	}
+	greedy := true
 	if p.peek(0) == '?' {
 		p.i++
 		p.write("?")
+		greedy = false
+	}
+	if p.b != nil {
+		p.b.quantify(low, high, greedy)
 	}
 	if c := p.peek(0); c == '*' || c == '+' || c == '?' || c == '{' {
 		return ecmaError("nothing to repeat")
@@ -634,8 +694,13 @@ func (p *ecmaParser) escape(inClass bool) (isSet bool, set string, cp rune, err 
 			p.i = ecmaDigits(p.src, p.i)
 			// A pattern has fewer groups than bytes, so the cap keeps the
 			// comparison with the group count exact.
-			p.backref = max(p.backref, ecmaNumber(p.src[start:p.i], len(p.src)))
-			p.unsupport("backreferences are not supported")
+			group := ecmaNumber(p.src[start:p.i], len(p.src))
+			p.backref = max(p.backref, group)
+			p.unsupported = true // RE2 has no backreferences.
+			p.ref = true
+			if p.b != nil {
+				p.b.backref(group, "", p.flags())
+			}
 			return false, "", 0, nil
 		}
 	case 'k':
@@ -647,7 +712,11 @@ func (p *ecmaParser) escape(inClass bool) (isSet bool, set string, cp rune, err 
 			if p.lastName(name) < 0 {
 				p.refs.push(name)
 			}
-			p.unsupport("backreferences are not supported")
+			p.unsupported = true // RE2 has no backreferences.
+			p.ref = true
+			if p.b != nil {
+				p.b.backref(0, p.nameKey(name), p.flags())
+			}
 			return false, "", 0, nil
 		}
 	case 'x':

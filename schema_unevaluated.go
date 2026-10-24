@@ -12,6 +12,7 @@ type evaluation struct {
 	names   map[string]bool // Object members.
 	items   int             // Array items before this index.
 	indexes map[int]bool    // Array items that satisfy a contains schema.
+	limited bool            // A pattern reached the step limit.
 }
 
 // evaluate adds to e the members or items of raw that n evaluates. Self
@@ -37,7 +38,9 @@ func (n *schemaNode) evaluate(raw []byte, kind jsontext.Kind, e *evaluation, sel
 					e.names[name] = true
 				}
 				for _, pattern := range n.patterns {
-					if pattern.re.MatchString(name) {
+					matched, limited := pattern.re.match(name)
+					e.limited = e.limited || limited
+					if matched {
 						e.names[name] = true
 					}
 				}
@@ -55,7 +58,8 @@ func (n *schemaNode) evaluate(raw []byte, kind jsontext.Kind, e *evaluation, sel
 		e.items = max(e.items, len(n.prefix))
 		if n.contains != nil && !n.oldContains {
 			err := eachChild(raw, func(_ string, i int, item []byte) error {
-				passed, err := probe(n.contains, item)
+				passed, limited, err := probe(n.contains, item)
+				e.limited = e.limited || limited
 				if passed {
 					e.indexes[i] = true
 				}
@@ -76,7 +80,8 @@ func (n *schemaNode) evaluate(raw []byte, kind jsontext.Kind, e *evaluation, sel
 	}
 	for _, branches := range [][]*schemaNode{n.anyOf, n.oneOf} {
 		for _, sub := range branches {
-			passed, err := probe(sub, raw)
+			passed, limited, err := probe(sub, raw)
+			e.limited = e.limited || limited
 			if err == nil && passed {
 				err = sub.evaluate(raw, kind, e, false)
 			}
@@ -86,7 +91,8 @@ func (n *schemaNode) evaluate(raw []byte, kind jsontext.Kind, e *evaluation, sel
 		}
 	}
 	if n.ifNode != nil {
-		passed, err := probe(n.ifNode, raw)
+		passed, limited, err := probe(n.ifNode, raw)
+		e.limited = e.limited || limited
 		if err == nil && passed {
 			err = n.ifNode.evaluate(raw, kind, e, false)
 			if err == nil {
@@ -129,6 +135,11 @@ func (n *schemaNode) walkUnevaluated(raw []byte, r *jsonResult) error {
 	e := evaluation{names: map[string]bool{}, indexes: map[int]bool{}}
 	if err := n.evaluate(raw, kind, &e, true); err != nil || e.all {
 		return err
+	}
+	// A member or item that a limited match leaves out counts as unevaluated,
+	// and the value fails.
+	if e.limited {
+		r.add("", "patternLimit")
 	}
 	prefix := r.prefix
 	defer func() { r.prefix = prefix }()
