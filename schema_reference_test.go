@@ -176,14 +176,32 @@ func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) 
 		}
 		n.checkBounds(r, path, bit, parseDecimal(strconv.Itoa(len(v.members))))
 	case '[':
+		matches := 0
 		for i, element := range v.elements {
 			childPath := ""
 			if !r.check && !r.full() {
 				childPath = r.child(path, strconv.Itoa(i))
 			}
-			walkReference(n.items, element, r, childPath)
+			item := n.items
+			if i < len(n.prefix) {
+				item = n.prefix[i]
+			}
+			walkReference(item, element, r, childPath)
+			if n.contains != nil {
+				probe := jsonResult{check: true}
+				walkReference(n.contains, element, &probe, "")
+				if !probe.failed {
+					matches++
+				}
+			}
 		}
 		n.checkBounds(r, path, bit, parseDecimal(strconv.Itoa(len(v.elements))))
+		if n.contains != nil {
+			if matches == 0 && !n.minContain {
+				r.add(path, "contains")
+			}
+			n.checkBounds(r, path, containsKind, parseDecimal(strconv.Itoa(matches)))
+		}
 		if n.unique {
 			seen := map[string]bool{}
 			for _, element := range v.elements {

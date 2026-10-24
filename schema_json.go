@@ -264,9 +264,22 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 		}
 		n.checkBounds(r, "", bit, parseDecimal(strconv.Itoa(count)))
 	case '[':
-		count := 0
+		count, matches := 0, 0
 		for d.PeekKind() != ']' {
-			if err := n.items.walk(d, r); err != nil {
+			item := n.items
+			if count < len(n.prefix) {
+				item = n.prefix[count]
+			}
+			// Without count bounds, one item that satisfies contains is enough.
+			if n.contains == nil || matches > 0 && !n.minContain && !n.maxContain {
+				err = item.walk(d, r)
+			} else {
+				var passed bool
+				if passed, err = n.walkItem(d, r, item); passed {
+					matches++
+				}
+			}
+			if err != nil {
 				return false, err
 			}
 			count++
@@ -275,6 +288,12 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 			return false, err
 		}
 		n.checkBounds(r, "", bit, parseDecimal(strconv.Itoa(count)))
+		if n.contains != nil && !r.full() {
+			if matches == 0 && !n.minContain {
+				r.add("", "contains")
+			}
+			n.checkBounds(r, "", containsKind, parseDecimal(strconv.Itoa(matches)))
+		}
 		if n.unique && !r.full() {
 			unique, err := uniqueItems(raw)
 			if err != nil {
@@ -295,6 +314,28 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 		n.checkBounds(r, "", bit, num)
 	}
 	return false, nil
+}
+
+// walkItem checks the item that d reads next against item, and reports whether
+// the item satisfies contains.
+func (n *schemaNode) walkItem(d *jsontext.Decoder, r *jsonResult, item *schemaNode) (bool, error) {
+	raw, err := d.ReadValue()
+	if err != nil || r.full() {
+		return false, err
+	}
+	if item != nil {
+		decoder, prefix := r.decoder, r.prefix
+		if !r.check {
+			r.prefix += string(d.StackPointer())
+		}
+		r.decoder = nil
+		err = r.apply(item, raw)
+		r.decoder, r.prefix = decoder, prefix
+		if err != nil {
+			return false, err
+		}
+	}
+	return probe(n.contains, raw)
 }
 
 // walkMember checks the member value that d reads next. Name selects the

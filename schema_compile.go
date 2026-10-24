@@ -166,7 +166,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			if !Unique(n.required) {
 				return invalid("expected unique property names")
 			}
-		case "items", "not", "propertyNames":
+		case "items", "not", "propertyNames", "contains":
 			child, err := c.compileNode(value, keywordPath, depth+1)
 			if err != nil {
 				return nil, err
@@ -176,6 +176,8 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				n.items = child
 			case "not":
 				n.not = child
+			case "contains":
+				n.contains = child
 			default:
 				n.names = child
 			}
@@ -209,7 +211,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				}
 				n.patterns = append(n.patterns, schemaPattern{re: re, node: child})
 			}
-		case "allOf", "anyOf", "oneOf":
+		case "allOf", "anyOf", "oneOf", "prefixItems":
 			var schemas []jsontext.Value
 			if value.Kind() != '[' || json.Unmarshal(value, &schemas) != nil || len(schemas) == 0 {
 				return invalid("expected a nonempty array of schemas")
@@ -227,8 +229,10 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				n.allOf = children
 			case "anyOf":
 				n.anyOf = children
-			default:
+			case "oneOf":
 				n.oneOf = children
+			default:
+				n.prefix = children
 			}
 		case "const", "enum":
 			v := schemaValues{rule: key}
@@ -252,7 +256,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			}
 			n.values = append(n.values, v)
 			n.containers = n.containers || len(v.containers) > 0
-		case "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength", "minItems", "maxItems", "minProperties", "maxProperties":
+		case "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength", "minItems", "maxItems", "minProperties", "maxProperties", "minContains", "maxContains":
 			if value.Kind() != '0' {
 				return invalid("expected a number")
 			}
@@ -264,6 +268,10 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				b.kind = arrayType
 			case strings.HasSuffix(key, "Properties"):
 				b.kind = objectType
+			case strings.HasSuffix(key, "Contains"):
+				b.kind = containsKind
+				n.minContain = n.minContain || b.lower
+				n.maxContain = n.maxContain || !b.lower
 			}
 			if b.kind != numberType && (b.value.neg || !b.value.integer()) {
 				return invalid("expected a nonnegative integer")

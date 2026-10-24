@@ -20,6 +20,7 @@ const (
 	integerType
 	booleanType
 	nullType
+	containsKind // minContains and maxContains bounds; not a type.
 )
 
 type schemaNode struct {
@@ -41,7 +42,11 @@ type schemaNode struct {
 	names      *schemaNode     // propertyNames.
 	required   []string
 	closed     bool
-	items      *schemaNode
+	prefix     []*schemaNode // prefixItems.
+	items      *schemaNode   // Items after the prefixItems.
+	contains   *schemaNode
+	minContain bool // minContains is present; otherwise the minimum is 1.
+	maxContain bool // maxContains is present.
 	unique     bool // uniqueItems is true.
 }
 
