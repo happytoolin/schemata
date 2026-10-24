@@ -167,6 +167,9 @@ func (n *schemaNode) walkRaw(raw []byte, pointer jsontext.Pointer, r *jsonResult
 			r.add("", "oneOf")
 		}
 	}
+	if (n.unevalObj != nil || n.unevalArr != nil) && !r.full() {
+		return n.walkUnevaluated(raw, r)
+	}
 	return nil
 }
 

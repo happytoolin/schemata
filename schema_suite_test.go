@@ -198,7 +198,7 @@ func referenceCovers(s *Schema) bool {
 			return true
 		}
 		seen[n] = true
-		if n.containers || len(n.inPlace(nil)) > 0 && !n.refOnly && n.ref == nil {
+		if n.containers || n.unevalObj != nil || n.unevalArr != nil || len(n.inPlace(nil)) > 0 && !n.refOnly && n.ref == nil {
 			return false
 		}
 		for _, p := range n.properties {
