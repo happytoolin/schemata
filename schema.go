@@ -71,9 +71,10 @@ type schemaProperty struct {
 	seen int         // Index in the presence list, or -1 when presence does not matter.
 }
 
-// schemaDependent is one dependentRequired entry. Seen values index the
-// presence list.
+// schemaDependent is one dependentRequired entry, or one dependencies entry
+// with an array. Seen values index the presence list.
 type schemaDependent struct {
+	rule       string // The keyword.
 	name       string
 	seen       int
 	targets    []string
@@ -118,6 +119,16 @@ type CompileOptions struct {
 	// makes such a reference a compile error. Velo itself never reads files or
 	// uses the network. See docs/json-schema.md.
 	Loader func(uri string) ([]byte, error)
+
+	// IgnoreUnknown makes Compile ignore unknown keywords and unknown format
+	// names, as the specification says. By default, they cause a compile
+	// error, which catches misspellings. An ignored keyword adds no assertion,
+	// and Velo does not check its value. A $ref with a JSON Pointer into the
+	// value of an ignored keyword, or of a keyword such as examples whose
+	// value is not a schema, compiles that part as a schema. A format-assertion
+	// meta-schema still makes an unknown format name a compile error. See
+	// docs/json-schema.md.
+	IgnoreUnknown bool
 }
 
 // Compile prepares schemaJSON as the package function Compile does, with the
@@ -125,6 +136,7 @@ type CompileOptions struct {
 func (o CompileOptions) Compile(schemaJSON []byte) (*Schema, error) {
 	c := newSchemaCompiler(&schemaDocuments{load: o.Loader, done: map[string]schemaDocument{}, metas: map[string]schemaMeta{}}, schemaBase)
 	c.assertFormat = o.AssertFormat
+	c.ignore = o.IgnoreUnknown
 	return c.compile(schemaJSON)
 }
 

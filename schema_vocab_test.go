@@ -43,12 +43,20 @@ func TestVocabularyKeywords(t *testing.T) {
 			t.Errorf("%s: vocabularies %b; want %b", keyword, schemaKeywords[keyword], vocab)
 		}
 	}
+	// The 2020-12 meta-schema itself lists the draft 7 keywords that it keeps
+	// for compatibility.
+	raw, _ := metaSchemaFile(schemaDialect)
+	var meta struct {
+		Properties map[string]jsontext.Value `json:"properties"`
+	}
+	if err := json.Unmarshal(raw, &meta); err != nil {
+		t.Fatal(err)
+	}
 	for keyword := range schemaKeywords {
-		if _, ok := want[keyword]; !ok {
+		if _, ok := want[keyword]; !ok && meta.Properties[keyword] == nil {
 			t.Errorf("%s is in no vocabulary meta-schema", keyword)
 		}
 	}
-	raw, _ := metaSchemaFile(schemaDialect)
 	s := mustCompile(t, string(raw))
 	assertJSONModes(t, s, raw, true)
 }

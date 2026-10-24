@@ -3,6 +3,5 @@
   "hostname.json/validation of host names": "schema /format: format \"hostname\" cannot be asserted: IDNA2008 A-label checks need Unicode tables that Velo does not have",
   "idn-email.json/validation of an internationalized e-mail addresses": "schema /format: format \"idn-email\" cannot be asserted: IDNA2008 checks need Unicode tables that Velo does not have",
   "idn-hostname.json/validation of internationalized host names": "schema /format: format \"idn-hostname\" cannot be asserted: IDNA2008 checks need Unicode tables that Velo does not have",
-  "idn-hostname.json/validation of separators in internationalized host names": "schema /format: format \"idn-hostname\" cannot be asserted: IDNA2008 checks need Unicode tables that Velo does not have",
-  "unknown.json/unknown format": "schema /format: unknown format \"unknown\""
+  "idn-hostname.json/validation of separators in internationalized host names": "schema /format: format \"idn-hostname\" cannot be asserted: IDNA2008 checks need Unicode tables that Velo does not have"
 }

@@ -174,7 +174,7 @@ func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) 
 		for _, dep := range n.dependent {
 			for _, target := range dep.targets {
 				if present[dep.name] && !present[target] {
-					r.add(r.child(path, target), "dependentRequired")
+					r.add(r.child(path, target), dep.rule)
 				}
 			}
 		}

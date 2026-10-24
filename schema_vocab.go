@@ -58,6 +58,10 @@ var schemaKeywords = map[string]schemaVocab{
 	"then": vocabApplicator, "else": vocabApplicator, "allOf": vocabApplicator, "anyOf": vocabApplicator,
 	"oneOf": vocabApplicator, "not": vocabApplicator,
 
+	// The 2020-12 meta-schema keeps these draft 7 keywords for compatibility.
+	// No vocabulary defines them, so they go with the nearest one.
+	"definitions": vocabCore, "dependencies": vocabApplicator,
+
 	"unevaluatedItems": vocabUnevaluated, "unevaluatedProperties": vocabUnevaluated,
 
 	"type": vocabValidation, "const": vocabValidation, "enum": vocabValidation, "multipleOf": vocabValidation,

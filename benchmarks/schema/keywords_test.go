@@ -1,6 +1,7 @@
 package compare
 
 import (
+	"bytes"
 	"encoding/json/jsontext"
 	json "encoding/json/v2"
 	"errors"
@@ -59,17 +60,27 @@ func (d suiteDocuments) Load(uri string) (any, error) {
 	return decode(raw)
 }
 
+// veloOptions are the Velo compile options of the fuzz target. IgnoreUnknown
+// ignores unknown keywords as Tekuri does.
+func veloOptions(docs suiteDocuments) velo.CompileOptions {
+	return velo.CompileOptions{IgnoreUnknown: true, Loader: docs.load}
+}
+
 // suiteSeeds returns the schema and instance of each official suite test whose
-// schema Velo compiles.
+// schema Velo compiles, from the required and optional files.
 func suiteSeeds(tb testing.TB, docs suiteDocuments) [][2][]byte {
 	tb.Helper()
 	files, err := filepath.Glob("../../testdata/json-schema-suite/*.json")
 	if err != nil {
 		tb.Fatal(err)
 	}
+	optional, err := filepath.Glob("../../testdata/json-schema-suite/optional/*.json")
+	if err != nil {
+		tb.Fatal(err)
+	}
 	var seeds [][2][]byte
-	for _, file := range files {
-		if filepath.Base(file) == "unsupported.json" {
+	for _, file := range append(files, optional...) {
+		if strings.HasSuffix(file, "unsupported.json") {
 			continue
 		}
 		raw, err := os.ReadFile(file)
@@ -86,7 +97,7 @@ func suiteSeeds(tb testing.TB, docs suiteDocuments) [][2][]byte {
 			tb.Fatal(err)
 		}
 		for _, group := range groups {
-			if _, err := (velo.CompileOptions{Loader: docs.load}).Compile(group.Schema); err != nil {
+			if _, err := veloOptions(docs).Compile(group.Schema); err != nil {
 				continue
 			}
 			for _, test := range group.Tests {
@@ -152,9 +163,15 @@ func FuzzKeywordsWithTekuri(f *testing.F) {
 		if len(schema)+len(body) > 4096 {
 			t.Skip()
 		}
-		v, err := velo.CompileOptions{Loader: docs.load}.Compile(schema)
+		v, err := veloOptions(docs).Compile(schema)
 		if err != nil {
 			return
+		}
+		// A meta-schema can list the format-assertion vocabulary with false.
+		// Velo then asserts formats, as the specification says for a known
+		// vocabulary. Tekuri ignores the vocabulary.
+		if bytes.Contains(schema, []byte("format-assertion")) {
+			t.Skip()
 		}
 		value, err := decode(schema)
 		if err != nil {

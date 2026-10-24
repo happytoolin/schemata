@@ -14,7 +14,7 @@ import (
 
 // schemaPassive lists the keywords that add no assertion of their own: the
 // reference, definitions, and annotations.
-var schemaPassive = map[string]bool{"$ref": true, "$dynamicRef": true, "$defs": true, "$id": true, "$anchor": true, "$dynamicAnchor": true, "$schema": true, "$comment": true, "title": true, "description": true, "default": true, "examples": true, "deprecated": true, "readOnly": true, "writeOnly": true, "format": true, "contentEncoding": true, "contentMediaType": true, "contentSchema": true}
+var schemaPassive = map[string]bool{"$ref": true, "$dynamicRef": true, "$defs": true, "definitions": true, "$id": true, "$anchor": true, "$dynamicAnchor": true, "$schema": true, "$comment": true, "title": true, "description": true, "default": true, "examples": true, "deprecated": true, "readOnly": true, "writeOnly": true, "format": true, "contentEncoding": true, "contentMediaType": true, "contentSchema": true}
 
 // schemaFormats lists the format names that the 2020-12 specification defines.
 // Format is an annotation, so Velo does not check the value. An unknown name
@@ -31,10 +31,15 @@ type schemaCompiler struct {
 	resourceOf   map[*schemaNode]string // Absolute URI of the resource that holds each schema.
 	base         *url.URL               // Base URI of the schema that compileNode reads.
 	assertFormat bool                   // CompileOptions.AssertFormat.
+	ignore       bool                   // CompileOptions.IgnoreUnknown.
 	documents    *schemaDocuments       // Remote documents of this Compile call.
 	document     string                 // Path of the root of the document that compileNode reads.
 	dialect      string                 // $schema of that document.
 	vocab        schemaVocab            // Vocabularies of that dialect.
+
+	// detached holds the keyword values that compileNode does not compile
+	// as schemas, by path, when ignore is true.
+	detached map[string]schemaDetached
 }
 
 // compile compiles raw as the root document, then the remote documents that
@@ -44,8 +49,14 @@ func (c *schemaCompiler) compile(raw []byte) (*Schema, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := c.loadRemote(); err != nil {
-		return nil, err
+	// A detached value that a reference compiles can have more references.
+	for more := true; more; {
+		if err := c.loadRemote(); err != nil {
+			return nil, err
+		}
+		if more, err = c.compileDetached(); err != nil {
+			return nil, err
+		}
 	}
 	if err := c.resolve(); err != nil {
 		return nil, err
@@ -102,21 +113,27 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 	// Sorted keys make compile failures stable. Runtime order is documented below.
 	keys := slices.Sorted(maps.Keys(fields))
 	assertions := 0
-	var dependentNames []string
-	var dependentTargets [][]string
+	var dependents []schemaDependent
 	for _, key := range keys {
-		// The dialect can leave out the vocabulary of a keyword. The keyword
-		// is then unknown, and the specification says to ignore it.
-		if vocab, ok := schemaKeywords[key]; ok && vocab&c.vocab == 0 {
-			continue
-		}
-		if !schemaPassive[key] || key == "format" && assertFormat {
-			assertions++
-		}
 		value := fields[key]
 		keywordPath := pointerChild(path, key)
 		invalid := func(message string) (*schemaNode, error) {
 			return nil, fmt.Errorf("schema %s: %s", keywordPath, message)
+		}
+		// The dialect can leave out the vocabulary of a keyword. The keyword
+		// is then unknown, and the specification says to ignore it.
+		vocab, known := schemaKeywords[key]
+		if !known && !c.ignore {
+			return invalid("unsupported keyword")
+		}
+		if !known || vocab&c.vocab == 0 || schemaValueKeywords[key] {
+			c.detach(keywordPath, value, depth)
+		}
+		if !known || vocab&c.vocab == 0 {
+			continue
+		}
+		if !schemaPassive[key] {
+			assertions++
 		}
 		switch key {
 		case "$ref", "$dynamicRef":
@@ -166,7 +183,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			if key == "$dynamicAnchor" {
 				c.dynamic[uri] = path
 			}
-		case "$defs":
+		case "$defs", "definitions":
 			if value.Kind() != '{' {
 				return invalid("expected an object of schemas")
 			}
@@ -187,14 +204,20 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			if err := json.Unmarshal(value, &text); err != nil {
 				return nil, err
 			}
-			if key == "format" && !schemaFormats[text] {
+			if key != "format" {
+				break
+			}
+			// The format-assertion vocabulary requires a compile error for an
+			// unknown name.
+			if !schemaFormats[text] && (!c.ignore || c.vocab&vocabFormatAssertion != 0) {
 				return invalid(fmt.Sprintf("unknown format %q", text))
 			}
-			if key == "format" && assertFormat {
+			if schemaFormats[text] && assertFormat {
 				if gap, ok := schemaFormatGaps[text]; ok {
 					return invalid(fmt.Sprintf("format %q cannot be asserted: %s", text, gap))
 				}
 				n.format = schemaFormatChecks[text]
+				assertions++
 			}
 		case "contentSchema": // Annotation only; the schema must still compile.
 			if _, err := c.compileNode(value, keywordPath, depth+1); err != nil {
@@ -328,12 +351,22 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				}
 				n.dependents = append(n.dependents, schemaDependentSchema{name: name, node: child})
 			}
-		case "dependentRequired":
+		case "dependentRequired", "dependencies":
+			// In dependencies, an array works as in dependentRequired, and a
+			// schema works as in dependentSchemas. This is the draft 7 meaning.
 			var deps map[string]jsontext.Value
 			if value.Kind() != '{' || json.Unmarshal(value, &deps) != nil {
 				return invalid("expected an object of property name arrays")
 			}
 			for _, name := range slices.Sorted(maps.Keys(deps)) {
+				if key == "dependencies" && deps[name].Kind() != '[' {
+					child, err := c.compileNode(deps[name], pointerChild(keywordPath, name), depth+1)
+					if err != nil {
+						return nil, err
+					}
+					n.dependents = append(n.dependents, schemaDependentSchema{name: name, node: child})
+					continue
+				}
 				var rawNames []jsontext.Value
 				if deps[name].Kind() != '[' || json.Unmarshal(deps[name], &rawNames) != nil {
 					return invalid("expected an object of property name arrays")
@@ -349,8 +382,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				if !Unique(targets) {
 					return invalid("expected unique property names")
 				}
-				dependentNames = append(dependentNames, name)
-				dependentTargets = append(dependentTargets, targets)
+				dependents = append(dependents, schemaDependent{rule: key, name: name, targets: targets})
 			}
 		case "pattern":
 			var source string
@@ -464,8 +496,8 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 	for _, name := range n.required {
 		n.watch(name)
 	}
-	for i, name := range dependentNames {
-		dep := schemaDependent{name: name, seen: n.watch(name), targets: dependentTargets[i]}
+	for _, dep := range dependents {
+		dep.seen = n.watch(dep.name)
 		for _, target := range dep.targets {
 			dep.targetSeen = append(dep.targetSeen, n.watch(target))
 		}

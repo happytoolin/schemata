@@ -33,7 +33,8 @@ type suiteRun struct {
 
 var (
 	requiredSuite = suiteRun{suiteDir + "/*.json", suiteDir + "/unsupported.json", "| File | Tests | Passed | Rejected |", CompileOptions{Loader: suiteLoader}.Compile}
-	formatSuite   = suiteRun{suiteDir + "/optional/format/*.json", suiteDir + "/optional/format-unsupported.json", "| Format file | Tests | Passed | Rejected |", CompileOptions{AssertFormat: true, Loader: suiteLoader}.Compile}
+	optionalSuite = suiteRun{suiteDir + "/optional/*.json", suiteDir + "/optional/unsupported.json", "| Optional file | Tests | Passed | Rejected |", CompileOptions{IgnoreUnknown: true, Loader: suiteLoader}.Compile}
+	formatSuite   = suiteRun{suiteDir + "/optional/format/*.json", suiteDir + "/optional/format-unsupported.json", "| Format file | Tests | Passed | Rejected |", CompileOptions{AssertFormat: true, IgnoreUnknown: true, Loader: suiteLoader}.Compile}
 )
 
 // suiteLoader reads the remote documents of the suite from the remotes
@@ -64,8 +65,13 @@ type suiteCount struct{ tests, passed, rejected int }
 // with -update-suite to rewrite unsupported.json and the table in the docs.
 func TestJSONSchemaSuite(t *testing.T) { requiredSuite.run(t) }
 
+// TestJSONSchemaOptionalSuite runs the other optional files of the suite with
+// CompileOptions.IgnoreUnknown, as TestJSONSchemaSuite runs the required files.
+func TestJSONSchemaOptionalSuite(t *testing.T) { optionalSuite.run(t) }
+
 // TestJSONSchemaFormatSuite runs the optional format files of the suite with
-// CompileOptions.AssertFormat, as TestJSONSchemaSuite runs the required files.
+// CompileOptions.AssertFormat and IgnoreUnknown, as TestJSONSchemaSuite runs
+// the required files.
 func TestJSONSchemaFormatSuite(t *testing.T) { formatSuite.run(t) }
 
 func (run suiteRun) run(t *testing.T) {
@@ -77,7 +83,8 @@ func (run suiteRun) run(t *testing.T) {
 	var counts []suiteCount
 	var names []string
 	for _, file := range files {
-		if file == run.rejected {
+		// The recorded compile errors are Velo files.
+		if strings.HasSuffix(file, "unsupported.json") {
 			continue
 		}
 		raw, err := os.ReadFile(file)
