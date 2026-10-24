@@ -135,7 +135,9 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			if err != nil {
 				return nil, err
 			}
-			// False keeps its own rule name. True adds nothing.
+			// False keeps its own rule name. True adds no rule, but it still
+			// evaluates the remaining members for unevaluatedProperties.
+			n.anyExtra = true
 			switch value.Kind() {
 			case 'f':
 				n.closed = true
@@ -206,7 +208,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			if !Unique(n.required) {
 				return invalid("expected unique property names")
 			}
-		case "items", "not", "propertyNames", "contains", "if", "then", "else":
+		case "items", "not", "propertyNames", "contains", "if", "then", "else", "unevaluatedProperties", "unevaluatedItems":
 			child, err := c.compileNode(value, keywordPath, depth+1)
 			if err != nil {
 				return nil, err
@@ -224,6 +226,10 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				n.thenNode = child
 			case "else":
 				n.elseNode = child
+			case "unevaluatedProperties":
+				n.unevalObj = child
+			case "unevaluatedItems":
+				n.unevalArr = child
 			default:
 				n.names = child
 			}
@@ -369,7 +375,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 	_, hasRef := fields["$ref"]
 	n.refOnly = hasRef && assertions == 0
 	n.replay = hasRef && assertions > 0 || len(n.allOf)+len(n.anyOf)+len(n.oneOf) > 0 || n.not != nil ||
-		n.ifNode != nil && (n.thenNode != nil || n.elseNode != nil) || len(n.dependents) > 0
+		n.ifNode != nil && (n.thenNode != nil || n.elseNode != nil) || len(n.dependents) > 0 || n.unevalObj != nil || n.unevalArr != nil
 	// Required names come first in the presence list, so their indexes match
 	// their positions in n.required.
 	for _, name := range n.required {

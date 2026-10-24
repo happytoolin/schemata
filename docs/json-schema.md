@@ -40,12 +40,14 @@ Velo supports the following subset of JSON Schema 2020-12. Unsupported keywords 
 | `not` | One schema. The value must not satisfy it. |
 | `if`, `then`, `else` | One schema each. A value that satisfies `if` must satisfy `then`. Another value must satisfy `else`. Without `if`, `then` and `else` have no effect. |
 | `dependentSchemas` | An object of schemas. When an object has a member with the key name, the whole object must satisfy the schema. |
+| `unevaluatedProperties` | One schema for each object member that no other keyword evaluates. See [Unevaluated members](#unevaluated-members). `false` reports `unevaluatedProperties`. |
+| `unevaluatedItems` | One schema for each array item that no other keyword evaluates. See [Unevaluated members](#unevaluated-members). `false` reports `unevaluatedItems`. |
 
 Length and count bounds must be nonnegative mathematical integers. Decimal spellings such as `2.0` are allowed. Keywords apply only to their matching instance type. For example, `minimum` alone does not reject a string; add `type` to require a number. There is no coercion, default insertion, string normalization, or implicit nonempty constraint. Contradictory bounds compile and reject values of the affected type.
 
 The compiler accepts these annotations: `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, and `writeOnly`. They do not change acceptance. `$schema`, when present, must be `https://json-schema.org/draft/2020-12/schema`.
 
-**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$dynamicRef`, `$dynamicAnchor`, `format`, and unevaluated-member rules. Unsupported assertions are rejected even below `items` or an optional property. The native format predicates have different contracts and are not substituted for JSON Schema formats.
+**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$dynamicRef`, `$dynamicAnchor`, and `format`. Unsupported assertions are rejected even below `items` or an optional property. The native format predicates have different contracts and are not substituted for JSON Schema formats.
 
 ## References
 
@@ -72,7 +74,36 @@ These cause a compile error:
 
 Recursive data schemas are supported through `properties` and `items`. A cycle of schemas that apply to the same value, through `$ref`, `allOf`, `anyOf`, `oneOf`, `not`, `if`, `then`, `else`, or `dependentSchemas`, is rejected because it does not advance into a child instance. Such chains are limited to 256 edges.
 
-Reference assertions run before sibling assertions. Each schema keeps its own `additionalProperties` scope. Definitions do not declare properties. When a reference has assertion siblings, or a schema has composition or conditional keywords, validation reads that value again for each schema; it does not merge their rules. This can add work for large nested values. References with no assertion siblings use the normal streaming path.
+Reference assertions run before sibling assertions. Each schema keeps its own `additionalProperties` scope. Definitions do not declare properties. When a reference has assertion siblings, or a schema has composition, conditional, or unevaluated keywords, validation reads that value again for each schema; it does not merge their rules. This can add work for large nested values. References with no assertion siblings use the normal streaming path.
+
+## Unevaluated members
+
+`unevaluatedProperties` and `unevaluatedItems` apply to the members or items that the other keywords of the same schema do not evaluate. They also see the keywords of the schemas that apply to the same value:
+
+- `$ref`, `allOf`, and the `dependentSchemas` schema of each present name always count.
+- `if` counts when the value satisfies it. Then `then` counts, or else `else` counts.
+- An `anyOf` or `oneOf` schema counts only when the value satisfies it.
+- `not` never counts.
+
+These keywords evaluate members:
+
+- `properties` evaluates the members it names.
+- `patternProperties` evaluates the members with a matching name.
+- `additionalProperties` evaluates all members.
+- A nested `unevaluatedProperties` evaluates all members.
+
+These keywords evaluate items:
+
+- `prefixItems` evaluates the items at its indexes.
+- `items` evaluates all items.
+- `contains` evaluates the items that satisfy it.
+- A nested `unevaluatedItems` evaluates all items.
+
+`propertyNames`, `dependentRequired`, and bound keywords evaluate nothing.
+
+A schema that always counts, such as an `allOf` entry, also counts when the value fails it. The value then fails in any case, so this changes only the issue list. Other validators report annotations only from schemas that pass.
+
+Each subschema has its own scope. An `unevaluatedProperties` keyword below `properties` sees only the keywords of its own schema and their in-place schemas. To find the unevaluated members, validation reads the value again and tests each `anyOf`, `oneOf`, and `if` schema.
 
 ## Regular expressions
 
@@ -124,8 +155,9 @@ The traversal order is fixed:
 7. Test `if`. Apply `then` when the value satisfies `if`, or else apply `else`. Their issues appear unchanged. `if` adds no issues of its own.
 8. For an object, apply the `dependentSchemas` schema of each present member name, in name order. Their issues appear unchanged.
 9. Check `anyOf`, then `not`, then `oneOf`. Each reports one issue with its keyword at the value path: `anyOf` when no schema passes, `not` when its schema passes, and `oneOf` when the number of passing schemas is not one. Their schemas add no issues of their own.
+10. Apply `unevaluatedProperties` to each unevaluated member in input order, or `unevaluatedItems` to each unevaluated item in index order. A `false` schema reports its keyword at the member or item path. Other schemas add their issues unchanged.
 
-A type failure in step 1 also stops steps 2 to 9 for that schema. All failed applicable bounds can produce issues. Reordering object members can change which issue comes first. Reordering schema keyword members cannot. Once an issue limit is reached, further schema diagnostics stop, but syntax checking continues.
+A type failure in step 1 also stops steps 2 to 10 for that schema. All failed applicable bounds can produce issues. Reordering object members can change which issue comes first. Reordering schema keyword members cannot. Once an issue limit is reached, further schema diagnostics stop, but syntax checking continues.
 
 See the [API tests and example](../schema_test.go) and the [request corpus](../testdata/schema-requests.json). The [consumer comparison](benchmarks/consumer-validation.md) measures schema validation against two other libraries.
 
@@ -166,19 +198,19 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `minProperties.json` | 10 | 10 | 0 |
 | `minimum.json` | 11 | 11 | 0 |
 | `multipleOf.json` | 11 | 11 | 0 |
-| `not.json` | 40 | 38 | 2 |
+| `not.json` | 40 | 40 | 0 |
 | `oneOf.json` | 27 | 27 | 0 |
 | `pattern.json` | 12 | 12 | 0 |
 | `patternProperties.json` | 26 | 26 | 0 |
 | `prefixItems.json` | 11 | 11 | 0 |
 | `properties.json` | 28 | 28 | 0 |
 | `propertyNames.json` | 22 | 22 | 0 |
-| `ref.json` | 79 | 76 | 3 |
+| `ref.json` | 79 | 77 | 2 |
 | `refRemote.json` | 31 | 0 | 31 |
 | `required.json` | 18 | 18 | 0 |
 | `type.json` | 80 | 80 | 0 |
-| `unevaluatedItems.json` | 71 | 0 | 71 |
-| `unevaluatedProperties.json` | 129 | 0 | 129 |
+| `unevaluatedItems.json` | 71 | 69 | 2 |
+| `unevaluatedProperties.json` | 129 | 127 | 2 |
 | `uniqueItems.json` | 69 | 69 | 0 |
 | `vocabulary.json` | 5 | 0 | 5 |
-| **Total** | 1302 | 864 | 438 |
+| **Total** | 1302 | 1063 | 239 |

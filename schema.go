@@ -49,6 +49,9 @@ type schemaNode struct {
 	elseNode   *schemaNode
 	closed     bool          // additionalProperties is false.
 	additional *schemaNode   // Schema-valued additionalProperties.
+	anyExtra   bool          // additionalProperties is present.
+	unevalObj  *schemaNode   // unevaluatedProperties.
+	unevalArr  *schemaNode   // unevaluatedItems.
 	prefix     []*schemaNode // prefixItems.
 	items      *schemaNode   // Items after the prefixItems.
 	contains   *schemaNode
