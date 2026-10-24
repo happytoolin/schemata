@@ -163,6 +163,7 @@ var stringRules = map[string]struct {
 	"iso3166_1_alpha_numeric_eu": {"EUCountryNumeric", true}, "country_code": {"CountryCode", true},
 	"eu_country_code": {"EUCountryCode", true}, "iso3166_2": {"CountrySubdivision", true}, "iso4217": {"Currency", true},
 	"eth_addr_checksum": {"EthereumAddressChecksum", true}, "timezone": {"TimeZone", false},
+	"bcp47_language_tag": {"BCP47LanguageTag", false}, "bcp47_strict_language_tag": {"BCP47StrictLanguageTag", false},
 	"ip_addr": {"IPAddr", true}, "ip4_addr": {"IP4Addr", true}, "ip6_addr": {"IP6Addr", true},
 	// A port can be a service name from the system database, so these rules
 	// do not promise ASCII text.

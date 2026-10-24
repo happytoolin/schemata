@@ -8,7 +8,9 @@ root=$PWD
 export GOWORK=off GOEXPERIMENT=
 modules=${*:-. benchmarks/approaches benchmarks/schema benchmarks/validator}
 # The tree state includes local edits, so the check also works before a commit.
-state() { { git status --porcelain -- .; git diff -- .; } | git hash-object --stdin; }
+# It covers the whole repository: a benchmark module generates bcp47_tables.go
+# in the root module.
+state() { { git status --porcelain -- "$root"; git diff -- "$root"; } | git hash-object --stdin; }
 for module in $modules; do
   echo "==> $module"
   cd "$root/$module"
@@ -17,7 +19,7 @@ for module in $modules; do
   go mod tidy
   if [ "$(state)" != "$before" ]; then
     echo "go generate or go mod tidy changed files:" >&2
-    git status --short -- . >&2
+    git status --short -- "$root" >&2
     exit 1
   fi
   go run github.com/happytoolin/velo/cmd/velogen -check ./...

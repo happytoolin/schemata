@@ -35,7 +35,7 @@ NATIVE = {
     "bic_iso_9362_2014", "eth_addr", "btc_addr", "btc_addr_bech32", "spicedb",
     "iso3166_1_alpha2", "iso3166_1_alpha2_eu", "iso3166_1_alpha3", "iso3166_1_alpha3_eu", "iso3166_1_alpha_numeric",
     "iso3166_1_alpha_numeric_eu", "country_code", "eu_country_code", "iso3166_2", "iso4217", "iso4217_numeric",
-    "postcode_iso3166_alpha2", "postcode_iso3166_alpha2_field", "eth_addr_checksum", "timezone", "fieldcontains",
+    "postcode_iso3166_alpha2", "postcode_iso3166_alpha2_field", "eth_addr_checksum", "timezone", "bcp47_language_tag", "bcp47_strict_language_tag", "fieldcontains",
     "fieldexcludes", "isdefault", "ip_addr", "ip4_addr", "ip6_addr", "tcp_addr", "tcp4_addr", "tcp6_addr", "udp_addr",
     "udp4_addr", "udp6_addr", "unix_addr", "validateFn", "file", "filepath", "dir", "dirpath", "uds_exists", "image", "mimetype",
 } | CONDITIONALS
@@ -115,6 +115,8 @@ SCOPES["eth_addr_checksum"] = "Strings and non-nil string pointers. Same accepta
 SCOPES.update({name: "Strings and non-nil string pointers. Calls the same net functions as go-playground; a differential fuzz test compares them."
                for name in ["ip_addr", "ip4_addr", "ip6_addr", "tcp_addr", "tcp4_addr", "tcp6_addr", "udp_addr", "udp4_addr",
                             "udp6_addr", "unix_addr"]})
+SCOPES.update({name: "Strings and non-nil string pointers. Same acceptance as go-playground; tables come from x/text and the go-playground IANA copy, and a differential fuzz test compares them."
+               for name in ["bcp47_language_tag", "bcp47_strict_language_tag"]})
 SCOPES["json"] = "Strings, non-nil string pointers and byte slices. Same acceptance as go-playground; a differential fuzz test compares them."
 SCOPES["boolean"] = "Strings, non-nil string pointers and bools. Same acceptance as go-playground; every bool passes."
 SCOPES["number"] = "Strings, non-nil string pointers, integers and floats. Same acceptance as go-playground; every number passes."
