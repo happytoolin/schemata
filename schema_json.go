@@ -377,6 +377,9 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 			}
 		}
 	case '"':
+		if n.format != nil && !r.full() && !n.format(text) {
+			r.add("", "format")
+		}
 		if len(n.bounds) > 0 {
 			n.checkBounds(r, "", bit, parseDecimal(strconv.Itoa(RuneLength(text))))
 		}

@@ -17,10 +17,22 @@ import (
 var updateSuite = flag.Bool("update-suite", false, "rewrite the recorded JSON Schema Test Suite results")
 
 const (
-	suiteDir      = "testdata/json-schema-suite"
-	suiteRejected = suiteDir + "/unsupported.json"
-	suiteDoc      = "docs/json-schema.md"
-	suiteHeader   = "| File | Tests | Passed | Rejected |"
+	suiteDir = "testdata/json-schema-suite"
+	suiteDoc = "docs/json-schema.md"
+)
+
+// suiteRun is one set of suite files with its recorded compile errors and its
+// results table in the docs.
+type suiteRun struct {
+	files    string // Glob.
+	rejected string // Path of the recorded compile errors.
+	header   string // First line of the results table.
+	compile  func([]byte) (*Schema, error)
+}
+
+var (
+	requiredSuite = suiteRun{suiteDir + "/*.json", suiteDir + "/unsupported.json", "| File | Tests | Passed | Rejected |", Compile}
+	formatSuite   = suiteRun{suiteDir + "/optional/format/*.json", suiteDir + "/optional/format-unsupported.json", "| Format file | Tests | Passed | Rejected |", CompileOptions{AssertFormat: true}.Compile}
 )
 
 type suiteGroup struct {
@@ -39,8 +51,14 @@ type suiteCount struct{ tests, passed, rejected int }
 // suite. Each test passes, or its group fails compilation with the error that
 // unsupported.json records. A compiled schema with a wrong result fails. Run
 // with -update-suite to rewrite unsupported.json and the table in the docs.
-func TestJSONSchemaSuite(t *testing.T) {
-	files, err := filepath.Glob(suiteDir + "/*.json")
+func TestJSONSchemaSuite(t *testing.T) { requiredSuite.run(t) }
+
+// TestJSONSchemaFormatSuite runs the optional format files of the suite with
+// CompileOptions.AssertFormat, as TestJSONSchemaSuite runs the required files.
+func TestJSONSchemaFormatSuite(t *testing.T) { formatSuite.run(t) }
+
+func (run suiteRun) run(t *testing.T) {
+	files, err := filepath.Glob(run.files)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -48,7 +66,7 @@ func TestJSONSchemaSuite(t *testing.T) {
 	var counts []suiteCount
 	var names []string
 	for _, file := range files {
-		if file == suiteRejected {
+		if file == run.rejected {
 			continue
 		}
 		raw, err := os.ReadFile(file)
@@ -63,7 +81,7 @@ func TestJSONSchemaSuite(t *testing.T) {
 		for _, group := range groups {
 			name := filepath.Base(file) + "/" + group.Description
 			c.tests += len(group.Tests)
-			s, err := Compile(group.Schema)
+			s, err := run.compile(group.Schema)
 			if err != nil {
 				rejected[name] = err.Error()
 				c.rejected += len(group.Tests)
@@ -87,12 +105,12 @@ func TestJSONSchemaSuite(t *testing.T) {
 		counts = append(counts, c)
 		names = append(names, filepath.Base(file))
 	}
-	table := suiteTable(names, counts)
+	table := suiteTable(run.header, names, counts)
 	if *updateSuite {
-		writeSuiteResults(t, rejected, table)
+		run.write(t, rejected, table)
 		return
 	}
-	raw, err := os.ReadFile(suiteRejected)
+	raw, err := os.ReadFile(run.rejected)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -107,7 +125,7 @@ func TestJSONSchemaSuite(t *testing.T) {
 	}
 	for _, name := range slices.Sorted(maps.Keys(want)) {
 		if _, ok := rejected[name]; !ok {
-			t.Errorf("%s: compiles, but unsupported.json records %q", name, want[name])
+			t.Errorf("%s: compiles, but %s records %q", name, run.rejected, want[name])
 		}
 	}
 	doc, err := os.ReadFile(suiteDoc)
@@ -115,7 +133,7 @@ func TestJSONSchemaSuite(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !bytes.Contains(doc, []byte(table)) {
-		t.Errorf("%s has stale suite counts; run go test -run TestJSONSchemaSuite -update-suite. Current table:\n%s", suiteDoc, table)
+		t.Errorf("%s has stale suite counts; run go test -run 'TestJSONSchema.*Suite' -update-suite. Current table:\n%s", suiteDoc, table)
 	}
 }
 
@@ -146,9 +164,9 @@ func TestJSONSchemaRegexSuite(t *testing.T) {
 	}
 }
 
-func suiteTable(names []string, counts []suiteCount) string {
+func suiteTable(header string, names []string, counts []suiteCount) string {
 	var b strings.Builder
-	b.WriteString(suiteHeader + "\n|---|---:|---:|---:|\n")
+	b.WriteString(header + "\n|---|---:|---:|---:|\n")
 	var total suiteCount
 	for i, c := range counts {
 		fmt.Fprintf(&b, "| `%s` | %d | %d | %d |\n", names[i], c.tests, c.passed, c.rejected)
@@ -160,21 +178,21 @@ func suiteTable(names []string, counts []suiteCount) string {
 	return b.String()
 }
 
-func writeSuiteResults(t *testing.T, rejected map[string]string, table string) {
+func (run suiteRun) write(t *testing.T, rejected map[string]string, table string) {
 	raw, err := json.Marshal(rejected, json.Deterministic(true), jsontext.WithIndent("  "))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(suiteRejected, append(raw, '\n'), 0o644); err != nil {
+	if err := os.WriteFile(run.rejected, append(raw, '\n'), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	doc, err := os.ReadFile(suiteDoc)
 	if err != nil {
 		t.Fatal(err)
 	}
-	start := bytes.Index(doc, []byte(suiteHeader))
+	start := bytes.Index(doc, []byte(run.header))
 	if start < 0 {
-		t.Fatalf("%s has no line %q", suiteDoc, suiteHeader)
+		t.Fatalf("%s has no line %q", suiteDoc, run.header)
 	}
 	end := bytes.Index(doc[start:], []byte("\n\n"))
 	if end < 0 {
@@ -198,7 +216,7 @@ func referenceCovers(s *Schema) bool {
 			return true
 		}
 		seen[n] = true
-		if n.containers || n.unevalObj != nil || n.unevalArr != nil || len(n.inPlace(nil)) > 0 && !n.refOnly && n.ref == nil {
+		if n.containers || n.format != nil || n.unevalObj != nil || n.unevalArr != nil || len(n.inPlace(nil)) > 0 && !n.refOnly && n.ref == nil {
 			return false
 		}
 		for _, p := range n.properties {

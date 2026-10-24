@@ -47,9 +47,9 @@ Velo supports the following subset of JSON Schema 2020-12. Unsupported keywords 
 
 Length and count bounds must be nonnegative mathematical integers. Decimal spellings such as `2.0` are allowed. Keywords apply only to their matching instance type. For example, `minimum` alone does not reject a string; add `type` to require a number. There is no coercion, default insertion, string normalization, or implicit nonempty constraint. Contradictory bounds compile and reject values of the affected type.
 
-The compiler accepts these annotations: `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, `writeOnly`, `format`, `contentEncoding`, `contentMediaType`, and `contentSchema`. They do not change acceptance. `$schema`, when present, must be `https://json-schema.org/draft/2020-12/schema`.
+The compiler accepts these annotations: `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, `writeOnly`, `format`, `contentEncoding`, `contentMediaType`, and `contentSchema`. They do not change acceptance, except an asserted `format`. `$schema`, when present, must be `https://json-schema.org/draft/2020-12/schema`.
 
-`format` is an annotation, as in the default 2020-12 format-annotation vocabulary. **Velo does not check the value against the format.** For example, `{"format": "email"}` accepts `"not an email"`. The name must be one of the 19 formats that the specification defines, such as `date-time`, `email`, `ipv4`, `uri`, or `uuid`. Another name, such as a misspelling or a custom format, causes a compile error. To check a format, use a `pattern`, or validate the decoded value with a native predicate. The native predicates have different contracts and are not substituted for JSON Schema formats.
+By default, `format` is an annotation, as in the default 2020-12 format-annotation vocabulary. **`Compile` does not check the value against the format.** For example, `{"format": "email"}` accepts `"not an email"`. To check formats, use `velo.CompileOptions{AssertFormat: true}.Compile`. See [Format assertion](#format-assertion). The name must be one of the 19 formats that the specification defines, such as `date-time`, `email`, `ipv4`, `uri`, or `uuid`. Another name, such as a misspelling or a custom format, causes a compile error.
 
 `contentEncoding` and `contentMediaType` must be strings. `contentSchema` must be a supported schema. Velo does not decode the content or apply `contentSchema`.
 
@@ -137,6 +137,38 @@ A schema that always counts, such as an `allOf` entry, also counts when the valu
 
 Each subschema has its own scope. An `unevaluatedProperties` keyword below `properties` sees only the keywords of its own schema and their in-place schemas. To find the unevaluated members, validation reads the value again and tests each `anyOf`, `oneOf`, and `if` schema.
 
+## Format assertion
+
+```go
+schema, err := velo.CompileOptions{AssertFormat: true}.Compile(schemaJSON)
+```
+
+With `AssertFormat`, `format` is an assertion. A string that does not match reports rule `format`. A value that is not a string passes, as with other string keywords. Each check follows the grammar that the 2020-12 specification names:
+
+| Format | Grammar | Notes |
+|---|---|---|
+| `date-time` | RFC 3339 `date-time` | `T` and `Z` can be lowercase. A leap second must be at 23:59:60 UTC after the offset applies. Velo does not check the leap second table. |
+| `date` | RFC 3339 `full-date` | Same check as `velo.Date`. |
+| `time` | RFC 3339 `full-time` | An offset is required. Leap seconds as for `date-time`. |
+| `duration` | RFC 3339 Appendix A | Designators are uppercase, as in ISO 8601. `P1Y2D` fails, because the grammar has no year-day form. |
+| `email` | RFC 5321 `Mailbox` | ASCII only. Quoted local parts are allowed. A domain literal holds an IPv4 address, or an IPv6 address after `IPv6:`. IANA registers no other address literal tag. The RFC 5321 length limits do not apply, because they are not part of the `Mailbox` rule. |
+| `ipv4` | RFC 2673 dotted quad | Same check as `velo.IPv4`. Leading zeros fail. |
+| `ipv6` | RFC 4291 text form | IPv4-mapped and embedded IPv4 forms pass. A zone, such as `%eth0`, fails. `velo.IPv6` differs: it rejects IPv4-mapped addresses. |
+| `uri`, `uri-reference` | RFC 3986 | `uri` needs a scheme. IP literals must hold a valid IPv6 address or IPvFuture. |
+| `iri`, `iri-reference` | RFC 3987 | As for URIs, and `ucschar` characters are allowed. Private-use characters are allowed only in the query. |
+| `uuid` | RFC 4122 string form | Same check as `velo.UUID`. Any version and either letter case pass. |
+| `uri-template` | RFC 6570 | A literal can hold an apostrophe, as in erratum 6937. |
+| `json-pointer` | RFC 6901 | |
+| `relative-json-pointer` | draft-handrews-relative-json-pointer-01 | The draft that 2020-12 cites. It has no index manipulation, such as `0+1`. |
+
+These formats cause a compile error when `AssertFormat` is true, because Velo cannot check them exactly:
+
+- `hostname`: an `xn--` label must be a valid IDNA2008 A-label. That check needs Unicode tables, such as Bidi classes and joining types, that the Go standard library does not have.
+- `idn-hostname` and `idn-email`: the same IDNA2008 checks.
+- `regex`: Velo translates ECMA-262 patterns to RE2. It cannot tell whether every construct outside RE2, such as lookbehind, is valid ECMA-262.
+
+The [official format tests](#official-test-suite) run with `AssertFormat`.
+
 ## Regular expressions
 
 `pattern` and the names in `patternProperties` use the ECMA-262 dialect with the `u` flag, as the 2020-12 specification recommends. At compile time, Velo translates each pattern to a Go `regexp` (RE2) expression with the same meaning. A pattern that is not valid ECMA-262 causes a compile error. A valid construct that RE2 cannot express also causes a compile error. Velo never runs a pattern with a different meaning.
@@ -179,7 +211,7 @@ Paths are JSON Pointers. Rules use the schema keyword, such as `type`, `minimum`
 The traversal order is fixed:
 
 1. Apply `$ref` or `$dynamicRef`, if present, then check the sibling boolean schema or `type`. A type failure stops the remaining rules within that schema. Reference siblings remain independent.
-2. Check `const`, then `enum`, then scalar bounds, `multipleOf`, and `pattern` in keyword name order. A `const` or `enum` failure does not stop the remaining rules. When a `const` or `enum` has an object or array alternative, validation reads an object or array value again for the comparison.
+2. Check `const`, then `enum`, then an asserted `format`, scalar bounds, `multipleOf`, and `pattern` in keyword name order. A `const` or `enum` failure does not stop the remaining rules. When a `const` or `enum` has an object or array alternative, validation reads an object or array value again for the comparison.
 3. Visit object members in input order, or array items in index order. An item gets its `prefixItems` schema, or else the `items` schema. For each member, a name that fails `propertyNames` reports `propertyNames` at the member path. Then a member of a closed object with no `properties` name and no matching pattern reports `additionalProperties` at the member path. Then the member value is checked against its `properties` schema, then against each matching `patternProperties` schema in byte order of the pattern. A member with no `properties` name and no matching pattern is checked against a schema-valued `additionalProperties`. When more than one of these schemas applies, validation reads the member value again for each schema.
 4. Report missing properties in `required` array order, at the missing member path. Then report missing `dependentRequired` properties at the missing member path: for each present name in name order, the missing names in array order.
 5. Check container bounds in keyword name order. Then check the `contains` count: `contains` when no item matches and `minContains` is absent, then `maxContains`, then `minContains`. Then check `uniqueItems`. Each reports one issue at the array path. When `contains` is present, validation reads each item again to test it. When `uniqueItems` is true, validation reads an array value again for the comparison.
@@ -195,7 +227,7 @@ See the [API tests and example](../schema_test.go) and the [request corpus](../t
 
 ## Official test suite
 
-Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests/draft2020-12) at commit `89e83a7`. A test passes when Velo compiles its schema and gives the expected result in all result modes. A test is rejected when Velo does not compile its schema. [`unsupported.json`](../testdata/json-schema-suite/unsupported.json) records the compile error of each rejected group. A compiled schema with a wrong result fails the tests. Of the `optional` files, only `ecmascript-regex.json` and `non-bmp-regex.json` are included. They are not in the table. Every test in them must pass.
+Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests/draft2020-12) at commit `89e83a7`. A test passes when Velo compiles its schema and gives the expected result in all result modes. A test is rejected when Velo does not compile its schema. [`unsupported.json`](../testdata/json-schema-suite/unsupported.json) records the compile error of each rejected group. A compiled schema with a wrong result fails the tests. Of the other `optional` files, `ecmascript-regex.json` and `non-bmp-regex.json` are included. They are not in the table. Every test in them must pass. The `optional/format` files have a separate table.
 
 | File | Tests | Passed | Rejected |
 |---|---:|---:|---:|
@@ -246,3 +278,30 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `uniqueItems.json` | 69 | 69 | 0 |
 | `vocabulary.json` | 5 | 0 | 5 |
 | **Total** | 1302 | 1249 | 53 |
+
+The `optional/format` files run with `AssertFormat`. A test is rejected when the format cannot be asserted. [`format-unsupported.json`](../testdata/json-schema-suite/optional/format-unsupported.json) records the compile error of each rejected group.
+
+| Format file | Tests | Passed | Rejected |
+|---|---:|---:|---:|
+| `date-time.json` | 47 | 47 | 0 |
+| `date.json` | 81 | 81 | 0 |
+| `duration.json` | 52 | 52 | 0 |
+| `ecmascript-regex.json` | 12 | 0 | 12 |
+| `email.json` | 71 | 71 | 0 |
+| `hostname.json` | 66 | 0 | 66 |
+| `idn-email.json` | 24 | 0 | 24 |
+| `idn-hostname.json` | 101 | 0 | 101 |
+| `ipv4.json` | 41 | 41 | 0 |
+| `ipv6.json` | 51 | 51 | 0 |
+| `iri-reference.json` | 21 | 21 | 0 |
+| `iri.json` | 26 | 26 | 0 |
+| `json-pointer.json` | 40 | 40 | 0 |
+| `regex.json` | 18 | 0 | 18 |
+| `relative-json-pointer.json` | 26 | 26 | 0 |
+| `time.json` | 56 | 56 | 0 |
+| `unknown.json` | 7 | 0 | 7 |
+| `uri-reference.json` | 31 | 31 | 0 |
+| `uri-template.json` | 48 | 48 | 0 |
+| `uri.json` | 48 | 48 | 0 |
+| `uuid.json` | 29 | 29 | 0 |
+| **Total** | 896 | 668 | 228 |

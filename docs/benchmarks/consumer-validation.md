@@ -18,6 +18,18 @@ Local `$ref` and `$dynamicRef` support JSON Pointer fragments, `$anchor` and `$d
 
 Fuzzing found that token reads and bulk value reads could report different pointers for the malformed input `[,`. Syntax failures now use a token scan for their path. This keeps paths stable across schemas and result modes. The [failing input](../../testdata/fuzz/FuzzReferences/728700bd4873c2f7) and the initial failure log are retained. Only malformed JSON pays for the extra token scan.
 
+## Format assertion
+
+The 21 `optional/format` files of the [official test suite](../json-schema.md#official-test-suite) have 896 tests. Each library ran them with format assertion on. Tekuri used `AssertFormat` and draft 2020-12. GoJSONSchema used draft 7, which ignores the newer formats, such as `duration`.
+
+| Library | Correct | Wrong | Rejected schema |
+|---|---:|---:|---:|
+| Velo with `AssertFormat` | 668 | 0 | 228 |
+| Tekuri | 762 | 134 | 0 |
+| GoJSONSchema | 687 | 209 | 0 |
+
+Velo rejects the `hostname`, `idn-hostname`, `idn-email`, `regex`, and unknown-format schemas. In the 668 tests that Velo compiles, Tekuri gives 35 wrong results. For example, it accepts `P1Y2D` as a `duration`, a space in a `uri`, and `{}` as a `uri-template`. Thus Tekuri is not a test oracle for formats. The format checks are fuzzed against each other, `net/netip`, and `jsontext.Pointer` instead.
+
 ## CI and correctness
 
 The [workflow](../../.github/workflows/ci.yml) runs `scripts/check.sh` and `scripts/fuzz.sh` in the root module and each benchmark module. The checks include generated output, module files, staticcheck, tests, race tests, and vet. They also check that the runtime module has no external modules. The fuzz job runs every fuzz target for 10 seconds. No timing results are used as CI pass thresholds.

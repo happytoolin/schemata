@@ -37,6 +37,7 @@ type schemaNode struct {
 	containers bool           // values has object or array alternatives.
 	bounds     []schemaBound
 	pattern    *regexp.Regexp
+	format     func(string) bool // Asserted format, or nil.
 	properties map[string]schemaProperty
 	patterns   []schemaPattern         // patternProperties in byte order of the pattern.
 	names      *schemaNode             // propertyNames.
@@ -97,7 +98,24 @@ type schemaBound struct {
 // keywords and invalid keyword values return an error. See README.md for the
 // complete subset. The result retains no schemaJSON bytes owned by the caller.
 func Compile(schemaJSON []byte) (*Schema, error) {
+	return CompileOptions{}.Compile(schemaJSON)
+}
+
+// CompileOptions changes how Compile reads a schema. The zero value gives the
+// behavior of Compile.
+type CompileOptions struct {
+	// AssertFormat makes format an assertion that reports rule "format". By
+	// default, format is an annotation, as in the 2020-12 format-annotation
+	// vocabulary. A format that Velo cannot check exactly, such as
+	// "idn-hostname", causes a compile error. See docs/json-schema.md.
+	AssertFormat bool
+}
+
+// Compile prepares schemaJSON as the package function Compile does, with the
+// options in o.
+func (o CompileOptions) Compile(schemaJSON []byte) (*Schema, error) {
 	c := newSchemaCompiler()
+	c.assertFormat = o.AssertFormat
 	n, err := c.compileNode(schemaJSON, "", 0)
 	if err != nil {
 		return nil, err
