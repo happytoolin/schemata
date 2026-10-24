@@ -231,6 +231,7 @@ With `AssertFormat`, `format` is an assertion. A string that does not match repo
 | `time` | RFC 3339 `full-time` | An offset is required. Leap seconds as for `date-time`. |
 | `duration` | RFC 3339 Appendix A | Designators are uppercase, as in ISO 8601. `P1Y2D` fails, because the grammar has no year-day form. |
 | `email` | RFC 5321 `Mailbox` | ASCII only. Quoted local parts are allowed. A domain literal holds an IPv4 address, or an IPv6 address after `IPv6:`. IANA registers no other address literal tag. The RFC 5321 length limits do not apply, because they are not part of the `Mailbox` rule. |
+| `idn-email` | RFC 6531 `Mailbox` | As for `email`, and the local part can have any non-ASCII character, quoted or not. A quoted pair holds only an ASCII character. A domain that is not an address literal must be an `idn-hostname`. |
 | `hostname` | RFC 1123 host name | ASCII letters, digits, and hyphens. Each label has 1–63 octets and no hyphen at either end. The name has at most 253 octets and no final dot. A label that starts with `xn--`, in either letter case, must be an IDNA2008 A-label. Other labels can have `--` in the third and fourth positions. See [IDNA2008](#idna2008). |
 | `idn-hostname` | RFC 5890 internationalized domain name | The UTS 46 mapping and NFC apply first, as RFC 5891 section 5.2 allows for lookup. Then each label must be a U-label, an A-label, or an ASCII label with letters, digits, and hyphens. No label can have `--` in the third and fourth positions, unless it is an A-label. Length limits and the final dot as for `hostname`. See [IDNA2008](#idna2008). |
 | `ipv4` | RFC 2673 dotted quad | Same check as `velo.IPv4`. Leading zeros fail. |
@@ -243,11 +244,7 @@ With `AssertFormat`, `format` is an assertion. A string that does not match repo
 | `relative-json-pointer` | draft-handrews-relative-json-pointer-01 | The draft that 2020-12 cites. It has no index manipulation, such as `0+1`. |
 | `regex` | ECMA-262 2025 `Pattern` with the `u` flag | Only the syntax and its early errors. Lookbehind, backreferences, and group modifiers pass. See [Regular expressions](#regular-expressions). |
 
-These formats cause a compile error when `AssertFormat` is true, because Velo cannot check them exactly:
-
-- `idn-email`: Velo does not check RFC 6531 addresses yet.
-
-The [official format tests](#official-test-suite) run with `AssertFormat`.
+Velo asserts each format that the 2020-12 specification defines. The [official format tests](#official-test-suite) run with `AssertFormat`.
 
 ### IDNA2008
 
@@ -423,7 +420,7 @@ The `optional/format` files run with `AssertFormat` and `IgnoreUnknown`. A test 
 | `ecmascript-regex.json` | 12 | 12 | 0 |
 | `email.json` | 71 | 71 | 0 |
 | `hostname.json` | 66 | 66 | 0 |
-| `idn-email.json` | 24 | 0 | 24 |
+| `idn-email.json` | 24 | 24 | 0 |
 | `idn-hostname.json` | 101 | 101 | 0 |
 | `ipv4.json` | 41 | 41 | 0 |
 | `ipv6.json` | 51 | 51 | 0 |
@@ -438,4 +435,4 @@ The `optional/format` files run with `AssertFormat` and `IgnoreUnknown`. A test 
 | `uri-template.json` | 48 | 48 | 0 |
 | `uri.json` | 48 | 48 | 0 |
 | `uuid.json` | 29 | 29 | 0 |
-| **Total** | 896 | 872 | 24 |
+| **Total** | 896 | 896 | 0 |

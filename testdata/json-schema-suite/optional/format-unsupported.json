@@ -1,3 +1,1 @@
-{
-  "idn-email.json/validation of an internationalized e-mail addresses": "schema /format: format \"idn-email\" cannot be asserted: IDNA2008 checks need Unicode tables that Velo does not have"
-}
+{}

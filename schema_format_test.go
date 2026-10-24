@@ -78,6 +78,17 @@ func TestSchemaFormatChecks(t *testing.T) {
 		{"idn-hostname", "א.1a", false},
 		{"idn-hostname", "a\u200cb", false},
 		{"idn-hostname", "example．", false},
+		{"idn-email", "δοκιμή@example.com", true},
+		{"idn-email", `"δοκιμή"@example.com`, true},
+		{"idn-email", "실례@실례.테스트", true},
+		{"idn-email", "user@cafe\u0301.com", true},
+		{"idn-email", "\u0085@example.com", true},
+		{"idn-email", "a@[IPv6:::1]", true},
+		{"idn-email", "user＠example.com", false},
+		{"idn-email", "δοκιμή@example.com.", false},
+		{"idn-email", "a@ab--cd", false},
+		{"idn-email", "a@", false},
+		{"idn-email", `"a\é"@example.com`, false},
 		{"ipv4", "192.0.2.1", true},
 		{"ipv4", "192.0.2.01", false},
 		{"ipv6", "::", true},
@@ -184,7 +195,6 @@ func TestSchemaFormatRules(t *testing.T) {
 
 func TestSchemaFormatCompileErrors(t *testing.T) {
 	for _, tc := range []struct{ schema, want string }{
-		{`{"items":{"format":"idn-email"}}`, `schema /items/format: format "idn-email" cannot be asserted: IDNA2008 checks need Unicode tables that Velo does not have`},
 		{`{"format":"unknown"}`, `schema /format: unknown format "unknown"`},
 		// An unreachable schema is still compiled.
 		{`{"$defs":{"a":{"format":"unknown"}}}`, `schema /$defs/a/format: unknown format "unknown"`},
@@ -220,6 +230,7 @@ func TestSchemaFormatAllocations(t *testing.T) {
 		{"hostname", "XN--11B2EZCS70K.xn--o39a"},
 		{"idn-hostname", "BÜCHER.xn--mgb8id.cafe\u0301.\u1100\u1161\u11a8｡Ⅳ"},
 		{"idn-hostname", strings.Repeat("ａ", 63)},
+		{"idn-email", `"δοκιμή"@BÜCHER.example`},
 		{"ipv6", "1:2:3:4:5:6:1.2.3.4"},
 		{"iri", "http://user@é.example:80/a?#b"},
 		{"uri-template", "{+path}/here{?a,b*}"},
@@ -327,6 +338,15 @@ func FuzzFormatChecks(f *testing.F) {
 		}
 		if ascii && is["idn-hostname"] && !is["hostname"] {
 			t.Fatalf("%q is idn-hostname, but not hostname", s)
+		}
+		if ascii && is["idn-email"] && !is["email"] {
+			t.Fatalf("%q is idn-email, but not email", s)
+		}
+		// The domain of an idn-email is an idn-hostname.
+		if local, domain, ok := strings.Cut(s, "@"); ok && !strings.HasPrefix(s, `"`) && !strings.HasPrefix(domain, "[") && formatIDNEmail(local+"@a") {
+			if is["idn-email"] != formatIDNHostname(domain) {
+				t.Fatalf("idn-email %q: %v; idn-hostname %q: %v", s, is["idn-email"], domain, !is["idn-email"])
+			}
 		}
 		addr, err := netip.ParseAddr(s)
 		if want := err == nil && addr.Is6() && addr.Zone() == ""; is["ipv6"] != want {
