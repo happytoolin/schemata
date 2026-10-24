@@ -156,6 +156,22 @@ func TestPrivateParity(t *testing.T) {
 	}
 }
 
+// The aliases match the directives of the rules package.
+func TestAliasParity(t *testing.T) {
+	v := newPlayground(playground.WithRequiredStructEnabled())
+	v.RegisterAlias("color", "hexcolor|rgb|rgba|hsl")
+	v.RegisterAlias("handle", "required,min=3,max=20,alphanum")
+	for i, model := range []rules.Aliased{
+		{Handle: "velo1", Colors: []string{"#fff", "rgb(0,0,0)"}, Accent: "12"},
+		{Handle: "ab", Colors: []string{"red", "#000"}, Accent: "blue"},
+		{Handle: "a-b-c", Accent: "#abc"},
+	} {
+		if got, want := model.AppendIssues(nil, 0), issuesFrom(nil, v.Struct(&model)); !slices.Equal(got, want) {
+			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
+		}
+	}
+}
+
 func TestEnumParity(t *testing.T) {
 	for i, model := range []rules.Enums{
 		{Status: 200, Delta: 1, Level: 2, Color: "RED", Name: "bob"},

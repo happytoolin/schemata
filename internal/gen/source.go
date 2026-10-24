@@ -39,13 +39,17 @@ func readPackage(sources map[string][]byte) (*sourcePackage, error) {
 	named := map[string]namedType{}
 	methods := map[string]method{}
 	declared := map[string]bool{}
+	aliases := map[string]string{}
 	var tagged []string
 	packageName := ""
 	fset := token.NewFileSet()
 	for _, filename := range slices.Sorted(maps.Keys(sources)) {
-		file, err := parser.ParseFile(fset, filename, sources[filename], 0)
+		file, err := parser.ParseFile(fset, filename, sources[filename], parser.ParseComments)
 		if err != nil {
 			return nil, err
+		}
+		if err := readAliases(file, aliases); err != nil {
+			return nil, fmt.Errorf("%s: %w", filename, err)
 		}
 		if packageName != "" && packageName != file.Name.Name {
 			return nil, fmt.Errorf("%s: package %s does not match %s", filename, file.Name.Name, packageName)
@@ -108,6 +112,13 @@ func readPackage(sources map[string][]byte) (*sourcePackage, error) {
 				models[name] = m
 			}
 		}
+	}
+	if err := checkAliases(aliases); err != nil {
+		return nil, err
+	}
+	for name, m := range models {
+		m.aliases = aliases
+		models[name] = m
 	}
 	return &sourcePackage{packageName, models, named, methods, tagged}, nil
 }

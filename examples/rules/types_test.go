@@ -171,6 +171,16 @@ func TestPrivateJSON(t *testing.T) {
 	}
 }
 
+func TestAliased(t *testing.T) {
+	model := Aliased{Handle: "velo1", Colors: []string{"#fff", "rgb(0,0,0)"}, Accent: "12"}
+	assertDurationModes(t, &model, nil)
+
+	model = Aliased{Handle: "ab", Colors: []string{"red"}, Accent: "blue"}
+	assertDurationModes(t, &model, []velo.Issue{
+		{Path: "/handle", Rule: "handle"}, {Path: "/colors/0", Rule: "color"}, {Path: "/accent", Rule: "color"},
+	})
+}
+
 func TestEnums(t *testing.T) {
 	model := Enums{Status: 404, Delta: -2, Level: 1, Color: "GrEeN", Name: "bob"}
 	assertDurationModes(t, &model, nil)

@@ -14,6 +14,8 @@ Add the directive to one file in each package that owns models:
 
 The directive has no version suffix, so it uses the Velo version that your `go.mod` selects. It scans the current package. Models and nested structs can be in separate files. No file or type list is required.
 
+A package can also declare tag aliases with `//velo:alias` directives. See [aliases](rules.md#aliases).
+
 Every package-level struct with a `velo` field tag is selected, including `velo:""` or `velo:"-"`. Use an empty tag on a nested field to select a wrapper that has no rules of its own. Untagged nested structs are still validated when reached from a selected model. Unrelated untagged structs can use private fields, maps, and other types outside Velo's model subset. Packages without selected models need no output.
 
 ## Generate a package tree

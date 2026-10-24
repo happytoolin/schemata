@@ -34,7 +34,7 @@ func (g *generator) walkStruct(name, expr string, pointer bool, path pointerPath
 		if f.unexported && m.scope != "" {
 			return fmt.Errorf("%s.%s: generated code cannot read an unexported field of an imported type", name, f.name)
 		}
-		rules, err := parseRules(f.tag)
+		rules, err := parseRules(f.tag, m.aliases)
 		if err != nil {
 			return fmt.Errorf("%s.%s: %w", name, f.name, err)
 		}
@@ -213,7 +213,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 			// earlier rule already checks it or skips it.
 			if k == "pointer" && i == 0 {
 				flushIntegerChecks()
-				g.fail(expr+" == nil", path, r.name)
+				g.fail(expr+" == nil", path, r.issueRule())
 			}
 			return nil
 		}
@@ -255,7 +255,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 		if g.mode == "Check" && integerKind(k) {
 			integerChecks = append(integerChecks, failure)
 		} else {
-			g.fail(failure, path, r.name)
+			g.fail(failure, path, r.issueRule())
 		}
 	}
 	if checks.inconsistentBounds() {
