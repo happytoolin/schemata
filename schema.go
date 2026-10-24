@@ -5,6 +5,7 @@ import (
 	"encoding/json/jsontext"
 	"errors"
 	"io"
+	"regexp"
 )
 
 // Schema is an immutable compiled JSON Schema subset. It is safe for concurrent
@@ -34,10 +35,18 @@ type schemaNode struct {
 	values     []schemaValues // const, then enum.
 	containers bool           // values has object or array alternatives.
 	bounds     []schemaBound
+	pattern    *regexp.Regexp
 	properties map[string]schemaProperty
+	patterns   []schemaPattern // patternProperties in byte order of the pattern.
+	names      *schemaNode     // propertyNames.
 	required   []string
 	closed     bool
 	items      *schemaNode
+}
+
+type schemaPattern struct {
+	re   *regexp.Regexp
+	node *schemaNode
 }
 
 type schemaProperty struct {

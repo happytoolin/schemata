@@ -13,12 +13,15 @@ Velo supports the following subset of JSON Schema 2020-12. Unsupported keywords 
 | Boolean schemas | `true` accepts any strict JSON value. `false` rejects every value. |
 | `type` | `object`, `array`, `string`, `number`, `integer`, `boolean`, `null`; or a nonempty array of distinct type names. |
 | `properties` | Named child schemas. Names compare after JSON decoding, with case preserved. |
+| `patternProperties` | Child schemas keyed by regular expressions. A member whose name contains a match must satisfy the schema. One member can match more than one pattern and also a `properties` name. |
+| `propertyNames` | One schema. Each member name, as a JSON string, must satisfy it. |
 | `required` | Unique property names. Tests presence, including properties with null, false, zero, or empty values. |
-| `additionalProperties` | Boolean only. `false` closes the object to names declared in `properties`. Defaults to `true`. |
+| `additionalProperties` | Boolean only. `false` closes the object to names declared in `properties` or matched by a `patternProperties` pattern. Defaults to `true`. |
 | `items` | One schema for every array element. Boolean schemas are allowed. |
 | `minimum`, `maximum` | Inclusive exact numeric bounds. |
 | `exclusiveMinimum`, `exclusiveMaximum` | Exclusive exact numeric bounds. Values must be numbers. |
 | `minLength`, `maxLength` | Unicode code-point counts after decoding escapes. |
+| `pattern` | A regular expression. The string must contain a match. See [Regular expressions](#regular-expressions). |
 | `minItems`, `maxItems` | Array lengths. |
 | `minProperties`, `maxProperties` | Object member counts. |
 | `const` | One JSON value of any type. Equality as described under `enum`. |
@@ -32,7 +35,7 @@ Length and count bounds must be nonnegative mathematical integers. Decimal spell
 
 The compiler accepts these annotations: `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, and `writeOnly`. They do not change acceptance. `$schema`, when present, must be `https://json-schema.org/draft/2020-12/schema`.
 
-**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$id`, `$anchor`, `$dynamicRef`, conditional rules, regex, `format`, `multipleOf`, `uniqueItems`, tuple arrays, and unevaluated-member rules. Schema-valued `additionalProperties` also causes a compile error. Unsupported assertions are rejected even below `items` or an optional property. The native format predicates have different contracts and are not substituted for JSON Schema formats.
+**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$id`, `$anchor`, `$dynamicRef`, conditional rules, `format`, `multipleOf`, `uniqueItems`, tuple arrays, and unevaluated-member rules. Schema-valued `additionalProperties` also causes a compile error. Unsupported assertions are rejected even below `items` or an optional property. The native format predicates have different contracts and are not substituted for JSON Schema formats.
 
 ## Local references
 
@@ -52,6 +55,31 @@ References never read files or use the network. Remote references, named anchors
 
 Reference assertions run before sibling assertions. Each schema keeps its own `additionalProperties` scope. Definitions do not declare properties. When a reference has assertion siblings, or a schema has composition keywords, validation reads that value again for each schema; it does not merge their rules. This can add work for large nested values. References with no assertion siblings use the normal streaming path.
 
+## Regular expressions
+
+`pattern` and the names in `patternProperties` use the ECMA-262 dialect with the `u` flag, as the 2020-12 specification recommends. At compile time, Velo translates each pattern to a Go `regexp` (RE2) expression with the same meaning. A pattern that is not valid ECMA-262 causes a compile error. A valid construct that RE2 cannot express also causes a compile error. Velo never runs a pattern with a different meaning.
+
+Patterns are not anchored. Use `^` and `$` to match the full string. `$` does not match before a final newline. Matching time is linear in the input length.
+
+| Construct | Behavior |
+|---|---|
+| `.` | Any code point except `\n`, `\r`, U+2028, and U+2029. |
+| `\d`, `\w`, `\b` and their negations | ASCII only, as in ECMA-262. `\d` does not match `٣`, and `\w` does not match `é`. |
+| `\s`, `\S` | The ECMA-262 white space and line terminator set, which includes U+00A0 and U+FEFF. |
+| Escapes | `\t`, `\n`, `\v`, `\f`, `\r`, `\0`, `\cA` to `\cZ`, `\xHH`, `\uHHHH`, surrogate pairs such as `😀`, `\u{HHHHH}`, and escaped syntax characters. |
+| `\p{...}`, `\P{...}` | A general category by short or long name, such as `L`, `Letter`, `Nd`, or `digit`; `Script=` or `sc=` with a script name; `Any`; `ASCII`. The Unicode tables are those of the Go release that builds the program. |
+| Groups | Capture groups, named groups, and `(?:...)`. Captures do not change whether a pattern matches. |
+| Quantifiers | `*`, `+`, `?`, `{n}`, `{n,}`, `{n,m}`, and their lazy forms. A count above 1000 causes a compile error. |
+
+These valid ECMA-262 constructs cause a compile error:
+
+- Lookahead and lookbehind: `(?=`, `(?!`, `(?<=`, `(?<!`.
+- Backreferences: `\1` and `\k<name>`.
+- Group modifiers, such as `(?i:...)`.
+- Other binary properties and script extensions, such as `\p{White_Space}` or `\p{scx=Latin}`.
+- `\S`, `\P{Any}`, or `\P{ASCII}` inside a character class.
+- A lone surrogate escape, such as `\uD83D`. A JSON string never holds a lone surrogate after strict parsing.
+
 ## Exact numbers and strict input
 
 The standard `encoding/json/jsontext` parser checks syntax, duplicate decoded member names, UTF-8, and Unicode escapes. The entire body must contain exactly one JSON value. Unknown property values and the tail after a schema failure still receive strict syntax checks. Unpaired surrogate escapes are rejected.
@@ -69,8 +97,8 @@ Paths are JSON Pointers. Rules use the schema keyword, such as `type`, `minimum`
 The traversal order is fixed:
 
 1. Apply `$ref`, if present, then check the sibling boolean schema or `type`. A type failure stops the remaining rules within that schema. Reference siblings remain independent.
-2. Check `const`, then `enum`, then scalar bounds in keyword name order. A `const` or `enum` failure does not stop the remaining rules. When a `const` or `enum` has an object or array alternative, validation reads an object or array value again for the comparison.
-3. Visit object members in input order, or array items in index order. An undeclared member of a closed object reports `additionalProperties` at the member path.
+2. Check `const`, then `enum`, then scalar bounds and `pattern` in keyword name order. A `const` or `enum` failure does not stop the remaining rules. When a `const` or `enum` has an object or array alternative, validation reads an object or array value again for the comparison.
+3. Visit object members in input order, or array items in index order. For each member, a name that fails `propertyNames` reports `propertyNames` at the member path. Then a member of a closed object with no `properties` name and no matching pattern reports `additionalProperties` at the member path. Then the member value is checked against its `properties` schema, then against each matching `patternProperties` schema in byte order of the pattern. When more than one of these schemas applies, validation reads the member value again for each schema.
 4. Report missing properties in `required` array order, at the missing member path.
 5. Check container bounds in keyword name order.
 6. Apply the `allOf` schemas in array order. Their issues appear unchanged.
@@ -82,11 +110,11 @@ See the [API tests and example](../schema_test.go) and the [request corpus](../t
 
 ## Official test suite
 
-Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests/draft2020-12) at commit `89e83a7`. The `optional` files are not included. A test passes when Velo compiles its schema and gives the expected result in all result modes. A test is rejected when Velo does not compile its schema. [`unsupported.json`](../testdata/json-schema-suite/unsupported.json) records the compile error of each rejected group. A compiled schema with a wrong result fails the tests.
+Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests/draft2020-12) at commit `89e83a7`. A test passes when Velo compiles its schema and gives the expected result in all result modes. A test is rejected when Velo does not compile its schema. [`unsupported.json`](../testdata/json-schema-suite/unsupported.json) records the compile error of each rejected group. A compiled schema with a wrong result fails the tests. Of the `optional` files, only `ecmascript-regex.json` and `non-bmp-regex.json` are included. They are not in the table. Every test in them must pass.
 
 | File | Tests | Passed | Rejected |
 |---|---:|---:|---:|
-| `additionalProperties.json` | 21 | 1 | 20 |
+| `additionalProperties.json` | 21 | 9 | 12 |
 | `allOf.json` | 30 | 22 | 8 |
 | `anchor.json` | 8 | 0 | 8 |
 | `anyOf.json` | 18 | 18 | 0 |
@@ -119,11 +147,11 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `multipleOf.json` | 11 | 0 | 11 |
 | `not.json` | 40 | 38 | 2 |
 | `oneOf.json` | 27 | 27 | 0 |
-| `pattern.json` | 12 | 0 | 12 |
-| `patternProperties.json` | 26 | 0 | 26 |
+| `pattern.json` | 12 | 12 | 0 |
+| `patternProperties.json` | 26 | 26 | 0 |
 | `prefixItems.json` | 11 | 0 | 11 |
 | `properties.json` | 28 | 20 | 8 |
-| `propertyNames.json` | 22 | 0 | 22 |
+| `propertyNames.json` | 22 | 22 | 0 |
 | `ref.json` | 79 | 30 | 49 |
 | `refRemote.json` | 31 | 0 | 31 |
 | `required.json` | 18 | 18 | 0 |
@@ -132,4 +160,4 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `unevaluatedProperties.json` | 129 | 0 | 129 |
 | `uniqueItems.json` | 69 | 0 | 69 |
 | `vocabulary.json` | 5 | 0 | 5 |
-| **Total** | 1302 | 471 | 831 |
+| **Total** | 1302 | 539 | 763 |

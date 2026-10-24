@@ -121,10 +121,26 @@ func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) 
 				seen[p.required] = true
 			}
 			childPath := r.child(path, member.name)
-			if p.node == nil && n.closed {
+			if n.names != nil {
+				names := jsonResult{check: true}
+				walkReference(n.names, referenceValue{kind: '"', text: member.name}, &names, "")
+				if names.failed {
+					r.add(childPath, "propertyNames")
+				}
+			}
+			matched := p.node != nil
+			for _, pattern := range n.patterns {
+				matched = matched || pattern.re.MatchString(member.name)
+			}
+			if !matched && n.closed {
 				r.add(childPath, "additionalProperties")
 			}
 			walkReference(p.node, member.value, r, childPath)
+			for _, pattern := range n.patterns {
+				if pattern.re.MatchString(member.name) {
+					walkReference(pattern.node, member.value, r, childPath)
+				}
+			}
 		}
 		for i, name := range n.required {
 			if !seen[i] {
@@ -144,6 +160,9 @@ func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) 
 	case '"':
 		if len(n.bounds) > 0 {
 			n.checkBounds(r, path, bit, parseDecimal(strconv.Itoa(RuneLength(v.text))))
+		}
+		if n.pattern != nil && !n.pattern.MatchString(v.text) {
+			r.add(path, "pattern")
 		}
 	case '0':
 		n.checkBounds(r, path, bit, num)
