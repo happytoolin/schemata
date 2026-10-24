@@ -283,28 +283,37 @@ Patterns are not anchored. Use `^` and `$` to match the full string. `$` does no
 
 | Construct | Behavior |
 |---|---|
-| `.` | Any code point except `\n`, `\r`, U+2028, and U+2029. |
+| `.` | Any code point except `\n`, `\r`, U+2028, and U+2029. With the `s` modifier, any code point. |
 | `\d`, `\w`, `\b` and their negations | ASCII only, as in ECMA-262. `\d` does not match `٣`, and `\w` does not match `é`. |
-| `\s`, `\S` | The ECMA-262 white space and line terminator set, which includes U+00A0 and U+FEFF. |
-| Escapes | `\t`, `\n`, `\v`, `\f`, `\r`, `\0`, `\cA` to `\cZ`, `\xHH`, `\uHHHH`, surrogate pairs such as `😀`, `\u{HHHHH}`, and escaped syntax characters. |
-| `\p{...}`, `\P{...}` | A general category by short or long name, such as `L`, `Letter`, `Nd`, or `digit`; `Script=` or `sc=` with a script name or alias, such as `Greek` or `Grek`; `Any`; `ASCII`. The Unicode tables are those of the Go release that builds the program. |
+| `\s`, `\S` | The ECMA-262 white space and line terminator set, which includes U+00A0 and U+FEFF. Both are valid inside a class. |
+| Escapes | `\t`, `\n`, `\v`, `\f`, `\r`, `\0`, `\cA` to `\cZ`, `\xHH`, `\uHHHH`, surrogate pairs such as `\uD83D\uDE00`, `\u{HHHHH}`, and escaped syntax characters. A lone surrogate, such as `\uD83D`, matches nothing, because a valid string has no lone surrogate. |
+| `\p{...}`, `\P{...}` | Each property of ECMA-262: a general category by short or long name, such as `L`, `LC`, `Letter`, or `digit`; `Script=` or `sc=`, and `Script_Extensions=` or `scx=`, with a script name or alias, such as `Greek` or `Grek`; and each binary property, such as `White_Space`, `Alphabetic`, `Emoji`, `Any`, `ASCII`, or `Assigned`. `sc=Unknown` holds the code points that have no script. No code point has `sc=Katakana_Or_Hiragana`. Each form is valid inside a class. |
 | Groups | Capture groups, named groups, and `(?:...)`. Captures do not change whether a pattern matches. Groups can nest 1000 deep. |
+| Modifiers | `(?i:...)`, `(?s:...)`, `(?-i:...)`, and the other combinations. See below for `m`. |
 | Quantifiers | `*`, `+`, `?`, `{n}`, `{n,}`, `{n,m}`, and their lazy forms. A count above 1000 causes a compile error. |
+
+The binary properties and Script_Extensions come from tables that [`ecma-property-tables`](../benchmarks/schema/cmd/ecma-property-tables) generates from the Unicode 17.0.0 files. The tables hold 26,260 bytes. The general categories and scripts come from the Go `unicode` package. A test keeps the two at the same Unicode version.
+
+The `i` modifier uses simple case folding, as the `Canonicalize` operation of ECMA-262 does with the `u` flag. A code point matches when its simple case folding is that of a code point of the pattern. So `(?i:k)` matches K (U+212A), `(?i:ſ)` matches `s`, and `(?i:ẞ)` matches `ß`. `(?i:İ)` matches only `İ`, because `İ` has no simple case folding. Inside the modifier, `\w` also matches ſ and K, and `\W` does not. `\P{...}` takes the complement before the fold: `(?i:\P{Lu})` matches `A`, because `a` is not in `Lu`.
 
 These valid ECMA-262 constructs cause a compile error in `pattern` and `patternProperties`:
 
 - Lookahead and lookbehind: `(?=`, `(?!`, `(?<=`, `(?<!`.
 - Backreferences: `\1` and `\k<name>`.
-- Group modifiers, such as `(?i:...)`.
-- Other binary properties and script extensions, such as `\p{White_Space}` or `\p{scx=Latin}`.
-- `\S`, `\P{Any}`, or `\P{ASCII}` inside a character class.
-- A lone surrogate escape, such as `\uD83D`. A JSON string never holds a lone surrogate after strict parsing.
-- `\p{sc=Unknown}` and `\p{sc=Katakana_Or_Hiragana}`, because Go has no table for them.
+- `^` and `$` in a group with the `m` modifier, such as `(?m:^a)`. ECMA-262 then also matches them at `\r`, U+2028, and U+2029.
+- `\b` and `\B` in a group with the `i` modifier. ECMA-262 then counts ſ and K as word characters.
 
-[`ecma-regex-corpus.json`](../testdata/ecma-regex-corpus.json) records the result of `new RegExp(pattern, "u")` in Node 25.9.0 (V8 14.1, Unicode 17.0) for 518 patterns. [`ecma-regex-corpus.mjs`](../scripts/ecma-regex-corpus.mjs) writes it. The parser agrees with Node, except in two cases. Velo follows the specification in these cases:
+[`ecma-regex-corpus.json`](../testdata/ecma-regex-corpus.json) records the results of Node 25.9.0 (V8 14.1, Unicode 17.0). It holds the result of `new RegExp(pattern, "u")` for 593 patterns, and 365 match results of `test` for pairs of a pattern and an input. The pairs come from a list of cases and from each pattern of the test suite with each string of its tests. [`ecma-regex-corpus.mjs`](../scripts/ecma-regex-corpus.mjs) writes the corpus. Velo agrees with Node, except in these cases. Velo follows the specification in these cases:
 
 - `a{99999999999999999999,99999999999999999998}` fails, because the first count is larger. V8 caps both counts at 2^31-1 before it compares them.
 - `\p{sc=Hrkt}` and `\p{sc=Katakana_Or_Hiragana}` pass the `regex` format, because `PropertyValueAliases.txt` lists the value. V8 rejects the value, because no code point has it.
+- In a group with the `i` modifier, V8 does not match some literals with their simple case folding. `(?i:\u212A)` does not match `k`, and `(?i:\u{1E9E})` does not match `ß`. The `i` flag and a class match them.
+- After a group with the `i` modifier, V8 gives `\w` and `\W` the word characters of the `i` flag. `^(?i:a)\W$` does not match `aſ`.
+- V8 also tries a match between the two halves of a surrogate pair. So `\B` matches `a😀a`.
+- V8 does not match `(?i:\p{L}é)|\p{L}\Sé` with `😀sÉ`, but it matches `sÉ`.
+- In a long run with many patterns, the machine code of V8 can ignore an `i` modifier, and the result changes from run to run. The script uses the V8 bytecode interpreter, which gives stable results.
+
+The Go tests read the corpus and do not need Node. When `node` is on `PATH`, more tests compare Velo with Node: the syntax of random patterns, the match results of random patterns and inputs, and the code points of each property escape. The random match test uses the `i` flag instead of the `i` modifier.
 
 ## Exact numbers and strict input
 

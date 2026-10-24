@@ -82,6 +82,42 @@ func TestECMAPattern(t *testing.T) {
 		// A script alias, and a group name in two alternatives.
 		{`^\p{sc=Grek}\P{Script=Latn}$`, []string{"Ω1"}, []string{"Ωa", "aΩ"}},
 		{`^(?:(?<n>a)|(?<n>b))(?<\u{6d}>c)$`, []string{"ac", "bc"}, []string{"cc"}},
+		// Modifiers. Case folding is simple case folding, so İ folds to
+		// nothing and ẞ folds to ß. Node 25 does not match ß, which is a
+		// V8 defect for a literal in a modifier group.
+		{`^(?i:a)b$`, []string{"ab", "Ab"}, []string{"aB"}},
+		{`^(?i:[a-c]\w)$`, []string{"Bſ", "b\u212a"}, []string{"d1"}},
+		{`^(?i:\W)$`, []string{"!"}, []string{"ſ", "\u212a", "s"}},
+		{`^(?i:a(?-i:b))$`, []string{"Ab"}, []string{"AB"}},
+		{`^(?i:\u0130)$`, []string{"İ"}, []string{"i", "I"}},
+		{`^(?i:\u{1E9E})$`, []string{"ß", "ẞ"}, []string{"ss"}},
+		{`^(?i:σ)$`, []string{"Σ", "ς"}, []string{"s"}},
+		{`^(?s:a.b)$`, []string{"a\nb", "a\u2028b"}, nil},
+		{`^(?s:(?-s:.))$`, []string{"a"}, []string{"\n"}},
+		// A property escape under i matches each code point that folds to a
+		// code point of the set. \P takes the complement before the fold.
+		{`^(?i:\p{Lu})$`, []string{"a", "A"}, []string{"1"}},
+		{`^(?i:\P{Lu})$`, []string{"a", "A", "1"}, []string{"ϒ"}},
+		{`^(?i:[^\P{Ll}])$`, []string{"ĸ"}, []string{"a", "A", "1"}},
+		{`^(?i:\p{LC})$`, []string{"\u0345", "a"}, []string{"1"}},
+		{`^\p{LC}$`, []string{"a"}, []string{"\u0345"}},
+		// Binary properties, Script_Extensions, and the empty and full sets.
+		{`^\p{White_Space}+$`, []string{" \u3000\u2029"}, []string{"a", "\u200b"}},
+		{`^\p{Emoji}\p{RI}$`, []string{"😀🇦"}, []string{"a🇦"}},
+		{`^\p{scx=Hira}$`, []string{"ー", "あ"}, []string{"a"}},
+		{`^\p{sc=Hira}$`, []string{"あ"}, []string{"ー"}},
+		{`^\P{scx=Hira}$`, []string{"a"}, []string{"ー"}},
+		{`^\p{sc=Unknown}\p{scx=Zzzz}$`, []string{"\u0378\u0378"}, []string{"a\u0378"}},
+		{`^\p{sc=Hrkt}?$`, []string{""}, []string{"a", "ー"}},
+		{`^[\S]$`, []string{"a", "\u200b"}, []string{" ", "\ufeff"}},
+		{`^[\P{Any}]$`, nil, []string{"a", ""}},
+		{`^[^\P{Any}]$`, []string{"a", "\U0010ffff"}, []string{""}},
+		{`^[\P{ASCII}a]$`, []string{"é", "a"}, []string{"b"}},
+		{`^\P{Any}?$`, []string{""}, []string{"a"}},
+		{`^[^\S\s]?$`, []string{""}, []string{"a"}},
+		// A lone surrogate matches no code point of a valid string.
+		{`^[\uD83D]?$`, []string{""}, []string{"a", "😀"}},
+		{`^\uD83D\uDE00$`, []string{"😀"}, []string{"a"}},
 	} {
 		re, err := compileECMA(tc.pattern)
 		if err != nil {
@@ -103,7 +139,7 @@ func TestECMAPattern(t *testing.T) {
 		// Not valid ECMA-262 with the u flag.
 		`(`, `)`, `[`, `a{`, `{1}`, `a**`, `\a`, `\-`, `\u12`, `\u{110000}`, `\c1`, `[b-a]`, `[\d-z]`, `(?<1>a)`, `(?<n>a)(?<n>b)`, `\p{Foo}`, `\p{Script=Foo}`, `\p`, `^*`, `(?i)a`,
 		// Valid, but not supported.
-		`(?=a)`, `(?!a)`, `(?<=a)`, `(?<!a)`, `(?i:a)`, `(?<n>a)\k<n>`, `(a)\1`, `\p{White_Space}`, `\p{scx=Latin}`, `[\S]`, `[\P{ASCII}]`, `\uD83D`, `a{1001}`,
+		`(?=a)`, `(?!a)`, `(?<=a)`, `(?<!a)`, `(?<n>a)\k<n>`, `(a)\1`, `a{1001}`, `(?m:^)`, `(?m:$)`, `(?i:\b)`, `(?i:\B)`,
 	} {
 		if _, err := compileECMA(pattern); err == nil {
 			t.Errorf("compiled %s", pattern)

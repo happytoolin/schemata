@@ -110,7 +110,7 @@ func TestSchemaCompileRejects(t *testing.T) {
 		`{"type":null}`, `{"type":[]}`, `{"type":[null]}`, `{"type":["string","string"]}`, `{"type":"float"}`,
 		`{"required":null}`, `{"required":[null]}`, `{"required":["x","x"]}`, `{"required":[1]}`,
 		`{"properties":[]}`, `{"properties":{"x":null}}`, `{"properties":{"x":{"pattern":"(?=a)"}}}`,
-		`{"pattern":1}`, `{"pattern":"("}`, `{"pattern":"\\1"}`, `{"pattern":"a{1001}"}`, `{"pattern":"\\p{White_Space}"}`,
+		`{"pattern":1}`, `{"pattern":"("}`, `{"pattern":"\\1"}`, `{"pattern":"a{1001}"}`, `{"pattern":"(?m:^a)"}`,
 		`{"patternProperties":[]}`, `{"patternProperties":{"a":null}}`, `{"patternProperties":{"(?<=a)":true}}`, `{"propertyNames":null}`,
 		`{"additionalProperties":{"type":"x"}}`, `{"dependentRequired":[]}`, `{"dependentRequired":{"a":null}}`, `{"dependentRequired":{"a":["b","b"]}}`, `{"dependentRequired":{"a":[1]}}`, `{"dependentSchemas":{"a":null}}`, `{"if":null}`, `{"if":{"$ref":"#"}}`, `{"dependentSchemas":{"a":{"$ref":"#"}}}`, `{"else":{"allOf":[{"$ref":"#"}]}}`, `{"additionalProperties":null}`, `{"items":[]}`, `{"items":{"format":null}}`, `{"format":"emial"}`, `{"format":"Date"}`, `{"contentEncoding":1}`, `{"contentMediaType":null}`, `{"contentSchema":null}`, `{"contentSchema":{"nullable":true}}`,
 		`{"enum":null}`, `{"enum":{}}`, `{"const":1,"const":2}`,

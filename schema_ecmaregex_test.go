@@ -8,6 +8,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"os/exec"
+	"regexp"
 	"strings"
 	"testing"
 	"unicode"
@@ -22,6 +23,10 @@ type ecmaRegexCorpus struct {
 		Pattern string
 		Valid   bool
 	}
+	Matches []struct {
+		Pattern, Input string
+		Match          bool
+	}
 }
 
 // ecmaSpecDifferences lists the patterns where ECMA-262 2025 and the corpus
@@ -33,6 +38,32 @@ var ecmaSpecDifferences = map[string]bool{
 	// because no code point has it.
 	`\p{sc=Hrkt}`:                 true,
 	`\p{sc=Katakana_Or_Hiragana}`: true,
+}
+
+// ecmaMatchDifferences lists the match results where ECMA-262 2025 and the
+// corpus Node release disagree, with the result of the specification. In a
+// modifier group with i, V8 does not match these literals with the code points
+// of their simple case folding class. The i flag and a class do match them.
+var ecmaMatchDifferences = map[[2]string]bool{
+	{`^(?i:\u{212A})$`, "K"}: true,
+	{`^(?i:\u{212A})$`, "k"}: true,
+	{`^(?i:\u017F)$`, "S"}:   true,
+	{`^(?i:\u017F)$`, "s"}:   true,
+	{`^(?i:\u039C)$`, "µ"}:   true,
+	{`^(?i:\u03BC)$`, "µ"}:   true,
+	{`^(?i:\u212B)$`, "Å"}:   true,
+	{`^(?i:\u212B)$`, "å"}:   true,
+	{`^(?i:\u{1E9E})$`, "ß"}: true,
+	{`^(?i:\u0178)$`, "ÿ"}:   true,
+	// V8 gives \w and \W after a modifier group with i the word characters
+	// of the i flag.
+	{`^(?i:a)\W$`, "aſ"}:      true,
+	{`^(?i:a)\W$`, "a\u212a"}: true,
+	{`^(?i:a)\w$`, "a\u212a"}: false,
+	// V8 also tries a match between the two halves of a surrogate pair.
+	{`\B`, "a\U0001F600a"}: false,
+	// V8 does not find this match after a code point outside the BMP.
+	{`(?i:\p{L}é)|\p{L}\Sé`, "\U0001F600sÉ"}: true,
 }
 
 // checkECMASyntax compares the parser with the expected validity of pattern.
@@ -71,6 +102,23 @@ func TestECMARegexCorpus(t *testing.T) {
 	}
 	for _, e := range corpus.Patterns {
 		checkECMASyntax(t, e.Pattern, e.Valid)
+	}
+	if len(corpus.Matches) < 300 {
+		t.Fatalf("corpus has %d matches", len(corpus.Matches))
+	}
+	for _, e := range corpus.Matches {
+		want := e.Match
+		if spec, ok := ecmaMatchDifferences[[2]string{e.Pattern, e.Input}]; ok {
+			want = spec
+		}
+		re, err := compileECMA(e.Pattern)
+		if err != nil {
+			t.Errorf("%s: %v", e.Pattern, err)
+			continue
+		}
+		if re.MatchString(e.Input) != want {
+			t.Errorf("%s with %q: %v; want %v", e.Pattern, e.Input, !want, want)
+		}
 	}
 }
 
@@ -280,6 +328,139 @@ console.log(JSON.stringify(ranges("$\\u200c\\u200d\\p{ID_Continue}")));
 			next = rg[1] + 1
 		}
 	}
+}
+
+// ecmaRandomMatchPattern returns a pattern that is valid in most cases, with
+// groups that nest at most depth deep. It has no i modifier: see
+// TestECMAMatchNode.
+func ecmaRandomMatchPattern(r *rand.Rand, depth int) string {
+	atoms := []string{
+		"a", "b", "A", "é", "k", "s", "😀", ".", "\\d", "\\D", "\\w", "\\W", "\\s", "\\S", "[ab]", "[^a]",
+		"[a-zA-Z]", "[\\w-]", "[^\\s]", "[\\S\\d]", "[é-ω]", "[]", "[^]", "\\p{L}", "\\P{Ll}", "\\p{Lu}",
+		"\\p{sc=Greek}", "\\p{scx=Latn}", "\\p{White_Space}", "[\\P{ASCII}]", "\\u{1F600}", "\\x41", "\\n",
+		"\\1", "\\k<n>",
+	}
+	assertions := []string{"^", "$", "\\b", "\\B"}
+	groups := []string{"(", "(?:", "(?<n>", "(?s:", "(?m:", "(?-s:"}
+	lookarounds := []string{"(?=", "(?!", "(?<=", "(?<!"}
+	quantifiers := []string{"*", "+", "?", "{2}", "{1,3}", "{0,}", "*?", "+?", "??", "{0,2}?"}
+	var b strings.Builder
+	for i := range 1 + r.IntN(2) {
+		if i > 0 {
+			b.WriteByte('|')
+		}
+		for range 1 + r.IntN(3) {
+			switch n := r.IntN(12); {
+			case n < 1:
+				b.WriteString(assertions[r.IntN(len(assertions))])
+				continue
+			case depth > 0 && n < 2:
+				b.WriteString(lookarounds[r.IntN(len(lookarounds))] + ecmaRandomMatchPattern(r, depth-1) + ")")
+				continue
+			case depth > 0 && n < 4:
+				b.WriteString(groups[r.IntN(len(groups))] + ecmaRandomMatchPattern(r, depth-1) + ")")
+			default:
+				b.WriteString(atoms[r.IntN(len(atoms))])
+			}
+			if r.IntN(3) == 0 {
+				b.WriteString(quantifiers[r.IntN(len(quantifiers))])
+			}
+		}
+	}
+	return b.String()
+}
+
+// TestECMAMatchNode compares the match results of random patterns and inputs
+// with Node when node is on PATH. It skips a pattern that compileECMA cannot
+// translate.
+//
+// Node 25 gives wrong results for some patterns with an i modifier, and in a
+// long run the results also depend on the timing. So for half of the patterns,
+// Node uses the i flag, which has the same meaning as a modifier group around
+// the whole pattern. The corpus holds the modifier cases.
+func TestECMAMatchNode(t *testing.T) {
+	node, err := exec.LookPath("node")
+	if err != nil {
+		t.Skip("node is not on PATH")
+	}
+	alphabet := []string{
+		"a", "b", "A", "B", "é", "É", "k", "K", "\u212a", "s", "S", "\u017f", "0", "1", "_", "-", " ", "\n", "\r",
+		"\u2028", "😀", "Ω", "ω", "σ", "ς",
+	}
+	type pair struct{ Pattern, Flags, Input string }
+	r := rand.New(rand.NewPCG(5, 6))
+	var pairs []pair
+	for range 5000 {
+		pattern, flags := ecmaRandomMatchPattern(r, 2), "uy"
+		if r.IntN(2) == 0 {
+			flags = "iuy"
+		}
+		for range 6 {
+			var b strings.Builder
+			for range r.IntN(7) {
+				b.WriteString(alphabet[r.IntN(len(alphabet))])
+			}
+			pairs = append(pairs, pair{pattern, flags, b.String()})
+		}
+	}
+	input, err := json.Marshal(pairs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// For each pair, Node prints 1 for a match, 0 for no match, and - for an
+	// invalid pattern. RegExp.prototype.test tries each code point index in
+	// turn. V8 also tries the index between the two halves of a surrogate
+	// pair, so the script uses the sticky flag at each code point index.
+	const script = `
+const pairs = JSON.parse(require("fs").readFileSync(0, "utf8"));
+const out = [];
+for (const { Pattern, Flags, Input: s } of pairs) {
+  let re;
+  try { re = new RegExp(Pattern, Flags); } catch { out.push("-"); continue; }
+  let match = false;
+  for (let i = 0; !match && i <= s.length; i += s.codePointAt(i) > 0xffff ? 2 : 1) {
+    re.lastIndex = i;
+    match = re.test(s);
+  }
+  out.push(match ? "1" : "0");
+}
+console.log(out.join(""));
+`
+	cmd := exec.Command(node, "-e", script)
+	cmd.Stdin = bytes.NewReader(input)
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	results := strings.TrimSpace(string(out))
+	if len(results) != len(pairs) {
+		t.Fatalf("node returned %d results for %d pairs", len(results), len(pairs))
+	}
+	checked, skipped := 0, 0
+	var re *regexp.Regexp
+	last := ""
+	for i, p := range pairs {
+		if results[i] == '-' {
+			continue
+		}
+		pattern := p.Pattern
+		if p.Flags == "iuy" {
+			pattern = "(?i:" + pattern + ")"
+		}
+		if pattern != last {
+			re, _ = compileECMA(pattern)
+			last = pattern
+		}
+		if re == nil {
+			skipped++
+			continue
+		}
+		checked++
+		if want := results[i] == '1'; re.MatchString(p.Input) != want {
+			t.Errorf("%s with %q: %v; Node %v", pattern, p.Input, !want, want)
+		}
+	}
+	t.Logf("%d pairs checked; %d pairs skipped", checked, skipped)
 }
 
 // FuzzECMARegex checks that the parser does not panic, that the syntax check
