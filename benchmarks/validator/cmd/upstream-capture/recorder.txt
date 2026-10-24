@@ -288,6 +288,13 @@ func veloEncode(v reflect.Value, tags veloTags, depth int, stack []reflect.Type)
 		} else {
 			n.Literal = strconv.FormatFloat(f, 'g', -1, t.Bits())
 		}
+	case reflect.Complex64, reflect.Complex128:
+		c := v.Complex()
+		if math.IsNaN(real(c)) || math.IsInf(real(c), 0) || math.IsNaN(imag(c)) || math.IsInf(imag(c), 0) {
+			n.Reason = "nonfinite complex literal"
+		} else {
+			n.Literal = strconv.FormatComplex(c, 'g', -1, t.Bits())
+		}
 	case reflect.Pointer:
 		n.Nil = v.IsNil()
 		e := veloTemplate(t.Elem(), tags, depth+1, stack)

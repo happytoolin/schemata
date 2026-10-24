@@ -42,27 +42,29 @@ type record struct {
 	StructLevel bool `json:"struct_level,omitzero"`
 	// Valuer marks a call that registers ValidateValuerType. The local
 	// valuer types have a velogen valuer directive.
-	Valuer      bool `json:"valuer,omitzero"`
-	modelExpr   string
-	ID          string `json:"id"`
-	Function    string `json:"function"`
-	Line        int    `json:"line"`
-	Rule        string `json:"rule"`
-	Tag         string `json:"tag"`
-	VeloTag     string `json:"velo_tag"`
-	Kind        string `json:"kind"`
-	Value       string `json:"value"`
-	Expected    bool   `json:"expected"`
-	Imported    bool   `json:"imported"`
-	Contract    string `json:"contract,omitempty"`
-	Rejected    bool   `json:"rejected,omitzero"`
-	VeloError   string `json:"velo_error,omitempty"`
-	Reason      string `json:"reason"`
-	other       value
-	definitions string
-	needsTime   bool
-	cross       bool
-	model       string
+	Valuer bool `json:"valuer,omitzero"`
+	// NotApplicable tells why an excluded entry has no Velo form.
+	NotApplicable string `json:"not_applicable,omitempty"`
+	modelExpr     string
+	ID            string `json:"id"`
+	Function      string `json:"function"`
+	Line          int    `json:"line"`
+	Rule          string `json:"rule"`
+	Tag           string `json:"tag"`
+	VeloTag       string `json:"velo_tag"`
+	Kind          string `json:"kind"`
+	Value         string `json:"value"`
+	Expected      bool   `json:"expected"`
+	Imported      bool   `json:"imported"`
+	Contract      string `json:"contract,omitempty"`
+	Rejected      bool   `json:"rejected,omitzero"`
+	VeloError     string `json:"velo_error,omitempty"`
+	Reason        string `json:"reason"`
+	other         value
+	definitions   string
+	needsTime     bool
+	cross         bool
+	model         string
 }
 type inventory struct {
 	Version       string   `json:"version"`

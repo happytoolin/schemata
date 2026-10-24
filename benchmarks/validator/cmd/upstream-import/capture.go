@@ -171,6 +171,9 @@ func (i *importer) addCaptured(c capturedCall) {
 	if panicked && !r.Imported && !r.Rejected {
 		r.Reason = c.Reason + ": " + r.Reason
 	}
+	if !r.Imported && !r.Rejected {
+		r.NotApplicable = notApplicable(r.Reason)
+	}
 	i.data.Records = append(i.data.Records, r)
 }
 
@@ -206,6 +209,8 @@ func contractReason(err error) string {
 		{"json:- requires velo:-", `JSON never sets a json:"-" field, but go-playground checks it; Velo requires velo:"-" on it`},
 		{"unsupported field type chan", "Velo models hold JSON data, so Velo rejects channel fields"},
 		{"unsupported field type func", "Velo models hold JSON data, so Velo rejects function fields"},
+		{"unsupported field type complex", "JSON has no complex numbers, so Velo rejects complex fields"},
+		{"any supports only presence rules", "go-playground reads the dynamic type of an any value with reflection; Velo supports only presence rules on any"},
 		{"a rule cannot refer to unexported field", "go-playground cannot read every unexported field; Velo rejects a rule that refers to one"},
 		{"mimetype requires a string and image/*", "go-playground fails every file when the argument has no subtype; Velo accepts only image types that mimetype detects"},
 		{"validateFn needs", "go-playground fails every value when the method is missing or does not return bool or error; Velo rejects the method"},

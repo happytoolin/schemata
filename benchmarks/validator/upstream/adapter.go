@@ -76,6 +76,7 @@ type Record struct {
 	Aliases        map[string]string `json:"aliases,omitzero"`
 	StructLevel    bool              `json:"struct_level,omitzero"`
 	Valuer         bool              `json:"valuer,omitzero"`
+	NotApplicable  string            `json:"not_applicable,omitempty"`
 	ID             string            `json:"id"`
 	Function       string            `json:"function"`
 	Line           int               `json:"line"`

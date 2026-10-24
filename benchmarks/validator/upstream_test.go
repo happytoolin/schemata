@@ -425,6 +425,9 @@ func TestUpstreamInventory(t *testing.T) {
 		if !r.Imported && r.Reason == "" {
 			t.Errorf("excluded case has no reason: %s", r.ID)
 		}
+		if r.NotApplicable != "" && (r.Imported || r.Rejected) {
+			t.Errorf("a case that is not applicable runs: %s", r.ID)
+		}
 	}
 	if inventory.Version != "v10.30.5" {
 		t.Fatal("update the explicit upstream version with the source pin")
