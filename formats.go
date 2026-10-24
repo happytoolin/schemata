@@ -7,7 +7,6 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
-	"uuid"
 )
 
 // The checks in this file match go-playground/validator v10.30.5. They use
@@ -62,11 +61,17 @@ func UUID(s string) bool { return uuidText(s, 0, false, true) }
 // UUID3 accepts a lowercase version 3 UUID of any variant.
 func UUID3(s string) bool { return uuidText(s, '3', false, false) }
 
+// UUID4 accepts a lowercase version 4 UUID with the RFC 4122 variant.
+func UUID4(s string) bool { return uuidText(s, '4', true, false) }
+
 // UUID5 accepts a lowercase version 5 UUID with the RFC 4122 variant.
 func UUID5(s string) bool { return uuidText(s, '5', true, false) }
 
 // UUID3RFC4122 accepts a version 3 UUID of any variant, in either case.
 func UUID3RFC4122(s string) bool { return uuidText(s, '3', false, true) }
+
+// UUID4RFC4122 accepts a version 4 UUID with the RFC 4122 variant, in either case.
+func UUID4RFC4122(s string) bool { return uuidText(s, '4', true, true) }
 
 // UUID5RFC4122 accepts a version 5 UUID with the RFC 4122 variant, in either case.
 func UUID5RFC4122(s string) bool { return uuidText(s, '5', true, true) }
@@ -300,16 +305,6 @@ func degrees(s string, limit int) bool {
 	return value < limit || value == limit && strings.Trim(fraction, "0") == ""
 }
 
-// UUIDv4 accepts only canonical, hyphenated v4 UUIDs with the RFC variant.
-// Hexadecimal digits may use either letter case.
-func UUIDv4(s string) bool {
-	if len(s) != 36 {
-		return false
-	}
-	u, err := uuid.Parse(s)
-	return err == nil && u[6]>>4 == 4 && u[8]&0xc0 == 0x80
-}
-
 // Date accepts exactly YYYY-MM-DD, with Gregorian calendar checks.
 // Years 0000 through 9999 are supported, as in time.Parse(time.DateOnly, s).
 func Date(s string) bool {
@@ -338,3 +333,7 @@ func Date(s string) bool {
 // DateTime follows time.Parse(time.RFC3339, s), including its accepted alternate
 // spellings. It is not an assertion of a JSON Schema format vocabulary.
 func DateTime(s string) bool { _, err := time.Parse(time.RFC3339, s); return err == nil }
+
+// DateTimeLayout reports whether time.Parse(layout, s) succeeds. It allocates
+// when s does not match the layout.
+func DateTimeLayout(s, layout string) bool { _, err := time.Parse(layout, s); return err == nil }

@@ -274,18 +274,10 @@ func translate(tag string, cross bool) (string, error) {
 func translateRule(rule string) (string, error) {
 	name, param, has := strings.Cut(rule, "=")
 	switch name {
-	case "hexadecimal":
-		name = "hex"
-	case "uuid4_rfc4122":
-		name = "uuid4"
 	case "datetime":
-		if param == "2006-01-02" {
-			name = "date"
-			has = false
-		} else if param == "2006-01-02T15:04:05Z07:00" {
-			has = false
-		} else {
-			return "", errors.New("unsupported datetime layout")
+		// Velo reads a datetime rule without a layout as RFC 3339.
+		if !has {
+			return "", errors.New("datetime needs a layout")
 		}
 	case "oneof", "noneof", "oneofci", "noneofci":
 		alternatives, err := oneof(param)

@@ -78,20 +78,20 @@ These rules apply to strings, including non-nil string pointers. The [helper tab
 | Category | Rules |
 |---|---|
 | ASCII and Unicode characters | `ascii_alnum`, `alpha`, `alphanum`, `alphaspace`, `alphanumspace`, `alphaunicode`, `alphanumunicode`, `ascii`, `printascii`, `multibyte` |
-| Text representations | `hex`, `slug`, `number`, `numeric`, `boolean` |
+| Text representations | `hex`, `hexadecimal`, `slug`, `number`, `numeric`, `boolean` |
 | Encodings | `base64`, `base64url`, `base64rawurl`, `base32`, `url_encoded`, `html`, `html_encoded`, `datauri`, `jwt` |
 | Digests and object IDs | `md4`, `md5`, `ripemd128`, `ripemd160`, `tiger128`, `tiger160`, `tiger192`, `sha256`, `sha384`, `sha512`, `mongodb` |
-| Colors | `hexcolor`, `rgb`, `rgba`, `hsl`, `hsla`, `cmyk` |
+| Colors | `hexcolor`, `rgb`, `rgba`, `hsl`, `hsla`, `cmyk`, `iscolor` |
 | Checksums and identifiers | `luhn_checksum`, `credit_card`, `isbn`, `isbn10`, `isbn13`, `issn`, `ssn`, `ein`, `cve`, `urn_rfc2141`, `urn_rfc8141`, `mac`, `cron` |
 | Services and accounts | `origin`, `hostname_port`, `dns_rfc1035_label`, `mongodb_connection_string`, `bic`, `bic_iso_9362_2014`, `eth_addr`, `eth_addr_checksum`, `btc_addr`, `btc_addr_bech32`, `spicedb` |
 | Countries and currencies | `iso3166_1_alpha2`, `iso3166_1_alpha2_eu`, `iso3166_1_alpha3`, `iso3166_1_alpha3_eu`, `iso3166_1_alpha_numeric`, `iso3166_1_alpha_numeric_eu`, `country_code`, `eu_country_code`, `iso3166_2`, `iso4217`, `postcode_iso3166_alpha2`, `postcode_iso3166_alpha2_field`, `timezone` |
 | Case | `lowercase`, `uppercase` |
-| Identifiers and dates | `uuid`, `uuid_rfc4122`, `uuid3`, `uuid3_rfc4122`, `uuid4`, `uuid5`, `uuid5_rfc4122`, `ulid`, `semver`, `json`, `date`, `datetime` |
+| Identifiers and dates | `uuid`, `uuid_rfc4122`, `uuid3`, `uuid3_rfc4122`, `uuid4`, `uuid4_rfc4122`, `uuid5`, `uuid5_rfc4122`, `ulid`, `semver`, `json`, `date`, `datetime`, `datetime=layout` |
 | Addresses | `email`, `url`, `https_url`, `http_url`, `uri`, `hostname`, `hostname_rfc1123`, `fqdn`, `e164`, `ip`, `ipv4`, `ipv6`, `cidr`, `cidrv4`, `cidrv6` |
 | Socket addresses | `ip_addr`, `ip4_addr`, `ip6_addr`, `tcp_addr`, `tcp4_addr`, `tcp6_addr`, `udp_addr`, `udp4_addr`, `udp6_addr`, `unix_addr` |
 | Geography | `latitude`, `longitude` |
 
-`latitude` and `longitude` also apply to integers and floats. They check -90 to 90, or -180 to 180; NaN fails. `port` applies to integers and requires 1 to 65535. `luhn_checksum`, `iso3166_1_alpha_numeric`, `iso3166_1_alpha_numeric_eu`, `country_code`, and `eu_country_code` also apply to integers, and `iso4217_numeric` applies only to integers. `json` also applies to byte slices. go-playground rejects these values in the same way. These rules match go-playground for every string: the format rules from `url` to `longitude`, the encoding, digest, color, checksum, identifier, service, account, country, currency, postcode, time zone, and socket address rules, `alphaspace`, `alphanumspace`, and `multibyte`. `uuid4` and `http_url` keep Velo's own contracts.
+`latitude` and `longitude` also apply to integers and floats. They check -90 to 90, or -180 to 180; NaN fails. `port` applies to integers and requires 1 to 65535. `luhn_checksum`, `iso3166_1_alpha_numeric`, `iso3166_1_alpha_numeric_eu`, `country_code`, and `eu_country_code` also apply to integers, and `iso4217_numeric` applies only to integers. `json` also applies to byte slices. go-playground rejects these values in the same way. These rules match go-playground for every string: the format rules from `url` to `longitude`, the encoding, digest, color, checksum, identifier, service, account, country, currency, postcode, time zone, and socket address rules, `alphaspace`, `alphanumspace`, and `multibyte`. `http_url` keeps Velo's own contract. `datetime` without an argument accepts RFC 3339 text. `datetime=layout` accepts the text that `time.Parse(layout, s)` accepts, as in go-playground.
 
 String matching rules are case-sensitive, except `eq_ignore_case` and `ne_ignore_case`:
 

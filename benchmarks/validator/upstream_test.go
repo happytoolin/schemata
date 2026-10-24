@@ -62,8 +62,6 @@ var upstreamDifferences = map[string]contractDifference{
 	"TestEmail:9636:run-1":                                               {true, "Velo follows net/mail acceptance, which permits this domain spelling."},
 	"TestEmail:9660:run-1":                                               {true, "Velo accepts local email domains through net/mail."},
 	"TestEmail:9675:run-1":                                               {false, "Velo requires the parsed address to equal the input; net/mail rewrites this quoted local part."},
-	"TestHexadecimal:9724:run-1":                                         {false, "Velo hex accepts digits without a 0x or 0X prefix."},
-	"TestHexadecimal:9728:run-1":                                         {false, "Velo hex accepts digits without a 0x or 0X prefix."},
 	"TestHttpUrl:9008:run-13":                                            {false, "Velo forbids URL credentials."},
 	"TestValidateFn:16009:run-1":                                         {true, "Velo skips validateFn for a nil pointer, as it skips nested checks; go-playground rejects nil without an omission directive."},
 	"TestValidateFn:16009:run-2":                                         {true, "Velo skips validateFn for a nil pointer, as it skips nested checks; go-playground rejects nil without an omission directive."},
@@ -128,17 +126,7 @@ func upstreamIssues(dst []velo.Issue, c upstream.Case) []velo.Issue {
 			_, namespace, _ := strings.Cut(failure.Namespace(), ".")
 			path = "/" + pointerParts.Replace(namespace)
 		}
-		rule := failure.Tag()
-		if rule == "hexadecimal" {
-			rule = "hex"
-		}
-		if rule == "uuid4_rfc4122" {
-			rule = "uuid4"
-		}
-		if rule == "datetime" && c.VeloTag == "date" {
-			rule = "date"
-		}
-		dst = append(dst, velo.Issue{Path: path, Rule: rule})
+		dst = append(dst, velo.Issue{Path: path, Rule: failure.Tag()})
 	}
 	return dst
 }

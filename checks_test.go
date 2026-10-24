@@ -23,8 +23,12 @@ func TestChecks(t *testing.T) {
 	}{
 		{"ascii", ASCIIAlnum, []string{"", "User09", strings.Repeat("Ab09", 40)}, []string{"a_b", "é", "A\xff"}},
 		{"hex", Hex, []string{"a", "ABCdef0123", strings.Repeat("ab09", 40)}, []string{"", "g0", "é", "a\xff"}},
+		{"hexadecimal", Hexadecimal, []string{"0", "ff0044", "0xff0044", "0XFF", "0x0"}, []string{"", "0x", "0X", "0xg", "xff", "0x0x"}},
+		{"iscolor", Color, []string{"#fff", "rgb(0,0,0)", "rgba(0,0,0,0.5)", "hsl(0,0%,0%)", "hsla(0,0%,0%,1)", "cmyk(0%,0%,0%,0%)"}, []string{"", "fff", "rgb(256,0,0)", "cmyk(0%,0%,0%)"}},
+		{"datetime=layout", func(s string) bool { return DateTimeLayout(s, "2006-01-02 15:04") }, []string{"2026-10-24 09:30"}, []string{"", "2026-10-24T09:30", "2026-10-24 25:00"}},
 		{"slug", Slug, []string{"a", "go-validator-2"}, []string{"", "-a", "a-", "a--b", "A", "a_b"}},
-		{"uuid", UUIDv4, []string{"550e8400-e29b-41d4-a716-446655440000", "550E8400-E29B-41D4-B716-446655440000"}, []string{"550e8400-e29b-11d4-a716-446655440000", "550e8400-e29b-41d4-c716-446655440000", "{550e8400-e29b-41d4-a716-446655440000}"}},
+		{"uuid4", UUID4, []string{"550e8400-e29b-41d4-a716-446655440000", "550e8400-e29b-41d4-b716-446655440000"}, []string{"550E8400-E29B-41D4-A716-446655440000", "550e8400-e29b-11d4-a716-446655440000", "550e8400-e29b-41d4-c716-446655440000"}},
+		{"uuid4_rfc4122", UUID4RFC4122, []string{"550e8400-e29b-41d4-a716-446655440000", "550E8400-E29B-41D4-B716-446655440000"}, []string{"550e8400-e29b-11d4-a716-446655440000", "550e8400-e29b-41d4-c716-446655440000", "{550e8400-e29b-41d4-a716-446655440000}"}},
 		{"email", Email, []string{"a@example.com", "a@localhost", "用户@example.com"}, []string{"Name <a@example.com>", "a..b@example.com", "a@", "a b@example.com"}},
 		{"url", HTTPURL, []string{"https://example.com/a?q=b#c", "http://localhost:8080", "https://[2001:db8::1]/"}, []string{"/relative", "ftp://example.com", "https://", "https://user@example.com", "https://example.com/%xx"}},
 		{"ipv4", IPv4, []string{"0.0.0.0", "255.255.255.255", "192.0.2.1"}, []string{"01.2.3.4", "256.1.1.1", "::ffff:192.0.2.1"}},

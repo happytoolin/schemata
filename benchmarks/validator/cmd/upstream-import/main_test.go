@@ -12,12 +12,12 @@ func TestTagTranslation(t *testing.T) {
 		tag, want string
 		cross     bool
 	}{
-		{"hexadecimal", "hex", false},
+		{"hexadecimal", "hexadecimal", false},
 		{"oneof='red green' blue", "oneof=red green|blue", false},
 		// go-playground removes every quote, also an unmatched one.
 		{"noneof='red green' blue'", "noneof=red green|blue", false},
 		{"oneofci='unterminated", "oneofci=unterminated", false},
-		{"datetime=2006-01-02", "date", false},
+		{"datetime=2006-01-02", "datetime=2006-01-02", false},
 		{"eqfield", "eqfield=Other", true},
 		{"omitempty,gtcsfield", "omitempty,gtcsfield=Other", true},
 		{"required", "required", true},
@@ -32,7 +32,7 @@ func TestTagTranslation(t *testing.T) {
 			t.Fatalf("%s: %s, %v", test.tag, got, err)
 		}
 	}
-	for _, tag := range []string{"datetime=January", "oneof='a|b' c", "oneof=''", "hexadecimal|rgb", "rgb|oneof=a b"} {
+	for _, tag := range []string{"datetime", "oneof='a|b' c", "oneof=''", "rgb|oneof=a b"} {
 		if _, err := translate(tag, false); err == nil {
 			t.Fatalf("untransferable tag %s", tag)
 		}
@@ -105,7 +105,7 @@ func TestCapturedExclusions(t *testing.T) {
 	for _, c := range []capturedCall{
 		{Method: "Var", Tag: "required", Value: capturedNode{Kind: "complex128", Type: "complex128", Literal: "1"}},
 		{Method: "Var", Tag: "omitempty,future_rule", Value: capturedNode{Kind: "string", Literal: `""`}},
-		{Method: "Var", Tag: "hexadecimal|rgb", Value: capturedNode{Kind: "string", Literal: `"ff"`}},
+		{Method: "Var", Tag: "datetime|rgb", Value: capturedNode{Kind: "string", Literal: `"ff"`}},
 		{Method: "StructPartial", Value: capturedNode{Kind: "struct"}},
 		{Method: "Struct", Value: capturedNode{Kind: "struct", Fields: []capturedField{{Name: "Value", Tag: "future_rule", Value: capturedNode{Kind: "int", Literal: "1"}}}}},
 	} {
