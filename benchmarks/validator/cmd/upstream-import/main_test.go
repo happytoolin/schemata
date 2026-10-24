@@ -418,3 +418,23 @@ func TestCapturedNotApplicable(t *testing.T) {
 		t.Errorf("complex value: %#v", r)
 	}
 }
+
+func TestStableSequences(t *testing.T) {
+	call := func(sequence int, tag, value string) capturedCall {
+		return capturedCall{Function: "TestPostCodeByIso3166Alpha2", Line: 14872, Sequence: sequence, Tag: tag, Value: capturedNode{Literal: value}}
+	}
+	// Two captures in another map order give each input the same number.
+	first := []capturedCall{call(1, "postcode_iso3166_alpha2=VN", `"ABC"`), call(2, "postcode_iso3166_alpha2=GB", `"EC1A 1BB"`), {Function: "Other", Sequence: 1}}
+	second := []capturedCall{call(1, "postcode_iso3166_alpha2=GB", `"EC1A 1BB"`), call(2, "postcode_iso3166_alpha2=VN", `"ABC"`), {Function: "Other", Sequence: 1}}
+	for _, calls := range [][]capturedCall{first, second} {
+		if err := stableSequences(calls); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if first[0].Sequence != 2 || second[1].Sequence != 2 || first[1].Sequence != 1 || second[0].Sequence != 1 || first[2].Sequence != 1 {
+		t.Fatalf("sequences: %v %v", first, second)
+	}
+	if err := stableSequences(nil); err == nil {
+		t.Fatal("a missing map-ordered call passes")
+	}
+}
