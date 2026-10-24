@@ -14,6 +14,7 @@ The generator has these parts:
 | `internal/gen/gen.go` | Select roots and emit the public methods and imports. |
 | `internal/gen/path.go` | Keep literal fields, slice indices, and map key expressions as path parts. Select the paired-index helper for adjacent slice indices. |
 | `internal/gen/walk.go` | Visit fields and slices, handle omission guards, and keep rule order. |
+| `internal/gen/recursive.go` | Emit one helper function for each recursive type and method, and the calls to it. |
 | `internal/gen/rules.go` | Parse tags and select the rule expression. |
 | `internal/gen/comparison.go` | Parse exact bounds and build literal, sibling, and time instant comparisons. |
 | `internal/gen/conditional.go` | Resolve typed field paths and conditional presence. |

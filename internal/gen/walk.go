@@ -7,11 +7,15 @@ import (
 	"strings"
 )
 
-func (g *generator) walkStruct(name, expr string, path pointerPath, stack []string) error {
-	for _, n := range stack {
-		if n == name {
-			return fmt.Errorf("recursive type %s is not supported", name)
+// walkStruct checks the fields of the struct at expr. pointer reports whether
+// expr is a pointer. A type that is already on the stack is recursive, so the
+// generated code calls its helper function instead.
+func (g *generator) walkStruct(name, expr string, pointer bool, path pointerPath, stack []string) error {
+	if slices.Contains(stack, name) {
+		if !pointer {
+			expr = "&" + expr
 		}
+		return g.callHelper(name, expr, path)
 	}
 	m, ok := g.models[name]
 	if !ok {
@@ -63,8 +67,12 @@ func (g *generator) checked(t ast.Expr, stack []string) bool {
 	if !ok {
 		return false
 	}
-	if m.err != nil || slices.Contains(stack, name) {
+	if m.err != nil {
 		return true
+	}
+	// A recursive reference adds no rules that the first visit does not see.
+	if slices.Contains(stack, name) {
+		return false
 	}
 	for _, f := range m.fields {
 		typ, err := g.qualify(f.typ, m)
@@ -104,14 +112,17 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 	k := kind(t)
 	pointer := ""
 	scalarType := t
-	if p, ok := t.(*ast.StarExpr); ok && scalarKind(kind(p.X)) {
-		pointer, k, expr, scalarType = expr, kind(p.X), "(*"+expr+")", p.X
+	// walked is the type whose elements or fields the walk visits. A pointer
+	// to a scalar or a collection applies the rules to the value it points to.
+	walked := t
+	if p, ok := t.(*ast.StarExpr); ok && (scalarKind(kind(p.X)) || collectionKind(kind(p.X))) {
+		pointer, k, expr, scalarType, walked = expr, kind(p.X), "(*"+expr+")", p.X, p.X
 	}
 	scalar := scalarKind(k)
 	basic := g.basicType(scalarType)
 	expr = g.converted(scalarType, expr)
 	if k == "map" {
-		if err := g.mapTypes(t.(*ast.MapType), nil); err != nil {
+		if err := g.mapTypes(walked.(*ast.MapType), nil); err != nil {
 			return err
 		}
 	}
@@ -166,7 +177,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 			integerChecks = nil
 		}
 	}
-	guards := 0
+	guards, pointerGuarded := 0, false
 	// go-playground stops at a failed rule. After isdefault, or required on a
 	// value struct, nested values are visited only when the rule passes.
 	var nestedGuards []string
@@ -198,7 +209,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 			if r.value != "" {
 				return fmt.Errorf("%s takes no argument", r.name)
 			}
-			condition, err := g.omissionCondition(r.name, t, k, expr, pointer)
+			condition, err := g.omissionCondition(r.name, scalarType, k, expr, pointer)
 			if err != nil {
 				return err
 			}
@@ -210,6 +221,8 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 				g.line("if %s {", condition)
 				guards++
 			}
+			// Every omission condition of a pointer tests it for nil.
+			pointerGuarded = pointerGuarded || pointer != ""
 			continue
 		}
 		condition, err := checks.condition(g, r)
@@ -241,20 +254,24 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 		g.line("if %s {", strings.Join(nestedGuards, " && "))
 		guards++
 	}
-	switch t := t.(type) {
+	if pointer != "" && !scalar && !pointerGuarded {
+		g.line("if %s != nil {", pointer)
+		guards++
+	}
+	switch t := walked.(type) {
 	case *ast.StarExpr:
 		if scalar {
 			return nil
 		}
 		n, ok := t.X.(*ast.Ident)
 		if !ok {
-			return fmt.Errorf("only pointers to supported scalars or ordinary structs are supported")
+			return fmt.Errorf("only pointers to supported scalars, collections, or ordinary structs are supported")
 		}
 		if _, ok := g.models[n.Name]; !ok {
-			return fmt.Errorf("only pointers to supported scalars or ordinary structs are supported")
+			return fmt.Errorf("only pointers to supported scalars, collections, or ordinary structs are supported")
 		}
 		g.line("if %s != nil {", expr)
-		if err := g.walkStruct(n.Name, expr, path, stack); err != nil {
+		if err := g.walkStruct(n.Name, expr, true, path, stack); err != nil {
 			return err
 		}
 		g.line("}")
@@ -284,7 +301,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 		return g.walkMap(t, expr, path, after, dived, parent, parentExpr, stack)
 	case *ast.Ident:
 		if !scalar {
-			return g.walkStruct(t.Name, expr, path, stack)
+			return g.walkStruct(t.Name, expr, false, path, stack)
 		}
 	}
 	return nil

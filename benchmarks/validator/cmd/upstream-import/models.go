@@ -24,9 +24,16 @@ type captureBuilder struct {
 // t.TempDir created: the test name with a random number, then 001.
 var testTempDir = regexp.MustCompile(`^"[^"]*/Test[^/"]*/\d{3}/`)
 
+// typeRef stands for the name of a recursive struct type until its
+// definition is complete. Go source never contains the NUL byte.
+func typeRef(goType string) string { return "\x00" + goType + "\x00" }
+
 func (b *captureBuilder) render(n capturedNode) (value, error) {
 	if n.Reason != "" {
 		return value{}, fmt.Errorf("%s: %s", n.Type, n.Reason)
+	}
+	if n.Ref {
+		return value{kind: typeRef(n.Type)}, nil
 	}
 	if n.Named {
 		// go-playground checks the kind of a named type, so a local type with
@@ -161,7 +168,12 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 				}
 			}
 		}
-		return value{name, name + "{" + strings.Join(values, ",") + "}"}, nil
+		// The fields can refer to this type before it has a name.
+		ref := typeRef(n.Type)
+		for i := range b.definitions {
+			b.definitions[i] = strings.ReplaceAll(b.definitions[i], ref, name)
+		}
+		return value{name, strings.ReplaceAll(name+"{"+strings.Join(values, ",")+"}", ref, name)}, nil
 	case "map":
 		b.maps = true
 		if n.Key == nil || n.Element == nil {
