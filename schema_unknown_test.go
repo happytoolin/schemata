@@ -126,6 +126,9 @@ func TestCompatibilityKeywords(t *testing.T) {
 // TestIgnoreUnknownAllocations checks that IgnoreUnknown and the
 // compatibility keywords add no allocations to validation.
 func TestIgnoreUnknownAllocations(t *testing.T) {
+	if raceEnabled {
+		t.Skip("the race detector changes allocation counts")
+	}
 	body := []byte(`{"a":1,"b":[1,2,3],"c":"text"}`)
 	for _, pair := range [][2]string{
 		{`{"properties":{"b":{"items":{"type":"integer"}}},"dependentRequired":{"a":["b"]}}`, `{"properties":{"b":{"items":{"type":"integer"}}},"dependencies":{"a":["b"]},"x-unknown":{"type":"null"}}`},

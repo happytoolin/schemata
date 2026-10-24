@@ -216,6 +216,9 @@ func TestSchemaFormatCompileErrors(t *testing.T) {
 // TestSchemaFormatAllocations checks that an asserted format adds no
 // allocations to CheckJSON.
 func TestSchemaFormatAllocations(t *testing.T) {
+	if raceEnabled {
+		t.Skip("the race detector changes allocation counts")
+	}
 	plain := mustCompile(t, `{"type":"string"}`)
 	for _, tc := range []struct{ format, value string }{
 		{"date-time", "1990-12-31T15:59:60-08:00"},
