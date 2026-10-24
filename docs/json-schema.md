@@ -229,7 +229,16 @@ The [official format tests](#official-test-suite) run with `AssertFormat`.
 
 ## Regular expressions
 
-`pattern` and the names in `patternProperties` use the ECMA-262 dialect with the `u` flag, as the 2020-12 specification recommends. At compile time, Velo translates each pattern to a Go `regexp` (RE2) expression with the same meaning. A pattern that is not valid ECMA-262 causes a compile error. A valid construct that RE2 cannot express also causes a compile error. Velo never runs a pattern with a different meaning.
+`pattern` and the names in `patternProperties` use the `Pattern` grammar of ECMA-262 2025, the 16th edition, with the `u` flag, as the 2020-12 specification recommends. The early errors of the specification apply:
+
+- `\k<x>` needs a group named `x`, and `\2` needs two groups. The group can come after the reference.
+- `{2,1}` and `[b-a]` fail. A class range cannot start or end with a class escape, such as `[\d-z]`.
+- Two groups can have the same name only in different alternatives, as in `(?<x>a)|(?<x>b)`.
+- A group name starts with an `ID_Start` code point, `$`, or `_`. It continues with `ID_Continue` code points, `$`, ZWNJ, or ZWJ. A name can hold `\u` escapes.
+- A modifier group, such as `(?i-m:a)`, needs at least one of `i`, `m`, and `s`, and each can occur once.
+- A `\p{...}` name or value must be in the tables of the specification. The values come from `PropertyValueAliases.txt` of Unicode 17.0.0, the Unicode version of the Go 1.27 `unicode` package.
+
+At compile time, Velo translates each `pattern` to a Go `regexp` (RE2) expression with the same meaning. A pattern that is not valid ECMA-262 causes a compile error. A valid construct that RE2 cannot express also causes a compile error. Velo never runs a pattern with a different meaning.
 
 Patterns are not anchored. Use `^` and `$` to match the full string. `$` does not match before a final newline. Matching time is linear in the input length.
 
@@ -239,8 +248,8 @@ Patterns are not anchored. Use `^` and `$` to match the full string. `$` does no
 | `\d`, `\w`, `\b` and their negations | ASCII only, as in ECMA-262. `\d` does not match `٣`, and `\w` does not match `é`. |
 | `\s`, `\S` | The ECMA-262 white space and line terminator set, which includes U+00A0 and U+FEFF. |
 | Escapes | `\t`, `\n`, `\v`, `\f`, `\r`, `\0`, `\cA` to `\cZ`, `\xHH`, `\uHHHH`, surrogate pairs such as `😀`, `\u{HHHHH}`, and escaped syntax characters. |
-| `\p{...}`, `\P{...}` | A general category by short or long name, such as `L`, `Letter`, `Nd`, or `digit`; `Script=` or `sc=` with a script name; `Any`; `ASCII`. The Unicode tables are those of the Go release that builds the program. |
-| Groups | Capture groups, named groups, and `(?:...)`. Captures do not change whether a pattern matches. |
+| `\p{...}`, `\P{...}` | A general category by short or long name, such as `L`, `Letter`, `Nd`, or `digit`; `Script=` or `sc=` with a script name or alias, such as `Greek` or `Grek`; `Any`; `ASCII`. The Unicode tables are those of the Go release that builds the program. |
+| Groups | Capture groups, named groups, and `(?:...)`. Captures do not change whether a pattern matches. Groups can nest 1000 deep. |
 | Quantifiers | `*`, `+`, `?`, `{n}`, `{n,}`, `{n,m}`, and their lazy forms. A count above 1000 causes a compile error. |
 
 These valid ECMA-262 constructs cause a compile error:
@@ -251,6 +260,12 @@ These valid ECMA-262 constructs cause a compile error:
 - Other binary properties and script extensions, such as `\p{White_Space}` or `\p{scx=Latin}`.
 - `\S`, `\P{Any}`, or `\P{ASCII}` inside a character class.
 - A lone surrogate escape, such as `\uD83D`. A JSON string never holds a lone surrogate after strict parsing.
+- `\p{sc=Unknown}` and `\p{sc=Katakana_Or_Hiragana}`, because Go has no table for them.
+
+[`ecma-regex-corpus.json`](../testdata/ecma-regex-corpus.json) records the result of `new RegExp(pattern, "u")` in Node 25.9.0 (V8 14.1, Unicode 17.0) for 518 patterns. [`ecma-regex-corpus.mjs`](../scripts/ecma-regex-corpus.mjs) writes it. The parser agrees with Node, except in two cases. Velo follows the specification in these cases:
+
+- `a{99999999999999999999,99999999999999999998}` fails, because the first count is larger. V8 caps both counts at 2^31-1 before it compares them.
+- `\p{sc=Hrkt}` and `\p{sc=Katakana_Or_Hiragana}` are valid, because `PropertyValueAliases.txt` lists the value. V8 rejects the value, because no code point has it.
 
 ## Exact numbers and strict input
 
