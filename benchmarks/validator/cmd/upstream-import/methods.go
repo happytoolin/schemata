@@ -42,7 +42,8 @@ func testMethods(fset *token.FileSet, file *ast.File) (map[string]upstreamMethod
 		}
 		key := file.Name.Name + "." + id.Name
 		m := methods[key]
-		ast.Inspect(f.Body, func(n ast.Node) bool {
+		// The signature can also use a package, such as driver.Value.
+		ast.Inspect(f, func(n ast.Node) bool {
 			if s, ok := n.(*ast.SelectorExpr); ok {
 				if x, ok := s.X.(*ast.Ident); ok && packages[x.Name] != "" && !slices.Contains(m.imports, packages[x.Name]) {
 					m.imports = append(m.imports, packages[x.Name])

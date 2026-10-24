@@ -248,7 +248,7 @@ func TestCapturedLegacyRequired(t *testing.T) {
 		{"required", capturedNode{Kind: "ptr", Element: &inner}, false},
 	} {
 		outer := capturedNode{Kind: "struct", Type: "Outer", Fields: []capturedField{{Name: "Value", JSON: "value", Tag: test.tag, Value: test.value}}}
-		if got := legacyRequired(outer, ""); got != test.blocked {
+		if got := legacyRequired(outer, "", nil); got != test.blocked {
 			t.Errorf("%s: legacyRequired=%v", test.tag, got)
 		}
 	}
@@ -365,5 +365,33 @@ func TestCapturedStructLevel(t *testing.T) {
 	}
 	if r := i.data.Records[2]; r.Imported || r.Reason != structCallbackReason {
 		t.Fatalf("call without a port: %#v", r)
+	}
+}
+
+func TestCapturedValuer(t *testing.T) {
+	i := &importer{models: map[string]string{}, methods: map[string]upstreamMethods{
+		"validator.valuer": {source: "func (v VeloMethodReceiver) Value() (driver.Value, error) { return v.Name, nil }\n", imports: []string{"database/sql/driver"}},
+	}}
+	value := capturedNode{Kind: "struct", Type: "validator.valuer", Fields: []capturedField{
+		{Name: "Name", Value: capturedNode{Kind: "string", Type: "string", Literal: `""`}},
+	}}
+	// A valuer is checked by its Value result, so required on it is neither
+	// a var_struct nor a legacy_required case.
+	i.addCaptured(capturedCall{Function: "TestSQLValueValidation", Line: 1, Sequence: 1, Method: "Var", Tag: "required", Valuers: []string{"validator.valuer"}, Value: value})
+	i.addCaptured(capturedCall{Function: "TestSQLValueValidation", Line: 2, Sequence: 1, Method: "Var", Tag: "required", Valuers: []string{"validator.other"}, Value: value})
+	// Without ValidateValuerType, the same upstream type gets another local type.
+	i.addCaptured(capturedCall{Function: "Fixture", Line: 3, Sequence: 1, Method: "Var", Tag: "required", RequiredStruct: true, Value: value})
+	valuer, plain := i.data.Records[0], i.data.Records[2]
+	if !valuer.Imported || !valuer.Valuer || valuer.Contract != "" {
+		t.Fatalf("valuer call: %#v", valuer)
+	}
+	if directives := valuerDirectives(i.valuers); directives != "//velo:valuer "+valuer.Kind+"\n" || !i.imports["database/sql/driver"] {
+		t.Fatalf("valuer directives: %q %v", directives, i.imports)
+	}
+	if r := i.data.Records[1]; r.Imported || !strings.Contains(r.Reason, "no Value method") {
+		t.Fatalf("valuer without a method: %#v", r)
+	}
+	if plain.Kind == valuer.Kind || plain.Valuer || plain.Contract != "var_struct" {
+		t.Fatalf("plain call: %#v", plain)
 	}
 }

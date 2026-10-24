@@ -10,6 +10,7 @@ import (
 	"math"
 	"os"
 	"reflect"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -66,6 +67,9 @@ type veloCapture struct {
 	// Aliases holds the aliases that the test registers, and the built-in
 	// aliases that it replaces.
 	Aliases map[string]string `json:"aliases,omitzero"`
+	// Valuers are the types of the value that the test registers with
+	// ValidateValuerType, so go-playground checks their Value result.
+	Valuers []string `json:"valuers,omitzero"`
 	Value   veloNode  `json:"value"`
 	Other          *veloNode `json:"other,omitempty"`
 	Context        *veloNode `json:"context,omitempty"`
@@ -123,7 +127,9 @@ func veloRecord(v *Validate, fn string, line int, method, tag string, input, oth
 			r.Reason = "upstream call returns InvalidValidationError"
 		}
 	}
-	if len(v.customFuncs) > 0 || len(v.structLevelFuncs) > 0 {
+	var others bool
+	r.Valuers, others = veloCustomTypes(v, reflect.TypeOf(input))
+	if others || len(v.structLevelFuncs) > 0 {
 		r.Reason = "custom type, struct callback, or registered struct rule"
 	}
 	if len(v.validations) != len(bakedInValidators) {
@@ -144,6 +150,45 @@ func veloRecord(v *Validate, fn string, line int, method, tag string, input, oth
 	if (method == "Var" || method == "VarCtx") && r.Reason == "" {
 		veloSplit(v, fn, line, reflect.ValueOf(input), reflect.Value{}, tag, "/value")
 	}
+}
+
+// veloCustomTypes returns the types that t reaches and that have the
+// ValidateValuerType function, and whether t reaches a type with another
+// custom type function.
+func veloCustomTypes(v *Validate, t reflect.Type) (valuers []string, others bool) {
+	if len(v.customFuncs) == 0 || t == nil {
+		return nil, false
+	}
+	seen := map[reflect.Type]bool{}
+	var visit func(reflect.Type)
+	visit = func(t reflect.Type) {
+		if seen[t] {
+			return
+		}
+		seen[t] = true
+		if fn, ok := v.customFuncs[t]; ok {
+			if strings.HasSuffix(runtime.FuncForPC(reflect.ValueOf(fn).Pointer()).Name(), ".ValidateValuerType") {
+				valuers = append(valuers, t.String())
+			} else {
+				others = true
+			}
+			return
+		}
+		switch t.Kind() {
+		case reflect.Pointer, reflect.Slice, reflect.Array:
+			visit(t.Elem())
+		case reflect.Map:
+			visit(t.Key())
+			visit(t.Elem())
+		case reflect.Struct:
+			for i := range t.NumField() {
+				visit(t.Field(i).Type)
+			}
+		}
+	}
+	visit(t)
+	slices.Sort(valuers)
+	return valuers, others
 }
 
 // veloAliases returns the aliases that a test registers, and the built-in
@@ -382,6 +427,9 @@ func veloProject(v *Validate, fn string, line int, x reflect.Value, path string,
 }
 func veloProjectField(v *Validate, fn string, line int, field, parent reflect.Value, tag, path, method, origin string) {
 	r := veloCapture{Function: fn, Line: line, Method: method, Tag: tag, OriginTag: origin, Path: path, RequiredStruct: v.requiredStructEnabled, Private: v.privateFieldValidation, Aliases: veloAliases(v), Value: veloEncode(field, veloTagsOf(v), 0, nil)}
+	if field.IsValid() {
+		r.Valuers, _ = veloCustomTypes(v, field.Type())
+	}
 	defer func() {
 		if recover() != nil {
 			r.Reason = "field assertion needs original struct context or expects a panic"

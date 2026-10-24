@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -22,6 +23,10 @@ type captureBuilder struct {
 	private bool
 	// aliases are the aliases of the capture in Velo syntax.
 	aliases map[string]string
+	// valuerTypes are the upstream types that the capture registers with
+	// ValidateValuerType. valuers are their local types.
+	valuerTypes []string
+	valuers     map[string]bool
 }
 
 // testTempDir matches the start of a quoted path in a directory that
@@ -176,6 +181,9 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 			name = b.prefix + strconv.Itoa(len(b.types))
 			b.types[key] = name
 			b.definitions = append(b.definitions, "type "+name+" struct {"+body+"}\n")
+			if slices.Contains(b.valuerTypes, n.Type) {
+				b.valuers[name] = true
+			}
 			if hasMethods {
 				b.definitions = append(b.definitions, strings.ReplaceAll(methods.source, methodReceiver, name))
 				for _, path := range methods.imports {

@@ -69,6 +69,9 @@ func (g *generator) checked(t ast.Expr, stack []string) bool {
 	case *ast.MapType:
 		return g.checked(t.Key, stack) || g.checked(t.Value, stack)
 	}
+	if g.isValuer(t) {
+		return false
+	}
 	name := kind(t)
 	m, ok := g.models[name]
 	if !ok {
@@ -115,6 +118,17 @@ func kind(t ast.Expr) string {
 	return "unsupported"
 }
 func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule, parent model, parentExpr string, stack []string) error {
+	if g.isValuer(t) {
+		return g.walkValuer(t, expr, path, rules, parent, parentExpr, stack)
+	}
+	if p, ok := t.(*ast.StarExpr); ok && g.isValuer(p.X) {
+		// go-playground reads a pointer to a valuer in another way than the
+		// valuer, so Velo supports it only without checks.
+		if slices.ContainsFunc(rules, func(r rule) bool { return !omissionRule(r.name) }) {
+			return fmt.Errorf("a pointer to valuer %s supports no rules", p.X.(*ast.Ident).Name)
+		}
+		return nil
+	}
 	valueExpr := expr
 	k := kind(t)
 	pointer := ""

@@ -134,6 +134,30 @@ func (b Booking) AppendStructIssues(dst []velo.Issue) []velo.Issue {
 
 Velo's speed and allocation figures cover only Velo's code, not your method. go-playground's `RegisterStructValidationMapRules` has no Velo form: write those rules in the field tags. The [struct-level example](../examples/rules/structlevel.go) shows nested structs, `structonly`, and `nostructlevel`.
 
+## Valuer types
+
+A valuer directive names a type whose `Value` method gives the value that the rules check. It is the Velo form of go-playground's `RegisterCustomTypeFunc` with a function that calls `driver.Valuer`, such as `ValidateValuerType` in the go-playground tests:
+
+```go
+//velo:valuer Nickname
+//velo:valuer sql.NullString
+
+type Account struct {
+	Nickname Nickname       `json:"nickname" velo:"required"`
+	Email    sql.NullString `json:"email"`
+	Phone    string         `json:"phone" velo:"required_without=Email"`
+}
+```
+
+- The type needs the method `Value() (driver.Value, error)` of `database/sql/driver`. Name a type of the package, or an imported type such as `sql.NullString`. The directive applies to every model of the package, and a duplicate or malformed directive fails generation.
+- The generated code calls `Value`. An error or a nil result is absent. A result of a basic type is absent when it is zero, a `time.Time` result when it equals `time.Time{}`, and a `[]byte` result when it is nil. A result of another type, which `driver.Value` does not allow, is present; go-playground reads it with reflection. [`velo.ValuerPresent`](api.md#helper-functions) holds this check.
+- A valuer field, element, or map value supports `required`, `isdefault`, `omitempty`, and the conditional rules. The other rules depend on the dynamic type of the result, so generation fails for them.
+- On an error or a nil result, go-playground fails the first rule unless it is `omitempty` or `isdefault`, and it skips the other rules. Velo does the same. A conditional rule then fails whatever its condition is: `required_without=Email` on a valuer fails on a nil result, also when `Email` is present.
+- A conditional rule on another field can name a valuer field, as `Phone` names `Email` above. The rule reads the presence of the `Value` result. Generation fails for a rule that compares the result with a value, such as `required_if=Email x`, and for a path through a valuer, such as `Email.String`.
+- A pointer to a valuer supports only the omission rules, because go-playground reads it in another way. Generation fails for a valuer type with rules of its own, because go-playground checks only the `Value` result.
+
+Velo's speed and allocation figures cover only Velo's code, not your `Value` method. The [valuer example](../examples/rules/valuer.go) shows a local type and `sql.NullString`.
+
 ## File-system rules
 
 `file`, `filepath`, `dir`, `dirpath`, `uds_exists`, `image`, and `mimetype` apply to strings and read the file system. The [helper table](api.md#helper-functions) defines their acceptance, which matches go-playground. `image` and `mimetype` also read the first 4096 bytes of the file. Each check makes a system call and can allocate. The result depends on the machine and the working directory, and it can change between two calls. Do not use these rules as the only access check before you open a file. Write the tag only when the model must check the local file system.
@@ -235,7 +259,7 @@ Generation fails for unsupported field types, rules, or invalid bounds. The foll
 - Named types over `time.Time`, pointers, functions, channels, or interfaces.
 - Pointers to pointers or to `any`.
 - Recursive types from another package.
-- Custom callbacks other than `validateFn` and `AppendStructIssues`, rule registration, and regex tags.
+- Custom callbacks other than `validateFn`, `AppendStructIssues`, and valuer types, rule registration, and regex tags.
 - JSON `inline`, `unknown`, and quoted-name tags.
 - Dot-imported models.
 
