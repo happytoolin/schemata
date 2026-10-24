@@ -6,6 +6,7 @@ import (
 	json "encoding/json/v2"
 	"flag"
 	"fmt"
+	"io/fs"
 	"maps"
 	"os"
 	"path/filepath"
@@ -31,9 +32,19 @@ type suiteRun struct {
 }
 
 var (
-	requiredSuite = suiteRun{suiteDir + "/*.json", suiteDir + "/unsupported.json", "| File | Tests | Passed | Rejected |", Compile}
-	formatSuite   = suiteRun{suiteDir + "/optional/format/*.json", suiteDir + "/optional/format-unsupported.json", "| Format file | Tests | Passed | Rejected |", CompileOptions{AssertFormat: true}.Compile}
+	requiredSuite = suiteRun{suiteDir + "/*.json", suiteDir + "/unsupported.json", "| File | Tests | Passed | Rejected |", CompileOptions{Loader: suiteLoader}.Compile}
+	formatSuite   = suiteRun{suiteDir + "/optional/format/*.json", suiteDir + "/optional/format-unsupported.json", "| Format file | Tests | Passed | Rejected |", CompileOptions{AssertFormat: true, Loader: suiteLoader}.Compile}
 )
+
+// suiteLoader reads the remote documents of the suite from the remotes
+// directory. The suite serves them at http://localhost:1234/.
+func suiteLoader(uri string) ([]byte, error) {
+	name, ok := strings.CutPrefix(uri, "http://localhost:1234/")
+	if !ok || !fs.ValidPath(name) {
+		return nil, fmt.Errorf("no suite document at %s", uri)
+	}
+	return os.ReadFile(filepath.Join(suiteDir, "remotes", filepath.FromSlash(name)))
+}
 
 type suiteGroup struct {
 	Description string
