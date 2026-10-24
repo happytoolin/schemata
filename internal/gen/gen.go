@@ -55,6 +55,7 @@ type generator struct {
 	durationJSON      bool
 	loader            SourceLoader
 	packages          map[string]*sourcePackage
+	helpers           []helper
 }
 
 // SourceLoader reads active, non-generated source files for an imported package.
@@ -123,8 +124,17 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 				g.line("if limit < 0 { return dst }; start := len(dst)")
 			}
 			g.fail("v == nil", pointerPath{}, "required")
-			if err := g.walkStruct(name, "v", pointerPath{}, nil); err != nil {
+			body := g.out.Len()
+			if err := g.walkStruct(name, "v", true, pointerPath{}, nil); err != nil {
 				return nil, err
+			}
+			// A recursive model has a helper with the same checks, so the
+			// method calls it.
+			if h := (helper{mode, name}); slices.Contains(g.helpers, h) {
+				g.out.Truncate(body)
+				g.returnHelper(h)
+				g.line("}")
+				continue
 			}
 			switch mode {
 			case "Check":
@@ -135,6 +145,12 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 				g.line("return dst")
 			}
 			g.line("}")
+		}
+	}
+	// A helper can add helpers for other recursive types.
+	for i := 0; i < len(g.helpers); i++ {
+		if err := g.emitHelper(g.helpers[i]); err != nil {
+			return nil, err
 		}
 	}
 	var out bytes.Buffer

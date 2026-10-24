@@ -28,6 +28,8 @@ type capturedNode struct {
 	Entries  []capturedEntry `json:"entries"`
 	Reason   string          `json:"reason"`
 	Named    bool            `json:"named"`
+	// Ref marks the type of a struct that an enclosing value already records.
+	Ref bool `json:"ref"`
 }
 type capturedEntry struct {
 	Key   capturedNode `json:"key"`

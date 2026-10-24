@@ -11,13 +11,17 @@ import (
 // a field name, a slice or array of structs compares that field of each
 // element, and a scalar compares its value with that sibling field.
 func (c *ruleContext) unique(g *generator, r rule) (string, error) {
+	collection := c.typ
+	if p, ok := collection.(*ast.StarExpr); ok {
+		collection = p.X
+	}
 	switch {
 	case c.kind == "map" && r.value == "":
-		return mapUnique(c.typ.(*ast.MapType), c.expr)
+		return mapUnique(collection.(*ast.MapType), c.expr)
 	case c.kind != "slice" && c.kind != "array":
 		return c.uniqueSibling(g, r)
 	}
-	element, pointer := c.typ.(*ast.ArrayType).Elt, false
+	element, pointer := collection.(*ast.ArrayType).Elt, false
 	if p, ok := element.(*ast.StarExpr); ok {
 		element, pointer = p.X, true
 	}

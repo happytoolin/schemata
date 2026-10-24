@@ -9,9 +9,18 @@ func omissionRule(name string) bool {
 	return name == "omitempty" || name == "omitzero" || name == "omitnil"
 }
 
+// omissionCondition returns the condition that keeps the later rules active.
+// For a pointer, typ, kind, and expr describe the value that it points to.
 func (g *generator) omissionCondition(rule string, typ ast.Expr, kind, expr, pointer string) (string, error) {
-	if pointer != "" && rule != "omitzero" {
-		return pointer + " != nil", nil
+	if pointer != "" {
+		if rule != "omitzero" {
+			return pointer + " != nil", nil
+		}
+		condition, err := g.omissionCondition(rule, typ, kind, expr, "")
+		if err != nil || condition == "" {
+			return pointer + " != nil", err
+		}
+		return pointer + " != nil && " + condition, nil
 	}
 	// An array is never nil. go-playground skips it when every element is zero.
 	if kind == "array" && rule != "omitnil" {
@@ -45,9 +54,6 @@ func (g *generator) omissionCondition(rule string, typ ast.Expr, kind, expr, poi
 	default:
 		// go-playground skips a value struct when all of its fields are zero.
 		return g.conditionalPresence(typ, expr, nil)
-	}
-	if pointer != "" {
-		condition = pointer + " != nil && " + condition
 	}
 	return condition, nil
 }

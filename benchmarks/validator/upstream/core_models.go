@@ -53,3 +53,22 @@ type Dive struct {
 type EveryRule struct {
 	Value string `json:"value" velo:"len=3,alpha" validate:"len=3,alpha"`
 }
+
+// TreeNode is recursive through a pointer, a slice, and another struct.
+type TreeNode struct {
+	Name     string     `json:"name" velo:"required,max=5" validate:"required,max=5"`
+	Next     *TreeNode  `json:"next"`
+	Children []TreeNode `json:"children" velo:"dive" validate:"dive"`
+	Owner    *TreeOwner `json:"owner"`
+}
+
+type TreeOwner struct {
+	ID   int       `json:"id" velo:"min=1" validate:"min=1"`
+	Root *TreeNode `json:"root"`
+}
+
+type PointerCollections struct {
+	Tags   *[]string       `json:"tags" velo:"required,min=1,dive,max=3" validate:"required,min=1,dive,max=3"`
+	Scores *map[string]int `json:"scores" velo:"omitempty,min=1,dive,min=1" validate:"omitempty,min=1,dive,min=1"`
+	Grid   *[2]int         `json:"grid" velo:"omitempty,dive,max=9" validate:"omitempty,dive,max=9"`
+}

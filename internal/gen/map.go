@@ -31,7 +31,7 @@ func (g *generator) mapValueType(t ast.Expr, stack []string) error {
 		if scalarKind(kind(t.X)) {
 			return nil
 		}
-		if _, ok := t.X.(*ast.Ident); ok {
+		if _, ok := t.X.(*ast.Ident); ok || collectionKind(kind(t.X)) {
 			return g.mapValueType(t.X, stack)
 		}
 	case *ast.Ident:
@@ -42,8 +42,9 @@ func (g *generator) mapValueType(t ast.Expr, stack []string) error {
 		if m.err != nil {
 			return m.err
 		}
+		// The first visit of a recursive type checks its fields.
 		if slices.Contains(stack, t.Name) {
-			return fmt.Errorf("recursive map value type %s", t.Name)
+			return nil
 		}
 		for _, f := range m.fields {
 			typ, err := g.qualify(f.typ, m)

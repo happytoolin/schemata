@@ -50,6 +50,16 @@ var upstreamIssueDifferences = map[string]issueDifference{
 		[]velo.Issue{{Path: "/value", Rule: "required"}},
 		"Velo reports every failed rule after omitnil; go-playground stops at required.",
 	},
+	"TestOmitNilAndRequired:15764:run-1": {
+		[]velo.Issue{{Path: "/Str", Rule: "required"}, {Path: "/Str", Rule: "min"}},
+		[]velo.Issue{{Path: "/Str", Rule: "required"}},
+		"Velo reports every failed rule after omitnil; go-playground stops at required.",
+	},
+	"TestOmitNilAndRequired:15772:run-1": {
+		[]velo.Issue{{Path: "/Inner/Str", Rule: "required"}, {Path: "/Inner/Str", Rule: "min"}},
+		[]velo.Issue{{Path: "/Inner/Str", Rule: "required"}},
+		"Velo reports every failed rule after omitnil; go-playground stops at required.",
+	},
 }
 
 var legacyValidate = func() *playground.Validate {
@@ -362,6 +372,16 @@ func coreCases() []coreCase {
 		{"dive/invalid", &upstream.Dive{Value: []string{"val1", "", "val3"}}, false, "", false},
 		{"multiple_rules/valid", &upstream.EveryRule{Value: "abc"}, true, "", false},
 		{"multiple_rules/invalid", &upstream.EveryRule{Value: "1"}, false, "", true},
+		{"recursive/valid", &upstream.TreeNode{Name: "root", Next: &upstream.TreeNode{Name: "next"},
+			Children: []upstream.TreeNode{{Name: "a", Children: []upstream.TreeNode{{Name: "b"}}}},
+			Owner:    &upstream.TreeOwner{ID: 1, Root: &upstream.TreeNode{Name: "own"}}}, true, "", false},
+		{"recursive/invalid", &upstream.TreeNode{Name: "root", Next: &upstream.TreeNode{Next: &upstream.TreeNode{Name: "toolong"}},
+			Children: []upstream.TreeNode{{Name: "a"}, {Children: []upstream.TreeNode{{Name: "bbbbbb"}}}},
+			Owner:    &upstream.TreeOwner{Root: &upstream.TreeNode{}}}, false, "", false},
+		{"pointer_collections/valid", &upstream.PointerCollections{Tags: &[]string{"a"}, Scores: &map[string]int{"a": 1}, Grid: &[2]int{1, 2}}, true, "", false},
+		{"pointer_collections/nil", &upstream.PointerCollections{}, false, "", false},
+		{"pointer_collections/invalid", &upstream.PointerCollections{Tags: &[]string{}, Scores: &map[string]int{"a": 0}, Grid: &[2]int{1, 10}}, false, "", false},
+		{"pointer_collections/elements", &upstream.PointerCollections{Tags: &[]string{"abcd", "b"}, Scores: &map[string]int{}}, false, "", false},
 	}
 }
 

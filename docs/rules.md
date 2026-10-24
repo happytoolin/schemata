@@ -44,7 +44,7 @@ Nested time paths use ordinary structs and struct pointers, such as `gtcsfield=W
 
 Duration bounds accept Go duration text, such as `min=500ms,max=2h`, or signed integer nanoseconds. Comparisons use exact integer nanoseconds. Sibling duration fields must have the same type. For models with duration checks, `DecodeJSON` selects the standard nanosecond option. Duration JSON values are signed integers without fractions or exponents.
 
-Fixed arrays, such as `[3]uint16`, have a constant length. Length rules compare that length, so the Go compiler evaluates them at build time. An array is present when any element is present. Elements use the conditional presence rules below, so `[2]string{"", ""}` is absent. Pointers to arrays are not supported. `DecodeJSON` requires a JSON array with exactly the array length. Byte arrays, such as `[32]byte`, decode from base64 text, as in `encoding/json/v2`.
+Fixed arrays, such as `[3]uint16`, have a constant length. Length rules compare that length, so the Go compiler evaluates them at build time. An array is present when any element is present. Elements use the conditional presence rules below, so `[2]string{"", ""}` is absent. `DecodeJSON` requires a JSON array with exactly the array length. Byte arrays, such as `[32]byte`, decode from base64 text, as in `encoding/json/v2`.
 
 String length rules count Unicode code points and reject invalid UTF-8. They do not count displayed characters or normalize text. Length arguments must be nonnegative integers. All bounds are literal values.
 
@@ -136,6 +136,10 @@ Nested ordinary value structs are visited unless an omission control, a failed `
 
 For example, `velo:"min=1,max=8,unique,dive,oneof=go|api|simd"` checks the slice length and uniqueness, then checks each string against the alternatives.
 
+Pointers to slices, arrays, and maps follow the scalar pointer rules. A nil pointer skips the value rules and `dive`, and `required` checks only that the pointer is non-nil. Other rules check the value that the pointer points to. For example, a `*[]string` with `velo:"required,min=1,dive,max=3"` rejects nil and `&[]string{}`, and checks each element of a non-empty slice.
+
+A model can refer to its own type, directly or through other types, with a pointer, a slice, an array, or a map. The generator writes one helper function for each recursive type and method. For example, `type Node struct { Name string; Children []Node }` checks every level of the tree. `Validate` and `AppendIssues` build the issue path prefix for each nested level, so they allocate once for each nested value. `Check` does not allocate. A recursive type from another package causes a generation error.
+
 ## Embedded structs
 
 An embedded struct without a JSON name follows `encoding/json/v2`: JSON promotes its members into the parent object. Their issue paths use the parent path. For example, `type Create struct { Entity; Title string }` reports a missing `Entity.ID` at `/id`, not `/Entity/id`. An embedded struct with a JSON name, such as ``Point `json:"origin"` ``, stays a nested object at `/origin`.
@@ -162,14 +166,15 @@ Maps with `any` values support container checks, conditional presence, omission 
 
 ## Supported models and limits
 
-The generator supports ordinary structs, embedded structs, the scalar and time types listed above, slices, fixed arrays, maps in the scope above, and pointers to scalars or structs. Nested models can be in the current package or an imported package. Imported rules are expanded into the caller's generated code. Imported models need no generated methods, and the generator does not write into dependencies. Regenerate callers when imported models or tags change.
+The generator supports ordinary structs, embedded structs, the scalar and time types listed above, slices, fixed arrays, maps in the scope above, recursive models, and pointers to scalars, structs, slices, arrays, or maps. Nested models can be in the current package or an imported package. Imported rules are expanded into the caller's generated code. Imported models need no generated methods, and the generator does not write into dependencies. Regenerate callers when imported models or tags change.
 
-Generation fails for unsupported field types, rules, invalid bounds, or recursive models. The following features are not supported:
+Generation fails for unsupported field types, rules, or invalid bounds. The following features are not supported:
 
 - Generic types, including embedded generic types.
 - Embedded types other than structs, unless the field has a JSON name.
 - Named types over `time.Time`, pointers, functions, channels, or interfaces.
-- Pointers to pointers, slices, arrays, or maps.
+- Pointers to pointers or to `any`.
+- Recursive types from another package.
 - Custom callbacks other than `validateFn`, rule registration, and regex tags.
 - JSON `inline`, `unknown`, and quoted-name tags.
 - Dot-imported models.

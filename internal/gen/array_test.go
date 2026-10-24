@@ -28,7 +28,6 @@ func TestArrayGenerationErrors(t *testing.T) {
 		"type Input struct { N [3]int `velo:\"dive=1\"` }",
 		"type Item struct { Name string `velo:\"required\"` }; type Input struct { N [3]Item }",
 		"type Item struct { Name string `velo:\"required\"` }; type Input struct { N [2][]Item }",
-		"type Input struct { N *[3]int }",
 		"type Input struct { N [2]any `velo:\"required\"` }",
 		"type Input struct { N [2]any `velo:\"omitempty\"` }",
 		"type Input struct { A [3]int; B string `velo:\"required_if=A nil\"` }",

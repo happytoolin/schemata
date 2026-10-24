@@ -30,6 +30,8 @@ type veloNode struct {
 	Entries  []veloEntry `json:"entries,omitempty"`
 	Reason   string      `json:"reason,omitempty"`
 	Named    bool        `json:"named,omitempty"`
+	// Ref marks the type of a struct that an enclosing value already records.
+	Ref bool `json:"ref,omitzero"`
 }
 type veloEntry struct {
 	Key   veloNode `json:"key"`
@@ -102,9 +104,9 @@ func TestMain(m *testing.M) {
 
 func veloRecord(v *Validate, fn string, line int, method, tag string, input, other any, err error, panicked bool) {
 	r := veloCapture{Function: fn, Line: line, Method: method, Tag: tag, Expected: err == nil && !panicked, RequiredStruct: v.requiredStructEnabled}
-	r.Value = veloEncode(reflect.ValueOf(input), v.tagName, 0)
+	r.Value = veloEncode(reflect.ValueOf(input), v.tagName, 0, nil)
 	if strings.Contains(method, "WithValue") {
-		n := veloEncode(reflect.ValueOf(other), v.tagName, 0)
+		n := veloEncode(reflect.ValueOf(other), v.tagName, 0, nil)
 		r.Other = &n
 	}
 	if panicked {
@@ -142,7 +144,16 @@ func veloRecord(v *Validate, fn string, line int, method, tag string, input, oth
 	}
 }
 
-func veloEncode(v reflect.Value, tagName string, depth int) veloNode {
+// veloTemplate encodes the zero value of t to record its type. A struct type
+// that the path already encodes becomes a reference, so a recursive type ends.
+func veloTemplate(t reflect.Type, tagName string, depth int, stack []reflect.Type) veloNode {
+	if t.Kind() == reflect.Struct && slices.Contains(stack, t) {
+		return veloNode{Kind: "struct", Type: t.String(), Ref: true}
+	}
+	return veloEncode(reflect.Zero(t), tagName, depth, stack)
+}
+
+func veloEncode(v reflect.Value, tagName string, depth int, stack []reflect.Type) veloNode {
 	if !v.IsValid() {
 		return veloNode{Kind: "invalid", Reason: "untyped nil"}
 	}
@@ -178,7 +189,7 @@ func veloEncode(v reflect.Value, tagName string, depth int) veloNode {
 			n.Reason = "nil interface"
 			return n
 		}
-		return veloEncode(v.Elem(), tagName, depth+1)
+		return veloEncode(v.Elem(), tagName, depth+1, stack)
 	case reflect.String:
 		n.Literal = strconv.Quote(v.String())
 	case reflect.Bool:
@@ -196,26 +207,25 @@ func veloEncode(v reflect.Value, tagName string, depth int) veloNode {
 		}
 	case reflect.Pointer:
 		n.Nil = v.IsNil()
-		child := reflect.Zero(t.Elem())
+		e := veloTemplate(t.Elem(), tagName, depth+1, stack)
 		if !n.Nil {
-			child = v.Elem()
+			e = veloEncode(v.Elem(), tagName, depth+1, stack)
 		}
-		e := veloEncode(child, tagName, depth+1)
 		n.Element = &e
 	case reflect.Slice, reflect.Array:
 		n.Nil = t.Kind() == reflect.Slice && v.IsNil()
-		e := veloEncode(reflect.Zero(t.Elem()), tagName, depth+1)
+		e := veloTemplate(t.Elem(), tagName, depth+1, stack)
 		n.Element = &e
 		for i := range v.Len() {
-			n.Elements = append(n.Elements, veloEncode(v.Index(i), tagName, depth+1))
+			n.Elements = append(n.Elements, veloEncode(v.Index(i), tagName, depth+1, stack))
 		}
 	case reflect.Map:
 		n.Nil = v.IsNil()
-		key := veloEncode(reflect.Zero(t.Key()), tagName, depth+1)
-		value := veloEncode(reflect.Zero(t.Elem()), tagName, depth+1)
+		key := veloTemplate(t.Key(), tagName, depth+1, stack)
+		value := veloTemplate(t.Elem(), tagName, depth+1, stack)
 		n.Key, n.Element = &key, &value
 		for iterator := v.MapRange(); iterator.Next(); {
-			n.Entries = append(n.Entries, veloEntry{Key: veloEncode(iterator.Key(), tagName, depth+1), Value: veloEncode(iterator.Value(), tagName, depth+1)})
+			n.Entries = append(n.Entries, veloEntry{Key: veloEncode(iterator.Key(), tagName, depth+1, stack), Value: veloEncode(iterator.Value(), tagName, depth+1, stack)})
 		}
 		slices.SortFunc(n.Entries, func(a, b veloEntry) int {
 			left, _ := json.Marshal(a)
@@ -227,13 +237,14 @@ func veloEncode(v reflect.Value, tagName string, depth int) veloNode {
 			n.Reason = "external struct type"
 			return n
 		}
+		stack = append(stack, t)
 		for i := range t.NumField() {
 			f := t.Field(i)
 			if f.PkgPath != "" && f.Anonymous {
 				n.Reason = "unexported embedded field"
 				continue
 			}
-			n.Fields = append(n.Fields, veloField{Name: f.Name, JSON: f.Tag.Get("json"), Tag: f.Tag.Get(tagName), Value: veloEncode(v.Field(i), tagName, depth+1), Embedded: f.Anonymous, Unexported: f.PkgPath != ""})
+			n.Fields = append(n.Fields, veloField{Name: f.Name, JSON: f.Tag.Get("json"), Tag: f.Tag.Get(tagName), Value: veloEncode(v.Field(i), tagName, depth+1, stack), Embedded: f.Anonymous, Unexported: f.PkgPath != ""})
 		}
 	case reflect.Chan, reflect.Func:
 		// Velo rejects these types, so only the nil state is needed.
@@ -332,7 +343,7 @@ func veloProject(v *Validate, fn string, line int, x reflect.Value, path string,
 	}
 }
 func veloProjectField(v *Validate, fn string, line int, field, parent reflect.Value, tag, path, method, origin string) {
-	r := veloCapture{Function: fn, Line: line, Method: method, Tag: tag, OriginTag: origin, Path: path, RequiredStruct: v.requiredStructEnabled, Value: veloEncode(field, v.tagName, 0)}
+	r := veloCapture{Function: fn, Line: line, Method: method, Tag: tag, OriginTag: origin, Path: path, RequiredStruct: v.requiredStructEnabled, Value: veloEncode(field, v.tagName, 0, nil)}
 	defer func() {
 		if recover() != nil {
 			r.Reason = "field assertion needs original struct context or expects a panic"
@@ -362,7 +373,7 @@ func veloProjectField(v *Validate, fn string, line int, field, parent reflect.Va
 			value := parent.FieldByIndex(f.Index)
 			fields = append(fields, reflect.StructField{Name: root, Type: f.Type, Tag: reflect.StructTag(fmt.Sprintf("%s:%q", v.tagName, "-"))})
 			values = append(values, value)
-			encoded := veloContextNode(veloEncode(value, v.tagName, 0), root, tag)
+			encoded := veloContextNode(veloEncode(value, v.tagName, 0, nil), root, tag)
 			node.Fields = append(node.Fields, veloField{Name: root, JSON: "context_" + root, Tag: "-", KeepType: true, Value: encoded})
 		}
 		target := "VeloCapturedValue"
@@ -393,7 +404,7 @@ func veloProjectField(v *Validate, fn string, line int, field, parent reflect.Va
 			r.Reason = "sibling field is not transferable"
 			return
 		default:
-			n := veloEncode(other, v.tagName, 0)
+			n := veloEncode(other, v.tagName, 0, nil)
 			r.Other = &n
 			r.Tag = name
 			err = v.VarWithValue(field.Interface(), other.Interface(), name)
