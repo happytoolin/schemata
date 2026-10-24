@@ -408,7 +408,8 @@ const draft6URI = "http://json-schema.org/draft-06/schema"
 // TestDraft6 checks the keywords and formats that draft 6 does not have. The
 // other rules are the draft 7 rules.
 func TestDraft6(t *testing.T) {
-	assertDraftKeywords(t, draft6)
+	// Velo also accepts the draft 7 $comment.
+	assertDraftKeywords(t, draft6, "$comment")
 	opts := CompileOptions{DefaultDialect: draft6URI}
 	cases := []struct {
 		schema string
@@ -437,7 +438,12 @@ func TestDraft6(t *testing.T) {
 	}
 	assertJSONModes(t, s, []byte(`"("`), false)
 
-	for _, schema := range []string{`{"$comment":"x"}`, `{"if":true}`, `{"readOnly":true}`, `{"contentMediaType":"text/plain"}`, `{"format":"date"}`, `{"format":"idn-email"}`} {
+	for _, uri := range []string{draft6URI, draft4URI} {
+		if _, err := (CompileOptions{DefaultDialect: uri}).Compile([]byte(`{"$comment":"x"}`)); err != nil {
+			t.Errorf("$comment in %s: %v", uri, err)
+		}
+	}
+	for _, schema := range []string{`{"if":true}`, `{"readOnly":true}`, `{"contentMediaType":"text/plain"}`, `{"format":"date"}`, `{"format":"idn-email"}`} {
 		if _, err := opts.Compile([]byte(schema)); err == nil {
 			t.Errorf("%s compiled", schema)
 		}
@@ -461,8 +467,8 @@ var draft4Options = CompileOptions{DefaultDialect: draft4URI}
 
 func TestDraft4(t *testing.T) {
 	// The draft 4 meta-schema has no $ref property. JSON Reference defines
-	// $ref.
-	assertDraftKeywords(t, draft4, "$ref")
+	// $ref. Velo also accepts the draft 7 $comment.
+	assertDraftKeywords(t, draft4, "$ref", "$comment")
 	cases := []struct {
 		schema string
 		body   string
