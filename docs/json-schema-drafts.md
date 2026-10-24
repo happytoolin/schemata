@@ -1,6 +1,6 @@
 # Earlier JSON Schema drafts
 
-`velo.Compile` also accepts schemas of drafts 2019-09, 7, and 6. This page lists the differences from the 2020-12 rules in [JSON Schema](json-schema.md). Each draft compiles to the same internal schema nodes. Validation therefore uses the same code, the same result modes, and the same issue order for each draft. An issue uses the keyword of the schema as its rule, such as `additionalItems`. Draft 3 and other drafts cause a compile error.
+`velo.Compile` also accepts schemas of drafts 2019-09, 7, 6, and 4. This page lists the differences from the 2020-12 rules in [JSON Schema](json-schema.md). Each draft compiles to the same internal schema nodes. Validation therefore uses the same code, the same result modes, and the same issue order for each draft. An issue uses the keyword of the schema as its rule, such as `additionalItems`. Draft 3 and other drafts cause a compile error.
 
 ## Select the draft
 
@@ -12,8 +12,9 @@
 | 2019-09 | `https://json-schema.org/draft/2019-09/schema` |
 | 7 | `http://json-schema.org/draft-07/schema` |
 | 6 | `http://json-schema.org/draft-06/schema` |
+| 4 | `http://json-schema.org/draft-04/schema` |
 
-An empty fragment, as in `https://json-schema.org/draft/2019-09/schema#`, is allowed. For drafts 7 and 6, the `https` form of the URI is also allowed, because many schemas use it. Another URI names a custom meta-schema. See [Meta-schemas and vocabularies](json-schema.md#meta-schemas-and-vocabularies).
+An empty fragment, as in `https://json-schema.org/draft/2019-09/schema#`, is allowed. For drafts 7, 6, and 4, the `https` form of the URI is also allowed, because many schemas use it. Another URI names a custom meta-schema. See [Meta-schemas and vocabularies](json-schema.md#meta-schemas-and-vocabularies).
 
 A document without `$schema` uses `CompileOptions.DefaultDialect`. The empty string means 2020-12. The option applies to the root, to each document that the Loader returns, and to each custom meta-schema without `$schema`. Another URI than the URIs in the table causes a compile error.
 
@@ -76,13 +77,30 @@ Draft 6 has the draft 7 rules, with these differences:
 
 Velo embeds the draft 6 meta-schema. A reference to `http://json-schema.org/draft-06/schema` works without a Loader.
 
+## Draft 4
+
+Draft 4 has the draft 6 rules, with these differences:
+
+| Keyword | Behavior |
+|---|---|
+| `id` | It works as `$id` in draft 6. `$id` is an unknown keyword. |
+| `exclusiveMaximum`, `exclusiveMinimum` | A boolean. `true` makes `maximum` or `minimum` in the same schema exclusive. `maximum` or `minimum` must be in the same schema, as the draft 4 meta-schema requires. An issue uses the rule `maximum` or `minimum`. |
+| `type` | `integer` accepts only a number without a fraction or exponent part, as the draft 4 core specification says. `1.0` and `1e2` are not integers. |
+| `maxLength`, `minLength`, `maxItems`, `minItems`, `maxProperties`, `minProperties` | A number without a fraction or exponent part, as the draft 4 meta-schema requires. |
+| `required`, the arrays of `dependencies` | Nonempty arrays, as the draft 4 meta-schema requires. |
+| Boolean schemas | Only `additionalItems` and `additionalProperties` accept `true` or `false`. Each other schema must be an object, also the root. |
+| `const`, `contains`, `propertyNames`, `examples` | Unknown keywords. Draft 6 adds them. They cause a compile error, unless `IgnoreUnknown` is true. |
+| `format` | 7 format names: `date-time`, `email`, `hostname`, `ipv4`, `ipv6`, `uri`, and `regex`. The draft 4 meta-schema uses `regex` for `pattern`. |
+
+Velo embeds the draft 4 meta-schema. A reference to `http://json-schema.org/draft-04/schema` works without a Loader. The draft 4 meta-schema has no `$ref` property. `$ref` comes from JSON Reference, and it works as in draft 6.
+
 ## Issue order
 
 The [issue order](json-schema.md#issues-and-order) of 2020-12 applies, with these additions:
 
 - Step 1 applies `$recursiveRef` as `$dynamicRef`.
 - Step 3 gives an item its schema in the array form of `items`, or else the `additionalItems` schema. When `additionalItems` is `false`, each extra item reports `additionalItems` at the item path.
-- In drafts 7 and 6, a schema with `$ref` applies only the `$ref` target.
+- In drafts 7, 6, and 4, a schema with `$ref` applies only the `$ref` target.
 
 ## Deliberate rejections
 
@@ -92,7 +110,7 @@ Velo never compiles a schema and then gives a wrong result. When the specificati
 - `"$recursiveAnchor": true` outside the root of a resource. Only the root can be the target of `"$recursiveRef": "#"`, and the specification does not say how such an anchor changes the dynamic scope.
 - `$recursiveRef` together with `$ref` in one schema, as for `$dynamicRef`.
 - In one document, an embedded resource with another dialect than the document root.
-- In drafts 7 and 6, a `$id` with a fragment that is not a plain name, such as `"#/definitions/a"`, or a `$id` with a fragment and other URI parts, such as `"other.json#foo"`. These drafts define only the plain-name form.
+- In drafts 7, 6, and 4, a `$id` or `id` with a fragment that is not a plain name, such as `"#/definitions/a"`, or a `$id` with a fragment and other URI parts, such as `"other.json#foo"`. These drafts define only the plain-name form.
 
 ## Official test suite results
 
@@ -100,7 +118,7 @@ Velo runs the required, optional, and format files of each draft of the [JSON Sc
 
 The runs leave out `draft7/optional/content.json`. It expects assertions from `contentMediaType` and `contentEncoding`, and Velo does not assert content in any draft.
 
-Some draft 6 test schemas use `$comment`. Draft 7 adds this keyword, so in draft 6 it is an unknown keyword. The required draft 6 run does not set `IgnoreUnknown`, so it rejects these groups.
+Some draft 6 and draft 4 test schemas use `$comment`. Draft 7 adds this keyword, so in these drafts it is an unknown keyword. The required runs do not set `IgnoreUnknown`, so they reject these groups.
 
 ### Draft 2019-09
 
@@ -336,3 +354,60 @@ Some draft 6 test schemas use `$comment`. Draft 7 adds this keyword, so in draft
 | `uri-template.json` | 48 | 48 | 0 |
 | `uri.json` | 48 | 48 | 0 |
 | **Total** | 417 | 417 | 0 |
+
+### Draft 4
+
+| draft4 file | Tests | Passed | Rejected |
+|---|---:|---:|---:|
+| `additionalItems.json` | 17 | 17 | 0 |
+| `additionalProperties.json` | 16 | 16 | 0 |
+| `allOf.json` | 27 | 27 | 0 |
+| `anyOf.json` | 15 | 15 | 0 |
+| `default.json` | 7 | 7 | 0 |
+| `definitions.json` | 2 | 2 | 0 |
+| `dependencies.json` | 29 | 29 | 0 |
+| `enum.json` | 49 | 45 | 4 |
+| `format.json` | 36 | 36 | 0 |
+| `infinite-loop-detection.json` | 2 | 2 | 0 |
+| `items.json` | 21 | 21 | 0 |
+| `maxItems.json` | 4 | 4 | 0 |
+| `maxLength.json` | 5 | 5 | 0 |
+| `maxProperties.json` | 8 | 8 | 0 |
+| `maximum.json` | 14 | 14 | 0 |
+| `minItems.json` | 4 | 4 | 0 |
+| `minLength.json` | 5 | 5 | 0 |
+| `minProperties.json` | 8 | 8 | 0 |
+| `minimum.json` | 17 | 17 | 0 |
+| `multipleOf.json` | 11 | 11 | 0 |
+| `not.json` | 20 | 20 | 0 |
+| `oneOf.json` | 23 | 23 | 0 |
+| `pattern.json` | 9 | 9 | 0 |
+| `patternProperties.json` | 18 | 18 | 0 |
+| `properties.json` | 24 | 24 | 0 |
+| `ref.json` | 45 | 43 | 2 |
+| `refRemote.json` | 17 | 17 | 0 |
+| `required.json` | 17 | 17 | 0 |
+| `type.json` | 79 | 79 | 0 |
+| `uniqueItems.json` | 69 | 69 | 0 |
+| **Total** | 618 | 612 | 6 |
+
+| draft4 optional file | Tests | Passed | Rejected |
+|---|---:|---:|---:|
+| `bignum.json` | 9 | 9 | 0 |
+| `ecmascript-regex.json` | 74 | 74 | 0 |
+| `float-overflow.json` | 1 | 1 | 0 |
+| `id.json` | 3 | 3 | 0 |
+| `non-bmp-regex.json` | 12 | 12 | 0 |
+| `zeroTerminatedFloats.json` | 1 | 1 | 0 |
+| **Total** | 100 | 100 | 0 |
+
+| draft4 format file | Tests | Passed | Rejected |
+|---|---:|---:|---:|
+| `date-time.json` | 43 | 43 | 0 |
+| `email.json` | 71 | 71 | 0 |
+| `hostname.json` | 33 | 33 | 0 |
+| `ipv4.json` | 41 | 41 | 0 |
+| `ipv6.json` | 51 | 51 | 0 |
+| `unknown.json` | 7 | 7 | 0 |
+| `uri.json` | 48 | 48 | 0 |
+| **Total** | 294 | 294 | 0 |

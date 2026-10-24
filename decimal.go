@@ -18,6 +18,10 @@ type decimal struct {
 	large  *big.Int
 }
 
+// wholeInteger reports whether the JSON number s has no fraction or exponent
+// part. Draft 4 defines an integer this way.
+func wholeInteger(s string) bool { return !strings.ContainsAny(s, ".eE") }
+
 func parseDecimal(s string) decimal {
 	var n decimal
 	n.neg = s[0] == '-'

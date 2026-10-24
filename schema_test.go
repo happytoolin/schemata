@@ -323,6 +323,7 @@ func FuzzCompile(f *testing.F) {
 	f.Add([]byte(`{"$schema":"https://json-schema.org/draft/2019-09/schema","$id":"http://e.com/s","$recursiveAnchor":true,"$ref":"t","$defs":{"t":{"$id":"t","$recursiveAnchor":true,"properties":{"x":{"$recursiveRef":"#"}}}}}`))
 	f.Add([]byte(`{"$schema":"http://json-schema.org/draft-07/schema#","$id":"http://e.com/s","$ref":"#a","type":"string","definitions":{"a":{"$id":"#a","dependencies":{"x":["y"],"z":{"$ref":"#"}}}}}`))
 	f.Add([]byte(`{"$schema":"http://json-schema.org/draft-06/schema#","propertyNames":{"$ref":"#/definitions/a"},"definitions":{"a":{"$id":"#a","const":"x"}},"examples":[1],"contains":true}`))
+	f.Add([]byte(`{"$schema":"http://json-schema.org/draft-04/schema#","id":"http://e.com/s","type":["integer","object"],"maximum":3,"exclusiveMaximum":true,"additionalProperties":false,"properties":{"a":{"$ref":"#b"}},"definitions":{"b":{"id":"#b","minimum":0,"exclusiveMinimum":false}}}`))
 	f.Fuzz(func(t *testing.T, raw []byte) {
 		s, err := Compile(raw)
 		asserted, assertErr := CompileOptions{AssertFormat: true}.Compile(raw)

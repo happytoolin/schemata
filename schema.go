@@ -34,6 +34,7 @@ type schemaNode struct {
 	not         *schemaNode
 	types       uint8
 	reject      bool
+	wholeInt    bool           // Draft 4: an integer has no fraction or exponent part.
 	values      []schemaValues // const, then enum.
 	containers  bool           // values has object or array alternatives.
 	bounds      []schemaBound

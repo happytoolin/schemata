@@ -105,7 +105,7 @@ Output:
 true
 ```
 
-Compile once at startup, and share the immutable `Schema` across requests and goroutines. Velo supports a [defined subset of JSON Schema 2020-12](docs/json-schema.md). By default, compilation rejects every unsupported keyword. `CompileOptions.IgnoreUnknown` ignores unknown keywords, as the specification says. Velo also accepts [schemas of drafts 2019-09, 7, and 6](docs/json-schema-drafts.md), and `$schema` selects the draft.
+Compile once at startup, and share the immutable `Schema` across requests and goroutines. Velo supports a [defined subset of JSON Schema 2020-12](docs/json-schema.md). By default, compilation rejects every unsupported keyword. `CompileOptions.IgnoreUnknown` ignores unknown keywords, as the specification says. Velo also accepts [schemas of drafts 2019-09, 7, 6, and 4](docs/json-schema-drafts.md), and `$schema` selects the draft.
 
 ## Choose a result
 
@@ -129,7 +129,7 @@ All result modes accept the same values and report the same first issue. Each is
 | [Guide](docs/guide.md) | Installation, first programs, optional fields, HTTP requests, and presence semantics. |
 | [Struct rules](docs/rules.md) | Every supported tag, its types, and its empty-value behavior. |
 | [JSON Schema](docs/json-schema.md) | The supported keywords, references, exact numbers, and issue order. |
-| [Earlier JSON Schema drafts](docs/json-schema-drafts.md) | The differences of drafts 2019-09, 7, and 6, and their test suite results. |
+| [Earlier JSON Schema drafts](docs/json-schema-drafts.md) | The differences of drafts 2019-09, 7, 6, and 4, and their test suite results. |
 | [API reference](docs/api.md) | Generated methods, compiled schemas, issues, limits, and helper functions. |
 | [Generator](docs/generator.md) | Model discovery, `velogen` flags, strict JSON decoding, and CI checks. |
 | [Architecture](docs/architecture.md) | How the generator, the schema runtime, and the upstream comparison fit together. |

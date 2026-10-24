@@ -14,7 +14,7 @@ import (
 
 // schemaPassive lists the keywords that add no assertion of their own: the
 // reference, definitions, and annotations.
-var schemaPassive = map[string]bool{"$ref": true, "$dynamicRef": true, "$recursiveRef": true, "$recursiveAnchor": true, "$defs": true, "definitions": true, "$id": true, "$anchor": true, "$dynamicAnchor": true, "$schema": true, "$comment": true, "title": true, "description": true, "default": true, "examples": true, "deprecated": true, "readOnly": true, "writeOnly": true, "format": true, "contentEncoding": true, "contentMediaType": true, "contentSchema": true}
+var schemaPassive = map[string]bool{"id": true, "$ref": true, "$dynamicRef": true, "$recursiveRef": true, "$recursiveAnchor": true, "$defs": true, "definitions": true, "$id": true, "$anchor": true, "$dynamicAnchor": true, "$schema": true, "$comment": true, "title": true, "description": true, "default": true, "examples": true, "deprecated": true, "readOnly": true, "writeOnly": true, "format": true, "contentEncoding": true, "contentMediaType": true, "contentSchema": true}
 
 // schemaFormats lists the format names that the 2020-12 and 2019-09
 // specifications define.
@@ -38,6 +38,7 @@ type schemaCompiler struct {
 	dialect      string                 // $schema of that document.
 	draft        *schemaDraft           // Draft of that dialect.
 	vocab        schemaVocab            // Vocabularies of that dialect.
+	boolean      bool                   // The next schema can be a boolean before draft 6.
 
 	// detached holds the keyword values that compileNode does not compile
 	// as schemas, by path, when ignore is true.
@@ -80,10 +81,17 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 		return bad("invalid JSON")
 	}
 	raw = bytes.Trim(raw, " \t\r\n")
+	// Before draft 6, a boolean is a schema only in additionalItems and
+	// additionalProperties. Their cases set c.boolean for this call only.
+	boolean := c.boolean
+	c.boolean = false
 	n := new(schemaNode)
 	c.nodes[path] = n
 	c.resourceOf[n] = c.base.String()
 	if bytes.Equal(raw, []byte("true")) || bytes.Equal(raw, []byte("false")) {
+		if c.draft.version < 6 && !boolean {
+			return bad("expected an object schema")
+		}
 		n.reject = raw[0] == 'f'
 		return n, nil
 	}
@@ -106,18 +114,19 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 	// still reference targets.
 	_, oldRef := fields["$ref"]
 	oldRef = oldRef && c.draft.version < 2019
-	if value, ok := fields["$id"]; ok && oldRef {
+	idKey := c.draft.idKeyword()
+	if value, ok := fields[idKey]; ok && oldRef {
 		var id string
 		if value.Kind() != '"' || json.Unmarshal(value, &id) != nil {
-			return nil, fmt.Errorf("schema %s/$id: expected a string", path)
+			return nil, fmt.Errorf("schema %s/%s: expected a string", path, idKey)
 		}
 		if !uriReference(id) {
-			return nil, fmt.Errorf("schema %s/$id: expected a URI reference", path)
+			return nil, fmt.Errorf("schema %s/%s: expected a URI reference", path, idKey)
 		}
 	}
 	// $id sets the base URI for every other keyword of this schema, so it is
 	// read next.
-	if value, ok := fields["$id"]; ok && !oldRef {
+	if value, ok := fields[idKey]; ok && !oldRef {
 		base, err := c.identify(value, path)
 		if err != nil {
 			return nil, err
@@ -190,7 +199,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			if value.Kind() == 't' {
 				c.dynamic[c.base.String()+"#"] = path
 			}
-		case "$id", "$schema": // Read before this loop.
+		case "$id", "id", "$schema": // Read before this loop.
 		case "$vocabulary":
 			// It has an effect only in a meta-schema. See readDialect.
 			if _, ok := fields["$id"]; !ok && path != c.document {
@@ -248,9 +257,6 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				return invalid(fmt.Sprintf("unknown format %q", text))
 			}
 			if known && assertFormat {
-				if gap, ok := schemaFormatGaps[text]; ok {
-					return invalid(fmt.Sprintf("format %q cannot be asserted: %s", text, gap))
-				}
 				n.format = schemaFormatChecks[text]
 				assertions++
 			}
@@ -269,6 +275,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			}
 			n.unique = key == "uniqueItems" && value.Kind() == 't'
 		case "additionalProperties":
+			c.boolean = true
 			child, err := c.compileNode(value, keywordPath, depth+1)
 			if err != nil {
 				return nil, err
@@ -314,6 +321,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				}
 				n.types |= bit
 			}
+			n.wholeInt = n.types&integerType != 0 && c.draft.version < 6
 		case "properties":
 			if value.Kind() != '{' {
 				return invalid("expected an object")
@@ -343,6 +351,10 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				}
 				n.required = append(n.required, name)
 			}
+			// The draft 4 meta-schema requires at least one name.
+			if len(names) == 0 && c.draft.version < 6 {
+				return invalid("expected a nonempty array of property names")
+			}
 			if !Unique(n.required) {
 				return invalid("expected unique property names")
 			}
@@ -356,6 +368,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				n.prefix = prefix
 				break
 			}
+			c.boolean = key == "additionalItems"
 			child, err := c.compileNode(value, keywordPath, depth+1)
 			if err != nil {
 				return nil, err
@@ -430,6 +443,9 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 						return invalid("expected property names")
 					}
 					targets = append(targets, target)
+				}
+				if len(targets) == 0 && c.draft.version < 6 {
+					return invalid("expected nonempty arrays of property names")
 				}
 				if !Unique(targets) {
 					return invalid("expected unique property names")
@@ -511,6 +527,18 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			n.values = append(n.values, v)
 			n.containers = n.containers || len(v.containers) > 0
 		case "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength", "minItems", "maxItems", "minProperties", "maxProperties", "minContains", "maxContains":
+			// Before draft 6, exclusiveMaximum and exclusiveMinimum are
+			// booleans. True makes maximum or minimum exclusive.
+			if c.draft.version < 6 && strings.HasPrefix(key, "exclusive") {
+				bound := strings.ToLower(key[len("exclusive"):])
+				if value.Kind() != 't' && value.Kind() != 'f' {
+					return invalid("expected a boolean")
+				}
+				if _, ok := fields[bound]; !ok {
+					return invalid("expected " + bound + " in the same schema")
+				}
+				break
+			}
 			if value.Kind() != '0' {
 				return invalid("expected a number")
 			}
@@ -527,8 +555,11 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				n.minContain = n.minContain || b.lower
 				n.maxContain = n.maxContain || !b.lower
 			}
-			if b.kind != numberType && (b.value.neg || !b.value.integer()) {
+			if b.kind != numberType && (b.value.neg || !b.value.integer() || c.draft.version < 6 && !wholeInteger(string(value))) {
 				return invalid("expected a nonnegative integer")
+			}
+			if c.draft.version < 6 && (key == "maximum" || key == "minimum") {
+				b.exclusive = fields["exclusiveM"+key[1:]].Kind() == 't'
 			}
 			n.bounds = append(n.bounds, b)
 		default:

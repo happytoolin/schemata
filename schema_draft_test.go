@@ -248,9 +248,9 @@ var draft7Options = CompileOptions{DefaultDialect: draft7URI}
 func TestDraft7Keywords(t *testing.T) { assertDraftKeywords(t, draft7) }
 
 // assertDraftKeywords checks the keywords of a draft without vocabularies
-// against the "properties" of its embedded meta-schema. The meta-schema must
-// satisfy itself.
-func assertDraftKeywords(t *testing.T, draft *schemaDraft) {
+// against the "properties" of its embedded meta-schema and the extra names.
+// The meta-schema must satisfy itself.
+func assertDraftKeywords(t *testing.T, draft *schemaDraft, extra ...string) {
 	t.Helper()
 	raw, ok := metaSchemaFile(draft.uri)
 	if !ok {
@@ -261,6 +261,9 @@ func assertDraftKeywords(t *testing.T, draft *schemaDraft) {
 	}
 	if err := json.Unmarshal(raw, &meta); err != nil {
 		t.Fatal(err)
+	}
+	for _, name := range extra {
+		meta.Properties[name] = nil
 	}
 	if got, want := slices.Sorted(maps.Keys(draft.keywords)), slices.Sorted(maps.Keys(meta.Properties)); !slices.Equal(got, want) {
 		t.Errorf("keywords %v; want %v", got, want)
@@ -449,4 +452,124 @@ func TestDraft6(t *testing.T) {
 	}
 	assertJSONModes(t, s, []byte(`{"examples":[1],"const":null}`), true)
 	assertJSONModes(t, s, []byte(`{"examples":1}`), false)
+}
+
+const draft4URI = "http://json-schema.org/draft-04/schema"
+
+// draft4Options compiles a schema without $schema as draft 4.
+var draft4Options = CompileOptions{DefaultDialect: draft4URI}
+
+func TestDraft4(t *testing.T) {
+	// The draft 4 meta-schema has no $ref property. JSON Reference defines
+	// $ref.
+	assertDraftKeywords(t, draft4, "$ref")
+	cases := []struct {
+		schema string
+		body   string
+		want   []Issue
+	}{
+		// exclusiveMaximum and exclusiveMinimum change maximum and minimum.
+		{`{"maximum":5,"exclusiveMaximum":true}`, `5`, []Issue{{"", "maximum"}}},
+		{`{"maximum":5,"exclusiveMaximum":true}`, `4.9`, nil},
+		{`{"maximum":5,"exclusiveMaximum":false}`, `5`, nil},
+		{`{"minimum":5,"exclusiveMinimum":true}`, `5`, []Issue{{"", "minimum"}}},
+		{`{"minimum":5}`, `5`, nil},
+		// An integer has no fraction or exponent part.
+		{`{"type":"integer"}`, `1.0`, []Issue{{"", "type"}}},
+		{`{"type":"integer"}`, `1e2`, []Issue{{"", "type"}}},
+		{`{"type":"integer"}`, `-0`, nil},
+		{`{"type":["integer","string"]}`, `2.0`, []Issue{{"", "type"}}},
+		{`{"type":["integer","number"]}`, `2.0`, nil},
+		{`{"type":"number"}`, `2.0`, nil},
+		// id sets the base URI. id with only a fragment names an anchor.
+		{
+			`{"id":"http://example.com/a.json","definitions":{"b":{"id":"#b","type":"string"},"c":{"id":"c.json","type":"integer"}},"items":[{"$ref":"#b"},{"$ref":"c.json"}]}`,
+			`[1,"x"]`,
+			[]Issue{{"/0", "type"}, {"/1", "type"}},
+		},
+		// $ref ignores its sibling keywords, also id.
+		{`{"id":"http://example.com/a.json","definitions":{"a":{"type":"integer"}},"items":{"id":"http://example.com/b/","$ref":"#/definitions/a","type":"string"}}`, `[1]`, nil},
+		// A boolean is a schema in additionalItems and additionalProperties.
+		{`{"properties":{"a":{}},"additionalProperties":false}`, `{"b":1}`, []Issue{{"/b", "additionalProperties"}}},
+		{`{"items":[{}],"additionalItems":false}`, `[1,2]`, []Issue{{"/1", "additionalItems"}}},
+		{`{"additionalProperties":true,"additionalItems":true}`, `{"b":1}`, nil},
+	}
+	for _, tc := range cases {
+		for _, schema := range []string{tc.schema, `{"$schema":"` + draft4URI + `#",` + tc.schema[1:]} {
+			opts := draft4Options
+			if schema != tc.schema {
+				opts = CompileOptions{}
+			}
+			s, err := opts.Compile([]byte(schema))
+			if err != nil {
+				t.Errorf("%s: %v", schema, err)
+				continue
+			}
+			if got := assertJSONModes(t, s, []byte(tc.body), tc.want == nil); !slices.Equal(got, tc.want) {
+				t.Errorf("%s with %s: %v; want %v", schema, tc.body, got, tc.want)
+			}
+		}
+	}
+
+	errorCases := []struct {
+		schema string
+		want   string
+	}{
+		{`true`, "schema : expected an object schema"},
+		{`{"items":true}`, "schema /items: expected an object schema"},
+		{`{"not":false}`, "schema /not: expected an object schema"},
+		{`{"definitions":{"a":true}}`, "schema /definitions/a: expected an object schema"},
+		{`{"properties":{"additionalProperties":true}}`, "schema /properties/additionalProperties: expected an object schema"},
+		{`{"additionalProperties":{"items":true}}`, "schema /additionalProperties/items: expected an object schema"},
+		{`{"dependencies":{"a":true}}`, "schema /dependencies/a: expected an object schema"},
+		{`{"exclusiveMaximum":true}`, "schema /exclusiveMaximum: expected maximum in the same schema"},
+		{`{"minimum":1,"exclusiveMinimum":1}`, "schema /exclusiveMinimum: expected a boolean"},
+		{`{"required":[]}`, "schema /required: expected a nonempty array of property names"},
+		{`{"dependencies":{"a":[]}}`, "schema /dependencies: expected nonempty arrays of property names"},
+		{`{"minLength":1.0}`, "schema /minLength: expected a nonnegative integer"},
+		{`{"maxItems":1e1}`, "schema /maxItems: expected a nonnegative integer"},
+		{`{"id":1}`, "schema /id: expected a string"},
+		{`{"id":"#/a"}`, "schema /id: expected a name that starts with a letter"},
+		{`{"id":"a.json#b"}`, "schema /id: expected no fragment, or only a fragment"},
+		{`{"$ref":"#","id":1}`, "schema /id: expected a string"},
+		{`{"$id":"a.json"}`, "schema /$id: unsupported keyword"},
+		{`{"const":1}`, "schema /const: unsupported keyword"},
+		{`{"contains":{}}`, "schema /contains: unsupported keyword"},
+		{`{"propertyNames":{}}`, "schema /propertyNames: unsupported keyword"},
+		{`{"examples":[]}`, "schema /examples: unsupported keyword"},
+		{`{"format":"uri-reference"}`, `schema /format: unknown format "uri-reference"`},
+	}
+	for _, tc := range errorCases {
+		if _, err := draft4Options.Compile([]byte(tc.schema)); err == nil || !strings.HasPrefix(err.Error(), tc.want) {
+			t.Errorf("%s: error %v; want %s", tc.schema, err, tc.want)
+		}
+	}
+	// The later drafts keep their own rules.
+	for _, schema := range []string{`{"items":true}`, `{"required":[]}`, `{"minLength":1.0}`} {
+		mustCompile(t, schema)
+	}
+	s := mustCompile(t, `{"type":"integer"}`)
+	assertJSONModes(t, s, []byte(`1.0`), true)
+
+	// The embedded meta-schema resolves without a Loader call.
+	empty := newTestLoader(nil)
+	s = empty.compile(t, `{"$ref":"`+draft4URI+`#"}`)
+	if len(empty.calls) != 0 {
+		t.Fatalf("Loader calls %v", empty.calls)
+	}
+	for _, body := range []string{`{"id":"#a","maximum":1,"exclusiveMaximum":true,"additionalProperties":false}`, `{"required":["a"],"dependencies":{"a":["b"],"c":{}}}`} {
+		assertJSONModes(t, s, []byte(body), true)
+	}
+	for _, body := range []string{`true`, `{"exclusiveMaximum":true}`, `{"items":true}`, `{"required":[]}`, `{"maxLength":1.0}`, `{"enum":[1,1]}`} {
+		assertJSONModes(t, s, []byte(body), false)
+	}
+}
+
+// TestDraft4Allocations checks that the draft 4 rules add no allocations to
+// validation.
+func TestDraft4Allocations(t *testing.T) {
+	assertDraftAllocations(t, draft4Options, [][2]string{
+		{`{"items":{"type":["integer","string","array","object"],"exclusiveMaximum":5}}`, `{"items":{"type":["integer","string","array","object"],"maximum":5,"exclusiveMaximum":true}}`},
+		{`{"$defs":{"a":{"$anchor":"x","type":["integer","string","array","object"]}},"items":{"$ref":"#x"}}`, `{"definitions":{"a":{"id":"#x","type":["integer","string","array","object"]}},"items":{"$ref":"#x"}}`},
+	})
 }

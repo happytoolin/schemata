@@ -193,32 +193,33 @@ func (c *schemaCompiler) resolveURI(ref string) (*url.URL, error) {
 }
 
 // identify registers the schema at path as a resource with the $id in value,
-// and returns its base URI.
+// and returns its base URI. Before draft 6, the keyword is id.
 func (c *schemaCompiler) identify(value jsontext.Value, path string) (*url.URL, error) {
+	key := c.draft.idKeyword()
 	var id string
 	if value.Kind() != '"' || json.Unmarshal(value, &id) != nil {
-		return nil, fmt.Errorf("schema %s/$id: expected a string", path)
+		return nil, fmt.Errorf("schema %s/%s: expected a string", path, key)
 	}
 	// An empty fragment is allowed. Dropping it makes the URI match references.
 	id = strings.TrimSuffix(id, "#")
 	if c.draft.version < 2019 {
 		if name, ok := strings.CutPrefix(id, "#"); ok {
-			_, err := c.anchor(name, path, path+"/$id")
+			_, err := c.anchor(name, path, path+"/"+key)
 			return c.base, err
 		}
 	}
 	if strings.Contains(id, "#") {
 		if c.draft.version < 2019 {
-			return nil, fmt.Errorf("schema %s/$id: expected no fragment, or only a fragment", path)
+			return nil, fmt.Errorf("schema %s/%s: expected no fragment, or only a fragment", path, key)
 		}
-		return nil, fmt.Errorf("schema %s/$id: expected no fragment", path)
+		return nil, fmt.Errorf("schema %s/%s: expected no fragment", path, key)
 	}
 	base, err := c.resolveURI(id)
 	if err != nil {
-		return nil, fmt.Errorf("schema %s/$id: %v", path, err)
+		return nil, fmt.Errorf("schema %s/%s: %v", path, key, err)
 	}
 	if p, ok := c.resources[base.String()]; ok && p != path {
-		return nil, fmt.Errorf("schema %s/$id: duplicate resource %q", path, base)
+		return nil, fmt.Errorf("schema %s/%s: duplicate resource %q", path, key, base)
 	}
 	c.resources[base.String()] = path
 	return base, nil

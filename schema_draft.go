@@ -6,7 +6,7 @@ import "maps"
 // names. Each draft compiles to the same schema nodes.
 type schemaDraft struct {
 	uri          string                 // Meta-schema URI, without the empty fragment.
-	version      int                    // 6, 7, 2019, or 2020, for comparisons.
+	version      int                    // 4, 6, 7, 2019, or 2020, for comparisons.
 	keywords     map[string]schemaVocab // Vocabularies of each keyword.
 	vocabularies map[string]schemaVocab // Vocabularies by URI. Nil before 2019-09.
 	vocab        schemaVocab            // Vocabularies of the meta-schema.
@@ -76,19 +76,41 @@ var draft6 = &schemaDraft{
 	},
 }
 
+// draft4 has the draft 6 keywords, except const, contains, propertyNames, and
+// examples. Its identifier keyword is id. Its exclusiveMaximum and
+// exclusiveMinimum are booleans that change maximum and minimum.
+var draft4 = &schemaDraft{
+	uri:     "http://json-schema.org/draft-04/schema",
+	version: 4,
+	keywords: keywordsWith(draft6.keywords, []string{"$id", "const", "contains", "propertyNames", "examples"},
+		map[string]schemaVocab{"id": vocabCore}),
+	vocab: vocabDefault,
+	formats: map[string]bool{
+		"date-time": true, "email": true, "hostname": true, "ipv4": true, "ipv6": true, "uri": true, "regex": true,
+	},
+}
+
+// idKeyword returns the keyword that sets the base URI.
+func (d *schemaDraft) idKeyword() string {
+	if d.version < 6 {
+		return "id"
+	}
+	return "$id"
+}
+
 // schemaDrafts has each supported draft by its meta-schema URI. Drafts before
 // 2019-09 also have an https URI, which many schemas use.
 var schemaDrafts = map[string]*schemaDraft{
 	draft2020.uri: draft2020, draft2019.uri: draft2019,
 	draft7.uri: draft7, "https://json-schema.org/draft-07/schema": draft7,
 	draft6.uri: draft6, "https://json-schema.org/draft-06/schema": draft6,
+	draft4.uri: draft4, "https://json-schema.org/draft-04/schema": draft4,
 }
 
 // unsupportedDialects has the meta-schema URIs of the drafts that Velo does not
 // support.
 var unsupportedDialects = map[string]bool{
-	"http://json-schema.org/draft-03/schema": true, "http://json-schema.org/draft-04/schema": true,
-	"https://json-schema.org/draft-03/schema": true, "https://json-schema.org/draft-04/schema": true,
+	"http://json-schema.org/draft-03/schema": true, "https://json-schema.org/draft-03/schema": true,
 }
 
 // keywordsOnly returns the entries of keywords with the given names.

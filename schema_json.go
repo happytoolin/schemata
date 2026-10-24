@@ -251,7 +251,7 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 	}
 	if kind == '0' {
 		num = parseDecimal(text)
-		if n.types&integerType != 0 && n.types&numberType == 0 && !num.integer() {
+		if n.types&integerType != 0 && n.types&numberType == 0 && (!num.integer() || n.wholeInt && !wholeInteger(text)) {
 			r.add("", "type")
 			return true, nil
 		}

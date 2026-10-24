@@ -8,6 +8,7 @@ Unmodified files from [JSON-Schema-Test-Suite](https://github.com/json-schema-or
 | `draft2019-09` | `tests/draft2019-09` |
 | `draft7` | `tests/draft7` |
 | `draft6` | `tests/draft6` |
+| `draft4` | `tests/draft4` |
 | `remotes` | `remotes`, only the documents that the copied tests read |
 
 Each test directory has all required files. Its `optional` directory has all optional files, and `optional/format` has all format files. The tests do not run `draft7/optional/content.json`, because Velo does not assert content keywords. See [Earlier JSON Schema drafts](../../docs/json-schema-drafts.md#official-test-suite-results). The tests serve the [remote documents](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/remotes) through `CompileOptions.Loader` at `http://localhost:1234/`, as the suite expects.
