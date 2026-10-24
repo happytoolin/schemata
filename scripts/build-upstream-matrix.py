@@ -222,6 +222,14 @@ def feature_blocker(reason):
         return "OR assertions"
     if "cross-struct or dynamic sibling" in reason or "csfield" in reason:
         return "Cross-struct sibling checks"
+    if "the alias replaces a built-in rule" in reason:
+        return "Aliases that replace a built-in rule"
+    if reason == "custom validator registration":
+        return "Custom validators"
+    if reason == "custom type, struct callback, or registered struct rule":
+        return "Custom type functions other than driver.Valuer"
+    if reason.startswith("time.Location:"):
+        return "Named types over time.Time"
     return None
 
 
@@ -233,8 +241,10 @@ def blocked(record):
 def feature_priorities(records):
     groups = {}
     for record in records:
-        if record["imported"] or record.get("rejected") or record.get("not_applicable") or not (name := feature_blocker(record["reason"])):
+        if not blocked(record):
             continue
+        if not (name := feature_blocker(record["reason"])):
+            raise ValueError(f"No feature family for blocked entry {record['id']}: {record['reason']}")
         groups.setdefault(name, []).append(record)
     rows = []
     for name, entries in groups.items():
@@ -624,8 +634,8 @@ def main():
                  "Removing it can reveal another blocker, so these counts are candidates, not guaranteed unlocks. "
                  "Families such as conditional rules contain several validations. "
                  "The table ranks by blocked entries and shows original calls and complete structs separately. "
-                 "Expected panics, custom configuration, and unsupported capture shapes are outside this feature ranking. "
-                 "The inventory retains their reasons. Native implementations must keep generation errors for unsupported assertions.", "",
+                 "Generation checks and not-applicable entries are outside this feature ranking. "
+                 "The inventory retains each reason. Native implementations must keep generation errors for unsupported assertions.", "",
                  "| Feature or family | Blocked entries | Original calls | Complete structs | Derived entries | Source functions |",
                  "|---|---:|---:|---:|---:|---:|"]
     for r in priorities[:15]:
