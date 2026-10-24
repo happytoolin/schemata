@@ -72,7 +72,8 @@ Draft 6 has the draft 7 rules, with these differences:
 
 | Keyword | Behavior |
 |---|---|
-| `$comment`, `readOnly`, `writeOnly`, `contentMediaType`, `contentEncoding`, `if`, `then`, `else` | Unknown keywords. Draft 7 adds them. They cause a compile error, unless `IgnoreUnknown` is true. |
+| `readOnly`, `writeOnly`, `contentMediaType`, `contentEncoding`, `if`, `then`, `else` | Unknown keywords. Draft 7 adds them. They cause a compile error, unless `IgnoreUnknown` is true. |
+| `$comment` | An annotation, as in draft 7. Draft 7 adds it, but Velo also accepts it in drafts 6 and 4, because it adds no assertion and many schemas of these drafts use it. |
 | `format` | 10 format names: `date-time`, `email`, `hostname`, `ipv4`, `ipv6`, `uri`, `uri-reference`, `uri-template`, `json-pointer`, and `regex`. The draft 6 specification does not define `regex`, but the draft 6 meta-schema uses it for `pattern`. Velo checks `regex` as in draft 7. |
 
 Velo embeds the draft 6 meta-schema. A reference to `http://json-schema.org/draft-06/schema` works without a Loader.
@@ -117,8 +118,6 @@ Velo never compiles a schema and then gives a wrong result. When the specificati
 Velo runs the required, optional, and format files of each draft of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests) at commit `89e83a7`. Each run gives the draft URI as `DefaultDialect`. The optional runs add `IgnoreUnknown`, and the format runs add `AssertFormat` and `IgnoreUnknown`. A test passes when Velo compiles its schema and gives the expected result in all result modes. A test is rejected when Velo does not compile its schema. The `unsupported.json` files in each draft directory of [the suite copy](../testdata/json-schema-suite) record the compile error of each rejected group. A compiled schema with a wrong result fails the tests.
 
 The runs leave out `draft7/optional/content.json`. It expects assertions from `contentMediaType` and `contentEncoding`, and Velo does not assert content in any draft.
-
-Some draft 6 and draft 4 test schemas use `$comment`. Draft 7 adds this keyword, so in these drafts it is an unknown keyword. The required runs do not set `IgnoreUnknown`, so they reject these groups.
 
 ### Draft 2019-09
 
@@ -298,12 +297,12 @@ Some draft 6 and draft 4 test schemas use `$comment`. Draft 7 adds this keyword,
 | `allOf.json` | 30 | 30 | 0 |
 | `anyOf.json` | 18 | 18 | 0 |
 | `boolean_schema.json` | 18 | 18 | 0 |
-| `const.json` | 54 | 50 | 4 |
+| `const.json` | 54 | 54 | 0 |
 | `contains.json` | 19 | 19 | 0 |
 | `default.json` | 7 | 7 | 0 |
 | `definitions.json` | 2 | 2 | 0 |
 | `dependencies.json` | 36 | 36 | 0 |
-| `enum.json` | 47 | 45 | 2 |
+| `enum.json` | 47 | 47 | 0 |
 | `exclusiveMaximum.json` | 4 | 4 | 0 |
 | `exclusiveMinimum.json` | 4 | 4 | 0 |
 | `format.json` | 54 | 54 | 0 |
@@ -324,12 +323,12 @@ Some draft 6 and draft 4 test schemas use `$comment`. Draft 7 adds this keyword,
 | `patternProperties.json` | 23 | 23 | 0 |
 | `properties.json` | 28 | 28 | 0 |
 | `propertyNames.json` | 22 | 22 | 0 |
-| `ref.json` | 70 | 58 | 12 |
+| `ref.json` | 70 | 70 | 0 |
 | `refRemote.json` | 23 | 23 | 0 |
 | `required.json` | 18 | 18 | 0 |
 | `type.json` | 80 | 80 | 0 |
 | `uniqueItems.json` | 69 | 69 | 0 |
-| **Total** | 841 | 823 | 18 |
+| **Total** | 841 | 841 | 0 |
 
 | draft6 optional file | Tests | Passed | Rejected |
 |---|---:|---:|---:|
@@ -366,7 +365,7 @@ Some draft 6 and draft 4 test schemas use `$comment`. Draft 7 adds this keyword,
 | `default.json` | 7 | 7 | 0 |
 | `definitions.json` | 2 | 2 | 0 |
 | `dependencies.json` | 29 | 29 | 0 |
-| `enum.json` | 49 | 45 | 4 |
+| `enum.json` | 49 | 49 | 0 |
 | `format.json` | 36 | 36 | 0 |
 | `infinite-loop-detection.json` | 2 | 2 | 0 |
 | `items.json` | 21 | 21 | 0 |
@@ -384,12 +383,12 @@ Some draft 6 and draft 4 test schemas use `$comment`. Draft 7 adds this keyword,
 | `pattern.json` | 9 | 9 | 0 |
 | `patternProperties.json` | 18 | 18 | 0 |
 | `properties.json` | 24 | 24 | 0 |
-| `ref.json` | 45 | 43 | 2 |
+| `ref.json` | 45 | 45 | 0 |
 | `refRemote.json` | 17 | 17 | 0 |
 | `required.json` | 17 | 17 | 0 |
 | `type.json` | 79 | 79 | 0 |
 | `uniqueItems.json` | 69 | 69 | 0 |
-| **Total** | 618 | 612 | 6 |
+| **Total** | 618 | 618 | 0 |
 
 | draft4 optional file | Tests | Passed | Rejected |
 |---|---:|---:|---:|

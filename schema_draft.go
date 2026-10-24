@@ -62,13 +62,14 @@ var draft7 = &schemaDraft{
 	},
 }
 
-// draft6 has the draft 7 keywords, except $comment, readOnly, writeOnly, the
-// content keywords, and if, then, and else. The draft 6 meta-schema uses the
-// "regex" format, so it is a known name, as in draft 7.
+// draft6 has the draft 7 keywords, except readOnly, writeOnly, the content
+// keywords, and if, then, and else. $comment stays, because it adds no
+// assertion and many draft 6 and draft 4 schemas use it. The draft 6
+// meta-schema uses the "regex" format, so it is a known name, as in draft 7.
 var draft6 = &schemaDraft{
 	uri:      "http://json-schema.org/draft-06/schema",
 	version:  6,
-	keywords: keywordsWith(draft7.keywords, []string{"$comment", "readOnly", "writeOnly", "contentMediaType", "contentEncoding", "if", "then", "else"}, nil),
+	keywords: keywordsWith(draft7.keywords, []string{"readOnly", "writeOnly", "contentMediaType", "contentEncoding", "if", "then", "else"}, nil),
 	vocab:    vocabDefault,
 	formats: map[string]bool{
 		"date-time": true, "email": true, "hostname": true, "ipv4": true, "ipv6": true, "uri": true,
