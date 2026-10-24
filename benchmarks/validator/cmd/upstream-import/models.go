@@ -66,6 +66,12 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 		return value{"time.Time", expr}, nil
 	}
 	switch n.Kind {
+	case "interface":
+		// The capture records a non-nil interface as its dynamic value.
+		if n.Type != "interface {}" || !n.Nil {
+			return value{}, fmt.Errorf("unsupported interface type %s", n.Type)
+		}
+		return value{"any", "nil"}, nil
 	case "string":
 		// The upstream tests create files in t.TempDir. The replay creates
 		// the same files in testdata/tmp.
@@ -101,7 +107,7 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 			if err != nil {
 				return value{}, err
 			}
-			if v.kind != e.kind {
+			if e.kind != "any" && v.kind != e.kind {
 				return value{}, fmt.Errorf("heterogeneous slice")
 			}
 			values = append(values, v.expr)
@@ -184,9 +190,6 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 			return value{}, err
 		}
 		element, err := b.render(*n.Element)
-		if n.Element.Kind == "interface" && n.Element.Type == "interface {}" {
-			element, err = value{"any", "nil"}, nil
-		}
 		if err != nil {
 			return value{}, err
 		}

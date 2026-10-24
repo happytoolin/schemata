@@ -155,7 +155,7 @@ func (g *generator) conditionalPresence(typ ast.Expr, expr string, stack []strin
 	case "time.Time":
 		g.needsTime = true
 		return expr + " != (time.Time{})", nil
-	case "slice", "map", "pointer":
+	case "slice", "map", "pointer", "any":
 		return expr + " != nil", nil
 	case "array":
 		// An array is present when any element is present. The loop also

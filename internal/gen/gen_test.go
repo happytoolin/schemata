@@ -92,7 +92,6 @@ func TestRejectUnsupported(t *testing.T) {
 		"type Input struct { N [][]float64 `velo:\"unique\"` }",
 		"type Input struct { N map[float64]int }",
 		"type Input struct { N **int }",
-		"type Input struct { N any }",
 		"type Input struct { N string `json:\"-\"` }",
 		"type Input struct { A string `json:\"x\"`; B string `json:\"x\"` }",
 		"type Input struct { A, B string }",

@@ -186,7 +186,11 @@ func veloEncode(v reflect.Value, tagName string, depth int, stack []reflect.Type
 	switch t.Kind() {
 	case reflect.Interface:
 		if v.IsNil() {
-			n.Reason = "nil interface"
+			// Velo supports nil any values, but no other interface type.
+			n.Nil = true
+			if t.NumMethod() > 0 {
+				n.Reason = "nil interface"
+			}
 			return n
 		}
 		return veloEncode(v.Elem(), tagName, depth+1, stack)
