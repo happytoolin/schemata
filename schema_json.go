@@ -331,7 +331,7 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 					if !r.check {
 						path = pointerChild("", target)
 					}
-					r.add(path, "dependentRequired")
+					r.add(path, dep.rule)
 				}
 			}
 		}

@@ -8,6 +8,7 @@ import (
 	"maps"
 	"net/url"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 )
@@ -69,8 +70,107 @@ func newSchemaCompiler(documents *schemaDocuments, rootURI string) schemaCompile
 		anchors:     map[string]string{},
 		dynamic:     map[string]string{},
 		resourceOf:  map[*schemaNode]string{},
+		detached:    map[string]schemaDetached{},
 		base:        base,
 	}
+}
+
+// schemaValueKeywords lists the known keywords whose values are not schemas,
+// but can hold one. With CompileOptions.IgnoreUnknown, a $ref can compile a
+// part of their values.
+var schemaValueKeywords = map[string]bool{"examples": true, "default": true, "enum": true, "const": true}
+
+// schemaDetached is a keyword value that compileNode does not compile as a
+// schema, with the state that compileNode had at that keyword.
+type schemaDetached struct {
+	raw      jsontext.Value
+	base     *url.URL
+	document string
+	dialect  string
+	vocab    schemaVocab
+	depth    int // Nesting of the schema that has the keyword.
+}
+
+// detach records the value of an ignored keyword or of a keyword in
+// schemaValueKeywords, when CompileOptions.IgnoreUnknown is true.
+func (c *schemaCompiler) detach(path string, raw jsontext.Value, depth int) {
+	if c.ignore {
+		c.detached[path] = schemaDetached{raw: raw, base: c.base, document: c.document, dialect: c.dialect, vocab: c.vocab, depth: depth}
+	}
+}
+
+// compileDetached compiles each part of a detached value that a reference
+// names with a JSON Pointer. The specification leaves such references
+// undefined. With CompileOptions.IgnoreUnknown, Velo compiles the part with the
+// base URI and the dialect of the schema that has the keyword. It reports
+// whether it compiled a part.
+func (c *schemaCompiler) compileDetached() (bool, error) {
+	compiled := false
+	for _, refs := range []map[string]schemaRef{c.refs, c.dynamicRefs} {
+		for _, path := range slices.Sorted(maps.Keys(refs)) {
+			ref := refs[path]
+			resource, ok := c.resources[ref.resource]
+			if !ok || !strings.HasPrefix(ref.fragment, "/") || !jsontext.Pointer(ref.fragment).IsValid() {
+				continue
+			}
+			target := resource + ref.fragment
+			if c.nodes[target] != nil {
+				continue
+			}
+			// The nearest detached value at or above the target holds it.
+			at := target
+			for {
+				if _, ok := c.detached[at]; ok || len(at) <= len(resource) {
+					break
+				}
+				at = at[:strings.LastIndexByte(at, '/')]
+			}
+			d, ok := c.detached[at]
+			if !ok {
+				continue
+			}
+			raw, ok := pointerValue(d.raw, jsontext.Pointer(target[len(at):]))
+			if !ok {
+				continue
+			}
+			base, document, dialect, vocab := c.base, c.document, c.dialect, c.vocab
+			c.base, c.document, c.dialect, c.vocab = d.base, d.document, d.dialect, d.vocab
+			_, err := c.compileNode(raw, target, d.depth+1)
+			c.base, c.document, c.dialect, c.vocab = base, document, dialect, vocab
+			if err != nil {
+				return false, err
+			}
+			compiled = true
+		}
+	}
+	return compiled, nil
+}
+
+// pointerValue returns the part of raw that pointer names.
+func pointerValue(raw jsontext.Value, pointer jsontext.Pointer) (jsontext.Value, bool) {
+	for token := range pointer.Tokens() {
+		switch raw.Kind() {
+		case '{':
+			var members map[string]jsontext.Value
+			if json.Unmarshal(raw, &members) != nil {
+				return nil, false
+			}
+			var ok bool
+			if raw, ok = members[token]; !ok {
+				return nil, false
+			}
+		case '[':
+			var items []jsontext.Value
+			i, err := strconv.Atoi(token)
+			if json.Unmarshal(raw, &items) != nil || err != nil || i < 0 || i >= len(items) || token != strconv.Itoa(i) {
+				return nil, false
+			}
+			raw = items[i]
+		default:
+			return nil, false
+		}
+	}
+	return raw, true
 }
 
 // resolveURI resolves ref against the current base URI.

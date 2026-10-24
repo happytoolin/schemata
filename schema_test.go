@@ -314,19 +314,28 @@ func FuzzCompile(f *testing.F) {
 		f.Add([]byte(raw))
 	}
 	f.Add([]byte(`{"properties":{"x":{"format":"date"}},"not":{"format":"email"},"items":{"format":"hostname"}}`))
+	f.Add([]byte(`{"x-defs":{"a":{"type":"integer"}},"examples":[{"minimum":1}],"allOf":[{"$ref":"#/x-defs/a"},{"$ref":"#/examples/0"}],"format":"int32"}`))
+	f.Add([]byte(`{"definitions":{"a":{"dependencies":{"x":["y"],"y":{"maxProperties":1}}}},"$ref":"#/definitions/a"}`))
 	f.Fuzz(func(t *testing.T, raw []byte) {
 		s, err := Compile(raw)
 		asserted, assertErr := CompileOptions{AssertFormat: true}.Compile(raw)
 		if err != nil && assertErr == nil {
 			t.Fatalf("Compile: %v; with AssertFormat: no error", err)
 		}
-		for _, s := range []*Schema{s, asserted} {
-			if s == nil {
-				continue
+		// IgnoreUnknown changes only the schemas that Compile rejects.
+		ignored, ignoreErr := ignoreUnknown.Compile(raw)
+		if err == nil && ignoreErr != nil {
+			t.Fatalf("Compile: no error; with IgnoreUnknown: %v", ignoreErr)
+		}
+		for _, body := range []string{`null`, `0`, `true`, `"x"`, `""`, `"2020-01-01"`, `{}`, `[]`, `{"x":1}`, `{"x":1,"y":[]}`} {
+			for _, s := range []*Schema{s, asserted, ignored} {
+				if s != nil {
+					issues := s.AppendIssues(nil, []byte(body), 0)
+					assertJSONModes(t, s, []byte(body), len(issues) == 0)
+				}
 			}
-			for _, body := range []string{`null`, `0`, `true`, `"x"`, `""`, `"2020-01-01"`, `{}`, `[]`, `{"x":1}`} {
-				issues := s.AppendIssues(nil, []byte(body), 0)
-				assertJSONModes(t, s, []byte(body), len(issues) == 0)
+			if s != nil && !slices.Equal(s.ValidateAllJSON([]byte(body)), ignored.ValidateAllJSON([]byte(body))) {
+				t.Fatalf("body %s: IgnoreUnknown changes the issues", body)
 			}
 		}
 	})
