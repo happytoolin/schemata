@@ -72,7 +72,6 @@ func TestEmbeddedGenerationErrors(t *testing.T) {
 		"type Input struct { *Input }",
 		"type A struct { X string `json:\"a\"` }; type B struct { X string `json:\"b\"` }; type Input struct { A; B; Y string `velo:\"required_with=X\"` }",
 		"type A struct { X int `json:\"a\"` }; type B struct { X int `json:\"b\"` }; type Input struct { A; B; Y int `velo:\"eqfield=X\"` }",
-		"type Base struct { hidden string `velo:\"required\"` }; type Input struct { Base }",
 	)
 	for _, src := range []string{
 		"type Tags []string; type Input struct { Tags `velo:\"-\"`; Name string `velo:\"required\"` }",

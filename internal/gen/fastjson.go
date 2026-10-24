@@ -23,7 +23,7 @@ func fastJSONModel(m model) bool {
 		return false
 	}
 	for _, f := range m.fields {
-		if !f.fastJSON {
+		if !f.fastJSON || f.unexported {
 			return false
 		}
 		for _, c := range f.jsonName {

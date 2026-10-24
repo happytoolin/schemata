@@ -18,6 +18,8 @@ type captureBuilder struct {
 	maps        bool
 	times       bool
 	timeOrigin  string
+	// private keeps the rules of unexported fields.
+	private bool
 }
 
 // testTempDir matches the start of a quoted path in a directory that
@@ -127,7 +129,7 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 			if err != nil {
 				return value{}, err
 			}
-			if f.Unexported {
+			if f.Unexported && !b.private {
 				// go-playground and JSON ignore the field, so it has no Velo rules.
 				fields = append(fields, fmt.Sprintf("%s %s `validate:%q velo:\"-\"`", f.Name, v.kind, f.Tag))
 				values = append(values, f.Name+":"+v.expr)
@@ -139,6 +141,13 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 				if err != nil {
 					return value{}, err
 				}
+			}
+			if f.Unexported {
+				// A velo tag, even an empty one, selects the field for checks.
+				// JSON ignores the field, so it has no JSON name.
+				fields = append(fields, fmt.Sprintf("%s %s `validate:%q velo:%q`", f.Name, v.kind, f.Tag, tag))
+				values = append(values, f.Name+":"+v.expr)
+				continue
 			}
 			jsonName, _, _ := strings.Cut(f.JSON, ",")
 			if jsonName == "" {

@@ -34,6 +34,7 @@ type record struct {
 	Times          bool   `json:"times,omitzero"`
 	ClockRebased   bool   `json:"clock_rebased,omitzero"`
 	RequiredStruct bool   `json:"required_struct"`
+	Private        bool   `json:"private,omitzero"`
 	modelExpr      string
 	ID             string `json:"id"`
 	Function       string `json:"function"`
@@ -183,7 +184,7 @@ func run(source, output string, check bool) error {
 			model = r.modelExpr
 			boxed = model
 		}
-		fmt.Fprintf(&cases, "{ID:%q, Function:%q, Line:%d, Rule:%q, Tag:%q, VeloTag:%q, Kind:%q, Expected:%t, Value:%s, Other:%s, Cross:%t, Model:%s, NewString:%s, Struct:%t, Context:%t, Maps:%t, Times:%t, ClockRebased:%t, Source:%q, SourcePath:%q, SourceTag:%q, RequiredStruct:%t, Contract:%q},\n", r.ID, r.Function, r.Line, r.Rule, r.Tag, r.VeloTag, r.Kind, r.Expected, boxed, other, r.cross, model, constructor, r.Struct, r.Context, r.Maps, r.Times, r.ClockRebased, r.Source, r.SourcePath, r.SourceTag, r.RequiredStruct, r.Contract)
+		fmt.Fprintf(&cases, "{ID:%q, Function:%q, Line:%d, Rule:%q, Tag:%q, VeloTag:%q, Kind:%q, Expected:%t, Value:%s, Other:%s, Cross:%t, Model:%s, NewString:%s, Struct:%t, Context:%t, Maps:%t, Times:%t, ClockRebased:%t, Source:%q, SourcePath:%q, SourceTag:%q, RequiredStruct:%t, Private:%t, Contract:%q},\n", r.ID, r.Function, r.Line, r.Rule, r.Tag, r.VeloTag, r.Kind, r.Expected, boxed, other, r.cross, model, constructor, r.Struct, r.Context, r.Maps, r.Times, r.ClockRebased, r.Source, r.SourcePath, r.SourceTag, r.RequiredStruct, r.Private, r.Contract)
 	}
 	cases.WriteString("}\n")
 	var rejections strings.Builder

@@ -20,19 +20,22 @@ type Case struct {
 	SourceTag      string
 	SourcePath     string
 	RequiredStruct bool
-	ID             string
-	Function       string
-	Line           int
-	Rule           string
-	Tag            string
-	VeloTag        string
-	Kind           string
-	Expected       bool
-	Value          any
-	Other          any
-	Cross          bool
-	Model          Model
-	NewString      func(string) Model
+	// Private marks a case that go-playground checks with
+	// WithPrivateFieldValidation.
+	Private   bool
+	ID        string
+	Function  string
+	Line      int
+	Rule      string
+	Tag       string
+	VeloTag   string
+	Kind      string
+	Expected  bool
+	Value     any
+	Other     any
+	Cross     bool
+	Model     Model
+	NewString func(string) Model
 	// Contract names a fixed contract class. The case then compares Velo
 	// with go-playground in the configuration that matches the Velo contract.
 	Contract string
@@ -61,6 +64,7 @@ type Record struct {
 	Times          bool   `json:"times,omitzero"`
 	ClockRebased   bool   `json:"clock_rebased,omitzero"`
 	RequiredStruct bool   `json:"required_struct"`
+	Private        bool   `json:"private,omitzero"`
 	ID             string `json:"id"`
 	Function       string `json:"function"`
 	Line           int    `json:"line"`

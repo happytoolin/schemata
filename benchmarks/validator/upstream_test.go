@@ -62,11 +62,10 @@ var upstreamIssueDifferences = map[string]issueDifference{
 	},
 }
 
-var legacyValidate = func() *playground.Validate {
-	v := playground.New()
-	v.RegisterTagNameFunc(func(f reflect.StructField) string { name, _, _ := strings.Cut(f.Tag.Get("json"), ","); return name })
-	return v
-}()
+var (
+	legacyValidate        = newPlayground()
+	legacyPrivateValidate = newPlayground(playground.WithPrivateFieldValidation())
+)
 
 var upstreamDifferences = map[string]contractDifference{
 	"TestInterfaceErrValidation:3441:run-1":                              {true, "Velo does not visit a struct inside an any value; go-playground checks its tags."},
@@ -99,7 +98,12 @@ var upstreamDifferences = map[string]contractDifference{
 
 func upstreamError(c upstream.Case) error {
 	peer := validate
-	if !c.RequiredStruct {
+	switch {
+	case c.Private && c.RequiredStruct:
+		peer = privateValidate
+	case c.Private:
+		peer = legacyPrivateValidate
+	case !c.RequiredStruct:
 		peer = legacyValidate
 	}
 	if c.Struct || c.Context {

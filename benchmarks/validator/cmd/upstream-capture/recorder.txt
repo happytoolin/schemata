@@ -44,8 +44,9 @@ type veloField struct {
 	Value    veloNode `json:"value"`
 	Embedded bool     `json:"embedded,omitempty"`
 	KeepType bool     `json:"keep_type,omitempty"`
-	// Unexported marks a field that go-playground does not check. It still
-	// counts for the presence of its struct.
+	// Unexported marks an unexported field. go-playground checks it only
+	// with WithPrivateFieldValidation. It still counts for the presence of
+	// its struct.
 	Unexported bool `json:"unexported,omitempty"`
 }
 type veloCapture struct {
@@ -59,7 +60,10 @@ type veloCapture struct {
 	Expected       bool      `json:"expected"`
 	Reason         string    `json:"reason,omitempty"`
 	RequiredStruct bool      `json:"required_struct"`
-	Value          veloNode  `json:"value"`
+	// Private marks a call with WithPrivateFieldValidation, so go-playground
+	// also checks unexported fields.
+	Private bool      `json:"private,omitzero"`
+	Value   veloNode  `json:"value"`
 	Other          *veloNode `json:"other,omitempty"`
 	Context        *veloNode `json:"context,omitempty"`
 }
@@ -103,7 +107,7 @@ func TestMain(m *testing.M) {
 }
 
 func veloRecord(v *Validate, fn string, line int, method, tag string, input, other any, err error, panicked bool) {
-	r := veloCapture{Function: fn, Line: line, Method: method, Tag: tag, Expected: err == nil && !panicked, RequiredStruct: v.requiredStructEnabled}
+	r := veloCapture{Function: fn, Line: line, Method: method, Tag: tag, Expected: err == nil && !panicked, RequiredStruct: v.requiredStructEnabled, Private: v.privateFieldValidation}
 	r.Value = veloEncode(reflect.ValueOf(input), v.tagName, 0, nil)
 	if strings.Contains(method, "WithValue") {
 		n := veloEncode(reflect.ValueOf(other), v.tagName, 0, nil)
@@ -116,8 +120,8 @@ func veloRecord(v *Validate, fn string, line int, method, tag string, input, oth
 			r.Reason = "upstream call returns InvalidValidationError"
 		}
 	}
-	if len(v.customFuncs) > 0 || len(v.structLevelFuncs) > 0 || len(v.rules) > 0 || v.privateFieldValidation {
-		r.Reason = "custom type, struct callback, registered struct rule, or private-field configuration"
+	if len(v.customFuncs) > 0 || len(v.structLevelFuncs) > 0 || len(v.rules) > 0 {
+		r.Reason = "custom type, struct callback, or registered struct rule"
 	}
 	if len(v.aliases) != len(bakedInAliases) || len(v.validations) != len(bakedInValidators) {
 		r.Reason = "custom validator or alias registration"

@@ -66,7 +66,11 @@ func mapIssueLocations(c upstream.Case) map[string]mapIssueLocation {
 				}
 			})
 			for _, key := range keys {
-				name := fmt.Sprint(key.Interface())
+				// A key in an unexported field has no interface value.
+				name := key.String()
+				if key.CanInterface() {
+					name = fmt.Sprint(key.Interface())
+				}
 				part := name
 				if key.Kind() == reflect.Int || key.Kind() == reflect.Int64 {
 					part = strconv.FormatInt(key.Int(), 10)

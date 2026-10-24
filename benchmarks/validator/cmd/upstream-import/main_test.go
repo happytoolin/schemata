@@ -92,12 +92,18 @@ func TestCapturedNamedAndUnexported(t *testing.T) {
 			Elements: []capturedNode{{Kind: "uint8", Literal: "49"}}}})
 	i.addCaptured(capturedCall{Function: "Fixture", Line: 2, Sequence: 1, Method: "Struct", Expected: false,
 		Value: capturedNode{Kind: "struct", Fields: []capturedField{{Name: "hidden", Tag: "required", Unexported: true, Value: capturedNode{Kind: "string", Literal: `""`}}}}})
+	// With WithPrivateFieldValidation, the field keeps its rules.
+	i.addCaptured(capturedCall{Function: "Fixture", Line: 3, Sequence: 1, Method: "Struct", Expected: false, Private: true,
+		Value: capturedNode{Kind: "struct", Fields: []capturedField{{Name: "secret", Tag: "required", Unexported: true, Value: capturedNode{Kind: "string", Literal: `""`}}}}})
 	definitions := strings.Join(i.definitions, "")
 	if r := i.data.Records[0]; !r.Imported || !strings.HasPrefix(r.Value, r.Kind+"([]uint8{") || !strings.Contains(definitions, "type "+r.Kind+" []uint8") {
 		t.Fatalf("named type: %#v\n%s", r, definitions)
 	}
 	if r := i.data.Records[1]; !r.Imported || !strings.Contains(definitions, "hidden string `validate:\"required\" velo:\"-\"`") {
 		t.Fatalf("unexported field: %#v\n%s", r, definitions)
+	}
+	if r := i.data.Records[2]; !r.Imported || !r.Private || !strings.Contains(definitions, "secret string `validate:\"required\" velo:\"required\"`") {
+		t.Fatalf("private field: %#v\n%s", r, definitions)
 	}
 }
 
