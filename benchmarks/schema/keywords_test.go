@@ -3,8 +3,11 @@ package compare
 import (
 	"encoding/json/jsontext"
 	json "encoding/json/v2"
+	"errors"
 	"os"
 	"path/filepath"
+	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/happytoolin/velo"
@@ -49,9 +52,38 @@ func suiteSeeds(tb testing.TB) [][2][]byte {
 	return seeds
 }
 
+// errUnsharedPattern marks a pattern outside the subset where Go and ECMA-262
+// syntax have the same meaning. The fuzz target skips schemas with one.
+var errUnsharedPattern = errors.New("pattern outside the shared subset")
+
+var leadingZero = regexp.MustCompile(`[{,]0[0-9]`)
+
+// sharedRegexp compiles a pattern with Go regexp only when it uses ASCII
+// literals, groups, alternation, quantifiers, anchors, character classes, and
+// \d, \D, \w, or \W. These have the same meaning in ECMA-262 with the u flag.
+func sharedRegexp(pattern string) (tekuri.Regexp, error) {
+	for i := 0; i < len(pattern); i++ {
+		c := pattern[i]
+		switch {
+		case c == '\\' && i+1 < len(pattern) && strings.IndexByte("dDwW", pattern[i+1]) >= 0:
+			i++
+		case 'a' <= c && c <= 'z', 'A' <= c && c <= 'Z', '0' <= c && c <= '9', strings.IndexByte(" _-,^$|()*+?{}[]", c) >= 0:
+		default:
+			return nil, errUnsharedPattern
+		}
+	}
+	// An empty class is valid only in ECMA-262. Go reads a count with a
+	// leading zero, such as {01}, as literal text.
+	if strings.Contains(pattern, "[]") || strings.Contains(pattern, "[^]") || leadingZero.MatchString(pattern) {
+		return nil, errUnsharedPattern
+	}
+	return regexp.Compile(pattern)
+}
+
 func compileTekuri(schema any) (*tekuri.Schema, error) {
 	c := tekuri.NewCompiler()
 	c.DefaultDraft(tekuri.Draft2020)
+	c.UseRegexpEngine(sharedRegexp)
 	if err := c.AddResource("https://fuzz.example/schema.json", schema); err != nil {
 		return nil, err
 	}
@@ -81,6 +113,11 @@ func FuzzKeywordsWithTekuri(f *testing.F) {
 			t.Skip()
 		}
 		reference, err := compileTekuri(value)
+		// Tekuri also checks each pattern against the meta-schema "regex"
+		// format, and that error does not wrap the engine error.
+		if err != nil && strings.Contains(err.Error(), errUnsharedPattern.Error()) {
+			t.Skip()
+		}
 		if err != nil {
 			t.Fatalf("Velo compiled schema %s; Tekuri rejects it: %v", schema, err)
 		}

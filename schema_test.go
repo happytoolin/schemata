@@ -109,7 +109,9 @@ func TestSchemaCompileRejects(t *testing.T) {
 		``, `null`, `[]`, `"x"`, `1`, `{} true`, "\v{}", "{}\v", `{"type":"string","type":"integer"}`, "{\"title\":\"\xff\"}",
 		`{"type":null}`, `{"type":[]}`, `{"type":[null]}`, `{"type":["string","string"]}`, `{"type":"float"}`,
 		`{"required":null}`, `{"required":[null]}`, `{"required":["x","x"]}`, `{"required":[1]}`,
-		`{"properties":[]}`, `{"properties":{"x":null}}`, `{"properties":{"x":{"pattern":"a"}}}`,
+		`{"properties":[]}`, `{"properties":{"x":null}}`, `{"properties":{"x":{"pattern":"(?=a)"}}}`,
+		`{"pattern":1}`, `{"pattern":"("}`, `{"pattern":"\\1"}`, `{"pattern":"a{1001}"}`, `{"pattern":"\\p{White_Space}"}`,
+		`{"patternProperties":[]}`, `{"patternProperties":{"a":null}}`, `{"patternProperties":{"(?<=a)":true}}`, `{"propertyNames":null}`,
 		`{"additionalProperties":{}}`, `{"additionalProperties":null}`, `{"items":[]}`, `{"items":{"format":"date"}}`,
 		`{"enum":null}`, `{"enum":{}}`, `{"const":1,"const":2}`,
 		`{"minimum":true}`, `{"maximum":"1"}`, `{"exclusiveMinimum":false}`, `{"minLength":-1}`, `{"maxItems":0.1}`, `{"minProperties":null}`,
@@ -119,7 +121,7 @@ func TestSchemaCompileRejects(t *testing.T) {
 			t.Errorf("compiled invalid schema %q: %v", raw, s)
 		}
 	}
-	for _, keyword := range []string{"$id", "$anchor", "$dynamicRef", "$vocabulary", "pattern", "patternProperties", "format", "multipleOf", "uniqueItems", "prefixItems", "contains", "minContains", "maxContains", "if", "then", "else", "dependentSchemas", "dependentRequired", "unevaluatedProperties", "unevaluatedItems", "propertyNames", "nullable", "minLenght"} {
+	for _, keyword := range []string{"$id", "$anchor", "$dynamicRef", "$vocabulary", "format", "multipleOf", "uniqueItems", "prefixItems", "contains", "minContains", "maxContains", "if", "then", "else", "dependentSchemas", "dependentRequired", "unevaluatedProperties", "unevaluatedItems", "nullable", "minLenght"} {
 		for _, raw := range []string{fmt.Sprintf(`{%q:false}`, keyword), fmt.Sprintf(`{"items":{%q:false}}`, keyword)} {
 			if _, err := Compile([]byte(raw)); err == nil || !strings.Contains(err.Error(), keyword) {
 				t.Errorf("unsupported assertion not rejected: %s: %v", raw, err)
@@ -128,9 +130,13 @@ func TestSchemaCompileRejects(t *testing.T) {
 	}
 	s := mustCompile(t, `{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"x","description":"x","$comment":"x","default":{"arbitrary":true},"examples":[null],"deprecated":false,"readOnly":true,"writeOnly":false}`)
 	assertJSONModes(t, s, []byte(`null`), true)
-	_, err := Compile([]byte(`{"properties":{"a/b~":{"items":{"pattern":"x"}}}}`))
+	_, err := Compile([]byte(`{"properties":{"a/b~":{"items":{"pattern":"(?!x)"}}}}`))
 	if err == nil || !strings.Contains(err.Error(), "/properties/a~1b~0/items/pattern") {
 		t.Fatal("compile error lacks schema pointer", err)
+	}
+	_, err = Compile([]byte(`{"patternProperties":{"a/(":true}}`))
+	if err == nil || !strings.Contains(err.Error(), "/patternProperties/a~1(: pattern: missing )") {
+		t.Fatal("compile error lacks pattern pointer", err)
 	}
 }
 
@@ -228,22 +234,28 @@ func FuzzJSONSchema(f *testing.F) {
 	for _, s := range []string{`null`, `{"a":[1.0,2],"b":"😀"}`, `{"a":[0.1],"b":""}`, `{"a":0,"a":1}`, `{"a":[1],"tail":"\ud800"}`} {
 		f.Add([]byte(s))
 	}
-	s := mustCompile(f, `{"type":"object","properties":{"a":{"type":"array","items":{"type":"integer","minimum":1}},"b":{"type":"string","minLength":1}},"required":["a"],"additionalProperties":false}`)
+	f.Add([]byte(`{"a1":[2],"tail":"x","Bx":{"b":"","c":"9"}}`))
+	schemas := []*Schema{
+		mustCompile(f, `{"type":"object","properties":{"a":{"type":"array","items":{"type":"integer","minimum":1}},"b":{"type":"string","minLength":1}},"required":["a"],"additionalProperties":false}`),
+		mustCompile(f, `{"propertyNames":{"pattern":"^[a-z]","maxLength":3},"properties":{"a1":{"items":{"maximum":1}}},"patternProperties":{"^a":{"type":"array"},"[0-9]$":{"items":{"type":"integer"}},"^B":{"$ref":"#"},"":{"not":{"type":"null"}}},"additionalProperties":false,"items":{"pattern":"^\\p{Lu}\\d?$"}}`),
+	}
 	anySchema := mustCompile(f, `true`)
 	f.Fuzz(func(t *testing.T, body []byte) {
 		validJSON := jsontext.Value(body).IsValid()
 		assertJSONModes(t, anySchema, body, validJSON)
-		issues := s.AppendIssues(nil, body, 0)
-		assertJSONModes(t, s, body, len(issues) == 0)
-		if len(body) < 10000 {
-			r := jsonResult{}
-			evaluateReference(s, body, &r)
-			if !slices.Equal(issues, r.issues) {
-				t.Fatalf("reference issues %v; streaming %v", r.issues, issues)
+		for _, s := range schemas {
+			issues := s.AppendIssues(nil, body, 0)
+			assertJSONModes(t, s, body, len(issues) == 0)
+			if len(body) < 10000 {
+				r := jsonResult{}
+				evaluateReference(s, body, &r)
+				if !slices.Equal(issues, r.issues) {
+					t.Fatalf("reference issues %v; streaming %v", r.issues, issues)
+				}
 			}
-		}
-		if !validJSON && (len(issues) != 1 || issues[0].Rule != "json") {
-			t.Fatal("invalid JSON accepted or misreported", issues)
+			if !validJSON && (len(issues) != 1 || issues[0].Rule != "json") {
+				t.Fatal("invalid JSON accepted or misreported", issues)
+			}
 		}
 	})
 }
@@ -279,7 +291,7 @@ func FuzzCompile(f *testing.F) {
 	f.Add([]byte(referenceFixture))
 	f.Add([]byte(`{"$ref":"#"}`))
 	f.Add([]byte(`{"$defs":{"n":{"type":"integer"}},"$ref":"#/$defs/n"}`))
-	for _, raw := range []string{`true`, `{"type":"integer","minimum":0.1}`, `{"enum":[true,1,"x",null]}`, `{"const":{"x":[1]},"enum":[{"x":[1.0]},[]]}`, `{"anyOf":[{"type":"string"},{"required":["x"]}],"not":{"const":0},"oneOf":[true,{"minimum":1}],"allOf":[{"$ref":"#/anyOf/0"}]}`, `{"required":[null]}`, `{"properties":{"x":false}}`} {
+	for _, raw := range []string{`true`, `{"type":"integer","minimum":0.1}`, `{"enum":[true,1,"x",null]}`, `{"const":{"x":[1]},"enum":[{"x":[1.0]},[]]}`, `{"anyOf":[{"type":"string"},{"required":["x"]}],"not":{"const":0},"oneOf":[true,{"minimum":1}],"allOf":[{"$ref":"#/anyOf/0"}]}`, `{"required":[null]}`, `{"properties":{"x":false}}`, `{"pattern":"^(?:[\\w-]|\\p{L}){2,}$","propertyNames":{"pattern":"\\s"},"patternProperties":{".":{"$ref":"#"}}}`} {
 		f.Add([]byte(raw))
 	}
 	f.Fuzz(func(t *testing.T, raw []byte) {

@@ -3,6 +3,7 @@ package velo
 import (
 	"encoding/json/jsontext"
 	"strconv"
+	"strings"
 )
 
 type jsonResult struct {
@@ -233,10 +234,16 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 			if exists && p.required >= 0 {
 				seen[p.required] = true
 			}
-			if p.node == nil && n.closed {
-				r.add("", "additionalProperties")
+			if n.names == nil && n.patterns == nil {
+				if p.node == nil && n.closed {
+					r.add("", "additionalProperties")
+				}
+				err = p.node.walk(d, r)
+			} else {
+				// The copy keeps name off the heap when no pattern applies.
+				err = n.walkMember(d, r, strings.Clone(name), p.node)
 			}
-			if err := p.node.walk(d, r); err != nil {
+			if err != nil {
 				return false, err
 			}
 			count++
@@ -272,10 +279,72 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 		if len(n.bounds) > 0 {
 			n.checkBounds(r, "", bit, parseDecimal(strconv.Itoa(RuneLength(text))))
 		}
+		if n.pattern != nil && !r.full() && !n.pattern.MatchString(text) {
+			r.add("", "pattern")
+		}
 	case '0':
 		n.checkBounds(r, "", bit, num)
 	}
 	return false, nil
+}
+
+// walkMember checks the member value that d reads next. Name selects the
+// properties entry p and the matching patternProperties entries.
+func (n *schemaNode) walkMember(d *jsontext.Decoder, r *jsonResult, name string, p *schemaNode) error {
+	if n.names != nil && !r.full() {
+		quoted, err := jsontext.AppendQuote(nil, name)
+		if err != nil {
+			return err
+		}
+		passed, err := probe(n.names, quoted)
+		if err != nil {
+			return err
+		}
+		if !passed {
+			r.add("", "propertyNames")
+		}
+	}
+	only, count := p, 0
+	if p != nil {
+		count++
+	}
+	for _, pattern := range n.patterns {
+		if pattern.re.MatchString(name) {
+			if count++; count == 1 {
+				only = pattern.node
+			}
+		}
+	}
+	if count == 0 && n.closed {
+		r.add("", "additionalProperties")
+	}
+	if count < 2 || r.full() {
+		return only.walk(d, r)
+	}
+	// Each schema has its own state, so the value is read again for each one.
+	raw, err := d.ReadValue()
+	if err != nil {
+		return err
+	}
+	decoder, prefix := r.decoder, r.prefix
+	if !r.check {
+		r.prefix += string(d.StackPointer())
+	}
+	r.decoder = nil
+	defer func() { r.decoder, r.prefix = decoder, prefix }()
+	if p != nil {
+		if err := r.apply(p, raw); err != nil {
+			return err
+		}
+	}
+	for _, pattern := range n.patterns {
+		if pattern.re.MatchString(name) {
+			if err := r.apply(pattern.node, raw); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 func (n *schemaNode) checkBounds(r *jsonResult, path string, kind uint8, value decimal) {

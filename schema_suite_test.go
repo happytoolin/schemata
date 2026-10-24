@@ -119,6 +119,33 @@ func TestJSONSchemaSuite(t *testing.T) {
 	}
 }
 
+// TestJSONSchemaRegexSuite runs the optional regex files of the suite. Every
+// group compiles, and every test passes.
+func TestJSONSchemaRegexSuite(t *testing.T) {
+	for _, file := range []string{"ecmascript-regex.json", "non-bmp-regex.json"} {
+		raw, err := os.ReadFile(suiteDir + "/optional/" + file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var groups []suiteGroup
+		if err := json.Unmarshal(raw, &groups, json.MatchCaseInsensitiveNames(true)); err != nil {
+			t.Fatal(err)
+		}
+		for _, group := range groups {
+			s, err := Compile(group.Schema)
+			if err != nil {
+				t.Errorf("%s/%s: %v", file, group.Description, err)
+				continue
+			}
+			for _, test := range group.Tests {
+				t.Run(file+"/"+group.Description+"/"+test.Description, func(t *testing.T) {
+					assertJSONModes(t, s, test.Data, test.Valid)
+				})
+			}
+		}
+	}
+}
+
 func suiteTable(names []string, counts []suiteCount) string {
 	var b strings.Builder
 	b.WriteString(suiteHeader + "\n|---|---:|---:|---:|\n")
@@ -179,7 +206,12 @@ func referenceCovers(s *Schema) bool {
 				return false
 			}
 		}
-		return covers(n.ref) && covers(n.items)
+		for _, p := range n.patterns {
+			if !covers(p.node) {
+				return false
+			}
+		}
+		return covers(n.ref) && covers(n.items) && covers(n.names)
 	}
 	return covers(s.root)
 }

@@ -154,15 +154,48 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			if !Unique(n.required) {
 				return invalid("expected unique property names")
 			}
-		case "items", "not":
+		case "items", "not", "propertyNames":
 			child, err := c.compileNode(value, keywordPath, depth+1)
 			if err != nil {
 				return nil, err
 			}
-			if key == "items" {
+			switch key {
+			case "items":
 				n.items = child
-			} else {
+			case "not":
 				n.not = child
+			default:
+				n.names = child
+			}
+		case "pattern":
+			var source string
+			if value.Kind() != '"' || json.Unmarshal(value, &source) != nil {
+				return invalid("expected a string")
+			}
+			re, err := compileECMA(source)
+			if err != nil {
+				return invalid("pattern: " + err.Error())
+			}
+			n.pattern = re
+		case "patternProperties":
+			if value.Kind() != '{' {
+				return invalid("expected an object of schemas")
+			}
+			var props map[string]jsontext.Value
+			if err := json.Unmarshal(value, &props); err != nil {
+				return nil, err
+			}
+			for _, source := range slices.Sorted(maps.Keys(props)) {
+				childPath := pointerChild(keywordPath, source)
+				re, err := compileECMA(source)
+				if err != nil {
+					return nil, fmt.Errorf("schema %s: pattern: %v", childPath, err)
+				}
+				child, err := c.compileNode(props[source], childPath, depth+1)
+				if err != nil {
+					return nil, err
+				}
+				n.patterns = append(n.patterns, schemaPattern{re: re, node: child})
 			}
 		case "allOf", "anyOf", "oneOf":
 			var schemas []jsontext.Value
