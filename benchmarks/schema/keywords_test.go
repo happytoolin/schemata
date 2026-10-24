@@ -60,26 +60,55 @@ func (d suiteDocuments) Load(uri string) (any, error) {
 	return decode(raw)
 }
 
-// veloOptions are the Velo compile options of the fuzz target. IgnoreUnknown
-// ignores unknown keywords as Tekuri does.
-func veloOptions(docs suiteDocuments) velo.CompileOptions {
-	return velo.CompileOptions{IgnoreUnknown: true, Loader: docs.load}
+// suiteDraft is one draft of the fuzz target: the directory of its suite
+// files, its dialect for Velo, and the same draft in Tekuri.
+type suiteDraft struct {
+	dir     string
+	dialect string
+	tekuri  *tekuri.Draft
+}
+
+// suiteDrafts has the drafts of the fuzz target. A schema without $schema
+// uses the draft that the fuzz input selects.
+var suiteDrafts = []suiteDraft{
+	{"../../testdata/json-schema-suite", "https://json-schema.org/draft/2020-12/schema", tekuri.Draft2020},
+	{"../../testdata/json-schema-suite/draft2019-09", "https://json-schema.org/draft/2019-09/schema", tekuri.Draft2019},
+}
+
+// veloOptions are the Velo compile options of the fuzz target for draft.
+// IgnoreUnknown ignores unknown keywords as Tekuri does.
+func veloOptions(docs suiteDocuments, draft suiteDraft) velo.CompileOptions {
+	return velo.CompileOptions{IgnoreUnknown: true, Loader: docs.load, DefaultDialect: draft.dialect}
+}
+
+// suiteSeed is one fuzz seed: a draft index, a schema, and an instance.
+type suiteSeed struct {
+	draft          uint8
+	schema, values []byte
 }
 
 // suiteSeeds returns the schema and instance of each official suite test whose
-// schema Velo compiles, from the required and optional files.
-func suiteSeeds(tb testing.TB, docs suiteDocuments) [][2][]byte {
+// schema Velo compiles, from the required and optional files of each draft.
+func suiteSeeds(tb testing.TB, docs suiteDocuments) []suiteSeed {
 	tb.Helper()
-	files, err := filepath.Glob("../../testdata/json-schema-suite/*.json")
-	if err != nil {
-		tb.Fatal(err)
+	var seeds []suiteSeed
+	for i, draft := range suiteDrafts {
+		files, err := filepath.Glob(draft.dir + "/*.json")
+		if err != nil {
+			tb.Fatal(err)
+		}
+		optional, err := filepath.Glob(draft.dir + "/optional/*.json")
+		if err != nil {
+			tb.Fatal(err)
+		}
+		seeds = append(seeds, draftSeeds(tb, docs, uint8(i), append(files, optional...))...)
 	}
-	optional, err := filepath.Glob("../../testdata/json-schema-suite/optional/*.json")
-	if err != nil {
-		tb.Fatal(err)
-	}
-	var seeds [][2][]byte
-	for _, file := range append(files, optional...) {
+	return seeds
+}
+
+func draftSeeds(tb testing.TB, docs suiteDocuments, draft uint8, files []string) []suiteSeed {
+	var seeds []suiteSeed
+	for _, file := range files {
 		if strings.HasSuffix(file, "unsupported.json") {
 			continue
 		}
@@ -97,11 +126,11 @@ func suiteSeeds(tb testing.TB, docs suiteDocuments) [][2][]byte {
 			tb.Fatal(err)
 		}
 		for _, group := range groups {
-			if _, err := veloOptions(docs).Compile(group.Schema); err != nil {
+			if _, err := veloOptions(docs, suiteDrafts[draft]).Compile(group.Schema); err != nil {
 				continue
 			}
 			for _, test := range group.Tests {
-				seeds = append(seeds, [2][]byte{group.Schema, test.Data})
+				seeds = append(seeds, suiteSeed{draft, group.Schema, test.Data})
 			}
 		}
 	}
@@ -139,9 +168,9 @@ func sharedRegexp(pattern string) (tekuri.Regexp, error) {
 // veloBase is the base URI that Velo gives a root schema without $id.
 const veloBase = "https://velo.invalid/schema.json"
 
-func compileTekuri(schema any, docs suiteDocuments) (*tekuri.Schema, error) {
+func compileTekuri(schema any, docs suiteDocuments, draft *tekuri.Draft) (*tekuri.Schema, error) {
 	c := tekuri.NewCompiler()
-	c.DefaultDraft(tekuri.Draft2020)
+	c.DefaultDraft(draft)
 	c.UseRegexpEngine(sharedRegexp)
 	c.UseLoader(docs)
 	if err := c.AddResource(veloBase, schema); err != nil {
@@ -152,18 +181,20 @@ func compileTekuri(schema any, docs suiteDocuments) (*tekuri.Schema, error) {
 
 // FuzzKeywordsWithTekuri changes both the schema and the instance. Each schema
 // that Velo compiles must also compile with Tekuri, and both libraries must give
-// the same acceptance. The seeds are the official suite tests. Both libraries
-// load the remote documents of the suite from the same memory.
+// the same acceptance. The seeds are the official suite tests of each draft.
+// Draft selects the dialect of a schema without $schema. Both libraries load
+// the remote documents of the suite from the same memory.
 func FuzzKeywordsWithTekuri(f *testing.F) {
 	docs := readSuiteDocuments(f)
 	for _, seed := range suiteSeeds(f, docs) {
-		f.Add(seed[0], seed[1])
+		f.Add(seed.draft, seed.schema, seed.values)
 	}
-	f.Fuzz(func(t *testing.T, schema, body []byte) {
+	f.Fuzz(func(t *testing.T, index uint8, schema, body []byte) {
 		if len(schema)+len(body) > 4096 {
 			t.Skip()
 		}
-		v, err := veloOptions(docs).Compile(schema)
+		draft := suiteDrafts[int(index)%len(suiteDrafts)]
+		v, err := veloOptions(docs, draft).Compile(schema)
 		if err != nil {
 			return
 		}
@@ -180,7 +211,7 @@ func FuzzKeywordsWithTekuri(f *testing.F) {
 		if !boundedNumbers(value) {
 			t.Skip()
 		}
-		reference, err := compileTekuri(value, docs)
+		reference, err := compileTekuri(value, docs, draft.tekuri)
 		// Tekuri also checks each pattern against the meta-schema "regex"
 		// format, and that error does not wrap the engine error.
 		if err != nil && strings.Contains(err.Error(), errUnsharedPattern.Error()) {

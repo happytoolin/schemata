@@ -53,7 +53,7 @@ func (n *schemaNode) evaluate(raw []byte, kind jsontext.Kind, e *evaluation, sel
 			return nil
 		}
 		e.items = max(e.items, len(n.prefix))
-		if n.contains != nil {
+		if n.contains != nil && !n.oldContains {
 			err := eachChild(raw, func(_ string, i int, item []byte) error {
 				passed, err := probe(n.contains, item)
 				if passed {

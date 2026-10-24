@@ -189,6 +189,9 @@ func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) 
 			item := n.items
 			if i < len(n.prefix) {
 				item = n.prefix[i]
+			} else if n.closedItems {
+				item = nil
+				r.add(childPath, "additionalItems")
 			}
 			walkReference(item, element, r, childPath)
 			if n.contains != nil {

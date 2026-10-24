@@ -339,9 +339,11 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 	case '[':
 		count, matches := 0, 0
 		for d.PeekKind() != ']' {
-			item := n.items
+			item, closed := n.items, false
 			if count < len(n.prefix) {
 				item = n.prefix[count]
+			} else if n.closedItems {
+				item, closed = nil, true
 			}
 			// Without count bounds, one item that satisfies contains is enough.
 			if n.contains == nil || matches > 0 && !n.minContain && !n.maxContain {
@@ -354,6 +356,9 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 			}
 			if err != nil {
 				return false, err
+			}
+			if closed {
+				r.add("", "additionalItems")
 			}
 			count++
 		}

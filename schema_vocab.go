@@ -13,7 +13,8 @@ import (
 )
 
 // schemaDialect is the URI of the 2020-12 meta-schema. A document without
-// $schema uses this dialect.
+// $schema uses this dialect, unless CompileOptions.DefaultDialect names
+// another.
 const schemaDialect = "https://json-schema.org/draft/2020-12/schema"
 
 // schemaVocab is a set of 2020-12 vocabularies.
@@ -80,35 +81,31 @@ var schemaKeywords = map[string]schemaVocab{
 	"contentEncoding": vocabContent, "contentMediaType": vocabContent, "contentSchema": vocabContent,
 }
 
-// oldDialects has the meta-schema URIs of earlier drafts. Compile does not
-// load them.
-var oldDialects = map[string]bool{
-	"http://json-schema.org/draft-03/schema": true, "http://json-schema.org/draft-04/schema": true,
-	"http://json-schema.org/draft-06/schema": true, "http://json-schema.org/draft-07/schema": true,
-	"https://json-schema.org/draft-03/schema": true, "https://json-schema.org/draft-04/schema": true,
-	"https://json-schema.org/draft-06/schema": true, "https://json-schema.org/draft-07/schema": true,
-	"https://json-schema.org/draft/2019-09/schema": true,
-}
-
-// metaSchemaFiles has unmodified copies of the 2020-12 meta-schema and of its
-// vocabulary meta-schemas. See metaschema/README.md.
+// metaSchemaFiles has unmodified copies of the 2020-12 and 2019-09
+// meta-schemas and of their vocabulary meta-schemas. See metaschema/README.md.
 //
-//go:embed metaschema/schema.json metaschema/meta/*.json
+//go:embed metaschema/schema.json metaschema/meta/*.json metaschema/2019-09/schema.json metaschema/2019-09/meta/*.json
 var metaSchemaFiles embed.FS
 
 // metaSchemaFile returns the embedded document at uri, if Velo has one.
 func metaSchemaFile(uri string) ([]byte, bool) {
+	dir := "metaschema/"
 	name, ok := strings.CutPrefix(uri, "https://json-schema.org/draft/2020-12/")
+	if !ok {
+		dir = "metaschema/2019-09/"
+		name, ok = strings.CutPrefix(uri, "https://json-schema.org/draft/2019-09/")
+	}
 	if !ok || !fs.ValidPath(name) || strings.Contains(name, ".") {
 		return nil, false
 	}
-	raw, err := metaSchemaFiles.ReadFile("metaschema/" + name + ".json")
+	raw, err := metaSchemaFiles.ReadFile(dir + name + ".json")
 	return raw, err == nil
 }
 
-// schemaMeta is a custom meta-schema: the vocabularies that it enables, and
-// the compiled meta-schema that checks each schema of its dialect.
+// schemaMeta is a custom meta-schema: its draft, the vocabularies that it
+// enables, and the compiled meta-schema that checks each schema of its dialect.
 type schemaMeta struct {
+	draft  *schemaDraft
 	vocab  schemaVocab
 	schema *Schema
 	err    error
@@ -131,7 +128,8 @@ func (c *schemaCompiler) readDialect(value jsontext.Value, raw []byte, path stri
 		return nil
 	}
 	c.dialect = uri
-	if uri == schemaDialect {
+	if draft := schemaDrafts[uri]; draft != nil {
+		c.draft, c.vocab = draft, draft.vocab
 		return nil
 	}
 	m := c.meta(uri)
@@ -141,7 +139,7 @@ func (c *schemaCompiler) readDialect(value jsontext.Value, raw []byte, path stri
 	if err := m.schema.ValidateJSON(raw); err != nil {
 		return fmt.Errorf("schema %s/$schema: the schema does not satisfy the meta-schema %q: %v", path, uri, err)
 	}
-	c.vocab = m.vocab
+	c.draft, c.vocab = m.draft, m.vocab
 	return nil
 }
 
@@ -152,12 +150,17 @@ func dialectURI(value jsontext.Value) (string, error) {
 	if value.Kind() != '"' || json.Unmarshal(value, &uri) != nil {
 		return "", errors.New("expected a string")
 	}
+	return dialectText(uri)
+}
+
+// dialectText checks a dialect URI and drops an empty fragment.
+func dialectText(uri string) (string, error) {
 	uri = strings.TrimSuffix(uri, "#")
 	if scheme, ok := uriText(uri, false); !ok || !scheme || strings.Contains(uri, "#") {
 		return "", errors.New("expected an absolute URI without a fragment")
 	}
-	if oldDialects[uri] {
-		return "", errors.New("only the 2020-12 dialect is supported")
+	if unsupportedDialects[uri] {
+		return "", fmt.Errorf("the dialect %q is not supported", uri)
 	}
 	return uri, nil
 }
@@ -192,33 +195,38 @@ func (c *schemaCompiler) loadMeta(uri string) schemaMeta {
 		return fail(errors.New("expected a JSON object"))
 	}
 	// A meta-schema of another custom dialect would need its own meta-schema.
+	draft := c.documents.dialect
 	if value, ok := fields["$schema"]; ok {
-		if dialect, err := dialectURI(value); err != nil || dialect != schemaDialect {
-			return fail(errors.New("a meta-schema must use the 2020-12 dialect"))
+		dialect, err := dialectURI(value)
+		if err != nil {
+			return fail(err)
+		}
+		if draft = schemaDrafts[dialect]; draft == nil {
+			return fail(errors.New("a meta-schema must use a standard dialect"))
 		}
 	}
-	// The meta-schema compiles with the default dialect and with format as an
-	// annotation.
+	// The meta-schema compiles with format as an annotation.
 	sub := newSchemaCompiler(c.documents, uri)
 	s, err := sub.compile(raw)
 	if err != nil {
 		return fail(err)
 	}
-	vocab, err := metaVocabularies(fields["$vocabulary"])
+	vocab, err := metaVocabularies(fields["$vocabulary"], draft)
 	if err != nil {
 		return fail(err)
 	}
-	return schemaMeta{vocab: vocab, schema: s}
+	return schemaMeta{draft: draft, vocab: vocab, schema: s}
 }
 
-// metaVocabularies returns the vocabularies that a meta-schema enables. A known
-// vocabulary applies, also when its value is false, as the specification says.
+// metaVocabularies returns the vocabularies that a meta-schema of draft enables.
+// A known vocabulary applies, also when its value is false, as the
+// specification says. Only the 2019-09 format vocabulary depends on the value.
 // An unknown required vocabulary causes an error. Without $vocabulary, a
-// meta-schema enables the vocabularies of the 2020-12 meta-schema, as the
+// meta-schema enables the vocabularies of the standard meta-schema, as the
 // specification recommends for a validator.
-func metaVocabularies(value jsontext.Value) (schemaVocab, error) {
+func metaVocabularies(value jsontext.Value, draft *schemaDraft) (schemaVocab, error) {
 	if value == nil {
-		return vocabDefault, nil
+		return draft.vocab, nil
 	}
 	var entries map[string]bool
 	if err := json.Unmarshal(value, &entries); err != nil {
@@ -226,13 +234,16 @@ func metaVocabularies(value jsontext.Value) (schemaVocab, error) {
 	}
 	var vocab schemaVocab
 	for _, uri := range slices.Sorted(maps.Keys(entries)) {
-		bit, ok := schemaVocabularies[uri]
+		bit, ok := draft.vocabularies[uri]
 		if !ok && entries[uri] {
 			return 0, fmt.Errorf("unknown required vocabulary %q", uri)
 		}
+		if uri == vocab2019Format && entries[uri] {
+			bit = vocabFormatAssertion
+		}
 		vocab |= bit
 	}
-	if !entries["https://json-schema.org/draft/2020-12/vocab/core"] {
+	if !entries[strings.TrimSuffix(draft.uri, "schema")+"vocab/core"] {
 		return 0, errors.New("the core vocabulary must be required")
 	}
 	return vocab, nil

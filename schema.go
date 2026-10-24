@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json/jsontext"
 	"errors"
+	"fmt"
 	"io"
 	"regexp"
 )
@@ -24,41 +25,43 @@ const (
 )
 
 type schemaNode struct {
-	ref        *schemaNode
-	refOnly    bool // ref is the only keyword.
-	replay     bool // Some keyword reads the value more than once.
-	allOf      []*schemaNode
-	anyOf      []*schemaNode
-	oneOf      []*schemaNode
-	not        *schemaNode
-	types      uint8
-	reject     bool
-	values     []schemaValues // const, then enum.
-	containers bool           // values has object or array alternatives.
-	bounds     []schemaBound
-	pattern    *regexp.Regexp
-	format     func(string) bool // Asserted format, or nil.
-	properties map[string]schemaProperty
-	patterns   []schemaPattern         // patternProperties in byte order of the pattern.
-	names      *schemaNode             // propertyNames.
-	required   []string                // Presence list indexes 0 to len(required)-1, in order.
-	watched    int                     // Length of the presence list.
-	dependent  []schemaDependent       // dependentRequired in name order.
-	dependents []schemaDependentSchema // dependentSchemas in name order.
-	ifNode     *schemaNode
-	thenNode   *schemaNode
-	elseNode   *schemaNode
-	closed     bool          // additionalProperties is false.
-	additional *schemaNode   // Schema-valued additionalProperties.
-	anyExtra   bool          // additionalProperties is present.
-	unevalObj  *schemaNode   // unevaluatedProperties.
-	unevalArr  *schemaNode   // unevaluatedItems.
-	prefix     []*schemaNode // prefixItems.
-	items      *schemaNode   // Items after the prefixItems.
-	contains   *schemaNode
-	minContain bool // minContains is present; otherwise the minimum is 1.
-	maxContain bool // maxContains is present.
-	unique     bool // uniqueItems is true.
+	ref         *schemaNode
+	refOnly     bool // ref is the only keyword.
+	replay      bool // Some keyword reads the value more than once.
+	allOf       []*schemaNode
+	anyOf       []*schemaNode
+	oneOf       []*schemaNode
+	not         *schemaNode
+	types       uint8
+	reject      bool
+	values      []schemaValues // const, then enum.
+	containers  bool           // values has object or array alternatives.
+	bounds      []schemaBound
+	pattern     *regexp.Regexp
+	format      func(string) bool // Asserted format, or nil.
+	properties  map[string]schemaProperty
+	patterns    []schemaPattern         // patternProperties in byte order of the pattern.
+	names       *schemaNode             // propertyNames.
+	required    []string                // Presence list indexes 0 to len(required)-1, in order.
+	watched     int                     // Length of the presence list.
+	dependent   []schemaDependent       // dependentRequired in name order.
+	dependents  []schemaDependentSchema // dependentSchemas in name order.
+	ifNode      *schemaNode
+	thenNode    *schemaNode
+	elseNode    *schemaNode
+	closed      bool          // additionalProperties is false.
+	additional  *schemaNode   // Schema-valued additionalProperties.
+	anyExtra    bool          // additionalProperties is present.
+	unevalObj   *schemaNode   // unevaluatedProperties.
+	unevalArr   *schemaNode   // unevaluatedItems.
+	prefix      []*schemaNode // prefixItems, or an array of items schemas before 2020-12.
+	items       *schemaNode   // Items after the prefixItems.
+	closedItems bool          // additionalItems is false.
+	contains    *schemaNode
+	oldContains bool // contains evaluates no items for unevaluatedItems, as before 2020-12.
+	minContain  bool // minContains is present; otherwise the minimum is 1.
+	maxContain  bool // maxContains is present.
+	unique      bool // uniqueItems is true.
 }
 
 type schemaPattern struct {
@@ -95,9 +98,10 @@ type schemaBound struct {
 	multiple  bool // multipleOf; lower and exclusive do not apply.
 }
 
-// Compile prepares a strict, limited subset of JSON Schema 2020-12. Unsupported
-// keywords and invalid keyword values return an error. See README.md for the
-// complete subset. The result retains no schemaJSON bytes owned by the caller.
+// Compile prepares a strict, limited subset of JSON Schema 2020-12. A $schema of
+// draft 2019-09 selects that draft. Unsupported keywords and invalid keyword
+// values return an error. See README.md for the complete subset. The result
+// retains no schemaJSON bytes owned by the caller.
 func Compile(schemaJSON []byte) (*Schema, error) {
 	return CompileOptions{}.Compile(schemaJSON)
 }
@@ -129,12 +133,28 @@ type CompileOptions struct {
 	// meta-schema still makes an unknown format name a compile error. See
 	// docs/json-schema.md.
 	IgnoreUnknown bool
+
+	// DefaultDialect is the dialect of each schema document without $schema:
+	// the root, each document that the Loader returns, and each custom
+	// meta-schema. It is a $schema URI, such as
+	// "https://json-schema.org/draft/2019-09/schema". The empty string means
+	// the 2020-12 dialect. Another URI causes a compile error. The JSON Schema
+	// Test Suite needs this option for drafts that define no default. See
+	// docs/json-schema-drafts.md.
+	DefaultDialect string
 }
 
 // Compile prepares schemaJSON as the package function Compile does, with the
 // options in o.
 func (o CompileOptions) Compile(schemaJSON []byte) (*Schema, error) {
-	c := newSchemaCompiler(&schemaDocuments{load: o.Loader, done: map[string]schemaDocument{}, metas: map[string]schemaMeta{}}, schemaBase)
+	dialect := draft2020
+	if o.DefaultDialect != "" {
+		uri, err := dialectText(o.DefaultDialect)
+		if dialect = schemaDrafts[uri]; err != nil || dialect == nil {
+			return nil, fmt.Errorf("schema: CompileOptions.DefaultDialect %q is not a supported dialect", o.DefaultDialect)
+		}
+	}
+	c := newSchemaCompiler(&schemaDocuments{load: o.Loader, dialect: dialect, done: map[string]schemaDocument{}, metas: map[string]schemaMeta{}}, schemaBase)
 	c.assertFormat = o.AssertFormat
 	c.ignore = o.IgnoreUnknown
 	return c.compile(schemaJSON)

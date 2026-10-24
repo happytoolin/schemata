@@ -250,6 +250,8 @@ func FuzzJSONSchema(f *testing.F) {
 		mustCompile(f, `{"dependentRequired":{"a":["b","c"],"b":["a"]},"required":["c"],"additionalProperties":{"$ref":"#"},"properties":{"b":{"type":"integer"}}}`),
 		mustCompile(f, `{"allOf":[{"properties":{"a":{"type":"integer"}}}],"anyOf":[{"patternProperties":{"^b":true}},{"required":["c"],"properties":{"c":true}}],"unevaluatedProperties":{"prefixItems":[true],"contains":{"type":"string"},"unevaluatedItems":false},"prefixItems":[{"$ref":"#"}],"unevaluatedItems":{"$ref":"#"}}`),
 		mustCompile(f, `{"$id":"http://e.com/s","$dynamicAnchor":"n","$ref":"t","unevaluatedProperties":false,"$defs":{"t":{"$id":"t","$dynamicAnchor":"n","properties":{"a1":{"items":{"$dynamicRef":"#n"}},"b":{"type":"string"}}}}}`),
+		mustCompile(f, `{"$schema":"https://json-schema.org/draft/2019-09/schema","items":[{"type":"integer"},{"items":{"$recursiveRef":"#"}}],"additionalItems":false,"properties":{"a":{"items":[true],"additionalItems":{"type":"array"}},"Bx":{"items":{"maxLength":1}}}}`),
+		mustCompile(f, `{"$schema":"https://json-schema.org/draft/2019-09/schema","$id":"http://e.com/r","$recursiveAnchor":true,"$ref":"t","unevaluatedProperties":false,"$defs":{"t":{"$id":"t","$recursiveAnchor":true,"properties":{"a1":{"items":[{"$recursiveRef":"#"}],"contains":{"type":"integer"},"unevaluatedItems":false},"b":{"type":"string"}}}}}`),
 	}
 	anySchema := mustCompile(f, `true`)
 	f.Fuzz(func(t *testing.T, body []byte) {
@@ -316,6 +318,8 @@ func FuzzCompile(f *testing.F) {
 	f.Add([]byte(`{"properties":{"x":{"format":"date"}},"not":{"format":"email"},"items":{"format":"hostname"}}`))
 	f.Add([]byte(`{"x-defs":{"a":{"type":"integer"}},"examples":[{"minimum":1}],"allOf":[{"$ref":"#/x-defs/a"},{"$ref":"#/examples/0"}],"format":"int32"}`))
 	f.Add([]byte(`{"definitions":{"a":{"dependencies":{"x":["y"],"y":{"maxProperties":1}}}},"$ref":"#/definitions/a"}`))
+	f.Add([]byte(`{"$schema":"https://json-schema.org/draft/2019-09/schema","items":[{"$recursiveRef":"#"}],"additionalItems":false,"contains":{"$anchor":"a:b"},"unevaluatedItems":false}`))
+	f.Add([]byte(`{"$schema":"https://json-schema.org/draft/2019-09/schema","$id":"http://e.com/s","$recursiveAnchor":true,"$ref":"t","$defs":{"t":{"$id":"t","$recursiveAnchor":true,"properties":{"x":{"$recursiveRef":"#"}}}}}`))
 	f.Fuzz(func(t *testing.T, raw []byte) {
 		s, err := Compile(raw)
 		asserted, assertErr := CompileOptions{AssertFormat: true}.Compile(raw)

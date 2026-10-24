@@ -1,7 +1,15 @@
 # JSON Schema test fixtures
 
-Unmodified draft 2020-12 files from [JSON-Schema-Test-Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests/draft2020-12), commit `89e83a74014617ffbe79a56d83d14d054cd11417`. This directory has all required files. The `optional` directory has all optional files, and `optional/format` has all format files. The `remotes/draft2020-12` directory has the [remote documents](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/remotes/draft2020-12) of the same commit that the tests read. The tests serve them through `CompileOptions.Loader` at `http://localhost:1234/`, as the suite expects. The MIT license is in LICENSE.
+Unmodified files from [JSON-Schema-Test-Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests), commit `89e83a74014617ffbe79a56d83d14d054cd11417`. The MIT license is in LICENSE.
 
-`unsupported.json`, `optional/unsupported.json`, and `optional/format-unsupported.json` are Velo's files. Each maps each group that Velo does not compile to the compile error. `TestJSONSchemaSuite` runs the required files. `TestJSONSchemaOptionalSuite` runs the `optional` files with `CompileOptions.IgnoreUnknown`. `TestJSONSchemaFormatSuite` runs the `optional/format` files with `CompileOptions.AssertFormat` and `IgnoreUnknown`. Each test requires the recorded errors exactly, and requires every other group to pass all instance tests in all result modes. Run `go test -run 'TestJSONSchema.*Suite' -update-suite` to rewrite these files and the results tables in `docs/json-schema.md`.
+| Directory | Suite directory |
+|---|---|
+| This directory | `tests/draft2020-12` |
+| `draft2019-09` | `tests/draft2019-09` |
+| `remotes` | `remotes`, only the documents that the copied tests read |
 
-`TestJSONSchemaRegexSuite` requires every group of the two optional regex files to compile without options and to pass all instance tests. `TestJSONSchemaFormatAssertionSuite` does the same for `format-assertion.json`.
+Each test directory has all required files. Its `optional` directory has all optional files, and `optional/format` has all format files. The tests serve the [remote documents](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/remotes) through `CompileOptions.Loader` at `http://localhost:1234/`, as the suite expects.
+
+`unsupported.json`, `optional/unsupported.json`, and `optional/format-unsupported.json` in each test directory are Velo's files. Each maps each group that Velo does not compile to the compile error. `TestJSONSchemaSuite` runs the required 2020-12 files. `TestJSONSchemaOptionalSuite` runs the 2020-12 `optional` files with `CompileOptions.IgnoreUnknown`. `TestJSONSchemaFormatSuite` runs the 2020-12 `optional/format` files with `CompileOptions.AssertFormat` and `IgnoreUnknown`. `TestJSONSchemaDraftSuites` runs the files of each earlier draft in the same way, with the draft URI as `CompileOptions.DefaultDialect`. Each test requires the recorded errors exactly, and requires every other group to pass all instance tests in all result modes. Run `go test -run 'TestJSONSchema.*Suite' -update-suite` to rewrite these files and the results tables in `docs/json-schema.md` and `docs/json-schema-drafts.md`.
+
+`TestJSONSchemaRegexSuite` requires every group of the two optional 2020-12 regex files to compile without options and to pass all instance tests. `TestJSONSchemaFormatAssertionSuite` does the same for `format-assertion.json`.

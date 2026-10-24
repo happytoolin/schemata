@@ -18,8 +18,9 @@ import (
 var updateSuite = flag.Bool("update-suite", false, "rewrite the recorded JSON Schema Test Suite results")
 
 const (
-	suiteDir = "testdata/json-schema-suite"
-	suiteDoc = "docs/json-schema.md"
+	suiteDir      = "testdata/json-schema-suite"
+	suiteDoc      = "docs/json-schema.md"
+	suiteDraftDoc = "docs/json-schema-drafts.md"
 )
 
 // suiteRun is one set of suite files with its recorded compile errors and its
@@ -27,15 +28,34 @@ const (
 type suiteRun struct {
 	files    string // Glob.
 	rejected string // Path of the recorded compile errors.
+	doc      string // Path of the page with the results table.
 	header   string // First line of the results table.
 	compile  func([]byte) (*Schema, error)
 }
 
 var (
-	requiredSuite = suiteRun{suiteDir + "/*.json", suiteDir + "/unsupported.json", "| File | Tests | Passed | Rejected |", CompileOptions{Loader: suiteLoader}.Compile}
-	optionalSuite = suiteRun{suiteDir + "/optional/*.json", suiteDir + "/optional/unsupported.json", "| Optional file | Tests | Passed | Rejected |", CompileOptions{IgnoreUnknown: true, Loader: suiteLoader}.Compile}
-	formatSuite   = suiteRun{suiteDir + "/optional/format/*.json", suiteDir + "/optional/format-unsupported.json", "| Format file | Tests | Passed | Rejected |", CompileOptions{AssertFormat: true, IgnoreUnknown: true, Loader: suiteLoader}.Compile}
+	requiredSuite = suiteRun{suiteDir + "/*.json", suiteDir + "/unsupported.json", suiteDoc, "| File | Tests | Passed | Rejected |", CompileOptions{Loader: suiteLoader}.Compile}
+	optionalSuite = suiteRun{suiteDir + "/optional/*.json", suiteDir + "/optional/unsupported.json", suiteDoc, "| Optional file | Tests | Passed | Rejected |", CompileOptions{IgnoreUnknown: true, Loader: suiteLoader}.Compile}
+	formatSuite   = suiteRun{suiteDir + "/optional/format/*.json", suiteDir + "/optional/format-unsupported.json", suiteDoc, "| Format file | Tests | Passed | Rejected |", CompileOptions{AssertFormat: true, IgnoreUnknown: true, Loader: suiteLoader}.Compile}
 )
+
+// suiteDrafts has the directory of the suite files of each earlier draft, and
+// its dialect.
+var suiteDrafts = []struct{ name, dialect string }{
+	{"draft2019-09", "https://json-schema.org/draft/2019-09/schema"},
+}
+
+// draftSuites returns the required, optional, and format runs of the suite
+// files in dir. Each run gives the dialect as CompileOptions.DefaultDialect,
+// as the suite expects for drafts that define no default.
+func draftSuites(name, dialect string) []suiteRun {
+	dir := suiteDir + "/" + name
+	return []suiteRun{
+		{dir + "/*.json", dir + "/unsupported.json", suiteDraftDoc, "| " + name + " file | Tests | Passed | Rejected |", CompileOptions{DefaultDialect: dialect, Loader: suiteLoader}.Compile},
+		{dir + "/optional/*.json", dir + "/optional/unsupported.json", suiteDraftDoc, "| " + name + " optional file | Tests | Passed | Rejected |", CompileOptions{DefaultDialect: dialect, IgnoreUnknown: true, Loader: suiteLoader}.Compile},
+		{dir + "/optional/format/*.json", dir + "/optional/format-unsupported.json", suiteDraftDoc, "| " + name + " format file | Tests | Passed | Rejected |", CompileOptions{DefaultDialect: dialect, AssertFormat: true, IgnoreUnknown: true, Loader: suiteLoader}.Compile},
+	}
+}
 
 // suiteLoader reads the remote documents of the suite from the remotes
 // directory. The suite serves them at http://localhost:1234/.
@@ -73,6 +93,16 @@ func TestJSONSchemaOptionalSuite(t *testing.T) { optionalSuite.run(t) }
 // CompileOptions.AssertFormat and IgnoreUnknown, as TestJSONSchemaSuite runs
 // the required files.
 func TestJSONSchemaFormatSuite(t *testing.T) { formatSuite.run(t) }
+
+// TestJSONSchemaDraftSuites runs the required, optional, and format files of
+// each earlier draft, as the 2020-12 tests run them.
+func TestJSONSchemaDraftSuites(t *testing.T) {
+	for _, draft := range suiteDrafts {
+		for _, run := range draftSuites(draft.name, draft.dialect) {
+			t.Run(strings.TrimPrefix(run.files, suiteDir+"/"), run.run)
+		}
+	}
+}
 
 func (run suiteRun) run(t *testing.T) {
 	files, err := filepath.Glob(run.files)
@@ -146,12 +176,12 @@ func (run suiteRun) run(t *testing.T) {
 			t.Errorf("%s: compiles, but %s records %q", name, run.rejected, want[name])
 		}
 	}
-	doc, err := os.ReadFile(suiteDoc)
+	doc, err := os.ReadFile(run.doc)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !bytes.Contains(doc, []byte(table)) {
-		t.Errorf("%s has stale suite counts; run go test -run 'TestJSONSchema.*Suite' -update-suite. Current table:\n%s", suiteDoc, table)
+		t.Errorf("%s has stale suite counts; run go test -run 'TestJSONSchema.*Suite' -update-suite. Current table:\n%s", run.doc, table)
 	}
 }
 
@@ -204,13 +234,13 @@ func (run suiteRun) write(t *testing.T, rejected map[string]string, table string
 	if err := os.WriteFile(run.rejected, append(raw, '\n'), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	doc, err := os.ReadFile(suiteDoc)
+	doc, err := os.ReadFile(run.doc)
 	if err != nil {
 		t.Fatal(err)
 	}
 	start := bytes.Index(doc, []byte(run.header))
 	if start < 0 {
-		t.Fatalf("%s has no line %q", suiteDoc, run.header)
+		t.Fatalf("%s has no line %q", run.doc, run.header)
 	}
 	end := bytes.Index(doc[start:], []byte("\n\n"))
 	if end < 0 {
@@ -219,7 +249,7 @@ func (run suiteRun) write(t *testing.T, rejected map[string]string, table string
 		end++
 	}
 	doc = slices.Concat(doc[:start], []byte(table), doc[start+end:])
-	if err := os.WriteFile(suiteDoc, doc, 0o644); err != nil {
+	if err := os.WriteFile(run.doc, doc, 0o644); err != nil {
 		t.Fatal(err)
 	}
 }
