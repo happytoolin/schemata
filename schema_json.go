@@ -98,6 +98,35 @@ func (n *schemaNode) walkRaw(raw []byte, pointer jsontext.Pointer, r *jsonResult
 			return err
 		}
 	}
+	if n.ifNode != nil && !r.full() {
+		passed, err := probe(n.ifNode, raw)
+		if err != nil {
+			return err
+		}
+		branch := n.elseNode
+		if passed {
+			branch = n.thenNode
+		}
+		if branch != nil {
+			if err := r.apply(branch, raw); err != nil {
+				return err
+			}
+		}
+	}
+	if len(n.dependents) > 0 && jsontext.Value(raw).Kind() == '{' {
+		for _, dep := range n.dependents {
+			if r.full() {
+				break
+			}
+			present, err := hasMember(raw, dep.name)
+			if err == nil && present {
+				err = r.apply(dep.node, raw)
+			}
+			if err != nil {
+				return err
+			}
+		}
+	}
 	if len(n.anyOf) > 0 && !r.full() {
 		passed := false
 		for _, sub := range n.anyOf {
@@ -150,6 +179,29 @@ func (r *jsonResult) apply(n *schemaNode, raw []byte) error {
 	err := n.walk(child.decoder, r)
 	r.decoder = nil
 	return err
+}
+
+// hasMember reports whether the object in raw has a member with name.
+func hasMember(raw []byte, name string) (bool, error) {
+	r := replay(raw)
+	defer r.release()
+	d := r.decoder
+	if _, err := d.ReadToken(); err != nil {
+		return false, err
+	}
+	for d.PeekKind() != '}' {
+		key, err := d.ReadToken()
+		if err != nil {
+			return false, err
+		}
+		if key.String() == name {
+			return true, nil
+		}
+		if err := d.SkipValue(); err != nil {
+			return false, err
+		}
+	}
+	return false, nil
 }
 
 // probe reports whether raw satisfies n. It adds no issues.
@@ -219,9 +271,9 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 	case '{':
 		// Required state belongs to this call. No state is stored in Schema.
 		var small [64]bool
-		seen := small[:min(len(n.required), len(small))]
-		if len(n.required) > len(small) {
-			seen = make([]bool, len(n.required))
+		seen := small[:min(n.watched, len(small))]
+		if n.watched > len(small) {
+			seen = make([]bool, n.watched)
 		}
 		count := 0
 		for d.PeekKind() != '}' {
@@ -231,14 +283,18 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 			}
 			name := key.String()
 			p, exists := n.properties[name]
-			if exists && p.required >= 0 {
-				seen[p.required] = true
+			if exists && p.seen >= 0 {
+				seen[p.seen] = true
 			}
 			if n.names == nil && n.patterns == nil {
-				if p.node == nil && n.closed {
-					r.add("", "additionalProperties")
+				node := p.node
+				if node == nil {
+					if n.closed {
+						r.add("", "additionalProperties")
+					}
+					node = n.additional
 				}
-				err = p.node.walk(d, r)
+				err = node.walk(d, r)
 			} else {
 				// The copy keeps name off the heap when no pattern applies.
 				err = n.walkMember(d, r, strings.Clone(name), p.node)
@@ -259,6 +315,20 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 						path = pointerChild("", name)
 					}
 					r.add(path, "required")
+				}
+			}
+		}
+		for _, dep := range n.dependent {
+			if !seen[dep.seen] {
+				continue
+			}
+			for i, target := range dep.targets {
+				if !seen[dep.targetSeen[i]] && !r.full() {
+					path := ""
+					if !r.check {
+						path = pointerChild("", target)
+					}
+					r.add(path, "dependentRequired")
 				}
 			}
 		}
@@ -365,8 +435,11 @@ func (n *schemaNode) walkMember(d *jsontext.Decoder, r *jsonResult, name string,
 			}
 		}
 	}
-	if count == 0 && n.closed {
-		r.add("", "additionalProperties")
+	if count == 0 {
+		if n.closed {
+			r.add("", "additionalProperties")
+		}
+		only = n.additional
 	}
 	if count < 2 || r.full() {
 		return only.walk(d, r)

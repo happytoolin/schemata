@@ -16,7 +16,8 @@ Velo supports the following subset of JSON Schema 2020-12. Unsupported keywords 
 | `patternProperties` | Child schemas keyed by regular expressions. A member whose name contains a match must satisfy the schema. One member can match more than one pattern and also a `properties` name. |
 | `propertyNames` | One schema. Each member name, as a JSON string, must satisfy it. |
 | `required` | Unique property names. Tests presence, including properties with null, false, zero, or empty values. |
-| `additionalProperties` | Boolean only. `false` closes the object to names declared in `properties` or matched by a `patternProperties` pattern. Defaults to `true`. |
+| `dependentRequired` | An object of unique property name arrays. When a member with the key name is present, each name in its array must be present. |
+| `additionalProperties` | One schema for each member with no `properties` name and no matching `patternProperties` pattern. `false` closes the object and reports `additionalProperties`. Defaults to `true`. |
 | `prefixItems` | A nonempty array of schemas. The item at index i must satisfy schema i. |
 | `items` | One schema for every array item after the `prefixItems` schemas, or for every item when `prefixItems` is absent. Boolean schemas are allowed. `false` with `prefixItems` limits the array length. |
 | `contains` | One schema. At least one item must satisfy it. `minContains` and `maxContains` change the required count. |
@@ -35,12 +36,14 @@ Velo supports the following subset of JSON Schema 2020-12. Unsupported keywords 
 | `anyOf` | A nonempty array of schemas. The value must satisfy at least one schema. |
 | `oneOf` | A nonempty array of schemas. The value must satisfy exactly one schema. |
 | `not` | One schema. The value must not satisfy it. |
+| `if`, `then`, `else` | One schema each. A value that satisfies `if` must satisfy `then`. Another value must satisfy `else`. Without `if`, `then` and `else` have no effect. |
+| `dependentSchemas` | An object of schemas. When an object has a member with the key name, the whole object must satisfy the schema. |
 
 Length and count bounds must be nonnegative mathematical integers. Decimal spellings such as `2.0` are allowed. Keywords apply only to their matching instance type. For example, `minimum` alone does not reject a string; add `type` to require a number. There is no coercion, default insertion, string normalization, or implicit nonempty constraint. Contradictory bounds compile and reject values of the affected type.
 
 The compiler accepts these annotations: `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, and `writeOnly`. They do not change acceptance. `$schema`, when present, must be `https://json-schema.org/draft/2020-12/schema`.
 
-**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$id`, `$anchor`, `$dynamicRef`, conditional rules, `format`, and unevaluated-member rules. Schema-valued `additionalProperties` also causes a compile error. Unsupported assertions are rejected even below `items` or an optional property. The native format predicates have different contracts and are not substituted for JSON Schema formats.
+**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$id`, `$anchor`, `$dynamicRef`, `format`, and unevaluated-member rules. Unsupported assertions are rejected even below `items` or an optional property. The native format predicates have different contracts and are not substituted for JSON Schema formats.
 
 ## Local references
 
@@ -56,9 +59,9 @@ The compiler accepts these annotations: `$comment`, `title`, `description`, `def
 }
 ```
 
-References never read files or use the network. Remote references, named anchors, missing targets, and targets outside supported schema locations cause a compile error. Recursive data schemas are supported through `properties` and `items`. A cycle of schemas that apply to the same value, through `$ref`, `allOf`, `anyOf`, `oneOf`, or `not`, is rejected because it does not advance into a child instance. Such chains are limited to 256 edges.
+References never read files or use the network. Remote references, named anchors, missing targets, and targets outside supported schema locations cause a compile error. Recursive data schemas are supported through `properties` and `items`. A cycle of schemas that apply to the same value, through `$ref`, `allOf`, `anyOf`, `oneOf`, `not`, `if`, `then`, `else`, or `dependentSchemas`, is rejected because it does not advance into a child instance. Such chains are limited to 256 edges.
 
-Reference assertions run before sibling assertions. Each schema keeps its own `additionalProperties` scope. Definitions do not declare properties. When a reference has assertion siblings, or a schema has composition keywords, validation reads that value again for each schema; it does not merge their rules. This can add work for large nested values. References with no assertion siblings use the normal streaming path.
+Reference assertions run before sibling assertions. Each schema keeps its own `additionalProperties` scope. Definitions do not declare properties. When a reference has assertion siblings, or a schema has composition or conditional keywords, validation reads that value again for each schema; it does not merge their rules. This can add work for large nested values. References with no assertion siblings use the normal streaming path.
 
 ## Regular expressions
 
@@ -103,13 +106,15 @@ The traversal order is fixed:
 
 1. Apply `$ref`, if present, then check the sibling boolean schema or `type`. A type failure stops the remaining rules within that schema. Reference siblings remain independent.
 2. Check `const`, then `enum`, then scalar bounds, `multipleOf`, and `pattern` in keyword name order. A `const` or `enum` failure does not stop the remaining rules. When a `const` or `enum` has an object or array alternative, validation reads an object or array value again for the comparison.
-3. Visit object members in input order, or array items in index order. An item gets its `prefixItems` schema, or else the `items` schema. For each member, a name that fails `propertyNames` reports `propertyNames` at the member path. Then a member of a closed object with no `properties` name and no matching pattern reports `additionalProperties` at the member path. Then the member value is checked against its `properties` schema, then against each matching `patternProperties` schema in byte order of the pattern. When more than one of these schemas applies, validation reads the member value again for each schema.
-4. Report missing properties in `required` array order, at the missing member path.
+3. Visit object members in input order, or array items in index order. An item gets its `prefixItems` schema, or else the `items` schema. For each member, a name that fails `propertyNames` reports `propertyNames` at the member path. Then a member of a closed object with no `properties` name and no matching pattern reports `additionalProperties` at the member path. Then the member value is checked against its `properties` schema, then against each matching `patternProperties` schema in byte order of the pattern. A member with no `properties` name and no matching pattern is checked against a schema-valued `additionalProperties`. When more than one of these schemas applies, validation reads the member value again for each schema.
+4. Report missing properties in `required` array order, at the missing member path. Then report missing `dependentRequired` properties at the missing member path: for each present name in name order, the missing names in array order.
 5. Check container bounds in keyword name order. Then check the `contains` count: `contains` when no item matches and `minContains` is absent, then `maxContains`, then `minContains`. Then check `uniqueItems`. Each reports one issue at the array path. When `contains` is present, validation reads each item again to test it. When `uniqueItems` is true, validation reads an array value again for the comparison.
 6. Apply the `allOf` schemas in array order. Their issues appear unchanged.
-7. Check `anyOf`, then `not`, then `oneOf`. Each reports one issue with its keyword at the value path: `anyOf` when no schema passes, `not` when its schema passes, and `oneOf` when the number of passing schemas is not one. Their schemas add no issues of their own.
+7. Test `if`. Apply `then` when the value satisfies `if`, or else apply `else`. Their issues appear unchanged. `if` adds no issues of its own.
+8. For an object, apply the `dependentSchemas` schema of each present member name, in name order. Their issues appear unchanged.
+9. Check `anyOf`, then `not`, then `oneOf`. Each reports one issue with its keyword at the value path: `anyOf` when no schema passes, `not` when its schema passes, and `oneOf` when the number of passing schemas is not one. Their schemas add no issues of their own.
 
-A type failure in step 1 also stops steps 2 to 7 for that schema. All failed applicable bounds can produce issues. Reordering object members can change which issue comes first. Reordering schema keyword members cannot. Once an issue limit is reached, further schema diagnostics stop, but syntax checking continues.
+A type failure in step 1 also stops steps 2 to 9 for that schema. All failed applicable bounds can produce issues. Reordering object members can change which issue comes first. Reordering schema keyword members cannot. Once an issue limit is reached, further schema diagnostics stop, but syntax checking continues.
 
 See the [API tests and example](../schema_test.go) and the [request corpus](../testdata/schema-requests.json). The [consumer comparison](benchmarks/consumer-validation.md) measures schema validation against two other libraries.
 
@@ -119,25 +124,25 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 
 | File | Tests | Passed | Rejected |
 |---|---:|---:|---:|
-| `additionalProperties.json` | 21 | 9 | 12 |
+| `additionalProperties.json` | 21 | 21 | 0 |
 | `allOf.json` | 30 | 30 | 0 |
 | `anchor.json` | 8 | 0 | 8 |
 | `anyOf.json` | 18 | 18 | 0 |
 | `boolean_schema.json` | 18 | 18 | 0 |
 | `const.json` | 54 | 54 | 0 |
-| `contains.json` | 21 | 19 | 2 |
+| `contains.json` | 21 | 21 | 0 |
 | `content.json` | 18 | 0 | 18 |
 | `default.json` | 7 | 7 | 0 |
 | `defs.json` | 2 | 0 | 2 |
-| `dependentRequired.json` | 20 | 0 | 20 |
-| `dependentSchemas.json` | 20 | 0 | 20 |
+| `dependentRequired.json` | 20 | 20 | 0 |
+| `dependentSchemas.json` | 20 | 20 | 0 |
 | `dynamicRef.json` | 44 | 0 | 44 |
 | `enum.json` | 53 | 53 | 0 |
 | `exclusiveMaximum.json` | 4 | 4 | 0 |
 | `exclusiveMinimum.json` | 4 | 4 | 0 |
 | `format.json` | 133 | 0 | 133 |
-| `if-then-else.json` | 30 | 0 | 30 |
-| `infinite-loop-detection.json` | 2 | 0 | 2 |
+| `if-then-else.json` | 30 | 30 | 0 |
+| `infinite-loop-detection.json` | 2 | 2 | 0 |
 | `items.json` | 29 | 29 | 0 |
 | `maxContains.json` | 14 | 14 | 0 |
 | `maxItems.json` | 6 | 6 | 0 |
@@ -155,7 +160,7 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `pattern.json` | 12 | 12 | 0 |
 | `patternProperties.json` | 26 | 26 | 0 |
 | `prefixItems.json` | 11 | 11 | 0 |
-| `properties.json` | 28 | 20 | 8 |
+| `properties.json` | 28 | 28 | 0 |
 | `propertyNames.json` | 22 | 22 | 0 |
 | `ref.json` | 79 | 32 | 47 |
 | `refRemote.json` | 31 | 0 | 31 |
@@ -165,4 +170,4 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `unevaluatedProperties.json` | 129 | 0 | 129 |
 | `uniqueItems.json` | 69 | 69 | 0 |
 | `vocabulary.json` | 5 | 0 | 5 |
-| **Total** | 1302 | 718 | 584 |
+| **Total** | 1302 | 812 | 490 |

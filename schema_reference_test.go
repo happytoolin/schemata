@@ -137,16 +137,10 @@ func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) 
 	}
 	switch v.kind {
 	case '{':
-		var small [64]bool
-		seen := small[:min(len(n.required), len(small))]
-		if len(n.required) > len(small) {
-			seen = make([]bool, len(n.required))
-		}
+		present := map[string]bool{}
 		for _, member := range v.members {
-			p, exists := n.properties[member.name]
-			if exists && p.required >= 0 {
-				seen[p.required] = true
-			}
+			present[member.name] = true
+			p := n.properties[member.name]
 			childPath := r.child(path, member.name)
 			if n.names != nil {
 				names := jsonResult{check: true}
@@ -162,6 +156,9 @@ func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) 
 			if !matched && n.closed {
 				r.add(childPath, "additionalProperties")
 			}
+			if !matched {
+				walkReference(n.additional, member.value, r, childPath)
+			}
 			walkReference(p.node, member.value, r, childPath)
 			for _, pattern := range n.patterns {
 				if pattern.re.MatchString(member.name) {
@@ -169,9 +166,16 @@ func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) 
 				}
 			}
 		}
-		for i, name := range n.required {
-			if !seen[i] {
+		for _, name := range n.required {
+			if !present[name] {
 				r.add(r.child(path, name), "required")
+			}
+		}
+		for _, dep := range n.dependent {
+			for _, target := range dep.targets {
+				if present[dep.name] && !present[target] {
+					r.add(r.child(path, target), "dependentRequired")
+				}
 			}
 		}
 		n.checkBounds(r, path, bit, parseDecimal(strconv.Itoa(len(v.members))))

@@ -216,7 +216,7 @@ func referenceCovers(s *Schema) bool {
 				return false
 			}
 		}
-		return covers(n.ref) && covers(n.items) && covers(n.names) && covers(n.contains)
+		return covers(n.ref) && covers(n.items) && covers(n.names) && covers(n.contains) && covers(n.additional)
 	}
 	return covers(s.root)
 }

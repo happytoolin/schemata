@@ -38,10 +38,17 @@ type schemaNode struct {
 	bounds     []schemaBound
 	pattern    *regexp.Regexp
 	properties map[string]schemaProperty
-	patterns   []schemaPattern // patternProperties in byte order of the pattern.
-	names      *schemaNode     // propertyNames.
-	required   []string
-	closed     bool
+	patterns   []schemaPattern         // patternProperties in byte order of the pattern.
+	names      *schemaNode             // propertyNames.
+	required   []string                // Presence list indexes 0 to len(required)-1, in order.
+	watched    int                     // Length of the presence list.
+	dependent  []schemaDependent       // dependentRequired in name order.
+	dependents []schemaDependentSchema // dependentSchemas in name order.
+	ifNode     *schemaNode
+	thenNode   *schemaNode
+	elseNode   *schemaNode
+	closed     bool          // additionalProperties is false.
+	additional *schemaNode   // Schema-valued additionalProperties.
 	prefix     []*schemaNode // prefixItems.
 	items      *schemaNode   // Items after the prefixItems.
 	contains   *schemaNode
@@ -56,8 +63,22 @@ type schemaPattern struct {
 }
 
 type schemaProperty struct {
-	node     *schemaNode
-	required int // -1 when optional; nil node means not declared in properties.
+	node *schemaNode // Nil when the name is not declared in properties.
+	seen int         // Index in the presence list, or -1 when presence does not matter.
+}
+
+// schemaDependent is one dependentRequired entry. Seen values index the
+// presence list.
+type schemaDependent struct {
+	name       string
+	seen       int
+	targets    []string
+	targetSeen []int
+}
+
+type schemaDependentSchema struct {
+	name string
+	node *schemaNode
 }
 
 type schemaBound struct {

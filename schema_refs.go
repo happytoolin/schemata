@@ -34,8 +34,13 @@ func (n *schemaNode) inPlace(dst []*schemaNode) []*schemaNode {
 	dst = append(dst, n.allOf...)
 	dst = append(dst, n.anyOf...)
 	dst = append(dst, n.oneOf...)
-	if n.not != nil {
-		dst = append(dst, n.not)
+	for _, sub := range []*schemaNode{n.not, n.ifNode, n.thenNode, n.elseNode} {
+		if sub != nil {
+			dst = append(dst, sub)
+		}
+	}
+	for _, dep := range n.dependents {
+		dst = append(dst, dep.node)
 	}
 	return dst
 }
