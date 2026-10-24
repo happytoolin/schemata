@@ -42,6 +42,7 @@ type schemaNode struct {
 	required   []string
 	closed     bool
 	items      *schemaNode
+	unique     bool // uniqueItems is true.
 }
 
 type schemaPattern struct {
@@ -60,6 +61,7 @@ type schemaBound struct {
 	value     decimal
 	lower     bool
 	exclusive bool
+	multiple  bool // multipleOf; lower and exclusive do not apply.
 }
 
 // Compile prepares a strict, limited subset of JSON Schema 2020-12. Unsupported

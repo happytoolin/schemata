@@ -5,7 +5,9 @@ import (
 	"encoding/json/jsontext"
 	"errors"
 	"io"
+	"slices"
 	"strconv"
+	"strings"
 )
 
 // Test-only tree reference. It uses the same parser, compiled rules, exact
@@ -22,6 +24,31 @@ type referenceValue struct {
 type referenceMember struct {
 	name  string
 	value referenceValue
+}
+
+// key returns a form of v that is equal for equal JSON values: numbers by
+// value, and object members in name order.
+func (v referenceValue) key() string {
+	var parts []string
+	switch v.kind {
+	case '{':
+		members := slices.Clone(v.members)
+		slices.SortFunc(members, func(a, b referenceMember) int { return strings.Compare(a.name, b.name) })
+		for _, m := range members {
+			parts = append(parts, strconv.Quote(m.name)+":"+m.value.key())
+		}
+		return "{" + strings.Join(parts, ",") + "}"
+	case '[':
+		for _, e := range v.elements {
+			parts = append(parts, e.key())
+		}
+		return "[" + strings.Join(parts, ",") + "]"
+	case '0':
+		return string(parseDecimal(v.text).appendCanonical(nil))
+	case '"':
+		return strconv.Quote(v.text)
+	}
+	return string(v.kind)
 }
 
 func (r *jsonResult) child(path, name string) string {
@@ -157,6 +184,17 @@ func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) 
 			walkReference(n.items, element, r, childPath)
 		}
 		n.checkBounds(r, path, bit, parseDecimal(strconv.Itoa(len(v.elements))))
+		if n.unique {
+			seen := map[string]bool{}
+			for _, element := range v.elements {
+				key := element.key()
+				if seen[key] {
+					r.add(path, "uniqueItems")
+					break
+				}
+				seen[key] = true
+			}
+		}
 	case '"':
 		if len(n.bounds) > 0 {
 			n.checkBounds(r, path, bit, parseDecimal(strconv.Itoa(RuneLength(v.text))))

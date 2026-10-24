@@ -58,7 +58,7 @@ func (n *schemaNode) walk(d *jsontext.Decoder, r *jsonResult) error {
 	if n.refOnly {
 		return n.ref.walk(d, r)
 	}
-	if kind := d.PeekKind(); !n.replay && !(n.containers && (kind == '{' || kind == '[')) {
+	if kind := d.PeekKind(); !n.replay && !(n.containers && (kind == '{' || kind == '[')) && !(n.unique && kind == '[') {
 		_, err := n.walkLocal(d, r, nil)
 		return err
 	}
@@ -275,6 +275,15 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 			return false, err
 		}
 		n.checkBounds(r, "", bit, parseDecimal(strconv.Itoa(count)))
+		if n.unique && !r.full() {
+			unique, err := uniqueItems(raw)
+			if err != nil {
+				return false, err
+			}
+			if !unique {
+				r.add("", "uniqueItems")
+			}
+		}
 	case '"':
 		if len(n.bounds) > 0 {
 			n.checkBounds(r, "", bit, parseDecimal(strconv.Itoa(RuneLength(text))))
@@ -350,6 +359,12 @@ func (n *schemaNode) walkMember(d *jsontext.Decoder, r *jsonResult, name string,
 func (n *schemaNode) checkBounds(r *jsonResult, path string, kind uint8, value decimal) {
 	for _, b := range n.bounds {
 		if b.kind != kind || r.full() {
+			continue
+		}
+		if b.multiple {
+			if !value.multipleOf(b.value) {
+				r.add(path, b.rule)
+			}
 			continue
 		}
 		c := value.compare(b.value)

@@ -180,3 +180,30 @@ func canonicalValue(raw []byte) ([]byte, error) {
 	defer r.release()
 	return appendCanonical(nil, r.decoder)
 }
+
+// uniqueItems reports whether the array in raw has no two equal items. Items
+// compare in their canonical form, as const and enum values do.
+func uniqueItems(raw []byte) (bool, error) {
+	r := replay(raw)
+	defer r.release()
+	d := r.decoder
+	if _, err := d.ReadToken(); err != nil {
+		return false, err
+	}
+	var items []string
+	var buf []byte
+	for d.PeekKind() != ']' {
+		var err error
+		if buf, err = appendCanonical(buf[:0], d); err != nil {
+			return false, err
+		}
+		items = append(items, string(buf))
+	}
+	slices.Sort(items)
+	for i := 1; i < len(items); i++ {
+		if items[i] == items[i-1] {
+			return false, nil
+		}
+	}
+	return true, nil
+}
