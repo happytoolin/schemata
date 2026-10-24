@@ -92,13 +92,25 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			if value.Kind() != '[' {
 				return invalid("expected an array")
 			}
-		case "deprecated", "readOnly", "writeOnly", "additionalProperties":
+		case "deprecated", "readOnly", "writeOnly", "additionalProperties", "uniqueItems":
 			if value.Kind() != 't' && value.Kind() != 'f' {
 				return invalid("only boolean values are supported")
 			}
-			if key == "additionalProperties" {
+			switch key {
+			case "additionalProperties":
 				n.closed = value.Kind() == 'f'
+			case "uniqueItems":
+				n.unique = value.Kind() == 't'
 			}
+		case "multipleOf":
+			if value.Kind() != '0' {
+				return invalid("expected a positive number")
+			}
+			m := parseDecimal(string(value))
+			if m.neg || m.digits == "" {
+				return invalid("expected a positive number")
+			}
+			n.bounds = append(n.bounds, schemaBound{rule: key, value: m, kind: numberType, multiple: true})
 		case "type":
 			var names []string
 			if value.Kind() == '"' {

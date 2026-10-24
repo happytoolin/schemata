@@ -20,9 +20,11 @@ Velo supports the following subset of JSON Schema 2020-12. Unsupported keywords 
 | `items` | One schema for every array element. Boolean schemas are allowed. |
 | `minimum`, `maximum` | Inclusive exact numeric bounds. |
 | `exclusiveMinimum`, `exclusiveMaximum` | Exclusive exact numeric bounds. Values must be numbers. |
+| `multipleOf` | A positive number. A number must be an integer multiple of it. The division is exact, so `0.0075` is a multiple of `0.0001`, and `1e308` is not a multiple of `0.123456789`. |
 | `minLength`, `maxLength` | Unicode code-point counts after decoding escapes. |
 | `pattern` | A regular expression. The string must contain a match. See [Regular expressions](#regular-expressions). |
 | `minItems`, `maxItems` | Array lengths. |
+| `uniqueItems` | Boolean. `true` rejects an array with two equal items. Equality is as described under `enum`. `false` has no effect. |
 | `minProperties`, `maxProperties` | Object member counts. |
 | `const` | One JSON value of any type. Equality as described under `enum`. |
 | `enum` | An array of JSON values of any type. An empty enum rejects everything. Numbers are equal when their values are equal, so `1` equals `1.0`. Strings compare after decoding escapes. Arrays compare element by element. Objects compare by member names and values, in any member order. `true` never equals `1`. |
@@ -35,7 +37,7 @@ Length and count bounds must be nonnegative mathematical integers. Decimal spell
 
 The compiler accepts these annotations: `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, and `writeOnly`. They do not change acceptance. `$schema`, when present, must be `https://json-schema.org/draft/2020-12/schema`.
 
-**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$id`, `$anchor`, `$dynamicRef`, conditional rules, `format`, `multipleOf`, `uniqueItems`, tuple arrays, and unevaluated-member rules. Schema-valued `additionalProperties` also causes a compile error. Unsupported assertions are rejected even below `items` or an optional property. The native format predicates have different contracts and are not substituted for JSON Schema formats.
+**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$id`, `$anchor`, `$dynamicRef`, conditional rules, `format`, tuple arrays, and unevaluated-member rules. Schema-valued `additionalProperties` also causes a compile error. Unsupported assertions are rejected even below `items` or an optional property. The native format predicates have different contracts and are not substituted for JSON Schema formats.
 
 ## Local references
 
@@ -84,7 +86,7 @@ These valid ECMA-262 constructs cause a compile error:
 
 The standard `encoding/json/jsontext` parser checks syntax, duplicate decoded member names, UTF-8, and Unicode escapes. The entire body must contain exactly one JSON value. Unknown property values and the tail after a schema failure still receive strict syntax checks. Unpaired surrogate escapes are rejected.
 
-Numbers never pass through `float64`. Velo compares normalized decimal digits and exponents. `18`, `18.0`, and `1.8e1` are the same integer. `9007199254740993` stays distinct from `9007199254740992`. Large exponents use `math/big.Int` for the exponent alone; Velo does not allocate a power of ten. Negative zero equals zero. Number precision and exponent magnitude have no fixed numeric limit.
+Numbers never pass through `float64`. Velo compares normalized decimal digits and exponents. `18`, `18.0`, and `1.8e1` are the same integer. `9007199254740993` stays distinct from `9007199254740992`. Large exponents use `math/big.Int` for the exponent alone; Velo does not allocate a power of ten. `multipleOf` computes a remainder on the digits with modular powers of ten. Negative zero equals zero. Number precision and exponent magnitude have no fixed numeric limit.
 
 The parser allows at most 10,000 nested containers. Compilation allows 256 nested subschemas below the root. There is no byte-size limit in this API. Callers must bound request and schema sizes at their input boundary. Memory and CPU use still grow with input size; an issue limit is not an input-work limit.
 
@@ -97,10 +99,10 @@ Paths are JSON Pointers. Rules use the schema keyword, such as `type`, `minimum`
 The traversal order is fixed:
 
 1. Apply `$ref`, if present, then check the sibling boolean schema or `type`. A type failure stops the remaining rules within that schema. Reference siblings remain independent.
-2. Check `const`, then `enum`, then scalar bounds and `pattern` in keyword name order. A `const` or `enum` failure does not stop the remaining rules. When a `const` or `enum` has an object or array alternative, validation reads an object or array value again for the comparison.
+2. Check `const`, then `enum`, then scalar bounds, `multipleOf`, and `pattern` in keyword name order. A `const` or `enum` failure does not stop the remaining rules. When a `const` or `enum` has an object or array alternative, validation reads an object or array value again for the comparison.
 3. Visit object members in input order, or array items in index order. For each member, a name that fails `propertyNames` reports `propertyNames` at the member path. Then a member of a closed object with no `properties` name and no matching pattern reports `additionalProperties` at the member path. Then the member value is checked against its `properties` schema, then against each matching `patternProperties` schema in byte order of the pattern. When more than one of these schemas applies, validation reads the member value again for each schema.
 4. Report missing properties in `required` array order, at the missing member path.
-5. Check container bounds in keyword name order.
+5. Check container bounds in keyword name order, then `uniqueItems`. When `uniqueItems` is true, validation reads an array value again for the comparison.
 6. Apply the `allOf` schemas in array order. Their issues appear unchanged.
 7. Check `anyOf`, then `not`, then `oneOf`. Each reports one issue with its keyword at the value path: `anyOf` when no schema passes, `not` when its schema passes, and `oneOf` when the number of passing schemas is not one. Their schemas add no issues of their own.
 
@@ -115,7 +117,7 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | File | Tests | Passed | Rejected |
 |---|---:|---:|---:|
 | `additionalProperties.json` | 21 | 9 | 12 |
-| `allOf.json` | 30 | 22 | 8 |
+| `allOf.json` | 30 | 30 | 0 |
 | `anchor.json` | 8 | 0 | 8 |
 | `anyOf.json` | 18 | 18 | 0 |
 | `boolean_schema.json` | 18 | 18 | 0 |
@@ -144,7 +146,7 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `minLength.json` | 7 | 7 | 0 |
 | `minProperties.json` | 10 | 10 | 0 |
 | `minimum.json` | 11 | 11 | 0 |
-| `multipleOf.json` | 11 | 0 | 11 |
+| `multipleOf.json` | 11 | 11 | 0 |
 | `not.json` | 40 | 38 | 2 |
 | `oneOf.json` | 27 | 27 | 0 |
 | `pattern.json` | 12 | 12 | 0 |
@@ -158,6 +160,6 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `type.json` | 80 | 80 | 0 |
 | `unevaluatedItems.json` | 71 | 0 | 71 |
 | `unevaluatedProperties.json` | 129 | 0 | 129 |
-| `uniqueItems.json` | 69 | 0 | 69 |
+| `uniqueItems.json` | 69 | 43 | 26 |
 | `vocabulary.json` | 5 | 0 | 5 |
-| **Total** | 1302 | 539 | 763 |
+| **Total** | 1302 | 601 | 701 |
