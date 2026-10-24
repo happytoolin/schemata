@@ -70,6 +70,7 @@ type generator struct {
 	loader            SourceLoader
 	packages          map[string]*sourcePackage
 	helpers           []helper
+	runtimeImport     string
 }
 
 // SourceLoader reads active, non-generated source files for an imported package.
@@ -95,7 +96,8 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 		return nil, nil
 	}
 	g := generator{models: models, named: pkg.named, conversions: map[*ast.Ident]string{}, namedScalars: map[*ast.Ident]bool{},
-		typeNames: map[ast.Expr]string{}, methods: maps.Clone(methods), selected: map[string]bool{}, loader: loader, packages: map[string]*sourcePackage{}}
+		typeNames: map[ast.Expr]string{}, methods: maps.Clone(methods), selected: map[string]bool{}, loader: loader, packages: map[string]*sourcePackage{},
+		runtimeImport: runtimeImport}
 	for _, name := range names {
 		g.selected[name] = true
 	}

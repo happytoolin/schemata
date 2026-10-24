@@ -111,9 +111,9 @@ func TestMain(m *testing.M) {
 
 func veloRecord(v *Validate, fn string, line int, method, tag string, input, other any, err error, panicked bool) {
 	r := veloCapture{Function: fn, Line: line, Method: method, Tag: tag, Expected: err == nil && !panicked, RequiredStruct: v.requiredStructEnabled, Private: v.privateFieldValidation, Aliases: veloAliases(v)}
-	r.Value = veloEncode(reflect.ValueOf(input), v.tagName, 0, nil)
+	r.Value = veloEncode(reflect.ValueOf(input), veloTagsOf(v), 0, nil)
 	if strings.Contains(method, "WithValue") {
-		n := veloEncode(reflect.ValueOf(other), v.tagName, 0, nil)
+		n := veloEncode(reflect.ValueOf(other), veloTagsOf(v), 0, nil)
 		r.Other = &n
 	}
 	if panicked {
@@ -123,7 +123,7 @@ func veloRecord(v *Validate, fn string, line int, method, tag string, input, oth
 			r.Reason = "upstream call returns InvalidValidationError"
 		}
 	}
-	if len(v.customFuncs) > 0 || len(v.structLevelFuncs) > 0 || len(v.rules) > 0 {
+	if len(v.customFuncs) > 0 || len(v.structLevelFuncs) > 0 {
 		r.Reason = "custom type, struct callback, or registered struct rule"
 	}
 	if len(v.validations) != len(bakedInValidators) {
@@ -161,16 +161,33 @@ func veloAliases(v *Validate) map[string]string {
 	return aliases
 }
 
+// veloTags reads the rules of a struct field as go-playground does. A map
+// rule from RegisterStructValidationMapRules replaces the tag, so the capture
+// records the rules that go-playground checks.
+type veloTags struct {
+	name  string
+	rules map[reflect.Type]map[string]string
+}
+
+func veloTagsOf(v *Validate) veloTags { return veloTags{v.tagName, v.rules} }
+
+func (t veloTags) of(typ reflect.Type, f reflect.StructField) string {
+	if tag, ok := t.rules[typ][f.Name]; ok {
+		return tag
+	}
+	return f.Tag.Get(t.name)
+}
+
 // veloTemplate encodes the zero value of t to record its type. A struct type
 // that the path already encodes becomes a reference, so a recursive type ends.
-func veloTemplate(t reflect.Type, tagName string, depth int, stack []reflect.Type) veloNode {
+func veloTemplate(t reflect.Type, tags veloTags, depth int, stack []reflect.Type) veloNode {
 	if t.Kind() == reflect.Struct && slices.Contains(stack, t) {
 		return veloNode{Kind: "struct", Type: t.String(), Ref: true}
 	}
-	return veloEncode(reflect.Zero(t), tagName, depth, stack)
+	return veloEncode(reflect.Zero(t), tags, depth, stack)
 }
 
-func veloEncode(v reflect.Value, tagName string, depth int, stack []reflect.Type) veloNode {
+func veloEncode(v reflect.Value, tags veloTags, depth int, stack []reflect.Type) veloNode {
 	if !v.IsValid() {
 		return veloNode{Kind: "invalid", Reason: "untyped nil"}
 	}
@@ -210,7 +227,7 @@ func veloEncode(v reflect.Value, tagName string, depth int, stack []reflect.Type
 			}
 			return n
 		}
-		return veloEncode(v.Elem(), tagName, depth+1, stack)
+		return veloEncode(v.Elem(), tags, depth+1, stack)
 	case reflect.String:
 		n.Literal = strconv.Quote(v.String())
 	case reflect.Bool:
@@ -228,25 +245,25 @@ func veloEncode(v reflect.Value, tagName string, depth int, stack []reflect.Type
 		}
 	case reflect.Pointer:
 		n.Nil = v.IsNil()
-		e := veloTemplate(t.Elem(), tagName, depth+1, stack)
+		e := veloTemplate(t.Elem(), tags, depth+1, stack)
 		if !n.Nil {
-			e = veloEncode(v.Elem(), tagName, depth+1, stack)
+			e = veloEncode(v.Elem(), tags, depth+1, stack)
 		}
 		n.Element = &e
 	case reflect.Slice, reflect.Array:
 		n.Nil = t.Kind() == reflect.Slice && v.IsNil()
-		e := veloTemplate(t.Elem(), tagName, depth+1, stack)
+		e := veloTemplate(t.Elem(), tags, depth+1, stack)
 		n.Element = &e
 		for i := range v.Len() {
-			n.Elements = append(n.Elements, veloEncode(v.Index(i), tagName, depth+1, stack))
+			n.Elements = append(n.Elements, veloEncode(v.Index(i), tags, depth+1, stack))
 		}
 	case reflect.Map:
 		n.Nil = v.IsNil()
-		key := veloTemplate(t.Key(), tagName, depth+1, stack)
-		value := veloTemplate(t.Elem(), tagName, depth+1, stack)
+		key := veloTemplate(t.Key(), tags, depth+1, stack)
+		value := veloTemplate(t.Elem(), tags, depth+1, stack)
 		n.Key, n.Element = &key, &value
 		for iterator := v.MapRange(); iterator.Next(); {
-			n.Entries = append(n.Entries, veloEntry{Key: veloEncode(iterator.Key(), tagName, depth+1, stack), Value: veloEncode(iterator.Value(), tagName, depth+1, stack)})
+			n.Entries = append(n.Entries, veloEntry{Key: veloEncode(iterator.Key(), tags, depth+1, stack), Value: veloEncode(iterator.Value(), tags, depth+1, stack)})
 		}
 		slices.SortFunc(n.Entries, func(a, b veloEntry) int {
 			left, _ := json.Marshal(a)
@@ -265,7 +282,7 @@ func veloEncode(v reflect.Value, tagName string, depth int, stack []reflect.Type
 				n.Reason = "unexported embedded field"
 				continue
 			}
-			n.Fields = append(n.Fields, veloField{Name: f.Name, JSON: f.Tag.Get("json"), Tag: f.Tag.Get(tagName), Value: veloEncode(v.Field(i), tagName, depth+1, stack), Embedded: f.Anonymous, Unexported: f.PkgPath != ""})
+			n.Fields = append(n.Fields, veloField{Name: f.Name, JSON: f.Tag.Get("json"), Tag: tags.of(t, f), Value: veloEncode(v.Field(i), tags, depth+1, stack), Embedded: f.Anonymous, Unexported: f.PkgPath != ""})
 		}
 	case reflect.Chan, reflect.Func:
 		// Velo rejects these types, so only the nil state is needed.
@@ -343,7 +360,7 @@ func veloProject(v *Validate, fn string, line int, x reflect.Value, path string,
 			continue
 		}
 		field := x.Field(i)
-		tag := f.Tag.Get(v.tagName)
+		tag := veloTagsOf(v).of(x.Type(), f)
 		p := path + "/" + f.Name
 		if tag == "-" {
 			continue
@@ -364,7 +381,7 @@ func veloProject(v *Validate, fn string, line int, x reflect.Value, path string,
 	}
 }
 func veloProjectField(v *Validate, fn string, line int, field, parent reflect.Value, tag, path, method, origin string) {
-	r := veloCapture{Function: fn, Line: line, Method: method, Tag: tag, OriginTag: origin, Path: path, RequiredStruct: v.requiredStructEnabled, Private: v.privateFieldValidation, Aliases: veloAliases(v), Value: veloEncode(field, v.tagName, 0, nil)}
+	r := veloCapture{Function: fn, Line: line, Method: method, Tag: tag, OriginTag: origin, Path: path, RequiredStruct: v.requiredStructEnabled, Private: v.privateFieldValidation, Aliases: veloAliases(v), Value: veloEncode(field, veloTagsOf(v), 0, nil)}
 	defer func() {
 		if recover() != nil {
 			r.Reason = "field assertion needs original struct context or expects a panic"
@@ -394,7 +411,7 @@ func veloProjectField(v *Validate, fn string, line int, field, parent reflect.Va
 			value := parent.FieldByIndex(f.Index)
 			fields = append(fields, reflect.StructField{Name: root, Type: f.Type, Tag: reflect.StructTag(fmt.Sprintf("%s:%q", v.tagName, "-"))})
 			values = append(values, value)
-			encoded := veloContextNode(veloEncode(value, v.tagName, 0, nil), root, tag)
+			encoded := veloContextNode(veloEncode(value, veloTagsOf(v), 0, nil), root, tag)
 			node.Fields = append(node.Fields, veloField{Name: root, JSON: "context_" + root, Tag: "-", KeepType: true, Value: encoded})
 		}
 		target := "VeloCapturedValue"
@@ -425,7 +442,7 @@ func veloProjectField(v *Validate, fn string, line int, field, parent reflect.Va
 			r.Reason = "sibling field is not transferable"
 			return
 		default:
-			n := veloEncode(other, v.tagName, 0, nil)
+			n := veloEncode(other, veloTagsOf(v), 0, nil)
 			r.Other = &n
 			r.Tag = name
 			err = v.VarWithValue(field.Interface(), other.Interface(), name)

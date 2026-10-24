@@ -172,6 +172,21 @@ func TestAliasParity(t *testing.T) {
 	}
 }
 
+func TestStructLevelParity(t *testing.T) {
+	v := newPlayground(playground.WithRequiredStructEnabled())
+	v.RegisterStructValidation(reportStructRules, rules.Booking{}, rules.Room{})
+	for i, model := range []rules.Booking{
+		{Guests: 3, Rooms: []rules.Room{{Beds: 1, Guests: 2}, {Beds: 1, Guests: 1}}},
+		{Guests: 5, Rooms: []rules.Room{{Guests: 1}, {Beds: 1, Guests: 3}}, Backup: &rules.Room{Guests: 1}, Draft: &rules.Room{Guests: 9}},
+		{Guests: 0, Backup: &rules.Room{Beds: 1, Guests: 2}},
+		{Guests: 1, Rooms: []rules.Room{{Beds: 2, Guests: 1}}, Draft: &rules.Room{}},
+	} {
+		if got, want := model.AppendIssues(nil, 0), issuesFrom(nil, v.Struct(&model)); !slices.Equal(got, want) {
+			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
+		}
+	}
+}
+
 func TestEnumParity(t *testing.T) {
 	for i, model := range []rules.Enums{
 		{Status: 200, Delta: 1, Level: 2, Color: "RED", Name: "bob"},

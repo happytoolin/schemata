@@ -345,3 +345,25 @@ func TestCapturedAliases(t *testing.T) {
 		t.Fatalf("conflicting alias: %#v", r)
 	}
 }
+
+func TestCapturedStructLevel(t *testing.T) {
+	i := &importer{models: map[string]string{}}
+	value := capturedNode{Kind: "struct", Type: "validator.TestStruct", Fields: []capturedField{
+		{Name: "String", JSON: "StringVal", Tag: "required", Value: capturedNode{Kind: "string", Type: "string", Literal: `"good value"`}},
+	}}
+	for _, line := range []int{672, 679, 1} {
+		i.addCaptured(capturedCall{Function: "TestStructLevelValidations", Line: line, Sequence: 1, Method: "Struct", Reason: structCallbackReason, Value: value})
+	}
+	// Each struct-level function gets its own local type.
+	first, second := i.data.Records[0], i.data.Records[1]
+	if !first.Imported || !second.Imported || !first.StructLevel || first.model == second.model {
+		t.Fatalf("ported calls: %#v %#v", first, second)
+	}
+	source := strings.Join(i.definitions, "\n")
+	if strings.Count(source, "AppendStructIssues") != 2 || !i.imports[veloImport] {
+		t.Fatalf("ported methods: %s", source)
+	}
+	if r := i.data.Records[2]; r.Imported || r.Reason != structCallbackReason {
+		t.Fatalf("call without a port: %#v", r)
+	}
+}

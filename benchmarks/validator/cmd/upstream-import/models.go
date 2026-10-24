@@ -164,17 +164,18 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 			}
 			values = append(values, f.Name+":"+v.expr)
 		}
-		key := strings.Join(fields, ";")
+		body := strings.Join(fields, ";")
+		key := body
 		methods, hasMethods := b.methods[n.Type]
 		if hasMethods {
 			// The methods belong to this type, so it stays distinct.
-			key = n.Type + "|" + key
+			key = n.Type + methods.variant + "|" + key
 		}
 		name, exists := b.types[key]
 		if !exists {
 			name = b.prefix + strconv.Itoa(len(b.types))
 			b.types[key] = name
-			b.definitions = append(b.definitions, "type "+name+" struct {"+strings.TrimPrefix(key, n.Type+"|")+"}\n")
+			b.definitions = append(b.definitions, "type "+name+" struct {"+body+"}\n")
 			if hasMethods {
 				b.definitions = append(b.definitions, strings.ReplaceAll(methods.source, methodReceiver, name))
 				for _, path := range methods.imports {

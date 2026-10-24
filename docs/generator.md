@@ -16,7 +16,7 @@ The directive has no version suffix, so it uses the Velo version that your `go.m
 
 A package can also declare tag aliases with `//velo:alias` directives. See [aliases](rules.md#aliases).
 
-Every package-level struct with a `velo` field tag is selected, including `velo:""` or `velo:"-"`. Use an empty tag on a nested field to select a wrapper that has no rules of its own. Untagged nested structs are still validated when reached from a selected model. Unrelated untagged structs can use private fields, maps, and other types outside Velo's model subset. Packages without selected models need no output.
+Every package-level struct with a `velo` field tag is selected, including `velo:""` or `velo:"-"`. A struct with an `AppendStructIssues` method is also selected; see [struct-level rules](rules.md#struct-level-rules). Use an empty tag on a nested field to select a wrapper that has no rules of its own. Untagged nested structs are still validated when reached from a selected model. Unrelated untagged structs can use private fields, maps, and other types outside Velo's model subset. Packages without selected models need no output.
 
 ## Generate a package tree
 

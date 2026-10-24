@@ -246,7 +246,18 @@ func (i *importer) build(c capturedCall, prefix string, panicked bool) (record, 
 	if types == nil {
 		types = map[string]string{}
 	}
-	b := &captureBuilder{types: types, models: map[string]string{}, methods: i.methods, prefix: prefix, private: c.Private, aliases: map[string]string{}}
+	methods := i.methods
+	if port, ok := structLevelPorts[fmt.Sprintf("%s:%d", c.Function, c.Line)]; ok && r.Reason == structCallbackReason {
+		r.Reason = ""
+		if port.function != "" {
+			root := c.Value
+			for root.Kind == "ptr" && root.Element != nil {
+				root = *root.Element
+			}
+			methods, r.StructLevel = withStructLevel(methods, root.Type, port), true
+		}
+	}
+	b := &captureBuilder{types: types, models: map[string]string{}, methods: methods, prefix: prefix, private: c.Private, aliases: map[string]string{}}
 	for _, name := range slices.Sorted(maps.Keys(c.Aliases)) {
 		body, err := translate(c.Aliases[name], false)
 		switch {
@@ -422,6 +433,16 @@ func (i *importer) checkModel(name string, b *captureBuilder, definition string)
 	header := "package upstream\n"
 	if i.needsTime || b.needsTime {
 		header += "import \"time\"\n"
+	}
+	// velogen reads the imports to check the signature of a struct-level
+	// method.
+	imports := maps.Clone(i.imports)
+	if imports == nil {
+		imports = map[string]bool{}
+	}
+	maps.Copy(imports, b.imports)
+	for _, path := range slices.Sorted(maps.Keys(imports)) {
+		header += fmt.Sprintf("import %q\n", path)
 	}
 	aliases := maps.Clone(i.aliases)
 	if aliases == nil {
