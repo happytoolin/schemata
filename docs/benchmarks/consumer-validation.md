@@ -24,11 +24,11 @@ The 21 `optional/format` files of the [official test suite](../json-schema.md#of
 
 | Library | Correct | Wrong | Rejected schema |
 |---|---:|---:|---:|
-| Velo with `AssertFormat` | 668 | 0 | 228 |
+| Velo with `AssertFormat` | 698 | 0 | 198 |
 | Tekuri | 762 | 134 | 0 |
 | GoJSONSchema | 687 | 209 | 0 |
 
-Velo rejects the `hostname`, `idn-hostname`, `idn-email`, `regex`, and unknown-format schemas. In the 668 tests that Velo compiles, Tekuri gives 35 wrong results. For example, it accepts `P1Y2D` as a `duration`, a space in a `uri`, and `{}` as a `uri-template`. Thus Tekuri is not a test oracle for formats. The format checks are fuzzed against each other, `net/netip`, and `jsontext.Pointer` instead.
+Velo rejects the `hostname`, `idn-hostname`, `idn-email`, and unknown-format schemas. In the 698 tests that Velo compiles, Tekuri gives 44 wrong results. For example, it accepts `P1Y2D` as a `duration`, a space in a `uri`, `{}` as a `uri-template`, and `(?i)abc` as a `regex`. Thus Tekuri is not a test oracle for formats. The format checks are fuzzed against each other, `net/netip`, and `jsontext.Pointer` instead. The `regex` check is compared with Node.
 
 ## CI and correctness
 

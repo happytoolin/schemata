@@ -173,9 +173,9 @@ func TestSchemaFormatCompileErrors(t *testing.T) {
 		{`{"format":"hostname"}`, `schema /format: format "hostname" cannot be asserted: IDNA2008 A-label checks need Unicode tables that Velo does not have`},
 		{`{"properties":{"a":{"format":"idn-hostname"}}}`, `schema /properties/a/format: format "idn-hostname" cannot be asserted: IDNA2008 checks need Unicode tables that Velo does not have`},
 		{`{"items":{"format":"idn-email"}}`, `schema /items/format: format "idn-email" cannot be asserted: IDNA2008 checks need Unicode tables that Velo does not have`},
-		// An unreachable schema is still compiled.
-		{`{"$defs":{"a":{"format":"regex"}}}`, `schema /$defs/a/format: format "regex" cannot be asserted: Velo cannot check every valid ECMA-262 construct, such as lookbehind`},
 		{`{"format":"unknown"}`, `schema /format: unknown format "unknown"`},
+		// An unreachable schema is still compiled.
+		{`{"$defs":{"a":{"format":"unknown"}}}`, `schema /$defs/a/format: unknown format "unknown"`},
 	} {
 		if _, err := assertFormat.Compile([]byte(tc.schema)); err == nil || err.Error() != tc.want {
 			t.Errorf("%s: got %v; want %s", tc.schema, err, tc.want)
@@ -208,6 +208,9 @@ func TestSchemaFormatAllocations(t *testing.T) {
 		{"iri", "http://user@é.example:80/a?#b"},
 		{"uri-template", "{+path}/here{?a,b*}"},
 		{"relative-json-pointer", "1/a~0b"},
+		{"regex", `^(?<year>\d{4})-(?<=\d)(?:\k<year>|\p{Script=Greek}+)[^\s\uD83D]*$`},
+		{"regex", `(?<a>x)|(?<a>y)|\1(?i:z)|(?<\u{62}>[\p{L}--])`},
+		{"regex", "(a]"},
 	} {
 		s, err := assertFormat.Compile([]byte(`{"type":"string","format":"` + tc.format + `"}`))
 		if err != nil {

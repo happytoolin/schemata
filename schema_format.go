@@ -25,6 +25,7 @@ var schemaFormatChecks = map[string]func(string) bool{
 	"uri-template":          formatURITemplate,
 	"json-pointer":          formatJSONPointer,
 	"relative-json-pointer": formatRelativeJSONPointer,
+	"regex":                 formatRegex,
 }
 
 // schemaFormatGaps explains each defined format that Velo cannot assert.
@@ -32,7 +33,6 @@ var schemaFormatGaps = map[string]string{
 	"hostname":     "IDNA2008 A-label checks need Unicode tables that Velo does not have",
 	"idn-hostname": "IDNA2008 checks need Unicode tables that Velo does not have",
 	"idn-email":    "IDNA2008 checks need Unicode tables that Velo does not have",
-	"regex":        "Velo cannot check every valid ECMA-262 construct, such as lookbehind",
 }
 
 // formatDateTime checks an RFC 3339 date-time. T and Z can be lowercase.
