@@ -32,6 +32,28 @@ type schemaCompiler struct {
 	base         *url.URL               // Base URI of the schema that compileNode reads.
 	assertFormat bool                   // CompileOptions.AssertFormat.
 	documents    *schemaDocuments       // Remote documents of this Compile call.
+	document     string                 // Path of the root of the document that compileNode reads.
+	dialect      string                 // $schema of that document.
+	vocab        schemaVocab            // Vocabularies of that dialect.
+}
+
+// compile compiles raw as the root document, then the remote documents that
+// it refers to.
+func (c *schemaCompiler) compile(raw []byte) (*Schema, error) {
+	n, err := c.compileNode(raw, "", 0)
+	if err != nil {
+		return nil, err
+	}
+	if err := c.loadRemote(); err != nil {
+		return nil, err
+	}
+	if err := c.resolve(); err != nil {
+		return nil, err
+	}
+	if n, err = c.bindDynamic(n); err != nil {
+		return nil, err
+	}
+	return &Schema{root: n}, nil
 }
 
 func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schemaNode, error) {
@@ -70,13 +92,25 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 		c.base = base
 		c.resourceOf[n] = base.String()
 	}
+	// $schema sets the vocabularies of the document, so it is read next.
+	if value, ok := fields["$schema"]; ok {
+		if err := c.readDialect(value, raw, path); err != nil {
+			return nil, err
+		}
+	}
+	assertFormat := c.assertFormat || c.vocab&vocabFormatAssertion != 0
 	// Sorted keys make compile failures stable. Runtime order is documented below.
 	keys := slices.Sorted(maps.Keys(fields))
 	assertions := 0
 	var dependentNames []string
 	var dependentTargets [][]string
 	for _, key := range keys {
-		if !schemaPassive[key] || key == "format" && c.assertFormat {
+		// The dialect can leave out the vocabulary of a keyword. The keyword
+		// is then unknown, and the specification says to ignore it.
+		if vocab, ok := schemaKeywords[key]; ok && vocab&c.vocab == 0 {
+			continue
+		}
+		if !schemaPassive[key] || key == "format" && assertFormat {
 			assertions++
 		}
 		value := fields[key]
@@ -104,7 +138,21 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				refs = c.dynamicRefs
 			}
 			refs[path] = schemaRef{text: ref, resource: target.String(), fragment: fragment}
-		case "$id": // Read before this loop.
+		case "$id", "$schema": // Read before this loop.
+		case "$vocabulary":
+			// It has an effect only in a meta-schema. See readDialect.
+			if _, ok := fields["$id"]; !ok && path != c.document {
+				return invalid("expected only at the root of a resource")
+			}
+			var vocabularies map[string]jsontext.Value
+			if value.Kind() != '{' || json.Unmarshal(value, &vocabularies) != nil {
+				return invalid("expected an object of absolute URIs and booleans")
+			}
+			for uri, required := range vocabularies {
+				if scheme, ok := uriText(uri, false); !ok || !scheme || required.Kind() != 't' && required.Kind() != 'f' {
+					return invalid("expected an object of absolute URIs and booleans")
+				}
+			}
 		case "$anchor", "$dynamicAnchor":
 			var name string
 			if value.Kind() != '"' || json.Unmarshal(value, &name) != nil || !anchorName(name) {
@@ -131,7 +179,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 					return nil, err
 				}
 			}
-		case "$schema", "$comment", "title", "description", "format", "contentEncoding", "contentMediaType":
+		case "$comment", "title", "description", "format", "contentEncoding", "contentMediaType":
 			if value.Kind() != '"' {
 				return invalid("expected a string")
 			}
@@ -139,13 +187,10 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			if err := json.Unmarshal(value, &text); err != nil {
 				return nil, err
 			}
-			if key == "$schema" && text != "https://json-schema.org/draft/2020-12/schema" {
-				return invalid("only the 2020-12 subset is supported")
-			}
 			if key == "format" && !schemaFormats[text] {
 				return invalid(fmt.Sprintf("unknown format %q", text))
 			}
-			if key == "format" && c.assertFormat {
+			if key == "format" && assertFormat {
 				if gap, ok := schemaFormatGaps[text]; ok {
 					return invalid(fmt.Sprintf("format %q cannot be asserted: %s", text, gap))
 				}

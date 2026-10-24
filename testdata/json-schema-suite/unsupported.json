@@ -1,6 +1,1 @@
-{
-  "defs.json/validate definition against metaschema": "schema /$ref: load \"https://json-schema.org/draft/2020-12/schema\": no suite document at https://json-schema.org/draft/2020-12/schema",
-  "ref.json/remote ref, containing refs itself": "schema /$ref: load \"https://json-schema.org/draft/2020-12/schema\": no suite document at https://json-schema.org/draft/2020-12/schema",
-  "vocabulary.json/ignore unrecognized optional vocabulary": "schema /$schema: only the 2020-12 subset is supported",
-  "vocabulary.json/schema that uses custom metaschema with with no validation vocabulary": "schema /$schema: only the 2020-12 subset is supported"
-}
+{}

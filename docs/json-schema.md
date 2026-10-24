@@ -10,6 +10,8 @@ Velo supports the following subset of JSON Schema 2020-12. Unsupported keywords 
 |---|---|
 | `$defs` | Named schemas for reuse. Every definition is checked at compile time, including unused definitions. |
 | `$ref` | A URI reference to a schema, such as `#/$defs/address`, `#name`, or `item.json`. The target can be in another document that a Loader returns. See [Remote documents](#remote-documents). JSON Pointer fragments can use percent escapes. References can target any schema location, such as the root, a `$defs` entry, or an `allOf` entry. Sibling assertions also apply. |
+| `$schema` | The dialect of the document: the 2020-12 meta-schema or a custom meta-schema. See [Meta-schemas and vocabularies](#meta-schemas-and-vocabularies). |
+| `$vocabulary` | An object of vocabulary URIs and booleans, at the root of a resource. It has an effect only in a meta-schema. |
 | `$id` | A URI reference without a fragment. It makes the schema a resource with that base URI. An empty fragment, as in `item.json#`, is allowed. |
 | `$anchor` | A name that starts with a letter or underscore, followed by letters, digits, `-`, `.`, or `_`. `#name` refers to the schema in the same resource. |
 | `$dynamicAnchor` | A name, as for `$anchor`. `#name` also refers to the schema. A `$dynamicRef` can rebind to it. See [Dynamic references](#dynamic-references). |
@@ -47,13 +49,13 @@ Velo supports the following subset of JSON Schema 2020-12. Unsupported keywords 
 
 Length and count bounds must be nonnegative mathematical integers. Decimal spellings such as `2.0` are allowed. Keywords apply only to their matching instance type. For example, `minimum` alone does not reject a string; add `type` to require a number. There is no coercion, default insertion, string normalization, or implicit nonempty constraint. Contradictory bounds compile and reject values of the affected type.
 
-The compiler accepts these annotations: `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, `writeOnly`, `format`, `contentEncoding`, `contentMediaType`, and `contentSchema`. They do not change acceptance, except an asserted `format`. `$schema`, when present, must be `https://json-schema.org/draft/2020-12/schema`.
+The compiler accepts these annotations: `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, `writeOnly`, `format`, `contentEncoding`, `contentMediaType`, and `contentSchema`. They do not change acceptance, except an asserted `format`.
 
 By default, `format` is an annotation, as in the default 2020-12 format-annotation vocabulary. **`Compile` does not check the value against the format.** For example, `{"format": "email"}` accepts `"not an email"`. To check formats, use `velo.CompileOptions{AssertFormat: true}.Compile`. See [Format assertion](#format-assertion). The name must be one of the 19 formats that the specification defines, such as `date-time`, `email`, `ipv4`, `uri`, or `uuid`. Another name, such as a misspelling or a custom format, causes a compile error.
 
 `contentEncoding` and `contentMediaType` must be strings. `contentSchema` must be a supported schema. Velo does not decode the content or apply `contentSchema`.
 
-**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$vocabulary` and the draft 2019-09 keywords `$recursiveRef` and `$recursiveAnchor`. Unsupported assertions are rejected even below `items` or an optional property.
+**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes the draft 2019-09 keywords `$recursiveRef` and `$recursiveAnchor`. The only exception is a keyword of a vocabulary that a custom meta-schema leaves out. See [Meta-schemas and vocabularies](#meta-schemas-and-vocabularies). Unsupported assertions are rejected even below `items` or an optional property.
 
 ## References
 
@@ -78,6 +80,10 @@ These cause a compile error:
 - A `$id`, `$ref`, or `$dynamicRef` that is not an RFC 3986 URI reference, a `$id` with a fragment, and two resources or two anchors in one resource with the same URI. Two documents cannot define the same resource URI.
 - A relative path reference against a base URI with no hierarchy, such as a URN.
 
+Recursive data schemas are supported through `properties` and `items`. A cycle of schemas that apply to the same value, through `$ref`, `$dynamicRef`, `allOf`, `anyOf`, `oneOf`, `not`, `if`, `then`, `else`, or `dependentSchemas`, is rejected because it does not advance into a child instance. Such chains are limited to 256 edges.
+
+Reference assertions run before sibling assertions. Each schema keeps its own `additionalProperties` scope. Definitions do not declare properties. When a reference has assertion siblings, or a schema has composition, conditional, or unevaluated keywords, validation reads that value again for each schema; it does not merge their rules. This can add work for large nested values. References with no assertion siblings use the normal streaming path.
+
 ### Remote documents
 
 Velo itself never reads files or uses the network. To refer to a schema in another document, give a Loader:
@@ -95,17 +101,44 @@ schema, err := velo.CompileOptions{
 }.Compile(schemaJSON)
 ```
 
-`Compile` calls the Loader for each reference to a URI that no `$id` in the compiled documents defines. The argument is the absolute URI without the fragment. `Compile` calls the Loader at most once for each URI. The result must be a schema document. Its `$id` values, anchors, and references resolve as in the root, and it can refer to more documents. The URI also identifies the document root, when the root has a different `$id`. All documents must satisfy the same rules as the root.
+`Compile` calls the Loader for each reference to a URI that no `$id` in the compiled documents defines, and for each custom `$schema`. The argument is the absolute URI without the fragment. `Compile` calls the Loader at most once for each URI. The result must be a schema document. Its `$id` values, anchors, and references resolve as in the root, and it can refer to more documents. The URI also identifies the document root, when the root has a different `$id`. All documents must satisfy the same rules as the root.
 
 A relative reference in a root without `$id` resolves against `https://velo.invalid/schema.json`, so the Loader gets a URI such as `https://velo.invalid/item.json`. Give the root a `$id` to set a different base URI.
 
 `Compile` loads the missing URIs in the order of the schema paths of their references. A loaded document can define a URI that a later reference names. Then `Compile` does not load that URI. A failed Loader call causes a compile error only when no compiled document defines the URI. The error wraps the Loader error. A compile error in a loaded document names the document URI and the JSON Pointer, such as `schema https://example.com/schemas/item.json#/properties/id: unsupported keyword`.
 
-The compiled `Schema` keeps no document bytes. A loaded schema validates as fast as the same schema in the root document.
+The compiled `Schema` keeps no document bytes. Validation of a loaded schema uses the same code as for a schema in the root document.
 
-Recursive data schemas are supported through `properties` and `items`. A cycle of schemas that apply to the same value, through `$ref`, `$dynamicRef`, `allOf`, `anyOf`, `oneOf`, `not`, `if`, `then`, `else`, or `dependentSchemas`, is rejected because it does not advance into a child instance. Such chains are limited to 256 edges.
+## Meta-schemas and vocabularies
 
-Reference assertions run before sibling assertions. Each schema keeps its own `additionalProperties` scope. Definitions do not declare properties. When a reference has assertion siblings, or a schema has composition, conditional, or unevaluated keywords, validation reads that value again for each schema; it does not merge their rules. This can add work for large nested values. References with no assertion siblings use the normal streaming path.
+Velo embeds the 2020-12 meta-schema, `https://json-schema.org/draft/2020-12/schema`, and its vocabulary meta-schemas, `https://json-schema.org/draft/2020-12/meta/` followed by `core`, `applicator`, `unevaluated`, `validation`, `meta-data`, `format-annotation`, `format-assertion`, or `content`. A reference to one of these URIs works without a Loader, and `Compile` never calls the Loader for them. For example, `{"$ref": "https://json-schema.org/draft/2020-12/schema"}` accepts only valid schemas. The [copies](../metaschema/README.md) come from the 2020-12 patch release.
+
+`$schema` names the dialect of a document. With the 2020-12 URI, or without `$schema`, the document uses all keywords on this page. Another URI names a custom meta-schema. `Compile` loads it as it loads a referenced document, and then does these steps:
+
+1. It checks the meta-schema. Its `$schema` must be the 2020-12 URI, or absent.
+2. It compiles the meta-schema and checks the document against it. A document that does not satisfy its meta-schema causes a compile error.
+3. It reads the `$vocabulary` of the meta-schema. These vocabularies apply to the document:
+   - The core vocabulary must be present with `true`.
+   - Each known vocabulary applies, with `true` or with `false`. The value has an effect only on unknown vocabularies, as the specification says.
+   - An unknown vocabulary with `true` causes a compile error. An unknown vocabulary with `false` is ignored.
+   - A meta-schema without `$vocabulary` gives all vocabularies of the 2020-12 meta-schema, as the specification recommends for a validator.
+4. It ignores each keyword of a known vocabulary that the meta-schema leaves out, as the specification says for unknown keywords. This is the only exception to the rule that an unknown keyword causes a compile error. An ignored keyword adds no assertion and no issue. Velo does not check its value, and its subschemas are not schema locations for `$ref`.
+
+The vocabularies change `format`:
+
+- When the meta-schema has the format-assertion vocabulary, `format` is an assertion, as with `AssertFormat`.
+- When the meta-schema has the format-annotation vocabulary only, `format` is an annotation, unless `AssertFormat` is true.
+- When the meta-schema has neither vocabulary, `format` is ignored, also with `AssertFormat`.
+
+These cause a compile error:
+
+- A `$schema` that is not an absolute URI, or that has a fragment. An empty fragment, as in `https://json-schema.org/draft/2020-12/schema#`, is allowed.
+- The meta-schema of an earlier draft, such as draft-07 or 2019-09. Velo supports only the 2020-12 dialect.
+- In a schema that is not a document root, a `$schema` with another dialect than the document root. The specification allows another dialect in an embedded resource, but Velo checks a whole document against one meta-schema.
+- A meta-schema with a custom `$schema`, because that meta-schema needs its own meta-schema.
+- A `$vocabulary` outside the root of a resource. A resource root is a document root or a schema with `$id`. Each member name must be an absolute URI, and each value must be a boolean.
+
+`Compile` calls the Loader at most once for each URI, also when a document is both a meta-schema and a reference target. Velo does not check a document of the 2020-12 dialect against the 2020-12 meta-schema, because its own keyword checks reject each such document that the meta-schema rejects.
 
 ## Dynamic references
 
@@ -252,7 +285,7 @@ See the [API tests and example](../schema_test.go) and the [request corpus](../t
 
 ## Official test suite
 
-Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests/draft2020-12) at commit `89e83a7`. The test gives `Compile` a Loader that serves the [remote documents](../testdata/json-schema-suite/remotes) of the suite. A test passes when Velo compiles its schema and gives the expected result in all result modes. A test is rejected when Velo does not compile its schema. [`unsupported.json`](../testdata/json-schema-suite/unsupported.json) records the compile error of each rejected group. A compiled schema with a wrong result fails the tests. Of the other `optional` files, `ecmascript-regex.json` and `non-bmp-regex.json` are included. They are not in the table. Every test in them must pass. The `optional/format` files have a separate table.
+Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests/draft2020-12) at commit `89e83a7`. The test gives `Compile` a Loader that serves the [remote documents](../testdata/json-schema-suite/remotes) of the suite. A test passes when Velo compiles its schema and gives the expected result in all result modes. A test is rejected when Velo does not compile its schema. [`unsupported.json`](../testdata/json-schema-suite/unsupported.json) records the compile error of each rejected group. A compiled schema with a wrong result fails the tests. Of the other `optional` files, `ecmascript-regex.json`, `non-bmp-regex.json`, and `format-assertion.json` are included. They are not in the table. Every test in them must pass. The `optional/format` files have a separate table.
 
 | File | Tests | Passed | Rejected |
 |---|---:|---:|---:|
@@ -265,7 +298,7 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `contains.json` | 21 | 21 | 0 |
 | `content.json` | 18 | 18 | 0 |
 | `default.json` | 7 | 7 | 0 |
-| `defs.json` | 2 | 0 | 2 |
+| `defs.json` | 2 | 2 | 0 |
 | `dependentRequired.json` | 20 | 20 | 0 |
 | `dependentSchemas.json` | 20 | 20 | 0 |
 | `dynamicRef.json` | 44 | 44 | 0 |
@@ -294,15 +327,15 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `prefixItems.json` | 11 | 11 | 0 |
 | `properties.json` | 28 | 28 | 0 |
 | `propertyNames.json` | 22 | 22 | 0 |
-| `ref.json` | 79 | 77 | 2 |
+| `ref.json` | 79 | 79 | 0 |
 | `refRemote.json` | 31 | 31 | 0 |
 | `required.json` | 18 | 18 | 0 |
 | `type.json` | 80 | 80 | 0 |
 | `unevaluatedItems.json` | 71 | 71 | 0 |
 | `unevaluatedProperties.json` | 129 | 129 | 0 |
 | `uniqueItems.json` | 69 | 69 | 0 |
-| `vocabulary.json` | 5 | 0 | 5 |
-| **Total** | 1302 | 1293 | 9 |
+| `vocabulary.json` | 5 | 5 | 0 |
+| **Total** | 1302 | 1302 | 0 |
 
 The `optional/format` files run with `AssertFormat`. A test is rejected when the format cannot be asserted. [`format-unsupported.json`](../testdata/json-schema-suite/optional/format-unsupported.json) records the compile error of each rejected group.
 
