@@ -22,14 +22,15 @@ var schemaPassive = map[string]bool{"$ref": true, "$dynamicRef": true, "$defs": 
 var schemaFormats = map[string]bool{"date-time": true, "date": true, "time": true, "duration": true, "email": true, "idn-email": true, "hostname": true, "idn-hostname": true, "ipv4": true, "ipv6": true, "uri": true, "uri-reference": true, "iri": true, "iri-reference": true, "uuid": true, "uri-template": true, "json-pointer": true, "relative-json-pointer": true, "regex": true}
 
 type schemaCompiler struct {
-	nodes       map[string]*schemaNode // By JSON Pointer from the document root.
-	refs        map[string]schemaRef   // By the path of the schema with $ref.
-	dynamicRefs map[string]schemaRef   // By the path of the schema with $dynamicRef.
-	resources   map[string]string      // Path of each resource, by absolute URI.
-	anchors     map[string]string      // Path of each $anchor or $dynamicAnchor, by URI#name.
-	dynamic     map[string]string      // Path of each $dynamicAnchor, by URI#name.
-	resourceOf  map[*schemaNode]string // Absolute URI of the resource that holds each schema.
-	base        *url.URL               // Base URI of the schema that compileNode reads.
+	nodes        map[string]*schemaNode // By JSON Pointer from the document root.
+	refs         map[string]schemaRef   // By the path of the schema with $ref.
+	dynamicRefs  map[string]schemaRef   // By the path of the schema with $dynamicRef.
+	resources    map[string]string      // Path of each resource, by absolute URI.
+	anchors      map[string]string      // Path of each $anchor or $dynamicAnchor, by URI#name.
+	dynamic      map[string]string      // Path of each $dynamicAnchor, by URI#name.
+	resourceOf   map[*schemaNode]string // Absolute URI of the resource that holds each schema.
+	base         *url.URL               // Base URI of the schema that compileNode reads.
+	assertFormat bool                   // CompileOptions.AssertFormat.
 }
 
 func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schemaNode, error) {
@@ -74,7 +75,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 	var dependentNames []string
 	var dependentTargets [][]string
 	for _, key := range keys {
-		if !schemaPassive[key] {
+		if !schemaPassive[key] || key == "format" && c.assertFormat {
 			assertions++
 		}
 		value := fields[key]
@@ -142,6 +143,12 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			}
 			if key == "format" && !schemaFormats[text] {
 				return invalid(fmt.Sprintf("unknown format %q", text))
+			}
+			if key == "format" && c.assertFormat {
+				if gap, ok := schemaFormatGaps[text]; ok {
+					return invalid(fmt.Sprintf("format %q cannot be asserted: %s", text, gap))
+				}
+				n.format = schemaFormatChecks[text]
 			}
 		case "contentSchema": // Annotation only; the schema must still compile.
 			if _, err := c.compileNode(value, keywordPath, depth+1); err != nil {

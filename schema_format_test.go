@@ -1,0 +1,324 @@
+package velo
+
+import (
+	"encoding/json/jsontext"
+	json "encoding/json/v2"
+	"fmt"
+	"net/netip"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"unicode/utf8"
+)
+
+var assertFormat = CompileOptions{AssertFormat: true}
+
+func TestSchemaFormatChecks(t *testing.T) {
+	for _, tc := range []struct {
+		format, value string
+		valid         bool
+	}{
+		{"date-time", "1985-04-12T23:20:50.52Z", true},
+		{"date-time", "1985-04-12t23:20:50z", true},
+		// A leap second is valid only at 23:59:60 UTC.
+		{"date-time", "1990-12-31T15:59:60-08:00", true},
+		{"date-time", "1990-12-31T23:59:60+01:00", false},
+		{"date-time", "1990-12-31T23:59:50", false},
+		{"date-time", "1990-12-31T23:59:50.Z", false},
+		{"date-time", "1990-12-31 23:59:50Z", false},
+		{"date-time", "1990-02-30T00:00:00Z", false},
+		{"time", "00:00:60+00:01", true},
+		{"time", "23:59:60-00:00", true},
+		{"time", "24:00:00Z", false},
+		{"time", "12:00:00+24:00", false},
+		{"date", "2020-02-29", true},
+		{"date", "2021-02-29", false},
+		{"duration", "P1Y2M3DT4H5M6S", true},
+		{"duration", "P4W", true},
+		{"duration", "PT0S", true},
+		{"duration", "P1MT1M", true},
+		{"duration", "P1Y2D", false},
+		{"duration", "PT1H2S", false},
+		{"duration", "P1WT1H", false},
+		{"duration", "P1D1D", false},
+		{"duration", "P", false},
+		{"duration", "PT", false},
+		{"duration", "P1.5D", false},
+		{"duration", "p1d", false},
+		{"email", "a.b+c@example.com", true},
+		{"email", `"a b"@example.com`, true},
+		{"email", `"a\"b"@example.com`, true},
+		{"email", `""@example.com`, true},
+		{"email", "a@b", true},
+		{"email", "a@[127.000.0.1]", true},
+		{"email", "a@[IPv6:::1]", true},
+		{"email", "a@[ipv6:::ffff:1.2.3.4]", true},
+		// RFC 5321 allows at most 6 groups next to "::".
+		{"email", "a@[IPv6:1:2:3:4:5:6::7]", false},
+		{"email", "a@[x:y]", false},
+		{"email", "a..b@example.com", false},
+		{"email", ".a@example.com", false},
+		{"email", "a@-example.com", false},
+		{"email", "a@example..com", false},
+		{"email", `"a"b@example.com`, false},
+		{"email", "é@example.com", false},
+		{"ipv4", "192.0.2.1", true},
+		{"ipv4", "192.0.2.01", false},
+		{"ipv6", "::", true},
+		{"ipv6", "1::", true},
+		{"ipv6", "1:2:3:4:5:6:7::", true},
+		{"ipv6", "1:2:3:4:5:6:1.2.3.4", true},
+		{"ipv6", "::ffff:192.0.2.1", true},
+		{"ipv6", "1:2:3:4:5:6:7:8::", false},
+		{"ipv6", "::192.0.2.01", false},
+		{"ipv6", "fe80::1%eth0", false},
+		{"ipv6", "12345::", false},
+		{"ipv6", "1:::2", false},
+		{"uri", "urn:isbn:0451450523", true},
+		{"uri", "a:", true},
+		{"uri", "http://[::1]:80/", true},
+		{"uri", "http://[v1.fe:x]/", true},
+		{"uri", "http://[v1.%41]/", false},
+		{"uri", "http://[::1]x/", false},
+		{"uri", "http://a b/", false},
+		{"uri", "http://é.example/", false},
+		{"uri", "//a/b", false},
+		{"uri-reference", "//a/b", true},
+		{"uri-reference", "#frag", true},
+		{"uri-reference", "", true},
+		{"uri-reference", "1a:b", false},
+		{"uri-reference", "a#b#c", false},
+		{"iri", "http://é.example/", true},
+		{"iri", "http://example/?", true},
+		{"iri", "http://example/", false},
+		{"iri", "http://example/￰", false},
+		{"iri-reference", "é", true},
+		{"uuid", "2EB8AA08-AA98-11EA-B4AA-73B441D16380", true},
+		{"uuid", "2eb8aa08aa9811eab4aa73b441d16380", false},
+		{"uri-template", "http://example.com/{id}", true},
+		{"uri-template", "{+path}/here{?a,b*}", true},
+		{"uri-template", "{var:30}{a.b}{.a}", true},
+		{"uri-template", "it's", true},
+		{"uri-template", "%25", true},
+		{"uri-template", "{var:0}", false},
+		{"uri-template", "{var:10000}", false},
+		{"uri-template", "{a..b}", false},
+		{"uri-template", "{}", false},
+		{"uri-template", "{a", false},
+		{"uri-template", "a}", false},
+		{"uri-template", "%2", false},
+		{"uri-template", "a b", false},
+		{"json-pointer", "", true},
+		{"json-pointer", "/a~0b~1", true},
+		{"json-pointer", "/a~2", false},
+		{"json-pointer", "/~", false},
+		{"json-pointer", "a", false},
+		{"relative-json-pointer", "0", true},
+		{"relative-json-pointer", "1/a", true},
+		{"relative-json-pointer", "0#", true},
+		{"relative-json-pointer", "01", false},
+		{"relative-json-pointer", "#", false},
+		{"relative-json-pointer", "-1", false},
+		{"relative-json-pointer", "0+1", false},
+	} {
+		s, err := assertFormat.Compile([]byte(`{"format":"` + tc.format + `"}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, err := json.Marshal(tc.value)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := assertJSONModes(t, s, body, tc.valid)
+		if want := []Issue{{"", "format"}}; !tc.valid && !slices.Equal(got, want) {
+			t.Errorf("format %s value %q: got %v; want %v", tc.format, tc.value, got, want)
+		}
+	}
+}
+
+func TestSchemaFormatRules(t *testing.T) {
+	for _, tc := range []struct {
+		schema, body string
+		want         []Issue
+	}{
+		// format comes first in keyword name order.
+		{`{"format":"date","maxLength":3,"minLength":20,"pattern":"^x"}`, `"abcd"`, []Issue{{"", "format"}, {"", "maxLength"}, {"", "minLength"}, {"", "pattern"}}},
+		{`{"format":"date"}`, `1`, nil},
+		{`{"type":"string","format":"date"}`, `1`, []Issue{{"", "type"}}},
+		{`{"properties":{"d":{"format":"date"}},"items":{"format":"uuid"}}`, `{"d":"x"}`, []Issue{{"/d", "format"}}},
+		{`{"items":{"format":"uuid"}}`, `["x","2eb8aa08-aa98-11ea-b4aa-73b441d16380","y"]`, []Issue{{"/0", "format"}, {"/2", "format"}}},
+		{`{"not":{"format":"ipv4"}}`, `"192.0.2.1"`, []Issue{{"", "not"}}},
+		{`{"anyOf":[{"format":"ipv4"},{"format":"ipv6"}]}`, `"::1"`, nil},
+	} {
+		s, err := assertFormat.Compile([]byte(tc.schema))
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := assertJSONModes(t, s, []byte(tc.body), tc.want == nil)
+		if !slices.Equal(got, tc.want) {
+			t.Errorf("schema %s body %s: got %v; want %v", tc.schema, tc.body, got, tc.want)
+		}
+	}
+	// Compile keeps format as an annotation.
+	for name := range schemaFormats {
+		s := mustCompile(t, `{"format":"`+name+`"}`)
+		assertJSONModes(t, s, []byte(`"\u0000 not a value of any format"`), true)
+	}
+}
+
+func TestSchemaFormatCompileErrors(t *testing.T) {
+	for _, tc := range []struct{ schema, want string }{
+		{`{"format":"hostname"}`, `schema /format: format "hostname" cannot be asserted: IDNA2008 A-label checks need Unicode tables that Velo does not have`},
+		{`{"properties":{"a":{"format":"idn-hostname"}}}`, `schema /properties/a/format: format "idn-hostname" cannot be asserted: IDNA2008 checks need Unicode tables that Velo does not have`},
+		{`{"items":{"format":"idn-email"}}`, `schema /items/format: format "idn-email" cannot be asserted: IDNA2008 checks need Unicode tables that Velo does not have`},
+		// An unreachable schema is still compiled.
+		{`{"$defs":{"a":{"format":"regex"}}}`, `schema /$defs/a/format: format "regex" cannot be asserted: Velo cannot check every valid ECMA-262 construct, such as lookbehind`},
+		{`{"format":"unknown"}`, `schema /format: unknown format "unknown"`},
+	} {
+		if _, err := assertFormat.Compile([]byte(tc.schema)); err == nil || err.Error() != tc.want {
+			t.Errorf("%s: got %v; want %s", tc.schema, err, tc.want)
+		}
+	}
+	for name := range schemaFormatGaps {
+		if _, err := Compile([]byte(`{"format":"` + name + `"}`)); err != nil {
+			t.Errorf("Compile format %q: %v", name, err)
+		}
+	}
+	for name := range schemaFormats {
+		_, check := schemaFormatChecks[name]
+		_, gap := schemaFormatGaps[name]
+		if check == gap {
+			t.Errorf("format %q: check %v, gap %v; want exactly one", name, check, gap)
+		}
+	}
+}
+
+// TestSchemaFormatAllocations checks that an asserted format adds no
+// allocations to CheckJSON.
+func TestSchemaFormatAllocations(t *testing.T) {
+	plain := mustCompile(t, `{"type":"string"}`)
+	for _, tc := range []struct{ format, value string }{
+		{"date-time", "1990-12-31T15:59:60-08:00"},
+		{"duration", "P1Y2M3DT4H5M6S"},
+		{"email", `"a b"@[IPv6:::ffff:1.2.3.4]`},
+		{"email", "a.b@example.com"},
+		{"ipv6", "1:2:3:4:5:6:1.2.3.4"},
+		{"iri", "http://user@é.example:80/a?#b"},
+		{"uri-template", "{+path}/here{?a,b*}"},
+		{"relative-json-pointer", "1/a~0b"},
+	} {
+		s, err := assertFormat.Compile([]byte(`{"type":"string","format":"` + tc.format + `"}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, err := json.Marshal(tc.value)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := testing.AllocsPerRun(100, func() { plain.CheckJSON(body) })
+		if got := testing.AllocsPerRun(100, func() { s.CheckJSON(body) }); got != want {
+			t.Errorf("format %s: %v allocations; want %v", tc.format, got, want)
+		}
+	}
+}
+
+// FuzzFormatChecks compares the format checks with each other and with
+// standard library parsers. The string tests of the optional format suite are
+// the seeds.
+func FuzzFormatChecks(f *testing.F) {
+	files, err := filepath.Glob(suiteDir + "/optional/format/*.json")
+	if err != nil {
+		f.Fatal(err)
+	}
+	for _, file := range files {
+		raw, err := os.ReadFile(file)
+		if err != nil {
+			f.Fatal(err)
+		}
+		var groups []suiteGroup
+		if err := json.Unmarshal(raw, &groups, json.MatchCaseInsensitiveNames(true)); err != nil {
+			f.Fatal(err)
+		}
+		for _, group := range groups {
+			for _, test := range group.Tests {
+				var value string
+				if test.Data.Kind() == '"' && json.Unmarshal(test.Data, &value) == nil {
+					f.Add(value)
+				}
+			}
+		}
+	}
+	f.Fuzz(func(t *testing.T, s string) {
+		if !utf8.ValidString(s) {
+			// A JSON string is valid UTF-8.
+			return
+		}
+		is := map[string]bool{}
+		for name, check := range schemaFormatChecks {
+			is[name] = check(s)
+		}
+		for _, edge := range [][2]string{
+			{"uri", "uri-reference"},
+			{"uri", "iri"},
+			{"iri", "iri-reference"},
+			{"uri-reference", "iri-reference"},
+			{"iri-reference", "uri-template"},
+			{"date-time", "date"},
+		} {
+			value := s
+			if edge == [2]string{"date-time", "date"} && len(s) > 10 {
+				value = s[:10]
+			}
+			if is[edge[0]] && !schemaFormatChecks[edge[1]](value) {
+				t.Fatalf("%q is %s, but %q is not %s", s, edge[0], value, edge[1])
+			}
+		}
+		ascii := true
+		for i := range len(s) {
+			ascii = ascii && s[i] < utf8.RuneSelf
+		}
+		if ascii {
+			// T and Z can be lowercase.
+			for _, other := range []string{strings.ToUpper(s), strings.ToLower(s)} {
+				if is["date-time"] != formatDateTime(other) || is["time"] != formatTime(other) {
+					t.Fatalf("date-time or time %q differs from %q", s, other)
+				}
+			}
+		}
+		if is["email"] && !ascii {
+			t.Fatalf("email %q has a non-ASCII character", s)
+		}
+		addr, err := netip.ParseAddr(s)
+		if want := err == nil && addr.Is6() && addr.Zone() == ""; is["ipv6"] != want {
+			t.Fatalf("ipv6 %q: %v; netip %v", s, is["ipv6"], want)
+		}
+		if is["ipv4"] && !ipv4Text(s, true) {
+			t.Fatalf("ipv4 %q fails the SMTP form", s)
+		}
+		if want := jsontext.Pointer(s).IsValid(); is["json-pointer"] != want {
+			t.Fatalf("json-pointer %q: %v; jsontext %v", s, is["json-pointer"], want)
+		}
+		if is["relative-json-pointer"] && is["json-pointer"] {
+			t.Fatalf("%q is a relative and an absolute JSON Pointer", s)
+		}
+		_ = formatEmail(s)
+		_ = formatDuration(s)
+	})
+}
+
+func ExampleCompileOptions_Compile() {
+	schema, err := CompileOptions{AssertFormat: true}.Compile([]byte(`{"properties":{"day":{"format":"date"}}}`))
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(schema.ValidateJSON([]byte(`{"day":"2024-02-29"}`)))
+	fmt.Println(schema.ValidateJSON([]byte(`{"day":"2023-02-29"}`)))
+	_, err = CompileOptions{AssertFormat: true}.Compile([]byte(`{"format":"hostname"}`))
+	fmt.Println(err != nil)
+	// Output:
+	// <nil>
+	// /day: format
+	// true
+}

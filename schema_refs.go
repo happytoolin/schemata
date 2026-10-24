@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+	"unicode/utf8"
 )
 
 // schemaBase is the base URI of a root schema without $id.
@@ -74,23 +75,35 @@ func (c *schemaCompiler) identify(value jsontext.Value, path string) (*url.URL, 
 // uriReference reports whether s is an RFC 3986 URI-reference. net/url
 // accepts more, such as the host in "//::".
 func uriReference(s string) bool {
+	_, ok := uriText(s, false)
+	return ok
+}
+
+// uriText checks s as an RFC 3986 URI-reference, or as an RFC 3987
+// IRI-reference when iri is true. Scheme reports whether s has a scheme.
+func uriText(s string, iri bool) (scheme, ok bool) {
+	var wide, wideQuery func(rune) bool
+	if iri {
+		wide = ucschar
+		wideQuery = func(r rune) bool { return ucschar(r) || iprivate(r) }
+	}
 	rest, fragment, hasFragment := strings.Cut(s, "#")
 	rest, query, hasQuery := strings.Cut(rest, "?")
-	if hasFragment && !uriChars(fragment, "/?:@") || hasQuery && !uriChars(query, "/?:@") {
-		return false
+	if hasFragment && !uriChars(fragment, "/?:@", wide) || hasQuery && !uriChars(query, "/?:@", wideQuery) {
+		return false, false
 	}
 	// A colon before the first slash ends a scheme. A relative reference
 	// cannot have a colon in its first segment.
 	if i := strings.IndexAny(rest, ":/"); i >= 0 && rest[i] == ':' {
 		for j, c := range rest[:i] {
 			if !('a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || j > 0 && ('0' <= c && c <= '9' || c == '+' || c == '-' || c == '.')) {
-				return false
+				return false, false
 			}
 		}
 		if i == 0 {
-			return false
+			return false, false
 		}
-		rest = rest[i+1:]
+		rest, scheme = rest[i+1:], true
 	}
 	if authority, ok := strings.CutPrefix(rest, "//"); ok {
 		rest = ""
@@ -98,38 +111,55 @@ func uriReference(s string) bool {
 			authority, rest = authority[:i], authority[i:]
 		}
 		if i := strings.LastIndexByte(authority, '@'); i >= 0 {
-			if !uriChars(authority[:i], ":") {
-				return false
+			if !uriChars(authority[:i], ":", wide) {
+				return false, false
 			}
 			authority = authority[i+1:]
 		}
 		host, port := authority, ""
 		if strings.HasPrefix(host, "[") {
 			end := strings.IndexByte(host, ']')
-			if end < 0 || !uriChars(host[1:end], ":") {
-				return false
+			if end < 0 || !ipLiteral(host[1:end]) {
+				return false, false
 			}
 			host, port = "", host[end+1:]
 		} else if i := strings.LastIndexByte(host, ':'); i >= 0 {
 			host, port = host[:i], host[i:]
 		}
-		if !uriChars(host, "") || port != "" && strings.Trim(port[1:], "0123456789") != "" || port != "" && port[0] != ':' {
-			return false
+		if !uriChars(host, "", wide) || port != "" && strings.Trim(port[1:], "0123456789") != "" || port != "" && port[0] != ':' {
+			return false, false
 		}
 	}
-	return uriChars(rest, "/:@")
+	return scheme, uriChars(rest, "/:@", wide)
+}
+
+// ipLiteral checks the text between the brackets of an RFC 3986 IP-literal: an
+// IPv6 address, or IPvFuture.
+func ipLiteral(s string) bool {
+	if len(s) > 0 && (s[0] == 'v' || s[0] == 'V') {
+		version, rest, ok := strings.Cut(s[1:], ".")
+		return ok && version != "" && strings.Trim(version, "0123456789abcdefABCDEF") == "" &&
+			rest != "" && !strings.Contains(rest, "%") && uriChars(rest, ":", nil)
+	}
+	return ipv6Text(s, false)
 }
 
 // uriChars reports whether s has only unreserved characters, sub-delimiters,
-// percent escapes, and the bytes in extra.
-func uriChars(s, extra string) bool {
-	hex := func(c byte) bool { return '0' <= c && c <= '9' || 'a' <= c && c <= 'f' || 'A' <= c && c <= 'F' }
+// percent escapes, and the bytes in extra. When wide is not nil, it also allows
+// each non-ASCII character that wide accepts.
+func uriChars(s, extra string, wide func(rune) bool) bool {
 	for i := 0; i < len(s); i++ {
 		c := s[i]
 		switch {
 		case 'a' <= c && c <= 'z', 'A' <= c && c <= 'Z', '0' <= c && c <= '9', strings.IndexByte("-._~!$&'()*+,;="+extra, c) >= 0:
-		case c == '%' && i+2 < len(s) && hex(s[i+1]) && hex(s[i+2]):
+		case c == '%' && i+2 < len(s) && hexDigit(s[i+1]) && hexDigit(s[i+2]):
 			i += 2
+		case c >= utf8.RuneSelf && wide != nil:
+			r, size := utf8.DecodeRuneInString(s[i:])
+			if !wide(r) {
+				return false
+			}
+			i += size - 1
 		default:
 			return false
 		}

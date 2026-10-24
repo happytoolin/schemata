@@ -313,14 +313,21 @@ func FuzzCompile(f *testing.F) {
 	for _, raw := range []string{`true`, `{"type":"integer","minimum":0.1}`, `{"enum":[true,1,"x",null]}`, `{"const":{"x":[1]},"enum":[{"x":[1.0]},[]]}`, `{"anyOf":[{"type":"string"},{"required":["x"]}],"not":{"const":0},"oneOf":[true,{"minimum":1}],"allOf":[{"$ref":"#/anyOf/0"}]}`, `{"required":[null]}`, `{"properties":{"x":false}}`, `{"pattern":"^(?:[\\w-]|\\p{L}){2,}$","propertyNames":{"pattern":"\\s"},"patternProperties":{".":{"$ref":"#"}}}`} {
 		f.Add([]byte(raw))
 	}
+	f.Add([]byte(`{"properties":{"x":{"format":"date"}},"not":{"format":"email"},"items":{"format":"hostname"}}`))
 	f.Fuzz(func(t *testing.T, raw []byte) {
 		s, err := Compile(raw)
-		if err != nil {
-			return
+		asserted, assertErr := CompileOptions{AssertFormat: true}.Compile(raw)
+		if err != nil && assertErr == nil {
+			t.Fatalf("Compile: %v; with AssertFormat: no error", err)
 		}
-		for _, body := range []string{`null`, `0`, `true`, `"x"`, `{}`, `[]`, `{"x":1}`} {
-			issues := s.AppendIssues(nil, []byte(body), 0)
-			assertJSONModes(t, s, []byte(body), len(issues) == 0)
+		for _, s := range []*Schema{s, asserted} {
+			if s == nil {
+				continue
+			}
+			for _, body := range []string{`null`, `0`, `true`, `"x"`, `""`, `"2020-01-01"`, `{}`, `[]`, `{"x":1}`} {
+				issues := s.AppendIssues(nil, []byte(body), 0)
+				assertJSONModes(t, s, []byte(body), len(issues) == 0)
+			}
 		}
 	})
 }

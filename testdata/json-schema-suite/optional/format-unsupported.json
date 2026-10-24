@@ -1,0 +1,15 @@
+{
+  "ecmascript-regex.json/ECMA 262 character classes and escapes": "schema /format: format \"regex\" cannot be asserted: Velo cannot check every valid ECMA-262 construct, such as lookbehind",
+  "ecmascript-regex.json/ECMA 262 lookbehind is valid, including variable width": "schema /format: format \"regex\" cannot be asserted: Velo cannot check every valid ECMA-262 construct, such as lookbehind",
+  "ecmascript-regex.json/ECMA 262 named groups and backreferences are valid": "schema /format: format \"regex\" cannot be asserted: Velo cannot check every valid ECMA-262 construct, such as lookbehind",
+  "ecmascript-regex.json/Python-specific regular expression syntax is not valid ECMA 262": "schema /format: format \"regex\" cannot be asserted: Velo cannot check every valid ECMA-262 construct, such as lookbehind",
+  "ecmascript-regex.json/\\a is not an ECMA 262 control escape": "schema /format: format \"regex\" cannot be asserted: Velo cannot check every valid ECMA-262 construct, such as lookbehind",
+  "ecmascript-regex.json/global inline flag groups are not valid ECMA 262": "schema /format: format \"regex\" cannot be asserted: Velo cannot check every valid ECMA-262 construct, such as lookbehind",
+  "hostname.json/validation of A-label (punycode) host names": "schema /format: format \"hostname\" cannot be asserted: IDNA2008 A-label checks need Unicode tables that Velo does not have",
+  "hostname.json/validation of host names": "schema /format: format \"hostname\" cannot be asserted: IDNA2008 A-label checks need Unicode tables that Velo does not have",
+  "idn-email.json/validation of an internationalized e-mail addresses": "schema /format: format \"idn-email\" cannot be asserted: IDNA2008 checks need Unicode tables that Velo does not have",
+  "idn-hostname.json/validation of internationalized host names": "schema /format: format \"idn-hostname\" cannot be asserted: IDNA2008 checks need Unicode tables that Velo does not have",
+  "idn-hostname.json/validation of separators in internationalized host names": "schema /format: format \"idn-hostname\" cannot be asserted: IDNA2008 checks need Unicode tables that Velo does not have",
+  "regex.json/validation of regular expressions": "schema /format: format \"regex\" cannot be asserted: Velo cannot check every valid ECMA-262 construct, such as lookbehind",
+  "unknown.json/unknown format": "schema /format: unknown format \"unknown\""
+}

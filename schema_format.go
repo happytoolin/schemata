@@ -1,0 +1,373 @@
+package velo
+
+import (
+	"strings"
+	"unicode/utf8"
+)
+
+// schemaFormatChecks maps each format that CompileOptions.AssertFormat can
+// assert to its check. Each check follows the grammar that the 2020-12
+// specification names for the format. A format without an entry causes a
+// compile error when AssertFormat is true.
+var schemaFormatChecks = map[string]func(string) bool{
+	"date-time":             formatDateTime,
+	"date":                  Date,
+	"time":                  formatTime,
+	"duration":              formatDuration,
+	"email":                 formatEmail,
+	"ipv4":                  IPv4,
+	"ipv6":                  func(s string) bool { return ipv6Text(s, false) },
+	"uri":                   func(s string) bool { scheme, ok := uriText(s, false); return ok && scheme },
+	"uri-reference":         func(s string) bool { _, ok := uriText(s, false); return ok },
+	"iri":                   func(s string) bool { scheme, ok := uriText(s, true); return ok && scheme },
+	"iri-reference":         func(s string) bool { _, ok := uriText(s, true); return ok },
+	"uuid":                  UUID,
+	"uri-template":          formatURITemplate,
+	"json-pointer":          formatJSONPointer,
+	"relative-json-pointer": formatRelativeJSONPointer,
+}
+
+// schemaFormatGaps explains each defined format that Velo cannot assert.
+var schemaFormatGaps = map[string]string{
+	"hostname":     "IDNA2008 A-label checks need Unicode tables that Velo does not have",
+	"idn-hostname": "IDNA2008 checks need Unicode tables that Velo does not have",
+	"idn-email":    "IDNA2008 checks need Unicode tables that Velo does not have",
+	"regex":        "Velo cannot check every valid ECMA-262 construct, such as lookbehind",
+}
+
+// formatDateTime checks an RFC 3339 date-time. T and Z can be lowercase.
+func formatDateTime(s string) bool {
+	return len(s) > 11 && Date(s[:10]) && (s[10] == 'T' || s[10] == 't') && formatTime(s[11:])
+}
+
+// formatTime checks an RFC 3339 full-time. A leap second must be at 23:59:60
+// UTC after the offset applies.
+func formatTime(s string) bool {
+	if len(s) < 9 || s[2] != ':' || s[5] != ':' {
+		return false
+	}
+	hour, minute, second := twoDigits(s[0:2]), twoDigits(s[3:5]), twoDigits(s[6:8])
+	if hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 60 {
+		return false
+	}
+	rest := s[8:]
+	if strings.HasPrefix(rest, ".") {
+		digits := 1
+		for digits < len(rest) && '0' <= rest[digits] && rest[digits] <= '9' {
+			digits++
+		}
+		if digits == 1 {
+			return false
+		}
+		rest = rest[digits:]
+	}
+	offset := 0
+	switch {
+	case rest == "Z" || rest == "z":
+	case len(rest) == 6 && (rest[0] == '+' || rest[0] == '-') && rest[3] == ':':
+		h, m := twoDigits(rest[1:3]), twoDigits(rest[4:6])
+		if h < 0 || h > 23 || m < 0 || m > 59 {
+			return false
+		}
+		offset = h*60 + m
+		if rest[0] == '-' {
+			offset = -offset
+		}
+	default:
+		return false
+	}
+	const day = 24 * 60
+	return second < 60 || ((hour*60+minute-offset)%day+day)%day == day-1
+}
+
+// twoDigits returns the value of two ASCII digits, or -1.
+func twoDigits(s string) int {
+	if s[0] < '0' || s[0] > '9' || s[1] < '0' || s[1] > '9' {
+		return -1
+	}
+	return int(s[0]-'0')*10 + int(s[1]-'0')
+}
+
+// formatDuration checks the duration grammar of RFC 3339 Appendix A. Designators
+// are uppercase, as in ISO 8601.
+func formatDuration(s string) bool {
+	rest, ok := strings.CutPrefix(s, "P")
+	if !ok {
+		return false
+	}
+	date, clock, hasClock := strings.Cut(rest, "T")
+	if !hasClock {
+		return durationUnits(date, "YMD") || durationUnits(date, "W")
+	}
+	return (date == "" || durationUnits(date, "YMD")) && durationUnits(clock, "HMS")
+}
+
+// durationUnits reports whether s is one or more numbers, each with a
+// designator, and the designators are a substring of order, such as "MD" of
+// "YMD".
+func durationUnits(s, order string) bool {
+	next := -1
+	for s != "" {
+		digits := 0
+		for digits < len(s) && '0' <= s[digits] && s[digits] <= '9' {
+			digits++
+		}
+		if digits == 0 || digits == len(s) {
+			return false
+		}
+		i := strings.IndexByte(order, s[digits])
+		if i < 0 || next >= 0 && i != next {
+			return false
+		}
+		next = i + 1
+		s = s[digits+1:]
+	}
+	return next >= 0
+}
+
+// formatEmail checks the RFC 5321 Mailbox rule. A domain literal holds an IPv4
+// address or an IPv6 address after the tag "IPv6:". IANA registers no other
+// address literal tag.
+func formatEmail(s string) bool {
+	local, domain := "", ""
+	if strings.HasPrefix(s, `"`) {
+		i := 1
+		for ; i < len(s) && s[i] != '"'; i++ {
+			c := s[i]
+			if c == '\\' {
+				i++
+				if i == len(s) || s[i] < 32 || s[i] > 126 {
+					return false
+				}
+			} else if c < 32 || c > 126 {
+				return false
+			}
+		}
+		if i+1 >= len(s) || s[i+1] != '@' {
+			return false
+		}
+		domain = s[i+2:]
+	} else {
+		var ok bool
+		if local, domain, ok = strings.Cut(s, "@"); !ok {
+			return false
+		}
+		for atom := range strings.SplitSeq(local, ".") {
+			if atom == "" {
+				return false
+			}
+			for i := range len(atom) {
+				c := atom[i]
+				if !('a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || '0' <= c && c <= '9' || strings.IndexByte("!#$%&'*+-/=?^_`{|}~", c) >= 0) {
+					return false
+				}
+			}
+		}
+	}
+	if literal, ok := strings.CutPrefix(domain, "["); ok {
+		literal, ok = strings.CutSuffix(literal, "]")
+		if !ok {
+			return false
+		}
+		if len(literal) >= 5 && strings.EqualFold(literal[:5], "IPv6:") {
+			return ipv6Text(literal[5:], true)
+		}
+		return ipv4Text(literal, true)
+	}
+	for label := range strings.SplitSeq(domain, ".") {
+		if label == "" || label[0] == '-' || label[len(label)-1] == '-' {
+			return false
+		}
+		for i := range len(label) {
+			c := label[i]
+			if !('a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || '0' <= c && c <= '9' || c == '-') {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// ipv4Text checks a dotted IPv4 address. RFC 5321 allows leading zeros in each
+// part of 1 to 3 digits; RFC 3986 does not.
+func ipv4Text(s string, smtp bool) bool {
+	if !smtp {
+		return IPv4(s)
+	}
+	parts := 0
+	for part := range strings.SplitSeq(s, ".") {
+		parts++
+		value := 0
+		for i := range len(part) {
+			if part[i] < '0' || part[i] > '9' {
+				return false
+			}
+			value = value*10 + int(part[i]-'0')
+		}
+		if part == "" || len(part) > 3 || value > 255 {
+			return false
+		}
+	}
+	return parts == 4
+}
+
+// ipv6Text checks an IPv6 address in the text form of RFC 4291, without a zone.
+// With smtp, it follows the RFC 5321 form instead: "::" stands for at least two
+// groups, and the IPv4 part can have leading zeros.
+func ipv6Text(s string, smtp bool) bool {
+	head, tail, compressed := strings.Cut(s, "::")
+	if compressed && strings.Contains(tail, "::") {
+		return false
+	}
+	groups := 0
+	parse := func(part string, last bool) bool {
+		if part == "" {
+			return true
+		}
+		for {
+			field, more, found := strings.Cut(part, ":")
+			if last && !found && strings.Contains(field, ".") {
+				groups += 2
+				return ipv4Text(field, smtp)
+			}
+			if field == "" || len(field) > 4 || strings.Trim(field, "0123456789abcdefABCDEF") != "" {
+				return false
+			}
+			groups++
+			if !found {
+				return true
+			}
+			part = more
+		}
+	}
+	if !compressed {
+		return parse(s, true) && groups == 8
+	}
+	if !parse(head, false) || !parse(tail, true) {
+		return false
+	}
+	if smtp {
+		return groups <= 6
+	}
+	return groups <= 7
+}
+
+// formatURITemplate checks the RFC 6570 grammar. As in erratum 6937, a literal
+// can hold an apostrophe.
+func formatURITemplate(s string) bool {
+	for s != "" {
+		if s[0] == '{' {
+			end := strings.IndexByte(s, '}')
+			if end < 0 || !uriTemplateExpression(s[1:end]) {
+				return false
+			}
+			s = s[end+1:]
+			continue
+		}
+		r, size := utf8.DecodeRuneInString(s)
+		switch {
+		case r == '%':
+			if len(s) < 3 || !hexDigit(s[1]) || !hexDigit(s[2]) {
+				return false
+			}
+			size = 3
+		case r < 0x80:
+			if r <= ' ' || r == 0x7f || strings.ContainsRune(`"%<>\^`+"`{|}", r) {
+				return false
+			}
+		case !ucschar(r) && !iprivate(r):
+			return false
+		}
+		s = s[size:]
+	}
+	return true
+}
+
+func uriTemplateExpression(s string) bool {
+	if s != "" && strings.IndexByte("+#./;?&=,!@|", s[0]) >= 0 {
+		s = s[1:]
+	}
+	for spec := range strings.SplitSeq(s, ",") {
+		name, modifier := spec, ""
+		if i := strings.IndexAny(spec, ":*"); i >= 0 {
+			name, modifier = spec[:i], spec[i:]
+		}
+		switch {
+		case modifier == "" || modifier == "*":
+		case len(modifier) >= 2 && len(modifier) <= 5 && modifier[0] == ':' && modifier[1] != '0':
+			if strings.Trim(modifier[1:], "0123456789") != "" {
+				return false
+			}
+		default:
+			return false
+		}
+		// A dot separates two variable characters.
+		if name == "" || name[0] == '.' || name[len(name)-1] == '.' || strings.Contains(name, "..") {
+			return false
+		}
+		for i := 0; i < len(name); i++ {
+			c := name[i]
+			switch {
+			case 'a' <= c && c <= 'z', 'A' <= c && c <= 'Z', '0' <= c && c <= '9', c == '_', c == '.':
+			case c == '%' && i+2 < len(name) && hexDigit(name[i+1]) && hexDigit(name[i+2]):
+				i += 2
+			default:
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// formatJSONPointer checks an RFC 6901 JSON Pointer.
+func formatJSONPointer(s string) bool {
+	if s != "" && s[0] != '/' {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		if s[i] == '~' && (i+1 == len(s) || s[i+1] != '0' && s[i+1] != '1') {
+			return false
+		}
+	}
+	return true
+}
+
+// formatRelativeJSONPointer checks a relative JSON Pointer, as in
+// draft-handrews-relative-json-pointer-01, which the 2020-12 specification
+// cites. That draft has no index manipulation, such as "0+1".
+func formatRelativeJSONPointer(s string) bool {
+	digits := 0
+	for digits < len(s) && '0' <= s[digits] && s[digits] <= '9' {
+		digits++
+	}
+	if digits == 0 || digits > 1 && s[0] == '0' {
+		return false
+	}
+	return s[digits:] == "#" || formatJSONPointer(s[digits:])
+}
+
+// ucschar reports whether r is an RFC 3987 ucschar.
+func ucschar(r rune) bool {
+	switch {
+	case r < 0xA0:
+		return false
+	case r <= 0xD7FF:
+		return true
+	case r < 0xF900:
+		return false
+	case r <= 0xFDCF:
+		return true
+	case r < 0xFDF0:
+		return false
+	case r <= 0xFFEF:
+		return true
+	case r < 0x10000, 0xE0000 <= r && r < 0xE1000, r >= 0xF0000:
+		return false
+	}
+	return r&0xFFFF <= 0xFFFD
+}
+
+// iprivate reports whether r is an RFC 3987 iprivate character.
+func iprivate(r rune) bool {
+	return 0xE000 <= r && r <= 0xF8FF || 0xF0000 <= r && r <= 0x10FFFF && r&0xFFFF <= 0xFFFD
+}
