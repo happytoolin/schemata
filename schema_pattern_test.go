@@ -79,6 +79,9 @@ func TestECMAPattern(t *testing.T) {
 		{`^[\w-]+$`, []string{"a-b_"}, []string{"a.b"}},
 		{`^[\b]$`, []string{"\b"}, []string{"b"}},
 		{`a{2}?$`, []string{"aa"}, []string{"a"}},
+		// A script alias, and a group name in two alternatives.
+		{`^\p{sc=Grek}\P{Script=Latn}$`, []string{"Ω1"}, []string{"Ωa", "aΩ"}},
+		{`^(?:(?<n>a)|(?<n>b))(?<\u{6d}>c)$`, []string{"ac", "bc"}, []string{"cc"}},
 	} {
 		re, err := compileECMA(tc.pattern)
 		if err != nil {
