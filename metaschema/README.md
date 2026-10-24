@@ -30,6 +30,14 @@ An unmodified copy of the draft 7 meta-schema from the `draft-07` branch of [jso
 |---|---|
 | `draft-07/schema.json` | `http://json-schema.org/draft-07/schema` |
 
+## Draft 6
+
+An unmodified copy of the draft 6 meta-schema from the `draft-06` branch of [json-schema-spec](https://github.com/json-schema-org/json-schema-spec/tree/c97da08127aa0d391f73b98b3655a35fe027b572), commit `c97da08127aa0d391f73b98b3655a35fe027b572`. That commit is the last change to the file. It adds the `regex` format to the names of `patternProperties`.
+
+| File | URI |
+|---|---|
+| `draft-06/schema.json` | `http://json-schema.org/draft-06/schema` |
+
 ## License
 
-The repository README at the 2020-12 tag says that the material is licensed under the AFL or the BSD license. [LICENSE](LICENSE) is the license file of the same repository at commit `51326f80900357fe3069beb4f5f575db24c1b9a7`, the first commit that has one. It holds the BSD 3-Clause license and the Academic Free License 3.0. The 2019-09 and draft 7 files come from the same repository.
+The repository README at the 2020-12 tag says that the material is licensed under the AFL or the BSD license. [LICENSE](LICENSE) is the license file of the same repository at commit `51326f80900357fe3069beb4f5f575db24c1b9a7`, the first commit that has one. It holds the BSD 3-Clause license and the Academic Free License 3.0. The 2019-09, draft 7, and draft 6 files come from the same repository.

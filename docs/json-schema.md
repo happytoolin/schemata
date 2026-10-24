@@ -1,6 +1,6 @@
 # JSON Schema
 
-`velo.Compile` accepts a defined subset of JSON Schema 2020-12. This page lists the supported keywords, references, number handling, and issue order. By default, compilation rejects every keyword outside this subset. Velo also accepts schemas of drafts 2019-09 and 7. See [Earlier JSON Schema drafts](json-schema-drafts.md) for the differences.
+`velo.Compile` accepts a defined subset of JSON Schema 2020-12. This page lists the supported keywords, references, number handling, and issue order. By default, compilation rejects every keyword outside this subset. Velo also accepts schemas of drafts 2019-09, 7, and 6. See [Earlier JSON Schema drafts](json-schema-drafts.md) for the differences.
 
 ## Supported subset
 
@@ -131,11 +131,11 @@ The compiled `Schema` keeps no document bytes. Validation of a loaded schema use
 
 ## Meta-schemas and vocabularies
 
-Velo embeds the 2020-12 meta-schema, `https://json-schema.org/draft/2020-12/schema`, and its vocabulary meta-schemas, `https://json-schema.org/draft/2020-12/meta/` followed by `core`, `applicator`, `unevaluated`, `validation`, `meta-data`, `format-annotation`, `format-assertion`, or `content`. A reference to one of these URIs works without a Loader, and `Compile` never calls the Loader for them. For example, `{"$ref": "https://json-schema.org/draft/2020-12/schema"}` accepts only valid schemas. The [copies](../metaschema/README.md) come from the 2020-12 patch release. Velo also embeds the [2019-09 meta-schemas](json-schema-drafts.md#draft-2019-09) and the [draft 7 meta-schema](json-schema-drafts.md#draft-7).
+Velo embeds the 2020-12 meta-schema, `https://json-schema.org/draft/2020-12/schema`, and its vocabulary meta-schemas, `https://json-schema.org/draft/2020-12/meta/` followed by `core`, `applicator`, `unevaluated`, `validation`, `meta-data`, `format-annotation`, `format-assertion`, or `content`. A reference to one of these URIs works without a Loader, and `Compile` never calls the Loader for them. For example, `{"$ref": "https://json-schema.org/draft/2020-12/schema"}` accepts only valid schemas. The [copies](../metaschema/README.md) come from the 2020-12 patch release. Velo also embeds the [2019-09 meta-schemas](json-schema-drafts.md#draft-2019-09) and the meta-schemas of [draft 7](json-schema-drafts.md#draft-7) and [draft 6](json-schema-drafts.md#draft-6).
 
 `$schema` names the dialect of a document. With the 2020-12 URI, or without `$schema`, the document uses all keywords on this page. `CompileOptions.DefaultDialect` changes the dialect of a document without `$schema`. The URI of an [earlier draft](json-schema-drafts.md) selects that draft. Another URI names a custom meta-schema. `Compile` loads it as it loads a referenced document, and then does these steps:
 
-1. It checks the meta-schema. Its `$schema` must name a standard dialect, such as 2020-12, 2019-09, or draft 7. Without `$schema`, the meta-schema uses `DefaultDialect`. The draft of the meta-schema is the draft of the custom dialect.
+1. It checks the meta-schema. Its `$schema` must name a standard dialect, such as 2020-12, 2019-09, draft 7, or draft 6. Without `$schema`, the meta-schema uses `DefaultDialect`. The draft of the meta-schema is the draft of the custom dialect.
 2. It compiles the meta-schema and checks the document against it. A document that does not satisfy its meta-schema causes a compile error.
 3. It reads the `$vocabulary` of the meta-schema. These vocabularies apply to the document:
    - The known vocabularies are the vocabularies of the draft of the meta-schema.

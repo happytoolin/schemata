@@ -44,6 +44,7 @@ var (
 var suiteDrafts = []struct{ name, dialect string }{
 	{"draft2019-09", "https://json-schema.org/draft/2019-09/schema"},
 	{"draft7", "http://json-schema.org/draft-07/schema"},
+	{"draft6", "http://json-schema.org/draft-06/schema"},
 }
 
 // suiteSkipped has the suite files that no run reads, with the reason. The
