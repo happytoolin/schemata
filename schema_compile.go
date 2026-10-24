@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -153,12 +154,37 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			if !Unique(n.required) {
 				return invalid("expected unique property names")
 			}
-		case "items":
+		case "items", "not":
 			child, err := c.compileNode(value, keywordPath, depth+1)
 			if err != nil {
 				return nil, err
 			}
-			n.items = child
+			if key == "items" {
+				n.items = child
+			} else {
+				n.not = child
+			}
+		case "allOf", "anyOf", "oneOf":
+			var schemas []jsontext.Value
+			if value.Kind() != '[' || json.Unmarshal(value, &schemas) != nil || len(schemas) == 0 {
+				return invalid("expected a nonempty array of schemas")
+			}
+			children := make([]*schemaNode, len(schemas))
+			for i, schema := range schemas {
+				child, err := c.compileNode(schema, pointerChild(keywordPath, strconv.Itoa(i)), depth+1)
+				if err != nil {
+					return nil, err
+				}
+				children[i] = child
+			}
+			switch key {
+			case "allOf":
+				n.allOf = children
+			case "anyOf":
+				n.anyOf = children
+			default:
+				n.oneOf = children
+			}
 		case "const", "enum":
 			v := schemaValues{rule: key}
 			d := jsontext.NewDecoder(bytes.NewReader(value))
@@ -204,6 +230,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 	}
 	_, hasRef := fields["$ref"]
 	n.refOnly = hasRef && assertions == 0
+	n.replay = hasRef && assertions > 0 || len(n.allOf)+len(n.anyOf)+len(n.oneOf) > 0 || n.not != nil
 	if len(n.required) > 0 && n.properties == nil {
 		n.properties = make(map[string]schemaProperty, len(n.required))
 	}

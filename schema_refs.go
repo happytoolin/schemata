@@ -23,31 +23,53 @@ func (c *schemaCompiler) resolve() error {
 		}
 		c.nodes[path].ref = target
 	}
-	// A cycle through only $ref edges never consumes an instance value. Cycles
-	// through properties/items are valid recursive data schemas.
-	done := map[*schemaNode]int{}
-	for _, path := range paths {
-		var chain []*schemaNode
-		seen := map[*schemaNode]bool{}
-		n := c.nodes[path]
-		for n != nil && done[n] == 0 {
-			if seen[n] {
-				return fmt.Errorf("schema %s/$ref: reference cycle without a child instance", path)
-			}
-			seen[n] = true
-			chain = append(chain, n)
-			if len(chain) > 257 {
-				return fmt.Errorf("schema %s/$ref: reference chain exceeds 256", path)
-			}
-			n = n.ref
+	return c.checkInPlace()
+}
+
+// inPlace appends the schemas that n applies to its own value.
+func (n *schemaNode) inPlace(dst []*schemaNode) []*schemaNode {
+	if n.ref != nil {
+		dst = append(dst, n.ref)
+	}
+	dst = append(dst, n.allOf...)
+	dst = append(dst, n.anyOf...)
+	dst = append(dst, n.oneOf...)
+	if n.not != nil {
+		dst = append(dst, n.not)
+	}
+	return dst
+}
+
+// checkInPlace rejects a cycle of schemas that apply to the same value, such as
+// $ref and allOf edges, because it never advances into a child value. Cycles
+// through properties or items are valid recursive data schemas. Chains of
+// in-place schemas are limited to 256 edges.
+func (c *schemaCompiler) checkInPlace() error {
+	const visiting = -1
+	depth := map[*schemaNode]int{}
+	var visit func(n *schemaNode) int
+	visit = func(n *schemaNode) int {
+		if d, ok := depth[n]; ok {
+			return d
 		}
-		depth := done[n]
-		for i := len(chain) - 1; i >= 0; i-- {
-			depth++
-			if depth > 257 {
-				return fmt.Errorf("schema %s/$ref: reference chain exceeds 256", path)
+		depth[n] = visiting
+		longest := 0
+		for _, next := range n.inPlace(nil) {
+			d := visit(next)
+			if d == visiting {
+				return visiting
 			}
-			done[chain[i]] = depth
+			longest = max(longest, d+1)
+		}
+		depth[n] = longest
+		return longest
+	}
+	for _, path := range slices.Sorted(maps.Keys(c.nodes)) {
+		switch d := visit(c.nodes[path]); {
+		case d == visiting:
+			return fmt.Errorf("schema %s: cycle of schemas that apply to the same value", path)
+		case d > 256:
+			return fmt.Errorf("schema %s: chain of schemas that apply to the same value exceeds 256", path)
 		}
 	}
 	return nil

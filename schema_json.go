@@ -6,8 +6,8 @@ import (
 )
 
 type jsonResult struct {
-	prefix  string            // Instance path of a replayed value with reference siblings.
-	decoder *jsontext.Decoder // Non-nil only during streaming validation.
+	prefix  string            // Instance path of the value that decoder reads.
+	decoder *jsontext.Decoder // Nil when issue paths are relative to prefix.
 	issues  []Issue
 	start   int
 	limit   int
@@ -26,9 +26,9 @@ func (r *jsonResult) add(path, rule string) {
 	r.failed = true
 	if !r.check {
 		if r.decoder != nil {
-			path = r.prefix + string(r.decoder.StackPointer()) + path
+			path = string(r.decoder.StackPointer()) + path
 		}
-		r.issues = append(r.issues, Issue{Path: path, Rule: rule})
+		r.issues = append(r.issues, Issue{Path: r.prefix + path, Rule: rule})
 	}
 }
 
@@ -57,8 +57,9 @@ func (n *schemaNode) walk(d *jsontext.Decoder, r *jsonResult) error {
 	if n.refOnly {
 		return n.ref.walk(d, r)
 	}
-	if kind := d.PeekKind(); n.ref == nil && !(n.containers && (kind == '{' || kind == '[')) {
-		return n.walkLocal(d, r, nil)
+	if kind := d.PeekKind(); !n.replay && !(n.containers && (kind == '{' || kind == '[')) {
+		_, err := n.walkLocal(d, r, nil)
+		return err
 	}
 	raw, err := d.ReadValue()
 	if err != nil {
@@ -68,55 +69,124 @@ func (n *schemaNode) walk(d *jsontext.Decoder, r *jsonResult) error {
 }
 
 // walkRaw checks a value that an earlier read returned as raw, at pointer below
-// r.prefix. Each applicator has its own object closure and required state, so
-// a $ref with siblings reads the value again. Merging rules would change
-// additionalProperties semantics and the documented diagnostic order.
+// r.prefix. Each schema has its own object closure and required state, so $ref
+// siblings and composition keywords read the value again. Merging rules would
+// change additionalProperties semantics and the documented diagnostic order.
 func (n *schemaNode) walkRaw(raw []byte, pointer jsontext.Pointer, r *jsonResult) error {
 	decoder, prefix := r.decoder, r.prefix
 	if !r.check {
 		r.prefix += string(pointer)
 	}
+	r.decoder = nil
 	defer func() { r.decoder, r.prefix = decoder, prefix }()
 	if n.ref != nil {
-		child := replay(raw)
-		r.decoder = child.decoder
-		err := n.ref.walk(child.decoder, r)
-		child.release()
-		if err != nil {
+		if err := r.apply(n.ref, raw); err != nil {
 			return err
 		}
 	}
 	child := replay(raw)
-	defer child.release()
 	r.decoder = child.decoder
-	return n.walkLocal(child.decoder, r, raw)
+	stop, err := n.walkLocal(child.decoder, r, raw)
+	r.decoder = nil
+	child.release()
+	if stop || err != nil {
+		return err
+	}
+	for _, sub := range n.allOf {
+		if err := r.apply(sub, raw); err != nil {
+			return err
+		}
+	}
+	if len(n.anyOf) > 0 && !r.full() {
+		passed := false
+		for _, sub := range n.anyOf {
+			if passed, err = probe(sub, raw); passed || err != nil {
+				break
+			}
+		}
+		if err != nil {
+			return err
+		}
+		if !passed {
+			r.add("", "anyOf")
+		}
+	}
+	if n.not != nil && !r.full() {
+		passed, err := probe(n.not, raw)
+		if err != nil {
+			return err
+		}
+		if passed {
+			r.add("", "not")
+		}
+	}
+	if len(n.oneOf) > 0 && !r.full() {
+		count := 0
+		for _, sub := range n.oneOf {
+			passed, err := probe(sub, raw)
+			if err != nil {
+				return err
+			}
+			if passed {
+				if count++; count > 1 {
+					break
+				}
+			}
+		}
+		if count != 1 {
+			r.add("", "oneOf")
+		}
+	}
+	return nil
 }
 
-// walkLocal checks the keywords of n other than $ref. Raw holds the value when
-// an earlier read returned it, and is nil otherwise.
-func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) error {
+// apply checks raw against n and adds its issues to r. Raw is the value at
+// r.prefix, and r.decoder is nil.
+func (r *jsonResult) apply(n *schemaNode, raw []byte) error {
+	child := replay(raw)
+	defer child.release()
+	r.decoder = child.decoder
+	err := n.walk(child.decoder, r)
+	r.decoder = nil
+	return err
+}
+
+// probe reports whether raw satisfies n. It adds no issues.
+func probe(n *schemaNode, raw []byte) (bool, error) {
+	child := replay(raw)
+	defer child.release()
+	r := jsonResult{check: true, decoder: child.decoder}
+	err := n.walk(child.decoder, &r)
+	return !r.failed, err
+}
+
+// walkLocal checks the keywords of n that apply to the value itself and to its
+// members or items. Raw holds the value when an earlier read returned it, and is
+// nil otherwise. Stop reports a failed boolean schema or type, which stops the
+// remaining rules of n.
+func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (stop bool, err error) {
 	if r.full() {
-		return d.SkipValue()
+		return true, d.SkipValue()
 	}
 	kind := d.PeekKind()
 	bit := kindType(kind)
 	if n.reject {
 		if err := d.SkipValue(); err != nil {
-			return err
+			return true, err
 		}
 		r.add("", "false")
-		return nil
+		return true, nil
 	}
 	if n.types != 0 && n.types&bit == 0 && !(bit == numberType && n.types&integerType != 0) {
 		if err := d.SkipValue(); err != nil {
-			return err
+			return true, err
 		}
 		r.add("", "type")
-		return nil
+		return true, nil
 	}
 	t, err := d.ReadToken()
 	if err != nil {
-		return err
+		return true, err
 	}
 	var text string
 	var num decimal
@@ -127,14 +197,14 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) e
 		num = parseDecimal(text)
 		if n.types&integerType != 0 && n.types&numberType == 0 && !num.integer() {
 			r.add("", "type")
-			return nil
+			return true, nil
 		}
 	}
 	if len(n.values) > 0 {
 		var canonical []byte
 		if n.containers && (kind == '{' || kind == '[') {
 			if canonical, err = canonicalValue(raw); err != nil {
-				return err
+				return true, err
 			}
 		}
 		for i := range n.values {
@@ -156,7 +226,7 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) e
 		for d.PeekKind() != '}' {
 			key, err := d.ReadToken()
 			if err != nil {
-				return err
+				return false, err
 			}
 			name := key.String()
 			p, exists := n.properties[name]
@@ -167,12 +237,12 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) e
 				r.add("", "additionalProperties")
 			}
 			if err := p.node.walk(d, r); err != nil {
-				return err
+				return false, err
 			}
 			count++
 		}
 		if _, err := d.ReadToken(); err != nil {
-			return err
+			return false, err
 		}
 		for i, name := range n.required {
 			if !seen[i] {
@@ -190,12 +260,12 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) e
 		count := 0
 		for d.PeekKind() != ']' {
 			if err := n.items.walk(d, r); err != nil {
-				return err
+				return false, err
 			}
 			count++
 		}
 		if _, err := d.ReadToken(); err != nil {
-			return err
+			return false, err
 		}
 		n.checkBounds(r, "", bit, parseDecimal(strconv.Itoa(count)))
 	case '"':
@@ -205,7 +275,7 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) e
 	case '0':
 		n.checkBounds(r, "", bit, num)
 	}
-	return nil
+	return false, nil
 }
 
 func (n *schemaNode) checkBounds(r *jsonResult, path string, kind uint8, value decimal) {

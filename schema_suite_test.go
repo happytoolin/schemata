@@ -171,7 +171,7 @@ func referenceCovers(s *Schema) bool {
 			return true
 		}
 		seen[n] = true
-		if n.containers {
+		if n.containers || len(n.inPlace(nil)) > 0 && !n.refOnly && n.ref == nil {
 			return false
 		}
 		for _, p := range n.properties {
