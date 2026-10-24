@@ -115,7 +115,7 @@ func TestSchemaCompileRejects(t *testing.T) {
 		`{"additionalProperties":{"type":"x"}}`, `{"dependentRequired":[]}`, `{"dependentRequired":{"a":null}}`, `{"dependentRequired":{"a":["b","b"]}}`, `{"dependentRequired":{"a":[1]}}`, `{"dependentSchemas":{"a":null}}`, `{"if":null}`, `{"if":{"$ref":"#"}}`, `{"dependentSchemas":{"a":{"$ref":"#"}}}`, `{"else":{"allOf":[{"$ref":"#"}]}}`, `{"additionalProperties":null}`, `{"items":[]}`, `{"items":{"format":null}}`, `{"format":"emial"}`, `{"format":"Date"}`, `{"contentEncoding":1}`, `{"contentMediaType":null}`, `{"contentSchema":null}`, `{"contentSchema":{"nullable":true}}`,
 		`{"enum":null}`, `{"enum":{}}`, `{"const":1,"const":2}`,
 		`{"minimum":true}`, `{"maximum":"1"}`, `{"exclusiveMinimum":false}`, `{"minLength":-1}`, `{"maxItems":0.1}`, `{"minProperties":null}`, `{"multipleOf":0}`, `{"multipleOf":-1}`, `{"multipleOf":"1"}`, `{"multipleOf":0e5}`, `{"uniqueItems":1}`, `{"prefixItems":[]}`, `{"prefixItems":{}}`, `{"contains":null}`, `{"minContains":-1}`, `{"maxContains":1.5}`, `{"unevaluatedProperties":null}`, `{"unevaluatedItems":[]}`, `{"unevaluatedProperties":{"unevaluatedItems":{"$ref":"#/x"}}}`,
-		`{"$schema":"http://json-schema.org/draft-07/schema#"}`, `{"title":null}`, `{"examples":{}}`, `{"readOnly":"yes"}`,
+		`{"$schema":"http://json-schema.org/draft-03/schema#"}`, `{"title":null}`, `{"examples":{}}`, `{"readOnly":"yes"}`,
 	} {
 		if s, err := Compile([]byte(raw)); err == nil || s != nil {
 			t.Errorf("compiled invalid schema %q: %v", raw, s)
@@ -252,6 +252,7 @@ func FuzzJSONSchema(f *testing.F) {
 		mustCompile(f, `{"$id":"http://e.com/s","$dynamicAnchor":"n","$ref":"t","unevaluatedProperties":false,"$defs":{"t":{"$id":"t","$dynamicAnchor":"n","properties":{"a1":{"items":{"$dynamicRef":"#n"}},"b":{"type":"string"}}}}}`),
 		mustCompile(f, `{"$schema":"https://json-schema.org/draft/2019-09/schema","items":[{"type":"integer"},{"items":{"$recursiveRef":"#"}}],"additionalItems":false,"properties":{"a":{"items":[true],"additionalItems":{"type":"array"}},"Bx":{"items":{"maxLength":1}}}}`),
 		mustCompile(f, `{"$schema":"https://json-schema.org/draft/2019-09/schema","$id":"http://e.com/r","$recursiveAnchor":true,"$ref":"t","unevaluatedProperties":false,"$defs":{"t":{"$id":"t","$recursiveAnchor":true,"properties":{"a1":{"items":[{"$recursiveRef":"#"}],"contains":{"type":"integer"},"unevaluatedItems":false},"b":{"type":"string"}}}}}`),
+		mustCompile(f, `{"$schema":"http://json-schema.org/draft-07/schema#","$id":"http://e.com/r","properties":{"a1":{"$id":"x","$ref":"#t","type":"string"},"b":{"items":[{"$ref":"#"}],"additionalItems":false}},"dependencies":{"a1":["b"],"Bx":{"enum":[1,"a"]}},"definitions":{"t":{"$id":"#t","type":"integer"}}}`),
 	}
 	anySchema := mustCompile(f, `true`)
 	f.Fuzz(func(t *testing.T, body []byte) {
@@ -320,6 +321,7 @@ func FuzzCompile(f *testing.F) {
 	f.Add([]byte(`{"definitions":{"a":{"dependencies":{"x":["y"],"y":{"maxProperties":1}}}},"$ref":"#/definitions/a"}`))
 	f.Add([]byte(`{"$schema":"https://json-schema.org/draft/2019-09/schema","items":[{"$recursiveRef":"#"}],"additionalItems":false,"contains":{"$anchor":"a:b"},"unevaluatedItems":false}`))
 	f.Add([]byte(`{"$schema":"https://json-schema.org/draft/2019-09/schema","$id":"http://e.com/s","$recursiveAnchor":true,"$ref":"t","$defs":{"t":{"$id":"t","$recursiveAnchor":true,"properties":{"x":{"$recursiveRef":"#"}}}}}`))
+	f.Add([]byte(`{"$schema":"http://json-schema.org/draft-07/schema#","$id":"http://e.com/s","$ref":"#a","type":"string","definitions":{"a":{"$id":"#a","dependencies":{"x":["y"],"z":{"$ref":"#"}}}}}`))
 	f.Fuzz(func(t *testing.T, raw []byte) {
 		s, err := Compile(raw)
 		asserted, assertErr := CompileOptions{AssertFormat: true}.Compile(raw)

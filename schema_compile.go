@@ -101,9 +101,23 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			return nil, err
 		}
 	}
+	// Before 2019-09, $ref ignores every sibling keyword, also $id. Velo still
+	// checks the siblings, as the meta-schema does, and their subschemas are
+	// still reference targets.
+	_, oldRef := fields["$ref"]
+	oldRef = oldRef && c.draft.version < 2019
+	if value, ok := fields["$id"]; ok && oldRef {
+		var id string
+		if value.Kind() != '"' || json.Unmarshal(value, &id) != nil {
+			return nil, fmt.Errorf("schema %s/$id: expected a string", path)
+		}
+		if !uriReference(id) {
+			return nil, fmt.Errorf("schema %s/$id: expected a URI reference", path)
+		}
+	}
 	// $id sets the base URI for every other keyword of this schema, so it is
 	// read next.
-	if value, ok := fields["$id"]; ok {
+	if value, ok := fields["$id"]; ok && !oldRef {
 		base, err := c.identify(value, path)
 		if err != nil {
 			return nil, err
@@ -193,17 +207,13 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			}
 		case "$anchor", "$dynamicAnchor":
 			var name string
-			if value.Kind() != '"' || json.Unmarshal(value, &name) != nil || !anchorName(name, c.draft.version) {
-				if c.draft.version < 2020 {
-					return invalid("expected a name that starts with a letter")
-				}
-				return invalid("expected a name that starts with a letter or underscore")
+			if value.Kind() != '"' || json.Unmarshal(value, &name) != nil {
+				return invalid("expected a string")
 			}
-			uri := c.base.String() + "#" + name
-			if _, ok := c.anchors[uri]; ok {
-				return invalid("duplicate anchor in the same resource")
+			uri, err := c.anchor(name, path, keywordPath)
+			if err != nil {
+				return nil, err
 			}
-			c.anchors[uri] = path
 			if key == "$dynamicAnchor" {
 				c.dynamic[uri] = path
 			}
@@ -485,9 +495,16 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				if _, err := d.ReadToken(); err != nil {
 					return nil, err
 				}
-				for d.PeekKind() != ']' {
+				count := 0
+				for ; d.PeekKind() != ']'; count++ {
 					if err := v.read(d); err != nil {
 						return nil, err
+					}
+				}
+				// The meta-schemas before 2019-09 require this.
+				if c.draft.version < 2019 {
+					if unique, err := uniqueItems(value); err != nil || !unique || count == 0 {
+						return invalid("expected a nonempty array of unique values")
 					}
 				}
 			}
@@ -517,6 +534,10 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 		default:
 			return invalid("unsupported keyword")
 		}
+	}
+	if oldRef {
+		*n = schemaNode{refOnly: true}
+		return n, nil
 	}
 	n.refOnly = hasRef && assertions == 0
 	n.replay = hasRef && assertions > 0 || len(n.allOf)+len(n.anyOf)+len(n.oneOf) > 0 || n.not != nil ||

@@ -6,9 +6,9 @@ import "maps"
 // names. Each draft compiles to the same schema nodes.
 type schemaDraft struct {
 	uri          string                 // Meta-schema URI, without the empty fragment.
-	version      int                    // 2019 or 2020, for comparisons.
+	version      int                    // 7, 2019, or 2020, for comparisons.
 	keywords     map[string]schemaVocab // Vocabularies of each keyword.
-	vocabularies map[string]schemaVocab // Vocabularies by URI.
+	vocabularies map[string]schemaVocab // Vocabularies by URI. Nil before 2019-09.
 	vocab        schemaVocab            // Vocabularies of the meta-schema.
 	formats      map[string]bool        // Format names that the draft defines.
 }
@@ -41,16 +41,50 @@ var draft2019 = &schemaDraft{
 // format is an assertion. With false, it is an annotation.
 const vocab2019Format = "https://json-schema.org/draft/2019-09/vocab/format"
 
-// schemaDrafts has each supported draft by its meta-schema URI.
-var schemaDrafts = map[string]*schemaDraft{draft2020.uri: draft2020, draft2019.uri: draft2019}
+// draft7 has no vocabularies. Its keywords use the bits of the 2020-12
+// keywords, and all of them apply. $ref ignores its sibling keywords, and $id
+// with only a fragment names an anchor.
+var draft7 = &schemaDraft{
+	uri:     "http://json-schema.org/draft-07/schema",
+	version: 7,
+	keywords: keywordsOnly(draft2019.keywords,
+		"$id", "$schema", "$ref", "$comment", "title", "description", "default", "readOnly", "writeOnly", "examples",
+		"multipleOf", "maximum", "exclusiveMaximum", "minimum", "exclusiveMinimum", "maxLength", "minLength", "pattern",
+		"additionalItems", "items", "maxItems", "minItems", "uniqueItems", "contains", "maxProperties", "minProperties",
+		"required", "additionalProperties", "definitions", "properties", "patternProperties", "dependencies",
+		"propertyNames", "const", "enum", "type", "format", "contentMediaType", "contentEncoding",
+		"if", "then", "else", "allOf", "anyOf", "oneOf", "not"),
+	vocab: vocabDefault,
+	formats: map[string]bool{
+		"date-time": true, "date": true, "time": true, "email": true, "idn-email": true, "hostname": true,
+		"idn-hostname": true, "ipv4": true, "ipv6": true, "uri": true, "uri-reference": true, "iri": true,
+		"iri-reference": true, "uri-template": true, "json-pointer": true, "relative-json-pointer": true, "regex": true,
+	},
+}
+
+// schemaDrafts has each supported draft by its meta-schema URI. Drafts before
+// 2019-09 also have an https URI, which many schemas use.
+var schemaDrafts = map[string]*schemaDraft{
+	draft2020.uri: draft2020, draft2019.uri: draft2019,
+	draft7.uri: draft7, "https://json-schema.org/draft-07/schema": draft7,
+}
 
 // unsupportedDialects has the meta-schema URIs of the drafts that Velo does not
 // support.
 var unsupportedDialects = map[string]bool{
 	"http://json-schema.org/draft-03/schema": true, "http://json-schema.org/draft-04/schema": true,
-	"http://json-schema.org/draft-06/schema": true, "http://json-schema.org/draft-07/schema": true,
+	"http://json-schema.org/draft-06/schema":  true,
 	"https://json-schema.org/draft-03/schema": true, "https://json-schema.org/draft-04/schema": true,
-	"https://json-schema.org/draft-06/schema": true, "https://json-schema.org/draft-07/schema": true,
+	"https://json-schema.org/draft-06/schema": true,
+}
+
+// keywordsOnly returns the entries of keywords with the given names.
+func keywordsOnly(keywords map[string]schemaVocab, names ...string) map[string]schemaVocab {
+	result := make(map[string]schemaVocab, len(names))
+	for _, name := range names {
+		result[name] = keywords[name]
+	}
+	return result
 }
 
 // keywordsWith returns a copy of keywords without the names in remove and with

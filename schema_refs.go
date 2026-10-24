@@ -201,7 +201,16 @@ func (c *schemaCompiler) identify(value jsontext.Value, path string) (*url.URL, 
 	}
 	// An empty fragment is allowed. Dropping it makes the URI match references.
 	id = strings.TrimSuffix(id, "#")
+	if c.draft.version < 2019 {
+		if name, ok := strings.CutPrefix(id, "#"); ok {
+			_, err := c.anchor(name, path, path+"/$id")
+			return c.base, err
+		}
+	}
 	if strings.Contains(id, "#") {
+		if c.draft.version < 2019 {
+			return nil, fmt.Errorf("schema %s/$id: expected no fragment, or only a fragment", path)
+		}
 		return nil, fmt.Errorf("schema %s/$id: expected no fragment", path)
 	}
 	base, err := c.resolveURI(id)
@@ -213,6 +222,24 @@ func (c *schemaCompiler) identify(value jsontext.Value, path string) (*url.URL, 
 	}
 	c.resources[base.String()] = path
 	return base, nil
+}
+
+// anchor registers the schema at path with the anchor name in the current
+// resource, and returns the anchor URI. Where is the path of the keyword.
+// Before 2019-09, a $id with only a fragment names an anchor.
+func (c *schemaCompiler) anchor(name, path, where string) (string, error) {
+	if !anchorName(name, c.draft.version) {
+		if c.draft.version < 2020 {
+			return "", fmt.Errorf("schema %s: expected a name that starts with a letter", where)
+		}
+		return "", fmt.Errorf("schema %s: expected a name that starts with a letter or underscore", where)
+	}
+	uri := c.base.String() + "#" + name
+	if _, ok := c.anchors[uri]; ok {
+		return "", fmt.Errorf("schema %s: duplicate anchor in the same resource", where)
+	}
+	c.anchors[uri] = path
+	return uri, nil
 }
 
 // uriReference reports whether s is an RFC 3986 URI-reference. net/url

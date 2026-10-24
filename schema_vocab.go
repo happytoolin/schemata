@@ -82,13 +82,24 @@ var schemaKeywords = map[string]schemaVocab{
 }
 
 // metaSchemaFiles has unmodified copies of the 2020-12 and 2019-09
-// meta-schemas and of their vocabulary meta-schemas. See metaschema/README.md.
+// meta-schemas and of their vocabulary meta-schemas, and of the meta-schemas of
+// earlier drafts. See metaschema/README.md.
 //
-//go:embed metaschema/schema.json metaschema/meta/*.json metaschema/2019-09/schema.json metaschema/2019-09/meta/*.json
+//go:embed metaschema/schema.json metaschema/meta/*.json metaschema/2019-09/schema.json metaschema/2019-09/meta/*.json metaschema/draft-*/schema.json
 var metaSchemaFiles embed.FS
+
+// oldMetaSchemas has the file of each meta-schema of a draft before 2019-09, by
+// its URI.
+var oldMetaSchemas = map[string]string{
+	"http://json-schema.org/draft-07/schema": "metaschema/draft-07/schema.json",
+}
 
 // metaSchemaFile returns the embedded document at uri, if Velo has one.
 func metaSchemaFile(uri string) ([]byte, bool) {
+	if file, ok := oldMetaSchemas[uri]; ok {
+		raw, err := metaSchemaFiles.ReadFile(file)
+		return raw, err == nil
+	}
 	dir := "metaschema/"
 	name, ok := strings.CutPrefix(uri, "https://json-schema.org/draft/2020-12/")
 	if !ok {
@@ -118,6 +129,10 @@ func (c *schemaCompiler) readDialect(value jsontext.Value, raw []byte, path stri
 	if err != nil {
 		return fmt.Errorf("schema %s/$schema: %v", path, err)
 	}
+	draft := schemaDrafts[uri]
+	if draft != nil {
+		uri = draft.uri
+	}
 	if path != c.document {
 		// An embedded resource or subschema uses the dialect of its document.
 		// The specification allows another dialect in an embedded resource, but
@@ -128,7 +143,7 @@ func (c *schemaCompiler) readDialect(value jsontext.Value, raw []byte, path stri
 		return nil
 	}
 	c.dialect = uri
-	if draft := schemaDrafts[uri]; draft != nil {
+	if draft != nil {
 		c.draft, c.vocab = draft, draft.vocab
 		return nil
 	}
@@ -225,7 +240,8 @@ func (c *schemaCompiler) loadMeta(uri string) schemaMeta {
 // meta-schema enables the vocabularies of the standard meta-schema, as the
 // specification recommends for a validator.
 func metaVocabularies(value jsontext.Value, draft *schemaDraft) (schemaVocab, error) {
-	if value == nil {
+	// Before 2019-09, $vocabulary is not a keyword.
+	if value == nil || draft.vocabularies == nil {
 		return draft.vocab, nil
 	}
 	var entries map[string]bool
