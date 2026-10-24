@@ -14,7 +14,12 @@ import (
 
 // schemaPassive lists the keywords that add no assertion of their own: the
 // reference, definitions, and annotations.
-var schemaPassive = map[string]bool{"$ref": true, "$defs": true, "$id": true, "$anchor": true, "$schema": true, "$comment": true, "title": true, "description": true, "default": true, "examples": true, "deprecated": true, "readOnly": true, "writeOnly": true}
+var schemaPassive = map[string]bool{"$ref": true, "$defs": true, "$id": true, "$anchor": true, "$schema": true, "$comment": true, "title": true, "description": true, "default": true, "examples": true, "deprecated": true, "readOnly": true, "writeOnly": true, "format": true, "contentEncoding": true, "contentMediaType": true, "contentSchema": true}
+
+// schemaFormats lists the format names that the 2020-12 specification defines.
+// Format is an annotation, so Velo does not check the value. An unknown name
+// causes a compile error, which catches misspelled names.
+var schemaFormats = map[string]bool{"date-time": true, "date": true, "time": true, "duration": true, "email": true, "idn-email": true, "hostname": true, "idn-hostname": true, "ipv4": true, "ipv6": true, "uri": true, "uri-reference": true, "iri": true, "iri-reference": true, "uuid": true, "uri-template": true, "json-pointer": true, "relative-json-pointer": true, "regex": true}
 
 type schemaCompiler struct {
 	nodes     map[string]*schemaNode // By JSON Pointer from the document root.
@@ -109,7 +114,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 					return nil, err
 				}
 			}
-		case "$schema", "$comment", "title", "description":
+		case "$schema", "$comment", "title", "description", "format", "contentEncoding", "contentMediaType":
 			if value.Kind() != '"' {
 				return invalid("expected a string")
 			}
@@ -119,6 +124,13 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			}
 			if key == "$schema" && text != "https://json-schema.org/draft/2020-12/schema" {
 				return invalid("only the 2020-12 subset is supported")
+			}
+			if key == "format" && !schemaFormats[text] {
+				return invalid(fmt.Sprintf("unknown format %q", text))
+			}
+		case "contentSchema": // Annotation only; the schema must still compile.
+			if _, err := c.compileNode(value, keywordPath, depth+1); err != nil {
+				return nil, err
 			}
 		case "default": // Annotation only; never inserts or validates a value.
 		case "examples":

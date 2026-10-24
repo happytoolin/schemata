@@ -45,9 +45,13 @@ Velo supports the following subset of JSON Schema 2020-12. Unsupported keywords 
 
 Length and count bounds must be nonnegative mathematical integers. Decimal spellings such as `2.0` are allowed. Keywords apply only to their matching instance type. For example, `minimum` alone does not reject a string; add `type` to require a number. There is no coercion, default insertion, string normalization, or implicit nonempty constraint. Contradictory bounds compile and reject values of the affected type.
 
-The compiler accepts these annotations: `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, and `writeOnly`. They do not change acceptance. `$schema`, when present, must be `https://json-schema.org/draft/2020-12/schema`.
+The compiler accepts these annotations: `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, `writeOnly`, `format`, `contentEncoding`, `contentMediaType`, and `contentSchema`. They do not change acceptance. `$schema`, when present, must be `https://json-schema.org/draft/2020-12/schema`.
 
-**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$dynamicRef`, `$dynamicAnchor`, and `format`. Unsupported assertions are rejected even below `items` or an optional property. The native format predicates have different contracts and are not substituted for JSON Schema formats.
+`format` is an annotation, as in the default 2020-12 format-annotation vocabulary. **Velo does not check the value against the format.** For example, `{"format": "email"}` accepts `"not an email"`. The name must be one of the 19 formats that the specification defines, such as `date-time`, `email`, `ipv4`, `uri`, or `uuid`. Another name, such as a misspelling or a custom format, causes a compile error. To check a format, use a `pattern`, or validate the decoded value with a native predicate. The native predicates have different contracts and are not substituted for JSON Schema formats.
+
+`contentEncoding` and `contentMediaType` must be strings. `contentSchema` must be a supported schema. Velo does not decode the content or apply `contentSchema`.
+
+**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$dynamicRef`, `$dynamicAnchor`, and `$vocabulary`. Unsupported assertions are rejected even below `items` or an optional property.
 
 ## References
 
@@ -174,7 +178,7 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `boolean_schema.json` | 18 | 18 | 0 |
 | `const.json` | 54 | 54 | 0 |
 | `contains.json` | 21 | 21 | 0 |
-| `content.json` | 18 | 0 | 18 |
+| `content.json` | 18 | 18 | 0 |
 | `default.json` | 7 | 7 | 0 |
 | `defs.json` | 2 | 0 | 2 |
 | `dependentRequired.json` | 20 | 20 | 0 |
@@ -183,7 +187,7 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `enum.json` | 53 | 53 | 0 |
 | `exclusiveMaximum.json` | 4 | 4 | 0 |
 | `exclusiveMinimum.json` | 4 | 4 | 0 |
-| `format.json` | 133 | 0 | 133 |
+| `format.json` | 133 | 133 | 0 |
 | `if-then-else.json` | 30 | 30 | 0 |
 | `infinite-loop-detection.json` | 2 | 2 | 0 |
 | `items.json` | 29 | 29 | 0 |
@@ -213,4 +217,4 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `unevaluatedProperties.json` | 129 | 127 | 2 |
 | `uniqueItems.json` | 69 | 69 | 0 |
 | `vocabulary.json` | 5 | 0 | 5 |
-| **Total** | 1302 | 1063 | 239 |
+| **Total** | 1302 | 1214 | 88 |
