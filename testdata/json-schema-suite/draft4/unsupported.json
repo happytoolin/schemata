@@ -1,0 +1,5 @@
+{
+  "enum.json/characters with the same visual representation but different codepoint": "schema /$comment: unsupported keyword",
+  "enum.json/characters with the same visual representation, but different number of codepoints": "schema /$comment: unsupported keyword",
+  "ref.json/$ref prevents a sibling id from changing the base uri": "schema /allOf/0/$comment: unsupported keyword"
+}

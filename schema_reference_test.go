@@ -126,7 +126,7 @@ func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) 
 	if v.kind == '0' {
 		num = parseDecimal(v.text)
 	}
-	if n.types != 0 && n.types&bit == 0 && !(bit == numberType && n.types&integerType != 0 && num.integer()) {
+	if n.types != 0 && n.types&bit == 0 && !(bit == numberType && n.types&integerType != 0 && num.integer() && (!n.wholeInt || wholeInteger(v.text))) {
 		r.add(path, "type")
 		return
 	}

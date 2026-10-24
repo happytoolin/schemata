@@ -78,6 +78,7 @@ var suiteDrafts = []suiteDraft{
 	{"../../testdata/json-schema-suite/draft2019-09", "https://json-schema.org/draft/2019-09/schema", tekuri.Draft2019, 2019},
 	{"../../testdata/json-schema-suite/draft7", "http://json-schema.org/draft-07/schema", tekuri.Draft7, 7},
 	{"../../testdata/json-schema-suite/draft6", "http://json-schema.org/draft-06/schema", tekuri.Draft6, 6},
+	{"../../testdata/json-schema-suite/draft4", "http://json-schema.org/draft-04/schema", tekuri.Draft4, 4},
 }
 
 // veloOptions are the Velo compile options of the fuzz target for draft.
@@ -204,6 +205,23 @@ func tekuriAssertsFormat(value any, old bool) bool {
 	return false
 }
 
+// hasString reports whether a decoded JSON value has the string s.
+func hasString(value any, s string) bool {
+	switch v := value.(type) {
+	case map[string]any:
+		for _, child := range v {
+			if hasString(child, s) {
+				return true
+			}
+		}
+	case []any:
+		return slices.ContainsFunc(v, func(child any) bool { return hasString(child, s) })
+	case string:
+		return v == s
+	}
+	return false
+}
+
 // FuzzKeywordsWithTekuri changes both the schema and the instance. Each schema
 // that Velo compiles must also compile with Tekuri, and both libraries must give
 // the same acceptance. The seeds are the official suite tests of each draft.
@@ -233,7 +251,9 @@ func FuzzKeywordsWithTekuri(f *testing.F) {
 		if err != nil {
 			t.Fatalf("Velo compiled malformed schema JSON %q", schema)
 		}
-		if !boundedNumbers(value) || tekuriAssertsFormat(value, draft.version < 2019) {
+		// Draft 4 defines an integer without a fraction or exponent part.
+		// Tekuri accepts 1.0 as an integer, and skips that suite file.
+		if !boundedNumbers(value) || tekuriAssertsFormat(value, draft.version < 2019) || draft.version < 6 && hasString(value, "integer") {
 			t.Skip()
 		}
 		reference, err := compileTekuri(value, docs, draft.tekuri)

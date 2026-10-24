@@ -203,16 +203,12 @@ func TestSchemaFormatCompileErrors(t *testing.T) {
 			t.Errorf("%s: got %v; want %s", tc.schema, err, tc.want)
 		}
 	}
-	for name := range schemaFormatGaps {
-		if _, err := Compile([]byte(`{"format":"` + name + `"}`)); err != nil {
-			t.Errorf("Compile format %q: %v", name, err)
-		}
-	}
-	for name := range schemaFormats {
-		_, check := schemaFormatChecks[name]
-		_, gap := schemaFormatGaps[name]
-		if check == gap {
-			t.Errorf("format %q: check %v, gap %v; want exactly one", name, check, gap)
+	// Velo asserts each format name of each draft.
+	for _, draft := range schemaDrafts {
+		for name := range draft.formats {
+			if _, ok := schemaFormatChecks[name]; !ok {
+				t.Errorf("%s: format %q has no check", draft.uri, name)
+			}
 		}
 	}
 }

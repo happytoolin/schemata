@@ -38,6 +38,14 @@ An unmodified copy of the draft 6 meta-schema from the `draft-06` branch of [jso
 |---|---|
 | `draft-06/schema.json` | `http://json-schema.org/draft-06/schema` |
 
+## Draft 4
+
+An unmodified copy of the draft 4 meta-schema from the `draft-04` branch of [json-schema-spec](https://github.com/json-schema-org/json-schema-spec/tree/4be0cbff74081e4b9f8ab4a177e75d36ab789c2c), commit `4be0cbff74081e4b9f8ab4a177e75d36ab789c2c`. That commit is the last change to the file.
+
+| File | URI |
+|---|---|
+| `draft-04/schema.json` | `http://json-schema.org/draft-04/schema` |
+
 ## License
 
-The repository README at the 2020-12 tag says that the material is licensed under the AFL or the BSD license. [LICENSE](LICENSE) is the license file of the same repository at commit `51326f80900357fe3069beb4f5f575db24c1b9a7`, the first commit that has one. It holds the BSD 3-Clause license and the Academic Free License 3.0. The 2019-09, draft 7, and draft 6 files come from the same repository.
+The repository README at the 2020-12 tag says that the material is licensed under the AFL or the BSD license. [LICENSE](LICENSE) is the license file of the same repository at commit `51326f80900357fe3069beb4f5f575db24c1b9a7`, the first commit that has one. It holds the BSD 3-Clause license and the Academic Free License 3.0. The files of the earlier drafts come from the same repository.

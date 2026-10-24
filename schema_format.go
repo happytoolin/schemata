@@ -31,9 +31,6 @@ var schemaFormatChecks = map[string]func(string) bool{
 	"regex":                 formatRegex,
 }
 
-// schemaFormatGaps explains each defined format that Velo cannot assert.
-var schemaFormatGaps = map[string]string{}
-
 // formatDateTime checks an RFC 3339 date-time. T and Z can be lowercase.
 func formatDateTime(s string) bool {
 	return len(s) > 11 && Date(s[:10]) && (s[10] == 'T' || s[10] == 't') && formatTime(s[11:])
