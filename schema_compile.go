@@ -14,7 +14,7 @@ import (
 
 // schemaPassive lists the keywords that add no assertion of their own: the
 // reference, definitions, and annotations.
-var schemaPassive = map[string]bool{"$ref": true, "$defs": true, "$id": true, "$anchor": true, "$schema": true, "$comment": true, "title": true, "description": true, "default": true, "examples": true, "deprecated": true, "readOnly": true, "writeOnly": true, "format": true, "contentEncoding": true, "contentMediaType": true, "contentSchema": true}
+var schemaPassive = map[string]bool{"$ref": true, "$dynamicRef": true, "$defs": true, "$id": true, "$anchor": true, "$dynamicAnchor": true, "$schema": true, "$comment": true, "title": true, "description": true, "default": true, "examples": true, "deprecated": true, "readOnly": true, "writeOnly": true, "format": true, "contentEncoding": true, "contentMediaType": true, "contentSchema": true}
 
 // schemaFormats lists the format names that the 2020-12 specification defines.
 // Format is an annotation, so Velo does not check the value. An unknown name
@@ -22,11 +22,14 @@ var schemaPassive = map[string]bool{"$ref": true, "$defs": true, "$id": true, "$
 var schemaFormats = map[string]bool{"date-time": true, "date": true, "time": true, "duration": true, "email": true, "idn-email": true, "hostname": true, "idn-hostname": true, "ipv4": true, "ipv6": true, "uri": true, "uri-reference": true, "iri": true, "iri-reference": true, "uuid": true, "uri-template": true, "json-pointer": true, "relative-json-pointer": true, "regex": true}
 
 type schemaCompiler struct {
-	nodes     map[string]*schemaNode // By JSON Pointer from the document root.
-	refs      map[string]schemaRef   // By the path of the schema with $ref.
-	resources map[string]string      // Path of each resource, by absolute URI.
-	anchors   map[string]string      // Path of each $anchor, by URI#name.
-	base      *url.URL               // Base URI of the schema that compileNode reads.
+	nodes       map[string]*schemaNode // By JSON Pointer from the document root.
+	refs        map[string]schemaRef   // By the path of the schema with $ref.
+	dynamicRefs map[string]schemaRef   // By the path of the schema with $dynamicRef.
+	resources   map[string]string      // Path of each resource, by absolute URI.
+	anchors     map[string]string      // Path of each $anchor or $dynamicAnchor, by URI#name.
+	dynamic     map[string]string      // Path of each $dynamicAnchor, by URI#name.
+	resourceOf  map[*schemaNode]string // Absolute URI of the resource that holds each schema.
+	base        *url.URL               // Base URI of the schema that compileNode reads.
 }
 
 func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schemaNode, error) {
@@ -42,6 +45,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 	raw = bytes.Trim(raw, " \t\r\n")
 	n := new(schemaNode)
 	c.nodes[path] = n
+	c.resourceOf[n] = c.base.String()
 	if bytes.Equal(raw, []byte("true")) || bytes.Equal(raw, []byte("false")) {
 		n.reject = raw[0] == 'f'
 		return n, nil
@@ -62,6 +66,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 		}
 		defer func(outer *url.URL) { c.base = outer }(c.base)
 		c.base = base
+		c.resourceOf[n] = base.String()
 	}
 	// Sorted keys make compile failures stable. Runtime order is documented below.
 	keys := slices.Sorted(maps.Keys(fields))
@@ -78,10 +83,13 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			return nil, fmt.Errorf("schema %s: %s", keywordPath, message)
 		}
 		switch key {
-		case "$ref":
+		case "$ref", "$dynamicRef":
 			var ref string
 			if value.Kind() != '"' || json.Unmarshal(value, &ref) != nil {
 				return invalid("expected a string")
+			}
+			if _, ok := fields["$ref"]; ok && key == "$dynamicRef" {
+				return invalid("$dynamicRef with $ref in the same schema is not supported")
 			}
 			target, err := c.resolveURI(ref)
 			if err != nil {
@@ -89,18 +97,25 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			}
 			fragment := target.Fragment
 			target.Fragment, target.RawFragment = "", ""
-			c.refs[path] = schemaRef{text: ref, resource: target.String(), fragment: fragment}
+			refs := c.refs
+			if key == "$dynamicRef" {
+				refs = c.dynamicRefs
+			}
+			refs[path] = schemaRef{text: ref, resource: target.String(), fragment: fragment}
 		case "$id": // Read before this loop.
-		case "$anchor":
+		case "$anchor", "$dynamicAnchor":
 			var name string
 			if value.Kind() != '"' || json.Unmarshal(value, &name) != nil || !anchorName(name) {
 				return invalid("expected a name that starts with a letter or underscore")
 			}
-			key := c.base.String() + "#" + name
-			if _, ok := c.anchors[key]; ok {
+			uri := c.base.String() + "#" + name
+			if _, ok := c.anchors[uri]; ok {
 				return invalid("duplicate anchor in the same resource")
 			}
-			c.anchors[key] = path
+			c.anchors[uri] = path
+			if key == "$dynamicAnchor" {
+				c.dynamic[uri] = path
+			}
 		case "$defs":
 			if value.Kind() != '{' {
 				return invalid("expected an object of schemas")
@@ -385,6 +400,9 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 		}
 	}
 	_, hasRef := fields["$ref"]
+	if _, ok := fields["$dynamicRef"]; ok {
+		hasRef = true
+	}
 	n.refOnly = hasRef && assertions == 0
 	n.replay = hasRef && assertions > 0 || len(n.allOf)+len(n.anyOf)+len(n.oneOf) > 0 || n.not != nil ||
 		n.ifNode != nil && (n.thenNode != nil || n.elseNode != nil) || len(n.dependents) > 0 || n.unevalObj != nil || n.unevalArr != nil

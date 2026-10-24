@@ -12,6 +12,8 @@ Velo supports the following subset of JSON Schema 2020-12. Unsupported keywords 
 | `$ref` | A URI reference to a schema in the same document, such as `#/$defs/address`, `#name`, or `item.json`. JSON Pointer fragments can use percent escapes. References can target any schema location, such as the root, a `$defs` entry, or an `allOf` entry. Sibling assertions also apply. |
 | `$id` | A URI reference without a fragment. It makes the schema a resource with that base URI. An empty fragment, as in `item.json#`, is allowed. |
 | `$anchor` | A name that starts with a letter or underscore, followed by letters, digits, `-`, `.`, or `_`. `#name` refers to the schema in the same resource. |
+| `$dynamicAnchor` | A name, as for `$anchor`. `#name` also refers to the schema. A `$dynamicRef` can rebind to it. See [Dynamic references](#dynamic-references). |
+| `$dynamicRef` | A URI reference, as for `$ref`. It can rebind to a `$dynamicAnchor` in the dynamic scope. A schema cannot have both `$ref` and `$dynamicRef`. |
 | Boolean schemas | `true` accepts any strict JSON value. `false` rejects every value. |
 | `type` | `object`, `array`, `string`, `number`, `integer`, `boolean`, `null`; or a nonempty array of distinct type names. |
 | `properties` | Named child schemas. Names compare after JSON decoding, with case preserved. |
@@ -51,7 +53,7 @@ The compiler accepts these annotations: `$comment`, `title`, `description`, `def
 
 `contentEncoding` and `contentMediaType` must be strings. `contentSchema` must be a supported schema. Velo does not decode the content or apply `contentSchema`.
 
-**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$dynamicRef`, `$dynamicAnchor`, and `$vocabulary`. Unsupported assertions are rejected even below `items` or an optional property.
+**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$vocabulary` and the draft 2019-09 keywords `$recursiveRef` and `$recursiveAnchor`. Unsupported assertions are rejected even below `items` or an optional property.
 
 ## References
 
@@ -73,18 +75,44 @@ These cause a compile error:
 
 - A reference to a URI that no `$id` in the document defines. Velo does not load remote schemas, including the meta-schema.
 - A missing target, an unknown anchor, or a target outside supported schema locations.
-- A `$id` or `$ref` that is not an RFC 3986 URI reference, a `$id` with a fragment, and two resources or two anchors in one resource with the same URI.
+- A `$id`, `$ref`, or `$dynamicRef` that is not an RFC 3986 URI reference, a `$id` with a fragment, and two resources or two anchors in one resource with the same URI.
 - A relative path reference against a base URI with no hierarchy, such as a URN.
 
-Recursive data schemas are supported through `properties` and `items`. A cycle of schemas that apply to the same value, through `$ref`, `allOf`, `anyOf`, `oneOf`, `not`, `if`, `then`, `else`, or `dependentSchemas`, is rejected because it does not advance into a child instance. Such chains are limited to 256 edges.
+Recursive data schemas are supported through `properties` and `items`. A cycle of schemas that apply to the same value, through `$ref`, `$dynamicRef`, `allOf`, `anyOf`, `oneOf`, `not`, `if`, `then`, `else`, or `dependentSchemas`, is rejected because it does not advance into a child instance. Such chains are limited to 256 edges.
 
 Reference assertions run before sibling assertions. Each schema keeps its own `additionalProperties` scope. Definitions do not declare properties. When a reference has assertion siblings, or a schema has composition, conditional, or unevaluated keywords, validation reads that value again for each schema; it does not merge their rules. This can add work for large nested values. References with no assertion siblings use the normal streaming path.
+
+## Dynamic references
+
+```json
+{
+  "$id": "https://example.com/strict-tree",
+  "$dynamicAnchor": "node",
+  "$ref": "tree",
+  "unevaluatedProperties": false,
+  "$defs": {
+    "tree": {
+      "$id": "tree",
+      "$dynamicAnchor": "node",
+      "type": "object",
+      "properties": {
+        "data": true,
+        "children": {"type": "array", "items": {"$dynamicRef": "#node"}}
+      }
+    }
+  }
+}
+```
+
+A `$dynamicRef` first resolves like a `$ref`. When that target has a `$dynamicAnchor` with the fragment name, the reference rebinds. It then targets the `$dynamicAnchor` of that name in the outermost resource of the dynamic scope. The dynamic scope holds each resource that validation entered on the way to the reference. In the example, each child of `tree` must also satisfy the strict root, so a misspelled member name fails. Otherwise, a `$dynamicRef` is the same as a `$ref`.
+
+The dynamic scope depends only on the schema path, never on the instance. So Velo binds each `$dynamicRef` at compile time. It copies a schema once for each different set of bindings that reaches it. The walk then follows plain references, and validation cost is the same as for `$ref`. More than 65,536 copies cause a compile error. The cycle check also runs on the bound schemas, so a cycle that exists only after a rebinding causes a compile error.
 
 ## Unevaluated members
 
 `unevaluatedProperties` and `unevaluatedItems` apply to the members or items that the other keywords of the same schema do not evaluate. They also see the keywords of the schemas that apply to the same value:
 
-- `$ref`, `allOf`, and the `dependentSchemas` schema of each present name always count.
+- `$ref`, `$dynamicRef`, `allOf`, and the `dependentSchemas` schema of each present name always count.
 - `if` counts when the value satisfies it. Then `then` counts, or else `else` counts.
 - An `anyOf` or `oneOf` schema counts only when the value satisfies it.
 - `not` never counts.
@@ -150,7 +178,7 @@ Paths are JSON Pointers. Rules use the schema keyword, such as `type`, `minimum`
 
 The traversal order is fixed:
 
-1. Apply `$ref`, if present, then check the sibling boolean schema or `type`. A type failure stops the remaining rules within that schema. Reference siblings remain independent.
+1. Apply `$ref` or `$dynamicRef`, if present, then check the sibling boolean schema or `type`. A type failure stops the remaining rules within that schema. Reference siblings remain independent.
 2. Check `const`, then `enum`, then scalar bounds, `multipleOf`, and `pattern` in keyword name order. A `const` or `enum` failure does not stop the remaining rules. When a `const` or `enum` has an object or array alternative, validation reads an object or array value again for the comparison.
 3. Visit object members in input order, or array items in index order. An item gets its `prefixItems` schema, or else the `items` schema. For each member, a name that fails `propertyNames` reports `propertyNames` at the member path. Then a member of a closed object with no `properties` name and no matching pattern reports `additionalProperties` at the member path. Then the member value is checked against its `properties` schema, then against each matching `patternProperties` schema in byte order of the pattern. A member with no `properties` name and no matching pattern is checked against a schema-valued `additionalProperties`. When more than one of these schemas applies, validation reads the member value again for each schema.
 4. Report missing properties in `required` array order, at the missing member path. Then report missing `dependentRequired` properties at the missing member path: for each present name in name order, the missing names in array order.
@@ -183,7 +211,7 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `defs.json` | 2 | 0 | 2 |
 | `dependentRequired.json` | 20 | 20 | 0 |
 | `dependentSchemas.json` | 20 | 20 | 0 |
-| `dynamicRef.json` | 44 | 0 | 44 |
+| `dynamicRef.json` | 44 | 31 | 13 |
 | `enum.json` | 53 | 53 | 0 |
 | `exclusiveMaximum.json` | 4 | 4 | 0 |
 | `exclusiveMinimum.json` | 4 | 4 | 0 |
@@ -213,8 +241,8 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `refRemote.json` | 31 | 0 | 31 |
 | `required.json` | 18 | 18 | 0 |
 | `type.json` | 80 | 80 | 0 |
-| `unevaluatedItems.json` | 71 | 69 | 2 |
-| `unevaluatedProperties.json` | 129 | 127 | 2 |
+| `unevaluatedItems.json` | 71 | 71 | 0 |
+| `unevaluatedProperties.json` | 129 | 129 | 0 |
 | `uniqueItems.json` | 69 | 69 | 0 |
 | `vocabulary.json` | 5 | 0 | 5 |
-| **Total** | 1302 | 1214 | 88 |
+| **Total** | 1302 | 1249 | 53 |

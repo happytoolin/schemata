@@ -121,7 +121,7 @@ func TestSchemaCompileRejects(t *testing.T) {
 			t.Errorf("compiled invalid schema %q: %v", raw, s)
 		}
 	}
-	for _, keyword := range []string{"$dynamicRef", "$dynamicAnchor", "$vocabulary", "nullable", "minLenght"} {
+	for _, keyword := range []string{"$vocabulary", "$recursiveRef", "nullable", "minLenght"} {
 		for _, raw := range []string{fmt.Sprintf(`{%q:false}`, keyword), fmt.Sprintf(`{"items":{%q:false}}`, keyword)} {
 			if _, err := Compile([]byte(raw)); err == nil || !strings.Contains(err.Error(), keyword) {
 				t.Errorf("unsupported assertion not rejected: %s: %v", raw, err)
@@ -249,6 +249,7 @@ func FuzzJSONSchema(f *testing.F) {
 		mustCompile(f, `{"prefixItems":[{"type":"integer"},{"contains":{"type":"string"},"maxContains":1}],"items":{"$ref":"#"},"contains":{"minimum":1},"minContains":2,"properties":{"a":{"contains":{"const":null}}}}`),
 		mustCompile(f, `{"dependentRequired":{"a":["b","c"],"b":["a"]},"required":["c"],"additionalProperties":{"$ref":"#"},"properties":{"b":{"type":"integer"}}}`),
 		mustCompile(f, `{"allOf":[{"properties":{"a":{"type":"integer"}}}],"anyOf":[{"patternProperties":{"^b":true}},{"required":["c"],"properties":{"c":true}}],"unevaluatedProperties":{"prefixItems":[true],"contains":{"type":"string"},"unevaluatedItems":false},"prefixItems":[{"$ref":"#"}],"unevaluatedItems":{"$ref":"#"}}`),
+		mustCompile(f, `{"$id":"http://e.com/s","$dynamicAnchor":"n","$ref":"t","unevaluatedProperties":false,"$defs":{"t":{"$id":"t","$dynamicAnchor":"n","properties":{"a1":{"items":{"$dynamicRef":"#n"}},"b":{"type":"string"}}}}}`),
 	}
 	anySchema := mustCompile(f, `true`)
 	f.Fuzz(func(t *testing.T, body []byte) {
@@ -307,6 +308,8 @@ func FuzzCompile(f *testing.F) {
 	f.Add([]byte(`{"$defs":{"n":{"type":"integer"}},"$ref":"#/$defs/n"}`))
 	f.Add([]byte(`{"$id":"http://e.com/r","$ref":"o#b","$defs":{"o":{"$id":"o","$defs":{"b":{"$anchor":"b","items":{"$ref":"r"}}}}}}`))
 	f.Add([]byte(`{"if":{"required":["a"]},"then":{"dependentSchemas":{"b":{"maxProperties":1}}},"else":{"$ref":"#/$defs/n"},"$defs":{"n":{"additionalProperties":{"$ref":"#"}}}}`))
+	f.Add([]byte(`{"$id":"http://e.com/s","$dynamicAnchor":"n","$ref":"t","unevaluatedProperties":false,"$defs":{"t":{"$id":"t","$dynamicAnchor":"n","properties":{"x":{"items":{"$dynamicRef":"#n"}}}}}}`))
+	f.Add([]byte(`{"$id":"http://e.com/m","properties":{"n":{"$ref":"a"},"s":{"$ref":"b"}},"$defs":{"g":{"$id":"g","items":{"$dynamicRef":"#t"},"$defs":{"d":{"$dynamicAnchor":"t"}}},"a":{"$id":"a","$ref":"g","$defs":{"t":{"$dynamicAnchor":"t","type":"number"}}},"b":{"$id":"b","$ref":"g","$defs":{"t":{"$dynamicAnchor":"t","type":"string"}}}}}`))
 	for _, raw := range []string{`true`, `{"type":"integer","minimum":0.1}`, `{"enum":[true,1,"x",null]}`, `{"const":{"x":[1]},"enum":[{"x":[1.0]},[]]}`, `{"anyOf":[{"type":"string"},{"required":["x"]}],"not":{"const":0},"oneOf":[true,{"minimum":1}],"allOf":[{"$ref":"#/anyOf/0"}]}`, `{"required":[null]}`, `{"properties":{"x":false}}`, `{"pattern":"^(?:[\\w-]|\\p{L}){2,}$","propertyNames":{"pattern":"\\s"},"patternProperties":{".":{"$ref":"#"}}}`} {
 		f.Add([]byte(raw))
 	}
