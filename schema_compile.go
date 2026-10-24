@@ -22,10 +22,10 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 	if depth > 256 {
 		return bad("schema nesting exceeds 256")
 	}
-	raw = bytes.TrimSpace(raw)
 	if !jsontext.Value(raw).IsValid() {
 		return bad("invalid JSON")
 	}
+	raw = bytes.Trim(raw, " \t\r\n")
 	n := new(schemaNode)
 	c.nodes[path] = n
 	if bytes.Equal(raw, []byte("true")) || bytes.Equal(raw, []byte("false")) {

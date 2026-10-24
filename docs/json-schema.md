@@ -73,3 +73,57 @@ All failed applicable bounds can produce issues. Reordering object members can c
 
 See the [API tests and example](../schema_test.go) and the [request corpus](../testdata/schema-requests.json). The [consumer comparison](benchmarks/consumer-validation.md) measures schema validation against two other libraries.
 
+
+## Official test suite
+
+Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests/draft2020-12) at commit `89e83a7`. The `optional` files are not included. A test passes when Velo compiles its schema and gives the expected result in all result modes. A test is rejected when Velo does not compile its schema. [`unsupported.json`](../testdata/json-schema-suite/unsupported.json) records the compile error of each rejected group. A compiled schema with a wrong result fails the tests.
+
+| File | Tests | Passed | Rejected |
+|---|---:|---:|---:|
+| `additionalProperties.json` | 21 | 1 | 20 |
+| `allOf.json` | 30 | 0 | 30 |
+| `anchor.json` | 8 | 0 | 8 |
+| `anyOf.json` | 18 | 0 | 18 |
+| `boolean_schema.json` | 18 | 18 | 0 |
+| `const.json` | 54 | 0 | 54 |
+| `contains.json` | 21 | 0 | 21 |
+| `content.json` | 18 | 0 | 18 |
+| `default.json` | 7 | 7 | 0 |
+| `defs.json` | 2 | 0 | 2 |
+| `dependentRequired.json` | 20 | 0 | 20 |
+| `dependentSchemas.json` | 20 | 0 | 20 |
+| `dynamicRef.json` | 44 | 0 | 44 |
+| `enum.json` | 53 | 36 | 17 |
+| `exclusiveMaximum.json` | 4 | 4 | 0 |
+| `exclusiveMinimum.json` | 4 | 4 | 0 |
+| `format.json` | 133 | 0 | 133 |
+| `if-then-else.json` | 30 | 0 | 30 |
+| `infinite-loop-detection.json` | 2 | 0 | 2 |
+| `items.json` | 29 | 12 | 17 |
+| `maxContains.json` | 14 | 0 | 14 |
+| `maxItems.json` | 6 | 6 | 0 |
+| `maxLength.json` | 7 | 7 | 0 |
+| `maxProperties.json` | 10 | 10 | 0 |
+| `maximum.json` | 8 | 8 | 0 |
+| `minContains.json` | 28 | 0 | 28 |
+| `minItems.json` | 6 | 6 | 0 |
+| `minLength.json` | 7 | 7 | 0 |
+| `minProperties.json` | 10 | 10 | 0 |
+| `minimum.json` | 11 | 11 | 0 |
+| `multipleOf.json` | 11 | 0 | 11 |
+| `not.json` | 40 | 0 | 40 |
+| `oneOf.json` | 27 | 0 | 27 |
+| `pattern.json` | 12 | 0 | 12 |
+| `patternProperties.json` | 26 | 0 | 26 |
+| `prefixItems.json` | 11 | 0 | 11 |
+| `properties.json` | 28 | 20 | 8 |
+| `propertyNames.json` | 22 | 0 | 22 |
+| `ref.json` | 79 | 25 | 54 |
+| `refRemote.json` | 31 | 0 | 31 |
+| `required.json` | 18 | 18 | 0 |
+| `type.json` | 80 | 80 | 0 |
+| `unevaluatedItems.json` | 71 | 0 | 71 |
+| `unevaluatedProperties.json` | 129 | 0 | 129 |
+| `uniqueItems.json` | 69 | 0 | 69 |
+| `vocabulary.json` | 5 | 0 | 5 |
+| **Total** | 1302 | 290 | 1012 |

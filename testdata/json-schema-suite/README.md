@@ -1,5 +1,5 @@
 # JSON Schema test fixtures
 
-Unmodified draft 2020-12 files from [JSON-Schema-Test-Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/5b0ee1613e45fcc2bddac00e07c19cd49b00d8a8/tests/draft2020-12), commit `5b0ee1613e45fcc2bddac00e07c19cd49b00d8a8`. The MIT license is in LICENSE.
+Unmodified required draft 2020-12 files from [JSON-Schema-Test-Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests/draft2020-12), commit `89e83a74014617ffbe79a56d83d14d054cd11417`. The `optional` files are not included. The MIT license is in LICENSE.
 
-`unsupported.json` lists each group outside Velo’s stated subset. The runner requires those schemas to fail compilation. Every other group must compile and pass all instance tests in all result modes. This is subset coverage, not full dialect conformance.
+`unsupported.json` is Velo's file. It maps each group that Velo does not compile to the compile error. `TestJSONSchemaSuite` requires these exact errors, and requires every other group to pass all instance tests in all result modes. Run `go test -run TestJSONSchemaSuite -update-suite` to rewrite `unsupported.json` and the results table in `docs/json-schema.md`.
