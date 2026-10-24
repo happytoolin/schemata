@@ -4,6 +4,8 @@ import (
 	"encoding/json/jsontext"
 	json "encoding/json/v2"
 	"errors"
+	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -14,9 +16,52 @@ import (
 	tekuri "github.com/santhosh-tekuri/jsonschema/v6"
 )
 
+// suiteDocuments holds the remote documents of the official suite by URI. Both
+// libraries load them from memory.
+type suiteDocuments map[string][]byte
+
+func readSuiteDocuments(tb testing.TB) suiteDocuments {
+	tb.Helper()
+	const dir = "../../testdata/json-schema-suite/remotes"
+	docs := suiteDocuments{}
+	err := filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() {
+			return err
+		}
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		name, err := filepath.Rel(dir, path)
+		docs["http://localhost:1234/"+filepath.ToSlash(name)] = raw
+		return err
+	})
+	if err != nil {
+		tb.Fatal(err)
+	}
+	return docs
+}
+
+// load is the Velo Loader.
+func (d suiteDocuments) load(uri string) ([]byte, error) {
+	if raw, ok := d[uri]; ok {
+		return raw, nil
+	}
+	return nil, fmt.Errorf("no document at %s", uri)
+}
+
+// Load implements tekuri.URLLoader.
+func (d suiteDocuments) Load(uri string) (any, error) {
+	raw, err := d.load(uri)
+	if err != nil {
+		return nil, err
+	}
+	return decode(raw)
+}
+
 // suiteSeeds returns the schema and instance of each official suite test whose
 // schema Velo compiles.
-func suiteSeeds(tb testing.TB) [][2][]byte {
+func suiteSeeds(tb testing.TB, docs suiteDocuments) [][2][]byte {
 	tb.Helper()
 	files, err := filepath.Glob("../../testdata/json-schema-suite/*.json")
 	if err != nil {
@@ -41,7 +86,7 @@ func suiteSeeds(tb testing.TB) [][2][]byte {
 			tb.Fatal(err)
 		}
 		for _, group := range groups {
-			if _, err := velo.Compile(group.Schema); err != nil {
+			if _, err := (velo.CompileOptions{Loader: docs.load}).Compile(group.Schema); err != nil {
 				continue
 			}
 			for _, test := range group.Tests {
@@ -83,10 +128,11 @@ func sharedRegexp(pattern string) (tekuri.Regexp, error) {
 // veloBase is the base URI that Velo gives a root schema without $id.
 const veloBase = "https://velo.invalid/schema.json"
 
-func compileTekuri(schema any) (*tekuri.Schema, error) {
+func compileTekuri(schema any, docs suiteDocuments) (*tekuri.Schema, error) {
 	c := tekuri.NewCompiler()
 	c.DefaultDraft(tekuri.Draft2020)
 	c.UseRegexpEngine(sharedRegexp)
+	c.UseLoader(docs)
 	if err := c.AddResource(veloBase, schema); err != nil {
 		return nil, err
 	}
@@ -95,16 +141,18 @@ func compileTekuri(schema any) (*tekuri.Schema, error) {
 
 // FuzzKeywordsWithTekuri changes both the schema and the instance. Each schema
 // that Velo compiles must also compile with Tekuri, and both libraries must give
-// the same acceptance. The seeds are the official suite tests.
+// the same acceptance. The seeds are the official suite tests. Both libraries
+// load the remote documents of the suite from the same memory.
 func FuzzKeywordsWithTekuri(f *testing.F) {
-	for _, seed := range suiteSeeds(f) {
+	docs := readSuiteDocuments(f)
+	for _, seed := range suiteSeeds(f, docs) {
 		f.Add(seed[0], seed[1])
 	}
 	f.Fuzz(func(t *testing.T, schema, body []byte) {
 		if len(schema)+len(body) > 4096 {
 			t.Skip()
 		}
-		v, err := velo.Compile(schema)
+		v, err := velo.CompileOptions{Loader: docs.load}.Compile(schema)
 		if err != nil {
 			return
 		}
@@ -115,7 +163,7 @@ func FuzzKeywordsWithTekuri(f *testing.F) {
 		if !boundedNumbers(value) {
 			t.Skip()
 		}
-		reference, err := compileTekuri(value)
+		reference, err := compileTekuri(value, docs)
 		// Tekuri also checks each pattern against the meta-schema "regex"
 		// format, and that error does not wrap the engine error.
 		if err != nil && strings.Contains(err.Error(), errUnsharedPattern.Error()) {

@@ -22,9 +22,38 @@ type schemaRef struct {
 	fragment string // Decoded fragment: empty, a JSON Pointer, or an anchor name.
 }
 
-func newSchemaCompiler() schemaCompiler {
+// schemaDocuments loads each remote document at most once in one Compile call.
+type schemaDocuments struct {
+	load func(uri string) ([]byte, error) // CompileOptions.Loader.
+	done map[string]schemaDocument        // By absolute URI.
+}
+
+type schemaDocument struct {
+	raw []byte
+	err error
+}
+
+// errNoLoader marks a remote document that Compile cannot load, because
+// CompileOptions.Loader is nil.
+var errNoLoader = errors.New("no Loader")
+
+// get returns the document at uri. It calls the Loader once for each URI.
+func (d *schemaDocuments) get(uri string) ([]byte, error) {
+	if doc, ok := d.done[uri]; ok {
+		return doc.raw, doc.err
+	}
+	doc := schemaDocument{err: errNoLoader}
+	if d.load != nil {
+		doc.raw, doc.err = d.load(uri)
+	}
+	d.done[uri] = doc
+	return doc.raw, doc.err
+}
+
+func newSchemaCompiler(documents *schemaDocuments) schemaCompiler {
 	base, _ := url.Parse(schemaBase)
 	return schemaCompiler{
+		documents:   documents,
 		nodes:       map[string]*schemaNode{},
 		refs:        map[string]schemaRef{},
 		dynamicRefs: map[string]schemaRef{},
@@ -65,7 +94,7 @@ func (c *schemaCompiler) identify(value jsontext.Value, path string) (*url.URL, 
 	if err != nil {
 		return nil, fmt.Errorf("schema %s/$id: %v", path, err)
 	}
-	if _, ok := c.resources[base.String()]; ok && path != "" {
+	if p, ok := c.resources[base.String()]; ok && p != path {
 		return nil, fmt.Errorf("schema %s/$id: duplicate resource %q", path, base)
 	}
 	c.resources[base.String()] = path
@@ -177,6 +206,60 @@ func anchorName(name string) bool {
 	return name != ""
 }
 
+// loadRemote compiles the remote document of each reference to a URI that no
+// compiled resource defines. A loaded document can define more than one
+// resource and can refer to more documents. Each round loads the missing URIs
+// in path order of their references. An earlier document of the round can
+// define a later URI, which is then not loaded. A load error does not stop the
+// loop, because a later document can still define the URI. resolve reports it.
+func (c *schemaCompiler) loadRemote() error {
+	tried := map[string]bool{}
+	for {
+		var missing []string
+		for _, refs := range []map[string]schemaRef{c.refs, c.dynamicRefs} {
+			for _, path := range slices.Sorted(maps.Keys(refs)) {
+				uri := refs[path].resource
+				if _, ok := c.resources[uri]; !ok && !tried[uri] {
+					tried[uri] = true
+					missing = append(missing, uri)
+				}
+			}
+		}
+		if len(missing) == 0 {
+			return nil
+		}
+		for _, uri := range missing {
+			if _, ok := c.resources[uri]; ok {
+				continue
+			}
+			raw, err := c.documents.get(uri)
+			if err != nil {
+				continue
+			}
+			if err := c.compileDocument(uri, raw); err != nil {
+				return err
+			}
+		}
+	}
+}
+
+// compileDocument compiles a remote document. Its paths start with the URI
+// and "#", so that they differ from the paths of every other document. The
+// URI also identifies the document root, as its initial base URI.
+func (c *schemaCompiler) compileDocument(uri string, raw []byte) error {
+	base, err := url.Parse(uri)
+	if err != nil {
+		return err
+	}
+	outer := c.base
+	defer func() { c.base = outer }()
+	c.base = base
+	path := uri + "#"
+	c.resources[uri] = path
+	_, err = c.compileNode(raw, path, 0)
+	return err
+}
+
 // resolve sets the ref of each schema with $ref or $dynamicRef to its target.
 // A $dynamicRef gets its initial target, which bindDynamic can replace.
 func (c *schemaCompiler) resolve() error {
@@ -189,7 +272,11 @@ func (c *schemaCompiler) resolve() error {
 			where := path + "/" + refs.keyword
 			resource, ok := c.resources[ref.resource]
 			if !ok {
-				return fmt.Errorf("schema %s: remote reference %q is not supported", where, ref.text)
+				_, err := c.documents.get(ref.resource)
+				if errors.Is(err, errNoLoader) {
+					return fmt.Errorf("schema %s: remote reference %q needs CompileOptions.Loader", where, ref.text)
+				}
+				return fmt.Errorf("schema %s: load %q: %w", where, ref.resource, err)
 			}
 			target := resource
 			switch {

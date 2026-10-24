@@ -1,7 +1,9 @@
 package velo
 
 import (
+	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"sync"
@@ -119,5 +121,149 @@ func TestSyntaxPathIndependentOfSchema(t *testing.T) {
 				t.Fatalf("%s %s: got %v; want %v", raw, tc.body, got, want)
 			}
 		}
+	}
+}
+
+// testLoader serves documents from a map and counts the calls for each URI.
+type testLoader struct {
+	docs  map[string]string
+	calls map[string]int
+}
+
+func newTestLoader(docs map[string]string) *testLoader {
+	return &testLoader{docs: docs, calls: map[string]int{}}
+}
+
+var errTestMissing = errors.New("missing test document")
+
+func (l *testLoader) load(uri string) ([]byte, error) {
+	l.calls[uri]++
+	doc, ok := l.docs[uri]
+	if !ok {
+		return nil, errTestMissing
+	}
+	return []byte(doc), nil
+}
+
+func (l *testLoader) compile(t testing.TB, schema string) *Schema {
+	t.Helper()
+	s, err := CompileOptions{Loader: l.load}.Compile([]byte(schema))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for uri, n := range l.calls {
+		if n != 1 {
+			t.Fatalf("Loader called %d times for %s", n, uri)
+		}
+	}
+	return s
+}
+
+func TestRemoteReferences(t *testing.T) {
+	docs := map[string]string{
+		"http://example.com/a.json":       `{"$defs":{"name":{"$ref":"b.json#text","maxLength":3}},"$ref":"other/c.json"}`,
+		"http://example.com/b.json":       `{"$defs":{"t":{"$anchor":"text","type":"string","minLength":2}}}`,
+		"http://example.com/other/c.json": `{"$id":"https://ids.example/c","type":"object"}`,
+		"http://example.com/tree.json":    `{"type":"object","properties":{"next":{"$ref":"#"},"name":{"$ref":"a.json#/$defs/name"}}}`,
+	}
+	for _, tc := range []struct {
+		name, schema   string
+		calls          []string
+		valid, invalid []string
+	}{
+		{
+			name:    "pointer and anchor in loaded documents",
+			schema:  `{"properties":{"name":{"$ref":"http://example.com/a.json#/$defs/name"}}}`,
+			calls:   []string{"http://example.com/a.json", "http://example.com/b.json", "http://example.com/other/c.json"},
+			valid:   []string{`{"name":"ab"}`, `{}`},
+			invalid: []string{`{"name":"a"}`, `{"name":"abcd"}`, `{"name":1}`},
+		},
+		{
+			name:    "retrieval URI and $id of the same document",
+			schema:  `{"allOf":[{"$ref":"http://example.com/other/c.json"},{"$ref":"https://ids.example/c"}]}`,
+			calls:   []string{"http://example.com/other/c.json"},
+			valid:   []string{`{}`},
+			invalid: []string{`[]`},
+		},
+		{
+			name:    "recursive data schema across documents",
+			schema:  `{"$id":"http://example.com/root.json","$ref":"tree.json"}`,
+			calls:   []string{"http://example.com/tree.json", "http://example.com/a.json", "http://example.com/b.json", "http://example.com/other/c.json"},
+			valid:   []string{`{"next":{"next":{"name":"ab"}}}`},
+			invalid: []string{`{"next":{"next":{"name":"a"}}}`, `{"next":[]}`},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			l := newTestLoader(docs)
+			s := l.compile(t, tc.schema)
+			if got := slices.Sorted(maps.Keys(l.calls)); !slices.Equal(got, slices.Sorted(slices.Values(tc.calls))) {
+				t.Fatalf("loaded %v; want %v", got, tc.calls)
+			}
+			for _, body := range tc.valid {
+				assertJSONModes(t, s, []byte(body), true)
+			}
+			for _, body := range tc.invalid {
+				assertJSONModes(t, s, []byte(body), false)
+			}
+		})
+	}
+}
+
+// TestRemoteLoadOrder checks that a reference to a URI that a later document
+// defines compiles, although the Loader cannot load that URI.
+func TestRemoteLoadOrder(t *testing.T) {
+	l := newTestLoader(map[string]string{
+		"http://example.com/doc.json": `{"$defs":{"inner":{"$id":"http://example.com/inner","type":"integer"}}}`,
+	})
+	s := l.compile(t, `{"properties":{"a":{"$ref":"http://example.com/inner"},"b":{"$ref":"http://example.com/doc.json"}}}`)
+	assertJSONModes(t, s, []byte(`{"a":1}`), true)
+	assertJSONModes(t, s, []byte(`{"a":"x"}`), false)
+	if l.calls["http://example.com/inner"] != 1 {
+		t.Fatalf("calls %v", l.calls)
+	}
+}
+
+func TestRemoteReferenceErrors(t *testing.T) {
+	docs := map[string]string{
+		"http://example.com/bad.json":       `{"type":`,
+		"http://example.com/unknown.json":   `{"unknown":true}`,
+		"http://example.com/cycle-a.json":   `{"$ref":"cycle-b.json"}`,
+		"http://example.com/cycle-b.json":   `{"allOf":[{"$ref":"cycle-a.json"}]}`,
+		"http://example.com/dup.json":       `{"$defs":{"a":{"$id":"http://example.com/root.json"}}}`,
+		"http://example.com/no-anchor.json": `{}`,
+	}
+	for _, tc := range []struct{ schema, want string }{
+		{`{"$ref":"http://example.com/missing.json"}`, `schema /$ref: load "http://example.com/missing.json": missing test document`},
+		{`{"$ref":"http://example.com/bad.json"}`, `schema http://example.com/bad.json#: invalid JSON`},
+		{`{"$ref":"http://example.com/unknown.json"}`, `schema http://example.com/unknown.json#/unknown: unsupported keyword`},
+		{`{"$ref":"http://example.com/cycle-a.json"}`, `cycle of schemas that apply to the same value`},
+		{`{"$id":"http://example.com/root.json","$ref":"dup.json"}`, `schema http://example.com/dup.json#/$defs/a/$id: duplicate resource "http://example.com/root.json"`},
+		{`{"$ref":"http://example.com/no-anchor.json#a"}`, `schema /$ref: anchor in "http://example.com/no-anchor.json#a" not found`},
+		{`{"$ref":"http://example.com/no-anchor.json#/$defs/a"}`, `schema /$ref: target "http://example.com/no-anchor.json#/$defs/a" is not a supported schema location`},
+	} {
+		l := newTestLoader(docs)
+		_, err := CompileOptions{Loader: l.load}.Compile([]byte(tc.schema))
+		if err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%s: error %v; want %q", tc.schema, err, tc.want)
+		}
+	}
+	l := newTestLoader(nil)
+	if _, err := (CompileOptions{Loader: l.load}).Compile([]byte(`{"$ref":"http://example.com/missing.json"}`)); !errors.Is(err, errTestMissing) {
+		t.Errorf("Loader error is not wrapped: %v", err)
+	}
+	want := `schema /$ref: remote reference "a.json" needs CompileOptions.Loader`
+	if _, err := Compile([]byte(`{"$ref":"a.json"}`)); err == nil || err.Error() != want {
+		t.Errorf("nil Loader: error %v; want %q", err, want)
+	}
+}
+
+func TestRemoteReferenceAllocations(t *testing.T) {
+	local := mustCompile(t, `{"$defs":{"n":{"type":"integer","minimum":1}},"type":"array","items":{"$ref":"#/$defs/n"}}`)
+	l := newTestLoader(map[string]string{"http://example.com/n.json": `{"type":"integer","minimum":1}`})
+	remote := l.compile(t, `{"type":"array","items":{"$ref":"http://example.com/n.json"}}`)
+	body := []byte(`[1,2,3,4]`)
+	want := testing.AllocsPerRun(100, func() { local.CheckJSON(body) })
+	if got := testing.AllocsPerRun(100, func() { remote.CheckJSON(body) }); got != want {
+		t.Fatalf("%v allocations; want %v", got, want)
 	}
 }

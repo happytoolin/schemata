@@ -31,6 +31,7 @@ type schemaCompiler struct {
 	resourceOf   map[*schemaNode]string // Absolute URI of the resource that holds each schema.
 	base         *url.URL               // Base URI of the schema that compileNode reads.
 	assertFormat bool                   // CompileOptions.AssertFormat.
+	documents    *schemaDocuments       // Remote documents of this Compile call.
 }
 
 func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schemaNode, error) {

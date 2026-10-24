@@ -4,7 +4,7 @@ This test-only module compares Velo with Tekuri JSON Schema v6 and GoJSONSchema.
 
 Both external libraries receive values from the same strict `encoding/json/v2` decoder. A custom number decoder preserves `encoding/json.Number` for their APIs. GoJSONSchema uses `NewRawLoader`, so it does not encode and decode the value again.
 
-`FuzzKeywordsWithTekuri` changes both a schema and an instance. Its seeds are the official suite tests that Velo compiles. Each schema that Velo compiles must also compile with Tekuri, and both libraries must give the same acceptance. Tekuri runs patterns with Go `regexp`, not with ECMA-262. The target therefore gives Tekuri only patterns in a subset where both dialects have the same meaning, and skips schemas with other patterns.
+`FuzzKeywordsWithTekuri` changes both a schema and an instance. Its seeds are the official suite tests that Velo compiles. Each schema that Velo compiles must also compile with Tekuri, and both libraries must give the same acceptance. Both libraries load the remote documents of the suite from the same memory. Tekuri runs patterns with Go `regexp`, not with ECMA-262. The target therefore gives Tekuri only patterns in a subset where both dialects have the same meaning, and skips schemas with other patterns.
 
 Run the correctness checks from the repository root:
 

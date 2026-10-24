@@ -30,8 +30,8 @@ func TestSchemaIdentifiers(t *testing.T) {
 		}
 	}
 	for _, tc := range []struct{ schema, err string }{
-		{`{"$ref":"http://example.com/other.json"}`, `remote reference "http://example.com/other.json" is not supported`},
-		{`{"$ref":"other.json"}`, `remote reference "other.json" is not supported`},
+		{`{"$ref":"http://example.com/other.json"}`, `remote reference "http://example.com/other.json" needs CompileOptions.Loader`},
+		{`{"$ref":"other.json"}`, `remote reference "other.json" needs CompileOptions.Loader`},
 		{`{"$ref":"#missing"}`, `anchor in "#missing" not found`},
 		{`{"$ref":"%zz"}`, `expected a URI reference`},
 		{`{"$ref":"#/a b"}`, `expected a URI reference`},

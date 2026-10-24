@@ -109,15 +109,26 @@ type CompileOptions struct {
 	// vocabulary. A format that Velo cannot check exactly, such as
 	// "idn-hostname", causes a compile error. See docs/json-schema.md.
 	AssertFormat bool
+
+	// Loader returns the schema document at uri, an absolute URI without a
+	// fragment. Compile calls it for a reference to a URI that no $id in the
+	// compiled documents defines, at most once for each URI. The document can
+	// refer to more documents. A nil Loader makes such a reference a compile
+	// error. Velo itself never reads files or uses the network. See
+	// docs/json-schema.md.
+	Loader func(uri string) ([]byte, error)
 }
 
 // Compile prepares schemaJSON as the package function Compile does, with the
 // options in o.
 func (o CompileOptions) Compile(schemaJSON []byte) (*Schema, error) {
-	c := newSchemaCompiler()
+	c := newSchemaCompiler(&schemaDocuments{load: o.Loader, done: map[string]schemaDocument{}})
 	c.assertFormat = o.AssertFormat
 	n, err := c.compileNode(schemaJSON, "", 0)
 	if err != nil {
+		return nil, err
+	}
+	if err := c.loadRemote(); err != nil {
 		return nil, err
 	}
 	if err := c.resolve(); err != nil {

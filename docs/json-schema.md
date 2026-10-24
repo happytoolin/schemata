@@ -9,7 +9,7 @@ Velo supports the following subset of JSON Schema 2020-12. Unsupported keywords 
 | Keyword | Supported behavior |
 |---|---|
 | `$defs` | Named schemas for reuse. Every definition is checked at compile time, including unused definitions. |
-| `$ref` | A URI reference to a schema in the same document, such as `#/$defs/address`, `#name`, or `item.json`. JSON Pointer fragments can use percent escapes. References can target any schema location, such as the root, a `$defs` entry, or an `allOf` entry. Sibling assertions also apply. |
+| `$ref` | A URI reference to a schema, such as `#/$defs/address`, `#name`, or `item.json`. The target can be in another document that a Loader returns. See [Remote documents](#remote-documents). JSON Pointer fragments can use percent escapes. References can target any schema location, such as the root, a `$defs` entry, or an `allOf` entry. Sibling assertions also apply. |
 | `$id` | A URI reference without a fragment. It makes the schema a resource with that base URI. An empty fragment, as in `item.json#`, is allowed. |
 | `$anchor` | A name that starts with a letter or underscore, followed by letters, digits, `-`, `.`, or `_`. `#name` refers to the schema in the same resource. |
 | `$dynamicAnchor` | A name, as for `$anchor`. `#name` also refers to the schema. A `$dynamicRef` can rebind to it. See [Dynamic references](#dynamic-references). |
@@ -69,14 +69,39 @@ By default, `format` is an annotation, as in the default 2020-12 format-annotati
 }
 ```
 
-References never read files or use the network. A `$ref` resolves against the base URI of its schema, as RFC 3986 describes. A `$id` in the same schema applies first. The root base URI is `https://velo.invalid/schema.json` unless the root has a `$id`. A JSON Pointer fragment is relative to the resource that the URI names, so `#/$defs/a` inside a schema with `$id` refers to that schema's `$defs`.
+A `$ref` resolves against the base URI of its schema, as RFC 3986 describes. A `$id` in the same schema applies first. The root base URI is `https://velo.invalid/schema.json` unless the root has a `$id`. A JSON Pointer fragment is relative to the resource that the URI names, so `#/$defs/a` inside a schema with `$id` refers to that schema's `$defs`.
 
 These cause a compile error:
 
-- A reference to a URI that no `$id` in the document defines. Velo does not load remote schemas, including the meta-schema.
+- A reference to a URI that no compiled document defines, when no Loader can supply the document. See [Remote documents](#remote-documents).
 - A missing target, an unknown anchor, or a target outside supported schema locations.
-- A `$id`, `$ref`, or `$dynamicRef` that is not an RFC 3986 URI reference, a `$id` with a fragment, and two resources or two anchors in one resource with the same URI.
+- A `$id`, `$ref`, or `$dynamicRef` that is not an RFC 3986 URI reference, a `$id` with a fragment, and two resources or two anchors in one resource with the same URI. Two documents cannot define the same resource URI.
 - A relative path reference against a base URI with no hierarchy, such as a URN.
+
+### Remote documents
+
+Velo itself never reads files or uses the network. To refer to a schema in another document, give a Loader:
+
+```go
+schemas := os.DirFS("schemas")
+schema, err := velo.CompileOptions{
+	Loader: func(uri string) ([]byte, error) {
+		name, ok := strings.CutPrefix(uri, "https://example.com/schemas/")
+		if !ok {
+			return nil, fmt.Errorf("unknown schema %s", uri)
+		}
+		return fs.ReadFile(schemas, name)
+	},
+}.Compile(schemaJSON)
+```
+
+`Compile` calls the Loader for each reference to a URI that no `$id` in the compiled documents defines. The argument is the absolute URI without the fragment. `Compile` calls the Loader at most once for each URI. The result must be a schema document. Its `$id` values, anchors, and references resolve as in the root, and it can refer to more documents. The URI also identifies the document root, when the root has a different `$id`. All documents must satisfy the same rules as the root.
+
+A relative reference in a root without `$id` resolves against `https://velo.invalid/schema.json`, so the Loader gets a URI such as `https://velo.invalid/item.json`. Give the root a `$id` to set a different base URI.
+
+`Compile` loads the missing URIs in the order of the schema paths of their references. A loaded document can define a URI that a later reference names. Then `Compile` does not load that URI. A failed Loader call causes a compile error only when no compiled document defines the URI. The error wraps the Loader error. A compile error in a loaded document names the document URI and the JSON Pointer, such as `schema https://example.com/schemas/item.json#/properties/id: unsupported keyword`.
+
+The compiled `Schema` keeps no document bytes. A loaded schema validates as fast as the same schema in the root document.
 
 Recursive data schemas are supported through `properties` and `items`. A cycle of schemas that apply to the same value, through `$ref`, `$dynamicRef`, `allOf`, `anyOf`, `oneOf`, `not`, `if`, `then`, `else`, or `dependentSchemas`, is rejected because it does not advance into a child instance. Such chains are limited to 256 edges.
 
@@ -227,7 +252,7 @@ See the [API tests and example](../schema_test.go) and the [request corpus](../t
 
 ## Official test suite
 
-Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests/draft2020-12) at commit `89e83a7`. A test passes when Velo compiles its schema and gives the expected result in all result modes. A test is rejected when Velo does not compile its schema. [`unsupported.json`](../testdata/json-schema-suite/unsupported.json) records the compile error of each rejected group. A compiled schema with a wrong result fails the tests. Of the other `optional` files, `ecmascript-regex.json` and `non-bmp-regex.json` are included. They are not in the table. Every test in them must pass. The `optional/format` files have a separate table.
+Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests/draft2020-12) at commit `89e83a7`. The test gives `Compile` a Loader that serves the [remote documents](../testdata/json-schema-suite/remotes) of the suite. A test passes when Velo compiles its schema and gives the expected result in all result modes. A test is rejected when Velo does not compile its schema. [`unsupported.json`](../testdata/json-schema-suite/unsupported.json) records the compile error of each rejected group. A compiled schema with a wrong result fails the tests. Of the other `optional` files, `ecmascript-regex.json` and `non-bmp-regex.json` are included. They are not in the table. Every test in them must pass. The `optional/format` files have a separate table.
 
 | File | Tests | Passed | Rejected |
 |---|---:|---:|---:|
@@ -243,7 +268,7 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `defs.json` | 2 | 0 | 2 |
 | `dependentRequired.json` | 20 | 20 | 0 |
 | `dependentSchemas.json` | 20 | 20 | 0 |
-| `dynamicRef.json` | 44 | 31 | 13 |
+| `dynamicRef.json` | 44 | 44 | 0 |
 | `enum.json` | 53 | 53 | 0 |
 | `exclusiveMaximum.json` | 4 | 4 | 0 |
 | `exclusiveMinimum.json` | 4 | 4 | 0 |
@@ -270,14 +295,14 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `properties.json` | 28 | 28 | 0 |
 | `propertyNames.json` | 22 | 22 | 0 |
 | `ref.json` | 79 | 77 | 2 |
-| `refRemote.json` | 31 | 0 | 31 |
+| `refRemote.json` | 31 | 31 | 0 |
 | `required.json` | 18 | 18 | 0 |
 | `type.json` | 80 | 80 | 0 |
 | `unevaluatedItems.json` | 71 | 71 | 0 |
 | `unevaluatedProperties.json` | 129 | 129 | 0 |
 | `uniqueItems.json` | 69 | 69 | 0 |
 | `vocabulary.json` | 5 | 0 | 5 |
-| **Total** | 1302 | 1249 | 53 |
+| **Total** | 1302 | 1293 | 9 |
 
 The `optional/format` files run with `AssertFormat`. A test is rejected when the format cannot be asserted. [`format-unsupported.json`](../testdata/json-schema-suite/optional/format-unsupported.json) records the compile error of each rejected group.
 
