@@ -221,6 +221,9 @@ func TestDraft2019Allocations(t *testing.T) {
 // schema that opts compiles has the same validation allocations.
 func assertDraftAllocations(t *testing.T, opts CompileOptions, pairs [][2]string) {
 	t.Helper()
+	if raceEnabled {
+		t.Skip("the race detector changes allocation counts")
+	}
 	body := []byte(`[1,"a",[2,3],{"b":4}]`)
 	for _, pair := range pairs {
 		plain := mustCompile(t, pair[0])
@@ -242,10 +245,16 @@ var draft7Options = CompileOptions{DefaultDialect: draft7URI}
 
 // TestDraft7Keywords checks the draft 7 keywords against the "properties" of
 // the embedded draft 7 meta-schema.
-func TestDraft7Keywords(t *testing.T) {
-	raw, ok := metaSchemaFile(draft7URI)
+func TestDraft7Keywords(t *testing.T) { assertDraftKeywords(t, draft7) }
+
+// assertDraftKeywords checks the keywords of a draft without vocabularies
+// against the "properties" of its embedded meta-schema. The meta-schema must
+// satisfy itself.
+func assertDraftKeywords(t *testing.T, draft *schemaDraft) {
+	t.Helper()
+	raw, ok := metaSchemaFile(draft.uri)
 	if !ok {
-		t.Fatalf("no embedded %s", draft7URI)
+		t.Fatalf("no embedded %s", draft.uri)
 	}
 	var meta struct {
 		Properties map[string]jsontext.Value `json:"properties"`
@@ -253,10 +262,10 @@ func TestDraft7Keywords(t *testing.T) {
 	if err := json.Unmarshal(raw, &meta); err != nil {
 		t.Fatal(err)
 	}
-	if got, want := slices.Sorted(maps.Keys(draft7.keywords)), slices.Sorted(maps.Keys(meta.Properties)); !slices.Equal(got, want) {
+	if got, want := slices.Sorted(maps.Keys(draft.keywords)), slices.Sorted(maps.Keys(meta.Properties)); !slices.Equal(got, want) {
 		t.Errorf("keywords %v; want %v", got, want)
 	}
-	for keyword, vocab := range draft7.keywords {
+	for keyword, vocab := range draft.keywords {
 		if vocab == 0 {
 			t.Errorf("%s: no vocabulary", keyword)
 		}
@@ -389,4 +398,55 @@ func TestDraft7Allocations(t *testing.T) {
 		{`{"$defs":{"a":{"$anchor":"x","type":["integer","string","array","object"]}},"items":{"$ref":"#x"}}`, `{"definitions":{"a":{"$id":"#x","type":["integer","string","array","object"]}},"items":{"$ref":"#x"}}`},
 		{`{"dependentRequired":{"b":["c"]},"dependentSchemas":{"d":false},"items":true}`, `{"dependencies":{"b":["c"],"d":false},"items":true}`},
 	})
+}
+
+const draft6URI = "http://json-schema.org/draft-06/schema"
+
+// TestDraft6 checks the keywords and formats that draft 6 does not have. The
+// other rules are the draft 7 rules.
+func TestDraft6(t *testing.T) {
+	assertDraftKeywords(t, draft6)
+	opts := CompileOptions{DefaultDialect: draft6URI}
+	cases := []struct {
+		schema string
+		body   string
+		want   []Issue
+	}{
+		{`{"definitions":{"a":{"$id":"#a","type":"integer"}},"$ref":"#a","type":"string"}`, `"x"`, []Issue{{"", "type"}}},
+		{`{"items":[{"const":1}],"additionalItems":false,"contains":{"const":1}}`, `[1,1]`, []Issue{{"/1", "additionalItems"}}},
+		{`{"propertyNames":{"maxLength":1},"dependencies":{"a":false}}`, `{"a":1,"bc":2}`, []Issue{{"/bc", "propertyNames"}, {"", "false"}}},
+		{`{"examples":[1],"format":"regex"}`, `"("`, nil},
+	}
+	for _, tc := range cases {
+		s, err := opts.Compile([]byte(tc.schema))
+		if err != nil {
+			t.Errorf("%s: %v", tc.schema, err)
+			continue
+		}
+		if got := assertJSONModes(t, s, []byte(tc.body), tc.want == nil); !slices.Equal(got, tc.want) {
+			t.Errorf("%s with %s: %v; want %v", tc.schema, tc.body, got, tc.want)
+		}
+	}
+	// The draft 6 meta-schema uses the regex format.
+	s, err := CompileOptions{DefaultDialect: draft6URI, AssertFormat: true}.Compile([]byte(`{"format":"regex"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertJSONModes(t, s, []byte(`"("`), false)
+
+	for _, schema := range []string{`{"$comment":"x"}`, `{"if":true}`, `{"readOnly":true}`, `{"contentMediaType":"text/plain"}`, `{"format":"date"}`, `{"format":"idn-email"}`} {
+		if _, err := opts.Compile([]byte(schema)); err == nil {
+			t.Errorf("%s compiled", schema)
+		}
+		if _, err := (CompileOptions{DefaultDialect: draft6URI, IgnoreUnknown: true}).Compile([]byte(schema)); err != nil {
+			t.Errorf("%s with IgnoreUnknown: %v", schema, err)
+		}
+	}
+	empty := newTestLoader(nil)
+	s = empty.compile(t, `{"$ref":"`+draft6URI+`#"}`)
+	if len(empty.calls) != 0 {
+		t.Fatalf("Loader calls %v", empty.calls)
+	}
+	assertJSONModes(t, s, []byte(`{"examples":[1],"const":null}`), true)
+	assertJSONModes(t, s, []byte(`{"examples":1}`), false)
 }

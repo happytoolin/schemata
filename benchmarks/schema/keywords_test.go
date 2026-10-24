@@ -77,6 +77,7 @@ var suiteDrafts = []suiteDraft{
 	{"../../testdata/json-schema-suite", "https://json-schema.org/draft/2020-12/schema", tekuri.Draft2020, 2020},
 	{"../../testdata/json-schema-suite/draft2019-09", "https://json-schema.org/draft/2019-09/schema", tekuri.Draft2019, 2019},
 	{"../../testdata/json-schema-suite/draft7", "http://json-schema.org/draft-07/schema", tekuri.Draft7, 7},
+	{"../../testdata/json-schema-suite/draft6", "http://json-schema.org/draft-06/schema", tekuri.Draft6, 6},
 }
 
 // veloOptions are the Velo compile options of the fuzz target for draft.

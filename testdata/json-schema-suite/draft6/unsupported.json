@@ -1,0 +1,11 @@
+{
+  "const.json/characters with the same visual representation but different codepoint": "schema /$comment: unsupported keyword",
+  "const.json/characters with the same visual representation, but different number of codepoints": "schema /$comment: unsupported keyword",
+  "enum.json/characters with the same visual representation, but different number of codepoints": "schema /$comment: unsupported keyword",
+  "ref.json/$ref prevents a sibling $id from changing the base uri": "schema /allOf/0/$comment: unsupported keyword",
+  "ref.json/URN base URI with NSS": "schema /$comment: unsupported keyword",
+  "ref.json/URN base URI with q-component": "schema /$comment: unsupported keyword",
+  "ref.json/URN base URI with r-component": "schema /$comment: unsupported keyword",
+  "ref.json/simple URN base URI with $ref via the URN": "schema /$comment: unsupported keyword",
+  "ref.json/simple URN base URI with JSON pointer": "schema /$comment: unsupported keyword"
+}

@@ -92,6 +92,7 @@ var metaSchemaFiles embed.FS
 // its URI.
 var oldMetaSchemas = map[string]string{
 	"http://json-schema.org/draft-07/schema": "metaschema/draft-07/schema.json",
+	"http://json-schema.org/draft-06/schema": "metaschema/draft-06/schema.json",
 }
 
 // metaSchemaFile returns the embedded document at uri, if Velo has one.
