@@ -36,7 +36,10 @@ type record struct {
 	RequiredStruct bool   `json:"required_struct"`
 	Private        bool   `json:"private,omitzero"`
 	// Aliases are the go-playground aliases of the capture.
-	Aliases     map[string]string `json:"aliases,omitzero"`
+	Aliases map[string]string `json:"aliases,omitzero"`
+	// StructLevel marks a call with a struct-level function. The local root
+	// type has its Velo form.
+	StructLevel bool `json:"struct_level,omitzero"`
 	modelExpr   string
 	ID          string `json:"id"`
 	Function    string `json:"function"`
@@ -85,6 +88,9 @@ type importer struct {
 type upstreamMethods struct {
 	source  string
 	imports []string
+	// variant tells apart local types for one upstream type with other
+	// methods, such as another struct-level function.
+	variant string
 }
 
 const methodReceiver = "VeloMethodReceiver"
@@ -188,7 +194,7 @@ func run(source, output string, check bool) error {
 			model = r.modelExpr
 			boxed = model
 		}
-		fmt.Fprintf(&cases, "{ID:%q, Function:%q, Line:%d, Rule:%q, Tag:%q, VeloTag:%q, Kind:%q, Expected:%t, Value:%s, Other:%s, Cross:%t, Model:%s, NewString:%s, Struct:%t, Context:%t, Maps:%t, Times:%t, ClockRebased:%t, Source:%q, SourcePath:%q, SourceTag:%q, RequiredStruct:%t, Private:%t, Aliases:%s, Contract:%q},\n", r.ID, r.Function, r.Line, r.Rule, r.Tag, r.VeloTag, r.Kind, r.Expected, boxed, other, r.cross, model, constructor, r.Struct, r.Context, r.Maps, r.Times, r.ClockRebased, r.Source, r.SourcePath, r.SourceTag, r.RequiredStruct, r.Private, aliasMap(r.Aliases), r.Contract)
+		fmt.Fprintf(&cases, "{ID:%q, Function:%q, Line:%d, Rule:%q, Tag:%q, VeloTag:%q, Kind:%q, Expected:%t, Value:%s, Other:%s, Cross:%t, Model:%s, NewString:%s, Struct:%t, Context:%t, Maps:%t, Times:%t, ClockRebased:%t, Source:%q, SourcePath:%q, SourceTag:%q, RequiredStruct:%t, Private:%t, Aliases:%s, StructLevel:%t, Contract:%q},\n", r.ID, r.Function, r.Line, r.Rule, r.Tag, r.VeloTag, r.Kind, r.Expected, boxed, other, r.cross, model, constructor, r.Struct, r.Context, r.Maps, r.Times, r.ClockRebased, r.Source, r.SourcePath, r.SourceTag, r.RequiredStruct, r.Private, aliasMap(r.Aliases), r.StructLevel, r.Contract)
 	}
 	cases.WriteString("}\n")
 	var rejections strings.Builder

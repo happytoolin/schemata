@@ -44,7 +44,7 @@ func (c *ruleContext) validateFn(g *generator, r rule) (string, error) {
 	if strings.Contains(typeName, ".") && !ast.IsExported(name) {
 		return "", fmt.Errorf("validateFn cannot call unexported method %s of imported type %s", name, typeName)
 	}
-	if m.params != 0 || len(m.results) != 1 || !isIdent(m.results[0], "bool") && !isIdent(m.results[0], "error") {
+	if len(m.params) != 0 || len(m.results) != 1 || !isIdent(m.results[0], "bool") && !isIdent(m.results[0], "error") {
 		return "", fmt.Errorf("validateFn needs %s.%s to take no arguments and return one bool or error", typeName, name)
 	}
 	call := receiver + "." + name + "()"

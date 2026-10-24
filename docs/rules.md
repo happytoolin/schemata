@@ -26,7 +26,7 @@ Use comma-separated rules in a `velo` field tag. Rules before `dive` apply to th
 | `omitempty` | Scalars, times, scalar pointers, slices, arrays, maps, ordinary structs, struct pointers, `any` values | Skips later checks for a zero scalar, array, or value struct, or a nil pointer/slice/map/`any` value. A non-nil scalar pointer is present, even when it points to zero. |
 | `omitzero` | Scalars, times, scalar pointers, slices, arrays, maps, ordinary structs | Skips later checks for a zero scalar, array, or value struct, a nil pointer, a pointer to a zero scalar, or an empty slice/map. |
 | `validateFn`, `validateFn=Method` | Values of a declared named type, and pointers to them | Calls the method, by default `Validate`, as go-playground does. The method takes no arguments and returns one `bool` or `error`. `true` or a nil error passes. Velo does not keep the error text. A nil pointer skips the call, as it skips nested checks. |
-| `structonly`, `nostructlevel` | Ordinary structs, struct pointers | Must be the last rule. Skips the nested fields, as go-playground does. Velo has no struct-level rules, so the two tags are the same. As in go-playground, a nil pointer fails the tag when no earlier rule checks it, such as `required`, or skips it, such as `omitempty`. |
+| `structonly`, `nostructlevel` | Ordinary structs, struct pointers | Must be the last rule. `structonly` skips the nested fields but keeps the [struct-level rules](#struct-level-rules). `nostructlevel` skips both, as go-playground does. As in go-playground, a nil pointer fails the tag when no earlier rule checks it, such as `required`, or skips it, such as `omitempty`. |
 | `omitnil` | Supported values | Skips later checks for a nil pointer, slice, map, or `any` value. Has no effect on value scalars, arrays, or value structs. |
 | `-` | Fields | Skips the field, including nested checks. Use as the complete tag. |
 
@@ -112,6 +112,27 @@ See the [rule examples](../examples/rules) for models that use these tags. Simil
 ## Method rules
 
 `validateFn` runs your own method inside `Check`, `Validate`, `ValidateAll`, and `AppendIssues`. Velo's speed and allocation figures cover only Velo's code, not your method. Generation fails when the method is missing, when its signature differs, or when the field type has no declared name. It also fails when the method is one that Velo generates for a selected model, such as `Validate`, because that call would only repeat the model's own rules. Name another method in that case, such as `validateFn=Valid`.
+
+## Struct-level rules
+
+A struct can check rules across its fields in an `AppendStructIssues` method. It is the Velo form of go-playground's `RegisterStructValidation`:
+
+```go
+func (b Booking) AppendStructIssues(dst []velo.Issue) []velo.Issue {
+	if b.Guests != guestsInRooms(b.Rooms) {
+		dst = append(dst, velo.Issue{Path: "/guests", Rule: "booking_guests"})
+	}
+	return dst
+}
+```
+
+- `Check`, `Validate`, `ValidateAll`, and `AppendIssues` call the method after the field rules of the struct, as go-playground does. This applies to the selected model and to every nested struct of that type that Velo visits.
+- Write each issue path relative to the struct, such as `/guests`. The generated code adds the path of the struct, so a room at index 1 reports `/rooms/1/guests`. An empty path reports the struct itself.
+- Append to `dst` and return the result. Do not change the issues that `dst` already holds. `Check` and `Validate` pass a nil `dst`, so the method allocates only when it reports an issue. `AppendIssues` cuts the result to its limit.
+- `structonly` skips the field rules of a nested struct but still calls the method. `nostructlevel` skips both. A slice, array, or map of the type needs `dive`, as for a struct with field rules.
+- The method can have a value or a pointer receiver. Another signature than `func(dst []velo.Issue) []velo.Issue` fails generation. The method also selects its struct when no field has a `velo` tag.
+
+Velo's speed and allocation figures cover only Velo's code, not your method. go-playground's `RegisterStructValidationMapRules` has no Velo form: write those rules in the field tags. The [struct-level example](../examples/rules/structlevel.go) shows nested structs, `structonly`, and `nostructlevel`.
 
 ## File-system rules
 
@@ -214,7 +235,7 @@ Generation fails for unsupported field types, rules, or invalid bounds. The foll
 - Named types over `time.Time`, pointers, functions, channels, or interfaces.
 - Pointers to pointers or to `any`.
 - Recursive types from another package.
-- Custom callbacks other than `validateFn`, rule registration, and regex tags.
+- Custom callbacks other than `validateFn` and `AppendStructIssues`, rule registration, and regex tags.
 - JSON `inline`, `unknown`, and quoted-name tags.
 - Dot-imported models.
 

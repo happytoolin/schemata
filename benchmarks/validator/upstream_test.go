@@ -57,6 +57,16 @@ var upstreamIssueDifferences = map[string]issueDifference{
 		[]velo.Issue{{Path: "/Str", Rule: "required"}},
 		"Velo reports every failed rule after omitnil; go-playground stops at required.",
 	},
+	"TestRegisterStructValidationMapRules:716:run-1": {
+		[]velo.Issue{{Path: "/Age", Rule: "required"}, {Path: "/Age", Rule: "gt"}},
+		[]velo.Issue{{Path: "/Age", Rule: "required"}},
+		"Velo reports every failed rule on a field; go-playground stops at required.",
+	},
+	"TestRegisterStructValidationMapRules:716:run-3": {
+		[]velo.Issue{{Path: "/value", Rule: "required"}, {Path: "/value", Rule: "gt"}},
+		[]velo.Issue{{Path: "/value", Rule: "required"}},
+		"Velo reports every failed rule on a field; go-playground stops at required.",
+	},
 	"TestOmitNilAndRequired:15772:run-1": {
 		[]velo.Issue{{Path: "/Inner/Str", Rule: "required"}, {Path: "/Inner/Str", Rule: "min"}},
 		[]velo.Issue{{Path: "/Inner/Str", Rule: "required"}},
@@ -98,6 +108,18 @@ var upstreamDifferences = map[string]contractDifference{
 	"TestSliceMapArrayChanFuncPtrInterfaceRequiredValidation:3238:run-1": {false, "Velo requires a nonempty slice; go-playground requires a non-nil slice."},
 }
 
+// caseValidate returns a new validator with the options of c.
+func caseValidate(c upstream.Case) *playground.Validate {
+	var options []playground.Option
+	if c.RequiredStruct {
+		options = append(options, playground.WithRequiredStructEnabled())
+	}
+	if c.Private {
+		options = append(options, playground.WithPrivateFieldValidation())
+	}
+	return newPlayground(options...)
+}
+
 // aliasValidators caches a validator for each set of aliases and options.
 var aliasValidators sync.Map
 
@@ -107,14 +129,7 @@ func aliasValidate(c upstream.Case) *playground.Validate {
 	if v, ok := aliasValidators.Load(key); ok {
 		return v.(*playground.Validate)
 	}
-	var options []playground.Option
-	if c.RequiredStruct {
-		options = append(options, playground.WithRequiredStructEnabled())
-	}
-	if c.Private {
-		options = append(options, playground.WithPrivateFieldValidation())
-	}
-	v := newPlayground(options...)
+	v := caseValidate(c)
 	for name, tags := range c.Aliases {
 		v.RegisterAlias(name, tags)
 	}
@@ -122,9 +137,26 @@ func aliasValidate(c upstream.Case) *playground.Validate {
 	return actual.(*playground.Validate)
 }
 
+// reportStructRules is a go-playground struct-level function that reports
+// the issues of the AppendStructIssues method of the value. A test with it
+// compares where Velo and go-playground run struct-level rules.
+func reportStructRules(sl playground.StructLevel) {
+	current := reflect.New(sl.Current().Type())
+	current.Elem().Set(sl.Current())
+	model := current.Interface().(interface {
+		AppendStructIssues([]velo.Issue) []velo.Issue
+	})
+	for _, issue := range model.AppendStructIssues(nil) {
+		sl.ReportError(nil, strings.TrimPrefix(issue.Path, "/"), "", issue.Rule, "")
+	}
+}
+
 func upstreamError(c upstream.Case) error {
 	peer := validate
 	switch {
+	case c.StructLevel:
+		peer = caseValidate(c)
+		peer.RegisterStructValidation(reportStructRules, reflect.New(reflect.TypeOf(c.Model).Elem()).Elem().Interface())
 	case len(c.Aliases) > 0:
 		peer = aliasValidate(c)
 	case c.Private && c.RequiredStruct:

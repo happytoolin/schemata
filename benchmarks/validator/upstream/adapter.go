@@ -24,20 +24,23 @@ type Case struct {
 	// WithPrivateFieldValidation.
 	Private bool
 	// Aliases are the go-playground aliases that the case registers.
-	Aliases   map[string]string
-	ID        string
-	Function  string
-	Line      int
-	Rule      string
-	Tag       string
-	VeloTag   string
-	Kind      string
-	Expected  bool
-	Value     any
-	Other     any
-	Cross     bool
-	Model     Model
-	NewString func(string) Model
+	Aliases map[string]string
+	// StructLevel marks a case with a struct-level function. go-playground
+	// reports the issues of the AppendStructIssues method of the model.
+	StructLevel bool
+	ID          string
+	Function    string
+	Line        int
+	Rule        string
+	Tag         string
+	VeloTag     string
+	Kind        string
+	Expected    bool
+	Value       any
+	Other       any
+	Cross       bool
+	Model       Model
+	NewString   func(string) Model
 	// Contract names a fixed contract class. The case then compares Velo
 	// with go-playground in the configuration that matches the Velo contract.
 	Contract string
@@ -68,6 +71,7 @@ type Record struct {
 	RequiredStruct bool              `json:"required_struct"`
 	Private        bool              `json:"private,omitzero"`
 	Aliases        map[string]string `json:"aliases,omitzero"`
+	StructLevel    bool              `json:"struct_level,omitzero"`
 	ID             string            `json:"id"`
 	Function       string            `json:"function"`
 	Line           int               `json:"line"`

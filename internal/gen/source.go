@@ -20,10 +20,11 @@ type sourcePackage struct {
 	tagged  []string
 }
 
-// method is the signature of a declared method.
+// method is the signature of a declared method. imports are the imports of
+// its file.
 type method struct {
-	params  int
-	results []ast.Expr
+	params, results []ast.Expr
+	imports         []*ast.ImportSpec
 }
 
 // namedType is a non-struct type declaration, such as type Role string.
@@ -62,9 +63,11 @@ func readPackage(sources map[string][]byte) (*sourcePackage, error) {
 					e = p.X
 				}
 				if n, ok := e.(*ast.Ident); ok {
-					m := method{}
+					m := method{imports: file.Imports}
 					for _, p := range f.Type.Params.List {
-						m.params += max(1, len(p.Names))
+						for range max(1, len(p.Names)) {
+							m.params = append(m.params, p.Type)
+						}
 					}
 					if f.Type.Results != nil {
 						for _, r := range f.Type.Results.List {
@@ -119,6 +122,10 @@ func readPackage(sources map[string][]byte) (*sourcePackage, error) {
 	for name, m := range models {
 		m.aliases = aliases
 		models[name] = m
+		// Struct-level rules also select a model without tagged fields.
+		if _, ok := methods[name+"."+structMethod]; ok && !slices.Contains(tagged, name) {
+			tagged = append(tagged, name)
+		}
 	}
 	return &sourcePackage{packageName, models, named, methods, tagged}, nil
 }

@@ -51,7 +51,11 @@ func (g *generator) walkStruct(name, expr string, pointer bool, path pointerPath
 			return fmt.Errorf("%s.%s: %w", name, f.name, err)
 		}
 	}
-	return nil
+	structRules, err := g.structRules(name)
+	if structRules {
+		g.callStructRules(expr, path)
+	}
+	return err
 }
 
 // checked reports whether a value of type t holds a struct with rules, so
@@ -70,7 +74,7 @@ func (g *generator) checked(t ast.Expr, stack []string) bool {
 	if !ok {
 		return false
 	}
-	if m.err != nil {
+	if _, ok := g.methods[name+"."+structMethod]; ok || m.err != nil {
 		return true
 	}
 	// A recursive reference adds no rules that the first visit does not see.
@@ -201,7 +205,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 	for i, r := range before {
 		if r.name == "structonly" || r.name == "nostructlevel" {
 			// go-playground checks no later rule and no nested field after
-			// these tags. Velo has no struct-level rules, so they are the same.
+			// these tags. structonly still checks the struct-level rules.
 			name := k
 			if p, ok := t.(*ast.StarExpr); ok {
 				name = kind(p.X)
@@ -212,9 +216,21 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 			// go-playground checks only the first rule of a nil pointer. An
 			// earlier rule already checks it or skips it.
 			if k == "pointer" && i == 0 {
-				flushIntegerChecks()
 				g.fail(expr+" == nil", path, r.issueRule())
 			}
+			structRules, err := g.structRules(name)
+			if err != nil || !structRules || r.name == "nostructlevel" {
+				return err
+			}
+			if len(nestedGuards) > 0 {
+				g.line("if %s {", strings.Join(nestedGuards, " && "))
+				guards++
+			}
+			if k == "pointer" && !pointerGuarded {
+				g.line("if %s != nil {", expr)
+				guards++
+			}
+			g.callStructRules(expr, path)
 			return nil
 		}
 		if omissionRule(r.name) {
@@ -234,7 +250,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 				guards++
 			}
 			// Every omission condition of a pointer tests it for nil.
-			pointerGuarded = pointerGuarded || pointer != ""
+			pointerGuarded = pointerGuarded || pointer != "" || k == "pointer"
 			continue
 		}
 		condition, err := checks.condition(g, r)

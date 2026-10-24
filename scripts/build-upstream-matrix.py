@@ -87,8 +87,8 @@ SCOPES = {
     "finite": "Velo float64 finiteness rule.",
     "omitempty": "Zero scalars/times/arrays or nil slices/maps/pointers skip later checks. Non-nil scalar/time pointers and empty non-nil slices/maps stay present. A value struct with no present field is zero.",
     "omitzero": "Zero scalars/times/arrays, nil/zero scalar/time pointers and empty slices/maps skip later checks. A value struct with no present field is zero. No struct pointers.",
-    "structonly": "Last rule of an ordinary struct or struct pointer. Velo checks no later rule and no nested field.",
-    "nostructlevel": "Same as structonly, because Velo has no struct-level rules.",
+    "structonly": "Last rule of an ordinary struct or struct pointer. Velo checks no later rule and no nested field, but runs the struct-level rules.",
+    "nostructlevel": "Last rule of an ordinary struct or struct pointer. Velo checks no later rule, no nested field, and no struct-level rule.",
     "omitnil": "Nil slices/maps/pointers skip later checks. Value scalars and value structs are unchanged.",
 }
 SCOPES.update({name: "Conditional presence on supported scalars, times, pointers, slices, arrays, maps or ordinary structs. Typed sibling/dot paths; non-nil empty slices/maps count as present; an array with any present element is present. No map index paths."
