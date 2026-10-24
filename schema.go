@@ -105,6 +105,9 @@ func Compile(schemaJSON []byte) (*Schema, error) {
 	if err := c.resolve(); err != nil {
 		return nil, err
 	}
+	if n, err = c.bindDynamic(n); err != nil {
+		return nil, err
+	}
 	return &Schema{root: n}, nil
 }
 

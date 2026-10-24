@@ -24,11 +24,14 @@ type schemaRef struct {
 func newSchemaCompiler() schemaCompiler {
 	base, _ := url.Parse(schemaBase)
 	return schemaCompiler{
-		nodes:     map[string]*schemaNode{},
-		refs:      map[string]schemaRef{},
-		resources: map[string]string{schemaBase: ""},
-		anchors:   map[string]string{},
-		base:      base,
+		nodes:       map[string]*schemaNode{},
+		refs:        map[string]schemaRef{},
+		dynamicRefs: map[string]schemaRef{},
+		resources:   map[string]string{schemaBase: ""},
+		anchors:     map[string]string{},
+		dynamic:     map[string]string{},
+		resourceOf:  map[*schemaNode]string{},
+		base:        base,
 	}
 }
 
@@ -144,32 +147,44 @@ func anchorName(name string) bool {
 	return name != ""
 }
 
+// resolve sets the ref of each schema with $ref or $dynamicRef to its target.
+// A $dynamicRef gets its initial target, which bindDynamic can replace.
 func (c *schemaCompiler) resolve() error {
-	paths := slices.Sorted(maps.Keys(c.refs))
-	for _, path := range paths {
-		ref := c.refs[path]
-		resource, ok := c.resources[ref.resource]
-		if !ok {
-			return fmt.Errorf("schema %s/$ref: remote reference %q is not supported", path, ref.text)
-		}
-		target := resource
-		switch {
-		case strings.HasPrefix(ref.fragment, "/"):
-			if !jsontext.Pointer(ref.fragment).IsValid() {
-				return fmt.Errorf("schema %s/$ref: invalid JSON Pointer in %q", path, ref.text)
+	for _, refs := range []struct {
+		keyword string
+		refs    map[string]schemaRef
+	}{{"$ref", c.refs}, {"$dynamicRef", c.dynamicRefs}} {
+		for _, path := range slices.Sorted(maps.Keys(refs.refs)) {
+			ref := refs.refs[path]
+			where := path + "/" + refs.keyword
+			resource, ok := c.resources[ref.resource]
+			if !ok {
+				return fmt.Errorf("schema %s: remote reference %q is not supported", where, ref.text)
 			}
-			target += ref.fragment
-		case ref.fragment != "":
-			if target, ok = c.anchors[ref.resource+"#"+ref.fragment]; !ok {
-				return fmt.Errorf("schema %s/$ref: anchor in %q not found", path, ref.text)
+			target := resource
+			switch {
+			case strings.HasPrefix(ref.fragment, "/"):
+				if !jsontext.Pointer(ref.fragment).IsValid() {
+					return fmt.Errorf("schema %s: invalid JSON Pointer in %q", where, ref.text)
+				}
+				target += ref.fragment
+			case ref.fragment != "":
+				if target, ok = c.anchors[ref.resource+"#"+ref.fragment]; !ok {
+					return fmt.Errorf("schema %s: anchor in %q not found", where, ref.text)
+				}
 			}
+			if c.nodes[target] == nil {
+				return fmt.Errorf("schema %s: target %q is not a supported schema location", where, ref.text)
+			}
+			c.nodes[path].ref = c.nodes[target]
 		}
-		if c.nodes[target] == nil {
-			return fmt.Errorf("schema %s/$ref: target %q is not a supported schema location", path, ref.text)
-		}
-		c.nodes[path].ref = c.nodes[target]
 	}
-	return c.checkInPlace()
+	paths := slices.Sorted(maps.Keys(c.nodes))
+	nodes := make([]*schemaNode, len(paths))
+	for i, path := range paths {
+		nodes[i] = c.nodes[path]
+	}
+	return checkInPlace(nodes, paths)
 }
 
 // inPlace appends the schemas that n applies to its own value.
@@ -194,8 +209,8 @@ func (n *schemaNode) inPlace(dst []*schemaNode) []*schemaNode {
 // checkInPlace rejects a cycle of schemas that apply to the same value, such as
 // $ref and allOf edges, because it never advances into a child value. Cycles
 // through properties or items are valid recursive data schemas. Chains of
-// in-place schemas are limited to 256 edges.
-func (c *schemaCompiler) checkInPlace() error {
+// in-place schemas are limited to 256 edges. Paths name the nodes in errors.
+func checkInPlace(nodes []*schemaNode, paths []string) error {
 	const visiting = -1
 	depth := map[*schemaNode]int{}
 	var visit func(n *schemaNode) int
@@ -215,12 +230,12 @@ func (c *schemaCompiler) checkInPlace() error {
 		depth[n] = longest
 		return longest
 	}
-	for _, path := range slices.Sorted(maps.Keys(c.nodes)) {
-		switch d := visit(c.nodes[path]); {
+	for i, n := range nodes {
+		switch d := visit(n); {
 		case d == visiting:
-			return fmt.Errorf("schema %s: cycle of schemas that apply to the same value", path)
+			return fmt.Errorf("schema %s: cycle of schemas that apply to the same value", paths[i])
 		case d > 256:
-			return fmt.Errorf("schema %s: chain of schemas that apply to the same value exceeds 256", path)
+			return fmt.Errorf("schema %s: chain of schemas that apply to the same value exceeds 256", paths[i])
 		}
 	}
 	return nil
