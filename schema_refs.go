@@ -2,6 +2,8 @@ package velo
 
 import (
 	"encoding/json/jsontext"
+	json "encoding/json/v2"
+	"errors"
 	"fmt"
 	"maps"
 	"net/url"
@@ -9,19 +11,163 @@ import (
 	"strings"
 )
 
+// schemaBase is the base URI of a root schema without $id.
+const schemaBase = "https://velo.invalid/schema.json"
+
+// schemaRef is a $ref resolved against its base URI.
+type schemaRef struct {
+	text     string // As written.
+	resource string // Absolute URI without the fragment.
+	fragment string // Decoded fragment: empty, a JSON Pointer, or an anchor name.
+}
+
+func newSchemaCompiler() schemaCompiler {
+	base, _ := url.Parse(schemaBase)
+	return schemaCompiler{
+		nodes:     map[string]*schemaNode{},
+		refs:      map[string]schemaRef{},
+		resources: map[string]string{schemaBase: ""},
+		anchors:   map[string]string{},
+		base:      base,
+	}
+}
+
+// resolveURI resolves ref against the current base URI.
+func (c *schemaCompiler) resolveURI(ref string) (*url.URL, error) {
+	u, err := url.Parse(ref)
+	if err != nil || !uriReference(ref) {
+		return nil, errors.New("expected a URI reference")
+	}
+	// RFC 3986 does not define a relative path against a base such as a URN.
+	if c.base.Opaque != "" && !u.IsAbs() && (u.Path != "" || u.Host != "") {
+		return nil, fmt.Errorf("cannot resolve %q against %q", ref, c.base)
+	}
+	return c.base.ResolveReference(u), nil
+}
+
+// identify registers the schema at path as a resource with the $id in value,
+// and returns its base URI.
+func (c *schemaCompiler) identify(value jsontext.Value, path string) (*url.URL, error) {
+	var id string
+	if value.Kind() != '"' || json.Unmarshal(value, &id) != nil {
+		return nil, fmt.Errorf("schema %s/$id: expected a string", path)
+	}
+	// An empty fragment is allowed. Dropping it makes the URI match references.
+	id = strings.TrimSuffix(id, "#")
+	if strings.Contains(id, "#") {
+		return nil, fmt.Errorf("schema %s/$id: expected no fragment", path)
+	}
+	base, err := c.resolveURI(id)
+	if err != nil {
+		return nil, fmt.Errorf("schema %s/$id: %v", path, err)
+	}
+	if _, ok := c.resources[base.String()]; ok && path != "" {
+		return nil, fmt.Errorf("schema %s/$id: duplicate resource %q", path, base)
+	}
+	c.resources[base.String()] = path
+	return base, nil
+}
+
+// uriReference reports whether s is an RFC 3986 URI-reference. net/url
+// accepts more, such as the host in "//::".
+func uriReference(s string) bool {
+	rest, fragment, hasFragment := strings.Cut(s, "#")
+	rest, query, hasQuery := strings.Cut(rest, "?")
+	if hasFragment && !uriChars(fragment, "/?:@") || hasQuery && !uriChars(query, "/?:@") {
+		return false
+	}
+	// A colon before the first slash ends a scheme. A relative reference
+	// cannot have a colon in its first segment.
+	if i := strings.IndexAny(rest, ":/"); i >= 0 && rest[i] == ':' {
+		for j, c := range rest[:i] {
+			if !('a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || j > 0 && ('0' <= c && c <= '9' || c == '+' || c == '-' || c == '.')) {
+				return false
+			}
+		}
+		if i == 0 {
+			return false
+		}
+		rest = rest[i+1:]
+	}
+	if authority, ok := strings.CutPrefix(rest, "//"); ok {
+		rest = ""
+		if i := strings.IndexByte(authority, '/'); i >= 0 {
+			authority, rest = authority[:i], authority[i:]
+		}
+		if i := strings.LastIndexByte(authority, '@'); i >= 0 {
+			if !uriChars(authority[:i], ":") {
+				return false
+			}
+			authority = authority[i+1:]
+		}
+		host, port := authority, ""
+		if strings.HasPrefix(host, "[") {
+			end := strings.IndexByte(host, ']')
+			if end < 0 || !uriChars(host[1:end], ":") {
+				return false
+			}
+			host, port = "", host[end+1:]
+		} else if i := strings.LastIndexByte(host, ':'); i >= 0 {
+			host, port = host[:i], host[i:]
+		}
+		if !uriChars(host, "") || port != "" && strings.Trim(port[1:], "0123456789") != "" || port != "" && port[0] != ':' {
+			return false
+		}
+	}
+	return uriChars(rest, "/:@")
+}
+
+// uriChars reports whether s has only unreserved characters, sub-delimiters,
+// percent escapes, and the bytes in extra.
+func uriChars(s, extra string) bool {
+	hex := func(c byte) bool { return '0' <= c && c <= '9' || 'a' <= c && c <= 'f' || 'A' <= c && c <= 'F' }
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch {
+		case 'a' <= c && c <= 'z', 'A' <= c && c <= 'Z', '0' <= c && c <= '9', strings.IndexByte("-._~!$&'()*+,;="+extra, c) >= 0:
+		case c == '%' && i+2 < len(s) && hex(s[i+1]) && hex(s[i+2]):
+			i += 2
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+// anchorName reports whether name is a valid $anchor value.
+func anchorName(name string) bool {
+	for i, r := range name {
+		if !(r == '_' || 'a' <= r && r <= 'z' || 'A' <= r && r <= 'Z' || i > 0 && (r == '-' || r == '.' || '0' <= r && r <= '9')) {
+			return false
+		}
+	}
+	return name != ""
+}
+
 func (c *schemaCompiler) resolve() error {
 	paths := slices.Sorted(maps.Keys(c.refs))
 	for _, path := range paths {
 		ref := c.refs[path]
-		fragment, err := url.PathUnescape(strings.TrimPrefix(ref, "#"))
-		if err != nil || !strings.HasPrefix(ref, "#") || fragment != "" && !strings.HasPrefix(fragment, "/") || !jsontext.Pointer(fragment).IsValid() {
-			return fmt.Errorf("schema %s/$ref: expected a local JSON Pointer fragment", path)
+		resource, ok := c.resources[ref.resource]
+		if !ok {
+			return fmt.Errorf("schema %s/$ref: remote reference %q is not supported", path, ref.text)
 		}
-		target := c.nodes[fragment]
-		if target == nil {
-			return fmt.Errorf("schema %s/$ref: target %q is not a supported schema location", path, ref)
+		target := resource
+		switch {
+		case strings.HasPrefix(ref.fragment, "/"):
+			if !jsontext.Pointer(ref.fragment).IsValid() {
+				return fmt.Errorf("schema %s/$ref: invalid JSON Pointer in %q", path, ref.text)
+			}
+			target += ref.fragment
+		case ref.fragment != "":
+			if target, ok = c.anchors[ref.resource+"#"+ref.fragment]; !ok {
+				return fmt.Errorf("schema %s/$ref: anchor in %q not found", path, ref.text)
+			}
 		}
-		c.nodes[path].ref = target
+		if c.nodes[target] == nil {
+			return fmt.Errorf("schema %s/$ref: target %q is not a supported schema location", path, ref.text)
+		}
+		c.nodes[path].ref = c.nodes[target]
 	}
 	return c.checkInPlace()
 }

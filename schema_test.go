@@ -121,7 +121,7 @@ func TestSchemaCompileRejects(t *testing.T) {
 			t.Errorf("compiled invalid schema %q: %v", raw, s)
 		}
 	}
-	for _, keyword := range []string{"$id", "$anchor", "$dynamicRef", "$vocabulary", "format", "unevaluatedProperties", "unevaluatedItems", "nullable", "minLenght"} {
+	for _, keyword := range []string{"$dynamicRef", "$dynamicAnchor", "$vocabulary", "format", "unevaluatedProperties", "unevaluatedItems", "nullable", "minLenght"} {
 		for _, raw := range []string{fmt.Sprintf(`{%q:false}`, keyword), fmt.Sprintf(`{"items":{%q:false}}`, keyword)} {
 			if _, err := Compile([]byte(raw)); err == nil || !strings.Contains(err.Error(), keyword) {
 				t.Errorf("unsupported assertion not rejected: %s: %v", raw, err)
@@ -297,6 +297,7 @@ func FuzzCompile(f *testing.F) {
 	f.Add([]byte(referenceFixture))
 	f.Add([]byte(`{"$ref":"#"}`))
 	f.Add([]byte(`{"$defs":{"n":{"type":"integer"}},"$ref":"#/$defs/n"}`))
+	f.Add([]byte(`{"$id":"http://e.com/r","$ref":"o#b","$defs":{"o":{"$id":"o","$defs":{"b":{"$anchor":"b","items":{"$ref":"r"}}}}}}`))
 	f.Add([]byte(`{"if":{"required":["a"]},"then":{"dependentSchemas":{"b":{"maxProperties":1}}},"else":{"$ref":"#/$defs/n"},"$defs":{"n":{"additionalProperties":{"$ref":"#"}}}}`))
 	for _, raw := range []string{`true`, `{"type":"integer","minimum":0.1}`, `{"enum":[true,1,"x",null]}`, `{"const":{"x":[1]},"enum":[{"x":[1.0]},[]]}`, `{"anyOf":[{"type":"string"},{"required":["x"]}],"not":{"const":0},"oneOf":[true,{"minimum":1}],"allOf":[{"$ref":"#/anyOf/0"}]}`, `{"required":[null]}`, `{"properties":{"x":false}}`, `{"pattern":"^(?:[\\w-]|\\p{L}){2,}$","propertyNames":{"pattern":"\\s"},"patternProperties":{".":{"$ref":"#"}}}`} {
 		f.Add([]byte(raw))
