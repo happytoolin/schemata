@@ -47,6 +47,8 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 	// Sorted keys make compile failures stable. Runtime order is documented below.
 	keys := slices.Sorted(maps.Keys(fields))
 	assertions := 0
+	var dependentNames []string
+	var dependentTargets [][]string
 	for _, key := range keys {
 		if !schemaPassive[key] {
 			assertions++
@@ -92,15 +94,22 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			if value.Kind() != '[' {
 				return invalid("expected an array")
 			}
-		case "deprecated", "readOnly", "writeOnly", "additionalProperties", "uniqueItems":
+		case "deprecated", "readOnly", "writeOnly", "uniqueItems":
 			if value.Kind() != 't' && value.Kind() != 'f' {
 				return invalid("only boolean values are supported")
 			}
-			switch key {
-			case "additionalProperties":
-				n.closed = value.Kind() == 'f'
-			case "uniqueItems":
-				n.unique = value.Kind() == 't'
+			n.unique = key == "uniqueItems" && value.Kind() == 't'
+		case "additionalProperties":
+			child, err := c.compileNode(value, keywordPath, depth+1)
+			if err != nil {
+				return nil, err
+			}
+			// False keeps its own rule name. True adds nothing.
+			switch value.Kind() {
+			case 'f':
+				n.closed = true
+			case '{':
+				n.additional = child
 			}
 		case "multipleOf":
 			if value.Kind() != '0' {
@@ -149,7 +158,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				if err != nil {
 					return nil, err
 				}
-				n.properties[name] = schemaProperty{node: child, required: -1}
+				n.properties[name] = schemaProperty{node: child, seen: -1}
 			}
 		case "required":
 			var names []jsontext.Value
@@ -166,7 +175,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			if !Unique(n.required) {
 				return invalid("expected unique property names")
 			}
-		case "items", "not", "propertyNames", "contains":
+		case "items", "not", "propertyNames", "contains", "if", "then", "else":
 			child, err := c.compileNode(value, keywordPath, depth+1)
 			if err != nil {
 				return nil, err
@@ -178,8 +187,53 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				n.not = child
 			case "contains":
 				n.contains = child
+			case "if":
+				n.ifNode = child
+			case "then":
+				n.thenNode = child
+			case "else":
+				n.elseNode = child
 			default:
 				n.names = child
+			}
+		case "dependentSchemas":
+			if value.Kind() != '{' {
+				return invalid("expected an object of schemas")
+			}
+			var schemas map[string]jsontext.Value
+			if err := json.Unmarshal(value, &schemas); err != nil {
+				return nil, err
+			}
+			for _, name := range slices.Sorted(maps.Keys(schemas)) {
+				child, err := c.compileNode(schemas[name], pointerChild(keywordPath, name), depth+1)
+				if err != nil {
+					return nil, err
+				}
+				n.dependents = append(n.dependents, schemaDependentSchema{name: name, node: child})
+			}
+		case "dependentRequired":
+			var deps map[string]jsontext.Value
+			if value.Kind() != '{' || json.Unmarshal(value, &deps) != nil {
+				return invalid("expected an object of property name arrays")
+			}
+			for _, name := range slices.Sorted(maps.Keys(deps)) {
+				var rawNames []jsontext.Value
+				if deps[name].Kind() != '[' || json.Unmarshal(deps[name], &rawNames) != nil {
+					return invalid("expected an object of property name arrays")
+				}
+				var targets []string
+				for _, rawName := range rawNames {
+					var target string
+					if rawName.Kind() != '"' || json.Unmarshal(rawName, &target) != nil {
+						return invalid("expected property names")
+					}
+					targets = append(targets, target)
+				}
+				if !Unique(targets) {
+					return invalid("expected unique property names")
+				}
+				dependentNames = append(dependentNames, name)
+				dependentTargets = append(dependentTargets, targets)
 			}
 		case "pattern":
 			var source string
@@ -283,14 +337,34 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 	}
 	_, hasRef := fields["$ref"]
 	n.refOnly = hasRef && assertions == 0
-	n.replay = hasRef && assertions > 0 || len(n.allOf)+len(n.anyOf)+len(n.oneOf) > 0 || n.not != nil
-	if len(n.required) > 0 && n.properties == nil {
-		n.properties = make(map[string]schemaProperty, len(n.required))
+	n.replay = hasRef && assertions > 0 || len(n.allOf)+len(n.anyOf)+len(n.oneOf) > 0 || n.not != nil ||
+		n.ifNode != nil && (n.thenNode != nil || n.elseNode != nil) || len(n.dependents) > 0
+	// Required names come first in the presence list, so their indexes match
+	// their positions in n.required.
+	for _, name := range n.required {
+		n.watch(name)
 	}
-	for i, name := range n.required {
-		p := n.properties[name]
-		p.required = i
-		n.properties[name] = p
+	for i, name := range dependentNames {
+		dep := schemaDependent{name: name, seen: n.watch(name), targets: dependentTargets[i]}
+		for _, target := range dep.targets {
+			dep.targetSeen = append(dep.targetSeen, n.watch(target))
+		}
+		n.dependent = append(n.dependent, dep)
 	}
 	return n, nil
+}
+
+// watch adds name to the presence list and returns its index.
+func (n *schemaNode) watch(name string) int {
+	if n.properties == nil {
+		n.properties = map[string]schemaProperty{}
+	}
+	p, ok := n.properties[name]
+	if ok && p.seen >= 0 {
+		return p.seen
+	}
+	p.seen = n.watched
+	n.watched++
+	n.properties[name] = p
+	return p.seen
 }

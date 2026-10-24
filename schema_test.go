@@ -112,7 +112,7 @@ func TestSchemaCompileRejects(t *testing.T) {
 		`{"properties":[]}`, `{"properties":{"x":null}}`, `{"properties":{"x":{"pattern":"(?=a)"}}}`,
 		`{"pattern":1}`, `{"pattern":"("}`, `{"pattern":"\\1"}`, `{"pattern":"a{1001}"}`, `{"pattern":"\\p{White_Space}"}`,
 		`{"patternProperties":[]}`, `{"patternProperties":{"a":null}}`, `{"patternProperties":{"(?<=a)":true}}`, `{"propertyNames":null}`,
-		`{"additionalProperties":{}}`, `{"additionalProperties":null}`, `{"items":[]}`, `{"items":{"format":"date"}}`,
+		`{"additionalProperties":{"type":"x"}}`, `{"dependentRequired":[]}`, `{"dependentRequired":{"a":null}}`, `{"dependentRequired":{"a":["b","b"]}}`, `{"dependentRequired":{"a":[1]}}`, `{"dependentSchemas":{"a":null}}`, `{"if":null}`, `{"if":{"$ref":"#"}}`, `{"dependentSchemas":{"a":{"$ref":"#"}}}`, `{"else":{"allOf":[{"$ref":"#"}]}}`, `{"additionalProperties":null}`, `{"items":[]}`, `{"items":{"format":"date"}}`,
 		`{"enum":null}`, `{"enum":{}}`, `{"const":1,"const":2}`,
 		`{"minimum":true}`, `{"maximum":"1"}`, `{"exclusiveMinimum":false}`, `{"minLength":-1}`, `{"maxItems":0.1}`, `{"minProperties":null}`, `{"multipleOf":0}`, `{"multipleOf":-1}`, `{"multipleOf":"1"}`, `{"multipleOf":0e5}`, `{"uniqueItems":1}`, `{"prefixItems":[]}`, `{"prefixItems":{}}`, `{"contains":null}`, `{"minContains":-1}`, `{"maxContains":1.5}`,
 		`{"$schema":"http://json-schema.org/draft-07/schema#"}`, `{"title":null}`, `{"examples":{}}`, `{"readOnly":"yes"}`,
@@ -121,7 +121,7 @@ func TestSchemaCompileRejects(t *testing.T) {
 			t.Errorf("compiled invalid schema %q: %v", raw, s)
 		}
 	}
-	for _, keyword := range []string{"$id", "$anchor", "$dynamicRef", "$vocabulary", "format", "if", "then", "else", "dependentSchemas", "dependentRequired", "unevaluatedProperties", "unevaluatedItems", "nullable", "minLenght"} {
+	for _, keyword := range []string{"$id", "$anchor", "$dynamicRef", "$vocabulary", "format", "unevaluatedProperties", "unevaluatedItems", "nullable", "minLenght"} {
 		for _, raw := range []string{fmt.Sprintf(`{%q:false}`, keyword), fmt.Sprintf(`{"items":{%q:false}}`, keyword)} {
 			if _, err := Compile([]byte(raw)); err == nil || !strings.Contains(err.Error(), keyword) {
 				t.Errorf("unsupported assertion not rejected: %s: %v", raw, err)
@@ -240,6 +240,7 @@ func FuzzJSONSchema(f *testing.F) {
 		mustCompile(f, `{"propertyNames":{"pattern":"^[a-z]","maxLength":3},"properties":{"a1":{"items":{"maximum":1}}},"patternProperties":{"^a":{"type":"array"},"[0-9]$":{"items":{"type":"integer"}},"^B":{"$ref":"#"},"":{"not":{"type":"null"}}},"additionalProperties":false,"items":{"pattern":"^\\p{Lu}\\d?$"}}`),
 		mustCompile(f, `{"uniqueItems":true,"items":{"uniqueItems":true,"multipleOf":0.5,"items":{"$ref":"#"}},"properties":{"a":{"uniqueItems":true,"multipleOf":3}}}`),
 		mustCompile(f, `{"prefixItems":[{"type":"integer"},{"contains":{"type":"string"},"maxContains":1}],"items":{"$ref":"#"},"contains":{"minimum":1},"minContains":2,"properties":{"a":{"contains":{"const":null}}}}`),
+		mustCompile(f, `{"dependentRequired":{"a":["b","c"],"b":["a"]},"required":["c"],"additionalProperties":{"$ref":"#"},"properties":{"b":{"type":"integer"}}}`),
 	}
 	anySchema := mustCompile(f, `true`)
 	f.Fuzz(func(t *testing.T, body []byte) {
@@ -296,6 +297,7 @@ func FuzzCompile(f *testing.F) {
 	f.Add([]byte(referenceFixture))
 	f.Add([]byte(`{"$ref":"#"}`))
 	f.Add([]byte(`{"$defs":{"n":{"type":"integer"}},"$ref":"#/$defs/n"}`))
+	f.Add([]byte(`{"if":{"required":["a"]},"then":{"dependentSchemas":{"b":{"maxProperties":1}}},"else":{"$ref":"#/$defs/n"},"$defs":{"n":{"additionalProperties":{"$ref":"#"}}}}`))
 	for _, raw := range []string{`true`, `{"type":"integer","minimum":0.1}`, `{"enum":[true,1,"x",null]}`, `{"const":{"x":[1]},"enum":[{"x":[1.0]},[]]}`, `{"anyOf":[{"type":"string"},{"required":["x"]}],"not":{"const":0},"oneOf":[true,{"minimum":1}],"allOf":[{"$ref":"#/anyOf/0"}]}`, `{"required":[null]}`, `{"properties":{"x":false}}`, `{"pattern":"^(?:[\\w-]|\\p{L}){2,}$","propertyNames":{"pattern":"\\s"},"patternProperties":{".":{"$ref":"#"}}}`} {
 		f.Add([]byte(raw))
 	}
