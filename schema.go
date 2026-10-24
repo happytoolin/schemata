@@ -24,6 +24,11 @@ const (
 type schemaNode struct {
 	ref        *schemaNode
 	refOnly    bool // ref is the only keyword.
+	replay     bool // Some keyword reads the value more than once.
+	allOf      []*schemaNode
+	anyOf      []*schemaNode
+	oneOf      []*schemaNode
+	not        *schemaNode
 	types      uint8
 	reject     bool
 	values     []schemaValues // const, then enum.
