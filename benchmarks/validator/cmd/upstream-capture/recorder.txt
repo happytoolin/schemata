@@ -63,6 +63,9 @@ type veloCapture struct {
 	// Private marks a call with WithPrivateFieldValidation, so go-playground
 	// also checks unexported fields.
 	Private bool      `json:"private,omitzero"`
+	// Aliases holds the aliases that the test registers, and the built-in
+	// aliases that it replaces.
+	Aliases map[string]string `json:"aliases,omitzero"`
 	Value   veloNode  `json:"value"`
 	Other          *veloNode `json:"other,omitempty"`
 	Context        *veloNode `json:"context,omitempty"`
@@ -95,7 +98,7 @@ func TestMain(m *testing.M) {
 	}{
 		os.Getenv("VELO_CAPTURE_VERSION"), code == 0, veloTimeOrigin.Format(time.RFC3339Nano), veloRecords.Calls,
 	}
-	data, err := json.Marshal(result, jsontext.WithIndent("  "))
+	data, err := json.Marshal(result, json.Deterministic(true), jsontext.WithIndent("  "))
 	if err == nil {
 		err = os.WriteFile(os.Getenv("VELO_CAPTURE_OUTPUT"), append(data, '\n'), 0644)
 	}
@@ -107,7 +110,7 @@ func TestMain(m *testing.M) {
 }
 
 func veloRecord(v *Validate, fn string, line int, method, tag string, input, other any, err error, panicked bool) {
-	r := veloCapture{Function: fn, Line: line, Method: method, Tag: tag, Expected: err == nil && !panicked, RequiredStruct: v.requiredStructEnabled, Private: v.privateFieldValidation}
+	r := veloCapture{Function: fn, Line: line, Method: method, Tag: tag, Expected: err == nil && !panicked, RequiredStruct: v.requiredStructEnabled, Private: v.privateFieldValidation, Aliases: veloAliases(v)}
 	r.Value = veloEncode(reflect.ValueOf(input), v.tagName, 0, nil)
 	if strings.Contains(method, "WithValue") {
 		n := veloEncode(reflect.ValueOf(other), v.tagName, 0, nil)
@@ -123,13 +126,8 @@ func veloRecord(v *Validate, fn string, line int, method, tag string, input, oth
 	if len(v.customFuncs) > 0 || len(v.structLevelFuncs) > 0 || len(v.rules) > 0 {
 		r.Reason = "custom type, struct callback, or registered struct rule"
 	}
-	if len(v.aliases) != len(bakedInAliases) || len(v.validations) != len(bakedInValidators) {
-		r.Reason = "custom validator or alias registration"
-	}
-	for k, value := range bakedInAliases {
-		if v.aliases[k] != value {
-			r.Reason = "custom alias registration"
-		}
+	if len(v.validations) != len(bakedInValidators) {
+		r.Reason = "custom validator registration"
 	}
 	veloRecords.Lock()
 	if veloRecords.Counts == nil {
@@ -146,6 +144,21 @@ func veloRecord(v *Validate, fn string, line int, method, tag string, input, oth
 	if (method == "Var" || method == "VarCtx") && r.Reason == "" {
 		veloSplit(v, fn, line, reflect.ValueOf(input), reflect.Value{}, tag, "/value")
 	}
+}
+
+// veloAliases returns the aliases that a test registers, and the built-in
+// aliases that it replaces.
+func veloAliases(v *Validate) map[string]string {
+	var aliases map[string]string
+	for k, value := range v.aliases {
+		if bakedInAliases[k] != value {
+			if aliases == nil {
+				aliases = map[string]string{}
+			}
+			aliases[k] = value
+		}
+	}
+	return aliases
 }
 
 // veloTemplate encodes the zero value of t to record its type. A struct type
@@ -351,7 +364,7 @@ func veloProject(v *Validate, fn string, line int, x reflect.Value, path string,
 	}
 }
 func veloProjectField(v *Validate, fn string, line int, field, parent reflect.Value, tag, path, method, origin string) {
-	r := veloCapture{Function: fn, Line: line, Method: method, Tag: tag, OriginTag: origin, Path: path, RequiredStruct: v.requiredStructEnabled, Value: veloEncode(field, v.tagName, 0, nil)}
+	r := veloCapture{Function: fn, Line: line, Method: method, Tag: tag, OriginTag: origin, Path: path, RequiredStruct: v.requiredStructEnabled, Private: v.privateFieldValidation, Aliases: veloAliases(v), Value: veloEncode(field, v.tagName, 0, nil)}
 	defer func() {
 		if recover() != nil {
 			r.Reason = "field assertion needs original struct context or expects a panic"

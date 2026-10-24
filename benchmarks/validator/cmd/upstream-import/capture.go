@@ -48,20 +48,21 @@ type capturedField struct {
 }
 type capturedCall struct {
 	TimeOrigin     string
-	Function       string        `json:"function"`
-	Line           int           `json:"line"`
-	Sequence       int           `json:"sequence"`
-	Path           string        `json:"path"`
-	OriginTag      string        `json:"origin_tag"`
-	Method         string        `json:"method"`
-	Tag            string        `json:"tag"`
-	Expected       bool          `json:"expected"`
-	Reason         string        `json:"reason"`
-	RequiredStruct bool          `json:"required_struct"`
-	Private        bool          `json:"private"`
-	Value          capturedNode  `json:"value"`
-	Other          *capturedNode `json:"other"`
-	Context        *capturedNode `json:"context"`
+	Function       string            `json:"function"`
+	Line           int               `json:"line"`
+	Sequence       int               `json:"sequence"`
+	Path           string            `json:"path"`
+	OriginTag      string            `json:"origin_tag"`
+	Method         string            `json:"method"`
+	Tag            string            `json:"tag"`
+	Expected       bool              `json:"expected"`
+	Reason         string            `json:"reason"`
+	RequiredStruct bool              `json:"required_struct"`
+	Private        bool              `json:"private"`
+	Aliases        map[string]string `json:"aliases"`
+	Value          capturedNode      `json:"value"`
+	Other          *capturedNode     `json:"other"`
+	Context        *capturedNode     `json:"context"`
 }
 
 func (i *importer) captured(source string) error {
@@ -139,6 +140,10 @@ func (i *importer) addCaptured(c capturedCall) {
 	case panicked && r.Reason == "":
 		r.Reason = "Velo accepts an input that panics in go-playground"
 	case r.Reason == "":
+		if i.aliases == nil {
+			i.aliases = map[string]string{}
+		}
+		maps.Copy(i.aliases, b.aliases)
 		i.types = b.types
 		maps.Copy(i.models, b.models)
 		i.definitions = append(i.definitions, b.definitions...)
@@ -171,7 +176,7 @@ func (i *importer) reject(r *record, c capturedCall, panicked bool, reason strin
 		return
 	}
 	r.Rejected, r.Reason, r.VeloError = true, reason, err.Error()
-	r.model, r.definitions, r.needsTime = again.model, strings.Join(b.definitions, ""), b.needsTime
+	r.model, r.definitions, r.needsTime = again.model, aliasDirectives(b.aliases)+strings.Join(b.definitions, ""), b.needsTime
 }
 
 // contractReason returns why Velo rejects an input that go-playground checks
@@ -217,7 +222,7 @@ func contractReason(err error) string {
 // build, so the model is still built.
 func (i *importer) build(c capturedCall, prefix string, panicked bool) (record, *captureBuilder, error) {
 	r := record{ID: fmt.Sprintf("%s:%d:run-%d", c.Function, c.Line, c.Sequence), Function: c.Function, Line: c.Line,
-		Tag: c.Tag, Expected: c.Expected, Reason: c.Reason, Source: "var", SourcePath: c.Path, SourceTag: c.OriginTag, RequiredStruct: c.RequiredStruct, Private: c.Private, cross: c.Other != nil}
+		Tag: c.Tag, Expected: c.Expected, Reason: c.Reason, Source: "var", SourcePath: c.Path, SourceTag: c.OriginTag, RequiredStruct: c.RequiredStruct, Private: c.Private, Aliases: c.Aliases, cross: c.Other != nil}
 	if panicked {
 		r.Reason = ""
 	}
@@ -241,7 +246,21 @@ func (i *importer) build(c capturedCall, prefix string, panicked bool) (record, 
 	if types == nil {
 		types = map[string]string{}
 	}
-	b := &captureBuilder{types: types, models: map[string]string{}, methods: i.methods, prefix: prefix, private: c.Private}
+	b := &captureBuilder{types: types, models: map[string]string{}, methods: i.methods, prefix: prefix, private: c.Private, aliases: map[string]string{}}
+	for _, name := range slices.Sorted(maps.Keys(c.Aliases)) {
+		body, err := translate(c.Aliases[name], false)
+		switch {
+		case r.Reason != "":
+		case slices.Contains(i.data.Rules, name):
+			// velogen applies an alias to every model in its package.
+			r.Reason = "the alias replaces a built-in rule for the whole package; the shared upstream package cannot hold it"
+		case err != nil:
+			r.Reason = "alias " + name + ": " + err.Error()
+		case i.aliases[name] != "" && i.aliases[name] != body:
+			r.Reason = "another upstream test declares alias " + name + " with other rules"
+		}
+		b.aliases[name] = body
+	}
 	if c.Context != nil {
 		r.Context = true
 		if tag, err := translate(r.Tag, false); err != nil {
@@ -404,7 +423,21 @@ func (i *importer) checkModel(name string, b *captureBuilder, definition string)
 	if i.needsTime || b.needsTime {
 		header += "import \"time\"\n"
 	}
-	source := header + strings.Join(i.definitions, "\n") + strings.Join(b.definitions, "\n") + definition
+	aliases := maps.Clone(i.aliases)
+	if aliases == nil {
+		aliases = map[string]string{}
+	}
+	maps.Copy(aliases, b.aliases)
+	source := header + aliasDirectives(aliases) + strings.Join(i.definitions, "\n") + strings.Join(b.definitions, "\n") + definition
 	_, err := gen.GeneratePackage(map[string][]byte{"models.go": []byte(source)}, []string{name}, "github.com/happytoolin/velo", nil)
 	return err
+}
+
+// aliasDirectives declares aliases for velogen in name order.
+func aliasDirectives(aliases map[string]string) string {
+	var b strings.Builder
+	for _, name := range slices.Sorted(maps.Keys(aliases)) {
+		fmt.Fprintf(&b, "//velo:alias %s %s\n", name, aliases[name])
+	}
+	return b.String()
 }

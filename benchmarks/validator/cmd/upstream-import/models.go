@@ -20,6 +20,8 @@ type captureBuilder struct {
 	timeOrigin  string
 	// private keeps the rules of unexported fields.
 	private bool
+	// aliases are the aliases of the capture in Velo syntax.
+	aliases map[string]string
 }
 
 // testTempDir matches the start of a quoted path in a directory that

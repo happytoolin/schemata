@@ -25,7 +25,9 @@ type model struct {
 	contextFields []field
 	err           error
 	scope         string
-	imports       []*ast.ImportSpec
+	// aliases are the alias directives of the model's package.
+	aliases map[string]string
+	imports []*ast.ImportSpec
 }
 
 // rule is one tag rule. An OR group keeps its text as its name, because
@@ -33,7 +35,18 @@ type model struct {
 type rule struct {
 	name, value  string
 	alternatives []rule
+	// report is the alias that go-playground reports instead of name.
+	report string
 }
+
+// issueRule is the rule name that an issue reports.
+func (r rule) issueRule() string {
+	if r.report != "" {
+		return r.report
+	}
+	return r.name
+}
+
 type generator struct {
 	out               bytes.Buffer
 	models            map[string]model

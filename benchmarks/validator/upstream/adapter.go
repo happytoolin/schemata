@@ -22,7 +22,9 @@ type Case struct {
 	RequiredStruct bool
 	// Private marks a case that go-playground checks with
 	// WithPrivateFieldValidation.
-	Private   bool
+	Private bool
+	// Aliases are the go-playground aliases that the case registers.
+	Aliases   map[string]string
 	ID        string
 	Function  string
 	Line      int
@@ -55,30 +57,31 @@ type Rejection struct {
 }
 
 type Record struct {
-	Source         string `json:"source"`
-	SourcePath     string `json:"source_path,omitempty"`
-	SourceTag      string `json:"source_tag,omitempty"`
-	Struct         bool   `json:"struct"`
-	Context        bool   `json:"context,omitempty"`
-	Maps           bool   `json:"maps,omitzero"`
-	Times          bool   `json:"times,omitzero"`
-	ClockRebased   bool   `json:"clock_rebased,omitzero"`
-	RequiredStruct bool   `json:"required_struct"`
-	Private        bool   `json:"private,omitzero"`
-	ID             string `json:"id"`
-	Function       string `json:"function"`
-	Line           int    `json:"line"`
-	Rule           string `json:"rule"`
-	Tag            string `json:"tag"`
-	VeloTag        string `json:"velo_tag"`
-	Kind           string `json:"kind"`
-	Value          string `json:"value"`
-	Expected       bool   `json:"expected"`
-	Imported       bool   `json:"imported"`
-	Contract       string `json:"contract,omitempty"`
-	Rejected       bool   `json:"rejected,omitzero"`
-	VeloError      string `json:"velo_error,omitempty"`
-	Reason         string `json:"reason"`
+	Source         string            `json:"source"`
+	SourcePath     string            `json:"source_path,omitempty"`
+	SourceTag      string            `json:"source_tag,omitempty"`
+	Struct         bool              `json:"struct"`
+	Context        bool              `json:"context,omitempty"`
+	Maps           bool              `json:"maps,omitzero"`
+	Times          bool              `json:"times,omitzero"`
+	ClockRebased   bool              `json:"clock_rebased,omitzero"`
+	RequiredStruct bool              `json:"required_struct"`
+	Private        bool              `json:"private,omitzero"`
+	Aliases        map[string]string `json:"aliases,omitzero"`
+	ID             string            `json:"id"`
+	Function       string            `json:"function"`
+	Line           int               `json:"line"`
+	Rule           string            `json:"rule"`
+	Tag            string            `json:"tag"`
+	VeloTag        string            `json:"velo_tag"`
+	Kind           string            `json:"kind"`
+	Value          string            `json:"value"`
+	Expected       bool              `json:"expected"`
+	Imported       bool              `json:"imported"`
+	Contract       string            `json:"contract,omitempty"`
+	Rejected       bool              `json:"rejected,omitzero"`
+	VeloError      string            `json:"velo_error,omitempty"`
+	Reason         string            `json:"reason"`
 }
 
 type Inventory struct {

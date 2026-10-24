@@ -2,6 +2,10 @@ package rules
 
 import "time"
 
+// The alias directives name rule lists for every model in this package.
+//velo:alias color hexcolor|rgb|rgba|hsl
+//velo:alias handle required,min=3,max=20,alphanum
+
 // Role is a named string. Rules check its string value.
 type Role string
 
@@ -112,6 +116,14 @@ type Private struct {
 
 type limits struct {
 	burst int `velo:"min=1" validate:"min=1"`
+}
+
+// Aliased uses the aliases above. A failed rule from an alias reports the
+// alias name. An OR group reports its last alternative when that is an alias.
+type Aliased struct {
+	Handle string   `json:"handle" velo:"handle" validate:"handle"`
+	Colors []string `json:"colors" velo:"omitempty,dive,color" validate:"omitempty,dive,color"`
+	Accent string   `json:"accent" velo:"omitempty,numeric|color" validate:"omitempty,numeric|color"`
 }
 
 // Enums shows oneof and noneof on strings and integers. An integer

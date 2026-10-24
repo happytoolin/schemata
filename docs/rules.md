@@ -125,6 +125,29 @@ See the [rule examples](../examples/rules) for models that use these tags. Simil
 
 The enum rules are an exception: in `oneof=a|b`, `|` separates the values, so an enum rule cannot be an alternative. Omission controls, `required`, `isdefault`, the conditional rules, `dive`, `keys`, and `endkeys` cannot be alternatives either. Each alternative has its own bounds, so `min=5|max=3` is valid.
 
+An alternative can name an [alias](#aliases), including the built-in aliases `iscolor`, `country_code`, and `eu_country_code`. go-playground then reports another rule name, and Velo does the same:
+
+- When the last alternative is an alias, the group reports that alias. `numeric|iscolor` reports `iscolor`.
+- Otherwise the group reports its alternatives with each alias replaced by its rules. `iscolor|numeric` reports `hexcolor|rgb|rgba|hsl|hsla|cmyk|numeric`.
+
+## Aliases
+
+A package can name a list of rules with an alias directive. It is the Velo form of go-playground's `RegisterAlias`:
+
+```go
+//velo:alias color hexcolor|rgb|rgba|hsl
+//velo:alias handle required,min=3,max=20,alphanum
+```
+
+After these directives, `velo:"handle"` checks the four rules. A failed rule from an alias reports the alias name, as in go-playground. For example, `"ab"` fails `min` and reports `handle`. A rule from a nested alias reports the innermost alias.
+
+- Put the directives in any non-test file of the package. They apply to every model in that package, also when another package uses the model.
+- An alias name has letters, digits, and underscores. An alias can replace a built-in rule, such as `hostname`, in every tag of the package. It cannot replace a rule that changes how a tag is read: `dive`, `keys`, `endkeys`, `structonly`, `nostructlevel`, `omitempty`, `omitnil`, `omitzero`, `required`, or `isdefault`.
+- In an OR group, an alias must hold one rule or one OR group and takes no argument. A built-in rule wins over an alias with the same name there, as in go-playground.
+- A duplicate alias, a cycle, or a malformed directive fails generation, also for an unused alias.
+
+The [type examples](../examples/rules/types.go) show aliases.
+
 ## Pointers and nested models
 
 Nil scalar and time pointers skip value rules. `required` checks pointer presence, so pointers to `0`, `false`, or `""` satisfy it. A `*int` with `velo:"required,min=0,max=130"` requires a value and accepts zero.

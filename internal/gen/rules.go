@@ -41,17 +41,17 @@ func negate(expr string) string {
 	return "!(" + expr + ")"
 }
 
-func parseRules(tag string) ([]rule, error) {
+// parseRules reads the rules of tag and expands the aliases of its package.
+func parseRules(tag string, aliases map[string]string) ([]rule, error) {
 	if tag == "" {
 		return nil, nil
 	}
-	var rules []rule
+	rules, err := expandRules(tag, aliases, "", nil)
+	if err != nil {
+		return nil, err
+	}
 	seen := map[string]bool{}
-	for text := range strings.SplitSeq(tag, ",") {
-		r, err := parseRule(text)
-		if err != nil {
-			return nil, err
-		}
+	for _, r := range rules {
 		if r.name == "dive" || r.name == "keys" || r.name == "endkeys" {
 			clear(seen)
 		} else {
@@ -60,7 +60,6 @@ func parseRules(tag string) ([]rule, error) {
 			}
 			seen[r.name] = true
 		}
-		rules = append(rules, r)
 	}
 	return rules, nil
 }
