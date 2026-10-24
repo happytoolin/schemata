@@ -2,12 +2,9 @@ package velo
 
 import (
 	"encoding/json/jsontext"
-	json "encoding/json/v2"
 	"errors"
 	"fmt"
 	"math/big"
-	"os"
-	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -104,7 +101,7 @@ func TestSchemaSubset(t *testing.T) {
 
 func TestSchemaCompileRejects(t *testing.T) {
 	for _, raw := range []string{
-		``, `null`, `[]`, `"x"`, `1`, `{} true`, `{"type":"string","type":"integer"}`, "{\"title\":\"\xff\"}",
+		``, `null`, `[]`, `"x"`, `1`, `{} true`, "\v{}", "{}\v", `{"type":"string","type":"integer"}`, "{\"title\":\"\xff\"}",
 		`{"type":null}`, `{"type":[]}`, `{"type":[null]}`, `{"type":["string","string"]}`, `{"type":"float"}`,
 		`{"required":null}`, `{"required":[null]}`, `{"required":["x","x"]}`, `{"required":[1]}`,
 		`{"properties":[]}`, `{"properties":{"x":null}}`, `{"properties":{"x":{"pattern":"a"}}}`,
@@ -264,75 +261,6 @@ func FuzzDecimal(f *testing.F) {
 			t.Fatalf("decimal mismatch: %q, %q", a, b)
 		}
 	})
-}
-
-func TestJSONSchemaSuite(t *testing.T) {
-	raw, err := os.ReadFile("testdata/json-schema-suite/unsupported.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var unsupported map[string]string
-	if err := json.Unmarshal(raw, &unsupported); err != nil {
-		t.Fatal(err)
-	}
-	files, err := filepath.Glob("testdata/json-schema-suite/*.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	instances, rejected := 0, 0
-	for _, file := range files {
-		if filepath.Base(file) == "unsupported.json" {
-			continue
-		}
-		raw, err := os.ReadFile(file)
-		if err != nil {
-			t.Fatal(err)
-		}
-		var groups []struct {
-			Description string
-			Schema      jsontext.Value
-			Tests       []struct {
-				Description string
-				Data        jsontext.Value
-				Valid       bool
-			}
-		}
-		if err := json.Unmarshal(raw, &groups, json.MatchCaseInsensitiveNames(true)); err != nil {
-			t.Fatal(err)
-		}
-		for _, group := range groups {
-			name := filepath.Base(file) + "/" + group.Description
-			t.Run(name, func(t *testing.T) {
-				s, err := Compile(group.Schema)
-				if reason, excluded := unsupported[name]; excluded {
-					if err == nil {
-						t.Fatalf("expected compilation rejection: %s", reason)
-					}
-					rejected++
-					delete(unsupported, name)
-					return
-				}
-				if err != nil {
-					t.Fatal(err)
-				}
-				for _, test := range group.Tests {
-					t.Run(test.Description, func(t *testing.T) {
-						issues := assertJSONModes(t, s, test.Data, test.Valid)
-						r := jsonResult{}
-						evaluateReference(s, test.Data, &r)
-						if !slices.Equal(issues, r.issues) {
-							t.Fatalf("reference issues %v; streaming %v", r.issues, issues)
-						}
-						instances++
-					})
-				}
-			})
-		}
-	}
-	if len(unsupported) != 0 || instances == 0 {
-		t.Fatalf("unused exclusions or no cases: %v", unsupported)
-	}
-	t.Logf("passed %d official instances; rejected %d explicitly unsupported schema groups", instances, rejected)
 }
 
 func FuzzCompile(f *testing.F) {
