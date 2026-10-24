@@ -16,21 +16,29 @@ import (
 	"github.com/happytoolin/velo/examples/rules"
 )
 
-var validate = func() *playground.Validate {
-	v := playground.New(playground.WithRequiredStructEnabled())
+var validate = newPlayground(playground.WithRequiredStructEnabled())
+
+// privateValidate also checks unexported fields.
+var privateValidate = newPlayground(playground.WithRequiredStructEnabled(), playground.WithPrivateFieldValidation())
+
+func newPlayground(options ...playground.Option) *playground.Validate {
+	v := playground.New(options...)
 	v.RegisterTagNameFunc(func(f reflect.StructField) string {
 		name, _, _ := strings.Cut(f.Tag.Get("json"), ",")
 		return name
 	})
 	return v
-}()
+}
 
 // The corpus has plain JSON field names, without dots, brackets, slashes or
 // tildes. This adapter is for those fixtures, not a general namespace parser.
 var pointerParts = strings.NewReplacer(".", "/", "[", "/", "]", "")
 
 func playgroundIssues(dst []velo.Issue, value any) []velo.Issue {
-	err := validate.Struct(value)
+	return issuesFrom(dst, validate.Struct(value))
+}
+
+func issuesFrom(dst []velo.Issue, err error) []velo.Issue {
 	if err == nil {
 		return dst
 	}
@@ -131,6 +139,18 @@ func TestEmbeddedParity(t *testing.T) {
 			want[j].Path = embeddedSegments.Replace(want[j].Path)
 		}
 		if !slices.Equal(got, want) {
+			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
+		}
+	}
+}
+
+// go-playground names an unexported field by its Go name, as Velo does.
+func TestPrivateParity(t *testing.T) {
+	for i, model := range []rules.Private{
+		{Name: "a"},
+		{},
+	} {
+		if got, want := model.AppendIssues(nil, 0), issuesFrom(nil, privateValidate.Struct(&model)); !slices.Equal(got, want) {
 			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
 		}
 	}

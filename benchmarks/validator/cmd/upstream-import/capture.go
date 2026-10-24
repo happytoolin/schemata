@@ -42,7 +42,8 @@ type capturedField struct {
 	Value    capturedNode `json:"value"`
 	Embedded bool         `json:"embedded"`
 	KeepType bool         `json:"keep_type"`
-	// Unexported marks a field that go-playground does not check.
+	// Unexported marks an unexported field. go-playground checks it only
+	// with WithPrivateFieldValidation.
 	Unexported bool `json:"unexported"`
 }
 type capturedCall struct {
@@ -57,6 +58,7 @@ type capturedCall struct {
 	Expected       bool          `json:"expected"`
 	Reason         string        `json:"reason"`
 	RequiredStruct bool          `json:"required_struct"`
+	Private        bool          `json:"private"`
 	Value          capturedNode  `json:"value"`
 	Other          *capturedNode `json:"other"`
 	Context        *capturedNode `json:"context"`
@@ -215,7 +217,7 @@ func contractReason(err error) string {
 // build, so the model is still built.
 func (i *importer) build(c capturedCall, prefix string, panicked bool) (record, *captureBuilder, error) {
 	r := record{ID: fmt.Sprintf("%s:%d:run-%d", c.Function, c.Line, c.Sequence), Function: c.Function, Line: c.Line,
-		Tag: c.Tag, Expected: c.Expected, Reason: c.Reason, Source: "var", SourcePath: c.Path, SourceTag: c.OriginTag, RequiredStruct: c.RequiredStruct, cross: c.Other != nil}
+		Tag: c.Tag, Expected: c.Expected, Reason: c.Reason, Source: "var", SourcePath: c.Path, SourceTag: c.OriginTag, RequiredStruct: c.RequiredStruct, Private: c.Private, cross: c.Other != nil}
 	if panicked {
 		r.Reason = ""
 	}
@@ -239,7 +241,7 @@ func (i *importer) build(c capturedCall, prefix string, panicked bool) (record, 
 	if types == nil {
 		types = map[string]string{}
 	}
-	b := &captureBuilder{types: types, models: map[string]string{}, methods: i.methods, prefix: prefix}
+	b := &captureBuilder{types: types, models: map[string]string{}, methods: i.methods, prefix: prefix, private: c.Private}
 	if c.Context != nil {
 		r.Context = true
 		if tag, err := translate(r.Tag, false); err != nil {

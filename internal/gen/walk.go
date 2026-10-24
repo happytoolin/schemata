@@ -31,6 +31,9 @@ func (g *generator) walkStruct(name, expr string, pointer bool, path pointerPath
 	}
 	stack = append(stack, name)
 	for _, f := range m.fields {
+		if f.unexported && m.scope != "" {
+			return fmt.Errorf("%s.%s: generated code cannot read an unexported field of an imported type", name, f.name)
+		}
 		rules, err := parseRules(f.tag)
 		if err != nil {
 			return fmt.Errorf("%s.%s: %w", name, f.name, err)

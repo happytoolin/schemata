@@ -100,6 +100,20 @@ type Embedded struct {
 	Next  int    `json:"next" velo:"gtfield=Version" validate:"gtfield=Version"`
 }
 
+// Private has unexported fields. JSON does not decode them, but a velo tag
+// selects them for checks, as go-playground's WithPrivateFieldValidation
+// does. Their issue paths use the Go name. An empty tag checks the struct in
+// an unexported field.
+type Private struct {
+	Name   string `json:"name" velo:"required" validate:"required"`
+	token  string `velo:"len=8" validate:"len=8"`
+	limits limits `velo:""`
+}
+
+type limits struct {
+	burst int `velo:"min=1" validate:"min=1"`
+}
+
 // Enums shows oneof and noneof on strings and integers. An integer
 // alternative is decimal text, and the ci rules ignore letter case.
 type Enums struct {

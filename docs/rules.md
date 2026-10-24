@@ -153,7 +153,14 @@ Generation fails when two promoted fields share a JSON name, when a rule names a
 
 ## Unexported fields
 
-go-playground and JSON ignore unexported fields, so they cannot have rules. A rule cannot refer to an unexported field, because go-playground cannot read every unexported value. An unexported field still counts for the presence of its struct, as go-playground's `reflect.Value.IsZero` counts it. For example, `required` passes for `Wrapper{note: "x"}` when `note` is the only field.
+JSON ignores unexported fields, and go-playground checks them only with `WithPrivateFieldValidation`. Velo checks an unexported field only when it has a `velo` tag, so an untagged unexported field is never checked. A tagged unexported field follows the same rules as an exported field, and its issue path uses the Go name. An empty tag, such as ``limits limits `velo:""` ``, checks the struct in an unexported field without rules of its own. For example, `token string` with `velo:"len=8"` reports `/token` for `"1234"`.
+
+- `DecodeJSON` never sets an unexported field. A JSON member with its name is an unknown member.
+- A model from another package cannot have tagged unexported fields, because generated code cannot read them. Generation fails.
+- A rule cannot refer to an unexported field, because go-playground cannot read every unexported value.
+- An unexported field counts for the presence of its struct, as go-playground's `reflect.Value.IsZero` counts it. For example, `required` passes for `Wrapper{note: "x"}` when `note` is the only field.
+
+The [type examples](../examples/rules/types.go) show unexported fields.
 
 ## Maps
 

@@ -338,15 +338,21 @@ func readModel(ts *ast.TypeSpec, st *ast.StructType) (model, error) {
 			return model{}, fmt.Errorf("%s.%s: malformed velo tag", ts.Name.Name, name)
 		}
 		m.contextFields = append(m.contextFields, field{name: name, typ: f.Type, embedded: embedded})
-		if !embedded && !ast.IsExported(name) {
-			// go-playground and JSON ignore an unexported field, but it counts
-			// for the presence of its struct.
-			if vt != "" && vt != "-" {
-				return model{}, fmt.Errorf("%s.%s: an unexported field cannot have rules", ts.Name.Name, name)
-			}
+		if vt == "-" {
 			continue
 		}
-		if vt == "-" {
+		if !embedded && !ast.IsExported(name) {
+			// JSON ignores an unexported field, but it counts for the presence
+			// of its struct. A velo tag selects it for checks, as go-playground's
+			// WithPrivateFieldValidation does. Its path uses the Go name.
+			if !found {
+				continue
+			}
+			if paths[name] {
+				return model{}, fmt.Errorf("%s: duplicate field path %q", ts.Name.Name, name)
+			}
+			paths[name] = true
+			m.fields = append(m.fields, field{name: name, jsonName: name, tag: vt, typ: f.Type, unexported: true})
 			continue
 		}
 		jsonParts := strings.Split(tag.Get("json"), ",")

@@ -150,6 +150,27 @@ func TestEmbeddedJSON(t *testing.T) {
 	}
 }
 
+func TestPrivate(t *testing.T) {
+	model := Private{Name: "a", token: "12345678", limits: limits{burst: 1}}
+	assertDurationModes(t, &model, nil)
+
+	model = Private{token: "1234"}
+	assertDurationModes(t, &model, []velo.Issue{
+		{Path: "/name", Rule: "required"}, {Path: "/token", Rule: "len"}, {Path: "/limits/burst", Rule: "min"},
+	})
+}
+
+func TestPrivateJSON(t *testing.T) {
+	model := Private{token: "12345678"}
+	if err := model.DecodeJSON([]byte(`{"name":"a"}`)); err != nil || model.Name != "a" || model.token != "" {
+		t.Fatal("private JSON decode", model, err)
+	}
+	// JSON cannot set an unexported field, so its name is an unknown member.
+	if err := model.DecodeJSON([]byte(`{"name":"b","token":"12345678"}`)); err == nil || model.Name != "a" {
+		t.Fatal("unexported field decoded", model, err)
+	}
+}
+
 func TestEnums(t *testing.T) {
 	model := Enums{Status: 404, Delta: -2, Level: 1, Color: "GrEeN", Name: "bob"}
 	assertDurationModes(t, &model, nil)
