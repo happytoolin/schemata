@@ -165,4 +165,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow, the check a
 
 ## License
 
-Velo is licensed under the [Apache License 2.0](LICENSE). Vendored third-party files keep their own licenses. Each license file is next to those files, as in `testdata/json-schema-suite`.
+Velo is licensed under the [Apache License 2.0](LICENSE). Vendored third-party files keep their own licenses. Each license file is next to those files, as in `testdata/json-schema-suite`. [NOTICE](NOTICE) lists the third-party data in the runtime, such as the Unicode tables and the embedded meta-schemas.
