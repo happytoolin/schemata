@@ -3,8 +3,8 @@
 // Command idna-tables writes schema_idna_tables.go of the Velo runtime from
 // the Unicode data files in testdata/unicode. The tables give the IDNA2008
 // derived property of RFC 5892, the Bidi classes, joining types, scripts, and
-// marks that the rules of RFC 5892 and RFC 5893 read, and the combining
-// classes and canonical compositions of NFC.
+// marks that the rules of RFC 5892 and RFC 5893 read, the combining classes
+// and canonical compositions of NFC, and the nontransitional UTS 46 mapping.
 package main
 
 import (
@@ -488,6 +488,20 @@ const (
 		"// bytes, big-endian) in the order of its first and second code points.", "idnaCompositionOrder", order, 2)
 	fmt.Fprintf(&out, "\n// idnaMaxDecomposition is the most code points in the full canonical\n"+
 		"// decomposition of a code point that the UTS 46 mapping keeps.\nconst idnaMaxDecomposition = %d\n", longest)
+
+	mappings, targets, err := u.mappingTable(derived)
+	if err != nil {
+		return nil, err
+	}
+	enum(&out, "Kinds of an idnaMappings value, in its top 3 bits. For Delta and Delta2,\n"+
+		"// the low 21 bits hold a signed delta. For Sequence, they hold the offset\n"+
+		"// (15 bits) and length (6 bits) of the UTF-8 target in idnaMappingTargets.", "idnaMap", mappingKinds)
+	table(&out, "idnaMappings holds ranges of code points with the same nontransitional\n"+
+		"// UTS 46 mapping, in code point order. Each range has 6 bytes: its first\n"+
+		"// code point and its value, 3 bytes each, big-endian. A Delta2 range maps\n"+
+		"// only the code points at an even distance from its start, and keeps the\n"+
+		"// others.", "idnaMappings", mappings, 6)
+	table(&out, "idnaMappingTargets holds the UTF-8 targets of the Sequence mappings.", "idnaMappingTargets", targets, 16)
 	return format.Source(out.Bytes())
 }
 
@@ -575,6 +589,106 @@ func (u *ucd) compositions() (table, order []byte, longest int, err error) {
 		longest = max(longest, full(r))
 	}
 	return table, order, longest, nil
+}
+
+// UTS 46 mapping kinds of an idnaMappings value.
+var mappingKinds = []string{"Keep", "Ignore", "Delta", "Delta2", "Sequence"}
+
+const (
+	mapKeep = iota
+	mapIgnore
+	mapDelta
+	mapDelta2
+	mapSequence
+)
+
+// mappingTable returns the idnaMappings ranges and the idnaMappingTargets
+// pool for the nontransitional UTS 46 mapping. A deviation code point is
+// kept. A disallowed code point is also kept: the derived property rejects
+// it after NFC.
+func (u *ucd) mappingTable(derived []property) (ranges, pool []byte, err error) {
+	// Each kept code point that IDNA2008 allows is valid in UTS 46.
+	for r, p := range derived {
+		if p >= pValid && u.uts46[r] != "valid" && u.uts46[r] != "deviation" {
+			return nil, nil, fmt.Errorf("%04X is %s, but UTS 46 status is %s", r, p, u.uts46[r])
+		}
+	}
+	// NFC must not hide a disallowed code point in a valid composite.
+	for r, d := range u.decomposition {
+		if derived[r] >= pValid && slices.ContainsFunc(d, func(c rune) bool { return u.uts46[c] == "disallowed" }) {
+			return nil, nil, fmt.Errorf("%04X is valid, but its decomposition has a disallowed code point", r)
+		}
+	}
+	type entry struct{ kind, payload int }
+	at := func(r rune) (entry, error) {
+		switch u.uts46[r] {
+		case "valid", "deviation", "disallowed":
+			return entry{mapKeep, 0}, nil
+		case "ignored":
+			return entry{mapIgnore, 0}, nil
+		case "mapped":
+		default:
+			return entry{}, fmt.Errorf("%04X has UTS 46 status %s", r, u.uts46[r])
+		}
+		t := u.mapping[r]
+		for _, c := range t {
+			if u.uts46[c] != "valid" && u.uts46[c] != "deviation" {
+				return entry{}, fmt.Errorf("%04X maps to %04X, which is %s", r, c, u.uts46[c])
+			}
+			if c == '.' && len(t) != 1 {
+				return entry{}, fmt.Errorf("%04X maps to a sequence with a full stop", r)
+			}
+			if c < 0x80 && r < 0x80 && !('A' <= r && r <= 'Z' && c == r+'a'-'A') {
+				return entry{}, fmt.Errorf("ASCII %04X maps to %04X", r, c)
+			}
+		}
+		if len(t) == 1 {
+			return entry{mapDelta, int(t[0] - r)}, nil
+		}
+		s := string(t)
+		i := bytes.Index(pool, []byte(s))
+		if i < 0 {
+			i = len(pool)
+			pool = append(pool, s...)
+		}
+		if i >= 1<<15 || len(s) >= 1<<6 {
+			return entry{}, fmt.Errorf("%04X: the target pool is too large", r)
+		}
+		return entry{mapSequence, i<<6 | len(s)}, nil
+	}
+	entries := make([]entry, maxRune+1)
+	for r := range rune(maxRune + 1) {
+		if entries[r], err = at(r); err != nil {
+			return nil, nil, err
+		}
+	}
+	emit := func(r rune, e entry) {
+		v := e.kind<<21 | e.payload&(1<<21-1)
+		ranges = append(ranges, byte(r>>16), byte(r>>8), byte(r), byte(v>>16), byte(v>>8), byte(v))
+	}
+	keep := entry{mapKeep, 0}
+	for r := rune(0); r <= maxRune; {
+		e := entries[r]
+		next := r + 1
+		switch {
+		case e.kind == mapDelta && next+1 <= maxRune && entries[next] == keep && entries[next+1] == e:
+			// Mapped code points that alternate with kept ones, such as
+			// upper-case and lower-case letters.
+			for next+1 <= maxRune && entries[next] == keep && entries[next+1] == e {
+				next += 2
+			}
+			emit(r, entry{mapDelta2, e.payload})
+		case e.kind == mapSequence:
+			emit(r, e)
+		default:
+			for next <= maxRune && entries[next] == e {
+				next++
+			}
+			emit(r, e)
+		}
+		r = next
+	}
+	return ranges, pool, nil
 }
 
 // enum writes constants named prefix+name with the values 0, 1, and so on.

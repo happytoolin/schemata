@@ -16,6 +16,7 @@ import (
 	"golang.org/x/net/idna"
 	"golang.org/x/text/secure/bidirule"
 	"golang.org/x/text/unicode/bidi"
+	"golang.org/x/text/unicode/norm"
 )
 
 // idnaCase is one string of testdata/idna/corpus.json.gz with the result of
@@ -74,11 +75,11 @@ func checkString(tb testing.TB, s *velo.Schema, value string) bool {
 	return s.CheckJSON(body)
 }
 
-// TestIDNACorpus compares the hostname format with the results of Python idna
-// in the corpus.
+// TestIDNACorpus compares the hostname and idn-hostname formats with the
+// results of Python idna in the corpus.
 func TestIDNACorpus(t *testing.T) {
 	cases := idnaCorpus(t)
-	for _, format := range []string{"hostname"} {
+	for _, format := range []string{"hostname", "idn-hostname"} {
 		s := compileFormat(t, format)
 		failed := 0
 		for _, c := range cases {
@@ -145,10 +146,19 @@ func idnaClassOf(classes []idnaClass, r rune) string {
 	return classes[i].name
 }
 
+// idnaLookup applies the nontransitional UTS 46 mapping and NFC. Its ToASCII
+// method gives the ASCII form of a name, even when it reports an error.
+var idnaLookup = idna.New(idna.MapForLookup(), idna.Transitional(false))
+
 // FuzzIDNAReference compares the hostname format with the Registration
 // profile of golang.org/x/net/idna, which follows UTS 46, and with
 // golang.org/x/text/secure/bidirule. It checks each input string, and the
 // ASCII form of the string from the Punycode profile.
+//
+// The idn-hostname format must accept a name exactly when the hostname
+// format accepts the ASCII form of the name from idnaLookup, and that form
+// has no label with "--" in the third and fourth positions that does not
+// start with "xn--".
 //
 // These known differences are not errors:
 //
@@ -174,10 +184,22 @@ func FuzzIDNAReference(f *testing.F) {
 		}
 	}
 	hostname := compileFormat(f, "hostname")
+	idn := compileFormat(f, "idn-hostname")
 	classes := idnaClasses(f)
 	f.Fuzz(func(t *testing.T, s string) {
 		if !utf8.ValidString(s) {
 			return
+		}
+		a, _ := idnaLookup.ToASCII(s)
+		want := checkString(t, hostname, a)
+		for label := range strings.SplitSeq(a, ".") {
+			want = want && !(len(label) >= 4 && label[2:4] == "--" && label[:2] != "xn")
+		}
+		// x/net replaces an xn-- label that decodes to ASCII text with that
+		// text, which is then valid. NFKC gives a superset of such labels.
+		quirk := want && strings.Contains(norm.NFKC.String(strings.ToLower(s)), "xn--")
+		if got := checkString(t, idn, s); got != want && !quirk {
+			t.Fatalf("idn-hostname %+q: %v; hostname of the ASCII form %q: %v", s, got, a, want)
 		}
 		names := []string{s}
 		if a, err := idna.Punycode.ToASCII(s); err == nil && a != s {

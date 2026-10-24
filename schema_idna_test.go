@@ -136,6 +136,130 @@ func TestFormatHostnameULabel(t *testing.T) {
 	}
 }
 
+// TestFormatIDNHostname checks the UTS 46 mapping and the IDNA2008 checks.
+// Python idna 3.19 gives the same results, with the Bidi rule applied to
+// every label of a name with an RTL label.
+func TestFormatIDNHostname(t *testing.T) {
+	for _, tc := range []struct {
+		s     string
+		valid bool
+	}{
+		{"example.com", true},
+		{"EXAMPLE.com", true},
+		{"bücher.example", true},
+		{"BÜCHER.example", true},
+		{"xn--bcher-kva.example", true},
+		{"ab--cd", false},
+		{"a--b", true},
+		{"a_b", false},
+		{"a b", false},
+		{"", false},
+		{".", false},
+		{"a.", false},
+		{"a..b", false},
+		{"a。b", true},
+		{"a．b", true},
+		{"a｡b", true},
+		{"。a", false},
+		{"ＡＢ", true},
+		{"１２３", true},
+		{"a\u200bb", true},
+		{"a\u00adb", true},
+		{"⒈", false},
+		{"⒈a", false},
+		{"cafe\u0301.com", true},
+		{"ｘｎ--nxasmq6b", true},
+		{"xn--NXASMQ6B", true},
+		{"ß", true},
+		{"ς", true},
+		{"Σ", true},
+		{"ẞ", true},
+		{"İ", true},
+		{"Ω", true},
+		{"क़", true},
+		{"ﬁ", true},
+		{"\u3164", false},
+		{"\u115f", false},
+		{"\u1100\u1161", true},
+		{"\u1100\u1161\u11a8", true},
+		{"ا١", true},
+		{"א.1a", false},
+		{"א.a1", true},
+		{"א。a1", true},
+		{"a\u0300", true},
+		{"\u0300a", false},
+		{"क\u094d\u200cष", true},
+		{"a\u200cb", false},
+		{"·", false},
+		{"l·l", true},
+		{"L·L", true},
+		{"․", false},
+		{"a․b", false},
+		{strings.Repeat("a", 63), true},
+		{strings.Repeat("a", 64), false},
+		{strings.Repeat("ａ", 63), true},
+		{strings.Repeat("ａ", 64), false},
+		{strings.Repeat("ü", 56), true},
+		{strings.Repeat("ü", 57), true},
+		{"a\ufe00b", true},
+		{"a\U000e0100b", true},
+		{"💩", false},
+		{"a\u0340", true},
+		{"à", true},
+		{"Å", true},
+		{"\u2000", false},
+		{"a\u3000b", false},
+		{"-a", false},
+		{"a-", false},
+		{"－a", false},
+		{"xn--zca", true},
+		{"xn--", false},
+		{"xn--abc-", false},
+		{"ẛ\u0323", true},
+		{"A\u030a", true},
+		{"Å", true},
+		{"ǅ", true},
+		{"Ⅳ", true},
+		// Ignored code points do not count toward a limit.
+		{"a" + strings.Repeat("\u00ad", 1000) + "b", true},
+		{strings.Repeat("a\u0300", 100), false},
+		{strings.Repeat("a", 64) + "." + strings.Repeat("a", 64), false},
+	} {
+		if got := formatIDNHostname(tc.s); got != tc.valid {
+			t.Errorf("idn-hostname %+q: %v; want %v", tc.s, got, tc.valid)
+		}
+	}
+}
+
+// TestIDNAMap checks each kind of UTS 46 mapping.
+func TestIDNAMap(t *testing.T) {
+	for _, tc := range []struct{ r, want string }{
+		{"a", "a"},
+		{"A", "a"},
+		{"ß", "ß"},     // A deviation is kept.
+		{"\u00ad", ""}, // Ignored.
+		{"Ａ", "a"},     // Delta.
+		{"Ā", "ā"},     // Delta2, at an even distance.
+		{"ā", "ā"},     // Delta2, at an odd distance.
+		{"。", "."},     // A label separator.
+		{"Ⅳ", "iv"},    // Sequence.
+		{"ﷺ", "صلى الله عليه وسلم"},
+		{"⒈", "⒈"}, // Disallowed code points are kept.
+		{"\U000e0100", ""},
+	} {
+		var buf [32]rune
+		got, ok := idnaMap(buf[:0], []rune(tc.r)[0])
+		if !ok || string(got) != tc.want {
+			t.Errorf("map %+q: %+q, %v; want %+q", tc.r, string(got), ok, tc.want)
+		}
+		if n := len([]rune(tc.want)); n > 0 {
+			if _, ok := idnaMap(buf[:0:n-1], []rune(tc.r)[0]); ok {
+				t.Errorf("map %+q into %d code points: ok", tc.r, n-1)
+			}
+		}
+	}
+}
+
 func TestIDNANFC(t *testing.T) {
 	for _, tc := range []struct {
 		u   string

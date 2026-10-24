@@ -71,6 +71,13 @@ func TestSchemaFormatChecks(t *testing.T) {
 		{"hostname", "xn--bcher-kva-.example", false},
 		{"hostname", "bücher.example", false},
 		{"hostname", "example.", false},
+		{"idn-hostname", "BÜCHER。example", true},
+		{"idn-hostname", "ｘｎ--nxasmq6b", true},
+		{"idn-hostname", "cafe\u0301.com", true},
+		{"idn-hostname", "ab--cd", false},
+		{"idn-hostname", "א.1a", false},
+		{"idn-hostname", "a\u200cb", false},
+		{"idn-hostname", "example．", false},
 		{"ipv4", "192.0.2.1", true},
 		{"ipv4", "192.0.2.01", false},
 		{"ipv6", "::", true},
@@ -177,7 +184,6 @@ func TestSchemaFormatRules(t *testing.T) {
 
 func TestSchemaFormatCompileErrors(t *testing.T) {
 	for _, tc := range []struct{ schema, want string }{
-		{`{"properties":{"a":{"format":"idn-hostname"}}}`, `schema /properties/a/format: format "idn-hostname" cannot be asserted: IDNA2008 checks need Unicode tables that Velo does not have`},
 		{`{"items":{"format":"idn-email"}}`, `schema /items/format: format "idn-email" cannot be asserted: IDNA2008 checks need Unicode tables that Velo does not have`},
 		{`{"format":"unknown"}`, `schema /format: unknown format "unknown"`},
 		// An unreachable schema is still compiled.
@@ -212,6 +218,8 @@ func TestSchemaFormatAllocations(t *testing.T) {
 		{"email", "a.b@example.com"},
 		{"hostname", "xn--bcher-kva.xn--mgb8id.example"},
 		{"hostname", "XN--11B2EZCS70K.xn--o39a"},
+		{"idn-hostname", "BÜCHER.xn--mgb8id.cafe\u0301.\u1100\u1161\u11a8｡Ⅳ"},
+		{"idn-hostname", strings.Repeat("ａ", 63)},
 		{"ipv6", "1:2:3:4:5:6:1.2.3.4"},
 		{"iri", "http://user@é.example:80/a?#b"},
 		{"uri-template", "{+path}/here{?a,b*}"},
@@ -306,6 +314,19 @@ func FuzzFormatChecks(f *testing.F) {
 		}
 		if ascii && (is["hostname"] != formatHostname(strings.ToUpper(s)) || is["hostname"] != formatHostname(strings.ToLower(s))) {
 			t.Fatalf("hostname %q differs from its upper-case or lower-case form", s)
+		}
+		// idn-hostname differs from hostname only in non-ASCII names and in
+		// labels with "--" in the third and fourth positions that do not
+		// start with "xn--".
+		rldh := false
+		for label := range strings.SplitSeq(s, ".") {
+			rldh = rldh || len(label) >= 4 && label[2:4] == "--" && !strings.EqualFold(label[:2], "xn")
+		}
+		if ascii && !rldh && is["hostname"] != is["idn-hostname"] {
+			t.Fatalf("%q: hostname %v, idn-hostname %v", s, is["hostname"], is["idn-hostname"])
+		}
+		if ascii && is["idn-hostname"] && !is["hostname"] {
+			t.Fatalf("%q is idn-hostname, but not hostname", s)
 		}
 		addr, err := netip.ParseAddr(s)
 		if want := err == nil && addr.Is6() && addr.Zone() == ""; is["ipv6"] != want {
