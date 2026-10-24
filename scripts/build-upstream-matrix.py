@@ -261,12 +261,22 @@ def history_rows(path):
     return rows
 
 
+# go-playground's TestPostCodeByIso3166Alpha2 ranges over a Go map. Reports
+# saved before the importer numbered its runs by tag and value can give the
+# same inputs other run numbers, so these IDs are compared by count.
+RENUMBERED = ("TestPostCodeByIso3166Alpha2:14872:",)
+
+
+def renumbered(case_id):
+    return case_id.startswith(RENUMBERED)
+
+
 def milestone_counts(previous, current, label, path):
     ids = {r["id"] for r in current}
     old = {r["id"] for r in previous}
-    if not old <= ids:
+    if any(not renumbered(i) for i in old - ids) or sum(map(renumbered, ids)) < sum(map(renumbered, old)):
         raise ValueError(f"Milestone drops runnable cases: {label}")
-    new = [r for r in current if r["id"] not in old] if previous else []
+    new = [r for r in current if r["id"] not in old and not renumbered(r["id"])] if previous else []
     return {"label": label, "report": path, "report_sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest(), "runnable_cases": len(current),
             "case_sources": dict(Counter(r["source"] for r in current)),
             "added_cases": len(new), "added_sources": dict(Counter(r["source"] for r in new)),

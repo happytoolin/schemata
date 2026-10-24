@@ -121,6 +121,9 @@ func (i *importer) captured(source string) error {
 	if !captures.Passed || captures.Version != i.data.Version {
 		return fmt.Errorf("capture must come from a passing pinned upstream suite")
 	}
+	if err := stableSequences(captures.Calls); err != nil {
+		return err
+	}
 	for _, c := range captures.Calls {
 		c.TimeOrigin = captures.TimeOrigin
 		i.addCaptured(c)
