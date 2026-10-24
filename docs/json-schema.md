@@ -9,7 +9,9 @@ Velo supports the following subset of JSON Schema 2020-12. Unsupported keywords 
 | Keyword | Supported behavior |
 |---|---|
 | `$defs` | Named schemas for reuse. Every definition is checked at compile time, including unused definitions. |
-| `$ref` | Local JSON Pointer fragments such as `#/$defs/address`, including percent escapes. References can target any schema location, such as the root, a `$defs` entry, or an `allOf` entry. Sibling assertions also apply. |
+| `$ref` | A URI reference to a schema in the same document, such as `#/$defs/address`, `#name`, or `item.json`. JSON Pointer fragments can use percent escapes. References can target any schema location, such as the root, a `$defs` entry, or an `allOf` entry. Sibling assertions also apply. |
+| `$id` | A URI reference without a fragment. It makes the schema a resource with that base URI. An empty fragment, as in `item.json#`, is allowed. |
+| `$anchor` | A name that starts with a letter or underscore, followed by letters, digits, `-`, `.`, or `_`. `#name` refers to the schema in the same resource. |
 | Boolean schemas | `true` accepts any strict JSON value. `false` rejects every value. |
 | `type` | `object`, `array`, `string`, `number`, `integer`, `boolean`, `null`; or a nonempty array of distinct type names. |
 | `properties` | Named child schemas. Names compare after JSON decoding, with case preserved. |
@@ -43,9 +45,9 @@ Length and count bounds must be nonnegative mathematical integers. Decimal spell
 
 The compiler accepts these annotations: `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, and `writeOnly`. They do not change acceptance. `$schema`, when present, must be `https://json-schema.org/draft/2020-12/schema`.
 
-**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$id`, `$anchor`, `$dynamicRef`, `format`, and unevaluated-member rules. Unsupported assertions are rejected even below `items` or an optional property. The native format predicates have different contracts and are not substituted for JSON Schema formats.
+**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$dynamicRef`, `$dynamicAnchor`, `format`, and unevaluated-member rules. Unsupported assertions are rejected even below `items` or an optional property. The native format predicates have different contracts and are not substituted for JSON Schema formats.
 
-## Local references
+## References
 
 ```json
 {
@@ -59,7 +61,16 @@ The compiler accepts these annotations: `$comment`, `title`, `description`, `def
 }
 ```
 
-References never read files or use the network. Remote references, named anchors, missing targets, and targets outside supported schema locations cause a compile error. Recursive data schemas are supported through `properties` and `items`. A cycle of schemas that apply to the same value, through `$ref`, `allOf`, `anyOf`, `oneOf`, `not`, `if`, `then`, `else`, or `dependentSchemas`, is rejected because it does not advance into a child instance. Such chains are limited to 256 edges.
+References never read files or use the network. A `$ref` resolves against the base URI of its schema, as RFC 3986 describes. A `$id` in the same schema applies first. The root base URI is `https://velo.invalid/schema.json` unless the root has a `$id`. A JSON Pointer fragment is relative to the resource that the URI names, so `#/$defs/a` inside a schema with `$id` refers to that schema's `$defs`.
+
+These cause a compile error:
+
+- A reference to a URI that no `$id` in the document defines. Velo does not load remote schemas, including the meta-schema.
+- A missing target, an unknown anchor, or a target outside supported schema locations.
+- A `$id` or `$ref` that is not an RFC 3986 URI reference, a `$id` with a fragment, and two resources or two anchors in one resource with the same URI.
+- A relative path reference against a base URI with no hierarchy, such as a URN.
+
+Recursive data schemas are supported through `properties` and `items`. A cycle of schemas that apply to the same value, through `$ref`, `allOf`, `anyOf`, `oneOf`, `not`, `if`, `then`, `else`, or `dependentSchemas`, is rejected because it does not advance into a child instance. Such chains are limited to 256 edges.
 
 Reference assertions run before sibling assertions. Each schema keeps its own `additionalProperties` scope. Definitions do not declare properties. When a reference has assertion siblings, or a schema has composition or conditional keywords, validation reads that value again for each schema; it does not merge their rules. This can add work for large nested values. References with no assertion siblings use the normal streaming path.
 
@@ -126,7 +137,7 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 |---|---:|---:|---:|
 | `additionalProperties.json` | 21 | 21 | 0 |
 | `allOf.json` | 30 | 30 | 0 |
-| `anchor.json` | 8 | 0 | 8 |
+| `anchor.json` | 8 | 8 | 0 |
 | `anyOf.json` | 18 | 18 | 0 |
 | `boolean_schema.json` | 18 | 18 | 0 |
 | `const.json` | 54 | 54 | 0 |
@@ -162,7 +173,7 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `prefixItems.json` | 11 | 11 | 0 |
 | `properties.json` | 28 | 28 | 0 |
 | `propertyNames.json` | 22 | 22 | 0 |
-| `ref.json` | 79 | 32 | 47 |
+| `ref.json` | 79 | 76 | 3 |
 | `refRemote.json` | 31 | 0 | 31 |
 | `required.json` | 18 | 18 | 0 |
 | `type.json` | 80 | 80 | 0 |
@@ -170,4 +181,4 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `unevaluatedProperties.json` | 129 | 0 | 129 |
 | `uniqueItems.json` | 69 | 69 | 0 |
 | `vocabulary.json` | 5 | 0 | 5 |
-| **Total** | 1302 | 812 | 490 |
+| **Total** | 1302 | 864 | 438 |

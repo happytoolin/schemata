@@ -94,7 +94,7 @@ type schemaBound struct {
 // keywords and invalid keyword values return an error. See README.md for the
 // complete subset. The result retains no schemaJSON bytes owned by the caller.
 func Compile(schemaJSON []byte) (*Schema, error) {
-	c := schemaCompiler{nodes: map[string]*schemaNode{}, refs: map[string]string{}}
+	c := newSchemaCompiler()
 	n, err := c.compileNode(schemaJSON, "", 0)
 	if err != nil {
 		return nil, err

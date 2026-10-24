@@ -80,14 +80,17 @@ func sharedRegexp(pattern string) (tekuri.Regexp, error) {
 	return regexp.Compile(pattern)
 }
 
+// veloBase is the base URI that Velo gives a root schema without $id.
+const veloBase = "https://velo.invalid/schema.json"
+
 func compileTekuri(schema any) (*tekuri.Schema, error) {
 	c := tekuri.NewCompiler()
 	c.DefaultDraft(tekuri.Draft2020)
 	c.UseRegexpEngine(sharedRegexp)
-	if err := c.AddResource("https://fuzz.example/schema.json", schema); err != nil {
+	if err := c.AddResource(veloBase, schema); err != nil {
 		return nil, err
 	}
-	return c.Compile("https://fuzz.example/schema.json")
+	return c.Compile(veloBase)
 }
 
 // FuzzKeywordsWithTekuri changes both the schema and the instance. Each schema

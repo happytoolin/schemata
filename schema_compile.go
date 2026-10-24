@@ -6,6 +6,7 @@ import (
 	json "encoding/json/v2"
 	"fmt"
 	"maps"
+	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -13,11 +14,14 @@ import (
 
 // schemaPassive lists the keywords that add no assertion of their own: the
 // reference, definitions, and annotations.
-var schemaPassive = map[string]bool{"$ref": true, "$defs": true, "$schema": true, "$comment": true, "title": true, "description": true, "default": true, "examples": true, "deprecated": true, "readOnly": true, "writeOnly": true}
+var schemaPassive = map[string]bool{"$ref": true, "$defs": true, "$id": true, "$anchor": true, "$schema": true, "$comment": true, "title": true, "description": true, "default": true, "examples": true, "deprecated": true, "readOnly": true, "writeOnly": true}
 
 type schemaCompiler struct {
-	nodes map[string]*schemaNode
-	refs  map[string]string
+	nodes     map[string]*schemaNode // By JSON Pointer from the document root.
+	refs      map[string]schemaRef   // By the path of the schema with $ref.
+	resources map[string]string      // Path of each resource, by absolute URI.
+	anchors   map[string]string      // Path of each $anchor, by URI#name.
+	base      *url.URL               // Base URI of the schema that compileNode reads.
 }
 
 func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schemaNode, error) {
@@ -44,6 +48,16 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 	if err := json.Unmarshal(raw, &fields); err != nil {
 		return nil, err
 	}
+	// $id sets the base URI for every other keyword of this schema, so it is
+	// read first.
+	if value, ok := fields["$id"]; ok {
+		base, err := c.identify(value, path)
+		if err != nil {
+			return nil, err
+		}
+		defer func(outer *url.URL) { c.base = outer }(c.base)
+		c.base = base
+	}
 	// Sorted keys make compile failures stable. Runtime order is documented below.
 	keys := slices.Sorted(maps.Keys(fields))
 	assertions := 0
@@ -64,7 +78,24 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			if value.Kind() != '"' || json.Unmarshal(value, &ref) != nil {
 				return invalid("expected a string")
 			}
-			c.refs[path] = ref
+			target, err := c.resolveURI(ref)
+			if err != nil {
+				return invalid(err.Error())
+			}
+			fragment := target.Fragment
+			target.Fragment, target.RawFragment = "", ""
+			c.refs[path] = schemaRef{text: ref, resource: target.String(), fragment: fragment}
+		case "$id": // Read before this loop.
+		case "$anchor":
+			var name string
+			if value.Kind() != '"' || json.Unmarshal(value, &name) != nil || !anchorName(name) {
+				return invalid("expected a name that starts with a letter or underscore")
+			}
+			key := c.base.String() + "#" + name
+			if _, ok := c.anchors[key]; ok {
+				return invalid("duplicate anchor in the same resource")
+			}
+			c.anchors[key] = path
 		case "$defs":
 			if value.Kind() != '{' {
 				return invalid("expected an object of schemas")
