@@ -43,6 +43,15 @@ var (
 // its dialect.
 var suiteDrafts = []struct{ name, dialect string }{
 	{"draft2019-09", "https://json-schema.org/draft/2019-09/schema"},
+	{"draft7", "http://json-schema.org/draft-07/schema"},
+}
+
+// suiteSkipped has the suite files that no run reads, with the reason. The
+// docs give the same reason.
+var suiteSkipped = map[string]string{
+	// Draft 7 lets an implementation assert content keywords or not. Velo
+	// never asserts them, in each draft.
+	"draft7/optional/content.json": "expects contentMediaType and contentEncoding assertions",
 }
 
 // draftSuites returns the required, optional, and format runs of the suite
@@ -114,7 +123,7 @@ func (run suiteRun) run(t *testing.T) {
 	var names []string
 	for _, file := range files {
 		// The recorded compile errors are Velo files.
-		if strings.HasSuffix(file, "unsupported.json") {
+		if strings.HasSuffix(file, "unsupported.json") || suiteSkipped[strings.TrimPrefix(filepath.ToSlash(file), suiteDir+"/")] != "" {
 			continue
 		}
 		raw, err := os.ReadFile(file)

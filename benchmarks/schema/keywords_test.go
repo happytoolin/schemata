@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -61,18 +62,21 @@ func (d suiteDocuments) Load(uri string) (any, error) {
 }
 
 // suiteDraft is one draft of the fuzz target: the directory of its suite
-// files, its dialect for Velo, and the same draft in Tekuri.
+// files, its dialect for Velo, the same draft in Tekuri, and its year or
+// number.
 type suiteDraft struct {
 	dir     string
 	dialect string
 	tekuri  *tekuri.Draft
+	version int
 }
 
 // suiteDrafts has the drafts of the fuzz target. A schema without $schema
 // uses the draft that the fuzz input selects.
 var suiteDrafts = []suiteDraft{
-	{"../../testdata/json-schema-suite", "https://json-schema.org/draft/2020-12/schema", tekuri.Draft2020},
-	{"../../testdata/json-schema-suite/draft2019-09", "https://json-schema.org/draft/2019-09/schema", tekuri.Draft2019},
+	{"../../testdata/json-schema-suite", "https://json-schema.org/draft/2020-12/schema", tekuri.Draft2020, 2020},
+	{"../../testdata/json-schema-suite/draft2019-09", "https://json-schema.org/draft/2019-09/schema", tekuri.Draft2019, 2019},
+	{"../../testdata/json-schema-suite/draft7", "http://json-schema.org/draft-07/schema", tekuri.Draft7, 7},
 }
 
 // veloOptions are the Velo compile options of the fuzz target for draft.
@@ -179,6 +183,26 @@ func compileTekuri(schema any, docs suiteDocuments, draft *tekuri.Draft) (*tekur
 	return c.Compile(veloBase)
 }
 
+// tekuriAssertsFormat reports whether Tekuri can assert a format in the
+// schema, where Velo does not. Before 2019-09, Tekuri always asserts formats.
+// Old is true when the schema has an earlier draft. The meta-schemas of the
+// earlier drafts have formats too.
+func tekuriAssertsFormat(value any, old bool) bool {
+	switch v := value.(type) {
+	case map[string]any:
+		for key, child := range v {
+			if old && key == "format" || tekuriAssertsFormat(child, old) {
+				return true
+			}
+		}
+	case []any:
+		return slices.ContainsFunc(v, func(child any) bool { return tekuriAssertsFormat(child, old) })
+	case string:
+		return strings.Contains(v, "json-schema.org/draft-0")
+	}
+	return false
+}
+
 // FuzzKeywordsWithTekuri changes both the schema and the instance. Each schema
 // that Velo compiles must also compile with Tekuri, and both libraries must give
 // the same acceptance. The seeds are the official suite tests of each draft.
@@ -208,7 +232,7 @@ func FuzzKeywordsWithTekuri(f *testing.F) {
 		if err != nil {
 			t.Fatalf("Velo compiled malformed schema JSON %q", schema)
 		}
-		if !boundedNumbers(value) {
+		if !boundedNumbers(value) || tekuriAssertsFormat(value, draft.version < 2019) {
 			t.Skip()
 		}
 		reference, err := compileTekuri(value, docs, draft.tekuri)

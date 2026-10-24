@@ -209,15 +209,22 @@ func TestDraft2019Documents(t *testing.T) {
 // TestDraft2019Allocations checks that the 2019-09 keywords add no
 // allocations to validation.
 func TestDraft2019Allocations(t *testing.T) {
-	body := []byte(`[1,"a",[2,3],{"b":4}]`)
-	for _, pair := range [][2]string{
+	assertDraftAllocations(t, draft2019Options, [][2]string{
 		{`{"prefixItems":[{"type":"integer"}],"items":{"type":["string","array","object"]}}`, `{"items":[{"type":"integer"}],"additionalItems":{"type":["string","array","object"]}}`},
 		{`{"prefixItems":[{"type":"integer"},true,true,true],"items":false}`, `{"items":[{"type":"integer"},true,true,true],"additionalItems":false}`},
 		{`{"$id":"http://example.com/a","$dynamicAnchor":"n","items":{"$dynamicRef":"#n"}}`, `{"$id":"http://example.com/a","$recursiveAnchor":true,"items":{"$recursiveRef":"#"}}`},
 		{`{"contains":{"type":"integer"},"items":true}`, `{"contains":{"type":"integer"},"items":true}`},
-	} {
+	})
+}
+
+// assertDraftAllocations checks that each pair of a 2020-12 schema and a
+// schema that opts compiles has the same validation allocations.
+func assertDraftAllocations(t *testing.T, opts CompileOptions, pairs [][2]string) {
+	t.Helper()
+	body := []byte(`[1,"a",[2,3],{"b":4}]`)
+	for _, pair := range pairs {
 		plain := mustCompile(t, pair[0])
-		s, err := draft2019Options.Compile([]byte(pair[1]))
+		s, err := opts.Compile([]byte(pair[1]))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -226,4 +233,160 @@ func TestDraft2019Allocations(t *testing.T) {
 			t.Errorf("%s: %v allocations; want %v", pair[1], got, want)
 		}
 	}
+}
+
+const draft7URI = "http://json-schema.org/draft-07/schema"
+
+// draft7Options compiles a schema without $schema as draft 7.
+var draft7Options = CompileOptions{DefaultDialect: draft7URI}
+
+// TestDraft7Keywords checks the draft 7 keywords against the "properties" of
+// the embedded draft 7 meta-schema.
+func TestDraft7Keywords(t *testing.T) {
+	raw, ok := metaSchemaFile(draft7URI)
+	if !ok {
+		t.Fatalf("no embedded %s", draft7URI)
+	}
+	var meta struct {
+		Properties map[string]jsontext.Value `json:"properties"`
+	}
+	if err := json.Unmarshal(raw, &meta); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := slices.Sorted(maps.Keys(draft7.keywords)), slices.Sorted(maps.Keys(meta.Properties)); !slices.Equal(got, want) {
+		t.Errorf("keywords %v; want %v", got, want)
+	}
+	for keyword, vocab := range draft7.keywords {
+		if vocab == 0 {
+			t.Errorf("%s: no vocabulary", keyword)
+		}
+	}
+	s := mustCompile(t, string(raw))
+	assertJSONModes(t, s, raw, true)
+}
+
+func TestDraft7(t *testing.T) {
+	cases := []struct {
+		schema string
+		body   string
+		want   []Issue
+	}{
+		// $ref ignores its sibling keywords.
+		{`{"definitions":{"a":{"type":"integer"}},"$ref":"#/definitions/a","type":"string"}`, `1`, nil},
+		{`{"definitions":{"a":{"type":"integer"}},"$ref":"#/definitions/a","type":"string"}`, `"x"`, []Issue{{"", "type"}}},
+		// A sibling $id does not change the base URI of $ref.
+		{
+			`{"$id":"http://example.com/a/b.json","definitions":{"c":{"$id":"c.json","type":"integer"}},"properties":{"p":{"$id":"http://example.com/other/x.json","$ref":"c.json"}}}`,
+			`{"p":"x"}`,
+			[]Issue{{"/p", "type"}},
+		},
+		// A $id with only a fragment names an anchor in its resource.
+		{`{"definitions":{"a":{"$id":"#foo","type":"integer"}},"$ref":"#foo"}`, `"x"`, []Issue{{"", "type"}}},
+		{
+			`{"$id":"http://example.com/root.json","definitions":{"b":{"$id":"other.json","definitions":{"x":{"$id":"#bar","type":"string"}}}},"items":{"$ref":"other.json#bar"}}`,
+			`["a",1]`,
+			[]Issue{{"/1", "type"}},
+		},
+		// items and additionalItems work as in 2019-09.
+		{`{"items":[{"type":"integer"}],"additionalItems":false}`, `[1,"a"]`, []Issue{{"/1", "additionalItems"}}},
+		// dependencies takes property names and schemas.
+		{`{"dependencies":{"a":["b"],"c":{"required":["d"]}}}`, `{"a":1,"b":2,"c":3,"d":4}`, nil},
+		{`{"dependencies":{"a":["b"]}}`, `{"a":1}`, []Issue{{"/b", "dependencies"}}},
+		{`{"dependencies":{"c":{"required":["d"]}}}`, `{"c":1}`, []Issue{{"/d", "required"}}},
+		// The content keywords are annotations.
+		{`{"contentMediaType":"application/json","contentEncoding":"base64"}`, `"not base64"`, nil},
+	}
+	for _, tc := range cases {
+		for _, schema := range []string{tc.schema, `{"$schema":"` + draft7URI + `#",` + tc.schema[1:], `{"$schema":"https://json-schema.org/draft-07/schema",` + tc.schema[1:]} {
+			opts := draft7Options
+			if schema != tc.schema {
+				opts = CompileOptions{}
+			}
+			s, err := opts.Compile([]byte(schema))
+			if err != nil {
+				t.Errorf("%s: %v", schema, err)
+				continue
+			}
+			if got := assertJSONModes(t, s, []byte(tc.body), tc.want == nil); !slices.Equal(got, tc.want) {
+				t.Errorf("%s with %s: %v; want %v", schema, tc.body, got, tc.want)
+			}
+		}
+	}
+
+	// The 2020-12 dialect allows an empty enum and repeated values.
+	for _, schema := range []string{`{"enum":[]}`, `{"enum":[1,1]}`} {
+		mustCompile(t, schema)
+	}
+
+	errorCases := []struct {
+		schema string
+		want   string
+	}{
+		{`{"$defs":{}}`, "schema /$defs: unsupported keyword"},
+		{`{"$anchor":"a"}`, "schema /$anchor: unsupported keyword"},
+		{`{"dependentRequired":{}}`, "schema /dependentRequired: unsupported keyword"},
+		{`{"unevaluatedProperties":false}`, "schema /unevaluatedProperties: unsupported keyword"},
+		{`{"$recursiveRef":"#"}`, "schema /$recursiveRef: unsupported keyword"},
+		{`{"format":"duration"}`, `schema /format: unknown format "duration"`},
+		{`{"$id":"#/definitions/a"}`, "schema /$id: expected a name that starts with a letter"},
+		{`{"$id":"other.json#foo"}`, "schema /$id: expected no fragment, or only a fragment"},
+		{`{"definitions":{"a":{"$id":"#x"},"b":{"$id":"#x"}}}`, "schema /definitions/b/$id: duplicate anchor in the same resource"},
+		{`{"$ref":"#","$id":1}`, "schema /$id: expected a string"},
+		{`{"$ref":"#","$id":"a b"}`, "schema /$id: expected a URI reference"},
+		{`{"$ref":"#","minLength":-1}`, "schema /minLength: "},
+		{`{"enum":[]}`, "schema /enum: expected a nonempty array of unique values"},
+		{`{"enum":[1,1]}`, "schema /enum: expected a nonempty array of unique values"},
+		{`{"enum":[{"a":1},{"a":1}]}`, "schema /enum: expected a nonempty array of unique values"},
+	}
+	for _, tc := range errorCases {
+		if _, err := draft7Options.Compile([]byte(tc.schema)); err == nil || !strings.HasPrefix(err.Error(), tc.want) {
+			t.Errorf("%s: error %v; want %s", tc.schema, err, tc.want)
+		}
+	}
+}
+
+// TestDraft7Documents checks the dialect of loaded documents, custom
+// meta-schemas, and the embedded draft 7 meta-schema.
+func TestDraft7Documents(t *testing.T) {
+	docs := map[string]string{
+		"http://example.com/ref.json": `{"definitions":{"a":{"type":"integer"}},"$ref":"#/definitions/a","type":"string"}`,
+		"http://example.com/meta":     `{"$schema":"` + draft7URI + `#","properties":{"minimum":{"type":"integer"}}}`,
+	}
+	// A loaded document without $schema uses DefaultDialect.
+	s, err := CompileOptions{DefaultDialect: draft7URI, Loader: newTestLoader(docs).load}.Compile([]byte(`{"$ref":"http://example.com/ref.json"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertJSONModes(t, s, []byte(`1`), true)
+	s = newTestLoader(docs).compile(t, `{"$ref":"http://example.com/ref.json"}`)
+	assertJSONModes(t, s, []byte(`1`), false)
+	// A custom meta-schema with the draft 7 dialect gives draft 7 rules.
+	s = newTestLoader(docs).compile(t, `{"$schema":"http://example.com/meta","definitions":{"a":{"type":"integer"}},"$ref":"#/definitions/a","type":"string"}`)
+	assertJSONModes(t, s, []byte(`1`), true)
+	if _, err := (CompileOptions{Loader: newTestLoader(docs).load}).Compile([]byte(`{"$schema":"http://example.com/meta","minimum":1.5}`)); err == nil {
+		t.Error("compiled a schema that its meta-schema rejects")
+	}
+
+	// The embedded meta-schema resolves without a Loader call.
+	empty := newTestLoader(nil)
+	s = empty.compile(t, `{"$ref":"`+draft7URI+`#"}`)
+	if len(empty.calls) != 0 {
+		t.Fatalf("Loader calls %v", empty.calls)
+	}
+	for _, body := range []string{`true`, `{"$id":"#a","items":[{"type":"string"}],"additionalItems":false}`, `{"enum":[1]}`, `{"dependencies":{"a":["b"],"c":{}}}`} {
+		assertJSONModes(t, s, []byte(body), true)
+	}
+	for _, body := range []string{`{"enum":[]}`, `{"enum":[1,1]}`, `{"type":"x"}`, `{"definitions":{"a":{"minLength":-1}}}`, `{"dependencies":{"a":[1]}}`} {
+		assertJSONModes(t, s, []byte(body), false)
+	}
+}
+
+// TestDraft7Allocations checks that the draft 7 rules add no allocations to
+// validation.
+func TestDraft7Allocations(t *testing.T) {
+	assertDraftAllocations(t, draft7Options, [][2]string{
+		{`{"$ref":"#/$defs/a","$defs":{"a":{"items":{"type":["integer","string","array","object"]}}}}`, `{"$ref":"#/definitions/a","definitions":{"a":{"items":{"type":["integer","string","array","object"]}}},"type":"string"}`},
+		{`{"$defs":{"a":{"$anchor":"x","type":["integer","string","array","object"]}},"items":{"$ref":"#x"}}`, `{"definitions":{"a":{"$id":"#x","type":["integer","string","array","object"]}},"items":{"$ref":"#x"}}`},
+		{`{"dependentRequired":{"b":["c"]},"dependentSchemas":{"d":false},"items":true}`, `{"dependencies":{"b":["c"],"d":false},"items":true}`},
+	})
 }

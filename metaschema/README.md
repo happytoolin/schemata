@@ -22,6 +22,14 @@ Unmodified copies of the 2019-09 meta-schema and its vocabulary meta-schemas fro
 | `2019-09/schema.json` | `https://json-schema.org/draft/2019-09/schema` |
 | `2019-09/meta/<name>.json` | `https://json-schema.org/draft/2019-09/meta/<name>` |
 
+## Draft 7
+
+An unmodified copy of the draft 7 meta-schema from the `draft-07` branch of [json-schema-spec](https://github.com/json-schema-org/json-schema-spec/tree/6e2b42516dc7e8845c980d284c61bd44c9f95cd2), commit `6e2b42516dc7e8845c980d284c61bd44c9f95cd2`. It is the same document as the copy in Tekuri `jsonschema/v6`.
+
+| File | URI |
+|---|---|
+| `draft-07/schema.json` | `http://json-schema.org/draft-07/schema` |
+
 ## License
 
-The repository README at the 2020-12 tag says that the material is licensed under the AFL or the BSD license. [LICENSE](LICENSE) is the license file of the same repository at commit `51326f80900357fe3069beb4f5f575db24c1b9a7`, the first commit that has one. It holds the BSD 3-Clause license and the Academic Free License 3.0. The 2019-09 files come from the same repository.
+The repository README at the 2020-12 tag says that the material is licensed under the AFL or the BSD license. [LICENSE](LICENSE) is the license file of the same repository at commit `51326f80900357fe3069beb4f5f575db24c1b9a7`, the first commit that has one. It holds the BSD 3-Clause license and the Academic Free License 3.0. The 2019-09 and draft 7 files come from the same repository.
