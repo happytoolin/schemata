@@ -164,5 +164,22 @@ func writeSuiteResults(t *testing.T, rejected map[string]string, table string) {
 // referenceCovers reports whether the test-only tree reference implements every
 // keyword that s uses.
 func referenceCovers(s *Schema) bool {
-	return true
+	seen := map[*schemaNode]bool{}
+	var covers func(n *schemaNode) bool
+	covers = func(n *schemaNode) bool {
+		if n == nil || seen[n] {
+			return true
+		}
+		seen[n] = true
+		if n.containers {
+			return false
+		}
+		for _, p := range n.properties {
+			if !covers(p.node) {
+				return false
+			}
+		}
+		return covers(n.ref) && covers(n.items)
+	}
+	return covers(s.root)
 }

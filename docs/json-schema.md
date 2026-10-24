@@ -21,13 +21,14 @@ Velo supports the following subset of JSON Schema 2020-12. Unsupported keywords 
 | `minLength`, `maxLength` | Unicode code-point counts after decoding escapes. |
 | `minItems`, `maxItems` | Array lengths. |
 | `minProperties`, `maxProperties` | Object member counts. |
-| `enum` | Scalar alternatives: string, number, boolean, or null. Exact numeric equality. An empty enum rejects everything. |
+| `const` | One JSON value of any type. Equality as described under `enum`. |
+| `enum` | An array of JSON values of any type. An empty enum rejects everything. Numbers are equal when their values are equal, so `1` equals `1.0`. Strings compare after decoding escapes. Arrays compare element by element. Objects compare by member names and values, in any member order. `true` never equals `1`. |
 
 Length and count bounds must be nonnegative mathematical integers. Decimal spellings such as `2.0` are allowed. Keywords apply only to their matching instance type. For example, `minimum` alone does not reject a string; add `type` to require a number. There is no coercion, default insertion, string normalization, or implicit nonempty constraint. Contradictory bounds compile and reject values of the affected type.
 
 The compiler accepts these annotations: `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, and `writeOnly`. They do not change acceptance. `$schema`, when present, must be `https://json-schema.org/draft/2020-12/schema`.
 
-**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$id`, `$anchor`, `$dynamicRef`, composition and conditional rules, regex, `format`, `multipleOf`, `uniqueItems`, tuple arrays, and unevaluated-member rules. Schema-valued `additionalProperties` and object/array enum alternatives also cause compile errors. Unsupported assertions are rejected even below `items` or an optional property. The native format predicates have different contracts and are not substituted for JSON Schema formats.
+**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$id`, `$anchor`, `$dynamicRef`, composition and conditional rules, regex, `format`, `multipleOf`, `uniqueItems`, tuple arrays, and unevaluated-member rules. Schema-valued `additionalProperties` also causes a compile error. Unsupported assertions are rejected even below `items` or an optional property. The native format predicates have different contracts and are not substituted for JSON Schema formats.
 
 ## Local references
 
@@ -64,7 +65,7 @@ Paths are JSON Pointers. Rules use the schema keyword, such as `type`, `minimum`
 The traversal order is fixed:
 
 1. Apply `$ref`, if present, then check the sibling boolean schema or `type`. A type failure stops the remaining rules within that schema. Reference siblings remain independent.
-2. Check `enum`, then scalar bounds in keyword name order.
+2. Check `const`, then `enum`, then scalar bounds in keyword name order. A `const` or `enum` failure does not stop the remaining rules. When a `const` or `enum` has an object or array alternative, validation reads an object or array value again for the comparison.
 3. Visit object members in input order, or array items in index order. An undeclared member of a closed object reports `additionalProperties` at the member path.
 4. Report missing properties in `required` array order, at the missing member path.
 5. Check container bounds in keyword name order.
@@ -85,7 +86,7 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `anchor.json` | 8 | 0 | 8 |
 | `anyOf.json` | 18 | 0 | 18 |
 | `boolean_schema.json` | 18 | 18 | 0 |
-| `const.json` | 54 | 0 | 54 |
+| `const.json` | 54 | 54 | 0 |
 | `contains.json` | 21 | 0 | 21 |
 | `content.json` | 18 | 0 | 18 |
 | `default.json` | 7 | 7 | 0 |
@@ -93,7 +94,7 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `dependentRequired.json` | 20 | 0 | 20 |
 | `dependentSchemas.json` | 20 | 0 | 20 |
 | `dynamicRef.json` | 44 | 0 | 44 |
-| `enum.json` | 53 | 36 | 17 |
+| `enum.json` | 53 | 53 | 0 |
 | `exclusiveMaximum.json` | 4 | 4 | 0 |
 | `exclusiveMinimum.json` | 4 | 4 | 0 |
 | `format.json` | 133 | 0 | 133 |
@@ -118,7 +119,7 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `prefixItems.json` | 11 | 0 | 11 |
 | `properties.json` | 28 | 20 | 8 |
 | `propertyNames.json` | 22 | 0 | 22 |
-| `ref.json` | 79 | 25 | 54 |
+| `ref.json` | 79 | 28 | 51 |
 | `refRemote.json` | 31 | 0 | 31 |
 | `required.json` | 18 | 18 | 0 |
 | `type.json` | 80 | 80 | 0 |
@@ -126,4 +127,4 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `unevaluatedProperties.json` | 129 | 0 | 129 |
 | `uniqueItems.json` | 69 | 0 | 69 |
 | `vocabulary.json` | 5 | 0 | 5 |
-| **Total** | 1302 | 290 | 1012 |
+| **Total** | 1302 | 364 | 938 |

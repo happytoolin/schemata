@@ -23,9 +23,11 @@ const (
 
 type schemaNode struct {
 	ref        *schemaNode
+	refOnly    bool // ref is the only keyword.
 	types      uint8
 	reject     bool
-	enum       []schemaScalar
+	values     []schemaValues // const, then enum.
+	containers bool           // values has object or array alternatives.
 	bounds     []schemaBound
 	properties map[string]schemaProperty
 	required   []string
@@ -36,12 +38,6 @@ type schemaNode struct {
 type schemaProperty struct {
 	node     *schemaNode
 	required int // -1 when optional; nil node means not declared in properties.
-}
-
-type schemaScalar struct {
-	kind jsontext.Kind
-	text string
-	num  decimal
 }
 
 type schemaBound struct {
