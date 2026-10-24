@@ -1,7 +1,6 @@
 package velo
 
 import (
-	"bytes"
 	"encoding/json/jsontext"
 	"strconv"
 )
@@ -55,33 +54,47 @@ func (n *schemaNode) walk(d *jsontext.Decoder, r *jsonResult) error {
 	if n == nil || r.full() {
 		return d.SkipValue()
 	}
+	if n.refOnly {
+		return n.ref.walk(d, r)
+	}
+	if kind := d.PeekKind(); n.ref == nil && !(n.containers && (kind == '{' || kind == '[')) {
+		return n.walkLocal(d, r, nil)
+	}
+	raw, err := d.ReadValue()
+	if err != nil {
+		return err
+	}
+	return n.walkRaw(raw, d.StackPointer(), r)
+}
+
+// walkRaw checks a value that an earlier read returned as raw, at pointer below
+// r.prefix. Each applicator has its own object closure and required state, so
+// a $ref with siblings reads the value again. Merging rules would change
+// additionalProperties semantics and the documented diagnostic order.
+func (n *schemaNode) walkRaw(raw []byte, pointer jsontext.Pointer, r *jsonResult) error {
+	decoder, prefix := r.decoder, r.prefix
+	if !r.check {
+		r.prefix += string(pointer)
+	}
+	defer func() { r.decoder, r.prefix = decoder, prefix }()
 	if n.ref != nil {
-		if n.types == 0 && !n.reject && n.enum == nil && len(n.bounds) == 0 && len(n.properties) == 0 && len(n.required) == 0 && !n.closed && n.items == nil {
-			return n.ref.walk(d, r)
-		}
-		// Each applicator has its own object closure and required state. Replay
-		// this value when $ref has assertion siblings; merging rules would change
-		// additionalProperties semantics and the documented diagnostic order.
-		raw, err := d.ReadValue()
+		child := replay(raw)
+		r.decoder = child.decoder
+		err := n.ref.walk(child.decoder, r)
+		child.release()
 		if err != nil {
 			return err
 		}
-		decoder, prefix := r.decoder, r.prefix
-		r.prefix += string(d.StackPointer())
-		defer func() { r.decoder, r.prefix = decoder, prefix }()
-		child := jsontext.NewDecoder(bytes.NewReader(raw))
-		r.decoder = child
-		if err := n.ref.walk(child, r); err != nil {
-			return err
-		}
-		child = jsontext.NewDecoder(bytes.NewReader(raw))
-		r.decoder = child
-		return n.walkLocal(child, r)
 	}
-	return n.walkLocal(d, r)
+	child := replay(raw)
+	defer child.release()
+	r.decoder = child.decoder
+	return n.walkLocal(child.decoder, r, raw)
 }
 
-func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult) error {
+// walkLocal checks the keywords of n other than $ref. Raw holds the value when
+// an earlier read returned it, and is nil otherwise.
+func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) error {
 	if r.full() {
 		return d.SkipValue()
 	}
@@ -107,7 +120,7 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult) error {
 	}
 	var text string
 	var num decimal
-	if kind == '0' || kind == '"' || len(n.enum) > 0 {
+	if kind == '0' || kind == '"' || len(n.values) > 0 {
 		text = t.String()
 	}
 	if kind == '0' {
@@ -117,18 +130,18 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult) error {
 			return nil
 		}
 	}
-	if n.enum != nil {
-		// ponytail: linear enum scan; add an index only if large enums dominate
-		// complete-request measurements.
-		found := false
-		for _, option := range n.enum {
-			if option.kind == kind && (kind == '0' && num.compare(option.num) == 0 || kind != '0' && text == option.text) {
-				found = true
-				break
+	if len(n.values) > 0 {
+		var canonical []byte
+		if n.containers && (kind == '{' || kind == '[') {
+			if canonical, err = canonicalValue(raw); err != nil {
+				return err
 			}
 		}
-		if !found {
-			r.add("", "enum")
+		for i := range n.values {
+			v := &n.values[i]
+			if canonical != nil && !v.matchContainer(canonical) || canonical == nil && !v.matchScalar(kind, text, num) {
+				r.add("", v.rule)
+			}
 		}
 	}
 	switch kind {

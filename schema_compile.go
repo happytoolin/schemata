@@ -10,6 +10,10 @@ import (
 	"strings"
 )
 
+// schemaPassive lists the keywords that add no assertion of their own: the
+// reference, definitions, and annotations.
+var schemaPassive = map[string]bool{"$ref": true, "$defs": true, "$schema": true, "$comment": true, "title": true, "description": true, "default": true, "examples": true, "deprecated": true, "readOnly": true, "writeOnly": true}
+
 type schemaCompiler struct {
 	nodes map[string]*schemaNode
 	refs  map[string]string
@@ -41,7 +45,11 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 	}
 	// Sorted keys make compile failures stable. Runtime order is documented below.
 	keys := slices.Sorted(maps.Keys(fields))
+	assertions := 0
 	for _, key := range keys {
+		if !schemaPassive[key] {
+			assertions++
+		}
 		value := fields[key]
 		keywordPath := pointerChild(path, key)
 		invalid := func(message string) (*schemaNode, error) {
@@ -151,29 +159,28 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				return nil, err
 			}
 			n.items = child
-		case "enum":
-			if value.Kind() != '[' {
-				return invalid("expected an array of scalars")
-			}
-			n.enum = []schemaScalar{}
+		case "const", "enum":
+			v := schemaValues{rule: key}
 			d := jsontext.NewDecoder(bytes.NewReader(value))
-			if _, err := d.ReadToken(); err != nil {
-				return nil, err
-			}
-			for d.PeekKind() != ']' {
-				t, err := d.ReadToken()
-				if err != nil {
+			if key == "const" {
+				if err := v.read(d); err != nil {
 					return nil, err
 				}
-				if t.Kind() == '{' || t.Kind() == '[' {
-					return invalid("enum supports only scalar values")
+			} else {
+				if value.Kind() != '[' {
+					return invalid("expected an array")
 				}
-				s := schemaScalar{kind: t.Kind(), text: t.String()}
-				if s.kind == '0' {
-					s.num = parseDecimal(s.text)
+				if _, err := d.ReadToken(); err != nil {
+					return nil, err
 				}
-				n.enum = append(n.enum, s)
+				for d.PeekKind() != ']' {
+					if err := v.read(d); err != nil {
+						return nil, err
+					}
+				}
 			}
+			n.values = append(n.values, v)
+			n.containers = n.containers || len(v.containers) > 0
 		case "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength", "minItems", "maxItems", "minProperties", "maxProperties":
 			if value.Kind() != '0' {
 				return invalid("expected a number")
@@ -195,6 +202,8 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			return invalid("unsupported keyword")
 		}
 	}
+	_, hasRef := fields["$ref"]
+	n.refOnly = hasRef && assertions == 0
 	if len(n.required) > 0 && n.properties == nil {
 		n.properties = make(map[string]schemaProperty, len(n.required))
 	}

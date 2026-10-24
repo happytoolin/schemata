@@ -103,16 +103,9 @@ func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) 
 		r.add(path, "type")
 		return
 	}
-	if n.enum != nil {
-		found := false
-		for _, option := range n.enum {
-			if option.kind == v.kind && (v.kind == '0' && num.compare(option.num) == 0 || v.kind != '0' && v.text == option.text) {
-				found = true
-				break
-			}
-		}
-		if !found {
-			r.add(path, "enum")
+	for i := range n.values {
+		if !n.values[i].matchScalar(v.kind, v.text, num) {
+			r.add(path, n.values[i].rule)
 		}
 	}
 	switch v.kind {

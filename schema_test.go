@@ -74,6 +74,11 @@ func TestSchemaSubset(t *testing.T) {
 		{`{"type":["integer","number"]}`, []string{`0.1`, `1`}, []string{`null`}},
 		{`{"enum":[null,true,"x",9007199254740993,0.1,-0]}`, []string{`null`, `true`, `"\u0078"`, `9007199254740993.0`, `1e-1`, `0.000`}, []string{`false`, `"X"`, `9007199254740992`, `0.100000000000000001`, `[]`, `{}`}},
 		{`{"type":"object","properties":{"x":{"type":"integer"}},"required":["x"],"additionalProperties":false}`, []string{`{"x":0}`, `{"\u0078":1.0}`}, []string{`{}`, `{"x":null}`, `{"x":1,"y":2}`, `[]`}},
+		{`{"const":null}`, []string{`null`}, []string{`false`, `0`, `""`, `[]`, `{}`}},
+		{`{"const":9007199254740993}`, []string{`9007199254740993.0`, `90071992547409930e-1`}, []string{`9007199254740992`, `"9007199254740993"`}},
+		{`{"const":{"a":[1,{"b":"x"}],"c":-0}}`, []string{`{"c":0,"a":[1.0,{"\u0062":"\u0078"}]}`, `{"a":[1e0,{"b":"x"}],"c":0.0}`}, []string{`{"a":[1,{"b":"x"}]}`, `{"a":[{"b":"x"},1],"c":0}`, `{"a":[1,{"b":"x"}],"c":0,"d":null}`, `{"a":[true,{"b":"x"}],"c":0}`, `[]`}},
+		{`{"enum":[[],{},[null],{"a":[]}]}`, []string{`[]`, `{}`, `[null]`, `{"a":[]}`}, []string{`[[]]`, `[{}]`, `{"a":{}}`, `null`, `[false]`, `{"a":[0]}`}},
+		{`{"enum":[1,[1]],"const":[1.0]}`, []string{`[1e0]`}, []string{`1`, `[2]`}},
 		{`{"required":["x"]}`, []string{`{"x":null}`, `{"x":false}`, `{"x":0}`, `{"x":""}`, `null`}, []string{`{}`}},
 		{`{"required":["x"],"additionalProperties":false}`, []string{`null`}, []string{`{}`, `{"x":0}`}},
 		{`{"properties":{"x":false},"additionalProperties":true}`, []string{`{}`, `{"y":1}`}, []string{`{"x":0}`}},
@@ -106,7 +111,7 @@ func TestSchemaCompileRejects(t *testing.T) {
 		`{"required":null}`, `{"required":[null]}`, `{"required":["x","x"]}`, `{"required":[1]}`,
 		`{"properties":[]}`, `{"properties":{"x":null}}`, `{"properties":{"x":{"pattern":"a"}}}`,
 		`{"additionalProperties":{}}`, `{"additionalProperties":null}`, `{"items":[]}`, `{"items":{"format":"date"}}`,
-		`{"enum":null}`, `{"enum":[{}]}`, `{"enum":[[]]}`,
+		`{"enum":null}`, `{"enum":{}}`, `{"const":1,"const":2}`,
 		`{"minimum":true}`, `{"maximum":"1"}`, `{"exclusiveMinimum":false}`, `{"minLength":-1}`, `{"maxItems":0.1}`, `{"minProperties":null}`,
 		`{"$schema":"http://json-schema.org/draft-07/schema#"}`, `{"title":null}`, `{"examples":{}}`, `{"readOnly":"yes"}`,
 	} {
@@ -114,7 +119,7 @@ func TestSchemaCompileRejects(t *testing.T) {
 			t.Errorf("compiled invalid schema %q: %v", raw, s)
 		}
 	}
-	for _, keyword := range []string{"$id", "$anchor", "$dynamicRef", "$vocabulary", "pattern", "patternProperties", "format", "multipleOf", "const", "uniqueItems", "prefixItems", "contains", "minContains", "maxContains", "allOf", "anyOf", "oneOf", "not", "if", "then", "else", "dependentSchemas", "dependentRequired", "unevaluatedProperties", "unevaluatedItems", "propertyNames", "nullable", "minLenght"} {
+	for _, keyword := range []string{"$id", "$anchor", "$dynamicRef", "$vocabulary", "pattern", "patternProperties", "format", "multipleOf", "uniqueItems", "prefixItems", "contains", "minContains", "maxContains", "allOf", "anyOf", "oneOf", "not", "if", "then", "else", "dependentSchemas", "dependentRequired", "unevaluatedProperties", "unevaluatedItems", "propertyNames", "nullable", "minLenght"} {
 		for _, raw := range []string{fmt.Sprintf(`{%q:false}`, keyword), fmt.Sprintf(`{"items":{%q:false}}`, keyword)} {
 			if _, err := Compile([]byte(raw)); err == nil || !strings.Contains(err.Error(), keyword) {
 				t.Errorf("unsupported assertion not rejected: %s: %v", raw, err)
@@ -153,6 +158,13 @@ func TestSchemaPathsOrderAndLimits(t *testing.T) {
 	got := assertJSONModes(t, s, body, false)
 	if !slices.Equal(got, want) {
 		t.Fatalf("got %v; want %v", got, want)
+	}
+	// A container const reads the value again; member paths stay exact.
+	s2 := mustCompile(t, `{"properties":{"a":{"$ref":"#/$defs/a","const":{"x":"y"},"enum":[1,{"x":"y"}],"properties":{"x":{"type":"string"}}}},"$defs":{"a":{"required":["z"]}}}`)
+	got2 := assertJSONModes(t, s2, []byte(`{"a":{"x":2}}`), false)
+	want2 := []Issue{{"/a/z", "required"}, {"/a", "const"}, {"/a", "enum"}, {"/a/x", "type"}}
+	if !slices.Equal(got2, want2) {
+		t.Fatalf("got %v; want %v", got2, want2)
 	}
 	// A syntax issue uses the parser's pointer and preserves the caller prefix.
 	issues := assertJSONModes(t, s, []byte(`{"a/b~":["x","\ud800"]}`), false)
@@ -267,7 +279,7 @@ func FuzzCompile(f *testing.F) {
 	f.Add([]byte(referenceFixture))
 	f.Add([]byte(`{"$ref":"#"}`))
 	f.Add([]byte(`{"$defs":{"n":{"type":"integer"}},"$ref":"#/$defs/n"}`))
-	for _, raw := range []string{`true`, `{"type":"integer","minimum":0.1}`, `{"enum":[true,1,"x",null]}`, `{"required":[null]}`, `{"properties":{"x":false}}`} {
+	for _, raw := range []string{`true`, `{"type":"integer","minimum":0.1}`, `{"enum":[true,1,"x",null]}`, `{"const":{"x":[1]},"enum":[{"x":[1.0]},[]]}`, `{"required":[null]}`, `{"properties":{"x":false}}`} {
 		f.Add([]byte(raw))
 	}
 	f.Fuzz(func(t *testing.T, raw []byte) {
