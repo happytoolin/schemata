@@ -119,10 +119,10 @@ type CompileOptions struct {
 	// Loader returns the schema document at uri, an absolute URI without a
 	// fragment. Compile calls it for a reference to a URI that no $id in the
 	// compiled documents defines, and for a custom $schema, at most once for
-	// each URI. It never calls it for the 2020-12 meta-schemas, because Velo
-	// embeds them. The document can refer to more documents. A nil Loader
-	// makes such a reference a compile error. Velo itself never reads files or
-	// uses the network. See docs/json-schema.md.
+	// each URI. It never calls it for the meta-schemas of the supported
+	// drafts, because Velo embeds them. The document can refer to more
+	// documents. A nil Loader makes such a reference a compile error. Velo
+	// itself never reads files or uses the network. See docs/json-schema.md.
 	Loader func(uri string) ([]byte, error)
 
 	// IgnoreUnknown makes Compile ignore unknown keywords and unknown format

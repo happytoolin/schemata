@@ -258,6 +258,9 @@ func TestRemoteReferenceErrors(t *testing.T) {
 }
 
 func TestRemoteReferenceAllocations(t *testing.T) {
+	if raceEnabled {
+		t.Skip("the race detector changes allocation counts")
+	}
 	local := mustCompile(t, `{"$defs":{"n":{"type":"integer","minimum":1}},"type":"array","items":{"$ref":"#/$defs/n"}}`)
 	l := newTestLoader(map[string]string{"http://example.com/n.json": `{"type":"integer","minimum":1}`})
 	remote := l.compile(t, `{"type":"array","items":{"$ref":"http://example.com/n.json"}}`)
