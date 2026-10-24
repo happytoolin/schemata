@@ -98,6 +98,27 @@ func TestArraysJSON(t *testing.T) {
 	}
 }
 
+func TestDynamic(t *testing.T) {
+	model := Dynamic{Payload: 0, Tags: []any{"a", 1, int64(1)}, Labels: map[string]any{"a": "x", "b": true}}
+	assertDurationModes(t, &model, nil)
+
+	model = Dynamic{Mode: "retry", Tags: []any{"a", nil, "a"}, Labels: map[string]any{"a": []any{}}}
+	assertDurationModes(t, &model, []velo.Issue{
+		{Path: "/payload", Rule: "required"}, {Path: "/retry", Rule: "required_if"},
+		{Path: "/tags", Rule: "unique"}, {Path: "/tags/1", Rule: "required"}, {Path: "/labels", Rule: "unique"},
+	})
+}
+
+func TestDynamicJSON(t *testing.T) {
+	var model Dynamic
+	if err := model.DecodeJSON([]byte(`{"payload":{"a":[1]},"tags":["a",1,true],"labels":{"a":"x"}}`)); err != nil || !model.Check() {
+		t.Fatal("any JSON decode", model, err)
+	}
+	if err := model.DecodeJSON([]byte(`{"payload":null,"tags":[1,1]}`)); err != nil || model.Validate() == nil {
+		t.Fatal("null payload or duplicate tags accepted", model, err)
+	}
+}
+
 func TestEmbedded(t *testing.T) {
 	model := Embedded{Entity: Entity{ID: "a1", Version: 1}, Title: "t", Next: 2}
 	assertDurationModes(t, &model, nil)

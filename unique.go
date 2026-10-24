@@ -157,3 +157,35 @@ func UniqueMapPointers[K, V comparable](values map[K]*V) bool {
 	}
 	return true
 }
+
+// UniqueAny compares dynamic values with ==, as go-playground compares the
+// elements of a slice of interface values. A value whose type Go cannot
+// compare, such as a slice, fails the rule. go-playground panics on it.
+func UniqueAny(values []any) bool {
+	for _, value := range values {
+		if !hashable(value) {
+			return false
+		}
+	}
+	return Unique(values)
+}
+
+// UniqueMapAny compares dynamic map values with ==. A value whose type Go
+// cannot compare fails the rule.
+func UniqueMapAny[K comparable](values map[K]any) bool {
+	for value := range maps.Values(values) {
+		if !hashable(value) {
+			return false
+		}
+	}
+	return UniqueMapValues(values)
+}
+
+// hashable reports whether a map can use value as a key. A lookup in a nil
+// map checks the key type and panics for a type that Go cannot compare.
+func hashable(value any) (ok bool) {
+	defer func() { ok = recover() == nil }()
+	var probe map[any]struct{}
+	_ = probe[value]
+	return true
+}

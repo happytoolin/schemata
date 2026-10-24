@@ -64,9 +64,11 @@ func mapUnique(t *ast.MapType, expr string) (string, error) {
 	value, fn := t.Value, "UniqueMapValues"
 	if pointer, ok := value.(*ast.StarExpr); ok {
 		value, fn = pointer.X, "UniqueMapPointers"
+	} else if kind(value) == "any" {
+		return "velo.UniqueMapAny(" + expr + ")", nil
 	}
 	if !scalarKind(kind(value)) || kind(value) == "time.Time" {
-		return "", fmt.Errorf("unique requires scalar or scalar-pointer map values")
+		return "", fmt.Errorf("unique requires scalar, scalar-pointer, or any map values")
 	}
 	return "velo." + fn + "(" + expr + ")", nil
 }

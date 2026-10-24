@@ -32,7 +32,7 @@ func (g *generator) omissionCondition(rule string, typ ast.Expr, kind, expr, poi
 		}
 		return expr + " != nil", nil
 	}
-	if kind == "pointer" {
+	if kind == "pointer" || kind == "any" {
 		if rule == "omitzero" {
 			return "", fmt.Errorf("omitzero is not supported on struct pointers")
 		}

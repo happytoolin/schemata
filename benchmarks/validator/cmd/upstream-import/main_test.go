@@ -250,7 +250,7 @@ func TestCapturedLegacyRequired(t *testing.T) {
 
 func TestCapturedMapStorage(t *testing.T) {
 	key := capturedNode{Kind: "string", Literal: `""`}
-	element := capturedNode{Kind: "interface", Type: "interface {}", Reason: "nil interface"}
+	element := capturedNode{Kind: "interface", Type: "interface {}", Nil: true}
 	node := capturedNode{Kind: "map", Key: &key, Element: &element, Entries: []capturedEntry{
 		{Key: capturedNode{Kind: "string", Literal: `"text"`}, Value: capturedNode{Kind: "string", Literal: `"value"`}},
 		{Key: capturedNode{Kind: "string", Literal: `"number"`}, Value: capturedNode{Kind: "int", Literal: "1"}},
@@ -260,11 +260,19 @@ func TestCapturedMapStorage(t *testing.T) {
 	if r := i.data.Records[0]; !r.Imported || !r.Maps || r.Kind != "map[string]any" {
 		t.Fatalf("opaque map storage lost types: %#v", r)
 	}
-	for _, tag := range []string{"dive,required", "unique"} {
+	for tag, imported := range map[string]bool{"dive,required": true, "unique": true, "dive,min=1": false, "dive,omitzero": false} {
 		i = &importer{models: map[string]string{}}
 		i.addCaptured(capturedCall{Method: "Var", Tag: tag, Value: node})
-		if r := i.data.Records[0]; r.Imported || r.Reason == "" {
-			t.Fatalf("dynamic assertion was skipped: %#v", r)
+		if r := i.data.Records[0]; r.Imported != imported || !imported && r.Reason == "" {
+			t.Fatalf("dynamic assertion %s: %#v", tag, r)
+		}
+	}
+	for _, value := range []capturedNode{
+		{Kind: "interface", Type: "error", Nil: true, Reason: "nil interface"},
+		{Kind: "interface", Type: "interface {}"},
+	} {
+		if _, err := (&captureBuilder{types: map[string]string{}}).render(value); err == nil {
+			t.Fatalf("unsupported interface value accepted: %#v", value)
 		}
 	}
 	element = capturedNode{Kind: "int", Literal: "0"}

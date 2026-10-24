@@ -72,3 +72,15 @@ type PointerCollections struct {
 	Scores *map[string]int `json:"scores" velo:"omitempty,min=1,dive,min=1" validate:"omitempty,min=1,dive,min=1"`
 	Grid   *[2]int         `json:"grid" velo:"omitempty,dive,max=9" validate:"omitempty,dive,max=9"`
 }
+
+// AnyValues holds any values with presence rules.
+type AnyValues struct {
+	Mode    string         `json:"mode"`
+	Payload any            `json:"payload" velo:"required" validate:"required"`
+	Retry   any            `json:"retry" velo:"required_if=Mode retry" validate:"required_if=Mode retry"`
+	Unset   any            `json:"unset" velo:"isdefault" validate:"isdefault"`
+	Note    any            `json:"note" velo:"omitempty,excluded_with=Mode" validate:"omitempty,excluded_with=Mode"`
+	Tags    []any          `json:"tags" velo:"unique,dive,required" validate:"unique,dive,required"`
+	Labels  map[string]any `json:"labels" velo:"omitempty,unique,dive,required" validate:"omitempty,unique,dive,required"`
+	Pair    [2]any         `json:"pair" velo:"required" validate:"required"`
+}

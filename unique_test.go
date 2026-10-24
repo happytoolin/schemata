@@ -76,3 +76,34 @@ func TestMapPointerUniquenessSizes(t *testing.T) {
 		t.Fatal("pointed-to NaNs compare unequal")
 	}
 }
+
+func TestAnyUniqueness(t *testing.T) {
+	for _, values := range [][]any{nil, {}, {nil}, {"a", "b"}, {1, "1"}, {1, int64(1)}, {math.NaN(), math.NaN()}, {new(1), new(1)}} {
+		if !UniqueAny(values) {
+			t.Fatal("distinct values rejected", values)
+		}
+		entries := map[int]any{}
+		for i, value := range values {
+			entries[i] = value
+		}
+		if !UniqueMapAny(entries) {
+			t.Fatal("distinct map values rejected", entries)
+		}
+	}
+	for _, values := range [][]any{{nil, nil}, {"a", "a"}, {1, "a", 1}, {[]int{1}}, {"a", map[string]any{}}, {struct{ A []int }{}}} {
+		if UniqueAny(values) {
+			t.Fatal("duplicate or incomparable values accepted", values)
+		}
+		entries := map[string]any{}
+		for i, value := range values {
+			entries[string(rune('a'+i))] = value
+		}
+		if UniqueMapAny(entries) {
+			t.Fatal("duplicate or incomparable map values accepted", entries)
+		}
+	}
+	values := []any{"a", 1, true}
+	if allocs := testing.AllocsPerRun(100, func() { UniqueAny(values) }); allocs != 0 {
+		t.Fatalf("UniqueAny allocates %.0f times", allocs)
+	}
+}

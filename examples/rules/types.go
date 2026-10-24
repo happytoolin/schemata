@@ -60,6 +60,17 @@ type Arrays struct {
 	Label  string    `json:"label" velo:"required_with=Codes"`
 }
 
+// Dynamic shows rules on any values. They check only whether a value is nil.
+// unique compares dynamic values with ==, and a value that Go cannot compare
+// fails it.
+type Dynamic struct {
+	Mode    string         `json:"mode"`
+	Payload any            `json:"payload" velo:"required" validate:"required"`
+	Retry   any            `json:"retry" velo:"required_if=Mode retry" validate:"required_if=Mode retry"`
+	Tags    []any          `json:"tags" velo:"unique,dive,required" validate:"unique,dive,required"`
+	Labels  map[string]any `json:"labels" velo:"omitempty,unique" validate:"omitempty,unique"`
+}
+
 // Entity holds fields that many requests share.
 type Entity struct {
 	ID      string `json:"id" velo:"required,max=8" validate:"required,max=8"`

@@ -126,9 +126,18 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 			return err
 		}
 	}
-	if !scalar && k != "slice" && k != "array" && k != "map" && k != "pointer" {
+	if !scalar && k != "slice" && k != "array" && k != "map" && k != "pointer" && k != "any" {
 		if _, ok := g.models[k]; !ok {
 			return fmt.Errorf("unsupported field type %s", k)
+		}
+	}
+	if k == "any" {
+		// Other rules depend on the dynamic type, which only reflection can
+		// read. go-playground also visits a struct inside the value.
+		for _, r := range rules {
+			if !presenceRule(r) {
+				return fmt.Errorf("%s needs a concrete type; any supports only presence rules", r.name)
+			}
 		}
 	}
 	before, after := rules, []rule(nil)
@@ -250,7 +259,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 		return fmt.Errorf("min exceeds max")
 	}
 	flushIntegerChecks()
-	if len(nestedGuards) > 0 && !scalar {
+	if len(nestedGuards) > 0 && !scalar && k != "any" {
 		g.line("if %s {", strings.Join(nestedGuards, " && "))
 		guards++
 	}
@@ -300,9 +309,15 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 	case *ast.MapType:
 		return g.walkMap(t, expr, path, after, dived, parent, parentExpr, stack)
 	case *ast.Ident:
-		if !scalar {
+		if !scalar && k != "any" {
 			return g.walkStruct(t.Name, expr, false, path, stack)
 		}
 	}
 	return nil
+}
+
+// presenceRule reports whether a rule checks only whether a value is nil.
+// omitzero also checks the zero value that an any value holds.
+func presenceRule(r rule) bool {
+	return r.name == "required" || r.name == "isdefault" || r.name == "omitempty" || r.name == "omitnil" || conditionalRule(r.name)
 }

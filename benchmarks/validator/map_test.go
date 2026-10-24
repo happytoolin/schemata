@@ -28,7 +28,7 @@ func mapIssueLocations(c upstream.Case) map[string]mapIssueLocation {
 		if _, exists := locations[namespace]; !exists {
 			locations[namespace] = mapIssueLocation{path, len(locations)}
 		}
-		for value.Kind() == reflect.Pointer {
+		for value.Kind() == reflect.Pointer || value.Kind() == reflect.Interface {
 			if value.IsNil() {
 				return
 			}

@@ -35,11 +35,13 @@ func (c *ruleContext) unique(g *generator, r rule) (string, error) {
 	ek := kind(element)
 	_, model := g.models[ek]
 	switch {
+	case ek == "any" && !pointer:
+		return "velo.UniqueAny(" + values + ")", nil
 	case model && !g.comparable(element):
 		// go-playground panics when it hashes such an element.
 		return "", fmt.Errorf("unique needs struct elements that Go can compare")
 	case !model && ek != "string" && !integerKind(ek) && ek != "float64" && ek != "bool":
-		return "", fmt.Errorf("unique supports slices or arrays of strings, numbers, bools, or structs, or pointers to them")
+		return "", fmt.Errorf("unique supports slices or arrays of strings, numbers, bools, any values, or structs, or pointers to them")
 	case pointer:
 		return "velo.UniquePointers(" + values + ")", nil
 	}

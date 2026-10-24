@@ -59,7 +59,7 @@ func TestMapGenerationErrors(t *testing.T) {
 			t.Fatalf("unsupported map type accepted: %s", field)
 		}
 	}
-	for _, tag := range []string{"dive,required", "unique"} {
+	for _, tag := range []string{"dive,min=1", "dive,omitzero"} {
 		if _, err := generate([]byte("package fixture; type Input struct { Values map[string]any `velo:\""+tag+"\"` }"), nil, "velo"); err == nil {
 			t.Fatalf("dynamic map value validation accepted: %s", tag)
 		}

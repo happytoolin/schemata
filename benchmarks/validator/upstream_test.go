@@ -69,6 +69,10 @@ var legacyValidate = func() *playground.Validate {
 }()
 
 var upstreamDifferences = map[string]contractDifference{
+	"TestInterfaceErrValidation:3441:run-1":                              {true, "Velo does not visit a struct inside an any value; go-playground checks its tags."},
+	"TestInterfaceErrValidation:3441:run-2":                              {true, "Velo does not visit a struct inside an any value; go-playground checks its tags."},
+	"TestMapDiveValidation:3563:run-1":                                   {true, "Velo does not visit a struct inside an any value; go-playground checks its tags."},
+	"TestMapDiveValidation:3563:run-2":                                   {true, "Velo does not visit a struct inside an any value; go-playground checks its tags."},
 	"TestEmail:9636:run-1":                                               {true, "Velo follows net/mail acceptance, which permits this domain spelling."},
 	"TestEmail:9660:run-1":                                               {true, "Velo accepts local email domains through net/mail."},
 	"TestEmail:9675:run-1":                                               {false, "Velo requires the parsed address to equal the input; net/mail rewrites this quoted local part."},
@@ -121,7 +125,11 @@ func upstreamIssues(dst []velo.Issue, c upstream.Case) []velo.Issue {
 	}
 	for _, failure := range failures {
 		namespace := failure.Namespace()
-		typ := reflect.TypeOf(c.Value)
+		// A nil any value has no type, so Kind reports Invalid.
+		var typ reflect.Type = reflect.TypeFor[any]()
+		if c.Value != nil {
+			typ = reflect.TypeOf(c.Value)
+		}
 		for typ.Kind() == reflect.Pointer {
 			typ = typ.Elem()
 		}
@@ -382,6 +390,10 @@ func coreCases() []coreCase {
 		{"pointer_collections/nil", &upstream.PointerCollections{}, false, "", false},
 		{"pointer_collections/invalid", &upstream.PointerCollections{Tags: &[]string{}, Scores: &map[string]int{"a": 0}, Grid: &[2]int{1, 10}}, false, "", false},
 		{"pointer_collections/elements", &upstream.PointerCollections{Tags: &[]string{"abcd", "b"}, Scores: &map[string]int{}}, false, "", false},
+		{"any/valid", &upstream.AnyValues{Payload: 0, Tags: []any{"a", 1, int64(1)}, Labels: map[string]any{"a": "x", "b": false}, Pair: [2]any{nil, ""}}, true, "", false},
+		{"any/nil", &upstream.AnyValues{}, false, "", false},
+		{"any/invalid", &upstream.AnyValues{Mode: "retry", Unset: 0, Note: "x", Tags: []any{"a", nil}, Labels: map[string]any{"a": nil}}, false, "", false},
+		{"any/duplicates", &upstream.AnyValues{Payload: "x", Tags: []any{1, 1}, Labels: map[string]any{"a": "x", "b": "x"}, Pair: [2]any{1}}, false, "", false},
 	}
 }
 
