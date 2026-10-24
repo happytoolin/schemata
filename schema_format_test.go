@@ -64,6 +64,13 @@ func TestSchemaFormatChecks(t *testing.T) {
 		{"email", "a@example..com", false},
 		{"email", `"a"b@example.com`, false},
 		{"email", "é@example.com", false},
+		{"hostname", "a-1.example", true},
+		{"hostname", "XN--BCHER-KVA.example", true},
+		{"hostname", "xn--4db.a1", true},
+		{"hostname", "xn--4db.1a", false},
+		{"hostname", "xn--bcher-kva-.example", false},
+		{"hostname", "bücher.example", false},
+		{"hostname", "example.", false},
 		{"ipv4", "192.0.2.1", true},
 		{"ipv4", "192.0.2.01", false},
 		{"ipv6", "::", true},
@@ -170,7 +177,6 @@ func TestSchemaFormatRules(t *testing.T) {
 
 func TestSchemaFormatCompileErrors(t *testing.T) {
 	for _, tc := range []struct{ schema, want string }{
-		{`{"format":"hostname"}`, `schema /format: format "hostname" cannot be asserted: IDNA2008 A-label checks need Unicode tables that Velo does not have`},
 		{`{"properties":{"a":{"format":"idn-hostname"}}}`, `schema /properties/a/format: format "idn-hostname" cannot be asserted: IDNA2008 checks need Unicode tables that Velo does not have`},
 		{`{"items":{"format":"idn-email"}}`, `schema /items/format: format "idn-email" cannot be asserted: IDNA2008 checks need Unicode tables that Velo does not have`},
 		{`{"format":"unknown"}`, `schema /format: unknown format "unknown"`},
@@ -204,6 +210,8 @@ func TestSchemaFormatAllocations(t *testing.T) {
 		{"duration", "P1Y2M3DT4H5M6S"},
 		{"email", `"a b"@[IPv6:::ffff:1.2.3.4]`},
 		{"email", "a.b@example.com"},
+		{"hostname", "xn--bcher-kva.xn--mgb8id.example"},
+		{"hostname", "XN--11B2EZCS70K.xn--o39a"},
 		{"ipv6", "1:2:3:4:5:6:1.2.3.4"},
 		{"iri", "http://user@é.example:80/a?#b"},
 		{"uri-template", "{+path}/here{?a,b*}"},
@@ -293,6 +301,12 @@ func FuzzFormatChecks(f *testing.F) {
 		if is["email"] && !ascii {
 			t.Fatalf("email %q has a non-ASCII character", s)
 		}
+		if is["hostname"] && (!ascii || !is["uri-reference"]) {
+			t.Fatalf("hostname %q is not an ASCII URI reference", s)
+		}
+		if ascii && (is["hostname"] != formatHostname(strings.ToUpper(s)) || is["hostname"] != formatHostname(strings.ToLower(s))) {
+			t.Fatalf("hostname %q differs from its upper-case or lower-case form", s)
+		}
 		addr, err := netip.ParseAddr(s)
 		if want := err == nil && addr.Is6() && addr.Zone() == ""; is["ipv6"] != want {
 			t.Fatalf("ipv6 %q: %v; netip %v", s, is["ipv6"], want)
@@ -318,7 +332,7 @@ func ExampleCompileOptions_Compile() {
 	}
 	fmt.Println(schema.ValidateJSON([]byte(`{"day":"2024-02-29"}`)))
 	fmt.Println(schema.ValidateJSON([]byte(`{"day":"2023-02-29"}`)))
-	_, err = CompileOptions{AssertFormat: true}.Compile([]byte(`{"format":"hostname"}`))
+	_, err = CompileOptions{AssertFormat: true}.Compile([]byte(`{"format":"unknown"}`))
 	fmt.Println(err != nil)
 	// Output:
 	// <nil>

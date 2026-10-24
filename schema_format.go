@@ -15,6 +15,7 @@ var schemaFormatChecks = map[string]func(string) bool{
 	"time":                  formatTime,
 	"duration":              formatDuration,
 	"email":                 formatEmail,
+	"hostname":              formatHostname,
 	"ipv4":                  IPv4,
 	"ipv6":                  func(s string) bool { return ipv6Text(s, false) },
 	"uri":                   func(s string) bool { scheme, ok := uriText(s, false); return ok && scheme },
@@ -30,7 +31,6 @@ var schemaFormatChecks = map[string]func(string) bool{
 
 // schemaFormatGaps explains each defined format that Velo cannot assert.
 var schemaFormatGaps = map[string]string{
-	"hostname":     "IDNA2008 A-label checks need Unicode tables that Velo does not have",
 	"idn-hostname": "IDNA2008 checks need Unicode tables that Velo does not have",
 	"idn-email":    "IDNA2008 checks need Unicode tables that Velo does not have",
 }
