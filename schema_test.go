@@ -114,14 +114,14 @@ func TestSchemaCompileRejects(t *testing.T) {
 		`{"patternProperties":[]}`, `{"patternProperties":{"a":null}}`, `{"patternProperties":{"(?<=a)":true}}`, `{"propertyNames":null}`,
 		`{"additionalProperties":{}}`, `{"additionalProperties":null}`, `{"items":[]}`, `{"items":{"format":"date"}}`,
 		`{"enum":null}`, `{"enum":{}}`, `{"const":1,"const":2}`,
-		`{"minimum":true}`, `{"maximum":"1"}`, `{"exclusiveMinimum":false}`, `{"minLength":-1}`, `{"maxItems":0.1}`, `{"minProperties":null}`, `{"multipleOf":0}`, `{"multipleOf":-1}`, `{"multipleOf":"1"}`, `{"multipleOf":0e5}`, `{"uniqueItems":1}`,
+		`{"minimum":true}`, `{"maximum":"1"}`, `{"exclusiveMinimum":false}`, `{"minLength":-1}`, `{"maxItems":0.1}`, `{"minProperties":null}`, `{"multipleOf":0}`, `{"multipleOf":-1}`, `{"multipleOf":"1"}`, `{"multipleOf":0e5}`, `{"uniqueItems":1}`, `{"prefixItems":[]}`, `{"prefixItems":{}}`, `{"contains":null}`, `{"minContains":-1}`, `{"maxContains":1.5}`,
 		`{"$schema":"http://json-schema.org/draft-07/schema#"}`, `{"title":null}`, `{"examples":{}}`, `{"readOnly":"yes"}`,
 	} {
 		if s, err := Compile([]byte(raw)); err == nil || s != nil {
 			t.Errorf("compiled invalid schema %q: %v", raw, s)
 		}
 	}
-	for _, keyword := range []string{"$id", "$anchor", "$dynamicRef", "$vocabulary", "format", "prefixItems", "contains", "minContains", "maxContains", "if", "then", "else", "dependentSchemas", "dependentRequired", "unevaluatedProperties", "unevaluatedItems", "nullable", "minLenght"} {
+	for _, keyword := range []string{"$id", "$anchor", "$dynamicRef", "$vocabulary", "format", "if", "then", "else", "dependentSchemas", "dependentRequired", "unevaluatedProperties", "unevaluatedItems", "nullable", "minLenght"} {
 		for _, raw := range []string{fmt.Sprintf(`{%q:false}`, keyword), fmt.Sprintf(`{"items":{%q:false}}`, keyword)} {
 			if _, err := Compile([]byte(raw)); err == nil || !strings.Contains(err.Error(), keyword) {
 				t.Errorf("unsupported assertion not rejected: %s: %v", raw, err)
@@ -239,6 +239,7 @@ func FuzzJSONSchema(f *testing.F) {
 		mustCompile(f, `{"type":"object","properties":{"a":{"type":"array","items":{"type":"integer","minimum":1}},"b":{"type":"string","minLength":1}},"required":["a"],"additionalProperties":false}`),
 		mustCompile(f, `{"propertyNames":{"pattern":"^[a-z]","maxLength":3},"properties":{"a1":{"items":{"maximum":1}}},"patternProperties":{"^a":{"type":"array"},"[0-9]$":{"items":{"type":"integer"}},"^B":{"$ref":"#"},"":{"not":{"type":"null"}}},"additionalProperties":false,"items":{"pattern":"^\\p{Lu}\\d?$"}}`),
 		mustCompile(f, `{"uniqueItems":true,"items":{"uniqueItems":true,"multipleOf":0.5,"items":{"$ref":"#"}},"properties":{"a":{"uniqueItems":true,"multipleOf":3}}}`),
+		mustCompile(f, `{"prefixItems":[{"type":"integer"},{"contains":{"type":"string"},"maxContains":1}],"items":{"$ref":"#"},"contains":{"minimum":1},"minContains":2,"properties":{"a":{"contains":{"const":null}}}}`),
 	}
 	anySchema := mustCompile(f, `true`)
 	f.Fuzz(func(t *testing.T, body []byte) {

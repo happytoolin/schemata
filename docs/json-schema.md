@@ -17,7 +17,10 @@ Velo supports the following subset of JSON Schema 2020-12. Unsupported keywords 
 | `propertyNames` | One schema. Each member name, as a JSON string, must satisfy it. |
 | `required` | Unique property names. Tests presence, including properties with null, false, zero, or empty values. |
 | `additionalProperties` | Boolean only. `false` closes the object to names declared in `properties` or matched by a `patternProperties` pattern. Defaults to `true`. |
-| `items` | One schema for every array element. Boolean schemas are allowed. |
+| `prefixItems` | A nonempty array of schemas. The item at index i must satisfy schema i. |
+| `items` | One schema for every array item after the `prefixItems` schemas, or for every item when `prefixItems` is absent. Boolean schemas are allowed. `false` with `prefixItems` limits the array length. |
+| `contains` | One schema. At least one item must satisfy it. `minContains` and `maxContains` change the required count. |
+| `minContains`, `maxContains` | Bounds on the number of items that satisfy `contains`. They have no effect without `contains`. `minContains: 0` accepts an array with no matching item. |
 | `minimum`, `maximum` | Inclusive exact numeric bounds. |
 | `exclusiveMinimum`, `exclusiveMaximum` | Exclusive exact numeric bounds. Values must be numbers. |
 | `multipleOf` | A positive number. A number must be an integer multiple of it. The division is exact, so `0.0075` is a multiple of `0.0001`, and `1e308` is not a multiple of `0.123456789`. |
@@ -37,7 +40,7 @@ Length and count bounds must be nonnegative mathematical integers. Decimal spell
 
 The compiler accepts these annotations: `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, and `writeOnly`. They do not change acceptance. `$schema`, when present, must be `https://json-schema.org/draft/2020-12/schema`.
 
-**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$id`, `$anchor`, `$dynamicRef`, conditional rules, `format`, tuple arrays, and unevaluated-member rules. Schema-valued `additionalProperties` also causes a compile error. Unsupported assertions are rejected even below `items` or an optional property. The native format predicates have different contracts and are not substituted for JSON Schema formats.
+**Every other keyword causes a compile error**, including unknown extension names and misspelled keywords. This includes `$id`, `$anchor`, `$dynamicRef`, conditional rules, `format`, and unevaluated-member rules. Schema-valued `additionalProperties` also causes a compile error. Unsupported assertions are rejected even below `items` or an optional property. The native format predicates have different contracts and are not substituted for JSON Schema formats.
 
 ## Local references
 
@@ -100,9 +103,9 @@ The traversal order is fixed:
 
 1. Apply `$ref`, if present, then check the sibling boolean schema or `type`. A type failure stops the remaining rules within that schema. Reference siblings remain independent.
 2. Check `const`, then `enum`, then scalar bounds, `multipleOf`, and `pattern` in keyword name order. A `const` or `enum` failure does not stop the remaining rules. When a `const` or `enum` has an object or array alternative, validation reads an object or array value again for the comparison.
-3. Visit object members in input order, or array items in index order. For each member, a name that fails `propertyNames` reports `propertyNames` at the member path. Then a member of a closed object with no `properties` name and no matching pattern reports `additionalProperties` at the member path. Then the member value is checked against its `properties` schema, then against each matching `patternProperties` schema in byte order of the pattern. When more than one of these schemas applies, validation reads the member value again for each schema.
+3. Visit object members in input order, or array items in index order. An item gets its `prefixItems` schema, or else the `items` schema. For each member, a name that fails `propertyNames` reports `propertyNames` at the member path. Then a member of a closed object with no `properties` name and no matching pattern reports `additionalProperties` at the member path. Then the member value is checked against its `properties` schema, then against each matching `patternProperties` schema in byte order of the pattern. When more than one of these schemas applies, validation reads the member value again for each schema.
 4. Report missing properties in `required` array order, at the missing member path.
-5. Check container bounds in keyword name order, then `uniqueItems`. When `uniqueItems` is true, validation reads an array value again for the comparison.
+5. Check container bounds in keyword name order. Then check the `contains` count: `contains` when no item matches and `minContains` is absent, then `maxContains`, then `minContains`. Then check `uniqueItems`. Each reports one issue at the array path. When `contains` is present, validation reads each item again to test it. When `uniqueItems` is true, validation reads an array value again for the comparison.
 6. Apply the `allOf` schemas in array order. Their issues appear unchanged.
 7. Check `anyOf`, then `not`, then `oneOf`. Each reports one issue with its keyword at the value path: `anyOf` when no schema passes, `not` when its schema passes, and `oneOf` when the number of passing schemas is not one. Their schemas add no issues of their own.
 
@@ -122,7 +125,7 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `anyOf.json` | 18 | 18 | 0 |
 | `boolean_schema.json` | 18 | 18 | 0 |
 | `const.json` | 54 | 54 | 0 |
-| `contains.json` | 21 | 0 | 21 |
+| `contains.json` | 21 | 19 | 2 |
 | `content.json` | 18 | 0 | 18 |
 | `default.json` | 7 | 7 | 0 |
 | `defs.json` | 2 | 0 | 2 |
@@ -135,13 +138,13 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `format.json` | 133 | 0 | 133 |
 | `if-then-else.json` | 30 | 0 | 30 |
 | `infinite-loop-detection.json` | 2 | 0 | 2 |
-| `items.json` | 29 | 12 | 17 |
-| `maxContains.json` | 14 | 0 | 14 |
+| `items.json` | 29 | 29 | 0 |
+| `maxContains.json` | 14 | 14 | 0 |
 | `maxItems.json` | 6 | 6 | 0 |
 | `maxLength.json` | 7 | 7 | 0 |
 | `maxProperties.json` | 10 | 10 | 0 |
 | `maximum.json` | 8 | 8 | 0 |
-| `minContains.json` | 28 | 0 | 28 |
+| `minContains.json` | 28 | 28 | 0 |
 | `minItems.json` | 6 | 6 | 0 |
 | `minLength.json` | 7 | 7 | 0 |
 | `minProperties.json` | 10 | 10 | 0 |
@@ -151,15 +154,15 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `oneOf.json` | 27 | 27 | 0 |
 | `pattern.json` | 12 | 12 | 0 |
 | `patternProperties.json` | 26 | 26 | 0 |
-| `prefixItems.json` | 11 | 0 | 11 |
+| `prefixItems.json` | 11 | 11 | 0 |
 | `properties.json` | 28 | 20 | 8 |
 | `propertyNames.json` | 22 | 22 | 0 |
-| `ref.json` | 79 | 30 | 49 |
+| `ref.json` | 79 | 32 | 47 |
 | `refRemote.json` | 31 | 0 | 31 |
 | `required.json` | 18 | 18 | 0 |
 | `type.json` | 80 | 80 | 0 |
 | `unevaluatedItems.json` | 71 | 0 | 71 |
 | `unevaluatedProperties.json` | 129 | 0 | 129 |
-| `uniqueItems.json` | 69 | 43 | 26 |
+| `uniqueItems.json` | 69 | 69 | 0 |
 | `vocabulary.json` | 5 | 0 | 5 |
-| **Total** | 1302 | 601 | 701 |
+| **Total** | 1302 | 718 | 584 |
