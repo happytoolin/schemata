@@ -14,7 +14,9 @@ import (
 // ECMA-262 dialect with the u flag. compileECMA translates each construct to an
 // RE2 form with the same meaning, and returns an error for a construct that is
 // not valid ECMA-262 or that RE2 cannot express, such as a lookaround or a
-// backreference.
+// backreference. The flags of a modifier group change the translation: Go
+// regexp folds case as ECMA-262 does with the u flag, and the translation
+// handles the m and s flags itself.
 func compileECMA(pattern string) (*regexp.Regexp, error) {
 	var out strings.Builder
 	p := ecmaParser{src: pattern, out: &out}
@@ -47,9 +49,17 @@ type ecmaSpan struct{ start, end int }
 // ecmaFrame is an open group.
 type ecmaFrame struct {
 	lookaround bool
-	nameStart  int // The number of names when the group opened.
-	altStart   int // The number of names when the current alternative started.
+	flags      uint8 // The modifier flags inside the group.
+	nameStart  int   // The number of names when the group opened.
+	altStart   int   // The number of names when the current alternative started.
 }
+
+// Modifier flags, in the bit order of "ims".
+const (
+	ecmaIgnoreCase uint8 = 1 << iota
+	ecmaMultiline
+	ecmaDotAll
+)
 
 // ecmaParser reads the Pattern grammar of ECMA-262 2025 with the u flag. It
 // reads the source left to right with an explicit group stack, so the work is
@@ -99,13 +109,15 @@ func (s *ecmaStack[T]) at(i int) *T {
 	return &s.more[i-len(s.first)]
 }
 
-// ECMA-262 WhiteSpace and LineTerminator code points, which \s matches.
+// ECMA-262 WhiteSpace and LineTerminator code points, which \s matches, and
+// the other code points as a class body.
 const (
-	ecmaSpace    = `\t\n\x{b}\f\r \x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}`
-	ecmaNotSpace = "[^" + ecmaSpace + "]"
+	ecmaSpace      = `\t\n\x{b}\f\r \x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}`
+	ecmaNotSpace   = "[^" + ecmaSpace + "]"
+	ecmaOtherSpace = `\x{0}-\x{8}\x{e}-\x{1f}\x{21}-\x{9f}\x{a1}-\x{167f}\x{1681}-\x{1fff}\x{200b}-\x{2027}\x{202a}-\x{202e}\x{2030}-\x{205e}\x{2060}-\x{2fff}\x{3001}-\x{fefe}\x{ff00}-\x{10ffff}`
 )
 
-const ecmaUnsupportedGroup = "lookaround assertions and group modifiers are not supported"
+const ecmaUnsupportedGroup = "lookaround assertions are not supported"
 
 func (p *ecmaParser) peek(offset int) rune {
 	if p.i+offset < len(p.src) {
@@ -124,6 +136,11 @@ func (p *ecmaParser) unsupport(message string) {
 	if p.out != nil && p.unsupported == "" {
 		p.unsupported = message
 	}
+}
+
+// flags returns the modifier flags of the innermost group.
+func (p *ecmaParser) flags() uint8 {
+	return p.frames.at(p.frames.n - 1).flags
 }
 
 func (p *ecmaParser) parse() error {
@@ -151,11 +168,20 @@ func (p *ecmaParser) parse() error {
 			p.frames.n--
 			p.write(")")
 		case '^', '$':
+			// With the m flag, ^ and $ also match at \r, U+2028, and U+2029.
+			if p.flags()&ecmaMultiline != 0 {
+				p.unsupport("^ and $ with the m flag are not supported")
+			}
 			p.i++
 			p.write(p.src[p.i-1 : p.i])
 			quantifiable = false
 		case '\\':
 			if b := p.peek(1); b == 'b' || b == 'B' {
+				// With the i flag, \b also treats U+017F and U+212A as word
+				// characters.
+				if p.flags()&ecmaIgnoreCase != 0 {
+					p.unsupport(`\b and \B with the i flag are not supported`)
+				}
 				p.i += 2
 				p.write(p.src[p.i-2 : p.i])
 				quantifiable = false
@@ -177,7 +203,11 @@ func (p *ecmaParser) parse() error {
 			}
 		case '.':
 			p.i++
-			p.write(`[^\n\r\x{2028}\x{2029}]`)
+			if p.flags()&ecmaDotAll != 0 {
+				p.write(`[\x{0}-\x{10ffff}]`)
+			} else {
+				p.write(`[^\n\r\x{2028}\x{2029}]`)
+			}
 		case '*', '+', '?', '{':
 			return ecmaError("nothing to repeat")
 		case '}', ']':
@@ -209,6 +239,7 @@ func (p *ecmaParser) parse() error {
 func (p *ecmaParser) group() error {
 	p.i++
 	lookaround := false
+	flags := p.flags()
 	switch {
 	case p.peek(0) != '?':
 		p.groups++
@@ -238,45 +269,58 @@ func (p *ecmaParser) group() error {
 		p.write("(?:")
 	default:
 		p.i++
-		if err := p.modifiers(); err != nil {
+		add, remove, err := p.modifiers()
+		if err != nil {
 			return err
 		}
-		p.unsupport(ecmaUnsupportedGroup)
+		outer := flags
+		flags = (flags | add) &^ remove
+		// Go regexp folds case as ECMA-262 does with the u flag, so only the
+		// i flag needs an RE2 flag.
+		switch {
+		case flags&ecmaIgnoreCase > outer&ecmaIgnoreCase:
+			p.write("(?i:")
+		case flags&ecmaIgnoreCase < outer&ecmaIgnoreCase:
+			p.write("(?-i:")
+		default:
+			p.write("(?:")
+		}
 	}
 	if p.frames.n > 1000 {
 		p.unsupport("groups nest deeper than 1000")
 	}
-	p.frames.push(ecmaFrame{lookaround: lookaround, nameStart: p.names.n, altStart: p.names.n})
+	p.frames.push(ecmaFrame{lookaround: lookaround, flags: flags, nameStart: p.names.n, altStart: p.names.n})
 	return nil
 }
 
-// modifiers reads the flags of a modifier group, such as "i-m:" in "(?i-m:a)".
-// Each of i, m, and s can occur once. At least one flag is required.
-func (p *ecmaParser) modifiers() error {
-	var seen [2]byte
+// modifiers reads the flags of a modifier group, such as "i-m:" in "(?i-m:a)",
+// and returns the flags to add and to remove. Each of i, m, and s can occur
+// once. At least one flag is required.
+func (p *ecmaParser) modifiers() (add, remove uint8, err error) {
+	var seen [2]uint8
 	list := 0
 	for {
 		c := p.peek(0)
 		switch c {
 		case 'i', 'm', 's':
-			bit := byte(1) << strings.IndexByte("ims", byte(c))
+			bit := uint8(1) << strings.IndexByte("ims", byte(c))
 			if (seen[0]|seen[1])&bit != 0 {
-				return ecmaError("repeated modifier")
+				return 0, 0, ecmaError("repeated modifier")
 			}
 			seen[list] |= bit
 		case '-':
 			if list == 1 {
-				return ecmaError("invalid group")
+				return 0, 0, ecmaError("invalid group")
 			}
 			list = 1
 		case ':':
 			if seen[0]|seen[1] == 0 {
-				return ecmaError("invalid group")
+				return 0, 0, ecmaError("invalid group")
 			}
 			p.i++
-			return nil
+			return seen[0], seen[1], nil
 		default:
-			return ecmaError("invalid group")
+			return 0, 0, ecmaError("invalid group")
 		}
 		p.i++
 	}
@@ -554,7 +598,7 @@ func (p *ecmaParser) escape(inClass bool) (isSet bool, set string, cp rune, err 
 		return true, "[" + ecmaSpace + "]", 0, nil
 	case 'S':
 		if inClass {
-			p.unsupport(`\S in a class is not supported`)
+			return true, ecmaOtherSpace, 0, nil
 		}
 		return true, ecmaNotSpace, 0, nil
 	case 'f':
@@ -646,18 +690,15 @@ func (p *ecmaParser) unicodeEscape() (bool, string, rune, error) {
 	return p.scalar(rune(v))
 }
 
-// scalar returns one code point. A lone surrogate is valid ECMA-262, but
-// instance strings never hold one, and RE2 cannot match one.
+// scalar returns one code point. A lone surrogate is valid ECMA-262. Instance
+// strings never hold one, and an RE2 surrogate never matches valid UTF-8, so
+// the translation keeps it.
 func (p *ecmaParser) scalar(v rune) (bool, string, rune, error) {
-	if utf16.IsSurrogate(v) {
-		p.unsupport("lone surrogate escape")
-	}
 	return false, "", v, nil
 }
 
 // property reads the {...} of \p{...} or \P{...}: a general category, a script
-// or script extension, or a binary property of ECMA-262 table 68. The
-// translation supports a general category, a script, Any, and ASCII.
+// or script extension, or a binary property of ECMA-262 table 68.
 func (p *ecmaParser) property(negate, inClass bool) (bool, string, rune, error) {
 	if p.peek(0) != '{' {
 		return false, "", 0, ecmaError(`invalid \p escape`)
@@ -675,59 +716,47 @@ func (p *ecmaParser) property(negate, inClass bool) (bool, string, rune, error) 
 	if hasValue && !(ecmaPropertyWord(name, false) && ecmaPropertyWord(value, true)) || !hasValue && !ecmaPropertyWord(body, true) {
 		return false, "", 0, ecmaError(`invalid \p escape`)
 	}
-	category, script := "", ""
+	// Go regexp knows each general category, and each script with code
+	// points, by name. Named is "-" for another script value.
+	named := ""
 	if hasValue {
-		switch ecmaNonbinaryProperty(name) {
+		switch property := ecmaNonbinaryProperty(name); property {
 		case "General_Category":
-			category = ecmaGeneralCategory(value)
-		case "Script":
-			script = ecmaScript(value)
-		case "Script_Extensions":
-			if ecmaScript(value) != "" {
-				p.unsupport(`unsupported property \p{` + body + `}`)
-				return true, "", 0, nil
+			named = ecmaGeneralCategory(value)
+		case "Script", "Script_Extensions":
+			if script := ecmaScript(value); script == "" {
+				break
+			} else if property == "Script" && unicode.Scripts[script] != nil {
+				named = script
+			} else {
+				named = "-"
 			}
 		}
-		if category == "" && script == "" {
+		if named == "" {
 			return false, "", 0, ecmaError(`invalid \p escape`)
 		}
-	} else if category = ecmaGeneralCategory(body); category == "" && ecmaBinaryProperty(body) == "" {
+	} else if named = ecmaGeneralCategory(body); named == "" && ecmaBinaryProperty(body) == "" {
 		return false, "", 0, ecmaError(`invalid \p escape`)
 	}
 	if p.out == nil {
 		return true, "", 0, nil
 	}
-	set := ""
-	switch {
-	case category != "":
-		set = `\p{` + category + `}`
-	case script != "" && unicode.Scripts[script] != nil:
-		set = `\p{` + script + `}`
-	case body == "Any":
-		set = `\x{0}-\x{10ffff}`
-	case body == "ASCII":
-		set = `\x{0}-\x{7f}`
-	default:
-		p.unsupport(`unsupported property \p{` + body + `}`)
-		return true, "", 0, nil
-	}
-	if strings.HasPrefix(set, `\p`) {
+	// With the i flag, ECMA-262 folds the complement of the set. Go regexp
+	// complements the folded set, and it has no fold table for LC. The
+	// translation lists the code points in these cases, and Go folds the list.
+	fold := p.flags()&ecmaIgnoreCase != 0
+	if named != "" && named != "-" && !(fold && (negate || named == "LC")) {
 		if negate {
-			set = `\P` + set[2:]
+			return true, `\P{` + named + `}`, 0, nil
 		}
-		return true, set, 0, nil
+		return true, `\p{` + named + `}`, 0, nil
 	}
-	// Any and ASCII are ranges. RE2 has no way to subtract a range inside a class.
-	switch {
-	case inClass && negate:
-		p.unsupport(`unsupported \P{` + body + `} in a class`)
-		return true, "", 0, nil
-	case inClass:
-		return true, set, 0, nil
-	case negate:
-		return true, "[^" + set + "]", 0, nil
+	set := ecmaPropertySet(body)
+	// RE2 has no way to subtract a set inside a class.
+	if negate && (inClass || fold) {
+		set, negate = set.complement(), false
 	}
-	return true, "[" + set + "]", 0, nil
+	return true, set.re2(negate, inClass), 0, nil
 }
 
 // ecmaPropertyWord reports whether s is a nonempty word of ASCII letters and
@@ -748,51 +777,67 @@ func (p *ecmaParser) class() error {
 	if negate {
 		p.i++
 	}
-	switch {
-	case p.peek(0) == ']' && negate:
-		p.i++
-		p.write(`[\x{0}-\x{10ffff}]`)
-		return nil
-	case p.peek(0) == ']':
-		p.i++
-		p.write(`[^\x{0}-\x{10ffff}]`)
-		return nil
-	case negate:
-		p.write("[^")
-	default:
-		p.write("[")
+	// An empty class matches nothing, and an empty negated class matches any
+	// code point.
+	empty := `[^\x{0}-\x{10ffff}]`
+	if negate {
+		empty = `[\x{0}-\x{10ffff}]`
 	}
+	if p.peek(0) == ']' {
+		p.i++
+		p.write(empty)
+		return nil
+	}
+	// The class opens before its first item, because an item can have no code
+	// points, as in [\P{Any}].
+	opened := false
 	for {
 		if p.i >= len(p.src) {
 			return ecmaError("missing ]")
 		}
 		if p.src[p.i] == ']' {
 			p.i++
-			p.write("]")
+			if opened {
+				p.write("]")
+			} else {
+				p.write(empty)
+			}
 			return nil
 		}
 		isSet, set, low, err := p.classAtom()
 		if err != nil {
 			return err
 		}
+		isRange, high := false, low
 		if p.peek(0) == '-' && p.peek(1) != ']' && p.peek(1) != -1 {
 			p.i++
-			highSet, _, high, err := p.classAtom()
+			var highSet bool
+			highSet, _, high, err = p.classAtom()
 			if err != nil {
 				return err
 			}
 			if isSet || highSet || high < low {
 				return ecmaError("invalid class range")
 			}
-			if p.out != nil {
-				fmt.Fprintf(p.out, `\x{%x}-\x{%x}`, low, high)
-			}
+			isRange = true
+		}
+		if p.out == nil || isSet && set == "" {
 			continue
+		}
+		if !opened {
+			opened = true
+			if negate {
+				p.write("[^")
+			} else {
+				p.write("[")
+			}
 		}
 		switch {
 		case isSet:
 			p.write(set)
-		case p.out != nil:
+		case isRange:
+			fmt.Fprintf(p.out, `\x{%x}-\x{%x}`, low, high)
+		default:
 			fmt.Fprintf(p.out, `\x{%x}`, low)
 		}
 	}
