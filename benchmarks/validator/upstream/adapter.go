@@ -28,19 +28,22 @@ type Case struct {
 	// StructLevel marks a case with a struct-level function. go-playground
 	// reports the issues of the AppendStructIssues method of the model.
 	StructLevel bool
-	ID          string
-	Function    string
-	Line        int
-	Rule        string
-	Tag         string
-	VeloTag     string
-	Kind        string
-	Expected    bool
-	Value       any
-	Other       any
-	Cross       bool
-	Model       Model
-	NewString   func(string) Model
+	// Valuer marks a case that registers a driver.Valuer type function.
+	// go-playground checks the result of the Value method of a valuer type.
+	Valuer    bool
+	ID        string
+	Function  string
+	Line      int
+	Rule      string
+	Tag       string
+	VeloTag   string
+	Kind      string
+	Expected  bool
+	Value     any
+	Other     any
+	Cross     bool
+	Model     Model
+	NewString func(string) Model
 	// Contract names a fixed contract class. The case then compares Velo
 	// with go-playground in the configuration that matches the Velo contract.
 	Contract string
@@ -72,6 +75,7 @@ type Record struct {
 	Private        bool              `json:"private,omitzero"`
 	Aliases        map[string]string `json:"aliases,omitzero"`
 	StructLevel    bool              `json:"struct_level,omitzero"`
+	Valuer         bool              `json:"valuer,omitzero"`
 	ID             string            `json:"id"`
 	Function       string            `json:"function"`
 	Line           int               `json:"line"`

@@ -1,6 +1,7 @@
 package compare
 
 import (
+	"database/sql"
 	"encoding/json/jsontext"
 	json "encoding/json/v2"
 	"errors"
@@ -180,6 +181,21 @@ func TestStructLevelParity(t *testing.T) {
 		{Guests: 5, Rooms: []rules.Room{{Guests: 1}, {Beds: 1, Guests: 3}}, Backup: &rules.Room{Guests: 1}, Draft: &rules.Room{Guests: 9}},
 		{Guests: 0, Backup: &rules.Room{Beds: 1, Guests: 2}},
 		{Guests: 1, Rooms: []rules.Room{{Beds: 2, Guests: 1}}, Draft: &rules.Room{}},
+	} {
+		if got, want := model.AppendIssues(nil, 0), issuesFrom(nil, v.Struct(&model)); !slices.Equal(got, want) {
+			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
+		}
+	}
+}
+
+func TestValuerParity(t *testing.T) {
+	v := newPlayground(playground.WithRequiredStructEnabled())
+	v.RegisterCustomTypeFunc(valuerValue, rules.Nickname{}, sql.NullString{})
+	for i, model := range []rules.Account{
+		{Nickname: rules.Nickname{Text: "kit"}, Email: sql.NullString{String: "a@b.c", Valid: true}},
+		{Email: sql.NullString{Valid: true}},
+		{Nickname: rules.Nickname{Text: "x"}, Aliases: []rules.Nickname{{Text: "y"}, {}}, Email: sql.NullString{String: "b"}},
+		{Aliases: []rules.Nickname{}, Email: sql.NullString{String: "a", Valid: true}, Phone: "1"},
 	} {
 		if got, want := model.AppendIssues(nil, 0), issuesFrom(nil, v.Struct(&model)); !slices.Equal(got, want) {
 			t.Fatalf("%d: velo=%v playground=%v", i, got, want)

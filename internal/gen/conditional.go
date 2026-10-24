@@ -135,6 +135,9 @@ func (g *generator) conditionalField(parent model, expr, path string) (ast.Expr,
 			guards = append(guards, expr+" != nil")
 			typ = pointer.X
 		}
+		if g.isValuer(typ) {
+			return nil, "", "", fmt.Errorf("conditional path %q cannot pass through a valuer; Velo checks only its Value result", path)
+		}
 		parent, ok = g.models[kind(typ)]
 		if !ok {
 			return nil, "", "", fmt.Errorf("conditional path %q needs ordinary structs", path)
@@ -144,6 +147,12 @@ func (g *generator) conditionalField(parent model, expr, path string) (ast.Expr,
 }
 
 func (g *generator) conditionalPresence(typ ast.Expr, expr string, stack []string) (string, error) {
+	if g.isValuer(typ) {
+		return valuerPresence(expr), nil
+	}
+	if p, ok := typ.(*ast.StarExpr); ok && g.isValuer(p.X) {
+		return "", fmt.Errorf("a conditional rule cannot refer to a pointer to valuer %s", p.X.(*ast.Ident).Name)
+	}
 	expr = g.converted(typ, expr)
 	switch kind(typ) {
 	case "string":
@@ -198,6 +207,9 @@ func (g *generator) conditionalPresence(typ ast.Expr, expr string, stack []strin
 }
 
 func (g *generator) conditionalValue(typ ast.Expr, expr, text string) (string, error) {
+	if p, ok := typ.(*ast.StarExpr); g.isValuer(typ) || ok && g.isValuer(p.X) {
+		return "", fmt.Errorf("a conditional rule cannot compare a valuer; its Value result has no fixed type")
+	}
 	guard := ""
 	if pointer, ok := typ.(*ast.StarExpr); ok {
 		if text == "nil" {

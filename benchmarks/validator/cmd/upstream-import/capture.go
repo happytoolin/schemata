@@ -60,9 +60,12 @@ type capturedCall struct {
 	RequiredStruct bool              `json:"required_struct"`
 	Private        bool              `json:"private"`
 	Aliases        map[string]string `json:"aliases"`
-	Value          capturedNode      `json:"value"`
-	Other          *capturedNode     `json:"other"`
-	Context        *capturedNode     `json:"context"`
+	// Valuers are the types of the value that the test registers with
+	// ValidateValuerType.
+	Valuers []string      `json:"valuers"`
+	Value   capturedNode  `json:"value"`
+	Other   *capturedNode `json:"other"`
+	Context *capturedNode `json:"context"`
 }
 
 func (i *importer) captured(source string) error {
@@ -144,6 +147,12 @@ func (i *importer) addCaptured(c capturedCall) {
 			i.aliases = map[string]string{}
 		}
 		maps.Copy(i.aliases, b.aliases)
+		if len(b.valuers) > 0 {
+			if i.valuers == nil {
+				i.valuers = map[string]bool{}
+			}
+			maps.Copy(i.valuers, b.valuers)
+		}
 		i.types = b.types
 		maps.Copy(i.models, b.models)
 		i.definitions = append(i.definitions, b.definitions...)
@@ -176,7 +185,7 @@ func (i *importer) reject(r *record, c capturedCall, panicked bool, reason strin
 		return
 	}
 	r.Rejected, r.Reason, r.VeloError = true, reason, err.Error()
-	r.model, r.definitions, r.needsTime = again.model, aliasDirectives(b.aliases)+strings.Join(b.definitions, ""), b.needsTime
+	r.model, r.definitions, r.needsTime = again.model, aliasDirectives(b.aliases)+valuerDirectives(b.valuers)+strings.Join(b.definitions, ""), b.needsTime
 }
 
 // contractReason returns why Velo rejects an input that go-playground checks
@@ -222,7 +231,7 @@ func contractReason(err error) string {
 // build, so the model is still built.
 func (i *importer) build(c capturedCall, prefix string, panicked bool) (record, *captureBuilder, error) {
 	r := record{ID: fmt.Sprintf("%s:%d:run-%d", c.Function, c.Line, c.Sequence), Function: c.Function, Line: c.Line,
-		Tag: c.Tag, Expected: c.Expected, Reason: c.Reason, Source: "var", SourcePath: c.Path, SourceTag: c.OriginTag, RequiredStruct: c.RequiredStruct, Private: c.Private, Aliases: c.Aliases, cross: c.Other != nil}
+		Tag: c.Tag, Expected: c.Expected, Reason: c.Reason, Source: "var", SourcePath: c.Path, SourceTag: c.OriginTag, RequiredStruct: c.RequiredStruct, Private: c.Private, Aliases: c.Aliases, Valuer: len(c.Valuers) > 0, cross: c.Other != nil}
 	if panicked {
 		r.Reason = ""
 	}
@@ -257,7 +266,13 @@ func (i *importer) build(c capturedCall, prefix string, panicked bool) (record, 
 			methods, r.StructLevel = withStructLevel(methods, root.Type, port), true
 		}
 	}
-	b := &captureBuilder{types: types, models: map[string]string{}, methods: methods, prefix: prefix, private: c.Private, aliases: map[string]string{}}
+	for _, typ := range c.Valuers {
+		if r.Reason == "" {
+			methods, r.Reason = withValuer(methods, typ)
+		}
+	}
+	b := &captureBuilder{types: types, models: map[string]string{}, methods: methods, prefix: prefix, private: c.Private, aliases: map[string]string{},
+		valuerTypes: c.Valuers, valuers: map[string]bool{}}
 	for _, name := range slices.Sorted(maps.Keys(c.Aliases)) {
 		body, err := translate(c.Aliases[name], false)
 		switch {
@@ -309,7 +324,8 @@ func (i *importer) build(c capturedCall, prefix string, panicked bool) (record, 
 		for (target.Kind == "ptr" || target.Kind == "pointer") && !target.Nil && target.Element != nil {
 			target, skipped = *target.Element, []string{"isdefault", "structonly", "nostructlevel", "validateFn"}
 		}
-		if !r.Struct && !r.Context && target.Kind == "struct" && slices.ContainsFunc(strings.Split(c.Tag, ","), func(rule string) bool {
+		// A valuer is checked by the result of its Value method, as a scalar.
+		if !r.Struct && !r.Context && target.Kind == "struct" && !slices.Contains(c.Valuers, target.Type) && slices.ContainsFunc(strings.Split(c.Tag, ","), func(rule string) bool {
 			name, _, _ := strings.Cut(rule, "=")
 			return slices.Contains(skipped, name)
 		}) {
@@ -317,7 +333,7 @@ func (i *importer) build(c capturedCall, prefix string, panicked bool) (record, 
 		}
 		// Without WithRequiredStructEnabled, go-playground skips required on
 		// a value struct. The case compares Velo with the option enabled.
-		if r.Contract == "" && !c.RequiredStruct && legacyRequired(c.Value, c.Tag) {
+		if r.Contract == "" && !c.RequiredStruct && legacyRequired(c.Value, c.Tag, c.Valuers) {
 			r.Contract = "legacy_required"
 		}
 		v, err := b.render(n)
@@ -368,13 +384,15 @@ func (i *importer) build(c capturedCall, prefix string, panicked bool) (record, 
 // legacyRequired reports whether n has required on a value struct. Without
 // WithRequiredStructEnabled, go-playground skips that rule when it is first.
 // The rules after dive apply to the elements or map values, except the rules
-// between keys and endkeys, which apply to the map keys.
-func legacyRequired(n capturedNode, tag string) bool {
+// between keys and endkeys, which apply to the map keys. A struct of a
+// valuer type is not a struct to go-playground, which checks the result of
+// its Value method.
+func legacyRequired(n capturedNode, tag string, valuers []string) bool {
 	rules, elements := strings.Split(tag, ","), []string(nil)
 	if i := slices.Index(rules, "dive"); i >= 0 {
 		rules, elements = rules[:i], rules[i+1:]
 	}
-	if n.Kind == "struct" && slices.Contains(rules, "required") {
+	if n.Kind == "struct" && !slices.Contains(valuers, n.Type) && slices.Contains(rules, "required") {
 		return true
 	}
 	if len(elements) > 0 && elements[0] == "keys" {
@@ -383,12 +401,12 @@ func legacyRequired(n capturedNode, tag string) bool {
 		}
 	}
 	elementTag := strings.Join(elements, ",")
-	if (n.Kind == "ptr" || n.Kind == "pointer") && n.Element != nil && legacyRequired(*n.Element, "") {
+	if (n.Kind == "ptr" || n.Kind == "pointer") && n.Element != nil && legacyRequired(*n.Element, "", valuers) {
 		return true
 	}
-	return slices.ContainsFunc(n.Fields, func(f capturedField) bool { return legacyRequired(f.Value, f.Tag) }) ||
-		slices.ContainsFunc(n.Elements, func(e capturedNode) bool { return legacyRequired(e, elementTag) }) ||
-		slices.ContainsFunc(n.Entries, func(e capturedEntry) bool { return legacyRequired(e.Value, elementTag) })
+	return slices.ContainsFunc(n.Fields, func(f capturedField) bool { return legacyRequired(f.Value, f.Tag, valuers) }) ||
+		slices.ContainsFunc(n.Elements, func(e capturedNode) bool { return legacyRequired(e, elementTag, valuers) }) ||
+		slices.ContainsFunc(n.Entries, func(e capturedEntry) bool { return legacyRequired(e.Value, elementTag, valuers) })
 }
 
 func (i *importer) installScalar(r *record, b *captureBuilder) error {
@@ -449,7 +467,12 @@ func (i *importer) checkModel(name string, b *captureBuilder, definition string)
 		aliases = map[string]string{}
 	}
 	maps.Copy(aliases, b.aliases)
-	source := header + aliasDirectives(aliases) + strings.Join(i.definitions, "\n") + strings.Join(b.definitions, "\n") + definition
+	valuers := maps.Clone(i.valuers)
+	if valuers == nil {
+		valuers = map[string]bool{}
+	}
+	maps.Copy(valuers, b.valuers)
+	source := header + aliasDirectives(aliases) + valuerDirectives(valuers) + strings.Join(i.definitions, "\n") + strings.Join(b.definitions, "\n") + definition
 	_, err := gen.GeneratePackage(map[string][]byte{"models.go": []byte(source)}, []string{name}, "github.com/happytoolin/velo", nil)
 	return err
 }

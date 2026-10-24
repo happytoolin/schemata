@@ -27,6 +27,9 @@ type model struct {
 	scope         string
 	// aliases are the alias directives of the model's package.
 	aliases map[string]string
+	// valuers are the types that the valuer directives of the model's
+	// package name.
+	valuers map[string]bool
 	imports []*ast.ImportSpec
 }
 
@@ -71,6 +74,8 @@ type generator struct {
 	packages          map[string]*sourcePackage
 	helpers           []helper
 	runtimeImport     string
+	// valuers marks the qualified identifiers of valuer types.
+	valuers map[*ast.Ident]bool
 }
 
 // SourceLoader reads active, non-generated source files for an imported package.
@@ -97,7 +102,7 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 	}
 	g := generator{models: models, named: pkg.named, conversions: map[*ast.Ident]string{}, namedScalars: map[*ast.Ident]bool{},
 		typeNames: map[ast.Expr]string{}, methods: maps.Clone(methods), selected: map[string]bool{}, loader: loader, packages: map[string]*sourcePackage{},
-		runtimeImport: runtimeImport}
+		runtimeImport: runtimeImport, valuers: map[*ast.Ident]bool{}}
 	for _, name := range names {
 		g.selected[name] = true
 	}

@@ -1,6 +1,7 @@
 package compare
 
 import (
+	"database/sql/driver"
 	"encoding/json/jsontext"
 	json "encoding/json/v2"
 	"errors"
@@ -151,12 +152,59 @@ func reportStructRules(sl playground.StructLevel) {
 	}
 }
 
+// valuerValue is the ValidateValuerType function of the upstream tests.
+// go-playground checks the result of the Value method, or nil after an
+// error.
+func valuerValue(field reflect.Value) any {
+	if valuer, ok := field.Interface().(driver.Valuer); ok {
+		value, err := valuer.Value()
+		if err != nil {
+			return nil
+		}
+		return value
+	}
+	return nil
+}
+
+// valuerTypes returns a zero value of each driver.Valuer type that t reaches.
+func valuerTypes(t reflect.Type) []any {
+	var zeros []any
+	seen := map[reflect.Type]bool{}
+	var visit func(reflect.Type)
+	visit = func(t reflect.Type) {
+		if seen[t] {
+			return
+		}
+		seen[t] = true
+		if t.Implements(reflect.TypeFor[driver.Valuer]()) && t.Kind() != reflect.Pointer {
+			zeros = append(zeros, reflect.Zero(t).Interface())
+			return
+		}
+		switch t.Kind() {
+		case reflect.Pointer, reflect.Slice, reflect.Array:
+			visit(t.Elem())
+		case reflect.Map:
+			visit(t.Key())
+			visit(t.Elem())
+		case reflect.Struct:
+			for i := range t.NumField() {
+				visit(t.Field(i).Type)
+			}
+		}
+	}
+	visit(t)
+	return zeros
+}
+
 func upstreamError(c upstream.Case) error {
 	peer := validate
 	switch {
 	case c.StructLevel:
 		peer = caseValidate(c)
 		peer.RegisterStructValidation(reportStructRules, reflect.New(reflect.TypeOf(c.Model).Elem()).Elem().Interface())
+	case c.Valuer:
+		peer = caseValidate(c)
+		peer.RegisterCustomTypeFunc(valuerValue, valuerTypes(reflect.TypeOf(c.Value))...)
 	case len(c.Aliases) > 0:
 		peer = aliasValidate(c)
 	case c.Private && c.RequiredStruct:

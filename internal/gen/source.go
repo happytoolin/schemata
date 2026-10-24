@@ -41,6 +41,7 @@ func readPackage(sources map[string][]byte) (*sourcePackage, error) {
 	methods := map[string]method{}
 	declared := map[string]bool{}
 	aliases := map[string]string{}
+	valuers := map[string]bool{}
 	var tagged []string
 	packageName := ""
 	fset := token.NewFileSet()
@@ -50,6 +51,9 @@ func readPackage(sources map[string][]byte) (*sourcePackage, error) {
 			return nil, err
 		}
 		if err := readAliases(file, aliases); err != nil {
+			return nil, fmt.Errorf("%s: %w", filename, err)
+		}
+		if err := readValuers(file, valuers); err != nil {
 			return nil, fmt.Errorf("%s: %w", filename, err)
 		}
 		if packageName != "" && packageName != file.Name.Name {
@@ -119,8 +123,11 @@ func readPackage(sources map[string][]byte) (*sourcePackage, error) {
 	if err := checkAliases(aliases); err != nil {
 		return nil, err
 	}
+	if err := checkValuers(valuers, declared, methods); err != nil {
+		return nil, err
+	}
 	for name, m := range models {
-		m.aliases = aliases
+		m.aliases, m.valuers = aliases, valuers
 		models[name] = m
 		// Struct-level rules also select a model without tagged fields.
 		if _, ok := methods[name+"."+structMethod]; ok && !slices.Contains(tagged, name) {
@@ -243,6 +250,9 @@ func (g *generator) resolve(name string) (ast.Expr, error) {
 // qualify keeps names from different packages distinct. Generated expressions
 // only access fields, so the generated file needs no model package imports.
 func (g *generator) qualify(t ast.Expr, m model) (ast.Expr, error) {
+	if id, ok := g.valuerType(t, m); ok {
+		return id, nil
+	}
 	switch t := t.(type) {
 	case *ast.Ident:
 		if scalarKind(t.Name) || t.Name == "any" {
