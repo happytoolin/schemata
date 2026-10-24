@@ -1,0 +1,14 @@
+# JSON Schema 2020-12 meta-schemas
+
+Unmodified copies of the 2020-12 meta-schema and its vocabulary meta-schemas from [json-schema-spec](https://github.com/json-schema-org/json-schema-spec/tree/add836e705c9a07434c467b6b90946ba45258a73), tag `draft-bhutton-json-schema-01`, commit `add836e705c9a07434c467b6b90946ba45258a73`. That tag is the 2020-12 patch release.
+
+| File | URI |
+|---|---|
+| `schema.json` | `https://json-schema.org/draft/2020-12/schema` |
+| `meta/<name>.json` | `https://json-schema.org/draft/2020-12/meta/<name>` |
+
+`velo.Compile` embeds these files. It reads one only when a schema refers to its URI, and never calls a Loader for these URIs.
+
+The files at json-schema.org differ in one detail: their vocabulary meta-schemas, such as `meta/core`, have no `$vocabulary`. This matters only when a schema names a vocabulary meta-schema in `$schema`.
+
+The repository README at the tag says that the material is licensed under the AFL or the BSD license. [LICENSE](LICENSE) is the license file of the same repository at commit `51326f80900357fe3069beb4f5f575db24c1b9a7`, the first commit that has one. It holds the BSD 3-Clause license and the Academic Free License 3.0.

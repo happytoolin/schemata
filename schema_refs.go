@@ -24,8 +24,9 @@ type schemaRef struct {
 
 // schemaDocuments loads each remote document at most once in one Compile call.
 type schemaDocuments struct {
-	load func(uri string) ([]byte, error) // CompileOptions.Loader.
-	done map[string]schemaDocument        // By absolute URI.
+	load  func(uri string) ([]byte, error) // CompileOptions.Loader.
+	done  map[string]schemaDocument        // By absolute URI.
+	metas map[string]schemaMeta            // Custom meta-schemas by URI.
 }
 
 type schemaDocument struct {
@@ -37,27 +38,34 @@ type schemaDocument struct {
 // CompileOptions.Loader is nil.
 var errNoLoader = errors.New("no Loader")
 
-// get returns the document at uri. It calls the Loader once for each URI.
+// get returns the document at uri: an embedded meta-schema, or the Loader
+// result. It calls the Loader once for each URI.
 func (d *schemaDocuments) get(uri string) ([]byte, error) {
 	if doc, ok := d.done[uri]; ok {
 		return doc.raw, doc.err
 	}
 	doc := schemaDocument{err: errNoLoader}
-	if d.load != nil {
+	if raw, ok := metaSchemaFile(uri); ok {
+		doc = schemaDocument{raw: raw}
+	} else if d.load != nil {
 		doc.raw, doc.err = d.load(uri)
 	}
 	d.done[uri] = doc
 	return doc.raw, doc.err
 }
 
-func newSchemaCompiler(documents *schemaDocuments) schemaCompiler {
-	base, _ := url.Parse(schemaBase)
+// newSchemaCompiler returns a compiler for a root document with the base URI
+// rootURI.
+func newSchemaCompiler(documents *schemaDocuments, rootURI string) schemaCompiler {
+	base, _ := url.Parse(rootURI)
 	return schemaCompiler{
 		documents:   documents,
+		dialect:     schemaDialect,
+		vocab:       vocabDefault,
 		nodes:       map[string]*schemaNode{},
 		refs:        map[string]schemaRef{},
 		dynamicRefs: map[string]schemaRef{},
-		resources:   map[string]string{schemaBase: ""},
+		resources:   map[string]string{rootURI: ""},
 		anchors:     map[string]string{},
 		dynamic:     map[string]string{},
 		resourceOf:  map[*schemaNode]string{},
@@ -251,10 +259,10 @@ func (c *schemaCompiler) compileDocument(uri string, raw []byte) error {
 	if err != nil {
 		return err
 	}
-	outer := c.base
-	defer func() { c.base = outer }()
-	c.base = base
+	outer, document, dialect, vocab := c.base, c.document, c.dialect, c.vocab
+	defer func() { c.base, c.document, c.dialect, c.vocab = outer, document, dialect, vocab }()
 	path := uri + "#"
+	c.base, c.document, c.dialect, c.vocab = base, path, schemaDialect, vocabDefault
 	c.resources[uri] = path
 	_, err = c.compileNode(raw, path, 0)
 	return err
