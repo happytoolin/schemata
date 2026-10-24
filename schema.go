@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"regexp"
 )
 
 // Schema is an immutable compiled JSON Schema subset. It is safe for concurrent
@@ -38,7 +37,7 @@ type schemaNode struct {
 	values      []schemaValues // const, then enum.
 	containers  bool           // values has object or array alternatives.
 	bounds      []schemaBound
-	pattern     *regexp.Regexp
+	pattern     ecmaPattern       // The zero value when pattern is absent.
 	format      func(string) bool // Asserted format, or nil.
 	properties  map[string]schemaProperty
 	patterns    []schemaPattern         // patternProperties in byte order of the pattern.
@@ -66,7 +65,7 @@ type schemaNode struct {
 }
 
 type schemaPattern struct {
-	re   *regexp.Regexp
+	re   ecmaPattern
 	node *schemaNode
 }
 

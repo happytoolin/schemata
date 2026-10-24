@@ -118,35 +118,61 @@ func TestECMAPattern(t *testing.T) {
 		// A lone surrogate matches no code point of a valid string.
 		{`^[\uD83D]?$`, []string{""}, []string{"a", "😀"}},
 		{`^\uD83D\uDE00$`, []string{"😀"}, []string{"a"}},
+		// The backtracking engine runs these patterns.
+		{`(?=a)`, []string{"a", "ba"}, []string{"", "b"}},
+		{`(?<!a)b`, []string{"b", "cb"}, []string{"ab"}},
+		{`^(?<n>a)\k<n>$`, []string{"aa"}, []string{"ab", "a"}},
+		{`^(a)\1$`, []string{"aa"}, []string{"a"}},
+		{`^(?:(a)|b)+\1$`, []string{"ab", "aa"}, []string{"aba"}},
+		{`^a{1001}$`, []string{strings.Repeat("a", 1001)}, []string{strings.Repeat("a", 1000)}},
+		{`(?m:^b)`, []string{"a\nb", "a\rb", "a\u2028b"}, []string{"ab"}},
+		{`(?m:a$)`, []string{"a\nb", "a"}, []string{"ab"}},
+		{`^(?i:a\B\w)$`, []string{"aſ", "a\u212a"}, []string{"a!"}},
+		{`^(?i:\w\b)$`, []string{"\u212a", "k"}, []string{"!"}},
+		{strings.Repeat("(", 1001) + "a" + strings.Repeat(")", 1001), []string{"a"}, []string{"b"}},
 	} {
 		re, err := compileECMA(tc.pattern)
 		if err != nil {
 			t.Errorf("%s: %v", tc.pattern, err)
 			continue
 		}
-		for _, s := range tc.match {
-			if !re.MatchString(s) {
-				t.Errorf("%s does not match %q", tc.pattern, s)
+		// The backtracking program must agree with the RE2 translation.
+		prog, err := compileECMAProgram(tc.pattern)
+		if err != nil {
+			t.Errorf("%s: %v", tc.pattern, err)
+			continue
+		}
+		check := func(s string, want bool) {
+			if matched, limited := re.match(s); limited || matched != want {
+				t.Errorf("%s with %q: %v, limited %v; want %v", tc.pattern, s, matched, limited, want)
 			}
+			if matched, limited := prog.match(s, ecmaStepLimit); limited || matched != want {
+				t.Errorf("program %s with %q: %v, limited %v; want %v", tc.pattern, s, matched, limited, want)
+			}
+		}
+		for _, s := range tc.match {
+			check(s, true)
 		}
 		for _, s := range tc.other {
-			if re.MatchString(s) {
-				t.Errorf("%s matches %q", tc.pattern, s)
-			}
+			check(s, false)
 		}
 	}
-	for _, pattern := range []string{
-		// Not valid ECMA-262 with the u flag.
-		`(`, `)`, `[`, `a{`, `{1}`, `a**`, `\a`, `\-`, `\u12`, `\u{110000}`, `\c1`, `[b-a]`, `[\d-z]`, `(?<1>a)`, `(?<n>a)(?<n>b)`, `\p{Foo}`, `\p{Script=Foo}`, `\p`, `^*`, `(?i)a`,
-		// Valid, but not supported.
-		`(?=a)`, `(?!a)`, `(?<=a)`, `(?<!a)`, `(?<n>a)\k<n>`, `(a)\1`, `a{1001}`, `(?m:^)`, `(?m:$)`, `(?i:\b)`, `(?i:\B)`,
-	} {
+	// Not valid ECMA-262 with the u flag.
+	for _, pattern := range []string{`(`, `)`, `[`, `a{`, `{1}`, `a**`, `\a`, `\-`, `\u12`, `\u{110000}`, `\c1`, `[b-a]`, `[\d-z]`, `(?<1>a)`, `(?<n>a)(?<n>b)`, `\p{Foo}`, `\p{Script=Foo}`, `\p`, `^*`, `(?i)a`, `(?=a)*`, `\2(a)`} {
 		if _, err := compileECMA(pattern); err == nil {
 			t.Errorf("compiled %s", pattern)
 		}
 	}
-	if _, err := compileECMA(strings.Repeat("(", 1001) + strings.Repeat(")", 1001)); err == nil {
-		t.Error("compiled groups that nest deeper than 1000")
+	// RE2 runs each pattern that it can express.
+	for _, pattern := range []string{`^a{1000}$`, `(?i:\p{Lu}\P{Ll})`, `[\S\p{scx=Hira}]`, `(?s:.)`, `(a)`, `^\b$`, strings.Repeat("(", 500) + strings.Repeat(")", 500)} {
+		if re, err := compileECMA(pattern); err != nil || re.re == nil {
+			t.Errorf("%s: no RE2 translation: %v", pattern, err)
+		}
+	}
+	for _, pattern := range []string{`(?=a)`, `(?!a)`, `(?<=a)`, `(?<!a)`, `(?<n>a)\k<n>`, `(a)\1`, `a{1001}`, `(?:a{2}){600}`, `(?m:^)`, `(?m:$)`, `(?i:\b)`, `(?i:\B)`, strings.Repeat("(", 1001) + strings.Repeat(")", 1001)} {
+		if re, err := compileECMA(pattern); err != nil || re.prog == nil {
+			t.Errorf("%s: no backtracking program: %v", pattern, err)
+		}
 	}
 }
 
@@ -164,7 +190,10 @@ func FuzzECMAPattern(f *testing.F) {
 		if err != nil || !utf8.ValidString(input) {
 			return
 		}
-		matched := re.MatchString(input)
+		matched, limited := re.match(input)
+		if limited {
+			return
+		}
 		for i := 0; i < len(pattern); i++ {
 			c := pattern[i]
 			switch {
@@ -181,11 +210,86 @@ func FuzzECMAPattern(f *testing.F) {
 			return
 		}
 		shared, err := regexp.Compile(pattern)
-		if err != nil {
+		if err != nil && re.re != nil {
 			t.Fatalf("translated %q; Go regexp rejects it: %v", pattern, err)
+		}
+		if err != nil {
+			return
 		}
 		if shared.MatchString(input) != matched {
 			t.Fatalf("pattern %q, input %q: translation %v; Go regexp %v", pattern, input, matched, !matched)
 		}
 	})
+}
+
+// TestSchemaPatternLimit checks that a match that reaches the step limit fails
+// the value with patternLimit, in each keyword that matches a pattern.
+func TestSchemaPatternLimit(t *testing.T) {
+	slow := strings.Repeat("a", 40) + "!"
+	quoted := `"` + slow + `"`
+	member := "/" + slow
+	for _, tc := range []struct {
+		schema, body string
+		want         []Issue
+	}{
+		{`{"pattern":"E"}`, quoted, []Issue{{"", "patternLimit"}}},
+		{`{"pattern":"E"}`, `"aab"`, nil},
+		{`{"pattern":"E"}`, `"b"`, []Issue{{"", "pattern"}}},
+		{`{"items":{"pattern":"E"}}`, `[1,` + quoted + `]`, []Issue{{"/1", "patternLimit"}}},
+		// A probe that reaches the limit fails the value, whatever the result
+		// of its schema does to the keyword.
+		{`{"not":{"pattern":"E"}}`, quoted, []Issue{{"", "patternLimit"}}},
+		{`{"if":{"pattern":"E"},"else":{"maxLength":1}}`, quoted, []Issue{{"", "patternLimit"}, {"", "maxLength"}}},
+		{`{"anyOf":[{"pattern":"E"},{"type":"string"}]}`, quoted, []Issue{{"", "patternLimit"}}},
+		{`{"oneOf":[{"pattern":"E"},{"pattern":"E"}]}`, quoted, []Issue{{"", "patternLimit"}, {"", "oneOf"}}},
+		// anyOf stops at the first schema that passes.
+		{`{"anyOf":[{"type":"string"},{"pattern":"E"}]}`, quoted, nil},
+		{`{"contains":{"pattern":"E"}}`, `[` + quoted + `]`, []Issue{{"/0", "patternLimit"}, {"", "contains"}}},
+		{`{"propertyNames":{"pattern":"E"}}`, `{"` + slow + `":1}`, []Issue{{member, "patternLimit"}, {member, "propertyNames"}}},
+		// A member name that reaches the limit matches no pattern.
+		{`{"patternProperties":{"E":true},"additionalProperties":false}`, `{"` + slow + `":1}`, []Issue{{member, "patternLimit"}, {member, "additionalProperties"}}},
+		{`{"patternProperties":{"E":true,"a":{"type":"string"}}}`, `{"` + slow + `":1}`, []Issue{{member, "patternLimit"}, {member, "type"}}},
+		{`{"patternProperties":{"E":true},"unevaluatedProperties":false}`, `{"` + slow + `":1}`, []Issue{{member, "patternLimit"}, {"", "patternLimit"}, {member, "unevaluatedProperties"}}},
+		{`{"anyOf":[{"patternProperties":{"E":false}}],"unevaluatedProperties":false}`, `{"` + slow + `":1}`, []Issue{{"", "patternLimit"}, {"", "anyOf"}, {"", "patternLimit"}, {member, "unevaluatedProperties"}}},
+	} {
+		schema := strings.ReplaceAll(tc.schema, `"E"`, `"^(?:a+)+(?=b)"`)
+		s := mustCompile(t, schema)
+		got := assertJSONModes(t, s, []byte(tc.body), tc.want == nil)
+		if !slices.Equal(got, tc.want) {
+			t.Errorf("schema %s: got %v; want %v", tc.schema, got, tc.want)
+		}
+	}
+}
+
+// TestSchemaPatternAllocations checks that a backtracking pattern adds no
+// allocation to validation, as an RE2 pattern does not.
+func TestSchemaPatternAllocations(t *testing.T) {
+	if raceEnabled {
+		t.Skip("the race detector changes allocation counts")
+	}
+	for _, tc := range [][3]string{
+		{`{"type":"string","pattern":"^a+$"}`, `{"type":"string","pattern":"^a+(?!b)$"}`, `"aaa"`},
+		{`{"type":"string","pattern":"^a+$"}`, `{"type":"string","pattern":"^a+(?!b)$"}`, `"b"`},
+		{`{"patternProperties":{"^a":{"type":"integer"}}}`, `{"patternProperties":{"^(?=a)":{"type":"integer"}}}`, `{"ab":"x","c":2}`},
+		{`{"propertyNames":{"pattern":"^[a-z]+$"}}`, `{"propertyNames":{"pattern":"^(?![A-Z])[a-z]+$"}}`, `{"a":1,"B":2}`},
+		{`{"unevaluatedProperties":false,"patternProperties":{"^a":true}}`, `{"unevaluatedProperties":false,"patternProperties":{"^(?=a)":true}}`, `{"ab":1,"b":2}`},
+	} {
+		re2, engine, body := mustCompile(t, tc[0]), mustCompile(t, tc[1]), []byte(tc[2])
+		dst := make([]Issue, 0, 8)
+		for _, mode := range []func(s *Schema){
+			func(s *Schema) { s.CheckJSON(body) },
+			func(s *Schema) { _ = s.ValidateJSON(body) },
+			func(s *Schema) { dst = s.AppendIssues(dst[:0], body, 0) },
+		} {
+			want := testing.AllocsPerRun(100, func() { mode(re2) })
+			if got := testing.AllocsPerRun(100, func() { mode(engine) }); got != want {
+				t.Errorf("%s: %v allocations; want %v", tc[1], got, want)
+			}
+		}
+	}
+	// An RE2 pattern needs no allocation.
+	plain, re2, body := mustCompile(t, `{"type":"string","minLength":1}`), mustCompile(t, `{"type":"string","pattern":"^a+$"}`), []byte(`"aaa"`)
+	if want, got := testing.AllocsPerRun(100, func() { plain.CheckJSON(body) }), testing.AllocsPerRun(100, func() { re2.CheckJSON(body) }); got != want {
+		t.Errorf("pattern: %v allocations; want %v", got, want)
+	}
 }

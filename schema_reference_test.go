@@ -151,7 +151,7 @@ func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) 
 			}
 			matched := p.node != nil
 			for _, pattern := range n.patterns {
-				matched = matched || pattern.re.MatchString(member.name)
+				matched = matched || pattern.re.re.MatchString(member.name)
 			}
 			if !matched && n.closed {
 				r.add(childPath, "additionalProperties")
@@ -161,7 +161,7 @@ func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) 
 			}
 			walkReference(p.node, member.value, r, childPath)
 			for _, pattern := range n.patterns {
-				if pattern.re.MatchString(member.name) {
+				if pattern.re.re.MatchString(member.name) {
 					walkReference(pattern.node, member.value, r, childPath)
 				}
 			}
@@ -224,7 +224,7 @@ func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) 
 		if len(n.bounds) > 0 {
 			n.checkBounds(r, path, bit, parseDecimal(strconv.Itoa(RuneLength(v.text))))
 		}
-		if n.pattern != nil && !n.pattern.MatchString(v.text) {
+		if n.pattern.re != nil && !n.pattern.re.MatchString(v.text) {
 			r.add(path, "pattern")
 		}
 	case '0':

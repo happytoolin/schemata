@@ -109,9 +109,9 @@ func TestSchemaCompileRejects(t *testing.T) {
 		``, `null`, `[]`, `"x"`, `1`, `{} true`, "\v{}", "{}\v", `{"type":"string","type":"integer"}`, "{\"title\":\"\xff\"}",
 		`{"type":null}`, `{"type":[]}`, `{"type":[null]}`, `{"type":["string","string"]}`, `{"type":"float"}`,
 		`{"required":null}`, `{"required":[null]}`, `{"required":["x","x"]}`, `{"required":[1]}`,
-		`{"properties":[]}`, `{"properties":{"x":null}}`, `{"properties":{"x":{"pattern":"(?=a)"}}}`,
-		`{"pattern":1}`, `{"pattern":"("}`, `{"pattern":"\\1"}`, `{"pattern":"a{1001}"}`, `{"pattern":"(?m:^a)"}`,
-		`{"patternProperties":[]}`, `{"patternProperties":{"a":null}}`, `{"patternProperties":{"(?<=a)":true}}`, `{"propertyNames":null}`,
+		`{"properties":[]}`, `{"properties":{"x":null}}`, `{"properties":{"x":{"pattern":"(?=a"}}}`,
+		`{"pattern":1}`, `{"pattern":"("}`, `{"pattern":"\\1"}`, `{"pattern":"a{2,1}"}`, `{"pattern":"(?<n>a)(?<n>b)"}`,
+		`{"patternProperties":[]}`, `{"patternProperties":{"a":null}}`, `{"patternProperties":{"(?<=a":true}}`, `{"propertyNames":null}`,
 		`{"additionalProperties":{"type":"x"}}`, `{"dependentRequired":[]}`, `{"dependentRequired":{"a":null}}`, `{"dependentRequired":{"a":["b","b"]}}`, `{"dependentRequired":{"a":[1]}}`, `{"dependentSchemas":{"a":null}}`, `{"if":null}`, `{"if":{"$ref":"#"}}`, `{"dependentSchemas":{"a":{"$ref":"#"}}}`, `{"else":{"allOf":[{"$ref":"#"}]}}`, `{"additionalProperties":null}`, `{"items":[]}`, `{"items":{"format":null}}`, `{"format":"emial"}`, `{"format":"Date"}`, `{"contentEncoding":1}`, `{"contentMediaType":null}`, `{"contentSchema":null}`, `{"contentSchema":{"nullable":true}}`,
 		`{"enum":null}`, `{"enum":{}}`, `{"const":1,"const":2}`,
 		`{"minimum":true}`, `{"maximum":"1"}`, `{"exclusiveMinimum":false}`, `{"minLength":-1}`, `{"maxItems":0.1}`, `{"minProperties":null}`, `{"multipleOf":0}`, `{"multipleOf":-1}`, `{"multipleOf":"1"}`, `{"multipleOf":0e5}`, `{"uniqueItems":1}`, `{"prefixItems":[]}`, `{"prefixItems":{}}`, `{"contains":null}`, `{"minContains":-1}`, `{"maxContains":1.5}`, `{"unevaluatedProperties":null}`, `{"unevaluatedItems":[]}`, `{"unevaluatedProperties":{"unevaluatedItems":{"$ref":"#/x"}}}`,
@@ -137,7 +137,7 @@ func TestSchemaCompileRejects(t *testing.T) {
 	}
 	s = mustCompile(t, `{"$ref":"#/contentSchema","contentSchema":{"type":"integer"}}`)
 	assertJSONModes(t, s, []byte(`"x"`), false)
-	_, err := Compile([]byte(`{"properties":{"a/b~":{"items":{"pattern":"(?!x)"}}}}`))
+	_, err := Compile([]byte(`{"properties":{"a/b~":{"items":{"pattern":"(?!x"}}}}`))
 	if err == nil || !strings.Contains(err.Error(), "/properties/a~1b~0/items/pattern") {
 		t.Fatal("compile error lacks schema pointer", err)
 	}
