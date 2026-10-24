@@ -221,6 +221,9 @@ func TestDraft2019Allocations(t *testing.T) {
 // schema that opts compiles has the same validation allocations.
 func assertDraftAllocations(t *testing.T, opts CompileOptions, pairs [][2]string) {
 	t.Helper()
+	if raceEnabled {
+		t.Skip("the race detector changes allocation counts")
+	}
 	body := []byte(`[1,"a",[2,3],{"b":4}]`)
 	for _, pair := range pairs {
 		plain := mustCompile(t, pair[0])
