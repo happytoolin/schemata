@@ -218,18 +218,18 @@ With `AssertFormat`, `format` is an assertion. A string that does not match repo
 | `uri-template` | RFC 6570 | A literal can hold an apostrophe, as in erratum 6937. |
 | `json-pointer` | RFC 6901 | |
 | `relative-json-pointer` | draft-handrews-relative-json-pointer-01 | The draft that 2020-12 cites. It has no index manipulation, such as `0+1`. |
+| `regex` | ECMA-262 2025 `Pattern` with the `u` flag | Only the syntax and its early errors. Lookbehind, backreferences, and group modifiers pass. See [Regular expressions](#regular-expressions). |
 
 These formats cause a compile error when `AssertFormat` is true, because Velo cannot check them exactly:
 
 - `hostname`: an `xn--` label must be a valid IDNA2008 A-label. That check needs Unicode tables, such as Bidi classes and joining types, that the Go standard library does not have.
 - `idn-hostname` and `idn-email`: the same IDNA2008 checks.
-- `regex`: Velo translates ECMA-262 patterns to RE2. It cannot tell whether every construct outside RE2, such as lookbehind, is valid ECMA-262.
 
 The [official format tests](#official-test-suite) run with `AssertFormat`.
 
 ## Regular expressions
 
-`pattern` and the names in `patternProperties` use the `Pattern` grammar of ECMA-262 2025, the 16th edition, with the `u` flag, as the 2020-12 specification recommends. The early errors of the specification apply:
+`pattern`, the names in `patternProperties`, and the asserted `regex` format use the `Pattern` grammar of ECMA-262 2025, the 16th edition, with the `u` flag, as the 2020-12 specification recommends. One parser reads all three. The early errors of the specification apply:
 
 - `\k<x>` needs a group named `x`, and `\2` needs two groups. The group can come after the reference.
 - `{2,1}` and `[b-a]` fail. A class range cannot start or end with a class escape, such as `[\d-z]`.
@@ -237,6 +237,8 @@ The [official format tests](#official-test-suite) run with `AssertFormat`.
 - A group name starts with an `ID_Start` code point, `$`, or `_`. It continues with `ID_Continue` code points, `$`, ZWNJ, or ZWJ. A name can hold `\u` escapes.
 - A modifier group, such as `(?i-m:a)`, needs at least one of `i`, `m`, and `s`, and each can occur once.
 - A `\p{...}` name or value must be in the tables of the specification. The values come from `PropertyValueAliases.txt` of Unicode 17.0.0, the Unicode version of the Go 1.27 `unicode` package.
+
+The `regex` format checks only the syntax. Every valid construct passes, including the constructs below that `pattern` rejects. The format has no nesting limit.
 
 At compile time, Velo translates each `pattern` to a Go `regexp` (RE2) expression with the same meaning. A pattern that is not valid ECMA-262 causes a compile error. A valid construct that RE2 cannot express also causes a compile error. Velo never runs a pattern with a different meaning.
 
@@ -252,7 +254,7 @@ Patterns are not anchored. Use `^` and `$` to match the full string. `$` does no
 | Groups | Capture groups, named groups, and `(?:...)`. Captures do not change whether a pattern matches. Groups can nest 1000 deep. |
 | Quantifiers | `*`, `+`, `?`, `{n}`, `{n,}`, `{n,m}`, and their lazy forms. A count above 1000 causes a compile error. |
 
-These valid ECMA-262 constructs cause a compile error:
+These valid ECMA-262 constructs cause a compile error in `pattern` and `patternProperties`:
 
 - Lookahead and lookbehind: `(?=`, `(?!`, `(?<=`, `(?<!`.
 - Backreferences: `\1` and `\k<name>`.
@@ -265,7 +267,7 @@ These valid ECMA-262 constructs cause a compile error:
 [`ecma-regex-corpus.json`](../testdata/ecma-regex-corpus.json) records the result of `new RegExp(pattern, "u")` in Node 25.9.0 (V8 14.1, Unicode 17.0) for 518 patterns. [`ecma-regex-corpus.mjs`](../scripts/ecma-regex-corpus.mjs) writes it. The parser agrees with Node, except in two cases. Velo follows the specification in these cases:
 
 - `a{99999999999999999999,99999999999999999998}` fails, because the first count is larger. V8 caps both counts at 2^31-1 before it compares them.
-- `\p{sc=Hrkt}` and `\p{sc=Katakana_Or_Hiragana}` are valid, because `PropertyValueAliases.txt` lists the value. V8 rejects the value, because no code point has it.
+- `\p{sc=Hrkt}` and `\p{sc=Katakana_Or_Hiragana}` pass the `regex` format, because `PropertyValueAliases.txt` lists the value. V8 rejects the value, because no code point has it.
 
 ## Exact numbers and strict input
 
@@ -359,7 +361,7 @@ The `optional/format` files run with `AssertFormat`. A test is rejected when the
 | `date-time.json` | 47 | 47 | 0 |
 | `date.json` | 81 | 81 | 0 |
 | `duration.json` | 52 | 52 | 0 |
-| `ecmascript-regex.json` | 12 | 0 | 12 |
+| `ecmascript-regex.json` | 12 | 12 | 0 |
 | `email.json` | 71 | 71 | 0 |
 | `hostname.json` | 66 | 0 | 66 |
 | `idn-email.json` | 24 | 0 | 24 |
@@ -369,7 +371,7 @@ The `optional/format` files run with `AssertFormat`. A test is rejected when the
 | `iri-reference.json` | 21 | 21 | 0 |
 | `iri.json` | 26 | 26 | 0 |
 | `json-pointer.json` | 40 | 40 | 0 |
-| `regex.json` | 18 | 0 | 18 |
+| `regex.json` | 18 | 18 | 0 |
 | `relative-json-pointer.json` | 26 | 26 | 0 |
 | `time.json` | 56 | 56 | 0 |
 | `unknown.json` | 7 | 0 | 7 |
@@ -377,4 +379,4 @@ The `optional/format` files run with `AssertFormat`. A test is rejected when the
 | `uri-template.json` | 48 | 48 | 0 |
 | `uri.json` | 48 | 48 | 0 |
 | `uuid.json` | 29 | 29 | 0 |
-| **Total** | 896 | 668 | 228 |
+| **Total** | 896 | 698 | 198 |

@@ -173,6 +173,21 @@ func TestECMARegexAllocations(t *testing.T) {
 	}
 }
 
+// TestECMARegexMetaSchema checks the regex format of the 2020-12 meta-schema
+// on pattern and on the names in patternProperties.
+func TestECMARegexMetaSchema(t *testing.T) {
+	s, err := assertFormat.Compile([]byte(`{"$ref":"https://json-schema.org/draft/2020-12/schema"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, body := range []string{`{"pattern":"(?<=a)\\1(b)"}`, `{"patternProperties":{"^\\p{sc=Hrkt}":{}}}`} {
+		assertJSONModes(t, s, []byte(body), true)
+	}
+	for _, body := range []string{`{"pattern":"(a"}`, `{"patternProperties":{"\\a":{}}}`, `{"properties":{"a":{"pattern":"(?i)a"}}}`} {
+		assertJSONModes(t, s, []byte(body), false)
+	}
+}
+
 // ecmaRandomPattern returns a short pattern from the syntax characters, escapes,
 // and group heads of the grammar.
 func ecmaRandomPattern(r *rand.Rand) string {
