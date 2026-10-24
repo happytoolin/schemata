@@ -161,3 +161,7 @@ The [example guide](examples/README.md) lists more examples, expected output, an
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow, the check and fuzz scripts, and the rules for speed changes.
+
+## License
+
+Velo is licensed under the [Apache License 2.0](LICENSE). Vendored third-party files keep their own licenses. Each license file is next to those files, as in `testdata/json-schema-suite`.
