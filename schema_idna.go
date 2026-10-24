@@ -5,8 +5,9 @@ import (
 	"strings"
 )
 
-// The hostname format checks follow IDNA2008: RFC 5890 to RFC 5893. The
-// tables in schema_idna_tables.go give the Unicode properties.
+// The hostname and idn-hostname format checks follow IDNA2008: RFC 5890 to
+// RFC 5893. The tables in schema_idna_tables.go give the Unicode properties
+// and the UTS 46 mapping.
 
 const (
 	idnaLabelLength  = 63  // Octets of a label in its ASCII form (RFC 1035).
@@ -65,6 +66,98 @@ func formatHostname(s string) bool {
 		d.add(len(label), idnaLetter(label[0]), false)
 	}
 	return d.valid()
+}
+
+// idnaLabelBuffer is the most code points of a label before NFC. Each code
+// point of a valid label comes from at most idnaMaxDecomposition code points.
+const idnaLabelBuffer = idnaMaxDecomposition * idnaLabelLength
+
+// formatIDNHostname checks an internationalized host name with no final
+// dot. It applies the nontransitional UTS 46 mapping and NFC, which RFC 5891
+// section 5.2 allows for lookup, and then the IDNA2008 checks to each label.
+func formatIDNHostname(s string) bool {
+	var d idnaDomain
+	var buf [idnaLabelBuffer]rune
+	label := buf[:0]
+	for _, r := range s {
+		var ok bool
+		if label, ok = idnaMap(label, r); !ok {
+			return false
+		}
+		if n := len(label); n > 0 && label[n-1] == '.' {
+			if !d.mappedLabel(label[:n-1]) {
+				return false
+			}
+			label = buf[:0]
+		}
+	}
+	return d.mappedLabel(label) && d.valid()
+}
+
+// mappedLabel checks a label after the UTS 46 mapping and adds it to d.
+func (d *idnaDomain) mappedLabel(mapped []rune) bool {
+	var scratch, nfc [idnaLabelBuffer]rune
+	var classes [idnaLabelBuffer]uint8
+	u, ok := idnaNFC(nfc[:0], scratch[:0], classes[:], mapped)
+	if !ok || len(u) == 0 {
+		return false
+	}
+	if slices.ContainsFunc(u, func(r rune) bool { return r >= 0x80 }) {
+		return d.uLabel(u, 0, false)
+	}
+	if len(u) > idnaLabelLength {
+		return false
+	}
+	var ascii [idnaLabelLength]byte
+	for i, r := range u {
+		ascii[i] = byte(r)
+	}
+	label := ascii[:len(u)]
+	if label[0] == '-' || label[len(label)-1] == '-' {
+		return false
+	}
+	for _, c := range label {
+		if !('a' <= c && c <= 'z' || '0' <= c && c <= '9' || c == '-') {
+			return false
+		}
+	}
+	if len(label) >= 4 && label[2] == '-' && label[3] == '-' {
+		// An A-label, or an R-LDH label, which IDNA2008 does not allow.
+		return label[0] == 'x' && label[1] == 'n' && idnaALabel(d, label)
+	}
+	d.add(len(label), idnaLetter(label[0]), false)
+	return true
+}
+
+// idnaMap appends the nontransitional UTS 46 mapping of r to dst. It returns
+// false when dst is full.
+func idnaMap(dst []rune, r rune) ([]rune, bool) {
+	i := idnaRange(idnaMappings, 6, r) * 6
+	v := idnaCodePoint(idnaMappings, i+3)
+	switch v >> 21 {
+	case idnaMapIgnore:
+		return dst, true
+	case idnaMapDelta2:
+		if (r-idnaCodePoint(idnaMappings, i))%2 != 0 {
+			break
+		}
+		fallthrough
+	case idnaMapDelta:
+		r += v << 11 >> 11 // The low 21 bits, sign-extended.
+	case idnaMapSequence:
+		start := v >> 6 & (1<<15 - 1)
+		for _, c := range idnaMappingTargets[start : start+v&(1<<6-1)] {
+			if len(dst) == cap(dst) {
+				return dst, false
+			}
+			dst = append(dst, c)
+		}
+		return dst, true
+	}
+	if len(dst) == cap(dst) {
+		return dst, false
+	}
+	return append(dst, r), true
 }
 
 // idnaALabel checks the A-label label, which starts with "xn--" in either

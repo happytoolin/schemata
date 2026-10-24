@@ -141,7 +141,7 @@ Velo runs the required, optional, and format files of each draft of the [JSON Sc
 | `email.json` | 71 | 71 | 0 |
 | `hostname.json` | 66 | 66 | 0 |
 | `idn-email.json` | 24 | 0 | 24 |
-| `idn-hostname.json` | 101 | 0 | 101 |
+| `idn-hostname.json` | 101 | 101 | 0 |
 | `ipv4.json` | 41 | 41 | 0 |
 | `ipv6.json` | 51 | 51 | 0 |
 | `iri-reference.json` | 21 | 21 | 0 |
@@ -155,4 +155,4 @@ Velo runs the required, optional, and format files of each draft of the [JSON Sc
 | `uri-template.json` | 48 | 48 | 0 |
 | `uri.json` | 48 | 48 | 0 |
 | `uuid.json` | 29 | 29 | 0 |
-| **Total** | 896 | 771 | 125 |
+| **Total** | 896 | 872 | 24 |

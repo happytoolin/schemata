@@ -16,6 +16,7 @@ var schemaFormatChecks = map[string]func(string) bool{
 	"duration":              formatDuration,
 	"email":                 formatEmail,
 	"hostname":              formatHostname,
+	"idn-hostname":          formatIDNHostname,
 	"ipv4":                  IPv4,
 	"ipv6":                  func(s string) bool { return ipv6Text(s, false) },
 	"uri":                   func(s string) bool { scheme, ok := uriText(s, false); return ok && scheme },
@@ -31,8 +32,7 @@ var schemaFormatChecks = map[string]func(string) bool{
 
 // schemaFormatGaps explains each defined format that Velo cannot assert.
 var schemaFormatGaps = map[string]string{
-	"idn-hostname": "IDNA2008 checks need Unicode tables that Velo does not have",
-	"idn-email":    "IDNA2008 checks need Unicode tables that Velo does not have",
+	"idn-email": "IDNA2008 checks need Unicode tables that Velo does not have",
 }
 
 // formatDateTime checks an RFC 3339 date-time. T and Z can be lowercase.

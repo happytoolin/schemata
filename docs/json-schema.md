@@ -232,6 +232,7 @@ With `AssertFormat`, `format` is an assertion. A string that does not match repo
 | `duration` | RFC 3339 Appendix A | Designators are uppercase, as in ISO 8601. `P1Y2D` fails, because the grammar has no year-day form. |
 | `email` | RFC 5321 `Mailbox` | ASCII only. Quoted local parts are allowed. A domain literal holds an IPv4 address, or an IPv6 address after `IPv6:`. IANA registers no other address literal tag. The RFC 5321 length limits do not apply, because they are not part of the `Mailbox` rule. |
 | `hostname` | RFC 1123 host name | ASCII letters, digits, and hyphens. Each label has 1–63 octets and no hyphen at either end. The name has at most 253 octets and no final dot. A label that starts with `xn--`, in either letter case, must be an IDNA2008 A-label. Other labels can have `--` in the third and fourth positions. See [IDNA2008](#idna2008). |
+| `idn-hostname` | RFC 5890 internationalized domain name | The UTS 46 mapping and NFC apply first, as RFC 5891 section 5.2 allows for lookup. Then each label must be a U-label, an A-label, or an ASCII label with letters, digits, and hyphens. No label can have `--` in the third and fourth positions, unless it is an A-label. Length limits and the final dot as for `hostname`. See [IDNA2008](#idna2008). |
 | `ipv4` | RFC 2673 dotted quad | Same check as `velo.IPv4`. Leading zeros fail. |
 | `ipv6` | RFC 4291 text form | IPv4-mapped and embedded IPv4 forms pass. A zone, such as `%eth0`, fails. `velo.IPv6` differs: it rejects IPv4-mapped addresses. |
 | `uri`, `uri-reference` | RFC 3986 | `uri` needs a scheme. IP literals must hold a valid IPv6 address or IPvFuture. |
@@ -244,13 +245,15 @@ With `AssertFormat`, `format` is an assertion. A string that does not match repo
 
 These formats cause a compile error when `AssertFormat` is true, because Velo cannot check them exactly:
 
-- `idn-hostname` and `idn-email`: the official tests expect the UTS 46 mapping, such as fullwidth to ASCII. Velo does not have the mapping tables.
+- `idn-email`: Velo does not check RFC 6531 addresses yet.
 
 The [official format tests](#official-test-suite) run with `AssertFormat`.
 
 ### IDNA2008
 
-`hostname` checks each A-label as RFC 5891 section 5.4 describes. The Punycode part (RFC 3492) must decode to text with a non-ASCII character, and that text must encode back to the same Punycode, with letter case ignored. The decoded U-label must pass these checks:
+`idn-hostname` first applies the nontransitional UTS 46 mapping to the name. The mapping changes upper-case letters and compatibility characters, such as fullwidth forms, to their lookup form, and removes ignored code points, such as U+200B ZERO WIDTH SPACE. It keeps deviation characters, such as `ß`, and code points that UTS 46 disallows; the checks below reject those. U+3002, U+FF0E, and U+FF61 become label separators. Then each label is changed to NFC.
+
+`hostname` and `idn-hostname` check each A-label as RFC 5891 section 5.4 describes. The Punycode part (RFC 3492) must decode to text with a non-ASCII character, and that text must encode back to the same Punycode, with letter case ignored. Each U-label, decoded or given, must pass these checks:
 
 - Each code point is PVALID, or is CONTEXTJ or CONTEXTO and passes its rule in RFC 5892 Appendix A.
 - The label is in NFC.
@@ -259,9 +262,9 @@ The [official format tests](#official-test-suite) run with `AssertFormat`.
 
 When a label of a name has a character of Bidi class R, AL, or AN, every label of the name must pass the Bidi rule of RFC 5893 section 2. For example, an ASCII label in such a name must start with a letter.
 
-Velo computes the RFC 5892 derived property for Unicode 17.0.0. `benchmarks/schema/cmd/idna-tables` writes the tables in `schema_idna_tables.go` from the Unicode data files. The tables have 24,094 bytes, and the `hostname` check adds about 50 KB to a binary. Tests compare the derived property with the IANA table for Unicode 12.0.0 and with Python idna 3.19, and the format with Python idna and `golang.org/x/net/idna`. These implementations differ from Velo:
+Velo computes the RFC 5892 derived property for Unicode 17.0.0. `benchmarks/schema/cmd/idna-tables` writes the tables in `schema_idna_tables.go` from the Unicode data files. The tables have 53,492 bytes: 24,094 for the IDNA2008 properties and NFC, and 29,398 for the UTS 46 mapping. Each of `hostname` and `idn-hostname` adds about 50 KB to a binary. Tests compare the derived property with the IANA table for Unicode 12.0.0 and with Python idna 3.19, and both formats with Python idna and `golang.org/x/net/idna`. These implementations differ from Velo:
 
-- Python idna applies the Bidi rule only to the labels with an R, AL, or AN character.
+- Python idna applies the Bidi rule only to the labels with an R, AL, or AN character, and it accepts a final dot.
 - `golang.org/x/net/idna` follows UTS 46. It accepts some code points that IDNA2008 does not allow, and it does not apply the CONTEXTO rules. It also accepts a ZERO WIDTH NON-JOINER before a non-joining character, and it looks for `--` at byte positions, not code point positions.
 
 ## Regular expressions
@@ -421,7 +424,7 @@ The `optional/format` files run with `AssertFormat` and `IgnoreUnknown`. A test 
 | `email.json` | 71 | 71 | 0 |
 | `hostname.json` | 66 | 66 | 0 |
 | `idn-email.json` | 24 | 0 | 24 |
-| `idn-hostname.json` | 101 | 0 | 101 |
+| `idn-hostname.json` | 101 | 101 | 0 |
 | `ipv4.json` | 41 | 41 | 0 |
 | `ipv6.json` | 51 | 51 | 0 |
 | `iri-reference.json` | 21 | 21 | 0 |
@@ -435,4 +438,4 @@ The `optional/format` files run with `AssertFormat` and `IgnoreUnknown`. A test 
 | `uri-template.json` | 48 | 48 | 0 |
 | `uri.json` | 48 | 48 | 0 |
 | `uuid.json` | 29 | 29 | 0 |
-| **Total** | 896 | 771 | 125 |
+| **Total** | 896 | 872 | 24 |
