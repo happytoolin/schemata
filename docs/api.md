@@ -88,27 +88,28 @@ These exported functions can be called directly, without tags or generation. In 
 | `velo.ASCII` | `ascii` | Bytes 0–127, including control characters. Empty input passes. |
 | `velo.PrintASCII` | `printascii` | Bytes 32–126, including spaces. Empty input passes. |
 | `velo.Hex` | `hex` | Nonempty ASCII hexadecimal text. Either letter case and odd lengths are allowed. |
+| `velo.Hexadecimal` | `hexadecimal` | The `hex` text after an optional `0x` or `0X` prefix. |
 | `velo.Slug` | `slug` | Nonempty lowercase ASCII letters and digits with single internal hyphens. No leading, trailing, or repeated hyphens. |
 | `velo.Number` | `number` | One or more ASCII digits. No sign or decimal point. As in go-playground, the tag also accepts every integer and float. |
 | `velo.Numeric` | `numeric` | ASCII digits with an optional sign and an optional decimal point followed by more digits. As in go-playground, the tag also accepts every integer and float. |
 | `velo.Boolean` | `boolean` | `1`, `0`, `t`, `f`, `T`, `F`, `true`, `false`, `TRUE`, `FALSE`, `True`, or `False`. As in go-playground, the tag also accepts every bool. |
 | `velo.Lowercase` | `lowercase` | Nonempty text unchanged by `strings.ToLower`. Digits, punctuation, and uncased characters are allowed. |
 | `velo.Uppercase` | `uppercase` | Nonempty text unchanged by `strings.ToUpper`. Digits, punctuation, and uncased characters are allowed. |
-| `velo.UUIDv4` | `uuid4` | Canonical 36-character, hyphenated version 4 UUIDs with the RFC variant. Either hex letter case is allowed. |
 | `velo.Email` | `email` | `net/mail.ParseAddress` input with no display name and a parsed address equal to the input. Local domains and some international addresses pass. |
 | `velo.HTTPURL` | `http_url` | A `net/url` URL with `http` or `https`, a nonempty hostname, and no user credentials. |
 | `velo.IPv4` | `ipv4` | Dotted decimal IPv4. No leading zeros or IPv4-mapped IPv6. |
 | `velo.IPv6` | `ipv6` | IPv6 without scoped zones or IPv4-mapped addresses. |
 | `velo.Date` | `date` | Gregorian `YYYY-MM-DD`, with years 0000–9999. |
 | `velo.DateTime` | `datetime` | Input accepted by `time.Parse(time.RFC3339, s)`, including its alternate spellings. |
+| `velo.DateTimeLayout` | `datetime=layout` | Input accepted by `time.Parse(layout, s)`. It allocates when the input fails. |
 | `velo.URL` | `url` | A URL with a scheme, as `net/url.Parse` reads its lowercase form. A `file` URL needs a path. Another URL needs a host, a fragment, or opaque data, such as `mailto:a@b.c`. |
 | `velo.HTTPSURL` | `https_url` | A URL that `url` accepts, with the `https` scheme and a host. |
 | `velo.URI` | `uri` | Nonempty text before the first `#` that `net/url.ParseRequestURI` accepts. |
 | `velo.JSON` | `json` | Text that `encoding/json.Valid` accepts. Converts the string to bytes, so it can allocate. |
 | `velo.JSONBytes` | `json` | Bytes that `encoding/json.Valid` accepts. The tag applies to a slice of `byte` or `uint8`, also through a named slice type, as go-playground converts it to `[]byte`. A slice of a named element type is a generation error, because go-playground panics on it. |
 | `velo.UUID` | `uuid`, `uuid_rfc4122` | Canonical 36-character, hyphenated UUIDs of any version or variant. Either hex letter case is allowed. |
-| `velo.UUID3`, `velo.UUID5` | `uuid3`, `uuid5` | Lowercase version 3 or 5 UUIDs. Version 5 also needs the RFC variant. |
-| `velo.UUID3RFC4122`, `velo.UUID5RFC4122` | `uuid3_rfc4122`, `uuid5_rfc4122` | Same as `uuid3` and `uuid5`, with either hex letter case. |
+| `velo.UUID3`, `velo.UUID4`, `velo.UUID5` | `uuid3`, `uuid4`, `uuid5` | Lowercase version 3, 4, or 5 UUIDs. Versions 4 and 5 also need the RFC variant. |
+| `velo.UUID3RFC4122`, `velo.UUID4RFC4122`, `velo.UUID5RFC4122` | `uuid3_rfc4122`, `uuid4_rfc4122`, `uuid5_rfc4122` | Same as `uuid3`, `uuid4`, and `uuid5`, with either hex letter case. |
 | `velo.ULID` | `ulid` | 26 Crockford base32 characters in either case. As in go-playground, the Kelvin sign and the long s also match, through Unicode case folding. |
 | `velo.E164` | `e164` | An optional `+` and 8–15 digits, with no leading zero. No separators. |
 | `velo.Semver` | `semver` | A Semantic Versioning 2.0.0 version, such as `1.2.3-rc.1+build.5`. No `v` prefix. |
@@ -135,6 +136,7 @@ These exported functions can be called directly, without tags or generation. In 
 | `velo.RGB`, `velo.RGBA` | `rgb`, `rgba` | `rgb()` with three numbers from 0 to 255, or three percentages from 0% to 255%. `rgba()` adds an alpha value: 0, 1, or 0 followed by any one character and digits 1–9, such as `0.5`. Spaces are allowed around the values. |
 | `velo.HSL`, `velo.HSLA` | `hsl`, `hsla` | `hsl()` with a hue from 0 to 360 and two percentages from 0% to 100%. `hsla()` adds the `rgba` alpha value. |
 | `velo.CMYK` | `cmyk` | `cmyk()` with four percentages from 0% to 100%. Spaces are allowed only around the commas. |
+| `velo.Color` | `iscolor` | A value that `hexcolor`, `rgb`, `rgba`, `hsl`, `hsla`, or `cmyk` accepts. |
 | `velo.MAC` | `mac` | Input that `net.ParseMAC` accepts in Go 1.27: 6, 8, or 20 bytes as hex pairs separated by colons or hyphens, as four-digit groups separated by dots, or as hex digits with no separator. |
 | `velo.LuhnChecksum`, `velo.LuhnChecksumUint` | `luhn_checksum` | Two or more ASCII digits with a valid Luhn check digit. The tag also applies to integers; negative integers fail. |
 | `velo.CreditCard` | `credit_card` | 12–19 ASCII digits with a valid Luhn check digit. Single spaces can separate groups of three or more digits. Card networks are not checked. |

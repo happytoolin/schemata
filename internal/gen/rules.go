@@ -133,7 +133,7 @@ var stringRules = map[string]struct {
 	function string
 	ascii    bool
 }{
-	"ascii_alnum": {"ASCIIAlnum", true}, "hex": {"Hex", true}, "slug": {"Slug", true}, "uuid4": {"UUIDv4", true},
+	"ascii_alnum": {"ASCIIAlnum", true}, "hex": {"Hex", true}, "hexadecimal": {"Hexadecimal", true}, "slug": {"Slug", true},
 	"email": {"Email", false}, "http_url": {"HTTPURL", false}, "ipv4": {"IPv4", true}, "ipv6": {"IPv6", false},
 	"date": {"Date", false}, "datetime": {"DateTime", false}, "alpha": {"Alpha", true}, "alphanum": {"Alphanum", true},
 	"alphaunicode": {"AlphaUnicode", false}, "alphanumunicode": {"AlphanumUnicode", false}, "ascii": {"ASCII", true},
@@ -141,7 +141,8 @@ var stringRules = map[string]struct {
 	"lowercase": {"Lowercase", false}, "uppercase": {"Uppercase", false},
 	"url": {"URL", false}, "https_url": {"HTTPSURL", false}, "uri": {"URI", false}, "json": {"JSON", false},
 	"uuid": {"UUID", true}, "uuid_rfc4122": {"UUID", true}, "uuid3": {"UUID3", true}, "uuid5": {"UUID5", true},
-	"uuid3_rfc4122": {"UUID3RFC4122", true}, "uuid5_rfc4122": {"UUID5RFC4122", true}, "ulid": {"ULID", false},
+	"uuid4": {"UUID4", true}, "uuid3_rfc4122": {"UUID3RFC4122", true}, "uuid4_rfc4122": {"UUID4RFC4122", true},
+	"uuid5_rfc4122": {"UUID5RFC4122", true}, "ulid": {"ULID", false},
 	"e164": {"E164", true}, "semver": {"Semver", true}, "hostname": {"Hostname", true},
 	"hostname_rfc1123": {"HostnameRFC1123", true}, "fqdn": {"FQDN", true}, "ip": {"IP", true}, "cidr": {"CIDR", true},
 	"cidrv4": {"CIDRv4", true}, "cidrv6": {"CIDRv6", true}, "latitude": {"Latitude", true}, "longitude": {"Longitude", true},
@@ -150,7 +151,7 @@ var stringRules = map[string]struct {
 	"url_encoded": {"URLEncoded", false}, "datauri": {"DataURI", false}, "multibyte": {"Multibyte", false},
 	"jwt": {"JWT", true}, "alphaspace": {"AlphaSpace", true}, "alphanumspace": {"AlphanumSpace", true},
 	"hexcolor": {"HexColor", true}, "rgb": {"RGB", true}, "rgba": {"RGBA", false}, "hsl": {"HSL", true},
-	"hsla": {"HSLA", false}, "cmyk": {"CMYK", true}, "mac": {"MAC", true}, "luhn_checksum": {"LuhnChecksum", true},
+	"hsla": {"HSLA", false}, "iscolor": {"Color", false}, "cmyk": {"CMYK", true}, "mac": {"MAC", true}, "luhn_checksum": {"LuhnChecksum", true},
 	"credit_card": {"CreditCard", true}, "isbn": {"ISBN", true}, "isbn10": {"ISBN10", true}, "isbn13": {"ISBN13", true},
 	"issn": {"ISSN", true}, "ssn": {"SSN", true}, "ein": {"EIN", true}, "cve": {"CVE", false}, "cron": {"Cron", false},
 	"origin": {"Origin", false}, "hostname_port": {"HostnamePort", true}, "dns_rfc1035_label": {"DNSRFC1035Label", true},
@@ -378,6 +379,11 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 			return "velo.FileImageType(" + c.expr + `) != ""`, nil
 		}
 		return "velo.FileImageType(" + c.expr + ") == " + strconv.Quote(r.value), nil
+	case "datetime":
+		// Without an argument, datetime keeps Velo's RFC 3339 contract.
+		if c.kind == "string" && r.value != "" {
+			return "velo.DateTimeLayout(" + c.expr + ", " + strconv.Quote(r.value) + ")", nil
+		}
 	case "finite":
 		if c.kind != "float64" || r.value != "" {
 			return "", fmt.Errorf("finite requires float64 and no argument")

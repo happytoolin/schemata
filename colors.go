@@ -68,6 +68,10 @@ func HSLA(s string) bool {
 	return ok && alphaChannel(rest)
 }
 
+// Color accepts a value that HexColor, RGB, RGBA, HSL, HSLA, or CMYK accepts,
+// as the go-playground alias iscolor does.
+func Color(s string) bool { return HexColor(s) || RGB(s) || RGBA(s) || HSL(s) || HSLA(s) || CMYK(s) }
+
 // CMYK accepts cmyk() with four percentages from 0% to 100%. Spaces are
 // allowed only around the commas.
 func CMYK(s string) bool {

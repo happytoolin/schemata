@@ -123,17 +123,7 @@ func appendMapIssues(dst []velo.Issue, c upstream.Case, failures playground.Vali
 		if !ok {
 			panic("unmapped peer map namespace: " + failure.StructNamespace())
 		}
-		rule := failure.Tag()
-		if rule == "hexadecimal" {
-			rule = "hex"
-		}
-		if rule == "uuid4_rfc4122" {
-			rule = "uuid4"
-		}
-		if rule == "datetime" && failure.Param() == "2006-01-02" {
-			rule = "date"
-		}
-		dst = append(dst, velo.Issue{Path: location.path, Rule: rule})
+		dst = append(dst, velo.Issue{Path: location.path, Rule: failure.Tag()})
 	}
 	return dst
 }

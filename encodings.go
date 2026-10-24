@@ -178,3 +178,11 @@ func Hex(s string) bool {
 	}
 	return true
 }
+
+// Hexadecimal accepts hexadecimal digits after an optional 0x or 0X prefix.
+func Hexadecimal(s string) bool {
+	if len(s) > 2 && s[0] == '0' && s[1]|0x20 == 'x' {
+		s = s[2:]
+	}
+	return Hex(s)
+}

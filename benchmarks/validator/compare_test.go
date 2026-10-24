@@ -186,6 +186,9 @@ var sharedPredicates = []struct {
 	{"url", velo.URL}, {"https_url", velo.HTTPSURL}, {"uri", velo.URI}, {"json", velo.JSON},
 	{"uuid", velo.UUID}, {"uuid_rfc4122", velo.UUID}, {"uuid3", velo.UUID3}, {"uuid5", velo.UUID5},
 	{"uuid3_rfc4122", velo.UUID3RFC4122}, {"uuid5_rfc4122", velo.UUID5RFC4122}, {"ulid", velo.ULID},
+	{"uuid4", velo.UUID4}, {"uuid4_rfc4122", velo.UUID4RFC4122}, {"hexadecimal", velo.Hexadecimal},
+	{"datetime=2006-01-02T15:04:05Z07:00", velo.DateTime},
+	{"datetime=2006-01-02 15:04", func(s string) bool { return velo.DateTimeLayout(s, "2006-01-02 15:04") }},
 	{"e164", velo.E164}, {"semver", velo.Semver}, {"hostname", velo.Hostname}, {"hostname_rfc1123", velo.HostnameRFC1123},
 	{"fqdn", velo.FQDN}, {"ip", velo.IP}, {"cidr", velo.CIDR}, {"cidrv4", velo.CIDRv4}, {"cidrv6", velo.CIDRv6},
 	{"latitude", velo.Latitude}, {"longitude", velo.Longitude},
@@ -196,6 +199,7 @@ var sharedPredicates = []struct {
 	{"ripemd160", lowerHex(40)}, {"tiger160", lowerHex(40)}, {"tiger192", lowerHex(48)}, {"sha256", lowerHex(64)},
 	{"sha384", lowerHex(96)}, {"sha512", lowerHex(128)}, {"mongodb", lowerHex(24)},
 	{"hexcolor", velo.HexColor}, {"rgb", velo.RGB}, {"rgba", velo.RGBA}, {"hsl", velo.HSL}, {"hsla", velo.HSLA},
+	{"iscolor", velo.Color},
 	{"cmyk", velo.CMYK}, {"mac", velo.MAC}, {"luhn_checksum", velo.LuhnChecksum}, {"credit_card", velo.CreditCard},
 	{"isbn", velo.ISBN}, {"isbn10", velo.ISBN10}, {"isbn13", velo.ISBN13}, {"issn", velo.ISSN}, {"ssn", velo.SSN},
 	{"ein", velo.EIN}, {"cve", velo.CVE}, {"cron", velo.Cron},
@@ -287,6 +291,8 @@ var formatSeeds = []string{
 	"example.com", "example.com.", "1a.b", "a-.b", "a.1", strings.Repeat("a", 63) + ".com", strings.Repeat("a.", 127) + "aa",
 	"1.2.3.4", "01.2.3.4", "::ffff:1.2.3.4", "fe80::1%eth0", "1.2.3.4/24", "10.0.0.0/8", "::ffff:1.2.3.0/120", "::1.2.3.4/96", "1.2.3.4/024", "fe80::1%eth0/64",
 	"-90", "+90.000", "90.001", "05", "-180", "180.0", "179.9999", "099",
+	"57b73598-8764-4ad0-a76a-679bb6640eb1", "57B73598-8764-4AD0-A76A-679BB6640EB1", "57b73598-8764-4ad0-c76a-679bb6640eb1",
+	"0xff0044", "0Xff", "0x", "0x0x", "2026-10-24 09:30", "2026-10-24T09:30:00Z", "2026-10-24T09:30:00+05:30", "2026-10-24 24:00",
 }
 
 // encodingSeeds cover the edges of the text and encoding rules.

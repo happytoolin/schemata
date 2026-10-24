@@ -619,7 +619,7 @@ func (v *Payload) Check() bool {
 	if v == nil {
 		return false
 	}
-	if !(velo.UUIDv4(v.ID)) {
+	if !(velo.UUID4(v.ID)) {
 		return false
 	}
 	if !(len(v.Users) >= 1) {
@@ -667,7 +667,7 @@ func (v *Payload) Validate() error {
 	if v == nil {
 		return velo.Issue{Path: "", Rule: "required"}
 	}
-	if !(velo.UUIDv4(v.ID)) {
+	if !(velo.UUID4(v.ID)) {
 		return velo.Issue{Path: "/id", Rule: "uuid4"}
 	}
 	if !(len(v.Users) >= 1) {
@@ -729,7 +729,7 @@ func (v *Payload) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		}
 		return dst
 	}
-	if !(velo.UUIDv4(v.ID)) {
+	if !(velo.UUID4(v.ID)) {
 		dst = append(dst, velo.Issue{Path: "/id", Rule: "uuid4"})
 		if limit > 0 && len(dst)-start >= limit {
 			return dst
