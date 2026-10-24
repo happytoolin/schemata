@@ -15,6 +15,7 @@ var schemaFormatChecks = map[string]func(string) bool{
 	"time":                  formatTime,
 	"duration":              formatDuration,
 	"email":                 formatEmail,
+	"idn-email":             formatIDNEmail,
 	"hostname":              formatHostname,
 	"idn-hostname":          formatIDNHostname,
 	"ipv4":                  IPv4,
@@ -31,9 +32,7 @@ var schemaFormatChecks = map[string]func(string) bool{
 }
 
 // schemaFormatGaps explains each defined format that Velo cannot assert.
-var schemaFormatGaps = map[string]string{
-	"idn-email": "IDNA2008 checks need Unicode tables that Velo does not have",
-}
+var schemaFormatGaps = map[string]string{}
 
 // formatDateTime checks an RFC 3339 date-time. T and Z can be lowercase.
 func formatDateTime(s string) bool {
@@ -125,10 +124,18 @@ func durationUnits(s, order string) bool {
 	return next >= 0
 }
 
-// formatEmail checks the RFC 5321 Mailbox rule. A domain literal holds an IPv4
+// formatEmail checks an RFC 5321 Mailbox.
+func formatEmail(s string) bool { return emailText(s, false) }
+
+// formatIDNEmail checks an RFC 6531 Mailbox.
+func formatIDNEmail(s string) bool { return emailText(s, true) }
+
+// emailText checks the RFC 5321 Mailbox rule. A domain literal holds an IPv4
 // address or an IPv6 address after the tag "IPv6:". IANA registers no other
-// address literal tag.
-func formatEmail(s string) bool {
+// address literal tag. With idn, it checks the RFC 6531 Mailbox rule: the
+// local part can also have non-ASCII characters, and the domain is an
+// idn-hostname.
+func emailText(s string, idn bool) bool {
 	local, domain := "", ""
 	if strings.HasPrefix(s, `"`) {
 		i := 1
@@ -139,7 +146,7 @@ func formatEmail(s string) bool {
 				if i == len(s) || s[i] < 32 || s[i] > 126 {
 					return false
 				}
-			} else if c < 32 || c > 126 {
+			} else if (c < 32 || c > 126) && !(idn && c >= utf8.RuneSelf) {
 				return false
 			}
 		}
@@ -158,7 +165,7 @@ func formatEmail(s string) bool {
 			}
 			for i := range len(atom) {
 				c := atom[i]
-				if !('a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || '0' <= c && c <= '9' || strings.IndexByte("!#$%&'*+-/=?^_`{|}~", c) >= 0) {
+				if !('a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || '0' <= c && c <= '9' || strings.IndexByte("!#$%&'*+-/=?^_`{|}~", c) >= 0 || idn && c >= utf8.RuneSelf) {
 					return false
 				}
 			}
@@ -173,6 +180,9 @@ func formatEmail(s string) bool {
 			return ipv6Text(literal[5:], true)
 		}
 		return ipv4Text(literal, true)
+	}
+	if idn {
+		return formatIDNHostname(domain)
 	}
 	for label := range strings.SplitSeq(domain, ".") {
 		if label == "" || label[0] == '-' || label[len(label)-1] == '-' {

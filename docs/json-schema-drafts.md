@@ -163,7 +163,7 @@ The runs leave out `draft7/optional/content.json`. It expects assertions from `c
 | `ecmascript-regex.json` | 12 | 12 | 0 |
 | `email.json` | 71 | 71 | 0 |
 | `hostname.json` | 66 | 66 | 0 |
-| `idn-email.json` | 24 | 0 | 24 |
+| `idn-email.json` | 24 | 24 | 0 |
 | `idn-hostname.json` | 101 | 101 | 0 |
 | `ipv4.json` | 41 | 41 | 0 |
 | `ipv6.json` | 51 | 51 | 0 |
@@ -178,7 +178,7 @@ The runs leave out `draft7/optional/content.json`. It expects assertions from `c
 | `uri-template.json` | 48 | 48 | 0 |
 | `uri.json` | 48 | 48 | 0 |
 | `uuid.json` | 29 | 29 | 0 |
-| **Total** | 896 | 872 | 24 |
+| **Total** | 896 | 896 | 0 |
 
 ### Draft 7
 
@@ -241,7 +241,7 @@ The runs leave out `draft7/optional/content.json`. It expects assertions from `c
 | `ecmascript-regex.json` | 12 | 12 | 0 |
 | `email.json` | 71 | 71 | 0 |
 | `hostname.json` | 66 | 66 | 0 |
-| `idn-email.json` | 24 | 0 | 24 |
+| `idn-email.json` | 24 | 24 | 0 |
 | `idn-hostname.json` | 101 | 101 | 0 |
 | `ipv4.json` | 41 | 41 | 0 |
 | `ipv6.json` | 51 | 51 | 0 |
@@ -255,4 +255,4 @@ The runs leave out `draft7/optional/content.json`. It expects assertions from `c
 | `uri-reference.json` | 31 | 31 | 0 |
 | `uri-template.json` | 48 | 48 | 0 |
 | `uri.json` | 48 | 48 | 0 |
-| **Total** | 815 | 791 | 24 |
+| **Total** | 815 | 815 | 0 |
