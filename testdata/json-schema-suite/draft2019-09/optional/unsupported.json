@@ -1,0 +1,3 @@
+{
+  "cross-draft.json/refs to historic drafts are processed as historic drafts": "schema /allOf/1/$ref: load \"http://localhost:1234/draft7/ignore-dependentRequired.json\": open testdata/json-schema-suite/remotes/draft7/ignore-dependentRequired.json: no such file or directory"
+}

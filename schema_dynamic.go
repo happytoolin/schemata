@@ -20,6 +20,9 @@ const maxDynamicSchemas = 1 << 16
 // schema path, never on the instance, so bindDynamic copies each schema once
 // for each set of bindings that reaches it. Each copy then has plain refs, and
 // the walk does not track a scope.
+//
+// A 2019-09 $recursiveRef works in the same way, with $recursiveAnchor true as
+// a $dynamicAnchor with the empty name at the root of its resource.
 func (c *schemaCompiler) bindDynamic(root *schemaNode) (*schemaNode, error) {
 	paths := slices.Sorted(maps.Keys(c.dynamicRefs))
 	index := map[string]int{}
@@ -74,10 +77,12 @@ func (c *schemaCompiler) bindDynamic(root *schemaNode) (*schemaNode, error) {
 }
 
 // rebinds reports whether the initial target of a $dynamicRef has a
-// $dynamicAnchor with the fragment name.
+// $dynamicAnchor with the fragment name, or whether the initial target of a
+// $recursiveRef has $recursiveAnchor true. The anchor of $recursiveAnchor has
+// the empty name, which no $dynamicAnchor can have.
 func (c *schemaCompiler) rebinds(ref schemaRef) bool {
 	_, ok := c.dynamic[ref.resource+"#"+ref.fragment]
-	return ok && ref.fragment != "" && !strings.HasPrefix(ref.fragment, "/")
+	return ok && (ref.recursive || ref.fragment != "" && !strings.HasPrefix(ref.fragment, "/"))
 }
 
 type dynamicBinder struct {

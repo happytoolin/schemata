@@ -72,7 +72,7 @@ var dialectDocs = map[string]string{
 	metaBase + "comment":    `{"$vocabulary":{"https://json-schema.org/draft/2020-12/vocab/core":true},"required":["$comment"]}`,
 	metaBase + "unknown":    `{"$vocabulary":{"https://json-schema.org/draft/2020-12/vocab/core":true,"https://example.com/vocab/extra":true}}`,
 	metaBase + "no-core":    `{"$vocabulary":{"https://json-schema.org/draft/2020-12/vocab/core":false}}`,
-	metaBase + "draft-07":   `{"$schema":"http://json-schema.org/draft-07/schema#"}`,
+	metaBase + "draft-03":   `{"$schema":"http://json-schema.org/draft-03/schema#"}`,
 	metaBase + "custom":     `{"$schema":"http://example.com/meta/core"}`,
 	metaBase + "cycle":      `{"$vocabulary":{"https://json-schema.org/draft/2020-12/vocab/core":true},"$ref":"http://example.com/uses-cycle.json"}`,
 	metaBase + "array":      `[]`,
@@ -143,13 +143,13 @@ func TestCustomDialectErrors(t *testing.T) {
 		{`{"$schema":1}`, `schema /$schema: expected a string`},
 		{`{"$schema":"meta.json"}`, `expected an absolute URI without a fragment`},
 		{`{"$schema":"http://example.com/meta/core#x"}`, `expected an absolute URI without a fragment`},
-		{`{"$schema":"https://json-schema.org/draft/2019-09/schema"}`, `only the 2020-12 dialect is supported`},
+		{`{"$schema":"http://json-schema.org/draft-03/schema#"}`, `schema /$schema: the dialect "http://json-schema.org/draft-03/schema" is not supported`},
 		{`{"$schema":"http://example.com/meta/missing"}`, `schema /$schema: meta-schema "http://example.com/meta/missing": missing test document`},
 		{`{"$schema":"http://example.com/meta/comment"}`, `schema /$schema: the schema does not satisfy the meta-schema "http://example.com/meta/comment": /$comment: required`},
 		{`{"$schema":"http://example.com/meta/unknown"}`, `unknown required vocabulary "https://example.com/vocab/extra"`},
 		{`{"$schema":"http://example.com/meta/no-core"}`, `the core vocabulary must be required`},
-		{`{"$schema":"http://example.com/meta/draft-07"}`, `a meta-schema must use the 2020-12 dialect`},
-		{`{"$schema":"http://example.com/meta/custom"}`, `a meta-schema must use the 2020-12 dialect`},
+		{`{"$schema":"http://example.com/meta/draft-03"}`, `meta-schema "http://example.com/meta/draft-03": the dialect "http://json-schema.org/draft-03/schema" is not supported`},
+		{`{"$schema":"http://example.com/meta/custom"}`, `a meta-schema must use a standard dialect`},
 		{`{"$schema":"http://example.com/meta/cycle"}`, `the meta-schema refers to itself through $schema`},
 		{`{"$schema":"http://example.com/meta/array"}`, `expected a JSON object`},
 		{`{"$defs":{"a":{"$id":"a","$schema":"http://example.com/meta/core"}}}`, `schema /$defs/a/$schema: an embedded schema must use the dialect of its document`},
@@ -227,38 +227,60 @@ func TestJSONSchemaFormatAssertionSuite(t *testing.T) {
 	}
 }
 
-// FuzzSchemasSatisfyMetaSchema checks that each schema that Velo compiles
-// satisfies the 2020-12 meta-schema. Velo does not check a document of the
-// 2020-12 dialect against the meta-schema, so its own keyword checks must be
-// at least as strict. The seeds are the schemas of the required suite files.
+// FuzzSchemasSatisfyMetaSchema checks that each schema that Velo compiles with
+// a standard dialect satisfies the meta-schema of that dialect. Velo does not
+// check such a document against the meta-schema, so its own keyword checks
+// must be at least as strict. The seeds are the schemas of the required suite
+// files of each draft. Draft selects CompileOptions.DefaultDialect.
 func FuzzSchemasSatisfyMetaSchema(f *testing.F) {
-	files, err := filepath.Glob(suiteDir + "/*.json")
-	if err != nil {
-		f.Fatal(err)
+	dialects := []string{schemaDialect}
+	dirs := []string{suiteDir}
+	for _, draft := range suiteDrafts {
+		dialects = append(dialects, draft.dialect)
+		dirs = append(dirs, suiteDir+"/"+draft.name)
 	}
-	for _, file := range files {
-		if file == requiredSuite.rejected {
-			continue
-		}
-		raw, err := os.ReadFile(file)
+	metas := map[string]*Schema{}
+	for i, dir := range dirs {
+		files, err := filepath.Glob(dir + "/*.json")
 		if err != nil {
 			f.Fatal(err)
 		}
-		var groups []suiteGroup
-		if err := json.Unmarshal(raw, &groups, json.MatchCaseInsensitiveNames(true)); err != nil {
-			f.Fatal(err)
+		for _, file := range files {
+			if strings.HasSuffix(file, "unsupported.json") {
+				continue
+			}
+			raw, err := os.ReadFile(file)
+			if err != nil {
+				f.Fatal(err)
+			}
+			var groups []suiteGroup
+			if err := json.Unmarshal(raw, &groups, json.MatchCaseInsensitiveNames(true)); err != nil {
+				f.Fatal(err)
+			}
+			for _, group := range groups {
+				f.Add(uint8(i), []byte(group.Schema))
+			}
 		}
-		for _, group := range groups {
-			f.Add([]byte(group.Schema))
-		}
+		metas[dialects[i]] = mustCompile(f, `{"$ref":"`+dialects[i]+`"}`)
 	}
-	meta := mustCompile(f, `{"$ref":"https://json-schema.org/draft/2020-12/schema"}`)
-	f.Fuzz(func(t *testing.T, schema []byte) {
+	f.Fuzz(func(t *testing.T, draft uint8, schema []byte) {
 		if len(schema) > 4096 {
 			t.Skip()
 		}
-		if _, err := (CompileOptions{Loader: suiteLoader}).Compile(schema); err == nil && !meta.CheckJSON(schema) {
-			t.Fatalf("Velo compiles %s, but the meta-schema rejects it: %v", schema, meta.ValidateAllJSON(schema))
+		dialect := dialects[int(draft)%len(dialects)]
+		documents := &schemaDocuments{load: suiteLoader, dialect: schemaDrafts[dialect], done: map[string]schemaDocument{}, metas: map[string]schemaMeta{}}
+		c := newSchemaCompiler(documents, schemaBase)
+		if _, err := c.compile(schema); err != nil {
+			return
+		}
+		// A custom meta-schema can turn keywords off, and Velo then does
+		// not check their values.
+		meta := metas[c.dialect]
+		if meta == nil {
+			return
+		}
+		if !meta.CheckJSON(schema) {
+			t.Fatalf("Velo compiles %s with dialect %s, but the meta-schema rejects it: %v", schema, c.dialect, meta.ValidateAllJSON(schema))
 		}
 	})
 }

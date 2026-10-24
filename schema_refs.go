@@ -21,13 +21,17 @@ type schemaRef struct {
 	text     string // As written.
 	resource string // Absolute URI without the fragment.
 	fragment string // Decoded fragment: empty, a JSON Pointer, or an anchor name.
+
+	// recursive marks a $recursiveRef in c.dynamicRefs.
+	recursive bool
 }
 
 // schemaDocuments loads each remote document at most once in one Compile call.
 type schemaDocuments struct {
-	load  func(uri string) ([]byte, error) // CompileOptions.Loader.
-	done  map[string]schemaDocument        // By absolute URI.
-	metas map[string]schemaMeta            // Custom meta-schemas by URI.
+	load    func(uri string) ([]byte, error) // CompileOptions.Loader.
+	dialect *schemaDraft                     // CompileOptions.DefaultDialect.
+	done    map[string]schemaDocument        // By absolute URI.
+	metas   map[string]schemaMeta            // Custom meta-schemas by URI.
 }
 
 type schemaDocument struct {
@@ -61,8 +65,9 @@ func newSchemaCompiler(documents *schemaDocuments, rootURI string) schemaCompile
 	base, _ := url.Parse(rootURI)
 	return schemaCompiler{
 		documents:   documents,
-		dialect:     schemaDialect,
-		vocab:       vocabDefault,
+		dialect:     documents.dialect.uri,
+		draft:       documents.dialect,
+		vocab:       documents.dialect.vocab,
 		nodes:       map[string]*schemaNode{},
 		refs:        map[string]schemaRef{},
 		dynamicRefs: map[string]schemaRef{},
@@ -87,6 +92,7 @@ type schemaDetached struct {
 	base     *url.URL
 	document string
 	dialect  string
+	draft    *schemaDraft
 	vocab    schemaVocab
 	depth    int // Nesting of the schema that has the keyword.
 }
@@ -95,7 +101,7 @@ type schemaDetached struct {
 // schemaValueKeywords, when CompileOptions.IgnoreUnknown is true.
 func (c *schemaCompiler) detach(path string, raw jsontext.Value, depth int) {
 	if c.ignore {
-		c.detached[path] = schemaDetached{raw: raw, base: c.base, document: c.document, dialect: c.dialect, vocab: c.vocab, depth: depth}
+		c.detached[path] = schemaDetached{raw: raw, base: c.base, document: c.document, dialect: c.dialect, draft: c.draft, vocab: c.vocab, depth: depth}
 	}
 }
 
@@ -133,10 +139,10 @@ func (c *schemaCompiler) compileDetached() (bool, error) {
 			if !ok {
 				continue
 			}
-			base, document, dialect, vocab := c.base, c.document, c.dialect, c.vocab
-			c.base, c.document, c.dialect, c.vocab = d.base, d.document, d.dialect, d.vocab
+			base, document, dialect, draft, vocab := c.base, c.document, c.dialect, c.draft, c.vocab
+			c.base, c.document, c.dialect, c.draft, c.vocab = d.base, d.document, d.dialect, d.draft, d.vocab
 			_, err := c.compileNode(raw, target, d.depth+1)
-			c.base, c.document, c.dialect, c.vocab = base, document, dialect, vocab
+			c.base, c.document, c.dialect, c.draft, c.vocab = base, document, dialect, draft, vocab
 			if err != nil {
 				return false, err
 			}
@@ -304,10 +310,12 @@ func uriChars(s, extra string, wide func(rune) bool) bool {
 	return true
 }
 
-// anchorName reports whether name is a valid $anchor value.
-func anchorName(name string) bool {
+// anchorName reports whether name is a valid $anchor value. Before 2020-12, a
+// name starts with a letter, and later characters can also be colons.
+func anchorName(name string, version int) bool {
+	old := version < 2020
 	for i, r := range name {
-		if !(r == '_' || 'a' <= r && r <= 'z' || 'A' <= r && r <= 'Z' || i > 0 && (r == '-' || r == '.' || '0' <= r && r <= '9')) {
+		if !('a' <= r && r <= 'z' || 'A' <= r && r <= 'Z' || r == '_' && (i > 0 || !old) || i > 0 && (r == '-' || r == '.' || '0' <= r && r <= '9' || r == ':' && old)) {
 			return false
 		}
 	}
@@ -359,10 +367,11 @@ func (c *schemaCompiler) compileDocument(uri string, raw []byte) error {
 	if err != nil {
 		return err
 	}
-	outer, document, dialect, vocab := c.base, c.document, c.dialect, c.vocab
-	defer func() { c.base, c.document, c.dialect, c.vocab = outer, document, dialect, vocab }()
+	outer, document, dialect, draft, vocab := c.base, c.document, c.dialect, c.draft, c.vocab
+	defer func() { c.base, c.document, c.dialect, c.draft, c.vocab = outer, document, dialect, draft, vocab }()
 	path := uri + "#"
-	c.base, c.document, c.dialect, c.vocab = base, path, schemaDialect, vocabDefault
+	d := c.documents.dialect
+	c.base, c.document, c.dialect, c.draft, c.vocab = base, path, d.uri, d, d.vocab
 	c.resources[uri] = path
 	_, err = c.compileNode(raw, path, 0)
 	return err
@@ -378,6 +387,9 @@ func (c *schemaCompiler) resolve() error {
 		for _, path := range slices.Sorted(maps.Keys(refs.refs)) {
 			ref := refs.refs[path]
 			where := path + "/" + refs.keyword
+			if ref.recursive {
+				where = path + "/$recursiveRef"
+			}
 			resource, ok := c.resources[ref.resource]
 			if !ok {
 				_, err := c.documents.get(ref.resource)

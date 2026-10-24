@@ -14,9 +14,10 @@ import (
 
 // schemaPassive lists the keywords that add no assertion of their own: the
 // reference, definitions, and annotations.
-var schemaPassive = map[string]bool{"$ref": true, "$dynamicRef": true, "$defs": true, "definitions": true, "$id": true, "$anchor": true, "$dynamicAnchor": true, "$schema": true, "$comment": true, "title": true, "description": true, "default": true, "examples": true, "deprecated": true, "readOnly": true, "writeOnly": true, "format": true, "contentEncoding": true, "contentMediaType": true, "contentSchema": true}
+var schemaPassive = map[string]bool{"$ref": true, "$dynamicRef": true, "$recursiveRef": true, "$recursiveAnchor": true, "$defs": true, "definitions": true, "$id": true, "$anchor": true, "$dynamicAnchor": true, "$schema": true, "$comment": true, "title": true, "description": true, "default": true, "examples": true, "deprecated": true, "readOnly": true, "writeOnly": true, "format": true, "contentEncoding": true, "contentMediaType": true, "contentSchema": true}
 
-// schemaFormats lists the format names that the 2020-12 specification defines.
+// schemaFormats lists the format names that the 2020-12 and 2019-09
+// specifications define.
 // Format is an annotation, so Velo does not check the value. An unknown name
 // causes a compile error, which catches misspelled names.
 var schemaFormats = map[string]bool{"date-time": true, "date": true, "time": true, "duration": true, "email": true, "idn-email": true, "hostname": true, "idn-hostname": true, "ipv4": true, "ipv6": true, "uri": true, "uri-reference": true, "iri": true, "iri-reference": true, "uuid": true, "uri-template": true, "json-pointer": true, "relative-json-pointer": true, "regex": true}
@@ -35,6 +36,7 @@ type schemaCompiler struct {
 	documents    *schemaDocuments       // Remote documents of this Compile call.
 	document     string                 // Path of the root of the document that compileNode reads.
 	dialect      string                 // $schema of that document.
+	draft        *schemaDraft           // Draft of that dialect.
 	vocab        schemaVocab            // Vocabularies of that dialect.
 
 	// detached holds the keyword values that compileNode does not compile
@@ -92,8 +94,15 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 	if err := json.Unmarshal(raw, &fields); err != nil {
 		return nil, err
 	}
-	// $id sets the base URI for every other keyword of this schema, so it is
+	// $schema sets the draft and the vocabularies of the document, so it is
 	// read first.
+	if value, ok := fields["$schema"]; ok {
+		if err := c.readDialect(value, raw, path); err != nil {
+			return nil, err
+		}
+	}
+	// $id sets the base URI for every other keyword of this schema, so it is
+	// read next.
 	if value, ok := fields["$id"]; ok {
 		base, err := c.identify(value, path)
 		if err != nil {
@@ -103,17 +112,12 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 		c.base = base
 		c.resourceOf[n] = base.String()
 	}
-	// $schema sets the vocabularies of the document, so it is read next.
-	if value, ok := fields["$schema"]; ok {
-		if err := c.readDialect(value, raw, path); err != nil {
-			return nil, err
-		}
-	}
 	assertFormat := c.assertFormat || c.vocab&vocabFormatAssertion != 0
 	// Sorted keys make compile failures stable. Runtime order is documented below.
 	keys := slices.Sorted(maps.Keys(fields))
 	assertions := 0
 	var dependents []schemaDependent
+	hasRef := false
 	for _, key := range keys {
 		value := fields[key]
 		keywordPath := pointerChild(path, key)
@@ -122,7 +126,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 		}
 		// The dialect can leave out the vocabulary of a keyword. The keyword
 		// is then unknown, and the specification says to ignore it.
-		vocab, known := schemaKeywords[key]
+		vocab, known := c.draft.keywords[key]
 		if !known && !c.ignore {
 			return invalid("unsupported keyword")
 		}
@@ -136,13 +140,17 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			assertions++
 		}
 		switch key {
-		case "$ref", "$dynamicRef":
+		case "$ref", "$dynamicRef", "$recursiveRef":
 			var ref string
 			if value.Kind() != '"' || json.Unmarshal(value, &ref) != nil {
 				return invalid("expected a string")
 			}
-			if _, ok := fields["$ref"]; ok && key == "$dynamicRef" {
-				return invalid("$dynamicRef with $ref in the same schema is not supported")
+			if _, ok := fields["$ref"]; ok && key != "$ref" {
+				return invalid(key + " with $ref in the same schema is not supported")
+			}
+			// The specification defines $recursiveRef only for "#".
+			if key == "$recursiveRef" && ref != "#" {
+				return invalid(`expected "#"`)
 			}
 			target, err := c.resolveURI(ref)
 			if err != nil {
@@ -151,10 +159,23 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			fragment := target.Fragment
 			target.Fragment, target.RawFragment = "", ""
 			refs := c.refs
-			if key == "$dynamicRef" {
+			if key != "$ref" {
 				refs = c.dynamicRefs
 			}
-			refs[path] = schemaRef{text: ref, resource: target.String(), fragment: fragment}
+			refs[path] = schemaRef{text: ref, resource: target.String(), fragment: fragment, recursive: key == "$recursiveRef"}
+			hasRef = true
+		case "$recursiveAnchor":
+			if value.Kind() != 't' && value.Kind() != 'f' {
+				return invalid("expected a boolean")
+			}
+			// A $recursiveRef can target only a resource root. The
+			// specification leaves true elsewhere unclear, so Velo rejects it.
+			if _, ok := fields["$id"]; value.Kind() == 't' && !ok && path != c.document {
+				return invalid("expected true only at the root of a resource")
+			}
+			if value.Kind() == 't' {
+				c.dynamic[c.base.String()+"#"] = path
+			}
 		case "$id", "$schema": // Read before this loop.
 		case "$vocabulary":
 			// It has an effect only in a meta-schema. See readDialect.
@@ -172,7 +193,10 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			}
 		case "$anchor", "$dynamicAnchor":
 			var name string
-			if value.Kind() != '"' || json.Unmarshal(value, &name) != nil || !anchorName(name) {
+			if value.Kind() != '"' || json.Unmarshal(value, &name) != nil || !anchorName(name, c.draft.version) {
+				if c.draft.version < 2020 {
+					return invalid("expected a name that starts with a letter")
+				}
 				return invalid("expected a name that starts with a letter or underscore")
 			}
 			uri := c.base.String() + "#" + name
@@ -209,10 +233,11 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			}
 			// The format-assertion vocabulary requires a compile error for an
 			// unknown name.
-			if !schemaFormats[text] && (!c.ignore || c.vocab&vocabFormatAssertion != 0) {
+			known := c.draft.formats[text]
+			if !known && (!c.ignore || c.vocab&vocabFormatAssertion != 0) {
 				return invalid(fmt.Sprintf("unknown format %q", text))
 			}
-			if schemaFormats[text] && assertFormat {
+			if known && assertFormat {
 				if gap, ok := schemaFormatGaps[text]; ok {
 					return invalid(fmt.Sprintf("format %q cannot be asserted: %s", text, gap))
 				}
@@ -311,7 +336,16 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			if !Unique(n.required) {
 				return invalid("expected unique property names")
 			}
-		case "items", "not", "propertyNames", "contains", "if", "then", "else", "unevaluatedProperties", "unevaluatedItems":
+		case "items", "additionalItems", "not", "propertyNames", "contains", "if", "then", "else", "unevaluatedProperties", "unevaluatedItems":
+			// Before 2020-12, an array of items schemas works as prefixItems.
+			if key == "items" && value.Kind() == '[' && c.draft.version < 2020 {
+				prefix, err := c.compileSchemas(value, keywordPath, depth)
+				if err != nil {
+					return nil, err
+				}
+				n.prefix = prefix
+				break
+			}
 			child, err := c.compileNode(value, keywordPath, depth+1)
 			if err != nil {
 				return nil, err
@@ -319,10 +353,18 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			switch key {
 			case "items":
 				n.items = child
+			case "additionalItems":
+				// It applies only after an array of items schemas. False
+				// reports its own rule, as additionalProperties does.
+				if fields["items"].Kind() == '[' {
+					n.items = child
+					n.closedItems = value.Kind() == 'f'
+				}
 			case "not":
 				n.not = child
 			case "contains":
 				n.contains = child
+				n.oldContains = c.draft.version < 2020
 			case "if":
 				n.ifNode = child
 			case "then":
@@ -415,17 +457,9 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				n.patterns = append(n.patterns, schemaPattern{re: re, node: child})
 			}
 		case "allOf", "anyOf", "oneOf", "prefixItems":
-			var schemas []jsontext.Value
-			if value.Kind() != '[' || json.Unmarshal(value, &schemas) != nil || len(schemas) == 0 {
-				return invalid("expected a nonempty array of schemas")
-			}
-			children := make([]*schemaNode, len(schemas))
-			for i, schema := range schemas {
-				child, err := c.compileNode(schema, pointerChild(keywordPath, strconv.Itoa(i)), depth+1)
-				if err != nil {
-					return nil, err
-				}
-				children[i] = child
+			children, err := c.compileSchemas(value, keywordPath, depth)
+			if err != nil {
+				return nil, err
 			}
 			switch key {
 			case "allOf":
@@ -484,10 +518,6 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			return invalid("unsupported keyword")
 		}
 	}
-	_, hasRef := fields["$ref"]
-	if _, ok := fields["$dynamicRef"]; ok {
-		hasRef = true
-	}
 	n.refOnly = hasRef && assertions == 0
 	n.replay = hasRef && assertions > 0 || len(n.allOf)+len(n.anyOf)+len(n.oneOf) > 0 || n.not != nil ||
 		n.ifNode != nil && (n.thenNode != nil || n.elseNode != nil) || len(n.dependents) > 0 || n.unevalObj != nil || n.unevalArr != nil
@@ -504,6 +534,23 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 		n.dependent = append(n.dependent, dep)
 	}
 	return n, nil
+}
+
+// compileSchemas compiles the nonempty array of schemas of the keyword at path.
+func (c *schemaCompiler) compileSchemas(value jsontext.Value, path string, depth int) ([]*schemaNode, error) {
+	var schemas []jsontext.Value
+	if value.Kind() != '[' || json.Unmarshal(value, &schemas) != nil || len(schemas) == 0 {
+		return nil, fmt.Errorf("schema %s: expected a nonempty array of schemas", path)
+	}
+	children := make([]*schemaNode, len(schemas))
+	for i, schema := range schemas {
+		child, err := c.compileNode(schema, pointerChild(path, strconv.Itoa(i)), depth+1)
+		if err != nil {
+			return nil, err
+		}
+		children[i] = child
+	}
+	return children, nil
 }
 
 // watch adds name to the presence list and returns its index.
