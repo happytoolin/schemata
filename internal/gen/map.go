@@ -93,6 +93,12 @@ func mapRules(after []rule) (keys, values []rule, keyOnly bool, err error) {
 
 func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after []rule, dived bool, parent model, parentExpr string, stack []string) error {
 	if !dived {
+		// Map values are visited only after dive, as in go-playground. The
+		// rules of a type have no go-playground form, so they fail instead
+		// of being skipped.
+		if g.typeRulesInside(t.Value) {
+			return fmt.Errorf("map values with %s rules require dive", typeTagMethod)
+		}
 		return nil
 	}
 	keys, values, keyOnly, err := mapRules(after)
@@ -104,7 +110,7 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 	cache := fmt.Sprintf("veloPath%d", g.serial)
 	g.serial++
 	valueKind := kind(t.Value)
-	skipValue := keyOnly && (scalarKind(valueKind) || collectionKind(valueKind) || valueKind == "any")
+	skipValue := keyOnly && (scalarKind(valueKind) || collectionKind(valueKind) || valueKind == "any") && !g.typeRulesInside(t.Value)
 	entries := g.mode != "Check" && !skipValue && g.smallMapValue(t.Value)
 	if g.mode == "Check" && !skipValue {
 		g.line("for %s, %s := range %s {", key, value, expr)

@@ -2,6 +2,9 @@ package main
 
 import "strings"
 
+// aliasReason excludes a capture that registers a go-playground alias.
+const aliasReason = "go-playground aliases have no Velo form"
+
 // notApplicableClasses name the excluded entries that have no Velo form.
 // Velo checks a typed struct model with generated methods, so an API that
 // checks a part of a struct, an untyped value, or a value that is not a
@@ -11,6 +14,7 @@ var notApplicableClasses = []struct{ pattern, reason string }{
 	{"untyped nil", "Var with an untyped nil has no type. Each Velo field has a type, and Velo checks typed nil pointers, slices, maps, and any values."},
 	{"upstream call returns InvalidValidationError", "go-playground rejects a value that is not a struct at run time. Velo generates methods only on struct types."},
 	{"upstream call expects a panic", "go-playground panics on this input."},
+	{aliasReason, "RegisterAlias names a list of rules for every tag of a validator. Velo has no aliases. A VeloTag method gives the rules of each value of a named type."},
 }
 
 // notApplicable returns why an excluded entry with reason has no Velo form,

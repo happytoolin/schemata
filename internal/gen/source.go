@@ -33,6 +33,8 @@ type namedType struct {
 	scope   string
 	imports []*ast.ImportSpec
 	generic bool
+	// rules are the rules of the VeloTag method of the type.
+	rules []rule
 }
 
 func readPackage(sources map[string][]byte) (*sourcePackage, error) {
@@ -40,8 +42,9 @@ func readPackage(sources map[string][]byte) (*sourcePackage, error) {
 	named := map[string]namedType{}
 	methods := map[string]method{}
 	declared := map[string]bool{}
-	aliases := map[string]string{}
 	valuers := map[string]bool{}
+	tagDecls := map[string]*ast.FuncDecl{}
+	consts := map[string]string{}
 	var tagged []string
 	packageName := ""
 	fset := token.NewFileSet()
@@ -50,7 +53,7 @@ func readPackage(sources map[string][]byte) (*sourcePackage, error) {
 		if err != nil {
 			return nil, err
 		}
-		if err := readAliases(file, aliases); err != nil {
+		if err := readStringConstants(file, consts); err != nil {
 			return nil, fmt.Errorf("%s: %w", filename, err)
 		}
 		if err := readValuers(file, valuers); err != nil {
@@ -81,6 +84,9 @@ func readPackage(sources map[string][]byte) (*sourcePackage, error) {
 						}
 					}
 					methods[n.Name+"."+f.Name.Name] = m
+					if f.Name.Name == typeTagMethod {
+						tagDecls[n.Name] = f
+					}
 				}
 			}
 			d, ok := decl.(*ast.GenDecl)
@@ -120,14 +126,19 @@ func readPackage(sources map[string][]byte) (*sourcePackage, error) {
 			}
 		}
 	}
-	if err := checkAliases(aliases); err != nil {
+	if err := readTypeTags(tagDecls, consts, named); err != nil {
 		return nil, err
 	}
 	if err := checkValuers(valuers, declared, methods); err != nil {
 		return nil, err
 	}
+	for name := range valuers {
+		if named[name].rules != nil {
+			return nil, fmt.Errorf("valuer %s cannot have a %s method; Velo checks the result of its Value method", name, typeTagMethod)
+		}
+	}
 	for name, m := range models {
-		m.aliases, m.valuers = aliases, valuers
+		m.valuers = valuers
 		models[name] = m
 		// Struct-level rules also select a model without tagged fields.
 		if _, ok := methods[name+"."+structMethod]; ok && !slices.Contains(tagged, name) {

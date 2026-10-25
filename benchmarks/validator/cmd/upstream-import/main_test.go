@@ -324,25 +324,19 @@ func TestSharedCapturedTypes(t *testing.T) {
 	}
 }
 
+// TestCapturedAliases checks that a capture with a go-playground alias is
+// not applicable, because Velo has no aliases.
 func TestCapturedAliases(t *testing.T) {
 	i := &importer{models: map[string]string{}, data: inventory{Rules: []string{"hostname", "hostname_rfc1123", "numeric"}}}
 	value := capturedNode{Kind: "string", Type: "string", Literal: `"1"`}
-	i.addCaptured(capturedCall{Function: "Fixture", Line: 1, Sequence: 1, Method: "Var", Tag: "customnum", Expected: true,
-		Aliases: map[string]string{"customnum": "numeric"}, Value: value})
-	// An alias with the name of a built-in rule would change every model of
-	// the shared package.
-	i.addCaptured(capturedCall{Function: "Fixture", Line: 2, Sequence: 1, Method: "Var", Tag: "hostname", Expected: true,
-		Aliases: map[string]string{"hostname": "hostname_rfc1123"}, Value: value})
-	i.addCaptured(capturedCall{Function: "Fixture", Line: 3, Sequence: 1, Method: "Var", Tag: "customnum", Expected: true,
-		Aliases: map[string]string{"customnum": "alpha"}, Value: value})
-	if r := i.data.Records[0]; !r.Imported || r.Aliases["customnum"] != "numeric" || aliasDirectives(i.aliases) != "//velo:alias customnum numeric\n" {
-		t.Fatalf("alias: %#v %v", r, i.aliases)
+	for line, aliases := range []map[string]string{{"customnum": "numeric"}, {"hostname": "hostname_rfc1123"}} {
+		i.addCaptured(capturedCall{Function: "Fixture", Line: line + 1, Sequence: 1, Method: "Var", Tag: "customnum", Expected: true,
+			Aliases: aliases, Value: value})
 	}
-	if r := i.data.Records[1]; r.Imported || !strings.Contains(r.Reason, "replaces a built-in rule") {
-		t.Fatalf("shadowing alias: %#v", r)
-	}
-	if r := i.data.Records[2]; r.Imported || !strings.Contains(r.Reason, "with other rules") {
-		t.Fatalf("conflicting alias: %#v", r)
+	for _, r := range i.data.Records {
+		if r.Imported || r.Reason != aliasReason || !strings.Contains(r.NotApplicable, "Velo has no aliases") || len(r.Aliases) != 1 {
+			t.Fatalf("alias: %#v", r)
+		}
 	}
 }
 

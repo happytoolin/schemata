@@ -34,7 +34,7 @@ func (g *generator) walkStruct(name, expr string, pointer bool, path pointerPath
 		if f.unexported && m.scope != "" {
 			return fmt.Errorf("%s.%s: generated code cannot read an unexported field of an imported type", name, f.name)
 		}
-		rules, err := parseRules(f.tag, m.aliases)
+		rules, err := parseRules(f.tag)
 		if err != nil {
 			return fmt.Errorf("%s.%s: %w", name, f.name, err)
 		}
@@ -71,6 +71,9 @@ func (g *generator) checked(t ast.Expr, stack []string) bool {
 	}
 	if g.isValuer(t) {
 		return false
+	}
+	if len(g.named[g.typeNames[t]].rules) > 0 {
+		return true
 	}
 	name := kind(t)
 	m, ok := g.models[name]
@@ -128,6 +131,10 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 			return fmt.Errorf("a pointer to valuer %s supports no rules", p.X.(*ast.Ident).Name)
 		}
 		return nil
+	}
+	rules, err := g.withTypeRules(t, rules)
+	if err != nil {
+		return err
 	}
 	valueExpr := expr
 	k := kind(t)
@@ -269,6 +276,9 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 		}
 		condition, err := checks.condition(g, r)
 		if err != nil {
+			if r.typeTag != "" {
+				err = fmt.Errorf("%s.%s: %w", r.typeTag, typeTagMethod, err)
+			}
 			return err
 		}
 		if condition == "true" {

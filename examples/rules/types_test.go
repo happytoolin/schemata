@@ -171,13 +171,16 @@ func TestPrivateJSON(t *testing.T) {
 	}
 }
 
-func TestAliased(t *testing.T) {
-	model := Aliased{Handle: "velo1", Colors: []string{"#fff", "rgb(0,0,0)"}, Accent: "12"}
+func TestTypeRules(t *testing.T) {
+	model := TypeRules{Owner: "velo1", Members: []Handle{"abc", "go123"}}
 	assertDurationModes(t, &model, nil)
 
-	model = Aliased{Handle: "ab", Colors: []string{"red"}, Accent: "blue"}
+	backup := Handle("a-b")
+	model = TypeRules{Backup: &backup, Members: []Handle{"ab", "abc", "x", "abcd"}}
 	assertDurationModes(t, &model, []velo.Issue{
-		{Path: "/handle", Rule: "handle"}, {Path: "/colors/0", Rule: "color"}, {Path: "/accent", Rule: "color"},
+		{Path: "/owner", Rule: "required"}, {Path: "/owner", Rule: "min"}, {Path: "/owner", Rule: "alphanum"},
+		{Path: "/backup", Rule: "alphanum"}, {Path: "/members", Rule: "max"},
+		{Path: "/members/0", Rule: "min"}, {Path: "/members/2", Rule: "min"},
 	})
 }
 

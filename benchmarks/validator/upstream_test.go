@@ -5,12 +5,10 @@ import (
 	"encoding/json/jsontext"
 	json "encoding/json/v2"
 	"errors"
-	"fmt"
 	"os"
 	"reflect"
 	"slices"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
@@ -121,23 +119,6 @@ func caseValidate(c upstream.Case) *playground.Validate {
 	return newPlayground(options...)
 }
 
-// aliasValidators caches a validator for each set of aliases and options.
-var aliasValidators sync.Map
-
-// aliasValidate returns a validator with the options and aliases of c.
-func aliasValidate(c upstream.Case) *playground.Validate {
-	key := fmt.Sprint(c.RequiredStruct, c.Private, c.Aliases)
-	if v, ok := aliasValidators.Load(key); ok {
-		return v.(*playground.Validate)
-	}
-	v := caseValidate(c)
-	for name, tags := range c.Aliases {
-		v.RegisterAlias(name, tags)
-	}
-	actual, _ := aliasValidators.LoadOrStore(key, v)
-	return actual.(*playground.Validate)
-}
-
 // reportStructRules is a go-playground struct-level function that reports
 // the issues of the AppendStructIssues method of the value. A test with it
 // compares where Velo and go-playground run struct-level rules.
@@ -205,8 +186,6 @@ func upstreamError(c upstream.Case) error {
 	case c.Valuer:
 		peer = caseValidate(c)
 		peer.RegisterCustomTypeFunc(valuerValue, valuerTypes(reflect.TypeOf(c.Value))...)
-	case len(c.Aliases) > 0:
-		peer = aliasValidate(c)
 	case c.Private && c.RequiredStruct:
 		peer = privateValidate
 	case c.Private:
@@ -558,7 +537,7 @@ func FuzzUpstreamModes(f *testing.F) {
 		c.Model = c.NewString(input)
 		c.Value = input
 		issues := verifyModes(t, c.Model)
-		if fuzzCompared(c.Tag, c.Aliases) {
+		if fuzzCompared(c.Tag) {
 			if got, want := len(issues) == 0, upstreamError(c) == nil; got != want {
 				t.Fatalf("%s(%q): Velo=%t peer=%t", c.Tag, input, got, want)
 			}
@@ -570,16 +549,12 @@ func FuzzUpstreamModes(f *testing.F) {
 // for any input. Other rules have documented differences.
 var fuzzRules = []string{"omitempty", "omitnil", "omitzero", "required", "alpha", "alphanum", "alphaunicode", "alphanumunicode", "ascii", "printascii", "number", "numeric", "boolean", "lowercase", "uppercase", "contains", "containsany", "excludes", "excludesall", "startswith", "endswith", "startsnotwith", "endsnotwith", "oneof"}
 
-// fuzzCompared reports whether every rule of a go-playground tag, after its
-// aliases, is in fuzzRules.
-func fuzzCompared(tag string, aliases map[string]string) bool {
+// fuzzCompared reports whether every rule of a go-playground tag is in
+// fuzzRules.
+func fuzzCompared(tag string) bool {
 	for part := range strings.FieldsFuncSeq(tag, func(r rune) bool { return r == ',' || r == '|' }) {
 		name, _, _ := strings.Cut(part, "=")
-		if body, ok := aliases[name]; ok {
-			if !fuzzCompared(body, aliases) {
-				return false
-			}
-		} else if !slices.Contains(fuzzRules, name) {
+		if !slices.Contains(fuzzRules, name) {
 			return false
 		}
 	}
@@ -587,12 +562,11 @@ func fuzzCompared(tag string, aliases map[string]string) bool {
 }
 
 func TestFuzzCompared(t *testing.T) {
-	aliases := map[string]string{"customnum": "numeric", "customalpha": "alpha"}
 	for tag, want := range map[string]bool{
-		"alpha": true, "omitempty,customalpha": true, "oneof='red green' blue": true,
-		"alpha|customnum|email": false, "email": false,
+		"alpha": true, "omitempty,alpha": true, "oneof='red green' blue": true,
+		"alpha|numeric|email": false, "email": false,
 	} {
-		if fuzzCompared(tag, aliases) != want {
+		if fuzzCompared(tag) != want {
 			t.Errorf("%s: want %t", tag, want)
 		}
 	}
