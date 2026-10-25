@@ -279,16 +279,19 @@ def renumbered(case_id):
     return case_id.startswith(RENUMBERED)
 
 
-def milestone_counts(previous, current, label, path):
+def milestone_counts(previous, current, label, path, removal=None):
     ids = {r["id"] for r in current}
     old = {r["id"] for r in previous}
-    if any(not renumbered(i) for i in old - ids) or sum(map(renumbered, ids)) < sum(map(renumbered, old)):
+    removed = sorted(i for i in old - ids if not renumbered(i))
+    # A stage can remove cases only with a reason, so a lost case cannot pass unseen.
+    if removed and removal is None or sum(map(renumbered, ids)) < sum(map(renumbered, old)):
         raise ValueError(f"Milestone drops runnable cases: {label}")
     new = [r for r in current if r["id"] not in old and not renumbered(r["id"])] if previous else []
     return {"label": label, "report": path, "report_sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest(), "runnable_cases": len(current),
             "case_sources": dict(Counter(r["source"] for r in current)),
             "added_cases": len(new), "added_sources": dict(Counter(r["source"] for r in new)),
-            "added_case_ids": [r["id"] for r in new]}
+            "added_case_ids": [r["id"] for r in new],
+            "removed_cases": len(removed), "removed_case_ids": removed, "removal": removal or ""}
 
 
 def main():
@@ -303,6 +306,8 @@ def main():
     parser.add_argument("--milestone", nargs=2, action="append", default=[], metavar=("LABEL", "REPORT"))
     parser.add_argument("--current-label", default="Current")
     parser.add_argument("--history", help="earlier matrix whose progress rows are kept")
+    parser.add_argument("--removal", nargs=2, action="append", default=[], metavar=("LABEL", "REASON"),
+                        help="stage that removes runnable cases on purpose, and why")
     args = parser.parse_args()
     environment = read_json(args.environment)
     if environment.get("pattern", FULL_PATTERN) != FULL_PATTERN or environment["samples"] != 5:
@@ -399,12 +404,15 @@ def main():
         pair = sample_pair(samples, "BenchmarkUpstreamTimes/" + name)
         if pair:
             time_timings.append({"name": name, **pair})
-    milestones, previous = [], []
+    milestones, previous, removals = [], [], dict(args.removal)
     for label, path in args.milestone:
         current = read_json(path)
-        milestones.append(milestone_counts(previous, current, label, path))
+        milestones.append(milestone_counts(previous, current, label, path, removals.get(label)))
         previous = current
-    milestones.append(milestone_counts(previous, results, args.current_label, args.cases))
+    milestones.append(milestone_counts(previous, results, args.current_label, args.cases, removals.get(args.current_label)))
+    unused = set(removals) - {s["label"] for s in milestones if s["removed_cases"]}
+    if unused:
+        raise ValueError(f"Removal for a stage that removes no cases: {', '.join(sorted(unused))}")
     previous_ids = {r["id"] for r in previous}
     conditional_gains = []
     for rule in sorted(CONDITIONALS):
@@ -601,6 +609,9 @@ def main():
         progress.append(f"| {stage['label']} | {stage['runnable_cases']} | "
                         f"{c.get('var', 0)} / {c.get('struct', 0)} / {c.get('field', 0)} / {c.get('rule', 0)} | "
                         f"{stage['added_cases']} | {a.get('var', 0) + a.get('struct', 0)} | {a.get('struct', 0)} |")
+    removed = [s for s in milestones if s["removed_cases"]]
+    if removed:
+        progress += ["", *(f"{s['label']} removes {s['removed_cases']} runnable cases. {s['removal']}" for s in removed)]
     if time_gains:
         progress += ["", "### Time rule gains", "",
                      "These counts compare this report with the last saved milestone. Complete structs appear in the totals above. "
@@ -783,12 +794,14 @@ def main():
         "  --added-cover /tmp/upstream-added.cover --output /tmp/upstream-matrix.md \\",
         *(f"  --milestone {shlex.quote(label)} {shlex.quote(path)} \\" for label, path in args.milestone),
         *([f"  --history {shlex.quote(args.history)} \\"] if args.history else []),
+        *(f"  --removal {shlex.quote(label)} {shlex.quote(reason)} \\" for label, reason in args.removal),
         f"  --current-label {shlex.quote(args.current_label)} \\",
         f"  --date {args.date}", "```", "",
         "The timing script refuses to overwrite an existing log. Root go test ./... does not enter the benchmark module. "
         "CI checks both imported cases and generated validators. "
         "Pass --milestone LABEL REPORT for each saved case report to compare feature progress. "
         "Pass --history with the previous matrix to keep progress rows for stages without saved reports. "
+        "Pass --removal LABEL REASON when a stage removes runnable cases on purpose. "
         "The JSON file next to the report records absolute timings, allocations, sample ranges and source hashes. "
         "Extend capture support, the importer, or local core fixtures when adding coverage. Add a fixed contract difference only after checking the public contract.",
         "", "## Source-function accounting", "",
