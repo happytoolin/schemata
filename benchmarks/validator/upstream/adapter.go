@@ -28,7 +28,10 @@ type Case struct {
 	StructLevel bool
 	// Valuer marks a case that registers a driver.Valuer type function.
 	// go-playground checks the result of the Value method of a valuer type.
-	Valuer    bool
+	Valuer bool
+	// Funcs marks a case with a custom validator. Its Velo form is in
+	// Funcs, and the case registers it in go-playground.
+	Funcs     bool
 	ID        string
 	Function  string
 	Line      int

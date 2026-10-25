@@ -184,6 +184,23 @@ func TestTypeRules(t *testing.T) {
 	})
 }
 
+func TestFuncRules(t *testing.T) {
+	model := FuncRules{Owner: "kit", Crate: Crate{Label: "pear", Count: 1}, Tags: []string{"a", "b"}}
+	assertDurationModes(t, &model, nil)
+
+	note := "later"
+	model = FuncRules{Owner: "root", Spare: &Crate{}, Note: &note, Tags: []string{"x", "admin"}}
+	assertDurationModes(t, &model, []velo.Issue{
+		{Path: "/owner", Rule: "unreserved"}, {Path: "/crate", Rule: "fresh"}, {Path: "/spare", Rule: "fresh"},
+		{Path: "/note", Rule: "unset"}, {Path: "/tags/1", Rule: "unreserved"},
+	})
+
+	model = FuncRules{Crate: Crate{Label: "fig"}, Spare: &Crate{Label: "kiwi"}}
+	assertDurationModes(t, &model, []velo.Issue{
+		{Path: "/owner", Rule: "required"}, {Path: "/crate/count", Rule: "min"}, {Path: "/spare/count", Rule: "min"},
+	})
+}
+
 func TestEnums(t *testing.T) {
 	model := Enums{Status: 404, Delta: -2, Level: 1, Color: "GrEeN", Name: "bob"}
 	assertDurationModes(t, &model, nil)

@@ -36,8 +36,9 @@ type model struct {
 type rule struct {
 	name, value  string
 	alternatives []rule
-	// report is the built-in alias that go-playground reports instead of
-	// name.
+	// report is the rule name that an issue reports instead of name: the
+	// built-in alias that go-playground reports, or the function of a func
+	// rule.
 	report string
 	// typeTag is the named type whose VeloTag method holds the rule, or
 	// empty for a rule of the field tag.
@@ -60,6 +61,7 @@ type generator struct {
 	namedScalars      map[*ast.Ident]bool
 	typeNames         map[ast.Expr]string
 	methods           map[string]method
+	funcs             map[string]method
 	selected          map[string]bool
 	resolving         []string
 	mode              string
@@ -103,7 +105,7 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 		return nil, nil
 	}
 	g := generator{models: models, named: pkg.named, conversions: map[*ast.Ident]string{}, namedScalars: map[*ast.Ident]bool{},
-		typeNames: map[ast.Expr]string{}, methods: maps.Clone(methods), selected: map[string]bool{}, loader: loader, packages: map[string]*sourcePackage{},
+		typeNames: map[ast.Expr]string{}, methods: maps.Clone(methods), funcs: pkg.funcs, selected: map[string]bool{}, loader: loader, packages: map[string]*sourcePackage{},
 		runtimeImport: runtimeImport, valuers: map[*ast.Ident]bool{}}
 	for _, name := range names {
 		g.selected[name] = true

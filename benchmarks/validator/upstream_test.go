@@ -186,6 +186,29 @@ func upstreamError(c upstream.Case) error {
 	case c.Valuer:
 		peer = caseValidate(c)
 		peer.RegisterCustomTypeFunc(valuerValue, valuerTypes(reflect.TypeOf(c.Value))...)
+	case c.Funcs:
+		peer = caseValidate(c)
+		for name, fn := range upstream.Funcs {
+			f := reflect.ValueOf(fn)
+			param := f.Type().In(0)
+			// go-playground passes a nil pointer only with the last
+			// argument, and the pointed-to value of another pointer.
+			err := peer.RegisterValidation(name, func(fl playground.FieldLevel) bool {
+				v := fl.Field()
+				if v.Type() != param {
+					if param.Kind() != reflect.Pointer || v.Type() != param.Elem() {
+						return false
+					}
+					p := reflect.New(v.Type())
+					p.Elem().Set(v)
+					v = p
+				}
+				return f.Call([]reflect.Value{v})[0].Bool()
+			}, param.Kind() == reflect.Pointer)
+			if err != nil {
+				panic(err)
+			}
+		}
 	case c.Private && c.RequiredStruct:
 		peer = privateValidate
 	case c.Private:

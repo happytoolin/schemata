@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -359,6 +360,61 @@ func TestCapturedStructLevel(t *testing.T) {
 	}
 	if r := i.data.Records[2]; r.Imported || r.Reason != structCallbackReason {
 		t.Fatalf("call without a port: %#v", r)
+	}
+}
+
+func TestCapturedFuncs(t *testing.T) {
+	i := &importer{models: map[string]string{}}
+	basket := capturedNode{Kind: "struct", Type: "validator.veggyBasket", Fields: []capturedField{
+		{Name: "Root", Value: capturedNode{Kind: "string", Type: "string", Literal: `"potato"`}},
+	}}
+	pointer := capturedNode{Kind: "ptr", Type: "*validator.veggyBasket", Element: &basket}
+	for line, field := range []capturedNode{basket, pointer} {
+		value := capturedNode{Kind: "struct", Type: "validator.topLevel" + strconv.Itoa(line), Fields: []capturedField{{Name: "VeggyBasket", Tag: "veggy", Value: field}}}
+		i.addCaptured(capturedCall{Function: "TestNestedStructValidation", Line: line + 1, Sequence: 1, Method: "Struct", Expected: true, Reason: registrationReason, Value: value})
+	}
+	nilValue := capturedNode{Kind: "struct", Type: "validator.TestStruct", Fields: []capturedField{
+		{Name: "Test", Tag: "nil", Value: capturedNode{Kind: "ptr", Type: "*string", Nil: true, Element: &capturedNode{Kind: "string", Type: "string", Literal: `""`}}},
+	}}
+	i.addCaptured(capturedCall{Function: "TestAbilityToValidateNils", Line: 3, Sequence: 1, Method: "Struct", Expected: true, Reason: registrationReason, Value: nilValue})
+	for _, r := range i.data.Records {
+		if !r.Imported || !r.Funcs {
+			t.Fatalf("ported call: %#v", r)
+		}
+	}
+	// Both captures share one function, and the tags call it.
+	source := strings.Join(i.definitions, "\n")
+	for _, want := range []string{"`json:\"VeggyBasket\" validate:\"veggy\" velo:\"func=veggy\"`", "`json:\"Test\" validate:\"isNil\" velo:\"func=isNil\"`", "func isNil(v *string) bool"} {
+		if !strings.Contains(source, want) {
+			t.Errorf("missing %s in %s", want, source)
+		}
+	}
+	if strings.Count(source, "func veggy(v Captured") != 1 {
+		t.Fatalf("ported function: %s", source)
+	}
+	if got := funcsSource(i.types); !strings.Contains(got, `map[string]any{"isNil": isNil, "veggy": veggy}`) {
+		t.Fatalf("Funcs: %s", got)
+	}
+
+	// Other registrations are not applicable, or stay without a port.
+	i = &importer{models: map[string]string{}}
+	value := capturedNode{Kind: "string", Type: "string", Literal: `"1"`}
+	for _, c := range []capturedCall{
+		{Function: "TestGetTag", Reason: registrationReason},
+		{Function: "TestSQLValueValidation", Reason: structCallbackReason},
+		{Function: "Fixture", Reason: registrationReason},
+	} {
+		c.Line, c.Sequence, c.Method, c.Tag, c.Value = 1, 1, "Var", "required", value
+		i.addCaptured(c)
+	}
+	if r := i.data.Records[0]; r.Imported || r.Reason != metadataReason || !strings.Contains(r.NotApplicable, "only the value") {
+		t.Fatalf("metadata: %#v", r)
+	}
+	if r := i.data.Records[1]; r.Imported || r.Reason != customTypeReason || !strings.Contains(r.NotApplicable, "RegisterCustomTypeFunc") {
+		t.Fatalf("custom type: %#v", r)
+	}
+	if r := i.data.Records[2]; r.Imported || r.Reason != registrationReason || r.NotApplicable != "" {
+		t.Fatalf("registration: %#v", r)
 	}
 }
 
