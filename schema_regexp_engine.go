@@ -12,10 +12,21 @@ import (
 
 // ecmaStepLimit is the number of steps that one backtracking match can take.
 // Each instruction, each backtrack, each start position, and each code point
-// that a loop or a backreference reads is one step. Time and memory grow at
-// most linearly with the steps. Past the limit, the match stops, and the value
-// fails with the patternLimit rule.
+// that a loop or a backreference reads is one step. Time grows at most
+// linearly with the steps. Past the limit, the match stops, and its result is
+// not known. See patternRuns.
 const ecmaStepLimit = 1_000_000
+
+// ecmaMemoryLimit is the number of bytes of backtrack state that one match can
+// hold, as the 8 MiB max_mem of RE2. Past the limit, the match stops, as at
+// the step limit. ecmaMachine.bytes counts the sizes on a 64-bit platform, so
+// that the result is the same on each platform.
+const ecmaMemoryLimit = 8 << 20
+
+// ecmaCheckSteps is the number of steps between two checks of the memory
+// limit. A step adds at most 72 bytes of state, so the state passes the limit
+// by about 72 KiB at most.
+const ecmaCheckSteps = 1 << 10
 
 // ecmaPattern is a compiled pattern: a Go regexp when RE2 can express the
 // pattern, and a backtracking program otherwise. The zero value has no
@@ -25,8 +36,8 @@ type ecmaPattern struct {
 	prog *ecmaProg
 }
 
-// match reports whether s contains a match. Limited reports that the step
-// limit stopped the match, and then matched is false.
+// match reports whether s contains a match. Limited reports that the step or
+// memory limit stopped the match, and then matched is false.
 func (p *ecmaPattern) match(s string) (matched, limited bool) {
 	if p.re != nil {
 		return p.re.MatchString(s), false
@@ -45,7 +56,11 @@ func compileECMAProgram(pattern string) (*ecmaProg, error) {
 	if err := p.parse(); err != nil {
 		return nil, err
 	}
-	return b.compile()
+	prog, err := b.compile()
+	if prog != nil {
+		prog.source = pattern
+	}
+	return prog, err
 }
 
 // Node kinds of the syntax tree of a backtracking pattern.
@@ -266,9 +281,10 @@ type ecmaInst struct {
 
 // ecmaProg is a compiled backtracking program.
 type ecmaProg struct {
-	insts []ecmaInst
-	sets  []ecmaCharSet
-	refs  [][]int // The groups of each backreference.
+	source string // The pattern.
+	insts  []ecmaInst
+	sets   []ecmaCharSet
+	refs   [][]int // The groups of each backreference.
 	// mem holds two capture slots for each group, one pending start for each
 	// group, and two registers for each loop.
 	mem      int
@@ -496,12 +512,29 @@ type ecmaMachine struct {
 	mem   []int
 	steps int
 	limit int
+	check int // The step count after which over runs.
 }
 
 var ecmaMachines = sync.Pool{New: func() any { return new(ecmaMachine) }}
 
 // ecmaKeep is the largest slice capacity that the pool keeps.
 const ecmaKeep = 1 << 12
+
+// bytes returns the size of the backtrack state: 40 bytes for each backtrack
+// entry, 16 for each undo entry, and 8 for each open lookaround.
+func (m *ecmaMachine) bytes() int {
+	return 40*len(m.stack) + 16*len(m.trail) + 8*len(m.looks)
+}
+
+// over reports whether the match is past the step or memory limit. The run
+// calls it only after check steps, so that each step compares one number.
+func (m *ecmaMachine) over() bool {
+	if m.steps > m.limit || m.bytes() > ecmaMemoryLimit {
+		return true
+	}
+	m.check = min(m.steps+ecmaCheckSteps, m.limit)
+	return false
+}
 
 // set writes a memory slot, and logs the old value for a backtrack.
 func (m *ecmaMachine) set(slot, v int) {
@@ -528,7 +561,7 @@ func (p *ecmaProg) match(s string, limit int) (matched, limited bool) {
 		}
 	}
 	m.mem = m.mem[:p.mem]
-	m.steps, m.limit = 0, limit
+	m.steps, m.limit, m.check = 0, limit, min(ecmaCheckSteps, limit)
 	for start := 0; ; {
 		matched, limited = p.run(m, s, start)
 		m.undo(0)
@@ -571,7 +604,7 @@ func ecmaNext(s string, pos int, back bool) (rune, int) {
 func (p *ecmaProg) run(m *ecmaMachine, s string, pos int) (matched, limited bool) {
 	pc := 0
 	for {
-		if m.steps++; m.steps > m.limit {
+		if m.steps++; m.steps > m.check && m.over() {
 			return false, true
 		}
 		in := &p.insts[pc]
@@ -720,7 +753,7 @@ func (p *ecmaProg) run(m *ecmaMachine, s string, pos int) (matched, limited bool
 			if len(m.stack) == 0 {
 				return false, false
 			}
-			if m.steps++; m.steps > m.limit {
+			if m.steps++; m.steps > m.check && m.over() {
 				return false, true
 			}
 			f := m.stack[len(m.stack)-1]

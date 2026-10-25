@@ -12,17 +12,16 @@ type evaluation struct {
 	names   map[string]bool // Object members.
 	items   int             // Array items before this index.
 	indexes map[int]bool    // Array items that satisfy a contains schema.
-	limited bool            // A pattern reached the step limit.
 }
 
 // evaluate adds to e the members or items of raw that n evaluates. Self
-// excludes the unevaluated keywords of n itself.
+// excludes the unevaluated keywords of n itself. Raw is the value that r reads.
 //
 // A schema that applies only under a condition, such as an anyOf entry or the
 // if schema, counts only when raw satisfies it. A schema that always applies,
 // such as a $ref or allOf entry, counts even when raw fails it, because n then
 // fails too. This changes the issues of a failed value, never its acceptance.
-func (n *schemaNode) evaluate(raw []byte, kind jsontext.Kind, e *evaluation, self bool) error {
+func (n *schemaNode) evaluate(r *jsonResult, raw []byte, kind jsontext.Kind, e *evaluation, self bool) error {
 	if n == nil || n.reject || e.all {
 		return nil
 	}
@@ -37,10 +36,8 @@ func (n *schemaNode) evaluate(raw []byte, kind jsontext.Kind, e *evaluation, sel
 				if p := n.properties[name]; p.node != nil {
 					e.names[name] = true
 				}
-				for _, pattern := range n.patterns {
-					matched, limited := pattern.re.match(name)
-					e.limited = e.limited || limited
-					if matched {
+				for i := range n.patterns {
+					if r.match(&n.patterns[i].re, name) {
 						e.names[name] = true
 					}
 				}
@@ -58,8 +55,7 @@ func (n *schemaNode) evaluate(raw []byte, kind jsontext.Kind, e *evaluation, sel
 		e.items = max(e.items, len(n.prefix))
 		if n.contains != nil && !n.oldContains {
 			err := eachChild(raw, func(_ string, i int, item []byte) error {
-				passed, limited, err := probe(n.contains, item)
-				e.limited = e.limited || limited
+				passed, err := r.probe(n.contains, item)
 				if passed {
 					e.indexes[i] = true
 				}
@@ -70,20 +66,19 @@ func (n *schemaNode) evaluate(raw []byte, kind jsontext.Kind, e *evaluation, sel
 			}
 		}
 	}
-	if err := n.ref.evaluate(raw, kind, e, false); err != nil {
+	if err := n.ref.evaluate(r, raw, kind, e, false); err != nil {
 		return err
 	}
 	for _, sub := range n.allOf {
-		if err := sub.evaluate(raw, kind, e, false); err != nil {
+		if err := sub.evaluate(r, raw, kind, e, false); err != nil {
 			return err
 		}
 	}
 	for _, branches := range [][]*schemaNode{n.anyOf, n.oneOf} {
 		for _, sub := range branches {
-			passed, limited, err := probe(sub, raw)
-			e.limited = e.limited || limited
+			passed, err := r.probe(sub, raw)
 			if err == nil && passed {
-				err = sub.evaluate(raw, kind, e, false)
+				err = sub.evaluate(r, raw, kind, e, false)
 			}
 			if err != nil {
 				return err
@@ -91,15 +86,14 @@ func (n *schemaNode) evaluate(raw []byte, kind jsontext.Kind, e *evaluation, sel
 		}
 	}
 	if n.ifNode != nil {
-		passed, limited, err := probe(n.ifNode, raw)
-		e.limited = e.limited || limited
+		passed, err := r.probe(n.ifNode, raw)
 		if err == nil && passed {
-			err = n.ifNode.evaluate(raw, kind, e, false)
+			err = n.ifNode.evaluate(r, raw, kind, e, false)
 			if err == nil {
-				err = n.thenNode.evaluate(raw, kind, e, false)
+				err = n.thenNode.evaluate(r, raw, kind, e, false)
 			}
 		} else if err == nil {
-			err = n.elseNode.evaluate(raw, kind, e, false)
+			err = n.elseNode.evaluate(r, raw, kind, e, false)
 		}
 		if err != nil {
 			return err
@@ -111,7 +105,7 @@ func (n *schemaNode) evaluate(raw []byte, kind jsontext.Kind, e *evaluation, sel
 			present, err = hasMember(raw, dep.name)
 		}
 		if err == nil && present {
-			err = dep.node.evaluate(raw, kind, e, false)
+			err = dep.node.evaluate(r, raw, kind, e, false)
 		}
 		if err != nil {
 			return err
@@ -133,13 +127,8 @@ func (n *schemaNode) walkUnevaluated(raw []byte, r *jsonResult) error {
 		return nil
 	}
 	e := evaluation{names: map[string]bool{}, indexes: map[int]bool{}}
-	if err := n.evaluate(raw, kind, &e, true); err != nil || e.all {
+	if err := n.evaluate(r, raw, kind, &e, true); err != nil || e.all {
 		return err
-	}
-	// A member or item that a limited match leaves out counts as unevaluated,
-	// and the value fails.
-	if e.limited {
-		r.add("", "patternLimit")
 	}
 	prefix := r.prefix
 	defer func() { r.prefix = prefix }()
