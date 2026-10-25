@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"go/ast"
 	"go/format"
+	"go/parser"
+	"go/token"
 	"maps"
 	"slices"
 	"strings"
@@ -189,7 +191,8 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 	if g.needsMapOrder {
 		out.WriteString("import \"maps\"\nimport \"slices\"\n")
 	}
-	if g.needsTime {
+	// A conversion of a named type over time.Time also names the package.
+	if g.needsTime || usesTime(g.out.Bytes()) {
 		out.WriteString("import \"time\"\n")
 	}
 	out.WriteString("import veloJSON \"encoding/json/v2\"\n")
@@ -208,6 +211,24 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 		return nil, fmt.Errorf("format generated code: %w", err)
 	}
 	return result, nil
+}
+
+// usesTime reports whether the generated declarations refer to the time
+// package. Generated code declares no identifier named time.
+func usesTime(decls []byte) bool {
+	file, err := parser.ParseFile(token.NewFileSet(), "", append([]byte("package p\n"), decls...), parser.SkipObjectResolution)
+	if err != nil {
+		// format.Source reports the error.
+		return false
+	}
+	found := false
+	ast.Inspect(file, func(n ast.Node) bool {
+		if s, ok := n.(*ast.SelectorExpr); ok && isIdent(s.X, "time") {
+			found = true
+		}
+		return !found
+	})
+	return found
 }
 
 func (g *generator) line(s string, args ...any) { fmt.Fprintf(&g.out, s+"\n", args...) }

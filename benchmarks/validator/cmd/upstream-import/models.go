@@ -61,6 +61,9 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 		// the same underlying type behaves the same.
 		u := n
 		u.Named = false
+		if u.Kind == "time" {
+			u.Type = "time.Time"
+		}
 		v, err := b.render(u)
 		if err != nil {
 			return value{}, err

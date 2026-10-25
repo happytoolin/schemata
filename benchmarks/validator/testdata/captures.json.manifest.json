@@ -1,9 +1,9 @@
 {
-  "capture_sha256": "3fb544bf1935ace6495b44111d2ad0c42fdb4a9dd99a0941837d909fd75d8e79",
+  "capture_sha256": "62b85bdf0ec623d1286c9edb5bf3720ade900e098905b53e71ee5be0492193d0",
   "source_manifest_sha256": "3c36a49407ee59317ef19122179e1aca6e57db3e5e923ad338fd073014609d14",
   "recorder_sha256": {
     "main.go": "41984391e63ac19e46cdd6cd396e337109c4fa4f18230c01c78987beb768c969",
-    "recorder.txt": "93a98b7a3dbcef4a6fb556c434a0e5f4734a89c6e5c86e0137d13f735deca942"
+    "recorder.txt": "a78a3f7edd975b5bcfb2f49db0493fef80f9c8e0b1200ca975c44431977dea68"
   },
   "go_version": "go1.27.1"
 }

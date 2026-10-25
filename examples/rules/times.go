@@ -59,3 +59,16 @@ type TimePaths struct {
 type TimeStorage struct {
 	Values [][]*time.Time `json:"values" velo:"min=1" validate:"min=1"`
 }
+
+// Stamp is a named time. Generated code converts it to time.Time, as
+// go-playground does for each type that converts to time.Time. Stamp has none
+// of the methods of time.Time, so JSON reads it as an object.
+type Stamp time.Time
+
+type NamedTimes struct {
+	Start Stamp      `json:"start" velo:"required" validate:"required"`
+	End   *time.Time `json:"end"`
+	Same  Stamp      `json:"same" velo:"eqfield=End" validate:"eqfield=End"`
+	Later *Stamp     `json:"later" velo:"omitnil,gtfield=Start" validate:"omitnil,gtfield=Start"`
+	Past  Stamp      `json:"past" velo:"omitempty,lt" validate:"omitempty,lt"`
+}

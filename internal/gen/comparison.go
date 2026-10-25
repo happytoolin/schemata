@@ -162,10 +162,10 @@ func (c *ruleContext) sibling(g *generator, r rule) (string, error) {
 		(r.name != "eqfield" && r.name != "nefield" && !integerKind(c.kind) && c.kind != "float64" && c.kind != "time.Time") {
 		return "", fmt.Errorf("%s needs a compatible sibling field", r.name)
 	}
+	right = g.converted(other, right)
 	if c.kind == "time.Time" {
 		return guard + timeComparison(r.name, c.expr, right), nil
 	}
-	right = g.converted(other, right)
 	return guard + c.expr + " " + comparisonOperator(r.name) + " " + right, nil
 }
 
@@ -191,7 +191,7 @@ func (c *ruleContext) crossField(g *generator, r rule) (string, error) {
 	case kind(typ) != c.kind:
 		return "", fmt.Errorf("%s needs a path to a field of the same kind", r.name)
 	case c.kind == "time.Time":
-		condition = timeComparison(r.name, c.expr, right)
+		condition = timeComparison(r.name, c.expr, g.converted(typ, right))
 	case collectionKind(c.kind):
 		condition = "len(" + c.expr + ") " + operator + " len(" + right + ")"
 	// go-playground orders bools by their reflect text, so only eq and ne are

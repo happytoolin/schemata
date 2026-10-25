@@ -65,3 +65,12 @@ func TestTimePaths(t *testing.T) {
 		assertDurationModes(t, model, []velo.Issue{{Path: "/equal", Rule: "eqcsfield"}, {Path: "/before", Rule: "ltcsfield"}, {Path: "/not_after", Rule: "ltecsfield"}, {Path: "/after", Rule: "gtcsfield"}, {Path: "/not_before", Rule: "gtecsfield"}})
 	}
 }
+
+func TestNamedTimes(t *testing.T) {
+	now := time.Now()
+	later := Stamp(now.Add(time.Hour))
+	assertDurationModes(t, &NamedTimes{Start: Stamp(now), End: new(now.In(time.FixedZone("other", 3600))), Same: Stamp(now), Later: &later}, nil)
+	assertDurationModes(t, &NamedTimes{End: new(now), Same: Stamp(now.Add(1)), Later: new(Stamp{}), Past: later}, []velo.Issue{
+		{Path: "/start", Rule: "required"}, {Path: "/same", Rule: "eqfield"}, {Path: "/later", Rule: "gtfield"}, {Path: "/past", Rule: "lt"},
+	})
+}

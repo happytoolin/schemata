@@ -25,6 +25,17 @@ func TestCapturedTime(t *testing.T) {
 	}
 }
 
+func TestCapturedNamedTime(t *testing.T) {
+	i := &importer{models: map[string]string{}}
+	stamp := capturedNode{Kind: "time", Type: "validator.CustomTime", Named: true, Literal: "time.Unix(100,2).UTC()"}
+	i.addCaptured(capturedCall{Method: "Var", Tag: "required", Value: stamp})
+	r := i.data.Records[0]
+	source := strings.Join(i.definitions, "\n")
+	if !r.Imported || !r.Times || r.Value != r.Kind+"(time.Unix(100,2).UTC())" || !strings.Contains(source, "type "+r.Kind+" time.Time") {
+		t.Fatalf("named time capture: %#v %s", r, source)
+	}
+}
+
 func TestClockTimeDetection(t *testing.T) {
 	stamp := capturedNode{Kind: "time", Type: "time.Time", Literal: "time.Time{}"}
 	for _, test := range []struct {
