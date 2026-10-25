@@ -228,8 +228,6 @@ def feature_blocker(reason):
         return "Custom validators"
     if reason == "custom type, struct callback, or registered struct rule":
         return "Custom type functions other than driver.Valuer"
-    if reason.startswith("time.Location:"):
-        return "Named types over time.Time"
     return None
 
 

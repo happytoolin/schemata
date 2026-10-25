@@ -37,7 +37,7 @@ A named type uses the rules of its underlying type. For example, `type Role stri
 
 Generated code converts named and sized values to `string`, `bool`, `int`, `int64`, `uint64`, or `float64` before each comparison. Thus a bound outside the field range is valid: `max=300` always passes for a `uint8`. Unsigned bounds must be nonnegative. A `float32` bound is rounded to `float32` precision, as in go-playground, so `max=0.1` accepts `float32(0.1)`.
 
-Times are `time.Time` and `*time.Time`. They support presence and omission controls, conditional presence, sibling comparisons, typed nested paths, and slice/map traversal. Presence uses comparison with Go's `time.Time{}` zero value. A zero instant with a non-UTC location can still be a nonzero Go value. A non-nil pointer is present even when it points to zero; `omitzero` also checks the pointed-to value.
+Times are `time.Time`, named types over it such as `type Stamp time.Time`, and pointers to them. Generated code converts a named time to `time.Time`, as go-playground checks each type that converts to `time.Time` as a time. A named time has none of the methods of `time.Time`, so JSON reads it as an object, not as text. Times support presence and omission controls, conditional presence, sibling comparisons, typed nested paths, and slice/map traversal. Presence uses comparison with Go's `time.Time{}` zero value. A zero instant with a non-UTC location can still be a nonzero Go value. A non-nil pointer is present even when it points to zero; `omitzero` also checks the pointed-to value.
 
 Time comparisons use `time.Time.Compare`. Equal instants compare equal across time zones. They preserve Go's monotonic-clock comparison behavior when both values contain monotonic readings. The rules `gt`, `gte`, `lt`, and `lte` without arguments compare against the current UTC wall time. Each rule samples the clock when it runs, so a result can change as time passes. Nil time pointers skip value rules; add `required` to require a pointer.
 
@@ -290,7 +290,7 @@ Generation fails for unsupported field types, rules, or invalid bounds. The foll
 
 - Generic types, including embedded generic types.
 - Embedded types other than structs, unless the field has a JSON name.
-- Named types over `time.Time`, pointers, functions, channels, or interfaces.
+- Named types over pointers, functions, channels, or interfaces.
 - Pointers to pointers or to `any`.
 - Recursive types from another package.
 - Custom callbacks other than `validateFn`, `func`, `AppendStructIssues`, and valuer types, rule registration, and regex tags.

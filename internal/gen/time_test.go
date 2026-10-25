@@ -36,3 +36,29 @@ func TestTimeGenerationContracts(t *testing.T) {
 		}
 	}
 }
+
+func TestNamedTimes(t *testing.T) {
+	src := []byte("package fixture\nimport clock \"time\"\n" +
+		"type Stamp clock.Time\n" +
+		"type Moment Stamp\n" +
+		"type Input struct {\n" +
+		"Start Stamp `velo:\"required,gt\"`\n" +
+		"Due *Stamp `velo:\"omitzero,ltefield=End\"`\n" +
+		"End *clock.Time\n" +
+		"Same Stamp `velo:\"eqfield=Start\"`\n" +
+		"Later Moment `velo:\"omitempty,gtcsfield=Start\"`\n" +
+		"}\n")
+	requireGenerated(t, src,
+		// The generated file imports time for the conversions.
+		"import \"time\"",
+		"time.Time(v.Start) != (time.Time{})",
+		"(time.Time(v.Start)).Compare(time.Now().UTC()) > 0",
+		"time.Time((*v.Due)) != (time.Time{})",
+		"(time.Time((*v.Due))).Compare((*v.End)) <= 0",
+		// Both sides of a comparison convert.
+		"(time.Time(v.Same)).Compare(time.Time(v.Start)) == 0",
+		"(time.Time(v.Later)).Compare(time.Time(v.Start)) > 0",
+	)
+	// A conversion alone also needs the import.
+	requireGenerated(t, []byte("package fixture\nimport \"time\"\ntype Stamp time.Time\ntype Input struct { A Stamp `velo:\"eqfield=B\"`; B Stamp }\n"), "import \"time\"")
+}

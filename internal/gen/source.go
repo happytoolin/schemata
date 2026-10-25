@@ -252,7 +252,9 @@ func (g *generator) resolve(name string) (ast.Expr, error) {
 			g.typeNames[id] = name
 			return id, nil
 		}
-		if scalarKind(u.Name) && u.Name != "time.Time" {
+		// Generated code converts a named time to time.Time, so it can call
+		// the methods of time.Time.
+		if scalarKind(u.Name) {
 			id := g.convert(u.Name, u.Name)
 			g.namedScalars[id] = true
 			g.typeNames[id] = name

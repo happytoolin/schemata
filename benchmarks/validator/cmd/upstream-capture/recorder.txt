@@ -238,13 +238,14 @@ func veloEncode(v reflect.Value, tags veloTags, depth int, stack []reflect.Type)
 	}
 	t := v.Type()
 	n := veloNode{Kind: t.Kind().String(), Type: t.String()}
-	if t == reflect.TypeFor[time.Time]() {
+	// go-playground checks a type that converts to time.Time as a time.
+	if timeType := reflect.TypeFor[time.Time](); t == timeType || t.Kind() == reflect.Struct && t.ConvertibleTo(timeType) {
 		if !v.CanInterface() {
 			n.Reason = "unexported time value"
 			return n
 		}
-		value := v.Interface().(time.Time)
-		n.Kind = "time"
+		value := v.Convert(timeType).Interface().(time.Time)
+		n.Kind, n.Named = "time", t != timeType
 		if value == (time.Time{}) {
 			n.Literal = "time.Time{}"
 		} else {

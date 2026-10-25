@@ -49,7 +49,12 @@ func FuzzUpstreamTimes(f *testing.F) {
 			past, future = future, past
 		}
 		clock := &rules.TimeClock{Future: future, FutureEqual: new(future), Past: past, PastEqual: new(past)}
-		for _, model := range []upstream.Model{comparisons, paths, presence, clock} {
+		// go-playground checks a type that converts to time.Time as a time.
+		named := &rules.NamedTimes{Start: rules.Stamp(presence.Value), End: new(anchor), Same: rules.Stamp(equal), Later: new(rules.Stamp(after)), Past: rules.Stamp(past)}
+		if mask&4 != 0 {
+			named.Later = nil
+		}
+		for _, model := range []upstream.Model{comparisons, paths, presence, clock, named} {
 			c := upstream.Case{Struct: true, Times: true, RequiredStruct: true, Value: model, Model: model}
 			got, peer := verifyModes(t, model), upstreamIssues(nil, c)
 			if !slices.Equal(got, peer) {
