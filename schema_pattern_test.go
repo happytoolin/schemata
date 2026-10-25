@@ -224,12 +224,18 @@ func FuzzECMAPattern(f *testing.F) {
 	})
 }
 
-// TestSchemaPatternLimit checks that a match that reaches the step limit fails
-// the value with patternLimit, in each keyword that matches a pattern.
+// TestSchemaPatternLimit checks the result of a value when a match reaches the
+// step limit. The check runs again with each outcome of the match, and keeps
+// only the result that all runs agree on.
 func TestSchemaPatternLimit(t *testing.T) {
 	slow := strings.Repeat("a", 40) + "!"
 	quoted := `"` + slow + `"`
 	member := "/" + slow
+	var many []string
+	for i := range 7 {
+		many = append(many, `"`+strings.Repeat("a", 40+i)+`!"`)
+	}
+	slows := "[" + strings.Join(many, ",") + "]"
 	for _, tc := range []struct {
 		schema, body string
 		want         []Issue
@@ -238,21 +244,27 @@ func TestSchemaPatternLimit(t *testing.T) {
 		{`{"pattern":"E"}`, `"aab"`, nil},
 		{`{"pattern":"E"}`, `"b"`, []Issue{{"", "pattern"}}},
 		{`{"items":{"pattern":"E"}}`, `[1,` + quoted + `]`, []Issue{{"/1", "patternLimit"}}},
-		// A probe that reaches the limit fails the value, whatever the result
-		// of its schema does to the keyword.
+		// The runs do not agree, so the value fails at the path of the value
+		// that the probe tests.
 		{`{"not":{"pattern":"E"}}`, quoted, []Issue{{"", "patternLimit"}}},
-		{`{"if":{"pattern":"E"},"else":{"maxLength":1}}`, quoted, []Issue{{"", "patternLimit"}, {"", "maxLength"}}},
-		{`{"anyOf":[{"pattern":"E"},{"type":"string"}]}`, quoted, []Issue{{"", "patternLimit"}}},
-		{`{"oneOf":[{"pattern":"E"},{"pattern":"E"}]}`, quoted, []Issue{{"", "patternLimit"}, {"", "oneOf"}}},
-		// anyOf stops at the first schema that passes.
+		{`{"if":{"pattern":"E"},"else":{"maxLength":1}}`, quoted, []Issue{{"", "patternLimit"}}},
+		// Each outcome passes anyOf, in each order of its schemas.
+		{`{"anyOf":[{"pattern":"E"},{"type":"string"}]}`, quoted, nil},
 		{`{"anyOf":[{"type":"string"},{"pattern":"E"}]}`, quoted, nil},
-		{`{"contains":{"pattern":"E"}}`, `[` + quoted + `]`, []Issue{{"/0", "patternLimit"}, {"", "contains"}}},
-		{`{"propertyNames":{"pattern":"E"}}`, `{"` + slow + `":1}`, []Issue{{member, "patternLimit"}, {member, "propertyNames"}}},
-		// A member name that reaches the limit matches no pattern.
-		{`{"patternProperties":{"E":true},"additionalProperties":false}`, `{"` + slow + `":1}`, []Issue{{member, "patternLimit"}, {member, "additionalProperties"}}},
-		{`{"patternProperties":{"E":true,"a":{"type":"string"}}}`, `{"` + slow + `":1}`, []Issue{{member, "patternLimit"}, {member, "type"}}},
-		{`{"patternProperties":{"E":true},"unevaluatedProperties":false}`, `{"` + slow + `":1}`, []Issue{{member, "patternLimit"}, {"", "patternLimit"}, {member, "unevaluatedProperties"}}},
-		{`{"anyOf":[{"patternProperties":{"E":false}}],"unevaluatedProperties":false}`, `{"` + slow + `":1}`, []Issue{{"", "patternLimit"}, {"", "anyOf"}, {"", "patternLimit"}, {member, "unevaluatedProperties"}}},
+		// Each run fails with the same issues, so only those issues remain.
+		{`{"pattern":"E","maxLength":1}`, quoted, []Issue{{"", "maxLength"}}},
+		{`{"oneOf":[{"pattern":"E"},{"pattern":"E"}]}`, quoted, []Issue{{"", "oneOf"}}},
+		{`{"contains":{"pattern":"E"}}`, `[` + quoted + `]`, []Issue{{"/0", "patternLimit"}}},
+		{`{"propertyNames":{"pattern":"E"}}`, `{"` + slow + `":1}`, []Issue{{member, "patternLimit"}}},
+		{`{"patternProperties":{"E":true},"additionalProperties":false}`, `{"` + slow + `":1}`, []Issue{{member, "patternLimit"}}},
+		{`{"patternProperties":{"E":true,"a":{"type":"string"}}}`, `{"` + slow + `":1}`, []Issue{{member, "type"}}},
+		{`{"patternProperties":{"E":true},"unevaluatedProperties":false}`, `{"` + slow + `":1}`, []Issue{{member, "patternLimit"}}},
+		{`{"anyOf":[{"patternProperties":{"E":false}}],"unevaluatedProperties":false}`, `{"` + slow + `":1}`, []Issue{{member, "unevaluatedProperties"}}},
+		// Seven unfinished matches need 15 runs here, because the probe stops
+		// at its first failure.
+		{`{"anyOf":[{"items":{"pattern":"E"}},{"type":"array"}]}`, slows, nil},
+		// Here they need more than patternRunLimit runs.
+		{`{"items":{"pattern":"E"}}`, slows, []Issue{{"/0", "patternLimit"}}},
 	} {
 		schema := strings.ReplaceAll(tc.schema, `"E"`, `"^(?:a+)+(?=b)"`)
 		s := mustCompile(t, schema)

@@ -2,7 +2,10 @@ package velo
 
 import (
 	"encoding/json/v2"
+	"math"
 	"os"
+	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -41,18 +44,53 @@ func TestECMAEngineLimit(t *testing.T) {
 // have no recursion, so a deep pattern does not overflow the stack.
 func TestECMAEngineDepth(t *testing.T) {
 	const depth = 100000
-	for _, pattern := range []string{
-		strings.Repeat("(?:", depth) + "a" + strings.Repeat(")", depth),
-		strings.Repeat("(", depth) + "a" + strings.Repeat(")?", depth),
-		strings.Repeat("(?=", depth) + "a" + strings.Repeat(")", depth),
-		strings.Repeat("(?<=", depth) + "(a)" + strings.Repeat(")", depth) + `\1`,
+	for _, tc := range []struct {
+		pattern string
+		limited bool
+	}{
+		{strings.Repeat("(?:", depth) + "a" + strings.Repeat(")", depth), false},
+		{strings.Repeat("(", depth/10) + "a" + strings.Repeat(")?", depth/10), false},
+		// The backtrack state of 100,000 optional capture groups passes
+		// ecmaMemoryLimit.
+		{strings.Repeat("(", depth) + "a" + strings.Repeat(")?", depth), true},
+		{strings.Repeat("(?=", depth) + "a" + strings.Repeat(")", depth), false},
+		{strings.Repeat("(?<=", depth) + "(a)" + strings.Repeat(")", depth) + `\1`, false},
 	} {
-		re, err := compileECMA(pattern)
+		re, err := compileECMA(tc.pattern)
 		if err != nil || re.prog == nil {
-			t.Fatalf("%.20s...: no backtracking program: %v", pattern, err)
+			t.Fatalf("%.20s...: no backtracking program: %v", tc.pattern, err)
 		}
-		if matched, limited := re.match("aa"); !matched || limited {
-			t.Errorf("%.20s... with aa: %v, limited %v", pattern, matched, limited)
+		if matched, limited := re.match("aa"); matched == tc.limited || limited != tc.limited {
+			t.Errorf("%.20s... with aa: %v, limited %v", tc.pattern, matched, limited)
+		}
+	}
+}
+
+// TestECMAEngineMemoryLimit checks that ecmaMemoryLimit stops a match without
+// a step limit, and that ecmaMachine.bytes counts the sizes of a 64-bit
+// platform.
+func TestECMAEngineMemoryLimit(t *testing.T) {
+	re, err := compileECMA(`^(?:a|b)*(?=c)`)
+	if err != nil || re.prog == nil {
+		t.Fatalf("no backtracking program: %v", err)
+	}
+	for _, tc := range []struct {
+		length  int
+		limited bool
+	}{{50000, false}, {100000, true}} {
+		if matched, limited := re.prog.match(strings.Repeat("a", tc.length), math.MaxInt); matched || limited != tc.limited {
+			t.Errorf("%d bytes: %v, limited %v; want limited %v", tc.length, matched, limited, tc.limited)
+		}
+	}
+	if strconv.IntSize == 64 {
+		for _, size := range [][2]uintptr{
+			{reflect.TypeFor[ecmaChoice]().Size(), 40},
+			{reflect.TypeFor[ecmaUndo]().Size(), 16},
+			{reflect.TypeFor[int]().Size(), 8},
+		} {
+			if size[0] != size[1] {
+				t.Errorf("a backtrack entry has %d bytes; ecmaMachine.bytes counts %d", size[0], size[1])
+			}
 		}
 	}
 }

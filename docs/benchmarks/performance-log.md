@@ -79,6 +79,14 @@ The upstream matrix reuses its issue slices and repeats the same inputs. Its `Al
 
 The upstream matrix of 21 October ran under the same load. Peer times rose about 2× compared with the run of 13 October. The [upstream matrix](upstream-matrix.md) of 24 October replaces it. Its core times are within 8% of the run of 23 October, so the same caution applies. Use its peer/Velo ratios. Run `scripts/bench-upstream.sh` again on a quiet machine before you quote its absolute times.
 
+## Safety costs
+
+These changes limit the time or memory that one value can use. They are not speed work, but this table records their measured cost.
+
+| PR | Change | Measured result |
+|---|---|---|
+| #93 | The backtracking engine checks an 8 MiB limit on its backtrack state every 1,024 steps. | Four engine fixtures, 1 s samples, load average 3–6. In two runs, the medians were 4–11% higher on a match that reaches the step limit and on a backreference loop over 401 bytes. One run swapped the binary order. Its ranges overlapped, and the ranges of the other run separated. A run of one binary against itself showed up to 5% bias against the second binary. RE2 patterns and the request workloads do not use the engine. |
+
 ## Rejected trials
 
 These trials were measured and then reverted. None of them is in the source. The trial branches were deleted on 21 October 2026, so the rows below are the only record of the unmerged trials.
