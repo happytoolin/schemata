@@ -72,6 +72,8 @@ func TestECMAPattern(t *testing.T) {
 		{`^[\p{ASCII}é]+$`, []string{"aé~"}, []string{"Ω"}},
 		{`^\P{ASCII}$`, []string{"é"}, []string{"a"}},
 		{`^[^]$`, []string{"\n", "😀"}, []string{""}},
+		// Go regexp reads [^\n] as one operation, not as a class.
+		{`^[^\n](?i:[^\n])$`, []string{"a😀", "\r "}, []string{"\na", "a\n", "a"}},
 		{`^[]$`, nil, []string{"", "a"}},
 		{`^\u{1F600}😀A\x41\cA\0$`, []string{"😀😀AA\x01\x00"}, []string{"😀😀AA\x01"}},
 		{`^🐲*$`, []string{"", "🐲🐲"}, []string{"🐉"}},
