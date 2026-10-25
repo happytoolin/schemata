@@ -23,8 +23,6 @@ type Case struct {
 	// Private marks a case that go-playground checks with
 	// WithPrivateFieldValidation.
 	Private bool
-	// Aliases are the go-playground aliases that the case registers.
-	Aliases map[string]string
 	// StructLevel marks a case with a struct-level function. go-playground
 	// reports the issues of the AppendStructIssues method of the model.
 	StructLevel bool

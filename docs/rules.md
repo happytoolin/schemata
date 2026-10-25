@@ -170,28 +170,39 @@ Velo's speed and allocation figures cover only Velo's code, not your `Value` met
 
 The enum rules are an exception: in `oneof=a|b`, `|` separates the values, so an enum rule cannot be an alternative. Omission controls, `required`, `isdefault`, the conditional rules, `dive`, `keys`, and `endkeys` cannot be alternatives either. Each alternative has its own bounds, so `min=5|max=3` is valid.
 
-An alternative can name an [alias](#aliases), including the built-in aliases `iscolor`, `country_code`, and `eu_country_code`. go-playground then reports another rule name, and Velo does the same:
+An alternative can name one of go-playground's built-in aliases: `iscolor`, `country_code`, or `eu_country_code`. go-playground then reports another rule name, and Velo does the same:
 
 - When the last alternative is an alias, the group reports that alias. `numeric|iscolor` reports `iscolor`.
 - Otherwise the group reports its alternatives with each alias replaced by its rules. `iscolor|numeric` reports `hexcolor|rgb|rgba|hsl|hsla|cmyk|numeric`.
 
-## Aliases
+## Type rules
 
-A package can name a list of rules with an alias directive. It is the Velo form of go-playground's `RegisterAlias`:
+A named type can give the rules of each of its values in a `VeloTag` method. Velo applies them to each field, element, and map value of the type, also to a field without a tag:
 
 ```go
-//velo:alias color hexcolor|rgb|rgba|hsl
-//velo:alias handle required,min=3,max=20,alphanum
+type Handle string
+
+func (Handle) VeloTag() string { return "min=3,max=20,alphanum" }
+
+type Account struct {
+	Owner   Handle   `json:"owner" velo:"required"`
+	Backup  *Handle  `json:"backup" velo:"omitnil"`
+	Members []Handle `json:"members" velo:"max=3,dive"`
+}
 ```
 
-After these directives, `velo:"handle"` checks the four rules. A failed rule from an alias reports the alias name, as in go-playground. For example, `"ab"` fails `min` and reports `handle`. A rule from a nested alias reports the innermost alias.
+`Owner` checks `required` and then the three rules of `Handle`. go-playground has no such method. With go-playground, write `required,min=3,max=20,alphanum` in the tag.
 
-- Put the directives in any non-test file of the package. They apply to every model in that package, also when another package uses the model.
-- An alias name has letters, digits, and underscores. An alias can replace a built-in rule, such as `hostname`, in every tag of the package. It cannot replace a rule that changes how a tag is read: `dive`, `keys`, `endkeys`, `structonly`, `nostructlevel`, `omitempty`, `omitnil`, `omitzero`, `required`, or `isdefault`.
-- In an OR group, an alias must hold one rule or one OR group and takes no argument. A built-in rule wins over an alias with the same name there, as in go-playground.
-- A duplicate alias, a cycle, or a malformed directive fails generation, also for an unused alias.
+- Velo reads the method at generation time and never calls it. The method needs the signature `VeloTag() string`, with a value or a pointer receiver. Its body must be one return statement with a string literal or a string constant of the package. Another method fails generation.
+- The rules of the field come first, then the rules of the type. An omission rule of the field, such as `omitnil`, also skips the rules of the type, and `velo:"-"` skips both. For a slice, array, or map type, the rules of the type come before `dive`.
+- The method holds only value rules. `required`, `isdefault`, the omission rules, the conditional rules, `dive`, `keys`, `endkeys`, `structonly`, `nostructlevel`, and the rules that read another field, such as `eqfield`, apply to a field, so they fail generation there.
+- A rule in both the field tag and the method, such as `min`, fails generation. A rule that does not apply to the type, such as `alpha` on a `bool` type, fails generation for each field of the type.
+- Only a named type that is not a struct can have the method. A struct gives its rules in its field tags and in an `AppendStructIssues` method. A [valuer type](#valuer-types) cannot have the method.
+- A slice, array, or map of the type needs `dive`, so the rules are not skipped silently. Without it, generation fails. Map values have the rules of their type also when the tag has only key rules.
+- The rules stay with the type in each package that uses it. `type Admin Handle` has no rules until it declares its own method, because a Go named type gets no methods from its underlying type.
+- A failed rule of a type reports its own name, such as `min`. go-playground's `RegisterAlias` has no Velo form.
 
-The [type examples](../examples/rules/types.go) show aliases.
+The [type examples](../examples/rules/types.go) show type rules.
 
 ## Pointers and nested models
 

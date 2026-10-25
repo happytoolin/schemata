@@ -222,8 +222,6 @@ def feature_blocker(reason):
         return "OR assertions"
     if "cross-struct or dynamic sibling" in reason or "csfield" in reason:
         return "Cross-struct sibling checks"
-    if "the alias replaces a built-in rule" in reason:
-        return "Aliases that replace a built-in rule"
     if reason == "custom validator registration":
         return "Custom validators"
     if reason == "custom type, struct callback, or registered struct rule":
@@ -546,7 +544,7 @@ def main():
         "The importer attempts complete structs, variable calls, field groups and isolated rules. "
         "It rejects unsupported types, rules, OR alternatives that Velo cannot keep unchanged, and APIs with a reason. "
         "It does not strip unsupported assertions to make a complete struct appear compatible. "
-        "Custom validators, custom type functions other than driver.Valuer, and aliases that replace a built-in rule remain gaps. "
+        "Custom validators and custom type functions other than driver.Valuer remain gaps. go-playground aliases are not applicable. "
         "Partial/filtered struct APIs, untyped nil values, invalid-value errors and expected panics are not applicable. "
         "Whole-struct acceptance preserves the recorded required-struct option. "
         "Independent field/rule checks use Var or VarWithValue and preserve sibling values. "

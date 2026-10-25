@@ -22,8 +22,13 @@ func readValuers(file *ast.File, valuers map[string]bool) error {
 		for _, c := range group.List {
 			text, ok := strings.CutPrefix(c.Text, valuerDirective)
 			if !ok {
-				if strings.HasPrefix(c.Text, strings.TrimSpace(valuerDirective)) {
+				switch {
+				case strings.HasPrefix(c.Text, strings.TrimSpace(valuerDirective)):
 					return fmt.Errorf("malformed valuer directive %q", c.Text)
+				case strings.HasPrefix(c.Text, "//velo:"):
+					// The valuer directive is the only one. Another directive
+					// would change no rule.
+					return fmt.Errorf("unknown directive %q", c.Text)
 				}
 				continue
 			}

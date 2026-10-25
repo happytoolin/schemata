@@ -21,8 +21,6 @@ type captureBuilder struct {
 	timeOrigin  string
 	// private keeps the rules of unexported fields.
 	private bool
-	// aliases are the aliases of the capture in Velo syntax.
-	aliases map[string]string
 	// valuerTypes are the upstream types that the capture registers with
 	// ValidateValuerType. valuers are their local types.
 	valuerTypes []string

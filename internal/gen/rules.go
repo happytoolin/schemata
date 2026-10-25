@@ -41,27 +41,41 @@ func negate(expr string) string {
 	return "!(" + expr + ")"
 }
 
-// parseRules reads the rules of tag and expands the aliases of its package.
-func parseRules(tag string, aliases map[string]string) ([]rule, error) {
+// parseRules reads the rules of tag.
+func parseRules(tag string) ([]rule, error) {
 	if tag == "" {
 		return nil, nil
 	}
-	rules, err := expandRules(tag, aliases, "", nil)
-	if err != nil {
-		return nil, err
+	var rules []rule
+	for text := range strings.SplitSeq(tag, ",") {
+		r, err := parseRule(text)
+		if err != nil {
+			return nil, err
+		}
+		if len(r.alternatives) > 0 {
+			if r, err = expandAlternatives(r); err != nil {
+				return nil, err
+			}
+		}
+		rules = append(rules, r)
 	}
+	return rules, checkDuplicates(rules)
+}
+
+// checkDuplicates fails when a rule occurs twice for the same value.
+func checkDuplicates(rules []rule) error {
 	seen := map[string]bool{}
 	for _, r := range rules {
 		if r.name == "dive" || r.name == "keys" || r.name == "endkeys" {
 			clear(seen)
-		} else {
-			if seen[r.name] {
-				return nil, fmt.Errorf("duplicate rule %s", r.name)
-			}
-			seen[r.name] = true
+			continue
 		}
+		if seen[r.name] {
+			return fmt.Errorf("duplicate rule %s", r.name)
+		}
+		seen[r.name] = true
 	}
-	return rules, nil
+	return nil
 }
 
 // argumentEscapes are the escapes that go-playground decodes in an argument

@@ -2,10 +2,6 @@ package rules
 
 import "time"
 
-// The alias directives name rule lists for every model in this package.
-//velo:alias color hexcolor|rgb|rgba|hsl
-//velo:alias handle required,min=3,max=20,alphanum
-
 // Role is a named string. Rules check its string value.
 type Role string
 
@@ -118,12 +114,21 @@ type limits struct {
 	burst int `velo:"min=1" validate:"min=1"`
 }
 
-// Aliased uses the aliases above. A failed rule from an alias reports the
-// alias name. An OR group reports its last alternative when that is an alias.
-type Aliased struct {
-	Handle string   `json:"handle" velo:"handle" validate:"handle"`
-	Colors []string `json:"colors" velo:"omitempty,dive,color" validate:"omitempty,dive,color"`
-	Accent string   `json:"accent" velo:"omitempty,numeric|color" validate:"omitempty,numeric|color"`
+// Handle is a user name. Its VeloTag method gives the rules of each Handle
+// value, so every field of this type has them.
+type Handle string
+
+// VeloTag gives the rules of each Handle value. Velo reads the text at
+// generation time.
+func (Handle) VeloTag() string { return "min=3,max=20,alphanum" }
+
+// TypeRules uses the rules of Handle. The rules of a field come first, so
+// omitnil also skips the rules of the type. The validate tags hold the same
+// rules for go-playground.
+type TypeRules struct {
+	Owner   Handle   `json:"owner" velo:"required" validate:"required,min=3,max=20,alphanum"`
+	Backup  *Handle  `json:"backup" velo:"omitnil" validate:"omitnil,min=3,max=20,alphanum"`
+	Members []Handle `json:"members" velo:"max=3,dive" validate:"max=3,dive,min=3,max=20,alphanum"`
 }
 
 // Enums shows oneof and noneof on strings and integers. An integer

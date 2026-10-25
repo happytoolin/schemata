@@ -146,10 +146,6 @@ func (i *importer) addCaptured(c capturedCall) {
 	case panicked && r.Reason == "":
 		r.Reason = "Velo accepts an input that panics in go-playground"
 	case r.Reason == "":
-		if i.aliases == nil {
-			i.aliases = map[string]string{}
-		}
-		maps.Copy(i.aliases, b.aliases)
 		if len(b.valuers) > 0 {
 			if i.valuers == nil {
 				i.valuers = map[string]bool{}
@@ -191,7 +187,7 @@ func (i *importer) reject(r *record, c capturedCall, panicked bool, reason strin
 		return
 	}
 	r.Rejected, r.Reason, r.VeloError = true, reason, err.Error()
-	r.model, r.definitions, r.needsTime = again.model, aliasDirectives(b.aliases)+valuerDirectives(b.valuers)+strings.Join(b.definitions, ""), b.needsTime
+	r.model, r.definitions, r.needsTime = again.model, valuerDirectives(b.valuers)+strings.Join(b.definitions, ""), b.needsTime
 }
 
 // contractReason returns why Velo rejects an input that go-playground checks
@@ -279,21 +275,10 @@ func (i *importer) build(c capturedCall, prefix string, panicked bool) (record, 
 			methods, r.Reason = withValuer(methods, typ)
 		}
 	}
-	b := &captureBuilder{types: types, models: map[string]string{}, methods: methods, prefix: prefix, private: c.Private, aliases: map[string]string{},
+	b := &captureBuilder{types: types, models: map[string]string{}, methods: methods, prefix: prefix, private: c.Private,
 		valuerTypes: c.Valuers, valuers: map[string]bool{}}
-	for _, name := range slices.Sorted(maps.Keys(c.Aliases)) {
-		body, err := translate(c.Aliases[name], false)
-		switch {
-		case r.Reason != "":
-		case slices.Contains(i.data.Rules, name):
-			// velogen applies an alias to every model in its package.
-			r.Reason = "the alias replaces a built-in rule for the whole package; the shared upstream package cannot hold it"
-		case err != nil:
-			r.Reason = "alias " + name + ": " + err.Error()
-		case i.aliases[name] != "" && i.aliases[name] != body:
-			r.Reason = "another upstream test declares alias " + name + " with other rules"
-		}
-		b.aliases[name] = body
+	if len(c.Aliases) > 0 && r.Reason == "" {
+		r.Reason = aliasReason
 	}
 	if c.Context != nil {
 		r.Context = true
@@ -470,26 +455,12 @@ func (i *importer) checkModel(name string, b *captureBuilder, definition string)
 	for _, path := range slices.Sorted(maps.Keys(imports)) {
 		header += fmt.Sprintf("import %q\n", path)
 	}
-	aliases := maps.Clone(i.aliases)
-	if aliases == nil {
-		aliases = map[string]string{}
-	}
-	maps.Copy(aliases, b.aliases)
 	valuers := maps.Clone(i.valuers)
 	if valuers == nil {
 		valuers = map[string]bool{}
 	}
 	maps.Copy(valuers, b.valuers)
-	source := header + aliasDirectives(aliases) + valuerDirectives(valuers) + strings.Join(i.definitions, "\n") + strings.Join(b.definitions, "\n") + definition
+	source := header + valuerDirectives(valuers) + strings.Join(i.definitions, "\n") + strings.Join(b.definitions, "\n") + definition
 	_, err := gen.GeneratePackage(map[string][]byte{"models.go": []byte(source)}, []string{name}, "github.com/happytoolin/velo", nil)
 	return err
-}
-
-// aliasDirectives declares aliases for velogen in name order.
-func aliasDirectives(aliases map[string]string) string {
-	var b strings.Builder
-	for _, name := range slices.Sorted(maps.Keys(aliases)) {
-		fmt.Fprintf(&b, "//velo:alias %s %s\n", name, aliases[name])
-	}
-	return b.String()
 }

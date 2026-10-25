@@ -25,8 +25,6 @@ type model struct {
 	contextFields []field
 	err           error
 	scope         string
-	// aliases are the alias directives of the model's package.
-	aliases map[string]string
 	// valuers are the types that the valuer directives of the model's
 	// package name.
 	valuers map[string]bool
@@ -38,8 +36,12 @@ type model struct {
 type rule struct {
 	name, value  string
 	alternatives []rule
-	// report is the alias that go-playground reports instead of name.
+	// report is the built-in alias that go-playground reports instead of
+	// name.
 	report string
+	// typeTag is the named type whose VeloTag method holds the rule, or
+	// empty for a rule of the field tag.
+	typeTag string
 }
 
 // issueRule is the rule name that an issue reports.
