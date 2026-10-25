@@ -70,10 +70,15 @@ func checkDuplicates(rules []rule) error {
 			clear(seen)
 			continue
 		}
-		if seen[r.name] {
-			return fmt.Errorf("duplicate rule %s", r.name)
+		// A value can have more than one function.
+		key := r.name
+		if r.name == "func" {
+			key += "=" + r.value
 		}
-		seen[r.name] = true
+		if seen[key] {
+			return fmt.Errorf("duplicate rule %s", key)
+		}
+		seen[key] = true
 	}
 	return nil
 }
@@ -94,6 +99,11 @@ func parseRule(text string) (rule, error) {
 		return rule{name: name, value: value}, nil
 	}
 	if !strings.Contains(text, "|") {
+		if name == "func" {
+			// An issue reports the function name, as go-playground reports
+			// the name of a registered rule.
+			return rule{name: name, value: value, report: value}, nil
+		}
 		return rule{name: name, value: argumentEscapes.Replace(value)}, nil
 	}
 	group := rule{name: text}
@@ -286,6 +296,8 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		return c.unique(g, r)
 	case "validateFn":
 		return c.validateFn(g, r)
+	case "func":
+		return c.function(g, r)
 	case "eqfield", "nefield", "gtefield", "gtfield", "ltefield", "ltfield":
 		return c.sibling(g, r)
 	case "eqcsfield", "necsfield", "gtecsfield", "gtcsfield", "ltecsfield", "ltcsfield":

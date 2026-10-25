@@ -17,11 +17,13 @@ type sourcePackage struct {
 	models  map[string]model
 	named   map[string]namedType
 	methods map[string]method
-	tagged  []string
+	// funcs are the functions of the package that have no type parameters.
+	funcs  map[string]method
+	tagged []string
 }
 
-// method is the signature of a declared method. imports are the imports of
-// its file.
+// method is the signature of a declared method or function. imports are the
+// imports of its file.
 type method struct {
 	params, results []ast.Expr
 	imports         []*ast.ImportSpec
@@ -41,6 +43,7 @@ func readPackage(sources map[string][]byte) (*sourcePackage, error) {
 	models := map[string]model{}
 	named := map[string]namedType{}
 	methods := map[string]method{}
+	funcs := map[string]method{}
 	declared := map[string]bool{}
 	valuers := map[string]bool{}
 	tagDecls := map[string]*ast.FuncDecl{}
@@ -64,26 +67,16 @@ func readPackage(sources map[string][]byte) (*sourcePackage, error) {
 		}
 		packageName = file.Name.Name
 		for _, decl := range file.Decls {
+			if f, ok := decl.(*ast.FuncDecl); ok && f.Recv == nil && f.Type.TypeParams == nil {
+				funcs[f.Name.Name] = signature(f, file)
+			}
 			if f, ok := decl.(*ast.FuncDecl); ok && f.Recv != nil && len(f.Recv.List) == 1 {
 				e := f.Recv.List[0].Type
 				if p, ok := e.(*ast.StarExpr); ok {
 					e = p.X
 				}
 				if n, ok := e.(*ast.Ident); ok {
-					m := method{imports: file.Imports}
-					for _, p := range f.Type.Params.List {
-						for range max(1, len(p.Names)) {
-							m.params = append(m.params, p.Type)
-						}
-					}
-					if f.Type.Results != nil {
-						for _, r := range f.Type.Results.List {
-							for range max(1, len(r.Names)) {
-								m.results = append(m.results, r.Type)
-							}
-						}
-					}
-					methods[n.Name+"."+f.Name.Name] = m
+					methods[n.Name+"."+f.Name.Name] = signature(f, file)
 					if f.Name.Name == typeTagMethod {
 						tagDecls[n.Name] = f
 					}
@@ -145,7 +138,25 @@ func readPackage(sources map[string][]byte) (*sourcePackage, error) {
 			tagged = append(tagged, name)
 		}
 	}
-	return &sourcePackage{packageName, models, named, methods, tagged}, nil
+	return &sourcePackage{packageName, models, named, methods, funcs, tagged}, nil
+}
+
+// signature returns the parameter and result types of f.
+func signature(f *ast.FuncDecl, file *ast.File) method {
+	m := method{imports: file.Imports}
+	for _, p := range f.Type.Params.List {
+		for range max(1, len(p.Names)) {
+			m.params = append(m.params, p.Type)
+		}
+	}
+	if f.Type.Results != nil {
+		for _, r := range f.Type.Results.List {
+			for range max(1, len(r.Names)) {
+				m.results = append(m.results, r.Type)
+			}
+		}
+	}
+	return m
 }
 
 func (g *generator) loadPackage(path string) (*sourcePackage, error) {

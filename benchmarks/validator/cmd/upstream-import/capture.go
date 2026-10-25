@@ -275,8 +275,11 @@ func (i *importer) build(c capturedCall, prefix string, panicked bool) (record, 
 			methods, r.Reason = withValuer(methods, typ)
 		}
 	}
+	var port funcPort
+	r.Reason, port = portedReason(c.Function, r.Reason)
+	r.Funcs = port.name != ""
 	b := &captureBuilder{types: types, models: map[string]string{}, methods: methods, prefix: prefix, private: c.Private,
-		valuerTypes: c.Valuers, valuers: map[string]bool{}}
+		valuerTypes: c.Valuers, valuers: map[string]bool{}, port: port}
 	if len(c.Aliases) > 0 && r.Reason == "" {
 		r.Reason = aliasReason
 	}
@@ -330,6 +333,9 @@ func (i *importer) build(c capturedCall, prefix string, panicked bool) (record, 
 			r.Contract = "legacy_required"
 		}
 		v, err := b.render(n)
+		if err == nil && r.Funcs {
+			err = b.addFunc(port)
+		}
 		if err != nil {
 			r.Reason = err.Error()
 		} else {

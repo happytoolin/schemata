@@ -173,6 +173,36 @@ func TestTypeRuleParity(t *testing.T) {
 	}
 }
 
+func TestFuncRuleParity(t *testing.T) {
+	v := newPlayground(playground.WithRequiredStructEnabled())
+	// These are the go-playground forms of the functions of rules.FuncRules.
+	for name, fn := range map[string]playground.Func{
+		"unreserved": func(f playground.FieldLevel) bool {
+			return f.Field().String() != "admin" && f.Field().String() != "root"
+		},
+		"fresh": func(f playground.FieldLevel) bool { return f.Field().FieldByName("Label").String() != "" },
+	} {
+		if err := v.RegisterValidation(name, fn); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// go-playground passes a nil pointer only with this option, and the
+	// pointed-to value otherwise.
+	if err := v.RegisterValidation("unset", func(f playground.FieldLevel) bool { return f.Field().Kind() == reflect.Pointer }, true); err != nil {
+		t.Fatal(err)
+	}
+	note := "later"
+	for i, model := range []rules.FuncRules{
+		{Owner: "kit", Crate: rules.Crate{Label: "pear", Count: 1}, Tags: []string{"a", "b"}},
+		{Owner: "root", Spare: &rules.Crate{}, Note: &note, Tags: []string{"x", "admin"}},
+		{Crate: rules.Crate{Label: "fig"}, Spare: &rules.Crate{Label: "kiwi"}},
+	} {
+		if got, want := model.AppendIssues(nil, 0), issuesFrom(nil, v.Struct(&model)); !slices.Equal(got, want) {
+			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
+		}
+	}
+}
+
 func TestStructLevelParity(t *testing.T) {
 	v := newPlayground(playground.WithRequiredStructEnabled())
 	v.RegisterStructValidation(reportStructRules, rules.Booking{}, rules.Room{})

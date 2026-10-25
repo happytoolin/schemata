@@ -25,6 +25,10 @@ type captureBuilder struct {
 	// ValidateValuerType. valuers are their local types.
 	valuerTypes []string
 	valuers     map[string]bool
+	// port is the custom validator of the capture. local holds the local
+	// names of each upstream struct type, for the parameter of its function.
+	port  funcPort
+	local map[string][]string
 }
 
 // testTempDir matches the start of a quoted path in a directory that
@@ -34,6 +38,16 @@ var testTempDir = regexp.MustCompile(`^"[^"]*/Test[^/"]*/\d{3}/`)
 // typeRef stands for the name of a recursive struct type until its
 // definition is complete. Go source never contains the NUL byte.
 func typeRef(goType string) string { return "\x00" + goType + "\x00" }
+
+// addLocal records name as a local type of the upstream type typ.
+func (b *captureBuilder) addLocal(typ, name string) {
+	if b.local == nil {
+		b.local = map[string][]string{}
+	}
+	if !slices.Contains(b.local[typ], name) {
+		b.local[typ] = append(b.local[typ], name)
+	}
+}
 
 func (b *captureBuilder) render(n capturedNode) (value, error) {
 	if n.Reason != "" {
@@ -58,6 +72,7 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 			b.types[key] = name
 			b.definitions = append(b.definitions, "type "+name+" "+v.kind+"\n")
 		}
+		b.addLocal(n.Type, name)
 		return value{name, name + "(" + v.expr + ")"}, nil
 	}
 	if n.Type == "time.Duration" {
@@ -137,23 +152,25 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 			if err != nil {
 				return value{}, err
 			}
+			validate := b.port.validateTag(f.Tag)
 			if f.Unexported && !b.private {
 				// go-playground and JSON ignore the field, so it has no Velo rules.
-				fields = append(fields, fmt.Sprintf("%s %s `validate:%q velo:\"-\"`", f.Name, v.kind, f.Tag))
+				fields = append(fields, fmt.Sprintf("%s %s `validate:%q velo:\"-\"`", f.Name, v.kind, validate))
 				values = append(values, f.Name+":"+v.expr)
 				continue
 			}
 			tag := ""
 			if f.Tag != "" {
-				tag, err = translate(f.Tag, false)
+				tag, err = translate(validate, false)
 				if err != nil {
 					return value{}, err
 				}
+				tag = b.port.veloTag(tag)
 			}
 			if f.Unexported {
 				// A velo tag, even an empty one, selects the field for checks.
 				// JSON ignores the field, so it has no JSON name.
-				fields = append(fields, fmt.Sprintf("%s %s `validate:%q velo:%q`", f.Name, v.kind, f.Tag, tag))
+				fields = append(fields, fmt.Sprintf("%s %s `validate:%q velo:%q`", f.Name, v.kind, validate, tag))
 				values = append(values, f.Name+":"+v.expr)
 				continue
 			}
@@ -164,9 +181,9 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 			if _, ok := b.methods[n.Type]; ok && f.Tag == "" {
 				// Without a velo tag, velogen does not select the type, so its
 				// copied methods cannot collide with generated methods.
-				fields = append(fields, fmt.Sprintf("%s %s `json:%q validate:%q`", f.Name, v.kind, jsonName, f.Tag))
+				fields = append(fields, fmt.Sprintf("%s %s `json:%q validate:%q`", f.Name, v.kind, jsonName, validate))
 			} else {
-				fields = append(fields, fmt.Sprintf("%s %s `json:%q validate:%q velo:%q`", f.Name, v.kind, jsonName, f.Tag, tag))
+				fields = append(fields, fmt.Sprintf("%s %s `json:%q validate:%q velo:%q`", f.Name, v.kind, jsonName, validate, tag))
 			}
 			values = append(values, f.Name+":"+v.expr)
 		}
@@ -195,6 +212,7 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 				}
 			}
 		}
+		b.addLocal(n.Type, name)
 		// The fields can refer to this type before it has a name.
 		ref := typeRef(n.Type)
 		for i := range b.definitions {

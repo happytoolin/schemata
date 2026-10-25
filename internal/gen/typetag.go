@@ -136,6 +136,13 @@ func (g *generator) withTypeRules(t ast.Expr, rules []rule) ([]rule, error) {
 	if len(typeRules) == 0 {
 		return rules, nil
 	}
+	// Generated code imports no model package, so it cannot call the
+	// functions of the package of an imported type.
+	if g.named[name].scope != "" && slices.ContainsFunc(typeRules, func(r rule) bool {
+		return r.name == "func" || slices.ContainsFunc(r.alternatives, func(a rule) bool { return a.name == "func" })
+	}) {
+		return nil, fmt.Errorf("%s.%s: generated code cannot call a function of an imported package", typeRules[0].typeTag, typeTagMethod)
+	}
 	i := slices.IndexFunc(rules, func(r rule) bool { return r.name == "dive" })
 	if i < 0 {
 		i = len(rules)

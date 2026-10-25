@@ -207,6 +207,8 @@ def feature_blocker(reason):
         return "Maps and map traversal"
     if "unsupported map key type" in reason:
         return "Additional map key types"
+    if "named and sized map key types are not supported" in reason:
+        return "Named and sized map key types"
     if "nil interface" in reason or "unsupported field type any" in reason or "unique requires scalar or scalar-pointer map values" in reason:
         return "Dynamic values and map uniqueness"
     if match := re.search(r"captured type (\w+)", reason):
@@ -544,7 +546,8 @@ def main():
         "The importer attempts complete structs, variable calls, field groups and isolated rules. "
         "It rejects unsupported types, rules, OR alternatives that Velo cannot keep unchanged, and APIs with a reason. "
         "It does not strip unsupported assertions to make a complete struct appear compatible. "
-        "Custom validators and custom type functions other than driver.Valuer remain gaps. go-playground aliases are not applicable. "
+        "The importer ports the custom validators of the upstream tests to func rules. "
+        "go-playground aliases, custom validators that read go-playground metadata, and custom type functions other than driver.Valuer are not applicable. "
         "Partial/filtered struct APIs, untyped nil values, invalid-value errors and expected panics are not applicable. "
         "Whole-struct acceptance preserves the recorded required-struct option. "
         "Independent field/rule checks use Var or VarWithValue and preserve sibling values. "

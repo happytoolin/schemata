@@ -285,11 +285,22 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 			continue
 		}
 
-		if _, ok := g.models[k]; r.name == "isdefault" || r.name == "required" && ok {
+		_, isStruct := g.models[k]
+		if r.name == "func" && (isStruct || k == "pointer") {
+			// A failed function also skips the fields of a struct value or
+			// pointer, as a failed registered rule does in go-playground.
+			// The result is kept, so the function runs once.
+			result := fmt.Sprintf("veloFunc%d", g.serial)
+			g.serial++
+			g.line("%s := %s", result, condition)
+			condition = result
+		}
+		if r.name == "isdefault" || (r.name == "required" || r.name == "func") && isStruct || r.name == "func" && k == "pointer" {
 			nestedGuards = append(nestedGuards, condition)
 		}
 		failure := negate(condition)
-		if pointer != "" && r.name != "required" && r.name != "isdefault" && !conditionalRule(r.name) {
+		// A function checks a nil pointer itself.
+		if pointer != "" && r.name != "required" && r.name != "isdefault" && r.name != "func" && !conditionalRule(r.name) {
 			failure = pointer + " != nil && " + failure
 		}
 		if g.mode == "Check" && integerKind(k) {

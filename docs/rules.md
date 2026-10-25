@@ -26,6 +26,7 @@ Use comma-separated rules in a `velo` field tag. Rules before `dive` apply to th
 | `omitempty` | Scalars, times, scalar pointers, slices, arrays, maps, ordinary structs, struct pointers, `any` values | Skips later checks for a zero scalar, array, or value struct, or a nil pointer/slice/map/`any` value. A non-nil scalar pointer is present, even when it points to zero. |
 | `omitzero` | Scalars, times, scalar pointers, slices, arrays, maps, ordinary structs | Skips later checks for a zero scalar, array, or value struct, a nil pointer, a pointer to a zero scalar, or an empty slice/map. |
 | `validateFn`, `validateFn=Method` | Values of a declared named type, and pointers to them | Calls the method, by default `Validate`, as go-playground does. The method takes no arguments and returns one `bool` or `error`. `true` or a nil error passes. Velo does not keep the error text. A nil pointer skips the call, as it skips nested checks. |
+| `func=Name` | Supported values except `any` values and valuer types | Calls the function `Name` of the package with the value. `true` passes. An issue reports `Name`. See [function rules](#function-rules). |
 | `structonly`, `nostructlevel` | Ordinary structs, struct pointers | Must be the last rule. `structonly` skips the nested fields but keeps the [struct-level rules](#struct-level-rules). `nostructlevel` skips both, as go-playground does. As in go-playground, a nil pointer fails the tag when no earlier rule checks it, such as `required`, or skips it, such as `omitempty`. |
 | `omitnil` | Supported values | Skips later checks for a nil pointer, slice, map, or `any` value. Has no effect on value scalars, arrays, or value structs. |
 | `-` | Fields | Skips the field, including nested checks. Use as the complete tag. |
@@ -112,6 +113,28 @@ See the [rule examples](../examples/rules) for models that use these tags. Simil
 ## Method rules
 
 `validateFn` runs your own method inside `Check`, `Validate`, `ValidateAll`, and `AppendIssues`. Velo's speed and allocation figures cover only Velo's code, not your method. Generation fails when the method is missing, when its signature differs, or when the field type has no declared name. It also fails when the method is one that Velo generates for a selected model, such as `Validate`, because that call would only repeat the model's own rules. Name another method in that case, such as `validateFn=Valid`.
+
+## Function rules
+
+`func=Name` calls a function of the package with the value. It is the Velo form of a go-playground custom validator from `RegisterValidation`:
+
+```go
+func unreserved(name string) bool { return name != "admin" && name != "root" }
+
+type Account struct {
+	Owner string `json:"owner" velo:"required,func=unreserved"`
+}
+```
+
+- The function needs the signature `func(T) bool`, where `T` is the type of the checked value. After `dive`, `T` is the type of the elements or map values. Between `keys` and `endkeys`, `T` is the key type. A missing function or another signature fails generation.
+- On a pointer, the function can take the pointer type or the type that the pointer points to. A function of the pointer type also gets a nil pointer, as a go-playground validator registered with `callValidationEvenIfNull`. A function of the pointed-to type is not called for a nil pointer, which then passes, as for the other value rules. go-playground fails the rule on a nil pointer.
+- An issue reports the function name, such as `unreserved`, as go-playground reports the name of a registered rule. A value can call more than one function, such as `func=a,func=b`.
+- A failed function on a struct or a struct pointer skips the fields of that struct, as in go-playground. The generated code calls the function once for each check of the value.
+- A [`VeloTag` method](#type-rules) can hold `func` rules, so that each value of its type calls the function.
+- The function must be in the package of the generated code, because the generated code imports no model package. Generation fails for a `func` rule in a model or a `VeloTag` method of an imported package.
+- The function gets only the value. A go-playground validator that reads the field name, the tag, the parent struct, or a context has no Velo form. Use an [`AppendStructIssues` method](#struct-level-rules) for a rule across fields.
+
+Velo's speed and allocation figures cover only Velo's code, not your function. The [type examples](../examples/rules/types.go) show function rules.
 
 ## Struct-level rules
 
@@ -270,7 +293,7 @@ Generation fails for unsupported field types, rules, or invalid bounds. The foll
 - Named types over `time.Time`, pointers, functions, channels, or interfaces.
 - Pointers to pointers or to `any`.
 - Recursive types from another package.
-- Custom callbacks other than `validateFn`, `AppendStructIssues`, and valuer types, rule registration, and regex tags.
+- Custom callbacks other than `validateFn`, `func`, `AppendStructIssues`, and valuer types, rule registration, and regex tags.
 - Checks of a part of a struct, such as go-playground's `StructPartial`, `StructExcept`, and `StructFiltered`. Declare a model with only the fields to check.
 - JSON `inline`, `unknown`, and quoted-name tags.
 - Dot-imported models.

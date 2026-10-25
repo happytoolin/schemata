@@ -15,6 +15,8 @@ var notApplicableClasses = []struct{ pattern, reason string }{
 	{"upstream call returns InvalidValidationError", "go-playground rejects a value that is not a struct at run time. Velo generates methods only on struct types."},
 	{"upstream call expects a panic", "go-playground panics on this input."},
 	{aliasReason, "RegisterAlias names a list of rules for every tag of a validator. Velo has no aliases. A VeloTag method gives the rules of each value of a named type."},
+	{metadataReason, "The custom validator reads the field name, the tag, the parent value, or the context from go-playground. A Velo func rule calls a function with only the value."},
+	{customTypeReason, "RegisterCustomTypeFunc replaces each value of a type before the checks. Velo checks the declared value. A valuer type gives the driver.Valuer form."},
 }
 
 // notApplicable returns why an excluded entry with reason has no Velo form,

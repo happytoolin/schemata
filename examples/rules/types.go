@@ -131,6 +131,32 @@ type TypeRules struct {
 	Members []Handle `json:"members" velo:"max=3,dive" validate:"max=3,dive,min=3,max=20,alphanum"`
 }
 
+// unreserved reports whether a name is free to use.
+func unreserved(name string) bool { return name != "admin" && name != "root" }
+
+// Crate is a box of produce.
+type Crate struct {
+	Label string `json:"label"`
+	Count int    `json:"count" velo:"min=1" validate:"min=1"`
+}
+
+// fresh reports whether a crate has a label.
+func fresh(c Crate) bool { return c.Label != "" }
+
+// unset takes a pointer, so it also gets a nil pointer.
+func unset(note *string) bool { return note == nil }
+
+// FuncRules calls package functions. An issue reports the function name. A
+// failed function skips the fields of a struct. The validate tags name the
+// same functions, which the parity test registers in go-playground.
+type FuncRules struct {
+	Owner string   `json:"owner" velo:"required,func=unreserved" validate:"required,unreserved"`
+	Crate Crate    `json:"crate" velo:"func=fresh" validate:"fresh"`
+	Spare *Crate   `json:"spare" velo:"omitnil,func=fresh" validate:"omitnil,fresh"`
+	Note  *string  `json:"note" velo:"func=unset" validate:"unset"`
+	Tags  []string `json:"tags" velo:"dive,func=unreserved" validate:"dive,unreserved"`
+}
+
 // Enums shows oneof and noneof on strings and integers. An integer
 // alternative is decimal text, and the ci rules ignore letter case.
 type Enums struct {
