@@ -225,6 +225,8 @@ func ecmaParseSet(re2 string, fold bool) (ecmaSet, error) {
 		}
 	case syntax.OpAnyChar:
 		set = ecmaSet{{0, unicode.MaxRune}}
+	case syntax.OpAnyCharNotNL:
+		set = ecmaSet{{0, '\n' - 1}, {'\n' + 1, unicode.MaxRune}}
 	case syntax.OpNoMatch:
 	default:
 		return nil, errors.New("pattern: " + re2 + " is not one character")
