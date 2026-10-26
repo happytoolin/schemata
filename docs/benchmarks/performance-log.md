@@ -87,13 +87,14 @@ These changes limit the time or memory that one value can use. They are not spee
 |---|---|---|
 | #93 | The backtracking engine checks an 8 MiB limit on its backtrack state every 1,024 steps. | Four engine fixtures, 1 s samples, load average 3–6. In two runs, the medians were 4–11% higher on a match that reaches the step limit and on a backreference loop over 401 bytes. One run swapped the binary order. Its ranges overlapped, and the ranges of the other run separated. A run of one binary against itself showed up to 5% bias against the second binary. RE2 patterns and the request workloads do not use the engine. |
 
-## API costs
+## API and layout costs
 
-These changes alter the public API. They are not speed work, but this table records their measured cost.
+These changes alter the public API or the package layout. They are not speed work, but this table records their measured cost.
 
 | PR | Change | Measured result |
 |---|---|---|
 | #106 | Rename the result methods to `IsValid`, `Validate`, and `ValidateAll`, and remove `AppendIssues`. `ValidateAll` returns a new slice, so a failed call allocates it. | Paired run on 27 October 2026, `95afa27` against the change, `BenchmarkValidator` and `BenchmarkConsumer`, 500 ms samples. The load average fell from about 34 to about 3 during the run. Valid input: all ranges overlap, with no new allocations. Invalid validation alone, with one more allocation: Bounds 6.7 → 35.6 ns, Patch 6.7 → 32.8 ns, Text 94.3 → 127.9 ns, Batch 138.5 → 173.6 ns. Invalid requests: Patch with `encoding/json/v2` 217.7 → 255.8 ns, and Text with `DecodeJSON` 548.7 → 596.2 ns. The other request rows overlap. |
+| #107 | Move the regex engine and the IDNA code to `internal/ecmaregex` and `internal/idna`. `Pattern.Match` does not inline, so a pattern check makes one more call. | Paired run on 27 October 2026, `1471a26` against the change, 500 ms samples. A schema with an RE2 pattern and a backtracking pattern: valid 514.8 → 517.0 ns, invalid 392.0 → 390.2 ns, with overlapping ranges. `BenchmarkJSONSchema`: 52 of 54 rows overlap, and two ConfigSubset rows were 1–2% slower. A repeat of ConfigSubset with 1 s samples overlaps in all rows. |
 
 ## Rejected trials
 
