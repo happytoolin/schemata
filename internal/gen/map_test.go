@@ -110,7 +110,7 @@ func TestMapImportedKeyType(t *testing.T) {
 		{"dive", "map key: generated code cannot name type example.com/shared.Code of an imported package"},
 	} {
 		src := "package sample\nimport \"example.com/shared\"\ntype Input struct { M map[shared.Code]string `velo:\"" + tc.tag + "\"` }\n"
-		_, err := GeneratePackage(map[string][]byte{"models.go": []byte(src)}, []string{"Input"}, "velo", loader)
+		_, err := Generate(Config{Sources: map[string][]byte{"models.go": []byte(src)}, Types: []string{"Input"}, Runtime: "velo", Loader: loader})
 		if tc.want == "" && err != nil || tc.want != "" && (err == nil || !strings.Contains(err.Error(), tc.want)) {
 			t.Errorf("%s: got %v, want %q", tc.tag, err, tc.want)
 		}

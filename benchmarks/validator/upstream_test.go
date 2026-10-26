@@ -426,7 +426,7 @@ func TestUpstreamRejections(t *testing.T) {
 				t.Fatal("the imported models do not import time")
 			}
 			source := map[string][]byte{"models.go": append(slices.Clip(models), r.Definitions...)}
-			_, err := gen.GeneratePackage(source, []string{r.Model}, "github.com/happytoolin/velo", nil)
+			_, err := gen.Generate(gen.Config{Sources: source, Types: []string{r.Model}, Runtime: "github.com/happytoolin/velo"})
 			if err == nil || err.Error() != r.Error {
 				t.Fatalf("generation result changed: got %v, want %s", err, r.Error)
 			}
