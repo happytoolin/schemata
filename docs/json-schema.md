@@ -1,10 +1,10 @@
 # JSON Schema
 
-`velo.Compile` accepts a defined subset of JSON Schema 2020-12. This page lists the supported keywords, references, number handling, and issue order. By default, compilation rejects every keyword outside this subset. Velo also accepts schemas of drafts 2019-09, 7, 6, and 4. See [Earlier JSON Schema drafts](json-schema-drafts.md) for the differences.
+`velo.Compile` accepts JSON Schema 2020-12. This page lists the keywords, references, number handling, and issue order. Velo passes every required test of the [official test suite](#official-test-suite). By default, compilation rejects unknown keywords. Velo also accepts schemas of drafts 2019-09, 7, 6, and 4. See [Earlier JSON Schema drafts](json-schema-drafts.md) for the differences.
 
-## Supported subset
+## Keywords
 
-Velo supports the following subset of JSON Schema 2020-12. Unsupported keywords cause a compile error.
+Velo supports these keywords of JSON Schema 2020-12. Another keyword causes a compile error, unless `IgnoreUnknown` is true. See [Unknown keywords](#unknown-keywords).
 
 | Keyword | Supported behavior |
 |---|---|

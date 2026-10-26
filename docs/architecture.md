@@ -16,6 +16,8 @@ The generator has these parts:
 | `internal/gen/walk.go` | Visit fields and slices, handle omission guards, and keep rule order. |
 | `internal/gen/recursive.go` | Emit one helper function for each recursive type and method, and the calls to it. |
 | `internal/gen/rules.go` | Parse tags and select the rule expression. |
+| `internal/gen/alias.go` | Expand go-playground's built-in aliases, such as `iscolor`, in OR groups. |
+| `internal/gen/typetag.go` | Read the `VeloTag` methods of type rules. |
 | `internal/gen/comparison.go` | Parse exact bounds and build literal, sibling, and time instant comparisons. |
 | `internal/gen/conditional.go` | Resolve typed field paths and conditional presence. |
 | `internal/gen/map.go` | Check map types and emit key and value traversal. |
@@ -23,7 +25,9 @@ The generator has these parts:
 | `internal/gen/omission.go` | Emit the `omitempty`, `omitzero`, and `omitnil` guards. |
 | `internal/gen/duration.go` | Parse `time.Duration` bounds. |
 | `internal/gen/embedded.go` | Resolve embedded structs and reject JSON names that two embedded fields share. |
-| `internal/gen/method.go` | Emit `validateFn` method calls. A call to a generated method is rejected. |
+| `internal/gen/method.go` | Emit `validateFn` method calls and `func` rule calls. A call to a generated method is rejected. |
+| `internal/gen/structlevel.go` | Emit the calls to `AppendStructIssues` methods. |
+| `internal/gen/valuer.go` | Read `//velo:valuer` directives and emit the `Value` calls. |
 | `internal/gen/fastjson.go` | Emit strict decoding and the small-model decoder. |
 
 Rule tables share comparison operators and string predicate metadata. The same string metadata selects the ASCII length shortcut in `Check`. Presence checks share the typed conditional presence code. `walk.go` owns traversal. Rule expression code does not open loops or choose a result mode.
@@ -54,6 +58,7 @@ The root package holds the exported checks that generated code calls. Each file 
 | `files.go`, `images.go` | File-system checks and image types. |
 | `unique.go` | Distinct slice elements, map values, and struct keys. |
 | `numbers.go` | Finite floating-point values. |
+| `valuer.go` | The presence of a `driver.Valuer` result. |
 | `map_entries.go` | Sorted map iteration for small generated maps. |
 | `path.go` | JSON Pointer tokens and paths. |
 | `keccak.go` | Keccak-256 for Ethereum address checksums. |
@@ -64,7 +69,26 @@ The root package holds the exported checks that generated code calls. Each file 
 
 ## JSON Schema
 
-`schema.go` defines the public API and starts each validation call. `schema_compile.go` checks keywords and builds immutable nodes. `schema_refs.go` resolves local references and checks reference cycles. `schema_json.go` visits JSON tokens and records failures. Decimal helpers compare numbers without conversion to `float64`.
+Each draft compiles to the same immutable schema nodes, so validation uses one code path for all drafts.
+
+| File | Job |
+|---|---|
+| `schema.go` | The public API and `CompileOptions`. Start each validation call. |
+| `schema_compile.go` | Check keywords and build the schema nodes. |
+| `schema_draft.go` | The keywords, vocabularies, and format names of each draft. |
+| `schema_vocab.go` | `$schema`, custom meta-schemas, `$vocabulary`, and the embedded meta-schemas in `metaschema/`. |
+| `schema_refs.go` | Base URIs, `$id`, anchors, `$ref` resolution, Loader calls, and reference cycles. |
+| `schema_dynamic.go` | Bind `$dynamicRef` and `$recursiveRef` at compile time. |
+| `schema_json.go` | Visit JSON tokens and record failures. |
+| `schema_values.go` | Read and compare `const` and `enum` values. |
+| `schema_unevaluated.go` | Find the members and items for `unevaluatedProperties` and `unevaluatedItems`. |
+| `decimal.go`, `schema_multiple.go` | Compare numbers and check `multipleOf` without conversion to `float64`. |
+| `schema_format.go` | The asserted formats. |
+| `schema_idna.go`, `schema_punycode.go`, `schema_idna_tables.go` | IDNA2008 for `hostname`, `idn-hostname`, and `idn-email`. `benchmarks/schema/cmd/idna-tables` generates the tables. |
+| `schema_regexp.go` | Parse ECMA-262 patterns and translate them to Go `regexp`. |
+| `schema_regexp_engine.go` | The backtracking engine for the patterns that Go `regexp` cannot express, with its step and memory limits. |
+| `schema_pattern_runs.go` | Check a value again when a pattern match reaches a limit. |
+| `schema_ecmaregex_set.go`, `schema_ecmaregex_tables.go` | Code point sets and Unicode property tables. `benchmarks/schema/cmd/ecma-property-tables` generates the tables. |
 
 ## Upstream comparison
 

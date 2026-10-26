@@ -77,7 +77,7 @@ The request models `Text`, `Bounds`, `Batch`, `Checkout`, and `Patch` have byte-
 
 The upstream matrix reuses its issue slices and repeats the same inputs. Its `AllIssues` rows for maps and nested slices therefore show these costs. Restore #13 first if exact single-key maps become a real workload. It is the smallest of the removed changes.
 
-The upstream matrix of 21 October ran under the same load. Peer times rose about 2× compared with the run of 13 October. The upstream matrix of 24 October replaced it. The [upstream matrix](upstream-matrix.md) of 25 October replaces that one. Its core times are within 7% of the run of 24 October, so the same caution applies. Use its peer/Velo ratios. Run `scripts/bench-upstream.sh` again on a quiet machine before you quote its absolute times.
+The upstream matrix of 21 October ran under the same load. Peer times rose about 2× compared with the run of 13 October. The upstream matrices of 24 and 25 October replaced it. The [upstream matrix](upstream-matrix.md) of 26 October replaces them. Its core times are within 8% of the run of 25 October, and the median changed by about 1%, so the same caution applies. Use its peer/Velo ratios. Run `scripts/bench-upstream.sh` again on a quiet machine before you quote its absolute times.
 
 ## Safety costs
 

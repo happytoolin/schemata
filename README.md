@@ -105,7 +105,7 @@ Output:
 true
 ```
 
-Compile once at startup, and share the immutable `Schema` across requests and goroutines. Velo supports a [defined subset of JSON Schema 2020-12](docs/json-schema.md). By default, compilation rejects every unsupported keyword. `CompileOptions.IgnoreUnknown` ignores unknown keywords, as the specification says. Velo also accepts [schemas of drafts 2019-09, 7, 6, and 4](docs/json-schema-drafts.md), and `$schema` selects the draft.
+Compile once at startup, and share the immutable `Schema` across requests and goroutines. Velo supports [JSON Schema 2020-12](docs/json-schema.md) and passes every required test of the official test suite. By default, compilation rejects unknown keywords, so a misspelled keyword causes an error. `CompileOptions.IgnoreUnknown` ignores unknown keywords, as the specification says. Velo also accepts [schemas of drafts 2019-09, 7, 6, and 4](docs/json-schema-drafts.md), and `$schema` selects the draft.
 
 ## Choose a result
 

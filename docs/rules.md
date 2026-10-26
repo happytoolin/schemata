@@ -33,7 +33,7 @@ Use comma-separated rules in a `velo` field tag. Rules before `dive` apply to th
 
 Here, scalars are strings, integers, floats, `time.Duration`, and `bool`. Integers are `int`, `int8`, `int16`, `int32`, `int64`, `uint`, `uint8`, `uint16`, `uint32`, `uint64`, and `uintptr`, including `byte` and `rune`. Floats are `float32` and `float64`. Numbers are integers, floats, and `time.Duration`. Scalar pointers use the same value rules when non-nil.
 
-A named type uses the rules of its underlying type. For example, `type Role string` uses the string rules, `type Roles []Role` uses the slice rules, and `type Pair [2]string` uses the array rules. A named struct type, such as `type Admin User`, uses the tags of `User`. A named `time.Duration` type, such as `type Timeout time.Duration`, uses integer nanosecond bounds. go-playground also parses duration text only for `time.Duration`. Named `time.Time` types are not supported. The [field type examples](../examples/rules/types.go) show these types.
+A named type uses the rules of its underlying type. For example, `type Role string` uses the string rules, `type Roles []Role` uses the slice rules, and `type Pair [2]string` uses the array rules. A named struct type, such as `type Admin User`, uses the tags of `User`. A named `time.Duration` type, such as `type Timeout time.Duration`, uses integer nanosecond bounds. go-playground also parses duration text only for `time.Duration`. A named type over `time.Time` is a time; see the time rules below. The [field type examples](../examples/rules/types.go) show these types.
 
 Generated code converts named and sized values to `string`, `bool`, `int`, `int64`, `uint64`, or `float64` before each comparison. Thus a bound outside the field range is valid: `max=300` always passes for a `uint8`. Unsigned bounds must be nonnegative. A `float32` bound is rounded to `float32` precision, as in go-playground, so `max=0.1` accepts `float32(0.1)`.
 
@@ -41,7 +41,7 @@ Times are `time.Time`, named types over it such as `type Stamp time.Time`, and p
 
 Time comparisons use `time.Time.Compare`. Equal instants compare equal across time zones. They preserve Go's monotonic-clock comparison behavior when both values contain monotonic readings. The rules `gt`, `gte`, `lt`, and `lte` without arguments compare against the current UTC wall time. Each rule samples the clock when it runs, so a result can change as time passes. Nil time pointers skip value rules; add `required` to require a pointer.
 
-Nested time paths use ordinary structs and struct pointers, such as `gtcsfield=Window.Start`. A nil referenced value or intermediate pointer fails equality and ordering checks; `necsfield` passes. Missing or incompatible paths fail generation. `eqfield` and the other sibling rules retain their documented nil-sibling policy. Times do not support literal bounds, `min`, `max`, `len`, `eq`, `ne`, uniqueness, time map keys, or named time aliases. Nested slices of time values or time pointers can use container checks without `dive`; their contents are checked only after `dive`.
+Nested time paths use ordinary structs and struct pointers, such as `gtcsfield=Window.Start`. A nil referenced value or intermediate pointer fails equality and ordering checks; `necsfield` passes. Missing or incompatible paths fail generation. `eqfield` and the other sibling rules retain their documented nil-sibling policy. Times do not support literal bounds, `min`, `max`, `len`, `eq`, `ne`, uniqueness, or time map keys. Nested slices of time values or time pointers can use container checks without `dive`; their contents are checked only after `dive`.
 
 Duration bounds accept Go duration text, such as `min=500ms,max=2h`, or signed integer nanoseconds. Comparisons use exact integer nanoseconds. Sibling duration fields must have the same type. For models with duration checks, `DecodeJSON` selects the standard nanosecond option. Duration JSON values are signed integers without fractions or exponents.
 
@@ -289,6 +289,7 @@ The generator supports ordinary structs, embedded structs, the scalar and time t
 Generation fails for unsupported field types, rules, or invalid bounds. The following features are not supported:
 
 - Generic types, including embedded generic types.
+- A tagged struct type declared as a Go type alias, such as `type Input = struct{...}`. A type alias can name a field type, such as `type Name = string`.
 - Embedded types other than structs, unless the field has a JSON name.
 - Named types over pointers, functions, channels, or interfaces.
 - Pointers to pointers or to `any`.

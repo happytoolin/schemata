@@ -14,21 +14,21 @@ The [consumer models](../../examples/consumer/models.go) use an imported [addres
 
 Scalar-pointer `required` means non-nil. Other rules apply only when the pointer is non-nil. A supplied zero or false is retained. Missing and null still both become nil after typed decoding. Imported model rules are expanded during generation, so importing a model does not require its package to have generated methods.
 
-Local `$ref` and `$dynamicRef` support JSON Pointer fragments, `$anchor` and `$dynamicAnchor` names, and embedded `$id` resources at supported schema locations. `$defs` entries are checked even when unused. References run before sibling rules. Cycles through `properties` or `items` work; cycles through only `$ref` are rejected. Remote references and unsupported schema locations are rejected. These choices follow the [2020-12 reference and sibling rules](https://json-schema.org/draft/2020-12/json-schema-core#section-8.2.3.1) within Velo's documented subset.
+Local `$ref` and `$dynamicRef` support JSON Pointer fragments, `$anchor` and `$dynamicAnchor` names, and embedded `$id` resources at supported schema locations. `$defs` entries are checked even when unused. References run before sibling rules. Cycles through `properties` or `items` work; cycles through only `$ref` are rejected. A remote reference needs a `CompileOptions.Loader`, and a reference to a location that is not a schema is rejected. See [References](../json-schema.md#references). These choices follow the [2020-12 reference and sibling rules](https://json-schema.org/draft/2020-12/json-schema-core#section-8.2.3.1).
 
 Fuzzing found that token reads and bulk value reads could report different pointers for the malformed input `[,`. Syntax failures now use a token scan for their path. This keeps paths stable across schemas and result modes. The [failing input](../../testdata/fuzz/FuzzReferences/728700bd4873c2f7) and the initial failure log are retained. Only malformed JSON pays for the extra token scan.
 
 ## Format assertion
 
-The 21 `optional/format` files of the [official test suite](../json-schema.md#official-test-suite) have 896 tests. Each library ran them with format assertion on. Tekuri used `AssertFormat` and draft 2020-12. GoJSONSchema used draft 7, which ignores the newer formats, such as `duration`.
+The 21 `optional/format` files of the [official test suite](../json-schema.md#official-test-suite) have 896 tests. Each library ran them with format assertion on. Velo used `AssertFormat` and `IgnoreUnknown`, because `unknown.json` tests unknown format names. Tekuri used `AssertFormat` and draft 2020-12. GoJSONSchema used draft 7, which ignores the newer formats, such as `duration`.
 
 | Library | Correct | Wrong | Rejected schema |
 |---|---:|---:|---:|
-| Velo with `AssertFormat` | 698 | 0 | 198 |
+| Velo with `AssertFormat` and `IgnoreUnknown` | 896 | 0 | 0 |
 | Tekuri | 762 | 134 | 0 |
 | GoJSONSchema | 687 | 209 | 0 |
 
-Velo rejects the `hostname`, `idn-hostname`, `idn-email`, and unknown-format schemas. In the 698 tests that Velo compiles, Tekuri gives 44 wrong results. For example, it accepts `P1Y2D` as a `duration`, a space in a `uri`, `{}` as a `uri-template`, and `(?i)abc` as a `regex`. Thus Tekuri is not a test oracle for formats. The format checks are fuzzed against each other, `net/netip`, and `jsontext.Pointer` instead. The `regex` check is compared with Node.
+Tekuri gives 134 wrong results. For example, it accepts `P1Y2D` as a `duration`, a space in a `uri`, `{}` as a `uri-template`, and `(?i)abc` as a `regex`. Thus Tekuri is not a test oracle for formats. The format checks are fuzzed against each other, `net/netip`, and `jsontext.Pointer` instead. The `hostname` and `idn-hostname` checks are compared with Python idna and `golang.org/x/net/idna`, and the `regex` check with Node.
 
 ## CI and correctness
 
@@ -54,7 +54,7 @@ The native path decodes a fresh typed value, rejects unknown members, and return
 
 The schema comparison uses the three existing schema workloads plus Checkout and Patch. Both external libraries receive a strict decoded tree with exact `json.Number` values. GoJSONSchema receives that tree through `NewRawLoader`; it does not serialize it again. Velo validates during parsing. Conversion of errors and sorting by path and rule are timed for all engines. Required and additional-property errors become one issue per property. Sorting permits comparison of complete issue lists across libraries with different traversal order. This benchmark does not claim equivalent first-error order.
 
-All timed schemas use assertions shared by draft 7 and 2020-12. Checkout uses local references without assertion siblings. The separate Tekuri tests cover 2020-12 reference siblings. The corpus avoids object/array enum values, formats, and other unsupported Velo assertions. The diagnostic adapter for GoJSONSchema is limited to the plain field names in these fixtures. Differential fuzzing checks acceptance on arbitrary strict JSON with numeric strings of at most 128 characters and exponents between -100 and 100. This bound protects the external libraries' numeric materialization; it does not change Velo's exact-number contract.
+All timed schemas use assertions shared by draft 7 and 2020-12. Checkout uses local references without assertion siblings. The separate Tekuri tests cover 2020-12 reference siblings. The corpus has no object or array enum values and no formats. The diagnostic adapter for GoJSONSchema is limited to the plain field names in these fixtures. Differential fuzzing checks acceptance on arbitrary strict JSON with numeric strings of at most 128 characters and exponents between -100 and 100. This bound protects the external libraries' numeric materialization; it does not change Velo's exact-number contract.
 
 The benchmark cycles through 16 prepared requests. Mixed input is 25% invalid. Native valid requests use the first valid template; schema valid requests rotate through each workload's valid templates. The two paths therefore must not be compared directly with each other. They use different input types and validation contracts.
 
@@ -97,7 +97,7 @@ The schema batch used the same machine and sampling settings as the native batch
 | Patch / invalid | 533.3 | 1,612.0 | 3,252.0 | 14 / 50 / 73 |
 | Patch / mixed | 546.8 | 1,573.0 | 1,600.0 | 12 / 35 / 38 |
 
-These are complete implementation comparisons. Velo streams validation; the external libraries validate a decoded tree. The ratios include parser, allocation, numeric, rule, and error representation costs. They do not isolate one algorithm. Both external libraries support more schema features.
+These are complete implementation comparisons. Velo streams validation; the external libraries validate a decoded tree. The ratios include parser, allocation, numeric, rule, and error representation costs. They do not isolate one algorithm. The libraries have different features. For example, both external libraries accept custom format checks, and Velo does not.
 
 ## Reproduce
 
