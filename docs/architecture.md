@@ -11,9 +11,10 @@ The generator has these parts:
 | File | Job |
 |---|---|
 | `internal/gen/source.go` | Read model declarations and resolve imported field types. |
-| `internal/gen/gen.go` | Select roots and emit the public methods and imports. |
+| `internal/gen/gen.go` | `Generate`: select roots and emit the public methods. The imports follow from the packages that the emitted code uses. |
 | `internal/gen/path.go` | Keep literal fields, slice indices, and map key expressions as path parts. Select the paired-index helper for adjacent slice indices. |
 | `internal/gen/walk.go` | Visit fields and slices, handle omission guards, and keep rule order. |
+| `internal/gen/kinds.go` | Classify a field type as a basic type, a model, or a pointer, slice, array, map, or `any` value. |
 | `internal/gen/recursive.go` | Emit one helper function for each recursive type and method, and the calls to it. |
 | `internal/gen/rules.go` | Parse tags and select the rule expression. |
 | `internal/gen/alias.go` | Expand go-playground's built-in aliases, such as `iscolor`, in OR groups. |
@@ -29,6 +30,7 @@ The generator has these parts:
 | `internal/gen/structlevel.go` | Emit the calls to `StructIssues` methods. |
 | `internal/gen/valuer.go` | Read `//velo:valuer` directives and emit the `Value` calls. |
 | `internal/gen/fastjson.go` | Emit strict decoding and the small-model decoder. |
+| `internal/gen/fastjson/scanner.go` | The JSON scanner that the small-model decoder uses. The generator embeds this file and copies its code into each package that needs it. |
 
 Rule tables share comparison operators and string predicate metadata. The same string metadata selects the ASCII length shortcut in `IsValid`. Presence checks share the typed conditional presence code. `walk.go` owns traversal. Rule expression code does not open loops or choose a result mode.
 
