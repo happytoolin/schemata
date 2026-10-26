@@ -89,7 +89,7 @@ func mapRules(after []rule) (keys, values []rule, keyOnly bool, err error) {
 	return nil, nil, false, errors.New("keys requires endkeys")
 }
 
-func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after []rule, dived bool, parent model, parentExpr string, stack []string) error {
+func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after []rule, dived bool, o owner) error {
 	if !dived {
 		// Map values are visited only after dive, as in go-playground. The
 		// rules of a type have no go-playground form, so they fail instead
@@ -149,7 +149,7 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 			g.line("var %s string", nextPath.cache)
 		}
 	}
-	if err := g.walk(t.Key, key, nextPath, keys, parent, parentExpr, stack); err != nil {
+	if err := g.walk(t.Key, key, nextPath, keys, o); err != nil {
 		return err
 	}
 	if skipValue {
@@ -160,7 +160,7 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 		g.line("%s := %s[%s]", value, expr, key)
 	}
 	g.line("_ = %s", value)
-	if err := g.walk(t.Value, value, nextPath, values, parent, parentExpr, stack); err != nil {
+	if err := g.walk(t.Value, value, nextPath, values, o); err != nil {
 		return err
 	}
 	g.line("}")
