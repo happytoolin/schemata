@@ -285,7 +285,7 @@ func TestFieldTypes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, expected := range []string{`string(v.Role) == "admin"`, "uint64(v.Level) <= 300", "velo.RuneLength(v.Admin.Name)", "velo.RuneLength(string(v.Tags[veloIndex"} {
+	for _, expected := range []string{`string(v.Role) != "admin"`, "uint64(v.Level) > 300", "velo.RuneLength(v.Admin.Name)", "velo.RuneLength(string(v.Tags[veloIndex"} {
 		if !strings.Contains(string(code), expected) {
 			t.Errorf("missing %s", expected)
 		}
@@ -297,16 +297,37 @@ func TestNegate(t *testing.T) {
 		{"true", "false"},
 		{"false", "true"},
 		{"v.N > 1", "!(v.N > 1)"},
+		{"len(v.S) > 0", "len(v.S) == 0"},
+		{"len(v.S) >= 2", "len(v.S) < 2"},
+		{"veloLength0 <= 64", "veloLength0 > 64"},
+		{"int64(v.N) < 3", "int64(v.N) >= 3"},
+		{"float64(v.N) < 3", "!(float64(v.N) < 3)"},
 		{"!strings.Contains(v.S, \"x\")", "strings.Contains(v.S, \"x\")"},
-		{"!(v.N > 1)", "(v.N > 1)"},
-		{"(!(v.A != nil))", "(v.A != nil)"},
+		{"!(v.N > 1)", "v.N > 1"},
+		{"(!(v.A != nil))", "v.A != nil"},
+		{"!(a || b)", "(a || b)"},
+		{"!(a || b) && c == 1", "(a || b || c != 1)"},
 		{" !ok ", "ok"},
-		{"!a || b", "!(!a || b)"},
 		{"!!a", "!a"},
+		{"a == b", "a != b"},
+		{"(a != nil)", "a == nil"},
+		{"velo.F(x)", "!velo.F(x)"},
+		{"ok", "!ok"},
+		// De Morgan's laws apply when they add no negation.
+		{"!a || b", "(a && !b)"},
+		{"!(x == 1) || (y != nil)", "(x == 1 && y == nil)"},
+		{"a == 1 || b == 2 || c == 3", "(a != 1 && b != 2 && c != 3)"},
+		{"(a == 1 && b == 2) || c == 3", "((a != 1 || b != 2) && c != 3)"},
+		{"a == 1 && (b == 2 || c == 3)", "(a != 1 || b != 2 && c != 3)"},
+		{"a || b", "!(a || b)"},
+		{"a == 1 || v.N > 1", "!(a == 1 || v.N > 1)"},
 	} {
 		if got := negate(test.expr); got != test.want {
 			t.Errorf("negate(%q) = %q, want %q", test.expr, got, test.want)
 		}
+	}
+	if got, want := negateComparisons("v.N >= 1 && v.N <= 9", true), "(v.N < 1 || v.N > 9)"; got != want {
+		t.Errorf("negateComparisons = %q, want %q", got, want)
 	}
 }
 
@@ -324,9 +345,21 @@ func TestZeroLengthBounds(t *testing.T) {
 	if strings.Contains(text, "len(v.Never)") || strings.Contains(text, "len(v.Always)") {
 		t.Error("generated a length comparison with zero that cannot change")
 	}
-	if !strings.Contains(text, "len(v.Short) <= 0") || !strings.Contains(text, `Rule: "lt"`) {
+	if !strings.Contains(text, "len(v.Short) > 0") || !strings.Contains(text, `Rule: "lt"`) {
 		t.Errorf("missing a zero length rule:\n%s", text)
 	}
+}
+
+// TestStringLengthGuard checks that a length of -1, which velo.RuneLength
+// returns for invalid UTF-8, fails each length rule.
+func TestStringLengthGuard(t *testing.T) {
+	src := []byte("package sample\ntype Input struct {\n" +
+		"Name string `velo:\"min=1,max=3,len=2,gt=0,lt=9\"`\n" +
+		"}")
+	requireGenerated(t, src,
+		"if veloLength0 < 1 {", "if veloLength0 < 0 || veloLength0 > 3 {", "if veloLength0 != 2 {",
+		"if veloLength0 <= 0 {", "if veloLength0 < 0 || veloLength0 >= 9 {",
+	)
 }
 
 // requireGenerated generates the model Input of the package source src and

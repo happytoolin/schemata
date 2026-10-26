@@ -30,20 +30,20 @@ func TestTypeTags(t *testing.T) {
 	text := string(code)
 	for _, expected := range []string{
 		// The field rules come first, then the rules of the type.
-		`if !(len(v.Name) > 0) {` + "\n\t\treturn false\n\t}\n\tif !(veloLength",
+		`if len(v.Name) == 0 {` + "\n\t\treturn false\n\t}\n\tif veloLength",
 		`velo.Alphanum(string(v.Name))`,
 		// An omission rule of the field also skips the rules of the type.
-		"if v.Nick != nil {\n\t\tif v.Nick != nil && !(veloLength",
+		"if v.Nick != nil {\n\t\tif veloLength",
 		// A field without a tag has the rules of its type.
 		`velo.Alphanum(string(v.Plain))`,
 		// The rules of a slice type come before dive, and the elements have
 		// the rules of their type.
-		"if !(velo.Unique(v.Others)) {\n\t\treturn false\n\t}\n\tif !(len(v.Others) <= 2) {",
+		"if !velo.Unique(v.Others) {\n\t\treturn false\n\t}\n\tif len(v.Others) > 2 {",
 		`velo.Alphanum(string(v.Others[veloIndex`,
 		// Map values have the rules of their type, also with only key rules.
 		`velo.Alphanum(string(veloValue`,
 		// A pointer receiver and a constant also work.
-		`uint64(v.Level) >= 1`, `uint64(v.Level) <= 9`,
+		`uint64(v.Level) < 1 || uint64(v.Level) > 9`,
 	} {
 		if !strings.Contains(text, expected) {
 			t.Errorf("missing %s", expected)

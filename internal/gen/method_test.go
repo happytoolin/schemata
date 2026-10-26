@@ -19,7 +19,7 @@ func TestValidateFnGeneration(t *testing.T) {
 		"Opt *Color `velo:\"validateFn=Valid\"`\n" +
 		"}")
 	requireGenerated(t, src,
-		"v.Color.Valid()", "v.Child.Validate() == nil", "v.Ptr == nil || v.Ptr.Ok()", "v.Opt.Valid()",
+		"v.Color.Valid()", "v.Child.Validate() != nil", "v.Ptr == nil || v.Ptr.Ok()", "v.Opt.Valid()",
 	)
 }
 

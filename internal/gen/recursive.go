@@ -53,6 +53,8 @@ func (g *generator) returnHelper(h helper) {
 
 func (g *generator) emitHelper(h helper) error {
 	g.mode = h.mode
+	g.serial = 0
+	g.line("")
 	name := helperName(h)
 	path := pointerPath{parts: []pointerPart{{expr: helperPrefix}}}
 	switch h.mode {

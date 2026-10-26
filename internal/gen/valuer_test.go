@@ -32,14 +32,18 @@ func TestValuers(t *testing.T) {
 	for _, expected := range []string{
 		// A nil result fails the first rule and skips the others.
 		"veloValuer1, veloValuerErr1 := v.A.Value()\n\t\tif veloValuerErr1 != nil || veloValuer1 == nil {\n\t\t\treturn false\n\t\t}\n" +
+			"\t\tif !velo.ValuerPresent(veloValuer1, veloValuerErr1) {",
+		// ValidateAll continues after the failure, so it skips the other
+		// rules.
+		"dst = append(dst, velo.Issue{Path: \"/A\", Rule: \"required\"})\n\t\t}\n" +
 			"\t\tif veloValuerErr1 == nil && veloValuer1 != nil {\n\t\t\tif !velo.ValuerPresent(veloValuer1, veloValuerErr1) {",
 		// omitempty and isdefault pass a nil result.
 		"veloValuer2, veloValuerErr2 := v.B.Value()\n\t\tif velo.ValuerPresent(veloValuer2, veloValuerErr2) {\n\t\t\tif velo.ValuerPresent(veloValuer2, veloValuerErr2) {",
 		`veloValuer3, veloValuerErr3 := v.C.Value()`,
 		`:= v.D[veloIndex`,
-		`!(velo.ValuerPresent(v.A.Value())) || (v.E != "")`,
+		`if velo.ValuerPresent(v.A.Value()) && v.E == "" {`,
 		// A conditional rule fails on a nil result whatever its condition is.
-		"if veloValuerErr6 != nil || veloValuer6 == nil {\n\t\t\treturn false\n\t\t}\n\t\tif veloValuerErr6 == nil && veloValuer6 != nil {\n\t\t\tif !((v.E != \"\") || (velo.ValuerPresent(v.G.Value()))) {",
+		"if veloValuerErr6 != nil || veloValuer6 == nil {\n\t\t\treturn false\n\t\t}\n\t\tif !(v.E != \"\" || (velo.ValuerPresent(v.G.Value()))) {",
 	} {
 		if !strings.Contains(text, expected) {
 			t.Errorf("missing %s", expected)

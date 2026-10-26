@@ -166,6 +166,8 @@ func Generate(c Config) ([]byte, error) {
 				return nil, fmt.Errorf("%s.%s already exists", name, mode)
 			}
 			g.mode = mode
+			g.serial = 0
+			g.line("")
 			switch mode {
 			case modeIsValid:
 				g.line("// IsValid reports whether every rule passes.")
@@ -214,22 +216,23 @@ func Generate(c Config) ([]byte, error) {
 			return nil, err
 		}
 	}
-	decls := g.out.Bytes()
+	decls := tidyLoops(g.out.Bytes())
 	if g.fastJSON {
 		decls = append(decls, fastJSONSource...)
 	}
 	var out bytes.Buffer
-	fmt.Fprintf(&out, "%spackage %s\nimport velo %q\n", Header, packageName, c.Runtime)
+	fmt.Fprintf(&out, "%s\npackage %s\n\nimport (\n", Header, packageName)
 	used := usedPackages(decls)
 	for _, p := range generatedImports {
 		switch {
 		case !used[p.name]:
 		case p.name == path.Base(p.path):
-			fmt.Fprintf(&out, "import %q\n", p.path)
+			fmt.Fprintf(&out, "\t%q\n", p.path)
 		default:
-			fmt.Fprintf(&out, "import %s %q\n", p.name, p.path)
+			fmt.Fprintf(&out, "\t%s %q\n", p.name, p.path)
 		}
 	}
+	fmt.Fprintf(&out, "\n\tvelo %q\n)\n", c.Runtime)
 	out.Write(decls)
 	result, err := format.Source(out.Bytes())
 	if err != nil {
@@ -273,6 +276,16 @@ func usedPackages(decls []byte) map[string]bool {
 }
 
 func (g *generator) line(s string, args ...any) { fmt.Fprintf(&g.out, s+"\n", args...) }
+
+// issueFields returns the braced fields of a velo.Issue literal. It omits an
+// empty path.
+func issueFields(path, rule string) string {
+	if path == `""` {
+		return fmt.Sprintf("{Rule: %q}", rule)
+	}
+	return fmt.Sprintf("{Path: %s, Rule: %q}", path, rule)
+}
+
 func (g *generator) fail(condition string, path pointerPath, keyword string) {
 	expr := ""
 	if g.mode != modeIsValid {
@@ -283,18 +296,18 @@ func (g *generator) fail(condition string, path pointerPath, keyword string) {
 	case modeIsValid:
 		g.line("return false")
 	case modeValidate:
-		g.line("return velo.Issue{Path:%s, Rule:%q}", expr, keyword)
+		g.line("return velo.Issue%s", issueFields(expr, keyword))
 	case modeValidateAll:
 		// A nil root cannot be traversed, so its issue is the only one.
 		if condition == "v == nil" {
-			g.line("return []velo.Issue{{Path:%s, Rule:%q}}", expr, keyword)
+			g.line("return []velo.Issue{%s}", issueFields(expr, keyword))
 			break
 		}
 		if path.cache != "" {
 			g.line("if %s == \"\" { %s = %s }", path.cache, path.cache, expr)
 			expr = path.cache
 		}
-		g.line("dst = append(dst, velo.Issue{Path:%s, Rule:%q})", expr, keyword)
+		g.line("dst = append(dst, velo.Issue%s)", issueFields(expr, keyword))
 	}
 	g.line("}")
 }

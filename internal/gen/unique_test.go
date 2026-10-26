@@ -22,7 +22,7 @@ func TestUniqueGeneration(t *testing.T) {
 		"func(veloIndex1 int) (key int64, ok bool) {",
 		"if v.Codes[veloIndex1] != nil && v.Codes[veloIndex1].Code != nil {",
 		"key, ok = int64((*v.Codes[veloIndex1].Code)), true",
-		"v.Left != v.Right",
+		"if v.Left == v.Right {",
 	)
 }
 
@@ -57,7 +57,7 @@ func TestCoverageShapes(t *testing.T) {
 		"hidden string\n" +
 		"}")
 	text := requireGenerated(t, src,
-		"if v.Shallow == nil {", `strings.ContainsAny(v.Text, "@ ")`, `v.Wrapper.note != ""`, "len(v.Grid) >= 1",
+		"if v.Shallow == nil {", `strings.ContainsAny(v.Text, "@ ")`, `v.Wrapper.note != ""`, "len(v.Grid) < 1",
 	)
 	for _, unexpected := range []string{"v.Skipped == nil", "v.Shallow.Name", "v.Flag", "v.Count", "v.hidden"} {
 		if strings.Contains(text, unexpected) {

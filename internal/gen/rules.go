@@ -14,32 +14,116 @@ import (
 	"github.com/happytoolin/velo"
 )
 
-// negate returns the negation of the boolean expression expr. It removes a
-// leading negation, also inside parentheses, instead of adding a second one,
-// which staticcheck reports in generated code. The operand of a unary
-// expression binds tighter than any binary operator, so the result can be part
-// of a larger expression.
-func negate(expr string) string {
+// negate returns the negation of the boolean expression expr. The result can
+// be an operand of && or ||. negate removes a negation where it can, instead
+// of adding one: !(!a) becomes a, !(a == b) becomes a != b, and
+// !(!a || b == c) becomes (a && b != c). An ordered comparison of integers
+// inverts too, but other ordered comparisons keep the negation, because
+// !(x < y) and x >= y differ when x or y is a float NaN.
+func negate(expr string) string { return negateComparisons(expr, false) }
+
+// negateComparisons is negate. If integers is true, each ordered comparison
+// in expr compares integers.
+func negateComparisons(expr string, integers bool) string {
 	expr = strings.TrimSpace(expr)
-	switch expr {
-	case "true":
-		return "false"
-	case "false":
-		return "true"
-	}
 	parsed, err := parser.ParseExpr(expr)
 	if err != nil {
 		return "!(" + expr + ")"
 	}
-	e := parsed
-	for paren, ok := e.(*ast.ParenExpr); ok; paren, ok = e.(*ast.ParenExpr) {
-		e = paren.X
+	n := negation(expr, parsed.Pos(), parsed, integers)
+	if n.op != token.ILLEGAL {
+		return "(" + n.text + ")"
 	}
-	// The expression starts at offset zero, so positions give offsets.
-	if not, ok := e.(*ast.UnaryExpr); ok && not.Op == token.NOT {
-		return expr[not.X.Pos()-parsed.Pos() : not.X.End()-parsed.Pos()]
+	return n.text
+}
+
+// negated is the text of a negation. op is the logical operator at the top
+// of the text, or token.ILLEGAL for none. added is the number of negations
+// that the text has more than the negated expression.
+type negated struct {
+	text  string
+	op    token.Token
+	added int
+}
+
+// negation negates e, which is a part of src. src starts at position base.
+func negation(src string, base token.Pos, e ast.Expr, integers bool) negated {
+	text := func(e ast.Expr) string { return src[e.Pos()-base : e.End()-base] }
+	e = ast.Unparen(e)
+	switch e := e.(type) {
+	case *ast.Ident:
+		switch e.Name {
+		case "true":
+			return negated{text: "false"}
+		case "false":
+			return negated{text: "true"}
+		}
+		return negated{text: "!" + e.Name, added: 1}
+	case *ast.CallExpr, *ast.SelectorExpr, *ast.IndexExpr:
+		return negated{text: "!" + text(e), added: 1}
+	case *ast.UnaryExpr:
+		if e.Op == token.NOT {
+			x := ast.Unparen(e.X)
+			op := token.ILLEGAL
+			if b, ok := x.(*ast.BinaryExpr); ok && (b.Op == token.LAND || b.Op == token.LOR) {
+				op = b.Op
+			}
+			return negated{text: text(x), op: op, added: -1}
+		}
+	case *ast.BinaryExpr:
+		switch e.Op {
+		case token.EQL:
+			return negated{text: text(e.X) + " != " + text(e.Y)}
+		case token.NEQ:
+			return negated{text: text(e.X) + " == " + text(e.Y)}
+		case token.LSS, token.GTR, token.LEQ, token.GEQ:
+			if !integers && !integerOperand(e.X) && !integerOperand(e.Y) {
+				break
+			}
+			op := map[token.Token]token.Token{token.LSS: token.GEQ, token.GEQ: token.LSS, token.GTR: token.LEQ, token.LEQ: token.GTR}[e.Op]
+			// A length is never negative.
+			if call, ok := e.X.(*ast.CallExpr); ok && isIdent(call.Fun, "len") && op == token.LEQ && text(e.Y) == "0" {
+				op = token.EQL
+			}
+			return negated{text: text(e.X) + " " + op.String() + " " + text(e.Y)}
+		case token.LAND, token.LOR:
+			// De Morgan's laws apply when they remove negations.
+			op := token.LAND
+			if e.Op == token.LAND {
+				op = token.LOR
+			}
+			x, y := negation(src, base, e.X, integers), negation(src, base, e.Y, integers)
+			if x.added+y.added > 0 {
+				break
+			}
+			operand := func(n negated) string {
+				// && binds tighter than ||.
+				if n.op == token.LOR && op == token.LAND {
+					return "(" + n.text + ")"
+				}
+				return n.text
+			}
+			return negated{text: operand(x) + " " + op.String() + " " + operand(y), op: op, added: x.added + y.added}
+		}
 	}
-	return "!(" + expr + ")"
+	return negated{text: "!(" + text(e) + ")", added: 1}
+}
+
+// integerOperand reports whether e is an integer in generated code: a length,
+// a conversion to an integer type, or a veloLength variable.
+func integerOperand(e ast.Expr) bool {
+	switch e := ast.Unparen(e).(type) {
+	case *ast.CallExpr:
+		if fun, ok := e.Fun.(*ast.Ident); ok {
+			switch fun.Name {
+			case "len", "cap", "int", "int8", "int16", "int32", "int64", "uint", "uint8", "uint16", "uint32", "uint64", "uintptr", "byte", "rune":
+				return true
+			}
+		}
+	case *ast.Ident:
+		return strings.HasPrefix(e.Name, "veloLength")
+	}
+	return false
 }
 
 // parseRules reads the rules of tag.

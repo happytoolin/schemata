@@ -33,23 +33,23 @@ func TestFunctions(t *testing.T) {
 		"func valid2(s string) bool { return s != \"\" }\n" +
 		"func odd(n int) bool { return n%2 == 1 }\n")
 	text := requireGenerated(t, src,
-		"if !(valid(v.H)) {",
+		"if !valid(v.H) {",
 		// A function of the value type gets a nil pointer. A function of
 		// the pointed-to type is not called for a nil pointer.
 		"if !(v.S == nil || short(*v.S)) {",
-		"if !(isNil(v.P)) {",
-		"if !(few(v.L)) {", "if !(valid(v.L[veloIndex",
-		"if !(small(v.B)) {",
-		"if !(early(v.T)) {",
-		"if !(short(v.Two)) {", "if !(valid2(v.Two)) {",
+		"if !isNil(v.P) {",
+		"if !few(v.L) {", "if !valid(v.L[veloIndex",
+		"if !small(v.B) {",
+		"if !early(v.T) {",
+		"if !short(v.Two) {", "if !valid2(v.Two) {",
 		// Map keys and values, and an OR alternative.
-		"if !(short(veloKey", "if !(odd(veloValue",
+		"if !short(veloKey", "if !odd(veloValue",
 		"if !((short(v.Or)) || (",
 		`Rule: "func=short|len=9"`,
 		// A failed function skips the fields of a struct, and the
 		// function runs once.
-		"veloFunc1 := veggy(v.Basket)\n\tif !(veloFunc1) {\n\t\treturn false\n\t}\n\tif veloFunc1 {\n\t\tif !(len(v.Basket.Squash) > 0) {",
-		"veloFunc2 := v.Ptr == nil || veggy(*v.Ptr)\n\tif !(veloFunc2) {\n\t\treturn false\n\t}\n\tif veloFunc2 {\n\t\tif v.Ptr != nil {",
+		"veloFunc1 := veggy(v.Basket)\n\tif !veloFunc1 {\n\t\treturn false\n\t}\n\tif veloFunc1 {\n\t\tif len(v.Basket.Squash) == 0 {",
+		"veloFunc2 := v.Ptr == nil || veggy(*v.Ptr)\n\tif !veloFunc2 {\n\t\treturn false\n\t}\n\tif veloFunc2 {\n\t\tif v.Ptr != nil {",
 	)
 	// An issue reports the function name.
 	if !strings.Contains(text, `Rule: "veggy"`) || strings.Contains(text, `Rule: "func"`) {
@@ -63,7 +63,7 @@ func TestFunctionTypeRules(t *testing.T) {
 		"func (Handle) VeloTag() string { return \"min=3,func=known\" }\n" +
 		"func known(h Handle) bool { return h != \"root\" }\n" +
 		"type Input struct { H Handle }\n")
-	requireGenerated(t, src, "if !(known(v.H)) {")
+	requireGenerated(t, src, "if !known(v.H) {")
 }
 
 func TestFunctionErrors(t *testing.T) {

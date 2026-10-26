@@ -21,8 +21,8 @@ func TestFormatGeneration(t *testing.T) {
 		"}")
 	requireGenerated(t, src,
 		"velo.URL(v.Site)", "velo.FQDN(v.Hosts[veloIndex", "velo.UUID((*v.ID))",
-		"float64(v.Lat) >= -90 && float64(v.Lat) <= 90", "!(uint64(v.Lng) <= 180)", "velo.Latitude(v.Text)",
-		"v.Port >= 1 && v.Port <= 65535", "velo.UUID4RFC4122(v.Request)", "velo.Hexadecimal(v.Hex)", "velo.Color(v.Color)",
+		"float64(v.Lat) >= -90 && float64(v.Lat) <= 90", "uint64(v.Lng) > 180", "velo.Latitude(v.Text)",
+		"v.Port < 1 || v.Port > 65535", "velo.UUID4RFC4122(v.Request)", "velo.Hexadecimal(v.Hex)", "velo.Color(v.Color)",
 		`velo.DateTimeLayout(v.Stamp, "2006-01-02 15:04")`, `velo.DateTimeLayout((*v.Day), "2006-01-02")`, "velo.DateTime(v.Moment)",
 	)
 }

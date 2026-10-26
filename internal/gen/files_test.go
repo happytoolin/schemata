@@ -10,8 +10,8 @@ func TestFileRuleGeneration(t *testing.T) {
 		"Dir string `velo:\"dir,dirpath,filepath,uds_exists\"`\n" +
 		"}")
 	requireGenerated(t, src,
-		"velo.File(v.Path)", "velo.Image(v.Path)", `velo.FileImageType(v.Path) != ""`,
-		`velo.FileImageType((*v.Logo)) == "image/svg+xml"`, "velo.Dir(v.Dir)", "velo.DirPath(v.Dir)",
+		"velo.File(v.Path)", "velo.Image(v.Path)", `velo.FileImageType(v.Path) == ""`,
+		`velo.FileImageType((*v.Logo)) != "image/svg+xml"`, "velo.Dir(v.Dir)", "velo.DirPath(v.Dir)",
 		"velo.FilePath(v.Dir)", "velo.UnixSocketExists(v.Dir)",
 	)
 }

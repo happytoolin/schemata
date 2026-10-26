@@ -23,8 +23,8 @@ func TestFieldTextAndDefaultGeneration(t *testing.T) {
 		"Lang string `velo:\"bcp47_strict_language_tag\"`\n" +
 		"}")
 	text := requireGenerated(t, src,
-		"strings.Contains(v.Title, string(v.Word))", "!(v.Inner != nil) || !strings.Contains(v.Note, v.Inner.Text)",
-		"!(v.Inner != nil)", "if !(v.Value.Text != \"\") {", "if v.Count != nil {", "if !(v.Tags != nil) {",
+		"strings.Contains(v.Title, string(v.Word))", "v.Inner != nil && strings.Contains(v.Note, v.Inner.Text)",
+		"if v.Inner == nil {", "if v.Value.Text == \"\" {", "if v.Count != nil {", "if v.Tags == nil {",
 		"velo.TimeZone(v.Zone)", "velo.EthereumAddressChecksum(v.Wallet)",
 		"velo.BCP47LanguageTag((*v.Locale))", "velo.BCP47StrictLanguageTag(v.Lang)",
 	)

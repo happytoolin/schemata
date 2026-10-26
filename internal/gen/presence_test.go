@@ -17,9 +17,9 @@ func TestPresenceGeneration(t *testing.T) {
 		"Level Child `velo:\"nostructlevel\"`\n" +
 		"}")
 	text := requireGenerated(t, src,
-		"v.Ratio != 0", "if float64(v.Small) != 0 {",
-		"if !(v.Child.Name != \"\") {", "if v.Child.Name != \"\" {", "len(v.Child.Name) > 0",
-		"if v.Other.Name != \"\" {", "len(v.Other.Name) > 0", "if !(v.Shallow.Name != \"\") {",
+		"v.Ratio == 0", "if float64(v.Small) != 0 {",
+		"if v.Child.Name == \"\" {", "if v.Child.Name != \"\" {", "len(v.Child.Name) == 0",
+		"if v.Other.Name != \"\" {", "len(v.Other.Name) == 0", "if v.Shallow.Name == \"\" {",
 	)
 	for _, unexpected := range []string{"len(v.Shallow.Name)", "v.Level.Name"} {
 		if strings.Contains(text, unexpected) {
