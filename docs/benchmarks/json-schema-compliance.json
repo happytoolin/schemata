@@ -1,0 +1,2905 @@
+{
+	"suite": "89e83a74014617ffbe79a56d83d14d054cd11417",
+	"go": "go1.27.1",
+	"libraries": [
+		{
+			"name": "Velo",
+			"module": "github.com/happytoolin/velo",
+			"version": "this repository",
+			"drafts": [
+				"2020-12",
+				"2019-09",
+				"7",
+				"6",
+				"4",
+				"3",
+				"v1"
+			],
+			"settings": {
+				"format": "Adds AssertFormat and IgnoreUnknown. v1 asserts format without options.",
+				"required": "DefaultDialect and Loader. v1 adds PreviewV1.",
+				"optional": "Adds AssertContent and IgnoreUnknown. v1 adds only AssertContent."
+			}
+		},
+		{
+			"name": "santhosh-tekuri/jsonschema",
+			"module": "github.com/santhosh-tekuri/jsonschema/v6",
+			"version": "v6.0.3",
+			"drafts": [
+				"2020-12",
+				"2019-09",
+				"7",
+				"6",
+				"4"
+			],
+			"settings": {
+				"required": "DefaultDraft and UseLoader.",
+				"optional": "Adds AssertContent.",
+				"format": "Adds AssertFormat."
+			}
+		},
+		{
+			"name": "kaptinlin/jsonschema",
+			"module": "github.com/kaptinlin/jsonschema",
+			"version": "v0.9.9",
+			"drafts": [
+				"2020-12",
+				"2019-09",
+				"7",
+				"6",
+				"4"
+			],
+			"settings": {
+				"required": "SetDefaultDialect and RegisterLoader. ValidateJSON gets the instance bytes.",
+				"optional": "The same options.",
+				"format": "Adds SetAssertFormat(true)."
+			}
+		},
+		{
+			"name": "google/jsonschema-go",
+			"module": "github.com/google/jsonschema-go",
+			"version": "v0.4.3",
+			"drafts": [
+				"2020-12",
+				"7"
+			],
+			"settings": {
+				"required": "The draft URI as $schema when the schema has none, and ResolveOptions.Loader. encoding/json decodes the schema and the instance.",
+				"optional": "The same options.",
+				"format": "The same options. The library has no format assertion."
+			}
+		},
+		{
+			"name": "xeipuuv/gojsonschema",
+			"module": "github.com/xeipuuv/gojsonschema",
+			"version": "v1.2.0",
+			"drafts": [
+				"7",
+				"6",
+				"4"
+			],
+			"settings": {
+				"required": "SchemaLoader.Draft. It loads remote documents over HTTP, which the test serves from memory.",
+				"optional": "The same options.",
+				"format": "The same options. The library always asserts format."
+			}
+		},
+		{
+			"name": "qri-io/jsonschema",
+			"module": "github.com/qri-io/jsonschema",
+			"version": "v0.2.1",
+			"drafts": [
+				"2019-09"
+			],
+			"settings": {
+				"optional": "The same options.",
+				"format": "The same options. The library always asserts format.",
+				"required": "Default options. It loads remote documents over HTTP, which the test serves from memory. encoding/json decodes the schema and the instance."
+			}
+		}
+	],
+	"results": [
+		{
+			"library": "Velo",
+			"draft": "2020-12",
+			"kind": "required",
+			"total": 1302,
+			"passed": 1302,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "Velo",
+			"draft": "2020-12",
+			"kind": "optional",
+			"total": 162,
+			"passed": 162,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "Velo",
+			"draft": "2020-12",
+			"kind": "format",
+			"total": 896,
+			"passed": 896,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "Velo",
+			"draft": "2019-09",
+			"kind": "required",
+			"total": 1261,
+			"passed": 1261,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "Velo",
+			"draft": "2019-09",
+			"kind": "optional",
+			"total": 158,
+			"passed": 158,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "Velo",
+			"draft": "2019-09",
+			"kind": "format",
+			"total": 896,
+			"passed": 896,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "Velo",
+			"draft": "7",
+			"kind": "required",
+			"total": 929,
+			"passed": 929,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "Velo",
+			"draft": "7",
+			"kind": "optional",
+			"total": 118,
+			"passed": 118,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "Velo",
+			"draft": "7",
+			"kind": "format",
+			"total": 815,
+			"passed": 815,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "Velo",
+			"draft": "6",
+			"kind": "required",
+			"total": 841,
+			"passed": 841,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "Velo",
+			"draft": "6",
+			"kind": "optional",
+			"total": 106,
+			"passed": 106,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "Velo",
+			"draft": "6",
+			"kind": "format",
+			"total": 417,
+			"passed": 417,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "Velo",
+			"draft": "4",
+			"kind": "required",
+			"total": 618,
+			"passed": 618,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "Velo",
+			"draft": "4",
+			"kind": "optional",
+			"total": 100,
+			"passed": 100,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "Velo",
+			"draft": "4",
+			"kind": "format",
+			"total": 294,
+			"passed": 294,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "Velo",
+			"draft": "3",
+			"kind": "required",
+			"total": 437,
+			"passed": 437,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "Velo",
+			"draft": "3",
+			"kind": "optional",
+			"total": 22,
+			"passed": 22,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "Velo",
+			"draft": "3",
+			"kind": "format",
+			"total": 123,
+			"passed": 123,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "Velo",
+			"draft": "v1",
+			"kind": "required",
+			"total": 1135,
+			"passed": 1135,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "Velo",
+			"draft": "v1",
+			"kind": "optional",
+			"total": 154,
+			"passed": 105,
+			"failed": 0,
+			"rejected": 49,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/dependencies-compatibility.json",
+					"total": 36,
+					"passed": 0,
+					"failed": 0,
+					"rejected": 36,
+					"crashed": 0
+				},
+				{
+					"file": "optional/refOfUnknownKeyword.json",
+					"total": 10,
+					"passed": 0,
+					"failed": 0,
+					"rejected": 10,
+					"crashed": 0
+				},
+				{
+					"file": "optional/unknownKeyword.json",
+					"total": 3,
+					"passed": 0,
+					"failed": 0,
+					"rejected": 3,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "Velo",
+			"draft": "v1",
+			"kind": "format",
+			"total": 906,
+			"passed": 906,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "santhosh-tekuri/jsonschema",
+			"draft": "2020-12",
+			"kind": "required",
+			"total": 1302,
+			"passed": 1302,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "santhosh-tekuri/jsonschema",
+			"draft": "2020-12",
+			"kind": "optional",
+			"total": 162,
+			"passed": 147,
+			"failed": 11,
+			"rejected": 4,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/ecmascript-regex.json",
+					"total": 74,
+					"passed": 60,
+					"failed": 10,
+					"rejected": 4,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format-assertion.json",
+					"total": 4,
+					"passed": 3,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "santhosh-tekuri/jsonschema",
+			"draft": "2020-12",
+			"kind": "format",
+			"total": 896,
+			"passed": 762,
+			"failed": 134,
+			"rejected": 0,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/format/duration.json",
+					"total": 52,
+					"passed": 50,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ecmascript-regex.json",
+					"total": 12,
+					"passed": 3,
+					"failed": 9,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/email.json",
+					"total": 71,
+					"passed": 65,
+					"failed": 6,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/hostname.json",
+					"total": 66,
+					"passed": 42,
+					"failed": 24,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/idn-email.json",
+					"total": 24,
+					"passed": 16,
+					"failed": 8,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/idn-hostname.json",
+					"total": 101,
+					"passed": 43,
+					"failed": 58,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ipv4.json",
+					"total": 41,
+					"passed": 40,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-reference.json",
+					"total": 31,
+					"passed": 27,
+					"failed": 4,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-template.json",
+					"total": 48,
+					"passed": 36,
+					"failed": 12,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri.json",
+					"total": 48,
+					"passed": 38,
+					"failed": 10,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "santhosh-tekuri/jsonschema",
+			"draft": "2019-09",
+			"kind": "required",
+			"total": 1261,
+			"passed": 1261,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "santhosh-tekuri/jsonschema",
+			"draft": "2019-09",
+			"kind": "optional",
+			"total": 158,
+			"passed": 144,
+			"failed": 10,
+			"rejected": 4,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/ecmascript-regex.json",
+					"total": 74,
+					"passed": 60,
+					"failed": 10,
+					"rejected": 4,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "santhosh-tekuri/jsonschema",
+			"draft": "2019-09",
+			"kind": "format",
+			"total": 896,
+			"passed": 762,
+			"failed": 134,
+			"rejected": 0,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/format/duration.json",
+					"total": 52,
+					"passed": 50,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ecmascript-regex.json",
+					"total": 12,
+					"passed": 3,
+					"failed": 9,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/email.json",
+					"total": 71,
+					"passed": 65,
+					"failed": 6,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/hostname.json",
+					"total": 66,
+					"passed": 42,
+					"failed": 24,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/idn-email.json",
+					"total": 24,
+					"passed": 16,
+					"failed": 8,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/idn-hostname.json",
+					"total": 101,
+					"passed": 43,
+					"failed": 58,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ipv4.json",
+					"total": 41,
+					"passed": 40,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-reference.json",
+					"total": 31,
+					"passed": 27,
+					"failed": 4,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-template.json",
+					"total": 48,
+					"passed": 36,
+					"failed": 12,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri.json",
+					"total": 48,
+					"passed": 38,
+					"failed": 10,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "santhosh-tekuri/jsonschema",
+			"draft": "7",
+			"kind": "required",
+			"total": 929,
+			"passed": 929,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "santhosh-tekuri/jsonschema",
+			"draft": "7",
+			"kind": "optional",
+			"total": 118,
+			"passed": 104,
+			"failed": 10,
+			"rejected": 4,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/ecmascript-regex.json",
+					"total": 74,
+					"passed": 60,
+					"failed": 10,
+					"rejected": 4,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "santhosh-tekuri/jsonschema",
+			"draft": "7",
+			"kind": "format",
+			"total": 815,
+			"passed": 683,
+			"failed": 132,
+			"rejected": 0,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/format/ecmascript-regex.json",
+					"total": 12,
+					"passed": 3,
+					"failed": 9,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/email.json",
+					"total": 71,
+					"passed": 65,
+					"failed": 6,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/hostname.json",
+					"total": 66,
+					"passed": 42,
+					"failed": 24,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/idn-email.json",
+					"total": 24,
+					"passed": 16,
+					"failed": 8,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/idn-hostname.json",
+					"total": 101,
+					"passed": 43,
+					"failed": 58,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ipv4.json",
+					"total": 41,
+					"passed": 40,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-reference.json",
+					"total": 31,
+					"passed": 27,
+					"failed": 4,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-template.json",
+					"total": 48,
+					"passed": 36,
+					"failed": 12,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri.json",
+					"total": 48,
+					"passed": 38,
+					"failed": 10,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "santhosh-tekuri/jsonschema",
+			"draft": "6",
+			"kind": "required",
+			"total": 841,
+			"passed": 841,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "santhosh-tekuri/jsonschema",
+			"draft": "6",
+			"kind": "optional",
+			"total": 106,
+			"passed": 92,
+			"failed": 10,
+			"rejected": 4,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/ecmascript-regex.json",
+					"total": 74,
+					"passed": 60,
+					"failed": 10,
+					"rejected": 4,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "santhosh-tekuri/jsonschema",
+			"draft": "6",
+			"kind": "format",
+			"total": 417,
+			"passed": 383,
+			"failed": 34,
+			"rejected": 0,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/format/email.json",
+					"total": 71,
+					"passed": 65,
+					"failed": 6,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/hostname.json",
+					"total": 33,
+					"passed": 32,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ipv4.json",
+					"total": 41,
+					"passed": 40,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-reference.json",
+					"total": 31,
+					"passed": 27,
+					"failed": 4,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-template.json",
+					"total": 48,
+					"passed": 36,
+					"failed": 12,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri.json",
+					"total": 48,
+					"passed": 38,
+					"failed": 10,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "santhosh-tekuri/jsonschema",
+			"draft": "4",
+			"kind": "required",
+			"total": 618,
+			"passed": 618,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "santhosh-tekuri/jsonschema",
+			"draft": "4",
+			"kind": "optional",
+			"total": 100,
+			"passed": 85,
+			"failed": 11,
+			"rejected": 4,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/ecmascript-regex.json",
+					"total": 74,
+					"passed": 60,
+					"failed": 10,
+					"rejected": 4,
+					"crashed": 0
+				},
+				{
+					"file": "optional/zeroTerminatedFloats.json",
+					"total": 1,
+					"passed": 0,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "santhosh-tekuri/jsonschema",
+			"draft": "4",
+			"kind": "format",
+			"total": 294,
+			"passed": 276,
+			"failed": 18,
+			"rejected": 0,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/format/email.json",
+					"total": 71,
+					"passed": 65,
+					"failed": 6,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/hostname.json",
+					"total": 33,
+					"passed": 32,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ipv4.json",
+					"total": 41,
+					"passed": 40,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri.json",
+					"total": 48,
+					"passed": 38,
+					"failed": 10,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "kaptinlin/jsonschema",
+			"draft": "2020-12",
+			"kind": "required",
+			"total": 1302,
+			"passed": 1285,
+			"failed": 17,
+			"rejected": 0,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "content.json",
+					"total": 18,
+					"passed": 9,
+					"failed": 9,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "dynamicRef.json",
+					"total": 44,
+					"passed": 43,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "enum.json",
+					"total": 53,
+					"passed": 47,
+					"failed": 6,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "vocabulary.json",
+					"total": 5,
+					"passed": 4,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "kaptinlin/jsonschema",
+			"draft": "2020-12",
+			"kind": "optional",
+			"total": 162,
+			"passed": 126,
+			"failed": 32,
+			"rejected": 4,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/cross-draft.json",
+					"total": 1,
+					"passed": 0,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/dependencies-compatibility.json",
+					"total": 36,
+					"passed": 22,
+					"failed": 14,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/ecmascript-regex.json",
+					"total": 74,
+					"passed": 60,
+					"failed": 10,
+					"rejected": 4,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format-assertion.json",
+					"total": 4,
+					"passed": 2,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/refOfUnknownKeyword.json",
+					"total": 10,
+					"passed": 5,
+					"failed": 5,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "kaptinlin/jsonschema",
+			"draft": "2020-12",
+			"kind": "format",
+			"total": 896,
+			"passed": 772,
+			"failed": 124,
+			"rejected": 0,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/format/ecmascript-regex.json",
+					"total": 12,
+					"passed": 3,
+					"failed": 9,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/email.json",
+					"total": 71,
+					"passed": 66,
+					"failed": 5,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/hostname.json",
+					"total": 66,
+					"passed": 42,
+					"failed": 24,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/idn-email.json",
+					"total": 24,
+					"passed": 8,
+					"failed": 16,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/idn-hostname.json",
+					"total": 101,
+					"passed": 58,
+					"failed": 43,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ipv4.json",
+					"total": 41,
+					"passed": 40,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-reference.json",
+					"total": 31,
+					"passed": 27,
+					"failed": 4,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-template.json",
+					"total": 48,
+					"passed": 36,
+					"failed": 12,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri.json",
+					"total": 48,
+					"passed": 38,
+					"failed": 10,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "kaptinlin/jsonschema",
+			"draft": "2019-09",
+			"kind": "required",
+			"total": 1261,
+			"passed": 1245,
+			"failed": 16,
+			"rejected": 0,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "content.json",
+					"total": 18,
+					"passed": 9,
+					"failed": 9,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "enum.json",
+					"total": 53,
+					"passed": 47,
+					"failed": 6,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "vocabulary.json",
+					"total": 5,
+					"passed": 4,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "kaptinlin/jsonschema",
+			"draft": "2019-09",
+			"kind": "optional",
+			"total": 158,
+			"passed": 138,
+			"failed": 16,
+			"rejected": 4,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/cross-draft.json",
+					"total": 3,
+					"passed": 2,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/ecmascript-regex.json",
+					"total": 74,
+					"passed": 60,
+					"failed": 10,
+					"rejected": 4,
+					"crashed": 0
+				},
+				{
+					"file": "optional/refOfUnknownKeyword.json",
+					"total": 10,
+					"passed": 5,
+					"failed": 5,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "kaptinlin/jsonschema",
+			"draft": "2019-09",
+			"kind": "format",
+			"total": 896,
+			"passed": 772,
+			"failed": 124,
+			"rejected": 0,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/format/ecmascript-regex.json",
+					"total": 12,
+					"passed": 3,
+					"failed": 9,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/email.json",
+					"total": 71,
+					"passed": 66,
+					"failed": 5,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/hostname.json",
+					"total": 66,
+					"passed": 42,
+					"failed": 24,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/idn-email.json",
+					"total": 24,
+					"passed": 8,
+					"failed": 16,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/idn-hostname.json",
+					"total": 101,
+					"passed": 58,
+					"failed": 43,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ipv4.json",
+					"total": 41,
+					"passed": 40,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-reference.json",
+					"total": 31,
+					"passed": 27,
+					"failed": 4,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-template.json",
+					"total": 48,
+					"passed": 36,
+					"failed": 12,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri.json",
+					"total": 48,
+					"passed": 38,
+					"failed": 10,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "kaptinlin/jsonschema",
+			"draft": "7",
+			"kind": "required",
+			"total": 929,
+			"passed": 929,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "kaptinlin/jsonschema",
+			"draft": "7",
+			"kind": "optional",
+			"total": 118,
+			"passed": 104,
+			"failed": 10,
+			"rejected": 4,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/ecmascript-regex.json",
+					"total": 74,
+					"passed": 60,
+					"failed": 10,
+					"rejected": 4,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "kaptinlin/jsonschema",
+			"draft": "7",
+			"kind": "format",
+			"total": 815,
+			"passed": 691,
+			"failed": 124,
+			"rejected": 0,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/format/ecmascript-regex.json",
+					"total": 12,
+					"passed": 3,
+					"failed": 9,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/email.json",
+					"total": 71,
+					"passed": 66,
+					"failed": 5,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/hostname.json",
+					"total": 66,
+					"passed": 42,
+					"failed": 24,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/idn-email.json",
+					"total": 24,
+					"passed": 8,
+					"failed": 16,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/idn-hostname.json",
+					"total": 101,
+					"passed": 58,
+					"failed": 43,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ipv4.json",
+					"total": 41,
+					"passed": 40,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-reference.json",
+					"total": 31,
+					"passed": 27,
+					"failed": 4,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-template.json",
+					"total": 48,
+					"passed": 36,
+					"failed": 12,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri.json",
+					"total": 48,
+					"passed": 38,
+					"failed": 10,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "kaptinlin/jsonschema",
+			"draft": "6",
+			"kind": "required",
+			"total": 841,
+			"passed": 841,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "kaptinlin/jsonschema",
+			"draft": "6",
+			"kind": "optional",
+			"total": 106,
+			"passed": 92,
+			"failed": 10,
+			"rejected": 4,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/ecmascript-regex.json",
+					"total": 74,
+					"passed": 60,
+					"failed": 10,
+					"rejected": 4,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "kaptinlin/jsonschema",
+			"draft": "6",
+			"kind": "format",
+			"total": 417,
+			"passed": 384,
+			"failed": 33,
+			"rejected": 0,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/format/email.json",
+					"total": 71,
+					"passed": 66,
+					"failed": 5,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/hostname.json",
+					"total": 33,
+					"passed": 32,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ipv4.json",
+					"total": 41,
+					"passed": 40,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-reference.json",
+					"total": 31,
+					"passed": 27,
+					"failed": 4,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-template.json",
+					"total": 48,
+					"passed": 36,
+					"failed": 12,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri.json",
+					"total": 48,
+					"passed": 38,
+					"failed": 10,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "kaptinlin/jsonschema",
+			"draft": "4",
+			"kind": "required",
+			"total": 618,
+			"passed": 618,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "kaptinlin/jsonschema",
+			"draft": "4",
+			"kind": "optional",
+			"total": 100,
+			"passed": 85,
+			"failed": 11,
+			"rejected": 4,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/ecmascript-regex.json",
+					"total": 74,
+					"passed": 60,
+					"failed": 10,
+					"rejected": 4,
+					"crashed": 0
+				},
+				{
+					"file": "optional/zeroTerminatedFloats.json",
+					"total": 1,
+					"passed": 0,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "kaptinlin/jsonschema",
+			"draft": "4",
+			"kind": "format",
+			"total": 294,
+			"passed": 277,
+			"failed": 17,
+			"rejected": 0,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/format/email.json",
+					"total": 71,
+					"passed": 66,
+					"failed": 5,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/hostname.json",
+					"total": 33,
+					"passed": 32,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ipv4.json",
+					"total": 41,
+					"passed": 40,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri.json",
+					"total": 48,
+					"passed": 38,
+					"failed": 10,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "google/jsonschema-go",
+			"draft": "2020-12",
+			"kind": "required",
+			"total": 1302,
+			"passed": 1299,
+			"failed": 3,
+			"rejected": 0,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "vocabulary.json",
+					"total": 5,
+					"passed": 2,
+					"failed": 3,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "google/jsonschema-go",
+			"draft": "2020-12",
+			"kind": "optional",
+			"total": 162,
+			"passed": 120,
+			"failed": 28,
+			"rejected": 14,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/cross-draft.json",
+					"total": 1,
+					"passed": 0,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/dependencies-compatibility.json",
+					"total": 36,
+					"passed": 22,
+					"failed": 14,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/ecmascript-regex.json",
+					"total": 74,
+					"passed": 60,
+					"failed": 10,
+					"rejected": 4,
+					"crashed": 0
+				},
+				{
+					"file": "optional/float-overflow.json",
+					"total": 1,
+					"passed": 0,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format-assertion.json",
+					"total": 4,
+					"passed": 2,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/refOfUnknownKeyword.json",
+					"total": 10,
+					"passed": 0,
+					"failed": 0,
+					"rejected": 10,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "google/jsonschema-go",
+			"draft": "2020-12",
+			"kind": "format",
+			"total": 896,
+			"passed": 413,
+			"failed": 483,
+			"rejected": 0,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/format/date-time.json",
+					"total": 47,
+					"passed": 17,
+					"failed": 30,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/date.json",
+					"total": 81,
+					"passed": 23,
+					"failed": 58,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/duration.json",
+					"total": 52,
+					"passed": 27,
+					"failed": 25,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ecmascript-regex.json",
+					"total": 12,
+					"passed": 6,
+					"failed": 6,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/email.json",
+					"total": 71,
+					"passed": 27,
+					"failed": 44,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/hostname.json",
+					"total": 66,
+					"passed": 29,
+					"failed": 37,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/idn-email.json",
+					"total": 24,
+					"passed": 16,
+					"failed": 8,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/idn-hostname.json",
+					"total": 101,
+					"passed": 43,
+					"failed": 58,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ipv4.json",
+					"total": 41,
+					"passed": 11,
+					"failed": 30,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ipv6.json",
+					"total": 51,
+					"passed": 23,
+					"failed": 28,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/iri-reference.json",
+					"total": 21,
+					"passed": 14,
+					"failed": 7,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/iri.json",
+					"total": 26,
+					"passed": 17,
+					"failed": 9,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/json-pointer.json",
+					"total": 40,
+					"passed": 28,
+					"failed": 12,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/regex.json",
+					"total": 18,
+					"passed": 12,
+					"failed": 6,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/relative-json-pointer.json",
+					"total": 26,
+					"passed": 13,
+					"failed": 13,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/time.json",
+					"total": 56,
+					"passed": 20,
+					"failed": 36,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-reference.json",
+					"total": 31,
+					"passed": 17,
+					"failed": 14,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-template.json",
+					"total": 48,
+					"passed": 27,
+					"failed": 21,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri.json",
+					"total": 48,
+					"passed": 21,
+					"failed": 27,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uuid.json",
+					"total": 29,
+					"passed": 15,
+					"failed": 14,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "google/jsonschema-go",
+			"draft": "7",
+			"kind": "required",
+			"total": 929,
+			"passed": 929,
+			"failed": 0,
+			"rejected": 0,
+			"crashed": 0
+		},
+		{
+			"library": "google/jsonschema-go",
+			"draft": "7",
+			"kind": "optional",
+			"total": 118,
+			"passed": 98,
+			"failed": 16,
+			"rejected": 4,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/content.json",
+					"total": 10,
+					"passed": 6,
+					"failed": 4,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/cross-draft.json",
+					"total": 2,
+					"passed": 1,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/ecmascript-regex.json",
+					"total": 74,
+					"passed": 60,
+					"failed": 10,
+					"rejected": 4,
+					"crashed": 0
+				},
+				{
+					"file": "optional/float-overflow.json",
+					"total": 1,
+					"passed": 0,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "google/jsonschema-go",
+			"draft": "7",
+			"kind": "format",
+			"total": 815,
+			"passed": 371,
+			"failed": 444,
+			"rejected": 0,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/format/date-time.json",
+					"total": 47,
+					"passed": 17,
+					"failed": 30,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/date.json",
+					"total": 81,
+					"passed": 23,
+					"failed": 58,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ecmascript-regex.json",
+					"total": 12,
+					"passed": 6,
+					"failed": 6,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/email.json",
+					"total": 71,
+					"passed": 27,
+					"failed": 44,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/hostname.json",
+					"total": 66,
+					"passed": 29,
+					"failed": 37,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/idn-email.json",
+					"total": 24,
+					"passed": 16,
+					"failed": 8,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/idn-hostname.json",
+					"total": 101,
+					"passed": 43,
+					"failed": 58,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ipv4.json",
+					"total": 41,
+					"passed": 11,
+					"failed": 30,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ipv6.json",
+					"total": 51,
+					"passed": 23,
+					"failed": 28,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/iri-reference.json",
+					"total": 21,
+					"passed": 14,
+					"failed": 7,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/iri.json",
+					"total": 26,
+					"passed": 17,
+					"failed": 9,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/json-pointer.json",
+					"total": 40,
+					"passed": 28,
+					"failed": 12,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/regex.json",
+					"total": 18,
+					"passed": 12,
+					"failed": 6,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/relative-json-pointer.json",
+					"total": 26,
+					"passed": 13,
+					"failed": 13,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/time.json",
+					"total": 56,
+					"passed": 20,
+					"failed": 36,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-reference.json",
+					"total": 31,
+					"passed": 17,
+					"failed": 14,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-template.json",
+					"total": 48,
+					"passed": 27,
+					"failed": 21,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri.json",
+					"total": 48,
+					"passed": 21,
+					"failed": 27,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "xeipuuv/gojsonschema",
+			"draft": "7",
+			"kind": "required",
+			"total": 929,
+			"passed": 883,
+			"failed": 34,
+			"rejected": 12,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "format.json",
+					"total": 102,
+					"passed": 70,
+					"failed": 32,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "maxItems.json",
+					"total": 6,
+					"passed": 4,
+					"failed": 0,
+					"rejected": 2,
+					"crashed": 0
+				},
+				{
+					"file": "maxLength.json",
+					"total": 7,
+					"passed": 5,
+					"failed": 0,
+					"rejected": 2,
+					"crashed": 0
+				},
+				{
+					"file": "maxProperties.json",
+					"total": 10,
+					"passed": 8,
+					"failed": 0,
+					"rejected": 2,
+					"crashed": 0
+				},
+				{
+					"file": "minItems.json",
+					"total": 6,
+					"passed": 4,
+					"failed": 0,
+					"rejected": 2,
+					"crashed": 0
+				},
+				{
+					"file": "minLength.json",
+					"total": 7,
+					"passed": 5,
+					"failed": 0,
+					"rejected": 2,
+					"crashed": 0
+				},
+				{
+					"file": "minProperties.json",
+					"total": 10,
+					"passed": 8,
+					"failed": 0,
+					"rejected": 2,
+					"crashed": 0
+				},
+				{
+					"file": "ref.json",
+					"total": 78,
+					"passed": 76,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "xeipuuv/gojsonschema",
+			"draft": "7",
+			"kind": "optional",
+			"total": 118,
+			"passed": 97,
+			"failed": 17,
+			"rejected": 4,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/content.json",
+					"total": 10,
+					"passed": 6,
+					"failed": 4,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/cross-draft.json",
+					"total": 2,
+					"passed": 1,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/ecmascript-regex.json",
+					"total": 74,
+					"passed": 60,
+					"failed": 10,
+					"rejected": 4,
+					"crashed": 0
+				},
+				{
+					"file": "optional/unknownKeyword.json",
+					"total": 3,
+					"passed": 1,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "xeipuuv/gojsonschema",
+			"draft": "7",
+			"kind": "format",
+			"total": 815,
+			"passed": 635,
+			"failed": 180,
+			"rejected": 0,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/format/date-time.json",
+					"total": 47,
+					"passed": 39,
+					"failed": 8,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/date.json",
+					"total": 81,
+					"passed": 79,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ecmascript-regex.json",
+					"total": 12,
+					"passed": 3,
+					"failed": 9,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/email.json",
+					"total": 71,
+					"passed": 58,
+					"failed": 13,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/hostname.json",
+					"total": 66,
+					"passed": 41,
+					"failed": 25,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/idn-email.json",
+					"total": 24,
+					"passed": 20,
+					"failed": 4,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/idn-hostname.json",
+					"total": 101,
+					"passed": 43,
+					"failed": 58,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ipv4.json",
+					"total": 41,
+					"passed": 38,
+					"failed": 3,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ipv6.json",
+					"total": 51,
+					"passed": 49,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/iri-reference.json",
+					"total": 21,
+					"passed": 19,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/iri.json",
+					"total": 26,
+					"passed": 24,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/json-pointer.json",
+					"total": 40,
+					"passed": 38,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/regex.json",
+					"total": 18,
+					"passed": 16,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/relative-json-pointer.json",
+					"total": 26,
+					"passed": 24,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/time.json",
+					"total": 56,
+					"passed": 41,
+					"failed": 15,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-reference.json",
+					"total": 31,
+					"passed": 25,
+					"failed": 6,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-template.json",
+					"total": 48,
+					"passed": 34,
+					"failed": 14,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri.json",
+					"total": 48,
+					"passed": 37,
+					"failed": 11,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "xeipuuv/gojsonschema",
+			"draft": "6",
+			"kind": "required",
+			"total": 841,
+			"passed": 809,
+			"failed": 20,
+			"rejected": 12,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "format.json",
+					"total": 54,
+					"passed": 36,
+					"failed": 18,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "maxItems.json",
+					"total": 6,
+					"passed": 4,
+					"failed": 0,
+					"rejected": 2,
+					"crashed": 0
+				},
+				{
+					"file": "maxLength.json",
+					"total": 7,
+					"passed": 5,
+					"failed": 0,
+					"rejected": 2,
+					"crashed": 0
+				},
+				{
+					"file": "maxProperties.json",
+					"total": 10,
+					"passed": 8,
+					"failed": 0,
+					"rejected": 2,
+					"crashed": 0
+				},
+				{
+					"file": "minItems.json",
+					"total": 6,
+					"passed": 4,
+					"failed": 0,
+					"rejected": 2,
+					"crashed": 0
+				},
+				{
+					"file": "minLength.json",
+					"total": 7,
+					"passed": 5,
+					"failed": 0,
+					"rejected": 2,
+					"crashed": 0
+				},
+				{
+					"file": "minProperties.json",
+					"total": 10,
+					"passed": 8,
+					"failed": 0,
+					"rejected": 2,
+					"crashed": 0
+				},
+				{
+					"file": "ref.json",
+					"total": 70,
+					"passed": 68,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "xeipuuv/gojsonschema",
+			"draft": "6",
+			"kind": "optional",
+			"total": 106,
+			"passed": 90,
+			"failed": 12,
+			"rejected": 4,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/ecmascript-regex.json",
+					"total": 74,
+					"passed": 60,
+					"failed": 10,
+					"rejected": 4,
+					"crashed": 0
+				},
+				{
+					"file": "optional/unknownKeyword.json",
+					"total": 3,
+					"passed": 1,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "xeipuuv/gojsonschema",
+			"draft": "6",
+			"kind": "format",
+			"total": 417,
+			"passed": 356,
+			"failed": 61,
+			"rejected": 0,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/format/date-time.json",
+					"total": 47,
+					"passed": 39,
+					"failed": 8,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/email.json",
+					"total": 71,
+					"passed": 58,
+					"failed": 13,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/hostname.json",
+					"total": 33,
+					"passed": 31,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ipv4.json",
+					"total": 41,
+					"passed": 38,
+					"failed": 3,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ipv6.json",
+					"total": 51,
+					"passed": 49,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/json-pointer.json",
+					"total": 40,
+					"passed": 38,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-reference.json",
+					"total": 31,
+					"passed": 25,
+					"failed": 6,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-template.json",
+					"total": 48,
+					"passed": 34,
+					"failed": 14,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri.json",
+					"total": 48,
+					"passed": 37,
+					"failed": 11,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "xeipuuv/gojsonschema",
+			"draft": "4",
+			"kind": "required",
+			"total": 618,
+			"passed": 604,
+			"failed": 14,
+			"rejected": 0,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "format.json",
+					"total": 36,
+					"passed": 24,
+					"failed": 12,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "ref.json",
+					"total": 45,
+					"passed": 43,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "xeipuuv/gojsonschema",
+			"draft": "4",
+			"kind": "optional",
+			"total": 100,
+			"passed": 85,
+			"failed": 11,
+			"rejected": 4,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/ecmascript-regex.json",
+					"total": 74,
+					"passed": 60,
+					"failed": 10,
+					"rejected": 4,
+					"crashed": 0
+				},
+				{
+					"file": "optional/zeroTerminatedFloats.json",
+					"total": 1,
+					"passed": 0,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "xeipuuv/gojsonschema",
+			"draft": "4",
+			"kind": "format",
+			"total": 294,
+			"passed": 256,
+			"failed": 38,
+			"rejected": 0,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/format/date-time.json",
+					"total": 43,
+					"passed": 36,
+					"failed": 7,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/email.json",
+					"total": 71,
+					"passed": 58,
+					"failed": 13,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/hostname.json",
+					"total": 33,
+					"passed": 31,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ipv4.json",
+					"total": 41,
+					"passed": 38,
+					"failed": 3,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ipv6.json",
+					"total": 51,
+					"passed": 49,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri.json",
+					"total": 48,
+					"passed": 37,
+					"failed": 11,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "qri-io/jsonschema",
+			"draft": "2019-09",
+			"kind": "required",
+			"total": 1261,
+			"passed": 1180,
+			"failed": 59,
+			"rejected": 16,
+			"crashed": 6,
+			"files": [
+				{
+					"file": "additionalItems.json",
+					"total": 19,
+					"passed": 18,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "additionalProperties.json",
+					"total": 21,
+					"passed": 19,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "anchor.json",
+					"total": 8,
+					"passed": 7,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "enum.json",
+					"total": 53,
+					"passed": 47,
+					"failed": 0,
+					"rejected": 0,
+					"crashed": 6
+				},
+				{
+					"file": "maxContains.json",
+					"total": 14,
+					"passed": 11,
+					"failed": 1,
+					"rejected": 2,
+					"crashed": 0
+				},
+				{
+					"file": "maxItems.json",
+					"total": 6,
+					"passed": 4,
+					"failed": 0,
+					"rejected": 2,
+					"crashed": 0
+				},
+				{
+					"file": "maxLength.json",
+					"total": 7,
+					"passed": 5,
+					"failed": 0,
+					"rejected": 2,
+					"crashed": 0
+				},
+				{
+					"file": "maxProperties.json",
+					"total": 10,
+					"passed": 8,
+					"failed": 0,
+					"rejected": 2,
+					"crashed": 0
+				},
+				{
+					"file": "minContains.json",
+					"total": 28,
+					"passed": 23,
+					"failed": 3,
+					"rejected": 2,
+					"crashed": 0
+				},
+				{
+					"file": "minItems.json",
+					"total": 6,
+					"passed": 4,
+					"failed": 0,
+					"rejected": 2,
+					"crashed": 0
+				},
+				{
+					"file": "minLength.json",
+					"total": 7,
+					"passed": 5,
+					"failed": 0,
+					"rejected": 2,
+					"crashed": 0
+				},
+				{
+					"file": "minProperties.json",
+					"total": 10,
+					"passed": 8,
+					"failed": 0,
+					"rejected": 2,
+					"crashed": 0
+				},
+				{
+					"file": "not.json",
+					"total": 40,
+					"passed": 39,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "recursiveRef.json",
+					"total": 34,
+					"passed": 30,
+					"failed": 4,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "ref.json",
+					"total": 81,
+					"passed": 74,
+					"failed": 7,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "refRemote.json",
+					"total": 31,
+					"passed": 26,
+					"failed": 5,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "unevaluatedItems.json",
+					"total": 56,
+					"passed": 50,
+					"failed": 6,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "unevaluatedProperties.json",
+					"total": 129,
+					"passed": 114,
+					"failed": 15,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "uniqueItems.json",
+					"total": 69,
+					"passed": 57,
+					"failed": 12,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "vocabulary.json",
+					"total": 5,
+					"passed": 4,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "qri-io/jsonschema",
+			"draft": "2019-09",
+			"kind": "optional",
+			"total": 158,
+			"passed": 119,
+			"failed": 35,
+			"rejected": 4,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/anchor.json",
+					"total": 4,
+					"passed": 3,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/bignum.json",
+					"total": 9,
+					"passed": 7,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/cross-draft.json",
+					"total": 3,
+					"passed": 1,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/dependencies-compatibility.json",
+					"total": 36,
+					"passed": 22,
+					"failed": 14,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/ecmascript-regex.json",
+					"total": 74,
+					"passed": 60,
+					"failed": 10,
+					"rejected": 4,
+					"crashed": 0
+				},
+				{
+					"file": "optional/float-overflow.json",
+					"total": 1,
+					"passed": 0,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/refOfUnknownKeyword.json",
+					"total": 10,
+					"passed": 5,
+					"failed": 5,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		},
+		{
+			"library": "qri-io/jsonschema",
+			"draft": "2019-09",
+			"kind": "format",
+			"total": 896,
+			"passed": 717,
+			"failed": 179,
+			"rejected": 0,
+			"crashed": 0,
+			"files": [
+				{
+					"file": "optional/format/date-time.json",
+					"total": 47,
+					"passed": 42,
+					"failed": 5,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/duration.json",
+					"total": 52,
+					"passed": 27,
+					"failed": 25,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ecmascript-regex.json",
+					"total": 12,
+					"passed": 3,
+					"failed": 9,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/email.json",
+					"total": 71,
+					"passed": 60,
+					"failed": 11,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/hostname.json",
+					"total": 66,
+					"passed": 43,
+					"failed": 23,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/idn-email.json",
+					"total": 24,
+					"passed": 22,
+					"failed": 2,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/idn-hostname.json",
+					"total": 101,
+					"passed": 54,
+					"failed": 47,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/ipv4.json",
+					"total": 41,
+					"passed": 40,
+					"failed": 1,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/relative-json-pointer.json",
+					"total": 26,
+					"passed": 22,
+					"failed": 4,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/time.json",
+					"total": 56,
+					"passed": 47,
+					"failed": 9,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-reference.json",
+					"total": 31,
+					"passed": 27,
+					"failed": 4,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri-template.json",
+					"total": 48,
+					"passed": 33,
+					"failed": 15,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uri.json",
+					"total": 48,
+					"passed": 38,
+					"failed": 10,
+					"rejected": 0,
+					"crashed": 0
+				},
+				{
+					"file": "optional/format/uuid.json",
+					"total": 29,
+					"passed": 15,
+					"failed": 14,
+					"rejected": 0,
+					"crashed": 0
+				}
+			]
+		}
+	]
+}

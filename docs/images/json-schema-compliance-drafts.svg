@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="510" viewBox="0 0 880 510" font-family='system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif' role="img" aria-labelledby="title">
+<title id="title">Official JSON Schema Test Suite: tests passed by library and draft</title>
+<style>
+.card { fill: #fcfcfb; stroke: rgba(11,11,11,0.10); }
+.t1 { fill: #0b0b0b; } .t2 { fill: #52514e; } .t3 { fill: #898781; }
+.grid { stroke: #e1e0d9; } .base { stroke: #c3c2b7; }
+.na { fill: #f0efec; }
+.accent { fill: #2a78d6; } .muted { fill: #a8a7a0; }
+.s0 { fill: #86b6ef; } .s1 { fill: #5598e7; } .s2 { fill: #2a78d6; } .s3 { fill: #1c5cab; } .s4 { fill: #104281; }
+.on0, .on1 { fill: #0b0b0b; } .on2, .on3, .on4 { fill: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  .card { fill: #1a1a19; stroke: rgba(255,255,255,0.10); }
+  .t1 { fill: #f0efec; } .t2 { fill: #c3c2b7; } .t3 { fill: #898781; }
+  .grid { stroke: #2c2c2a; } .base { stroke: #383835; }
+  .na { fill: #262624; }
+  .accent { fill: #3987e5; } .muted { fill: #6b6a66; }
+  .s0 { fill: #184f95; } .s1 { fill: #256abf; } .s2 { fill: #3987e5; } .s3 { fill: #6da7ec; } .s4 { fill: #9ec5f4; }
+  .on0, .on1, .on2 { fill: #ffffff; } .on3, .on4 { fill: #0b0b0b; }
+}
+</style>
+<rect x="0.5" y="0.5" width="879" height="509" rx="12" class="card"/>
+<text x="24" y="40" class="t1" font-size="20" font-weight="600" text-anchor="start">Official JSON Schema Test Suite: tests passed</text>
+<text x="24" y="64" class="t2" font-size="13" font-weight="400" text-anchor="start">Required, optional, and format tests of each draft together. Each library uses its options for the best result.</text>
+<text x="273.0" y="100" class="t2" font-size="13" font-weight="600" text-anchor="middle">2020-12</text>
+<text x="363.0" y="100" class="t2" font-size="13" font-weight="600" text-anchor="middle">2019-09</text>
+<text x="453.0" y="100" class="t2" font-size="13" font-weight="600" text-anchor="middle">Draft 7</text>
+<text x="543.0" y="100" class="t2" font-size="13" font-weight="600" text-anchor="middle">Draft 6</text>
+<text x="633.0" y="100" class="t2" font-size="13" font-weight="600" text-anchor="middle">Draft 4</text>
+<text x="723.0" y="100" class="t2" font-size="13" font-weight="600" text-anchor="middle">Draft 3</text>
+<text x="813.0" y="100" class="t2" font-size="13" font-weight="600" text-anchor="middle">v1 preview</text>
+<text x="24" y="132" class="t1" font-size="14" font-weight="700" text-anchor="start">Velo</text>
+<text x="24" y="149" class="t3" font-size="12" font-weight="400" text-anchor="start">this repository</text>
+<g><title>Velo, 2020-12: 2,360 of 2,360 tests passed</title><rect x="230" y="112" width="86" height="46" rx="4" class="s4"/></g>
+<text x="273.0" y="133" class="on4" font-size="15" font-weight="700" text-anchor="middle">100%</text>
+<text x="273.0" y="149" class="on4" font-size="11" font-weight="400" text-anchor="middle">2,360 of 2,360</text>
+<g><title>Velo, 2019-09: 2,315 of 2,315 tests passed</title><rect x="320" y="112" width="86" height="46" rx="4" class="s4"/></g>
+<text x="363.0" y="133" class="on4" font-size="15" font-weight="700" text-anchor="middle">100%</text>
+<text x="363.0" y="149" class="on4" font-size="11" font-weight="400" text-anchor="middle">2,315 of 2,315</text>
+<g><title>Velo, Draft 7: 1,862 of 1,862 tests passed</title><rect x="410" y="112" width="86" height="46" rx="4" class="s4"/></g>
+<text x="453.0" y="133" class="on4" font-size="15" font-weight="700" text-anchor="middle">100%</text>
+<text x="453.0" y="149" class="on4" font-size="11" font-weight="400" text-anchor="middle">1,862 of 1,862</text>
+<g><title>Velo, Draft 6: 1,364 of 1,364 tests passed</title><rect x="500" y="112" width="86" height="46" rx="4" class="s4"/></g>
+<text x="543.0" y="133" class="on4" font-size="15" font-weight="700" text-anchor="middle">100%</text>
+<text x="543.0" y="149" class="on4" font-size="11" font-weight="400" text-anchor="middle">1,364 of 1,364</text>
+<g><title>Velo, Draft 4: 1,012 of 1,012 tests passed</title><rect x="590" y="112" width="86" height="46" rx="4" class="s4"/></g>
+<text x="633.0" y="133" class="on4" font-size="15" font-weight="700" text-anchor="middle">100%</text>
+<text x="633.0" y="149" class="on4" font-size="11" font-weight="400" text-anchor="middle">1,012 of 1,012</text>
+<g><title>Velo, Draft 3: 582 of 582 tests passed</title><rect x="680" y="112" width="86" height="46" rx="4" class="s4"/></g>
+<text x="723.0" y="133" class="on4" font-size="15" font-weight="700" text-anchor="middle">100%</text>
+<text x="723.0" y="149" class="on4" font-size="11" font-weight="400" text-anchor="middle">582 of 582</text>
+<g><title>Velo, v1 preview: 2,146 of 2,195 tests passed</title><rect x="770" y="112" width="86" height="46" rx="4" class="s3"/></g>
+<text x="813.0" y="133" class="on3" font-size="15" font-weight="700" text-anchor="middle">97.7%</text>
+<text x="813.0" y="149" class="on3" font-size="11" font-weight="400" text-anchor="middle">2,146 of 2,195</text>
+<text x="24" y="182" class="t1" font-size="14" font-weight="500" text-anchor="start">santhosh-tekuri/jsonschema</text>
+<text x="24" y="199" class="t3" font-size="12" font-weight="400" text-anchor="start">v6.0.3</text>
+<g><title>santhosh-tekuri/jsonschema, 2020-12: 2,211 of 2,360 tests passed</title><rect x="230" y="162" width="86" height="46" rx="4" class="s2"/></g>
+<text x="273.0" y="183" class="on2" font-size="15" font-weight="700" text-anchor="middle">93.6%</text>
+<text x="273.0" y="199" class="on2" font-size="11" font-weight="400" text-anchor="middle">2,211 of 2,360</text>
+<g><title>santhosh-tekuri/jsonschema, 2019-09: 2,167 of 2,315 tests passed</title><rect x="320" y="162" width="86" height="46" rx="4" class="s2"/></g>
+<text x="363.0" y="183" class="on2" font-size="15" font-weight="700" text-anchor="middle">93.6%</text>
+<text x="363.0" y="199" class="on2" font-size="11" font-weight="400" text-anchor="middle">2,167 of 2,315</text>
+<g><title>santhosh-tekuri/jsonschema, Draft 7: 1,716 of 1,862 tests passed</title><rect x="410" y="162" width="86" height="46" rx="4" class="s2"/></g>
+<text x="453.0" y="183" class="on2" font-size="15" font-weight="700" text-anchor="middle">92.1%</text>
+<text x="453.0" y="199" class="on2" font-size="11" font-weight="400" text-anchor="middle">1,716 of 1,862</text>
+<g><title>santhosh-tekuri/jsonschema, Draft 6: 1,316 of 1,364 tests passed</title><rect x="500" y="162" width="86" height="46" rx="4" class="s3"/></g>
+<text x="543.0" y="183" class="on3" font-size="15" font-weight="700" text-anchor="middle">96.4%</text>
+<text x="543.0" y="199" class="on3" font-size="11" font-weight="400" text-anchor="middle">1,316 of 1,364</text>
+<g><title>santhosh-tekuri/jsonschema, Draft 4: 979 of 1,012 tests passed</title><rect x="590" y="162" width="86" height="46" rx="4" class="s3"/></g>
+<text x="633.0" y="183" class="on3" font-size="15" font-weight="700" text-anchor="middle">96.7%</text>
+<text x="633.0" y="199" class="on3" font-size="11" font-weight="400" text-anchor="middle">979 of 1,012</text>
+<rect x="680" y="162" width="86" height="46" rx="4" class="na"/>
+<text x="723.0" y="190" class="t3" font-size="11" font-weight="400" text-anchor="middle">not supported</text>
+<rect x="770" y="162" width="86" height="46" rx="4" class="na"/>
+<text x="813.0" y="190" class="t3" font-size="11" font-weight="400" text-anchor="middle">not supported</text>
+<text x="24" y="232" class="t1" font-size="14" font-weight="500" text-anchor="start">kaptinlin/jsonschema</text>
+<text x="24" y="249" class="t3" font-size="12" font-weight="400" text-anchor="start">v0.9.9</text>
+<g><title>kaptinlin/jsonschema, 2020-12: 2,183 of 2,360 tests passed</title><rect x="230" y="212" width="86" height="46" rx="4" class="s2"/></g>
+<text x="273.0" y="233" class="on2" font-size="15" font-weight="700" text-anchor="middle">92.5%</text>
+<text x="273.0" y="249" class="on2" font-size="11" font-weight="400" text-anchor="middle">2,183 of 2,360</text>
+<g><title>kaptinlin/jsonschema, 2019-09: 2,155 of 2,315 tests passed</title><rect x="320" y="212" width="86" height="46" rx="4" class="s2"/></g>
+<text x="363.0" y="233" class="on2" font-size="15" font-weight="700" text-anchor="middle">93.0%</text>
+<text x="363.0" y="249" class="on2" font-size="11" font-weight="400" text-anchor="middle">2,155 of 2,315</text>
+<g><title>kaptinlin/jsonschema, Draft 7: 1,724 of 1,862 tests passed</title><rect x="410" y="212" width="86" height="46" rx="4" class="s2"/></g>
+<text x="453.0" y="233" class="on2" font-size="15" font-weight="700" text-anchor="middle">92.5%</text>
+<text x="453.0" y="249" class="on2" font-size="11" font-weight="400" text-anchor="middle">1,724 of 1,862</text>
+<g><title>kaptinlin/jsonschema, Draft 6: 1,317 of 1,364 tests passed</title><rect x="500" y="212" width="86" height="46" rx="4" class="s3"/></g>
+<text x="543.0" y="233" class="on3" font-size="15" font-weight="700" text-anchor="middle">96.5%</text>
+<text x="543.0" y="249" class="on3" font-size="11" font-weight="400" text-anchor="middle">1,317 of 1,364</text>
+<g><title>kaptinlin/jsonschema, Draft 4: 980 of 1,012 tests passed</title><rect x="590" y="212" width="86" height="46" rx="4" class="s3"/></g>
+<text x="633.0" y="233" class="on3" font-size="15" font-weight="700" text-anchor="middle">96.8%</text>
+<text x="633.0" y="249" class="on3" font-size="11" font-weight="400" text-anchor="middle">980 of 1,012</text>
+<rect x="680" y="212" width="86" height="46" rx="4" class="na"/>
+<text x="723.0" y="240" class="t3" font-size="11" font-weight="400" text-anchor="middle">not supported</text>
+<rect x="770" y="212" width="86" height="46" rx="4" class="na"/>
+<text x="813.0" y="240" class="t3" font-size="11" font-weight="400" text-anchor="middle">not supported</text>
+<text x="24" y="282" class="t1" font-size="14" font-weight="500" text-anchor="start">google/jsonschema-go</text>
+<text x="24" y="299" class="t3" font-size="12" font-weight="400" text-anchor="start">v0.4.3</text>
+<g><title>google/jsonschema-go, 2020-12: 1,832 of 2,360 tests passed</title><rect x="230" y="262" width="86" height="46" rx="4" class="s0"/></g>
+<text x="273.0" y="283" class="on0" font-size="15" font-weight="700" text-anchor="middle">77.6%</text>
+<text x="273.0" y="299" class="on0" font-size="11" font-weight="400" text-anchor="middle">1,832 of 2,360</text>
+<rect x="320" y="262" width="86" height="46" rx="4" class="na"/>
+<text x="363.0" y="290" class="t3" font-size="11" font-weight="400" text-anchor="middle">not supported</text>
+<g><title>google/jsonschema-go, Draft 7: 1,398 of 1,862 tests passed</title><rect x="410" y="262" width="86" height="46" rx="4" class="s0"/></g>
+<text x="453.0" y="283" class="on0" font-size="15" font-weight="700" text-anchor="middle">75.0%</text>
+<text x="453.0" y="299" class="on0" font-size="11" font-weight="400" text-anchor="middle">1,398 of 1,862</text>
+<rect x="500" y="262" width="86" height="46" rx="4" class="na"/>
+<text x="543.0" y="290" class="t3" font-size="11" font-weight="400" text-anchor="middle">not supported</text>
+<rect x="590" y="262" width="86" height="46" rx="4" class="na"/>
+<text x="633.0" y="290" class="t3" font-size="11" font-weight="400" text-anchor="middle">not supported</text>
+<rect x="680" y="262" width="86" height="46" rx="4" class="na"/>
+<text x="723.0" y="290" class="t3" font-size="11" font-weight="400" text-anchor="middle">not supported</text>
+<rect x="770" y="262" width="86" height="46" rx="4" class="na"/>
+<text x="813.0" y="290" class="t3" font-size="11" font-weight="400" text-anchor="middle">not supported</text>
+<text x="24" y="332" class="t1" font-size="14" font-weight="500" text-anchor="start">xeipuuv/gojsonschema</text>
+<text x="24" y="349" class="t3" font-size="12" font-weight="400" text-anchor="start">v1.2.0</text>
+<rect x="230" y="312" width="86" height="46" rx="4" class="na"/>
+<text x="273.0" y="340" class="t3" font-size="11" font-weight="400" text-anchor="middle">not supported</text>
+<rect x="320" y="312" width="86" height="46" rx="4" class="na"/>
+<text x="363.0" y="340" class="t3" font-size="11" font-weight="400" text-anchor="middle">not supported</text>
+<g><title>xeipuuv/gojsonschema, Draft 7: 1,615 of 1,862 tests passed</title><rect x="410" y="312" width="86" height="46" rx="4" class="s1"/></g>
+<text x="453.0" y="333" class="on1" font-size="15" font-weight="700" text-anchor="middle">86.7%</text>
+<text x="453.0" y="349" class="on1" font-size="11" font-weight="400" text-anchor="middle">1,615 of 1,862</text>
+<g><title>xeipuuv/gojsonschema, Draft 6: 1,255 of 1,364 tests passed</title><rect x="500" y="312" width="86" height="46" rx="4" class="s2"/></g>
+<text x="543.0" y="333" class="on2" font-size="15" font-weight="700" text-anchor="middle">92.0%</text>
+<text x="543.0" y="349" class="on2" font-size="11" font-weight="400" text-anchor="middle">1,255 of 1,364</text>
+<g><title>xeipuuv/gojsonschema, Draft 4: 945 of 1,012 tests passed</title><rect x="590" y="312" width="86" height="46" rx="4" class="s2"/></g>
+<text x="633.0" y="333" class="on2" font-size="15" font-weight="700" text-anchor="middle">93.3%</text>
+<text x="633.0" y="349" class="on2" font-size="11" font-weight="400" text-anchor="middle">945 of 1,012</text>
+<rect x="680" y="312" width="86" height="46" rx="4" class="na"/>
+<text x="723.0" y="340" class="t3" font-size="11" font-weight="400" text-anchor="middle">not supported</text>
+<rect x="770" y="312" width="86" height="46" rx="4" class="na"/>
+<text x="813.0" y="340" class="t3" font-size="11" font-weight="400" text-anchor="middle">not supported</text>
+<text x="24" y="382" class="t1" font-size="14" font-weight="500" text-anchor="start">qri-io/jsonschema</text>
+<text x="24" y="399" class="t3" font-size="12" font-weight="400" text-anchor="start">v0.2.1</text>
+<rect x="230" y="362" width="86" height="46" rx="4" class="na"/>
+<text x="273.0" y="390" class="t3" font-size="11" font-weight="400" text-anchor="middle">not supported</text>
+<g><title>qri-io/jsonschema, 2019-09: 2,016 of 2,315 tests passed</title><rect x="320" y="362" width="86" height="46" rx="4" class="s1"/></g>
+<text x="363.0" y="383" class="on1" font-size="15" font-weight="700" text-anchor="middle">87.0%</text>
+<text x="363.0" y="399" class="on1" font-size="11" font-weight="400" text-anchor="middle">2,016 of 2,315</text>
+<rect x="410" y="362" width="86" height="46" rx="4" class="na"/>
+<text x="453.0" y="390" class="t3" font-size="11" font-weight="400" text-anchor="middle">not supported</text>
+<rect x="500" y="362" width="86" height="46" rx="4" class="na"/>
+<text x="543.0" y="390" class="t3" font-size="11" font-weight="400" text-anchor="middle">not supported</text>
+<rect x="590" y="362" width="86" height="46" rx="4" class="na"/>
+<text x="633.0" y="390" class="t3" font-size="11" font-weight="400" text-anchor="middle">not supported</text>
+<rect x="680" y="362" width="86" height="46" rx="4" class="na"/>
+<text x="723.0" y="390" class="t3" font-size="11" font-weight="400" text-anchor="middle">not supported</text>
+<rect x="770" y="362" width="86" height="46" rx="4" class="na"/>
+<text x="813.0" y="390" class="t3" font-size="11" font-weight="400" text-anchor="middle">not supported</text>
+<rect x="24" y="423" width="14" height="14" rx="3" class="s4"/>
+<text x="44" y="434" class="t2" font-size="12" font-weight="400" text-anchor="start">100%</text>
+<rect x="92.4" y="423" width="14" height="14" rx="3" class="s3"/>
+<text x="112.4" y="434" class="t2" font-size="12" font-weight="400" text-anchor="start">95% to 99.9%</text>
+<rect x="213.6" y="423" width="14" height="14" rx="3" class="s2"/>
+<text x="233.6" y="434" class="t2" font-size="12" font-weight="400" text-anchor="start">90% to 94.9%</text>
+<rect x="334.79999999999995" y="423" width="14" height="14" rx="3" class="s1"/>
+<text x="354.79999999999995" y="434" class="t2" font-size="12" font-weight="400" text-anchor="start">80% to 89.9%</text>
+<rect x="455.99999999999994" y="423" width="14" height="14" rx="3" class="s0"/>
+<text x="475.99999999999994" y="434" class="t2" font-size="12" font-weight="400" text-anchor="start">Less than 80%</text>
+<rect x="583.8" y="423" width="14" height="14" rx="3" class="na"/>
+<text x="603.8" y="434" class="t2" font-size="12" font-weight="400" text-anchor="start">Not supported</text>
+<text x="24" y="468" class="t3" font-size="12" font-weight="400" text-anchor="start">v1 is not released. In v1, Velo refuses 49 optional tests that use unknown keywords, as the v1 specification requires.</text>
+<text x="24" y="486" class="t3" font-size="12" font-weight="400" text-anchor="start">Suite commit 89e83a7, go1.27.1. Details: docs/benchmarks/json-schema-compliance.md</text>
+</svg>
