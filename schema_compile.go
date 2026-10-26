@@ -68,7 +68,11 @@ func (c *schemaCompiler) compile(raw []byte) (*Schema, error) {
 	if n, err = c.bindDynamic(n); err != nil {
 		return nil, err
 	}
-	return &Schema{root: n}, nil
+	s := &Schema{root: n}
+	if c.assertContent {
+		s.content = contentCarriers(n)
+	}
+	return s, nil
 }
 
 func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schemaNode, error) {
@@ -256,15 +260,20 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				switch {
 				case key == "contentEncoding" && strings.EqualFold(text, "base64"):
 					n.base64 = true
-					assertions++
 				case key == "contentMediaType" && strings.EqualFold(text, "application/json"):
 					n.jsonContent = true
-					assertions++
 				case c.ignore: // An annotation, as an unknown format name.
 				case key == "contentEncoding":
 					return invalid(fmt.Sprintf("unknown encoding %q", text))
 				default:
 					return invalid(fmt.Sprintf("unknown media type %q", text))
+				}
+				// From 2019-09, the content result is apart from the instance
+				// result, so the keywords add no assertion.
+				if n.base64 || n.jsonContent {
+					if n.apart = c.draft.version >= 2019; !n.apart {
+						assertions++
+					}
 				}
 				break
 			}
@@ -286,12 +295,12 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			if err != nil {
 				return nil, err
 			}
-			// Without an asserted contentMediaType, contentSchema is an
+			// Without a checked contentMediaType, contentSchema is an
 			// annotation, as the specification says. contentMediaType sorts
-			// first, so jsonContent is already set.
+			// first, so jsonContent is already set. Only drafts with an apart
+			// content result have contentSchema.
 			if n.jsonContent {
 				n.content = child
-				assertions++
 			}
 		case "default": // Annotation only; never inserts or validates a value.
 		case "examples":

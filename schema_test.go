@@ -254,13 +254,20 @@ func FuzzJSONSchema(f *testing.F) {
 		mustCompile(f, `{"$schema":"https://json-schema.org/draft/2019-09/schema","$id":"http://e.com/r","$recursiveAnchor":true,"$ref":"t","unevaluatedProperties":false,"$defs":{"t":{"$id":"t","$recursiveAnchor":true,"properties":{"a1":{"items":[{"$recursiveRef":"#"}],"contains":{"type":"integer"},"unevaluatedItems":false},"b":{"type":"string"}}}}}`),
 		mustCompile(f, `{"$schema":"http://json-schema.org/draft-07/schema#","$id":"http://e.com/r","properties":{"a1":{"$id":"x","$ref":"#t","type":"string"},"b":{"items":[{"$ref":"#"}],"additionalItems":false}},"dependencies":{"a1":["b"],"Bx":{"enum":[1,"a"]}},"definitions":{"t":{"$id":"#t","type":"integer"}}}`),
 	}
-	content, err := assertContent.Compile([]byte(`{"items":{"contentEncoding":"base64","contentMediaType":"application/json","contentSchema":{"$ref":"#"}},"properties":{"b":{"contentMediaType":"application/json","contentSchema":{"properties":{"c":{"type":"string"}},"required":["c"]}},"tail":{"contentEncoding":"base64"}}}`))
+	contentJSON := `{"items":{"contentEncoding":"base64","contentMediaType":"application/json","contentSchema":{"$ref":"#"}},"properties":{"b":{"contentMediaType":"application/json","contentSchema":{"properties":{"c":{"type":"string"}},"required":["c"]}},"tail":{"contentEncoding":"base64"}},"anyOf":[{"properties":{"a":{"items":{"contentMediaType":"application/json"}}}},{"required":["Bx"]}],"if":{"required":["tail"]},"then":{"unevaluatedProperties":{"contentMediaType":"application/json"}},"dependentSchemas":{"Bx":{"properties":{"Bx":{"properties":{"b":{"contentEncoding":"base64"}}}}}}}`
+	content, err := assertContent.Compile([]byte(contentJSON))
 	if err != nil {
 		f.Fatal(err)
 	}
-	schemas = append(schemas, content)
+	plain := mustCompile(f, contentJSON)
+	content7, err := assertContent7.Compile([]byte(`{"items":{"contentEncoding":"base64","contentMediaType":"application/json"},"properties":{"b":{"contentMediaType":"application/json"},"tail":{"contentEncoding":"base64"}}}`))
+	if err != nil {
+		f.Fatal(err)
+	}
+	schemas = append(schemas, content, content7)
 	f.Add([]byte(`{"a":[1],"b":"{\"c\":\"x\"}","tail":"eA=="}`))
 	f.Add([]byte(`["WzEsIld6RXNNbDA9Il0=","e30="]`))
+	f.Add([]byte(`{"a":["{",1],"Bx":{"b":"!"},"tail":"x","z":"{}"}`))
 	anySchema := mustCompile(f, `true`)
 	f.Fuzz(func(t *testing.T, body []byte) {
 		validJSON := jsontext.Value(body).IsValid()
@@ -278,6 +285,18 @@ func FuzzJSONSchema(f *testing.F) {
 			if !validJSON && (len(issues) != 1 || issues[0].Rule != "json") {
 				t.Fatal("invalid JSON accepted or misreported", issues)
 			}
+		}
+		// From 2019-09, the content keywords never change the instance
+		// result, and only a valid body has content issues.
+		if got, want := content.AppendIssues(nil, body, 0), plain.AppendIssues(nil, body, 0); !slices.Equal(got, want) {
+			t.Fatalf("instance issues %v; without AssertContent %v", got, want)
+		}
+		all := content.AppendContentIssues(nil, body, 0)
+		if len(all) > 0 && !content.CheckJSON(body) {
+			t.Fatal("content issues for an invalid body", all)
+		}
+		if first := content.AppendContentIssues(nil, body, 1); len(first) != min(len(all), 1) || len(first) == 1 && first[0] != all[0] {
+			t.Fatalf("first content issue %v; all %v", first, all)
 		}
 	})
 }

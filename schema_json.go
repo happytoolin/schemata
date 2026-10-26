@@ -1,7 +1,6 @@
 package velo
 
 import (
-	"encoding/base64"
 	"encoding/json/jsontext"
 	"strconv"
 	"strings"
@@ -216,7 +215,7 @@ func hasMember(raw []byte, name string) (bool, error) {
 }
 
 // probe reports whether raw satisfies n. It adds no issues. Raw is the value
-// that r reads, or the content of that string.
+// that r reads.
 func (r *jsonResult) probe(n *schemaNode, raw []byte) (bool, error) {
 	child := replay(raw)
 	defer child.release()
@@ -395,9 +394,9 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 			}
 		}
 	case '"':
-		if (n.base64 || n.jsonContent) && !r.full() {
-			if err := n.checkContent(r, text); err != nil {
-				return false, err
+		if (n.base64 || n.jsonContent) && !n.apart && !r.full() {
+			if _, rule := n.decodeContent(text); rule != "" {
+				r.add("", rule)
 			}
 		}
 		if n.format != nil && !r.full() && !n.format(text) {
@@ -413,40 +412,6 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 		n.checkBounds(r, "", bit, num)
 	}
 	return false, nil
-}
-
-// checkContent checks the asserted content keywords of n on the string text.
-// It decodes contentEncoding, then reads the content as contentMediaType,
-// then applies contentSchema to its JSON value. A failure reports its keyword
-// and stops the next content keywords.
-func (n *schemaNode) checkContent(r *jsonResult, text string) error {
-	var content []byte
-	if n.base64 {
-		var err error
-		if content, err = base64.StdEncoding.DecodeString(text); err != nil {
-			r.add("", "contentEncoding")
-			return nil
-		}
-	}
-	if !n.jsonContent {
-		return nil
-	}
-	if !n.base64 {
-		content = []byte(text)
-	}
-	// The content must be strict JSON, as the body must.
-	if !jsontext.Value(content).IsValid() {
-		r.add("", "contentMediaType")
-		return nil
-	}
-	if n.content == nil {
-		return nil
-	}
-	passed, err := r.probe(n.content, content)
-	if err == nil && !passed {
-		r.add("", "contentSchema")
-	}
-	return err
 }
 
 // walkItem checks the item that d reads next against item, and reports whether

@@ -60,7 +60,7 @@ Draft 7 has no vocabularies. All of its keywords apply, and `$vocabulary` is an 
 | `dependencies` | An array of property names works as `dependentRequired`, with the rule `dependencies`. A schema works as `dependentSchemas`. |
 | `items`, `additionalItems` | They work as in 2019-09. |
 | `enum` | A nonempty array of unique values, as the draft 7 meta-schema requires. Another value causes a compile error. |
-| `contentMediaType`, `contentEncoding` | Annotations. Draft 7 lets an implementation assert them. Velo asserts them only with `AssertContent`. See [Content assertion](json-schema.md#content-assertion). |
+| `contentMediaType`, `contentEncoding` | Annotations. Draft 7 lets an implementation assert them, so with `AssertContent`, Velo asserts them. A failure reports the keyword as its rule. The checks are those of [Content results](json-schema.md#content-results). `AppendContentIssues` gives no issues for them. |
 | `format` | 17 format names: `date-time`, `date`, `time`, `email`, `idn-email`, `hostname`, `idn-hostname`, `ipv4`, `ipv6`, `uri`, `uri-reference`, `iri`, `iri-reference`, `uri-template`, `json-pointer`, `relative-json-pointer`, and `regex`. `duration` and `uuid` are unknown format names. |
 | `$defs`, `$anchor`, `$dynamicRef`, `$dynamicAnchor`, `$recursiveRef`, `$recursiveAnchor`, `$vocabulary`, `prefixItems`, `dependentRequired`, `dependentSchemas`, `unevaluatedItems`, `unevaluatedProperties`, `minContains`, `maxContains`, `contentSchema`, `deprecated` | Unknown keywords. They cause a compile error, unless `IgnoreUnknown` is true. |
 
@@ -102,6 +102,7 @@ The [issue order](json-schema.md#issues-and-order) of 2020-12 applies, with thes
 - Step 1 applies `$recursiveRef` as `$dynamicRef`.
 - Step 3 gives an item its schema in the array form of `items`, or else the `additionalItems` schema. When `additionalItems` is `false`, each extra item reports `additionalItems` at the item path.
 - In drafts 7, 6, and 4, a schema with `$ref` applies only the `$ref` target.
+- In draft 7 with `AssertContent`, step 2 checks `contentEncoding` and then `contentMediaType`, after `enum` and before `format`. A failed `contentEncoding` stops `contentMediaType`.
 
 ## Deliberate rejections
 

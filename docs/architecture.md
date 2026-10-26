@@ -79,7 +79,8 @@ Each draft compiles to the same immutable schema nodes, so validation uses one c
 | `schema_vocab.go` | `$schema`, custom meta-schemas, `$vocabulary`, and the embedded meta-schemas in `metaschema/`. |
 | `schema_refs.go` | Base URIs, `$id`, anchors, `$ref` resolution, Loader calls, and reference cycles. |
 | `schema_dynamic.go` | Bind `$dynamicRef` and `$recursiveRef` at compile time. |
-| `schema_json.go` | Visit JSON tokens, check the asserted content keywords, and record failures. |
+| `schema_json.go` | Visit JSON tokens, check the draft 7 content keywords, and record failures. |
+| `schema_content.go` | Find the content annotations of a valid body, and check each string-encoded document. |
 | `schema_values.go` | Read and compare `const` and `enum` values. |
 | `schema_unevaluated.go` | Find the members and items for `unevaluatedProperties` and `unevaluatedItems`. |
 | `decimal.go`, `schema_multiple.go` | Compare numbers and check `multipleOf` without conversion to `float64`. |

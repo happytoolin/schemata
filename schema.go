@@ -10,7 +10,10 @@ import (
 
 // Schema is an immutable compiled JSON Schema. It is safe for concurrent
 // calls. Compile must create it; a nil or zero Schema fails with rule "schema".
-type Schema struct{ root *schemaNode }
+type Schema struct {
+	root    *schemaNode
+	content map[*schemaNode]bool // Schemas that carry apart content keywords. Nil without them.
+}
 
 const (
 	objectType uint8 = 1 << iota
@@ -39,9 +42,10 @@ type schemaNode struct {
 	bounds      []schemaBound
 	pattern     ecmaPattern       // The zero value when pattern is absent.
 	format      func(string) bool // Asserted format, or nil.
-	base64      bool              // contentEncoding asserts base64.
-	jsonContent bool              // contentMediaType asserts application/json.
+	base64      bool              // contentEncoding is base64.
+	jsonContent bool              // contentMediaType is application/json.
 	content     *schemaNode       // contentSchema, when jsonContent is true.
+	apart       bool              // From 2019-09, the content result is apart from the instance result.
 	properties  map[string]schemaProperty
 	patterns    []schemaPattern         // patternProperties in byte order of the pattern.
 	names       *schemaNode             // propertyNames.
@@ -119,13 +123,17 @@ type CompileOptions struct {
 	// draft defines. See docs/json-schema.md.
 	AssertFormat bool
 
-	// AssertContent makes contentEncoding, contentMediaType, and
-	// contentSchema assertions. By default, they are annotations. A string
-	// that is not base64 fails contentEncoding "base64". A string whose
-	// decoded content is not JSON fails contentMediaType "application/json".
-	// The JSON value of the content must satisfy contentSchema. Another
-	// encoding or media type causes a compile error, unless IgnoreUnknown is
-	// true. See docs/json-schema.md.
+	// AssertContent makes Velo check the content keywords. By default, they
+	// are annotations. A string that is not base64 fails contentEncoding
+	// "base64". A string whose decoded content is not JSON fails
+	// contentMediaType "application/json". The JSON value of the content
+	// must satisfy contentSchema. Another encoding or media type causes a
+	// compile error, unless IgnoreUnknown is true.
+	//
+	// In draft 7, the content keywords are then assertions. From 2019-09,
+	// the specification keeps their result apart from the instance result:
+	// they never change CheckJSON, ValidateJSON, or AppendIssues, and
+	// Schema.AppendContentIssues gives their result. See docs/json-schema.md.
 	AssertContent bool
 
 	// Loader returns the schema document at uri, an absolute URI without a

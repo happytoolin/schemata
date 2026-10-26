@@ -23,11 +23,12 @@ The four validation methods use the same acceptance rules. Diagnostics follow fi
 | Function or method | Result |
 |---|---|
 | `velo.Compile(schemaJSON []byte) (*velo.Schema, error)` | Compiles a supported schema, or returns a compile error. |
-| `velo.CompileOptions{...}.Compile(schemaJSON []byte) (*velo.Schema, error)` | Compiles with options: `AssertFormat` checks `format` values, `AssertContent` checks `contentEncoding`, `contentMediaType`, and `contentSchema`, `Loader` returns the remote documents that references and `$schema` name, `IgnoreUnknown` ignores unknown keywords and format names, and `DefaultDialect` sets the draft of a document without `$schema`. See [JSON Schema](json-schema.md) and [Earlier JSON Schema drafts](json-schema-drafts.md). |
+| `velo.CompileOptions{...}.Compile(schemaJSON []byte) (*velo.Schema, error)` | Compiles with options: `AssertFormat` checks `format` values, `AssertContent` checks the content keywords, `Loader` returns the remote documents that references and `$schema` name, `IgnoreUnknown` ignores unknown keywords and format names, and `DefaultDialect` sets the draft of a document without `$schema`. See [JSON Schema](json-schema.md) and [Earlier JSON Schema drafts](json-schema-drafts.md). |
 | `(*Schema).CheckJSON(body []byte) bool` | `true` when the body is valid JSON and satisfies the schema. |
 | `(*Schema).ValidateJSON(body []byte) error` | The first `velo.Issue`, or `nil` on success. |
 | `(*Schema).ValidateAllJSON(body []byte) []velo.Issue` | All issues, or an empty slice on success. |
 | `(*Schema).AppendIssues(dst []velo.Issue, body []byte, limit int) []velo.Issue` | Appends issues while checking the complete JSON input. |
+| `(*Schema).AppendContentIssues(dst []velo.ContentIssue, body []byte, limit int) []velo.ContentIssue` | With `AssertContent`, appends the failures of the string-encoded documents in a valid body. From 2019-09, this result is apart from the instance result. See [Content results](json-schema.md#content-results). |
 
 Compile once at startup or when the schema changes. Reuse the immutable `Schema` across requests and goroutines. Each call owns its parser state. Compilation does not retain the schema buffer, and validation does not retain the request body. Do not mutate a buffer while a call reads it.
 
