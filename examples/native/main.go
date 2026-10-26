@@ -19,7 +19,7 @@ func main() {
 		Role:         "member",
 		Tags:         []string{"go", "api"},
 	}
-	fmt.Println("valid:", request.Check())
+	fmt.Println("valid:", request.IsValid())
 
 	request.Age = 17
 	request.Confirmation = "different"
@@ -27,10 +27,7 @@ func main() {
 		fmt.Printf("first: path=%s rule=%s\n", issue.Path, issue.Rule)
 	}
 
-	// This call owns its buffer. Reuse it for sequential calls, not across workers.
-	issues := make([]velo.Issue, 0, 4)
-	issues = request.AppendIssues(issues[:0], 4)
-	for _, issue := range issues {
+	for _, issue := range request.ValidateAll() {
 		fmt.Println(issue)
 	}
 }

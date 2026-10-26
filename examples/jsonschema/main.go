@@ -19,16 +19,14 @@ func main() {
 	}
 
 	body := []byte(`{"name":"Ada","age":18.0,"role":"member","tags":["go"]}`)
-	fmt.Println("valid:", schema.CheckJSON(body))
+	fmt.Println("valid:", schema.IsValid(body))
 
 	body = []byte(`{"name":"Al","age":17,"role":"member","tags":["go","bad"]}`)
-	fmt.Println("first:", schema.ValidateJSON(body))
-	issues := make([]velo.Issue, 0, 8)
-	issues = schema.AppendIssues(issues[:0], body, 8)
-	for _, issue := range issues {
+	fmt.Println("first:", schema.Validate(body))
+	for _, issue := range schema.ValidateAll(body) {
 		fmt.Println(issue)
 	}
 
 	// Duplicate keys are JSON errors even when a schema rule would also fail.
-	fmt.Println("duplicate accepted:", schema.CheckJSON([]byte(`{"age":17,"age":18}`)))
+	fmt.Println("duplicate accepted:", schema.IsValid([]byte(`{"age":17,"age":18}`)))
 }

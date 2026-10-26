@@ -21,7 +21,7 @@ func BenchmarkNestedIndexPaths(b *testing.B) {
 			}
 			values[indices[0]] = inner
 			model := &fixtures.ItemGrid{Value: values}
-			issues := model.AppendIssues(nil, 0)
+			issues := model.ValidateAll()
 			if state == "invalid" {
 				if len(issues) != 1 || issues[0] != (velo.Issue{Path: fmt.Sprintf("/value/%d/%d/Name", indices[0], indices[1]), Rule: "required"}) {
 					b.Fatalf("incorrect index path: %v", issues)
@@ -35,9 +35,9 @@ func BenchmarkNestedIndexPaths(b *testing.B) {
 					b.ReportAllocs()
 					for b.Loop() {
 						if mode == "Check" {
-							upstreamBool = model.Check()
+							upstreamBool = model.IsValid()
 						} else {
-							dst = model.AppendIssues(dst[:0], 0)
+							dst = model.ValidateAll()
 						}
 					}
 					sinkIssues = dst

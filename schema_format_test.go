@@ -229,7 +229,7 @@ func TestSchemaFormatCompileErrors(t *testing.T) {
 }
 
 // TestSchemaFormatAllocations checks that an asserted format adds no
-// allocations to CheckJSON.
+// allocations to IsValid.
 func TestSchemaFormatAllocations(t *testing.T) {
 	if raceEnabled {
 		t.Skip("the race detector changes allocation counts")
@@ -261,8 +261,8 @@ func TestSchemaFormatAllocations(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		want := testing.AllocsPerRun(100, func() { plain.CheckJSON(body) })
-		if got := testing.AllocsPerRun(100, func() { s.CheckJSON(body) }); got != want {
+		want := testing.AllocsPerRun(100, func() { plain.IsValid(body) })
+		if got := testing.AllocsPerRun(100, func() { s.IsValid(body) }); got != want {
 			t.Errorf("format %s: %v allocations; want %v", tc.format, got, want)
 		}
 	}
@@ -385,8 +385,8 @@ func ExampleCompileOptions_Compile() {
 	if err != nil {
 		panic(err)
 	}
-	fmt.Println(schema.ValidateJSON([]byte(`{"day":"2024-02-29"}`)))
-	fmt.Println(schema.ValidateJSON([]byte(`{"day":"2023-02-29"}`)))
+	fmt.Println(schema.Validate([]byte(`{"day":"2024-02-29"}`)))
+	fmt.Println(schema.Validate([]byte(`{"day":"2023-02-29"}`)))
 	_, err = CompileOptions{AssertFormat: true}.Compile([]byte(`{"format":"unknown"}`))
 	fmt.Println(err != nil)
 	// Output:

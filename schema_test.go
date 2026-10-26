@@ -23,33 +23,18 @@ func mustCompile(t testing.TB, text string) *Schema {
 
 func assertJSONModes(t testing.TB, s *Schema, body []byte, valid bool) []Issue {
 	t.Helper()
-	issues := s.AppendIssues(nil, body, 0)
-	if all := s.ValidateAllJSON(body); !slices.Equal(all, issues) {
-		t.Fatalf("ValidateAllJSON: got %v; want %v", all, issues)
+	issues := s.ValidateAll(body)
+	if again := s.ValidateAll(body); !slices.Equal(again, issues) {
+		t.Fatalf("ValidateAll is not stable: got %v; want %v", again, issues)
 	}
-	err := s.ValidateJSON(body)
-	if s.CheckJSON(body) != valid || (err == nil) != valid || (len(issues) == 0) != valid {
+	err := s.Validate(body)
+	if s.IsValid(body) != valid || (err == nil) != valid || (issues == nil) != valid {
 		t.Fatalf("body %q: want valid=%v; error=%v, issues=%v", body, valid, err, issues)
 	}
 	if err != nil {
 		first, ok := errors.AsType[Issue](err)
 		if !ok || first != issues[0] {
 			t.Fatalf("first error mismatch: %v vs %v", err, issues)
-		}
-	}
-	prefix := Issue{Path: "/existing", Rule: "existing"}
-	for _, limit := range []int{-1, 0, 1, 2, 100} {
-		dst := make([]Issue, 1, 16)
-		dst[0] = prefix
-		got := s.AppendIssues(dst, body, limit)
-		count := len(issues)
-		if limit < 0 {
-			count = 0
-		} else if limit > 0 {
-			count = min(count, limit)
-		}
-		if len(got) != count+1 || got[0] != prefix || !slices.Equal(got[1:], issues[:count]) {
-			t.Fatalf("limit %d: %v; unlimited %v", limit, got, issues)
 		}
 	}
 	return issues
@@ -186,7 +171,7 @@ func TestSchemaPathsOrderAndLimits(t *testing.T) {
 	}
 	// Error paths survive changes to either input buffer and later calls.
 	clear(body)
-	s.ValidateJSON([]byte(`{}`))
+	s.Validate([]byte(`{}`))
 	if !slices.Equal(got, want) {
 		t.Fatal("issues retained input")
 	}
@@ -278,7 +263,7 @@ func FuzzJSONSchema(f *testing.F) {
 		validJSON := jsontext.Value(body).IsValid()
 		assertJSONModes(t, anySchema, body, validJSON)
 		for _, s := range schemas {
-			issues := s.AppendIssues(nil, body, 0)
+			issues := s.ValidateAll(body)
 			assertJSONModes(t, s, body, len(issues) == 0)
 			if len(body) < 10000 && referenceCovers(s) {
 				r := jsonResult{}
@@ -293,15 +278,11 @@ func FuzzJSONSchema(f *testing.F) {
 		}
 		// From 2019-09, the content keywords never change the instance
 		// result, and only a valid body has content issues.
-		if got, want := content.AppendIssues(nil, body, 0), plain.AppendIssues(nil, body, 0); !slices.Equal(got, want) {
+		if got, want := content.ValidateAll(body), plain.ValidateAll(body); !slices.Equal(got, want) {
 			t.Fatalf("instance issues %v; without AssertContent %v", got, want)
 		}
-		all := content.AppendContentIssues(nil, body, 0)
-		if len(all) > 0 && !content.CheckJSON(body) {
+		if all := content.ValidateContent(body); len(all) > 0 && !content.IsValid(body) {
 			t.Fatal("content issues for an invalid body", all)
-		}
-		if first := content.AppendContentIssues(nil, body, 1); len(first) != min(len(all), 1) || len(first) == 1 && first[0] != all[0] {
-			t.Fatalf("first content issue %v; all %v", first, all)
 		}
 	})
 }
@@ -379,14 +360,14 @@ func FuzzCompile(f *testing.F) {
 		for _, body := range []string{`null`, `0`, `true`, `"x"`, `""`, `"2020-01-01"`, `"e30="`, `"{\"x\":[1]}"`, `{}`, `[]`, `{"x":1}`, `{"x":1,"y":[]}`} {
 			for _, s := range []*Schema{s, asserted, ignored, previewed, v1Schema} {
 				if s != nil {
-					issues := s.AppendIssues(nil, []byte(body), 0)
+					issues := s.ValidateAll([]byte(body))
 					assertJSONModes(t, s, []byte(body), len(issues) == 0)
 				}
 			}
-			if s != nil && !slices.Equal(s.ValidateAllJSON([]byte(body)), ignored.ValidateAllJSON([]byte(body))) {
+			if s != nil && !slices.Equal(s.ValidateAll([]byte(body)), ignored.ValidateAll([]byte(body))) {
 				t.Fatalf("body %s: IgnoreUnknown changes the issues", body)
 			}
-			if s != nil && !slices.Equal(s.ValidateAllJSON([]byte(body)), previewed.ValidateAllJSON([]byte(body))) {
+			if s != nil && !slices.Equal(s.ValidateAll([]byte(body)), previewed.ValidateAll([]byte(body))) {
 				t.Fatalf("body %s: PreviewV1 changes the issues", body)
 			}
 		}
@@ -398,9 +379,9 @@ func ExampleCompile() {
 	if err != nil {
 		panic(err)
 	}
-	fmt.Println(schema.CheckJSON([]byte(`{"age":18.0}`)))
-	fmt.Println(schema.ValidateJSON([]byte(`{"age":17}`)))
-	fmt.Println(schema.ValidateJSON([]byte(`{}`)))
+	fmt.Println(schema.IsValid([]byte(`{"age":18.0}`)))
+	fmt.Println(schema.Validate([]byte(`{"age":17}`)))
+	fmt.Println(schema.Validate([]byte(`{}`)))
 	// Output:
 	// true
 	// /age: minimum

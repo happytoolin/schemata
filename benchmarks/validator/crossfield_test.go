@@ -9,7 +9,7 @@ import (
 
 func checkQuota(t *testing.T, model rules.Quota) {
 	t.Helper()
-	if got, want := model.AppendIssues(nil, 0), playgroundIssues(nil, &model); !slices.Equal(got, want) {
+	if got, want := model.ValidateAll(), playgroundIssues(nil, &model); !slices.Equal(got, want) {
 		t.Fatalf("%+v: velo=%v playground=%v", model, got, want)
 	}
 }

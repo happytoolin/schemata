@@ -191,13 +191,13 @@ func TestDraftV1Documents(t *testing.T) {
 	if got := assertJSONModes(t, s, []byte(`[{"a":"x"}]`), false); !slices.Equal(got, []Issue{{"/0/a", "format"}}) {
 		t.Errorf("got %v", got)
 	}
-	// AppendContentIssues works for v1.
+	// ValidateContent works for v1.
 	loader := newTestLoader(nil)
 	s, err := CompileOptions{PreviewV1: true, AssertContent: true, Loader: loader.load}.Compile([]byte(`{"$schema":"https://json-schema.org/v1","items":{"contentMediaType":"application/json"}}`))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := s.AppendContentIssues(nil, []byte(`["{}","{"]`), 0); !slices.Equal(got, []ContentIssue{{"/1", Issue{"", "contentMediaType"}}}) {
+	if got := s.ValidateContent([]byte(`["{}","{"]`)); !slices.Equal(got, []ContentIssue{{"/1", "", "contentMediaType"}}) {
 		t.Errorf("content issues %v", got)
 	}
 }

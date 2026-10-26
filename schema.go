@@ -138,8 +138,8 @@ type CompileOptions struct {
 	//
 	// In draft 7, the content keywords are then assertions. From 2019-09,
 	// the specification keeps their result apart from the instance result:
-	// they never change CheckJSON, ValidateJSON, or AppendIssues, and
-	// Schema.AppendContentIssues gives their result. See docs/json-schema.md.
+	// they never change IsValid, Validate, or ValidateAll, and
+	// Schema.ValidateContent gives their result. See docs/json-schema.md.
 	AssertContent bool
 
 	// Loader returns the schema document at uri, an absolute URI without a
@@ -198,36 +198,28 @@ func (o CompileOptions) Compile(schemaJSON []byte) (*Schema, error) {
 	return c.compile(schemaJSON)
 }
 
-// CheckJSON reports whether body is strict JSON and satisfies the schema.
-func (s *Schema) CheckJSON(body []byte) bool {
+// IsValid reports whether body is strict JSON and satisfies the schema.
+func (s *Schema) IsValid(body []byte) bool {
 	r := jsonResult{limit: 1, check: true}
 	s.evaluate(body, &r)
 	return !r.failed
 }
 
-// ValidateJSON returns the first Issue, or nil. Syntax errors take precedence
+// Validate returns the first Issue, or nil. Syntax errors take precedence
 // over schema issues, including syntax errors after the first failed assertion.
-func (s *Schema) ValidateJSON(body []byte) error {
-	issues := s.AppendIssues(nil, body, 1)
-	if len(issues) > 0 {
-		return issues[0]
+func (s *Schema) Validate(body []byte) error {
+	r := jsonResult{limit: 1}
+	s.evaluate(body, &r)
+	if len(r.issues) > 0 {
+		return r.issues[0]
 	}
 	return nil
 }
 
-// ValidateAllJSON returns every issue for body in validation order.
-func (s *Schema) ValidateAllJSON(body []byte) []Issue {
-	return s.AppendIssues(nil, body, 0)
-}
-
-// AppendIssues appends at most limit new issues, preserving dst. Zero means
-// unlimited; a negative limit returns dst without reading body. Paths are JSON
-// Pointers. Rules are schema keywords, "false", "json", or "schema".
-func (s *Schema) AppendIssues(dst []Issue, body []byte, limit int) []Issue {
-	if limit < 0 {
-		return dst
-	}
-	r := jsonResult{issues: dst, start: len(dst), limit: limit}
+// ValidateAll returns every issue for body in validation order, or nil. Paths
+// are JSON Pointers. Rules are schema keywords, "false", "json", or "schema".
+func (s *Schema) ValidateAll(body []byte) []Issue {
+	var r jsonResult
 	s.evaluate(body, &r)
 	return r.issues
 }

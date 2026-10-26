@@ -68,45 +68,43 @@ func BenchmarkJSONSchema(b *testing.B) {
 				}
 			}
 			for _, engine := range []string{"Streaming", "TreeReference"} {
-				for _, mode := range []string{"Check", "Validate", "AppendIssues"} {
+				for _, mode := range []string{"IsValid", "Validate", "ValidateAll"} {
 					b.Run(w.Name+"/"+status+"/"+engine+"/"+mode, func(b *testing.B) {
 						b.ReportAllocs()
-						dst := make([]Issue, 0, 16)
 						i := 0
 						for b.Loop() {
 							body := inputs[i&15]
 							if engine == "Streaming" {
 								switch mode {
-								case "Check":
-									schemaSinkBool = s.CheckJSON(body)
+								case "IsValid":
+									schemaSinkBool = s.IsValid(body)
 								case "Validate":
-									schemaSinkError = s.ValidateJSON(body)
-								case "AppendIssues":
-									dst = s.AppendIssues(dst[:0], body, 16)
+									schemaSinkError = s.Validate(body)
+								case "ValidateAll":
+									schemaSinkIssues = s.ValidateAll(body)
 								}
 							} else {
-								r := jsonResult{issues: dst[:0], limit: 16}
-								if mode == "Check" {
+								var r jsonResult
+								if mode == "IsValid" {
 									r.check, r.limit = true, 1
 								} else if mode == "Validate" {
 									r.limit = 1
 								}
 								evaluateReference(s, body, &r)
 								switch mode {
-								case "Check":
+								case "IsValid":
 									schemaSinkBool = !r.failed
 								case "Validate":
 									schemaSinkError = nil
 									if len(r.issues) > 0 {
 										schemaSinkError = r.issues[0]
 									}
-								case "AppendIssues":
-									dst = r.issues
+								case "ValidateAll":
+									schemaSinkIssues = r.issues
 								}
 							}
 							i++
 						}
-						schemaSinkIssues = dst
 					})
 				}
 			}

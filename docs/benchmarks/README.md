@@ -14,9 +14,11 @@ The [speed comparison](speed.md) of 26 October 2026 measures complete requests: 
 
 ![Struct validation: time per valid JSON request by fixture](../images/validator-speed.svg)
 
-A separate eight-field integer fixture measured generated `Check` at 2.365 ns/op with zero allocations for valid input. That is validation alone. The measured optimization did not establish a gain for diagnostics or complete JSON requests. See the [performance log](performance-log.md#september-2026).
+A separate eight-field integer fixture measured generated `Check`, now `IsValid`, at 2.365 ns/op with zero allocations for valid input. That is validation alone. The measured optimization did not establish a gain for diagnostics or complete JSON requests. See the [performance log](performance-log.md#september-2026).
 
 ## Reports
+
+The reports keep the method names of their run. Before 27 October 2026, `Check` and `CheckJSON` were the names of `IsValid`, and `ValidateJSON` and `ValidateAllJSON` were the names of the schema `Validate` and `ValidateAll`. `AppendIssues` filled a caller-owned slice up to a limit. It no longer exists.
 
 | Report | Coverage |
 |---|---|

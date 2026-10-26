@@ -72,7 +72,7 @@ func checkString(tb testing.TB, s *velo.Schema, value string) bool {
 	if err != nil {
 		tb.Fatal(err)
 	}
-	return s.CheckJSON(body)
+	return s.IsValid(body)
 }
 
 // TestIDNACorpus compares the hostname and idn-hostname formats with the

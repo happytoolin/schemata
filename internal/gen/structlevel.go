@@ -8,9 +8,9 @@ import (
 )
 
 // structMethod is the model method that holds struct-level rules. It is the
-// Velo form of a go-playground struct-level function. It appends issues with
-// paths relative to the model.
-const structMethod = "AppendStructIssues"
+// Velo form of a go-playground struct-level function. It returns issues with
+// paths relative to the model, or nil.
+const structMethod = "StructIssues"
 
 // structRules reports whether the struct type name declares struct-level
 // rules.
@@ -19,8 +19,8 @@ func (g *generator) structRules(name string) (bool, error) {
 	if !ok {
 		return false, nil
 	}
-	if len(m.params) != 1 || len(m.results) != 1 || !g.issueSlice(m.params[0], m.imports) || !g.issueSlice(m.results[0], m.imports) {
-		return false, fmt.Errorf("%s.%s needs the signature func(dst []velo.Issue) []velo.Issue", name, structMethod)
+	if len(m.params) != 0 || len(m.results) != 1 || !g.issueSlice(m.results[0], m.imports) {
+		return false, fmt.Errorf("%s.%s needs the signature func() []velo.Issue", name, structMethod)
 	}
 	return true, nil
 }
@@ -65,29 +65,32 @@ func (g *generator) issueSlice(t ast.Expr, imports []*ast.ImportSpec) bool {
 func (g *generator) callStructRules(expr string, path pointerPath) {
 	call := expr + "." + structMethod
 	prefix := `""`
-	if g.mode != "Check" {
+	if g.mode != "IsValid" {
 		prefix = g.pathExpression(path)
 	}
 	issues := fmt.Sprintf("veloStruct%d", g.serial)
 	g.serial++
+	// The method owns the slice that it returns, so the generated code
+	// copies each issue before it adds the path of the struct.
 	switch g.mode {
-	case "Check":
-		g.line("if len(%s(nil)) > 0 { return false }", call)
+	case "IsValid":
+		g.line("if len(%s()) > 0 { return false }", call)
 	case "Validate":
-		g.line("if %s := %s(nil); len(%s) > 0 {", issues, call, issues)
-		if prefix != `""` {
-			g.line("%s[0].Path = %s + %s[0].Path", issues, prefix, issues)
-		}
-		g.line("return %s[0]", issues)
-		g.line("}")
-	case "AppendIssues":
+		g.line("if %s := %s(); len(%s) > 0 {", issues, call, issues)
 		if prefix == `""` {
-			g.line("dst = %s(dst)", call)
+			g.line("return %s[0]", issues)
 		} else {
-			g.line("%s := len(dst)", issues)
-			g.line("dst = %s(dst)", call)
-			g.line("for veloI := %s; veloI < len(dst); veloI++ { dst[veloI].Path = %s + dst[veloI].Path }", issues, prefix)
+			g.line("return velo.Issue{Path: %s + %s[0].Path, Rule: %s[0].Rule}", prefix, issues, issues)
 		}
-		g.line("if limit > 0 && len(dst)-start >= limit { return dst[:start+limit] }")
+		g.line("}")
+	case "ValidateAll":
+		if prefix == `""` {
+			g.line("dst = append(dst, %s()...)", call)
+		} else {
+			g.line("for _, %s := range %s() {", issues, call)
+			g.line("%s.Path = %s + %s.Path", issues, prefix, issues)
+			g.line("dst = append(dst, %s)", issues)
+			g.line("}")
+		}
 	}
 }

@@ -113,10 +113,10 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 	g.serial++
 	valueKind := kind(t.Value)
 	skipValue := keyOnly && (scalarKind(valueKind) || collectionKind(valueKind) || valueKind == "any") && !g.typeRulesInside(t.Value)
-	entries := g.mode != "Check" && !skipValue && g.smallMapValue(t.Value)
-	if g.mode == "Check" && !skipValue {
+	entries := g.mode != "IsValid" && !skipValue && g.smallMapValue(t.Value)
+	if g.mode == "IsValid" && !skipValue {
 		g.line("for %s, %s := range %s {", key, value, expr)
-	} else if g.mode == "Check" {
+	} else if g.mode == "IsValid" {
 		g.line("for %s := range %s {", key, expr)
 	} else if entries {
 		iterator := "OrderedMapEntries"
@@ -130,7 +130,7 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 	}
 	g.line("_ = %s", key)
 	nextPath := path
-	if g.mode != "Check" {
+	if g.mode != "IsValid" {
 		part := key
 		switch kind(t.Key) {
 		case "string":
@@ -146,7 +146,7 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 			part = "strconv.FormatInt(int64(" + key + "), 10)"
 		}
 		nextPath = path.keyed(part)
-		if g.mode == "AppendIssues" && hasChecksBeforeDive(keys) && hasChecksBeforeDive(values) {
+		if g.mode == "ValidateAll" && hasChecksBeforeDive(keys) && hasChecksBeforeDive(values) {
 			nextPath.cache = cache
 			g.line("var %s string", nextPath.cache)
 		}
@@ -158,7 +158,7 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 		g.line("}")
 		return nil
 	}
-	if g.mode != "Check" && !entries {
+	if g.mode != "IsValid" && !entries {
 		g.line("%s := %s[%s]", value, expr, key)
 	}
 	g.line("_ = %s", value)

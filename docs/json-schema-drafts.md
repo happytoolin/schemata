@@ -59,7 +59,7 @@ v1 has the 2020-12 keywords, with these differences:
 | `$id`, `$ref` | IRI references. Velo changes a non-ASCII character to its percent-encoded UTF-8 form. `$id` cannot have a fragment, also not an empty one. |
 | `$schema` | It cannot have a fragment, also not an empty one. It is allowed only at the root of a resource. |
 | `minContains`, `maxContains` | They change the `contains` result. A count outside the range reports `contains` one time, at the array path. |
-| `contentEncoding`, `contentMediaType`, `contentSchema` | Annotations. With `AssertContent`, `AppendContentIssues` gives their result, as for 2019-09 and 2020-12. |
+| `contentEncoding`, `contentMediaType`, `contentSchema` | Annotations. With `AssertContent`, `ValidateContent` gives their result, as for 2019-09 and 2020-12. |
 
 Velo embeds the v1 meta-schema. A reference to `https://json-schema.org/v1` or `https://json-schema.org/v1/2026` works without a Loader. Both URIs identify the same meta-schema, because `https://json-schema.org/v1` identifies the latest release of v1. A custom meta-schema can use the v1 dialect.
 
@@ -102,7 +102,7 @@ Draft 7 has no vocabularies. All of its keywords apply, and `$vocabulary` is an 
 | `dependencies` | An array of property names works as `dependentRequired`, with the rule `dependencies`. A schema works as `dependentSchemas`. |
 | `items`, `additionalItems` | They work as in 2019-09. |
 | `enum` | A nonempty array of unique values, as the draft 7 meta-schema requires. Another value causes a compile error. |
-| `contentMediaType`, `contentEncoding` | Annotations. Draft 7 lets an implementation assert them, so with `AssertContent`, Velo asserts them. A failure reports the keyword as its rule. The checks are those of [Content results](json-schema.md#content-results). `AppendContentIssues` gives no issues for them. |
+| `contentMediaType`, `contentEncoding` | Annotations. Draft 7 lets an implementation assert them, so with `AssertContent`, Velo asserts them. A failure reports the keyword as its rule. The checks are those of [Content results](json-schema.md#content-results). `ValidateContent` gives no issues for them. |
 | `format` | 17 format names: `date-time`, `date`, `time`, `email`, `idn-email`, `hostname`, `idn-hostname`, `ipv4`, `ipv6`, `uri`, `uri-reference`, `iri`, `iri-reference`, `uri-template`, `json-pointer`, `relative-json-pointer`, and `regex`. `duration` and `uuid` are unknown format names. |
 | `$defs`, `$anchor`, `$dynamicRef`, `$dynamicAnchor`, `$recursiveRef`, `$recursiveAnchor`, `$vocabulary`, `prefixItems`, `dependentRequired`, `dependentSchemas`, `unevaluatedItems`, `unevaluatedProperties`, `minContains`, `maxContains`, `contentSchema`, `deprecated` | Unknown keywords. They cause a compile error, unless `IgnoreUnknown` is true. |
 

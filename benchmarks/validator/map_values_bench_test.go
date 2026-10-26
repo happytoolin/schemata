@@ -7,12 +7,11 @@ import (
 
 	"github.com/happytoolin/velo"
 	"github.com/happytoolin/velo/benchmarks/validator/mapvalue"
-	"github.com/happytoolin/velo/benchmarks/validator/upstream"
 )
 
 func mapValueModels(size int, invalid bool) []struct {
 	name  string
-	model upstream.Model
+	model velo.Validator
 } {
 	small := &mapvalue.SmallMap{Values: make(map[string]mapvalue.SmallValue, size)}
 	boundary := &mapvalue.BoundaryMap{Values: make(map[string]mapvalue.BoundaryValue, size)}
@@ -30,7 +29,7 @@ func mapValueModels(size int, invalid bool) []struct {
 	}
 	return []struct {
 		name  string
-		model upstream.Model
+		model velo.Validator
 	}{{"small", small}, {"boundary", boundary}, {"large", large}, {"large_key_rule", keys}}
 }
 
@@ -67,11 +66,11 @@ func BenchmarkMapValueCopies(b *testing.B) {
 						for b.Loop() {
 							switch mode {
 							case "Check":
-								upstreamBool = input.model.Check()
+								upstreamBool = input.model.IsValid()
 							case "Validate":
 								sinkError = input.model.Validate()
 							case "AllIssues":
-								dst = input.model.AppendIssues(dst[:0], 0)
+								dst = input.model.ValidateAll()
 							}
 						}
 						sinkIssues = dst

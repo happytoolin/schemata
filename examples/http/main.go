@@ -56,7 +56,7 @@ func signupHandler(schema *velo.Schema) http.Handler {
 		}
 
 		// Schema is shared; each request owns its body and issue slice.
-		issues := schema.AppendIssues(nil, body, 8)
+		issues := schema.ValidateAll(body)
 		if len(issues) == 0 {
 			w.WriteHeader(http.StatusNoContent)
 			return

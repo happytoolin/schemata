@@ -155,7 +155,7 @@ func TestCodeParity(t *testing.T) {
 		{Country: "LC", Origin: "9223372036854775808", Member: 40, Region: "AD-02", Currency: "XCG", CurrencyID: 0, Zip: "12345", Postcode: "123456"},
 		{Country: "GB", Postcode: "GIR 0AAx", Zip: "123456789"},
 	} {
-		if got, want := model.AppendIssues(nil, 0), playgroundIssues(nil, &model); !slices.Equal(got, want) {
+		if got, want := model.ValidateAll(), playgroundIssues(nil, &model); !slices.Equal(got, want) {
 			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
 		}
 	}
@@ -166,8 +166,8 @@ func TestCodeParity(t *testing.T) {
 func checkCodeIntegers(t *testing.T, n int64) {
 	t.Helper()
 	for tag, check := range map[string]func(uint64) bool{
-		"iso3166_1_alpha_numeric": velo.CountryNumber, "iso3166_1_alpha_numeric_eu": velo.EUCountryNumber,
-		"country_code": velo.CountryNumber, "eu_country_code": velo.EUCountryNumber, "iso4217_numeric": velo.CurrencyNumber,
+		"iso3166_1_alpha_numeric": velo.CountryNumericUint, "iso3166_1_alpha_numeric_eu": velo.EUCountryNumericUint,
+		"country_code": velo.CountryNumericUint, "eu_country_code": velo.EUCountryNumericUint, "iso4217_numeric": velo.CurrencyNumericUint,
 	} {
 		if got, want := n >= 0 && check(uint64(n)), validate.Var(n, tag) == nil; got != want {
 			t.Fatalf("%s int64 %d: velo=%t playground=%t", tag, n, got, want)

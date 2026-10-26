@@ -31,24 +31,12 @@ import (
     "testing"
     "github.com/happytoolin/velo"
 )
-type validator interface {
-    Check() bool
-    Validate() error
-    AppendIssues([]velo.Issue, int) []velo.Issue
-}
-func assert(t *testing.T, v validator, want []velo.Issue) {
+func assert(t *testing.T, v velo.Validator, want []velo.Issue) {
     t.Helper()
-    if v.Check() != (len(want)==0) { t.Fatalf("%T: wrong Check result for %+v",v,v) }
+    if v.IsValid() != (len(want)==0) { t.Fatalf("%T: wrong IsValid result for %+v",v,v) }
     first:=v.Validate()
     if len(want)==0 && first!=nil || len(want)>0 && first!=want[0] { t.Fatalf("first: %v; want %v",first,want) }
-    prefix:=velo.Issue{Path:"/existing",Rule:"existing"}
-    for _, limit:=range []int{-1,0,1,2,20} {
-        n:=len(want)
-        if limit<0 { n=0 } else if limit>0 { n=min(n,limit) }
-        got:=v.AppendIssues([]velo.Issue{prefix},limit)
-        expected:=append([]velo.Issue{prefix},want[:n]...)
-        if !slices.Equal(got,expected) { t.Fatalf("%T limit %d: %v; want %v",v,limit,got,expected) }
-    }
+    if got:=v.ValidateAll(); !slices.Equal(got,want) || (got==nil)!=(len(want)==0) { t.Fatalf("%T: %v; want %v",v,got,want) }
 }
 func bounds(n,lo,hi int64) []velo.Issue {
     if n<lo { return []velo.Issue{{Path:"/N",Rule:"min"}} }

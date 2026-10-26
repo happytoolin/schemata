@@ -44,7 +44,7 @@ func BenchmarkDecodeOrder(b *testing.B) {
 	if err := generated.DecodeJSON(raw); err != nil || *generated != *baseline {
 		b.Fatal("reordered decode mismatch", err)
 	}
-	if !slices.Equal(generated.AppendIssues(nil, 0), playgroundIssues(nil, generated)) {
+	if !slices.Equal(generated.ValidateAll(), playgroundIssues(nil, generated)) {
 		b.Fatal("reordered issues mismatch")
 	}
 	for _, engine := range []string{"VeloStandard", "VeloGenerated", "GoPlayground"} {
@@ -63,7 +63,7 @@ func BenchmarkDecodeOrder(b *testing.B) {
 				if engine == "GoPlayground" {
 					dst = playgroundIssues(dst[:0], value)
 				} else {
-					dst = value.AppendIssues(dst[:0], 0)
+					dst = value.ValidateAll()
 				}
 			}
 			sinkIssues = dst

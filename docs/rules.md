@@ -108,11 +108,11 @@ String matching rules are case-sensitive, except `eq_ignore_case` and `ne_ignore
 
 String matching arguments must be nonempty tag text. As in go-playground, write a comma as `0x2C` and a pipe as `0x7C` in an argument. Velo decodes these escapes in every argument and in each `oneof`, `noneof`, `oneofci`, and `noneofci` alternative.
 
-See the [rule examples](../examples/rules) for models that use these tags. Similar names do not imply full compatibility with go-playground/validator. For example, Velo's `required` rejects empty slices, and `AppendIssues` reports every failed rule on a field. See the [fixed contract differences](benchmarks/upstream-matrix.md#fixed-contract-differences).
+See the [rule examples](../examples/rules) for models that use these tags. Similar names do not imply full compatibility with go-playground/validator. For example, Velo's `required` rejects empty slices, and `ValidateAll` reports every failed rule on a field. See the [fixed contract differences](benchmarks/upstream-matrix.md#fixed-contract-differences).
 
 ## Method rules
 
-`validateFn` runs your own method inside `Check`, `Validate`, `ValidateAll`, and `AppendIssues`. Velo's speed and allocation figures cover only Velo's code, not your method. Generation fails when the method is missing, when its signature differs, or when the field type has no declared name. It also fails when the method is one that Velo generates for a selected model, such as `Validate`, because that call would only repeat the model's own rules. Name another method in that case, such as `validateFn=Valid`.
+`validateFn` runs your own method inside `IsValid`, `Validate`, and `ValidateAll`. Velo's speed and allocation figures cover only Velo's code, not your method. Generation fails when the method is missing, when its signature differs, or when the field type has no declared name. It also fails when the method is one that Velo generates for a selected model, such as `Validate`, because that call would only repeat the model's own rules. Name another method in that case, such as `validateFn=Valid`.
 
 ## Function rules
 
@@ -132,28 +132,28 @@ type Account struct {
 - A failed function on a struct or a struct pointer skips the fields of that struct, as in go-playground. The generated code calls the function once for each check of the value.
 - A [`VeloTag` method](#type-rules) can hold `func` rules, so that each value of its type calls the function.
 - The function must be in the package of the generated code, because the generated code imports no model package. Generation fails for a `func` rule in a model or a `VeloTag` method of an imported package.
-- The function gets only the value. A go-playground validator that reads the field name, the tag, the parent struct, or a context has no Velo form. Use an [`AppendStructIssues` method](#struct-level-rules) for a rule across fields.
+- The function gets only the value. A go-playground validator that reads the field name, the tag, the parent struct, or a context has no Velo form. Use a [`StructIssues` method](#struct-level-rules) for a rule across fields.
 
 Velo's speed and allocation figures cover only Velo's code, not your function. The [type examples](../examples/rules/types.go) show function rules.
 
 ## Struct-level rules
 
-A struct can check rules across its fields in an `AppendStructIssues` method. It is the Velo form of go-playground's `RegisterStructValidation`:
+A struct can check rules across its fields in a `StructIssues` method. It is the Velo form of go-playground's `RegisterStructValidation`:
 
 ```go
-func (b Booking) AppendStructIssues(dst []velo.Issue) []velo.Issue {
+func (b Booking) StructIssues() []velo.Issue {
 	if b.Guests != guestsInRooms(b.Rooms) {
-		dst = append(dst, velo.Issue{Path: "/guests", Rule: "booking_guests"})
+		return []velo.Issue{{Path: "/guests", Rule: "booking_guests"}}
 	}
-	return dst
+	return nil
 }
 ```
 
-- `Check`, `Validate`, `ValidateAll`, and `AppendIssues` call the method after the field rules of the struct, as go-playground does. This applies to the selected model and to every nested struct of that type that Velo visits.
+- `IsValid`, `Validate`, and `ValidateAll` call the method after the field rules of the struct, as go-playground does. This applies to the selected model and to every nested struct of that type that Velo visits.
 - Write each issue path relative to the struct, such as `/guests`. The generated code adds the path of the struct, so a room at index 1 reports `/rooms/1/guests`. An empty path reports the struct itself.
-- Append to `dst` and return the result. Do not change the issues that `dst` already holds. `Check` and `Validate` pass a nil `dst`, so the method allocates only when it reports an issue. `AppendIssues` cuts the result to its limit.
+- Return the issues in order, or nil when the struct passes. A nil result does not allocate, so `IsValid` stays free of allocations for valid input. `Validate` uses the first issue.
 - `structonly` skips the field rules of a nested struct but still calls the method. `nostructlevel` skips both. A slice, array, or map of the type needs `dive`, as for a struct with field rules.
-- The method can have a value or a pointer receiver. Another signature than `func(dst []velo.Issue) []velo.Issue` fails generation. The method also selects its struct when no field has a `velo` tag.
+- The method can have a value or a pointer receiver. Another signature than `func() []velo.Issue` fails generation. The method also selects its struct when no field has a `velo` tag.
 
 Velo's speed and allocation figures cover only Velo's code, not your method. go-playground's `RegisterStructValidationMapRules` has no Velo form: write those rules in the field tags. The [struct-level example](../examples/rules/structlevel.go) shows nested structs, `structonly`, and `nostructlevel`.
 
@@ -220,7 +220,7 @@ type Account struct {
 - The rules of the field come first, then the rules of the type. An omission rule of the field, such as `omitnil`, also skips the rules of the type, and `velo:"-"` skips both. For a slice, array, or map type, the rules of the type come before `dive`.
 - The method holds only value rules. `required`, `isdefault`, the omission rules, the conditional rules, `dive`, `keys`, `endkeys`, `structonly`, `nostructlevel`, and the rules that read another field, such as `eqfield`, apply to a field, so they fail generation there.
 - A rule in both the field tag and the method, such as `min`, fails generation. A rule that does not apply to the type, such as `alpha` on a `bool` type, fails generation for each field of the type.
-- Only a named type that is not a struct can have the method. A struct gives its rules in its field tags and in an `AppendStructIssues` method. A [valuer type](#valuer-types) cannot have the method.
+- Only a named type that is not a struct can have the method. A struct gives its rules in its field tags and in a `StructIssues` method. A [valuer type](#valuer-types) cannot have the method.
 - A slice, array, or map of the type needs `dive`, so the rules are not skipped silently. Without it, generation fails. This applies to map keys and map values of the type. After `dive`, keys and values have the rules of their types, also when the tag has rules for only one of them.
 - The rules stay with the type in each package that uses it. `type Admin Handle` has no rules until it declares its own method, because a Go named type gets no methods from its underlying type.
 - A failed rule of a type reports its own name, such as `min`. go-playground's `RegisterAlias` has no Velo form.
@@ -241,7 +241,7 @@ For example, `velo:"min=1,max=8,unique,dive,oneof=go|api|simd"` checks the slice
 
 Pointers to slices, arrays, and maps follow the scalar pointer rules. A nil pointer skips the value rules and `dive`, and `required` checks only that the pointer is non-nil. Other rules check the value that the pointer points to. For example, a `*[]string` with `velo:"required,min=1,dive,max=3"` rejects nil and `&[]string{}`, and checks each element of a non-empty slice.
 
-A model can refer to its own type, directly or through other types, with a pointer, a slice, an array, or a map. The generator writes one helper function for each recursive type and method. For example, `type Node struct { Name string; Children []Node }` checks every level of the tree. `Validate` and `AppendIssues` build the issue path prefix for each nested level, so they allocate once for each nested value. `Check` does not allocate. A recursive type from another package causes a generation error.
+A model can refer to its own type, directly or through other types, with a pointer, a slice, an array, or a map. The generator writes one helper function for each recursive type and method. For example, `type Node struct { Name string; Children []Node }` checks every level of the tree. `Validate` and `ValidateAll` build the issue path prefix for each nested level, so they allocate once for each nested value. `IsValid` does not allocate. A recursive type from another package causes a generation error.
 
 ## Embedded structs
 
@@ -270,7 +270,7 @@ Map keys can be strings, signed or unsigned integers of any size, `time.Duration
 
 For example, `velo:"min=1,dive,keys,min=1,endkeys,required"` checks the map length, then checks each key and value. `keys` must directly follow `dive` and must have a matching `endkeys`. With only key rules, struct values and non-nil struct pointers still use their own tags. Slice, array, and map values need their own `dive` to visit their contents.
 
-`Validate` and `AppendIssues` visit keys in ascending order. Strings use Go string order. Integers and durations use numeric order. Boolean keys visit `false` before `true`. Key checks come before value checks for each entry. `Check` can use unsorted iteration because it returns only acceptance. Keys form JSON Pointer segments; `/` and `~` become `~1` and `~0`. A key error and a value error can share the same path. The methods do not change the map.
+`Validate` and `ValidateAll` visit keys in ascending order. Strings use Go string order. Integers and durations use numeric order. Boolean keys visit `false` before `true`. Key checks come before value checks for each entry. `IsValid` can use unsorted iteration because it returns only acceptance. Keys form JSON Pointer segments; `/` and `~` become `~1` and `~0`. A key error and a value error can share the same path. The methods do not change the map.
 
 Map index paths, unsupported key types, and `unique=Field` on maps are not supported. The [map examples](../examples/rules/maps.go) show nested traversal and scalar-pointer uniqueness.
 
@@ -294,10 +294,10 @@ Generation fails for unsupported field types, rules, or invalid bounds. The foll
 - Named types over pointers, functions, channels, or interfaces.
 - Pointers to pointers or to `any`.
 - Recursive types from another package.
-- Custom callbacks other than `validateFn`, `func`, `AppendStructIssues`, and valuer types, rule registration, and regex tags.
+- Custom callbacks other than `validateFn`, `func`, `StructIssues`, and valuer types, rule registration, and regex tags.
 - Checks of a part of a struct, such as go-playground's `StructPartial`, `StructExcept`, and `StructFiltered`. Declare a model with only the fields to check.
 - JSON `inline`, `unknown`, and quoted-name tags.
 - Dot-imported models.
 
-Selected models must not already define `Check`, `Validate`, `ValidateAll`, `AppendIssues`, or `DecodeJSON` methods. Unsupported assertions are never silently skipped.
+Selected models must not already define `IsValid`, `Validate`, `ValidateAll`, or `DecodeJSON` methods or fields. Unsupported assertions are never silently skipped.
 

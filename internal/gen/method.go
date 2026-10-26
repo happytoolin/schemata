@@ -12,7 +12,7 @@ import (
 )
 
 // generatedMethods are the methods that Velo generates for a selected struct.
-var generatedMethods = []string{"Check", "Validate", "ValidateAll", "AppendIssues", "DecodeJSON"}
+var generatedMethods = []string{"IsValid", "Validate", "ValidateAll", "DecodeJSON"}
 
 // validateFn calls a method of the value without arguments, as go-playground
 // does. A bool result passes when true, and an error result passes when nil.

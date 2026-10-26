@@ -175,7 +175,7 @@ func FuzzUpstreamMaps(f *testing.F) {
 		if mask&128 != 0 {
 			unique.Pointers[3] = nil
 		}
-		for _, model := range []upstream.Model{entries, structs, conditional, unique} {
+		for _, model := range []velo.Validator{entries, structs, conditional, unique} {
 			c := upstream.Case{Struct: true, Maps: true, RequiredStruct: true, Value: model, Model: model}
 			got, peer := verifyModes(t, model), upstreamIssues(nil, c)
 			if !slices.Equal(got, peer) {

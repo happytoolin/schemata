@@ -57,7 +57,7 @@ The compiler accepts these annotations: `$comment`, `title`, `description`, `def
 
 By default, `format` is an annotation, as in the default 2020-12 format-annotation vocabulary. **`Compile` does not check the value against the format.** For example, `{"format": "email"}` accepts `"not an email"`. To check formats, use `velo.CompileOptions{AssertFormat: true}.Compile`. See [Format assertion](#format-assertion). The name must be one of the 19 formats that the specification defines, such as `date-time`, `email`, `ipv4`, `uri`, or `uuid`. Another name, such as a misspelling or a custom format, causes a compile error, unless `IgnoreUnknown` is true. See [Unknown keywords](#unknown-keywords).
 
-`contentEncoding` and `contentMediaType` must be strings. `contentSchema` must be a supported schema. By default, Velo does not decode the content or apply `contentSchema`. To check the content, use `velo.CompileOptions{AssertContent: true}.Compile` and `AppendContentIssues`. The content result stays apart from the instance result. See [Content results](#content-results).
+`contentEncoding` and `contentMediaType` must be strings. `contentSchema` must be a supported schema. By default, Velo does not decode the content or apply `contentSchema`. To check the content, use `velo.CompileOptions{AssertContent: true}.Compile` and `ValidateContent`. The content result stays apart from the instance result. See [Content results](#content-results).
 
 **By default, every other keyword causes a compile error**, including unknown extension names and misspelled keywords. In a 2020-12 document, this includes the 2019-09 keywords `$recursiveRef`, `$recursiveAnchor`, and `additionalItems`. There are two exceptions: `IgnoreUnknown` ignores unknown keywords, and a custom meta-schema can leave out the vocabulary of a keyword. See [Unknown keywords](#unknown-keywords) and [Meta-schemas and vocabularies](#meta-schemas-and-vocabularies). Unsupported assertions are rejected even below `items` or an optional property.
 
@@ -270,13 +270,13 @@ Velo computes the RFC 5892 derived property for Unicode 17.0.0. `benchmarks/sche
 ```go
 schema, err := velo.CompileOptions{AssertContent: true}.Compile(schemaJSON)
 // ...
-contentIssues := schema.AppendContentIssues(nil, body, 0)
+contentIssues := schema.ValidateContent(body)
 ```
 
 The specification says that the content keywords are not assertions: a string-encoded document that is not valid "MUST NOT cause the containing instance to be considered invalid". A validator can check the content on request, but it "MUST provide the validation result of each string-encoded document separately from the enclosing document". Velo follows both rules:
 
-- The content keywords never change the result of `CheckJSON`, `ValidateJSON`, `ValidateAllJSON`, or `AppendIssues`, also with `AssertContent`.
-- With `AssertContent`, `AppendContentIssues` gives the content result. Without it, `AppendContentIssues` gives no issues.
+- The content keywords never change the result of `IsValid`, `Validate`, or `ValidateAll`, also with `AssertContent`.
+- With `AssertContent`, `ValidateContent` gives the content result. Without it, `ValidateContent` returns nil.
 
 Velo checks each string in this order. A value that is not a string has no content. A failure stops the next content keywords.
 
@@ -286,31 +286,32 @@ Velo checks each string in this order. A value that is not a string has no conte
 
 Without `contentEncoding`, the content is the string itself. Without a checked `contentMediaType`, `contentSchema` has no effect, as the specification says.
 
-Each `velo.ContentIssue` has the path of the string in the body and one issue:
+Each `velo.ContentIssue` has the path of the string in the body, the path in the content, and the rule:
 
 ```go
 type ContentIssue struct {
-    Path  string `json:"path"`  // JSON Pointer to the string in the body.
-    Issue Issue  `json:"issue"` // The failure. Its path points into the content.
+    Path        string `json:"path"`        // JSON Pointer to the string in the body.
+    ContentPath string `json:"contentPath"` // JSON Pointer into the content.
+    Rule        string `json:"rule"`        // The failure.
 }
 ```
 
-For example, take the schema `{"properties": {"p": {"contentMediaType": "application/json", "contentSchema": {"properties": {"a": {"type": "integer"}}}}}}`. The body `{"p": "{\"a\": \"x\"}"}` is valid, and `AppendContentIssues` gives `{Path: "/p", Issue: {Path: "/a", Rule: "type"}}`.
+For example, take the schema `{"properties": {"p": {"contentMediaType": "application/json", "contentSchema": {"properties": {"a": {"type": "integer"}}}}}}`. The body `{"p": "{\"a\": \"x\"}"}` is valid, and `ValidateContent` gives `{Path: "/p", ContentPath: "/a", Rule: "type"}`.
 
 The content keywords are annotations, and the specification says to check the content with the annotations of a complete validation. So Velo checks a string only when the schema with the content keywords passes, and each schema that applies it passes:
 
-- A body that fails the schema, or that is not JSON, has no content issues. Use `AppendIssues` for its issues.
+- A body that fails the schema, or that is not JSON, has no content issues. Use `ValidateAll` for its issues.
 - An `anyOf` or `oneOf` schema adds its content keywords only when it passes. Velo tests each of these schemas, also after one passes.
 - `if` adds its content keywords when it passes, together with `then`. Otherwise, `else` adds its content keywords.
 - A `not` schema keeps no annotations, so its content keywords have no effect.
 - `propertyNames` applies to names, which have no path of their own, so its content keywords have no effect.
 - Velo does not check the string-encoded documents in a content. For example, a `contentSchema` of `{"$ref": "#"}` applies the schema to the content, but the content keywords of the schema are annotations there.
 
-Issues come in document order of the strings. For one string, the schemas come in validation order: the schema itself, then `$ref`, `allOf`, `if` with `then` or `else`, `dependentSchemas`, `anyOf`, and `oneOf`. When two schemas give the same issue for one string, the issue appears once. The `limit` argument works as for `AppendIssues`.
+Issues come in document order of the strings. For one string, the schemas come in validation order: the schema itself, then `$ref`, `allOf`, `if` with `then` or `else`, `dependentSchemas`, `anyOf`, and `oneOf`. When two schemas give the same issue for one string, the issue appears once.
 
 A pattern match can reach the step or memory limit of the [backtracking engine](#backtracking-engine). When such a match decides whether a schema with content keywords applies, Velo cannot tell whether the keywords apply. The result then has rule `patternLimit` at the path of the value. In `contentSchema`, a match that reaches a limit gives the result that [Backtracking engine](#backtracking-engine) describes.
 
-`AppendContentIssues` checks the body first, and then reads it again for the content. Velo reads only the parts of the body where a schema with content keywords can apply. The other methods do not read the content, so they do not get slower.
+`ValidateContent` checks the body first, and then reads it again for the content. Velo reads only the parts of the body where a schema with content keywords can apply. The other methods do not read the content, so they do not get slower.
 
 The names are case-insensitive, as in MIME. Velo checks only `base64` and `application/json`. Another encoding or media type causes a compile error, unless `IgnoreUnknown` is true. For example, `application/json; charset=utf-8` causes an error. With `IgnoreUnknown`, an unknown name is an annotation.
 
@@ -402,13 +403,13 @@ The standard `encoding/json/jsontext` parser checks syntax, duplicate decoded me
 
 Numbers never pass through `float64`. Velo compares normalized decimal digits and exponents. `18`, `18.0`, and `1.8e1` are the same integer. `9007199254740993` stays distinct from `9007199254740992`. Large exponents use `math/big.Int` for the exponent alone; Velo does not allocate a power of ten. `multipleOf` computes a remainder on the digits with modular powers of ten. Negative zero equals zero. Number precision and exponent magnitude have no fixed numeric limit.
 
-The parser allows at most 10,000 nested containers. Compilation allows 256 nested subschemas below the root. There is no byte-size limit in this API. Callers must bound request and schema sizes at their input boundary. Memory and CPU use still grow with input size; an issue limit is not an input-work limit.
+The parser allows at most 10,000 nested containers. Compilation allows 256 nested subschemas below the root. There is no byte-size limit in this API. Callers must bound request and schema sizes at their input boundary. Memory and CPU use still grow with input size.
 
 ## Issues and order
 
-`ValidateJSON` returns a `velo.Issue` or nil. `AppendIssues` preserves existing entries. Its limit counts only new issues; zero means unlimited and a negative value returns the destination unchanged without reading the body. All modes have the same acceptance and first-error order.
+`Validate` returns a `velo.Issue` or nil. `ValidateAll` returns every issue, or nil. All modes have the same acceptance and first-error order.
 
-Paths are JSON Pointers. Rules use the schema keyword, such as `type`, `minimum`, or `required`. A boolean false schema uses `false`. A value whose result depends on a pattern match that reaches the step or memory limit gets `patternLimit`. See [Backtracking engine](#backtracking-engine). Syntax errors produce one `json` issue at the parser's path and replace this call's schema issues. Existing caller entries remain. Issues contain no rejected values and remain valid after later calls.
+Paths are JSON Pointers. Rules use the schema keyword, such as `type`, `minimum`, or `required`. A boolean false schema uses `false`. A value whose result depends on a pattern match that reaches the step or memory limit gets `patternLimit`. See [Backtracking engine](#backtracking-engine). Syntax errors produce one `json` issue at the parser's path and replace this call's schema issues. Issues contain no rejected values and remain valid after later calls.
 
 The traversal order is fixed:
 
@@ -423,7 +424,7 @@ The traversal order is fixed:
 9. Check `anyOf`, then `not`, then `oneOf`. Each reports one issue with its keyword at the value path: `anyOf` when no schema passes, `not` when its schema passes, and `oneOf` when the number of passing schemas is not one. Their schemas add no issues of their own.
 10. Apply `unevaluatedProperties` to each unevaluated member in input order, or `unevaluatedItems` to each unevaluated item in index order. A `false` schema reports its keyword at the member or item path. Other schemas add their issues unchanged.
 
-The other drafts use the same order. See [Other JSON Schema drafts](json-schema-drafts.md#issue-order). A type failure in step 1 also stops steps 2 to 10 for that schema. All failed applicable bounds can produce issues. Reordering object members can change which issue comes first. Reordering schema keyword members cannot. Once an issue limit is reached, further schema diagnostics stop, but syntax checking continues.
+The other drafts use the same order. See [Other JSON Schema drafts](json-schema-drafts.md#issue-order). A type failure in step 1 also stops steps 2 to 10 for that schema. All failed applicable bounds can produce issues. Reordering object members can change which issue comes first. Reordering schema keyword members cannot. After `Validate` finds its first issue, further schema diagnostics stop, but syntax checking continues.
 
 See the [API tests and example](../schema_test.go) and the [request corpus](../testdata/schema-requests.json). The [consumer comparison](benchmarks/consumer-validation.md) measures schema validation against two other libraries.
 

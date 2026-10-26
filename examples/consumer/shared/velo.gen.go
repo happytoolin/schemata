@@ -6,8 +6,8 @@ import "strings"
 import veloJSON "encoding/json/v2"
 import "unicode/utf8"
 
-// Check reports whether every rule passes.
-func (v *Address) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Address) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -58,57 +58,29 @@ func (v *Address) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Address) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Address) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	veloLength6 := velo.RuneLength(v.Street)
 	if !(veloLength6 >= 0 && veloLength6 >= 1) {
 		dst = append(dst, velo.Issue{Path: "/street", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(veloLength6 >= 0 && veloLength6 <= 120) {
 		dst = append(dst, velo.Issue{Path: "/street", Rule: "max"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	veloLength7 := velo.RuneLength(v.City)
 	if !(veloLength7 >= 0 && veloLength7 >= 1) {
 		dst = append(dst, velo.Issue{Path: "/city", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(veloLength7 >= 0 && veloLength7 <= 80) {
 		dst = append(dst, velo.Issue{Path: "/city", Rule: "max"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	veloLength8 := velo.RuneLength(v.Country)
 	if !(veloLength8 >= 0 && veloLength8 == 2) {
 		dst = append(dst, velo.Issue{Path: "/country", Rule: "len"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }

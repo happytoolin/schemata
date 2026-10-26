@@ -75,9 +75,7 @@ func corpus(tb testing.TB) []workload {
 
 type native[T any] interface {
 	*T
-	Check() bool
-	Validate() error
-	AppendIssues([]velo.Issue, int) []velo.Issue
+	velo.Validator
 	DecodeJSON([]byte) error
 }
 
@@ -91,12 +89,12 @@ func compareCorpus[T any, P native[T]](t *testing.T, w workload) {
 		if err := decoded.DecodeJSON(body); err != nil || !reflect.DeepEqual(decoded, value) {
 			t.Fatalf("%s/%d: generated decode mismatch: %v", w.Name, i, err)
 		}
-		got := value.AppendIssues(nil, 0)
+		got := value.ValidateAll()
 		want := playgroundIssues(nil, value)
 		if !slices.Equal(got, want) {
 			t.Fatalf("%s/%d: velo=%v playground=%v", w.Name, i, got, want)
 		}
-		if value.Check() != (i == 0) || (value.Validate() == nil) != (i == 0) {
+		if value.IsValid() != (i == 0) || (value.Validate() == nil) != (i == 0) {
 			t.Fatal("mode acceptance", i)
 		}
 		if i > 0 && value.Validate() != got[0] {
@@ -134,7 +132,7 @@ func TestEmbeddedParity(t *testing.T) {
 		{Entity: rules.Entity{ID: "too-long-id", Version: 3}, Next: 3},
 		{Entity: rules.Entity{ID: "a1"}, Audit: &rules.Audit{}, Title: "t"},
 	} {
-		got := model.AppendIssues(nil, 0)
+		got := model.ValidateAll()
 		want := playgroundIssues(nil, &model)
 		for j := range want {
 			want[j].Path = embeddedSegments.Replace(want[j].Path)
@@ -151,7 +149,7 @@ func TestPrivateParity(t *testing.T) {
 		{Name: "a"},
 		{},
 	} {
-		if got, want := model.AppendIssues(nil, 0), issuesFrom(nil, privateValidate.Struct(&model)); !slices.Equal(got, want) {
+		if got, want := model.ValidateAll(), issuesFrom(nil, privateValidate.Struct(&model)); !slices.Equal(got, want) {
 			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
 		}
 	}
@@ -167,7 +165,7 @@ func TestTypeRuleParity(t *testing.T) {
 		{Owner: "ab", Backup: &backup, Members: []rules.Handle{"x", "abcd"}},
 		{Owner: "a-b-c", Members: []rules.Handle{"ab", "abc", "a-b"}},
 	} {
-		if got, want := model.AppendIssues(nil, 0), issuesFrom(nil, v.Struct(&model)); !slices.Equal(got, want) {
+		if got, want := model.ValidateAll(), issuesFrom(nil, v.Struct(&model)); !slices.Equal(got, want) {
 			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
 		}
 	}
@@ -197,7 +195,7 @@ func TestFuncRuleParity(t *testing.T) {
 		{Owner: "root", Spare: &rules.Crate{}, Note: &note, Tags: []string{"x", "admin"}},
 		{Crate: rules.Crate{Label: "fig"}, Spare: &rules.Crate{Label: "kiwi"}},
 	} {
-		if got, want := model.AppendIssues(nil, 0), issuesFrom(nil, v.Struct(&model)); !slices.Equal(got, want) {
+		if got, want := model.ValidateAll(), issuesFrom(nil, v.Struct(&model)); !slices.Equal(got, want) {
 			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
 		}
 	}
@@ -212,7 +210,7 @@ func TestStructLevelParity(t *testing.T) {
 		{Guests: 0, Backup: &rules.Room{Beds: 1, Guests: 2}},
 		{Guests: 1, Rooms: []rules.Room{{Beds: 2, Guests: 1}}, Draft: &rules.Room{}},
 	} {
-		if got, want := model.AppendIssues(nil, 0), issuesFrom(nil, v.Struct(&model)); !slices.Equal(got, want) {
+		if got, want := model.ValidateAll(), issuesFrom(nil, v.Struct(&model)); !slices.Equal(got, want) {
 			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
 		}
 	}
@@ -227,7 +225,7 @@ func TestValuerParity(t *testing.T) {
 		{Nickname: rules.Nickname{Text: "x"}, Aliases: []rules.Nickname{{Text: "y"}, {}}, Email: sql.NullString{String: "b"}},
 		{Aliases: []rules.Nickname{}, Email: sql.NullString{String: "a", Valid: true}, Phone: "1"},
 	} {
-		if got, want := model.AppendIssues(nil, 0), issuesFrom(nil, v.Struct(&model)); !slices.Equal(got, want) {
+		if got, want := model.ValidateAll(), issuesFrom(nil, v.Struct(&model)); !slices.Equal(got, want) {
 			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
 		}
 	}
@@ -240,7 +238,7 @@ func TestEnumParity(t *testing.T) {
 		{Status: 65535, Delta: 0, Level: 255, Color: "redd", Name: "admins"},
 		{Status: 404, Delta: -128, Level: 1, Color: "gReEn", Name: "AdMiN"},
 	} {
-		if got, want := model.AppendIssues(nil, 0), playgroundIssues(nil, &model); !slices.Equal(got, want) {
+		if got, want := model.ValidateAll(), playgroundIssues(nil, &model); !slices.Equal(got, want) {
 			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
 		}
 	}
@@ -253,7 +251,7 @@ func TestFormatParity(t *testing.T) {
 		{Website: "file:///", Callback: "https://", Lat: -90.000001, Lng: 180, Port: 65535},
 		{Website: "a:#x", Phone: "12345678", Network: "::/0", Lat: math.Inf(1), Lng: -1, Meta: "01"},
 	} {
-		if got, want := model.AppendIssues(nil, 0), playgroundIssues(nil, &model); !slices.Equal(got, want) {
+		if got, want := model.ValidateAll(), playgroundIssues(nil, &model); !slices.Equal(got, want) {
 			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
 		}
 	}
@@ -265,7 +263,7 @@ func TestEncodingParity(t *testing.T) {
 		{Token: "a.b.c=", Payload: "dmVs===", Key: "abcde", ObjectID: strings.Repeat("A", 24), Query: "%", Image: "data:,"},
 		{Name: strings.Repeat("a", 21), Note: "☻", Mode: "ſtrict"},
 	} {
-		if got, want := model.AppendIssues(nil, 0), playgroundIssues(nil, &model); !slices.Equal(got, want) {
+		if got, want := model.ValidateAll(), playgroundIssues(nil, &model); !slices.Equal(got, want) {
 			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
 		}
 	}
@@ -355,7 +353,7 @@ func checkPredicates(t *testing.T, s string) {
 		t.Fatalf("json bytes %q: velo=%t playground=%t", s, got, want)
 	}
 	content := rules.Content{Contains: s, ContainsAny: s, Excludes: s, ExcludesAll: s, Starts: s, Ends: s, StartsNot: s, EndsNot: s}
-	if got, want := content.AppendIssues(nil, 0), playgroundIssues(nil, &content); !slices.Equal(got, want) {
+	if got, want := content.ValidateAll(), playgroundIssues(nil, &content); !slices.Equal(got, want) {
 		t.Fatalf("string rules %q: velo=%v playground=%v", s, got, want)
 	}
 }
@@ -436,7 +434,7 @@ func TestServicesParity(t *testing.T) {
 		{Origin: "HTTP://example.com:65536", Upstream: "[example.com]:80", Label: "a_b", Database: "mongodb://h/", Relation: "Read", Resource: "tenant/"},
 		{Wallet: "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy", Segwit: "BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4", Bank: "1234DEFF", Relation: "", Resource: "document"},
 	} {
-		if got, want := model.AppendIssues(nil, 0), playgroundIssues(nil, &model); !slices.Equal(got, want) {
+		if got, want := model.ValidateAll(), playgroundIssues(nil, &model); !slices.Equal(got, want) {
 			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
 		}
 	}
@@ -448,7 +446,7 @@ func TestIdentifierParity(t *testing.T) {
 		{Color: "#fff0", Accent: "rgba(1%,2%,3%, 0.)", Device: "0000.5e00.5301", Card: "41 11111111111111", Account: 9, Ref: -18, Schedule: "* * * *"},
 		{Color: "#", Book: "080442957X", Journal: "2434-561X", Vuln: "CVE-2020-0a12", Ref: 2147483647, Account: 1<<64 - 1, Schedule: "@every 1ms"},
 	} {
-		if got, want := model.AppendIssues(nil, 0), playgroundIssues(nil, &model); !slices.Equal(got, want) {
+		if got, want := model.ValidateAll(), playgroundIssues(nil, &model); !slices.Equal(got, want) {
 			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
 		}
 	}
@@ -490,7 +488,7 @@ func TestKnownContractDifferences(t *testing.T) {
 	}
 	value := rules.Text{Code: strings.Repeat("\xff", 8)}
 	found := false
-	for _, issue := range value.AppendIssues(nil, 0) {
+	for _, issue := range value.ValidateAll() {
 		if issue.Path == "/code" && issue.Rule == "len" {
 			found = true
 		}
@@ -537,7 +535,7 @@ func benchmarkWorkload[T any, P native[T]](b *testing.B, w workload) {
 				b.Fatal(err)
 			}
 			// Warm caches and verify complete diagnostics before the timed loop.
-			if a, c := values[i].AppendIssues(nil, 0), playgroundIssues(nil, values[i]); !slices.Equal(a, c) {
+			if a, c := values[i].ValidateAll(), playgroundIssues(nil, values[i]); !slices.Equal(a, c) {
 				b.Fatal("different diagnostic work", a, c)
 			}
 		}
@@ -566,7 +564,7 @@ func benchmarkWorkload[T any, P native[T]](b *testing.B, w workload) {
 							}
 						}
 						if engine == "Velo" {
-							dst = value.AppendIssues(dst[:0], 0)
+							dst = value.ValidateAll()
 						} else {
 							dst = playgroundIssues(dst[:0], value)
 						}

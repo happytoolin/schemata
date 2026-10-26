@@ -13,10 +13,12 @@ import (
 	"github.com/happytoolin/velo/benchmarks/approaches/models"
 )
 
+// engine holds the three result modes of one validation approach.
 type engine[T any] struct {
-	name   string
-	check  func(*T) bool
-	append func(*T, []velo.Issue, int) []velo.Issue
+	name        string
+	isValid     func(*T) bool
+	validate    func(*T) error
+	validateAll func(*T) []velo.Issue
 }
 
 type fixture[T any] struct {
@@ -28,20 +30,20 @@ type fixture[T any] struct {
 
 func boundsFixture() fixture[models.Bounds] {
 	return fixture[models.Bounds]{"Bounds", models.Bounds{A: 2, B: 8, C: 32, D: 64, E: 100, F: 250, G: 500, H: 999}, boundsPlan(),
-		engine[models.Bounds]{"ManualDirect", manualBoundsCheck, manualBoundsAppend},
-		engine[models.Bounds]{"Generated", (*models.Bounds).Check, (*models.Bounds).AppendIssues}}
+		engine[models.Bounds]{"ManualDirect", manualBoundsIsValid, manualBoundsValidate, manualBoundsValidateAll},
+		engine[models.Bounds]{"Generated", (*models.Bounds).IsValid, (*models.Bounds).Validate, (*models.Bounds).ValidateAll}}
 }
 
 func textFixture() fixture[models.Text] {
 	return fixture[models.Text]{"Text", models.Text{Name: "Ada Lovelace", City: "Bengaluru", Team: "東京チーム", Note: "A small request with text"}, textPlan(),
-		engine[models.Text]{"ManualDirect", manualTextCheck, manualTextAppend},
-		engine[models.Text]{"Generated", (*models.Text).Check, (*models.Text).AppendIssues}}
+		engine[models.Text]{"ManualDirect", manualTextIsValid, manualTextValidate, manualTextValidateAll},
+		engine[models.Text]{"Generated", (*models.Text).IsValid, (*models.Text).Validate, (*models.Text).ValidateAll}}
 }
 
 func nestedFixture() fixture[models.Nested] {
 	return fixture[models.Nested]{"Nested", models.Nested{Shipping: models.Contact{Name: "Ada Lovelace", Count: 25}, Billing: models.Contact{Name: "Grace Hopper", Count: 500}}, nestedPlan(),
-		engine[models.Nested]{"ManualDirect", manualNestedCheck, manualNestedAppend},
-		engine[models.Nested]{"Generated", (*models.Nested).Check, (*models.Nested).AppendIssues}}
+		engine[models.Nested]{"ManualDirect", manualNestedIsValid, manualNestedValidate, manualNestedValidateAll},
+		engine[models.Nested]{"Generated", (*models.Nested).IsValid, (*models.Nested).Validate, (*models.Nested).ValidateAll}}
 }
 
 func (f fixture[T]) engines(tb testing.TB) ([]engine[T], reflectPlan[T]) {
@@ -51,8 +53,8 @@ func (f fixture[T]) engines(tb testing.TB) ([]engine[T], reflectPlan[T]) {
 		tb.Fatal(err)
 	}
 	return []engine[T]{f.generated, f.manual,
-		{"TypedGetters", f.typed.Check, f.typed.AppendIssues},
-		{"CachedReflect", p.Check, p.AppendIssues}}, p
+		{"TypedGetters", f.typed.IsValid, f.typed.Validate, f.typed.ValidateAll},
+		{"CachedReflect", p.IsValid, p.Validate, p.ValidateAll}}, p
 }
 
 func (f fixture[T]) samples(tb testing.TB, state string) ([16]T, [16][]byte) {
@@ -168,24 +170,17 @@ func normalize(issues []velo.Issue) []velo.Issue {
 
 func verify[T any](t *testing.T, engines []engine[T], value *T) {
 	t.Helper()
-	want := engines[0].append(value, nil, 0)
+	want := engines[0].validateAll(value)
 	for _, e := range engines {
-		if e.check(value) != (len(want) == 0) {
+		got := e.validateAll(value)
+		if !slices.Equal(got, want) || (got == nil) != (len(want) == 0) {
+			t.Fatalf("%s got=%v want=%v", e.name, got, want)
+		}
+		if e.isValid(value) != (len(want) == 0) {
 			t.Fatalf("%s acceptance: %v", e.name, want)
 		}
-		for _, limit := range []int{-1, 0, 1, 2, 100} {
-			prefix := velo.Issue{Path: "/existing", Rule: "existing"}
-			got := e.append(value, []velo.Issue{prefix}, limit)
-			n := len(want)
-			if limit < 0 {
-				n = 0
-			} else if limit > 0 {
-				n = min(n, limit)
-			}
-			expected := append([]velo.Issue{prefix}, want[:n]...)
-			if !slices.Equal(got, expected) {
-				t.Fatalf("%s limit=%d got=%v want=%v", e.name, limit, got, expected)
-			}
+		if err := e.validate(value); len(want) == 0 && err != nil || len(want) > 0 && err != want[0] {
+			t.Fatalf("%s first issue: %v, want %v", e.name, err, want)
 		}
 	}
 }
@@ -198,11 +193,11 @@ func (f fixture[T]) test(t *testing.T) {
 		values, bodies := f.samples(t, state)
 		for i := range values {
 			verify(t, es, &values[i])
-			want := es[0].append(&values[i], nil, 0)
-			if got := normalize(schema.AppendIssues(nil, bodies[i], 0)); !slices.Equal(got, want) {
+			want := es[0].validateAll(&values[i])
+			if got := normalize(schema.ValidateAll(bodies[i])); !slices.Equal(got, want) {
 				t.Fatalf("schema %s/%d: got=%v want=%v", state, i, got, want)
 			}
-			if schema.CheckJSON(bodies[i]) != es[0].check(&values[i]) {
+			if schema.IsValid(bodies[i]) != es[0].isValid(&values[i]) {
 				t.Fatal("schema acceptance")
 			}
 		}
@@ -282,13 +277,14 @@ func fuzzValue[T any](t *testing.T, f fixture[T], es []engine[T], p reflectPlan[
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := es[0].append(&value, nil, 0)
-	if got := normalize(schema.AppendIssues(nil, body, 0)); !slices.Equal(got, want) {
+	want := es[0].validateAll(&value)
+	if got := normalize(schema.ValidateAll(body)); !slices.Equal(got, want) {
 		t.Fatalf("schema got=%v want=%v", got, want)
 	}
 }
 
 var sinkBool bool
+var sinkError error
 var sinkIssues []velo.Issue
 var sinkPlan any
 var sinkSchema *velo.Schema
@@ -305,35 +301,31 @@ func (f fixture[T]) benchmark(b *testing.B) {
 				b.Fatal(err)
 			}
 			for _, e := range es {
-				sinkBool = e.check(&values[i])
-				sinkIssues = e.append(&values[i], nil, 0)
+				sinkBool = e.isValid(&values[i])
+				sinkIssues = e.validateAll(&values[i])
 			}
-			sinkIssues = schema.AppendIssues(nil, bodies[i], 0)
+			sinkIssues = schema.ValidateAll(bodies[i])
 		}
 		for _, e := range es {
 			for _, mode := range []string{"Check", "FirstIssue", "AllIssues", "DecodeAllIssues"} {
 				b.Run(f.name+"/"+state+"/"+e.name+"/"+mode, func(b *testing.B) {
-					dst := make([]velo.Issue, 0, 32)
 					i := 0
 					b.ReportAllocs()
 					for b.Loop() {
 						index := i & 15
 						switch mode {
 						case "Check":
-							sinkBool = e.check(&values[index])
+							sinkBool = e.isValid(&values[index])
 						case "FirstIssue":
-							dst = e.append(&values[index], dst[:0], 1)
-							sinkIssues = dst
+							sinkError = e.validate(&values[index])
 						case "AllIssues":
-							dst = e.append(&values[index], dst[:0], 0)
-							sinkIssues = dst
+							sinkIssues = e.validateAll(&values[index])
 						case "DecodeAllIssues":
 							var value T
 							if err := json.Unmarshal(bodies[index], &value, json.RejectUnknownMembers(true)); err != nil {
 								b.Fatal(err)
 							}
-							dst = e.append(&value, dst[:0], 0)
-							sinkIssues = dst
+							sinkIssues = e.validateAll(&value)
 						}
 						i++
 					}
@@ -341,12 +333,10 @@ func (f fixture[T]) benchmark(b *testing.B) {
 			}
 		}
 		b.Run(f.name+"/"+state+"/JSONSchema/DecodeAllIssues", func(b *testing.B) {
-			dst := make([]velo.Issue, 0, 32)
 			i := 0
 			b.ReportAllocs()
 			for b.Loop() {
-				dst = normalize(schema.AppendIssues(dst[:0], bodies[i&15], 0))
-				sinkIssues = dst
+				sinkIssues = normalize(schema.ValidateAll(bodies[i&15]))
 				i++
 			}
 		})

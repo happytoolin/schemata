@@ -11,8 +11,8 @@ import veloJSON "encoding/json/v2"
 import veloJSONOptions "encoding/json"
 import "unicode/utf8"
 
-// Check reports whether every rule passes.
-func (v *Account) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Account) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -87,47 +87,25 @@ func (v *Account) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Account) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Account) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	{
 		veloValuer7, veloValuerErr7 := v.Nickname.Value()
 		if veloValuerErr7 != nil || veloValuer7 == nil {
 			dst = append(dst, velo.Issue{Path: "/nickname", Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if veloValuerErr7 == nil && veloValuer7 != nil {
 			if !velo.ValuerPresent(veloValuer7, veloValuerErr7) {
 				dst = append(dst, velo.Issue{Path: "/nickname", Rule: "required"})
-				if limit > 0 && len(dst)-start >= limit {
-					return dst
-				}
 			}
 		}
 	}
 	if !((velo.ValuerPresent(v.Email.Value())) || (v.Phone != "")) {
 		dst = append(dst, velo.Issue{Path: "/phone", Rule: "required_without"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.Aliases != nil {
 		for veloIndex7 := range v.Aliases {
@@ -136,16 +114,10 @@ func (v *Account) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloValuer9, veloValuerErr9 := v.Aliases[veloIndex7].Value()
 				if veloValuerErr9 != nil || veloValuer9 == nil {
 					dst = append(dst, velo.Issue{Path: "/aliases" + "/" + strconv.Itoa(veloIndex7), Rule: "required"})
-					if limit > 0 && len(dst)-start >= limit {
-						return dst
-					}
 				}
 				if veloValuerErr9 == nil && veloValuer9 != nil {
 					if !velo.ValuerPresent(veloValuer9, veloValuerErr9) {
 						dst = append(dst, velo.Issue{Path: "/aliases" + "/" + strconv.Itoa(veloIndex7), Rule: "required"})
-						if limit > 0 && len(dst)-start >= limit {
-							return dst
-						}
 					}
 				}
 			}
@@ -169,8 +141,8 @@ func (v *Account) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *Arrays) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Arrays) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -309,25 +281,12 @@ func (v *Arrays) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Arrays) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Arrays) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if func() bool {
 		for veloIndex25 := range v.Codes {
 			if v.Codes[veloIndex25] != "" {
@@ -338,18 +297,12 @@ func (v *Arrays) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	}() {
 		if !(velo.Unique(v.Codes[:])) {
 			dst = append(dst, velo.Issue{Path: "/codes", Rule: "unique"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		for veloIndex26 := range v.Codes {
 			_ = veloIndex26
 			veloLength27 := velo.RuneLength(v.Codes[veloIndex26])
 			if !(veloLength27 >= 0 && veloLength27 == 2) {
 				dst = append(dst, velo.Issue{Path: "/codes" + "/" + strconv.Itoa(veloIndex26), Rule: "len"})
-				if limit > 0 && len(dst)-start >= limit {
-					return dst
-				}
 			}
 		}
 	}
@@ -362,32 +315,20 @@ func (v *Arrays) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		return false
 	}()) {
 		dst = append(dst, velo.Issue{Path: "/color", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(len(v.Color) == 3) {
 		dst = append(dst, velo.Issue{Path: "/color", Rule: "len"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	for veloIndex29 := range v.Color {
 		_ = veloIndex29
 		if !(uint64(v.Color[veloIndex29]) <= 255) {
 			dst = append(dst, velo.Issue{Path: "/color" + "/" + strconv.Itoa(veloIndex29), Rule: "max"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	for veloIndex30 := range v.Points {
 		_ = veloIndex30
 		if !(int64(v.Points[veloIndex30].X) >= 0) {
 			dst = append(dst, velo.Issue{Path: "/points" + "/" + strconv.Itoa(veloIndex30) + "/x", Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	for veloIndex31 := range v.Backup {
@@ -395,9 +336,6 @@ func (v *Arrays) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		if v.Backup[veloIndex31] != nil {
 			if v.Backup[veloIndex31] != nil && !(string((*v.Backup[veloIndex31])) == "admin" || string((*v.Backup[veloIndex31])) == "member") {
 				dst = append(dst, velo.Issue{Path: "/backup" + "/" + strconv.Itoa(veloIndex31), Rule: "oneof"})
-				if limit > 0 && len(dst)-start >= limit {
-					return dst
-				}
 			}
 		}
 	}
@@ -410,9 +348,6 @@ func (v *Arrays) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		return false
 	}()) || (v.Label != "")) {
 		dst = append(dst, velo.Issue{Path: "/label", Rule: "required_with"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -432,8 +367,8 @@ func (v *Arrays) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *Audit) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Audit) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -454,30 +389,14 @@ func (v *Audit) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Audit) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Audit) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(len(v.By) > 0) {
 		dst = append(dst, velo.Issue{Path: "/by", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -544,8 +463,8 @@ func veloJSONDecodeAudit(body []byte, dst *Audit) bool {
 	}
 }
 
-// Check reports whether every rule passes.
-func (v *Batch) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Batch) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -622,81 +541,41 @@ func (v *Batch) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Batch) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Batch) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	veloLength37 := velo.RuneLength(v.ID)
 	if !(veloLength37 >= 0 && veloLength37 == 8) {
 		dst = append(dst, velo.Issue{Path: "/id", Rule: "len"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	for veloIndex38 := range v.Entries {
 		_ = veloIndex38
 		if !(strings.Contains(v.Entries[veloIndex38].Contains, "velo")) {
 			dst = append(dst, velo.Issue{Path: "/entries" + "/" + strconv.Itoa(veloIndex38) + "/contains", Rule: "contains"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if !(strings.ContainsAny(v.Entries[veloIndex38].ContainsAny, "abc")) {
 			dst = append(dst, velo.Issue{Path: "/entries" + "/" + strconv.Itoa(veloIndex38) + "/contains_any", Rule: "containsany"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if strings.Contains(v.Entries[veloIndex38].Excludes, "secret") {
 			dst = append(dst, velo.Issue{Path: "/entries" + "/" + strconv.Itoa(veloIndex38) + "/excludes", Rule: "excludes"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if strings.ContainsAny(v.Entries[veloIndex38].ExcludesAll, "<>") {
 			dst = append(dst, velo.Issue{Path: "/entries" + "/" + strconv.Itoa(veloIndex38) + "/excludes_all", Rule: "excludesall"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if !(strings.HasPrefix(v.Entries[veloIndex38].Starts, "api-")) {
 			dst = append(dst, velo.Issue{Path: "/entries" + "/" + strconv.Itoa(veloIndex38) + "/starts", Rule: "startswith"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if !(strings.HasSuffix(v.Entries[veloIndex38].Ends, ".json")) {
 			dst = append(dst, velo.Issue{Path: "/entries" + "/" + strconv.Itoa(veloIndex38) + "/ends", Rule: "endswith"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if strings.HasPrefix(v.Entries[veloIndex38].StartsNot, "tmp-") {
 			dst = append(dst, velo.Issue{Path: "/entries" + "/" + strconv.Itoa(veloIndex38) + "/starts_not", Rule: "startsnotwith"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if strings.HasSuffix(v.Entries[veloIndex38].EndsNot, ".exe") {
 			dst = append(dst, velo.Issue{Path: "/entries" + "/" + strconv.Itoa(veloIndex38) + "/ends_not", Rule: "endsnotwith"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	return dst
@@ -717,8 +596,8 @@ func (v *Batch) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *Booking) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Booking) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -733,18 +612,18 @@ func (v *Booking) Check() bool {
 		if !(v.Rooms[veloIndex39].Beds >= 1) {
 			return false
 		}
-		if len(v.Rooms[veloIndex39].AppendStructIssues(nil)) > 0 {
+		if len(v.Rooms[veloIndex39].StructIssues()) > 0 {
 			return false
 		}
 	}
 	if v.Backup != nil {
-		if len(v.Backup.AppendStructIssues(nil)) > 0 {
+		if len(v.Backup.StructIssues()) > 0 {
 			return false
 		}
 	}
 	if v.Draft != nil {
 	}
-	if len(v.AppendStructIssues(nil)) > 0 {
+	if len(v.StructIssues()) > 0 {
 		return false
 	}
 	return true
@@ -766,89 +645,54 @@ func (v *Booking) Validate() error {
 		if !(v.Rooms[veloIndex43].Beds >= 1) {
 			return velo.Issue{Path: "/rooms" + "/" + strconv.Itoa(veloIndex43) + "/beds", Rule: "min"}
 		}
-		if veloStruct44 := v.Rooms[veloIndex43].AppendStructIssues(nil); len(veloStruct44) > 0 {
-			veloStruct44[0].Path = "/rooms" + "/" + strconv.Itoa(veloIndex43) + veloStruct44[0].Path
-			return veloStruct44[0]
+		if veloStruct44 := v.Rooms[veloIndex43].StructIssues(); len(veloStruct44) > 0 {
+			return velo.Issue{Path: "/rooms" + "/" + strconv.Itoa(veloIndex43) + veloStruct44[0].Path, Rule: veloStruct44[0].Rule}
 		}
 	}
 	if v.Backup != nil {
-		if veloStruct45 := v.Backup.AppendStructIssues(nil); len(veloStruct45) > 0 {
-			veloStruct45[0].Path = "/backup" + veloStruct45[0].Path
-			return veloStruct45[0]
+		if veloStruct45 := v.Backup.StructIssues(); len(veloStruct45) > 0 {
+			return velo.Issue{Path: "/backup" + veloStruct45[0].Path, Rule: veloStruct45[0].Rule}
 		}
 	}
 	if v.Draft != nil {
 	}
-	if veloStruct46 := v.AppendStructIssues(nil); len(veloStruct46) > 0 {
+	if veloStruct46 := v.StructIssues(); len(veloStruct46) > 0 {
 		return veloStruct46[0]
 	}
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Booking) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Booking) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(v.Guests >= 1) {
 		dst = append(dst, velo.Issue{Path: "/guests", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(len(v.Rooms) > 0) {
 		dst = append(dst, velo.Issue{Path: "/rooms", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	for veloIndex47 := range v.Rooms {
 		_ = veloIndex47
 		if !(v.Rooms[veloIndex47].Beds >= 1) {
 			dst = append(dst, velo.Issue{Path: "/rooms" + "/" + strconv.Itoa(veloIndex47) + "/beds", Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
-		veloStruct48 := len(dst)
-		dst = v.Rooms[veloIndex47].AppendStructIssues(dst)
-		for veloI := veloStruct48; veloI < len(dst); veloI++ {
-			dst[veloI].Path = "/rooms" + "/" + strconv.Itoa(veloIndex47) + dst[veloI].Path
-		}
-		if limit > 0 && len(dst)-start >= limit {
-			return dst[:start+limit]
+		for _, veloStruct48 := range v.Rooms[veloIndex47].StructIssues() {
+			veloStruct48.Path = "/rooms" + "/" + strconv.Itoa(veloIndex47) + veloStruct48.Path
+			dst = append(dst, veloStruct48)
 		}
 	}
 	if v.Backup != nil {
-		veloStruct49 := len(dst)
-		dst = v.Backup.AppendStructIssues(dst)
-		for veloI := veloStruct49; veloI < len(dst); veloI++ {
-			dst[veloI].Path = "/backup" + dst[veloI].Path
-		}
-		if limit > 0 && len(dst)-start >= limit {
-			return dst[:start+limit]
+		for _, veloStruct49 := range v.Backup.StructIssues() {
+			veloStruct49.Path = "/backup" + veloStruct49.Path
+			dst = append(dst, veloStruct49)
 		}
 	}
 	if v.Draft != nil {
 	}
-	dst = v.AppendStructIssues(dst)
-	if limit > 0 && len(dst)-start >= limit {
-		return dst[:start+limit]
-	}
+	dst = append(dst, v.StructIssues()...)
 	return dst
 }
 
@@ -867,8 +711,8 @@ func (v *Booking) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *Bounds) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Bounds) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -961,102 +805,50 @@ func (v *Bounds) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Bounds) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Bounds) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(v.Positive > 0) {
 		dst = append(dst, velo.Issue{Path: "/positive", Rule: "gt"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Nonnegative >= 0) {
 		dst = append(dst, velo.Issue{Path: "/nonnegative", Rule: "gte"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Below < 100) {
 		dst = append(dst, velo.Issue{Path: "/below", Rule: "lt"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.AtMost <= 64) {
 		dst = append(dst, velo.Issue{Path: "/at_most", Rule: "lte"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Exact == 3) {
 		dst = append(dst, velo.Issue{Path: "/exact", Rule: "len"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Mode == "production") {
 		dst = append(dst, velo.Issue{Path: "/mode", Rule: "eq"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Secret != "changeme") {
 		dst = append(dst, velo.Issue{Path: "/secret", Rule: "ne"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Enabled == true) {
 		dst = append(dst, velo.Issue{Path: "/enabled", Rule: "eq"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Minimum >= 1) {
 		dst = append(dst, velo.Issue{Path: "/minimum", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Maximum >= v.Minimum) {
 		dst = append(dst, velo.Issue{Path: "/maximum", Rule: "gtefield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Different != v.Minimum) {
 		dst = append(dst, velo.Issue{Path: "/different", Rule: "nefield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.StrictBelow < v.Maximum) {
 		dst = append(dst, velo.Issue{Path: "/strict_below", Rule: "ltfield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Within <= v.Maximum) {
 		dst = append(dst, velo.Issue{Path: "/within", Rule: "ltefield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -1538,8 +1330,8 @@ func veloJSONDecodeOrderedBounds(p *veloJSONScanner, dst *Bounds) bool {
 	return p.take('}') && p.end()
 }
 
-// Check reports whether every rule passes.
-func (v *Comparisons) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Comparisons) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -1688,160 +1480,81 @@ func (v *Comparisons) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Comparisons) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Comparisons) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	veloLength55 := velo.RuneLength(v.Text)
 	if !(veloLength55 >= 0 && veloLength55 == 2) {
 		dst = append(dst, velo.Issue{Path: "/text", Rule: "len"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(veloLength55 >= 0 && veloLength55 >= 2) {
 		dst = append(dst, velo.Issue{Path: "/text", Rule: "gte"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(veloLength55 >= 0 && veloLength55 > 1) {
 		dst = append(dst, velo.Issue{Path: "/text", Rule: "gt"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(veloLength55 >= 0 && veloLength55 <= 2) {
 		dst = append(dst, velo.Issue{Path: "/text", Rule: "lte"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(veloLength55 >= 0 && veloLength55 < 3) {
 		dst = append(dst, velo.Issue{Path: "/text", Rule: "lt"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(len(v.Values) == 2) {
 		dst = append(dst, velo.Issue{Path: "/values", Rule: "len"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(len(v.Values) == 2) {
 		dst = append(dst, velo.Issue{Path: "/values", Rule: "eq"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(len(v.Values) != 1) {
 		dst = append(dst, velo.Issue{Path: "/values", Rule: "ne"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(len(v.Values) >= 2) {
 		dst = append(dst, velo.Issue{Path: "/values", Rule: "gte"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(len(v.Values) > 1) {
 		dst = append(dst, velo.Issue{Path: "/values", Rule: "gt"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(len(v.Values) <= 2) {
 		dst = append(dst, velo.Issue{Path: "/values", Rule: "lte"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(len(v.Values) < 3) {
 		dst = append(dst, velo.Issue{Path: "/values", Rule: "lt"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	for veloIndex56 := range v.Values {
 		_ = veloIndex56
 		if !(v.Values[veloIndex56] >= 0) {
 			dst = append(dst, velo.Issue{Path: "/values" + "/" + strconv.Itoa(veloIndex56), Rule: "gte"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if !(v.Count == 7) {
 		dst = append(dst, velo.Issue{Path: "/count", Rule: "eq"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Count != 8) {
 		dst = append(dst, velo.Issue{Path: "/count", Rule: "ne"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Exact == 9007199254740993) {
 		dst = append(dst, velo.Issue{Path: "/exact", Rule: "eq"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Exact != 9007199254740992) {
 		dst = append(dst, velo.Issue{Path: "/exact", Rule: "ne"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Fraction == 1.5) {
 		dst = append(dst, velo.Issue{Path: "/fraction", Rule: "len"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Fraction == 1.5) {
 		dst = append(dst, velo.Issue{Path: "/fraction", Rule: "eq"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Fraction != 2) {
 		dst = append(dst, velo.Issue{Path: "/fraction", Rule: "ne"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Enabled != false) {
 		dst = append(dst, velo.Issue{Path: "/enabled", Rule: "ne"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Other != v.Text) {
 		dst = append(dst, velo.Issue{Path: "/other", Rule: "nefield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -1861,8 +1574,8 @@ func (v *Comparisons) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *ConditionalNilFlag) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *ConditionalNilFlag) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -1883,30 +1596,14 @@ func (v *ConditionalNilFlag) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *ConditionalNilFlag) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *ConditionalNilFlag) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(!(v.Flag == nil || !(*v.Flag)) || (v.Value != "")) {
 		dst = append(dst, velo.Issue{Path: "/value", Rule: "required_if"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -1973,8 +1670,8 @@ func veloJSONDecodeConditionalNilFlag(body []byte, dst *ConditionalNilFlag) bool
 	}
 }
 
-// Check reports whether every rule passes.
-func (v *ConditionalNilText) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *ConditionalNilText) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -1995,30 +1692,14 @@ func (v *ConditionalNilText) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *ConditionalNilText) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *ConditionalNilText) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(!(v.Text == nil || (*v.Text) == "nil") || (v.Value != "")) {
 		dst = append(dst, velo.Issue{Path: "/value", Rule: "required_if"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -2085,8 +1766,8 @@ func veloJSONDecodeConditionalNilText(body []byte, dst *ConditionalNilText) bool
 	}
 }
 
-// Check reports whether every rule passes.
-func (v *ConditionalOrder) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *ConditionalOrder) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -2155,77 +1836,40 @@ func (v *ConditionalOrder) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *ConditionalOrder) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *ConditionalOrder) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(v.Before >= 1) {
 		dst = append(dst, velo.Issue{Path: "/before", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!(v.Mode == "active") || (v.Before != 0)) {
 		dst = append(dst, velo.Issue{Path: "/before", Rule: "required_if"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!(v.Mode == "active") || (v.After != 0)) {
 		dst = append(dst, velo.Issue{Path: "/after", Rule: "required_if"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.After >= 1) {
 		dst = append(dst, velo.Issue{Path: "/after", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.Optional != "" {
 		if !(!(v.Mode == "active") || (v.Optional != "")) {
 			dst = append(dst, velo.Issue{Path: "/optional", Rule: "required_if"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	veloLength61 := velo.RuneLength(v.Later)
 	if !(!(v.Mode == "active") || (v.Later != "")) {
 		dst = append(dst, velo.Issue{Path: "/later", Rule: "skip_unless"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(veloLength61 >= 0 && veloLength61 >= 2) {
 		dst = append(dst, velo.Issue{Path: "/later", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	for veloIndex62 := range v.Values {
 		_ = veloIndex62
 		if !(!(v.Mode == "active") || (v.Values[veloIndex62] != "")) {
 			dst = append(dst, velo.Issue{Path: "/values" + "/" + strconv.Itoa(veloIndex62), Rule: "required_if"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	return dst
@@ -2246,8 +1890,8 @@ func (v *ConditionalOrder) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *ConditionalPath) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *ConditionalPath) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -2274,36 +1918,17 @@ func (v *ConditionalPath) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *ConditionalPath) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *ConditionalPath) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(!((v.Parent != nil) && (v.Parent.Text != nil && (*v.Parent.Text) == "red green")) || (v.Value != "")) {
 		dst = append(dst, velo.Issue{Path: "/value", Rule: "required_if"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(((v.Parent != nil) && (v.Parent.Pointer != nil)) || (v.Value != "")) {
 		dst = append(dst, velo.Issue{Path: "/value", Rule: "required_without"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -2370,8 +1995,8 @@ func veloJSONDecodeConditionalPath(body []byte, dst *ConditionalPath) bool {
 	}
 }
 
-// Check reports whether every rule passes.
-func (v *ConditionalRules) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *ConditionalRules) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -2464,102 +2089,50 @@ func (v *ConditionalRules) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *ConditionalRules) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *ConditionalRules) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(!((v.Mode == "active user") && (v.Enabled == true)) || (v.RequiredIf != nil)) {
 		dst = append(dst, velo.Issue{Path: "/required_if", Rule: "required_if"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!((!(v.Mode == "active user")) && (!(v.Enabled == true))) || (v.RequiredUnless != nil)) {
 		dst = append(dst, velo.Issue{Path: "/required_unless", Rule: "required_unless"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!((v.Mode != "") || (v.Enabled)) || (v.RequiredWith != nil)) {
 		dst = append(dst, velo.Issue{Path: "/required_with", Rule: "required_with"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!((v.Mode != "") && (v.Enabled)) || (v.RequiredWithAll != nil)) {
 		dst = append(dst, velo.Issue{Path: "/required_with_all", Rule: "required_with_all"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!((!(v.Mode != "")) || (!(v.Enabled))) || (v.RequiredWithout != nil)) {
 		dst = append(dst, velo.Issue{Path: "/required_without", Rule: "required_without"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!((!(v.Mode != "")) && (!(v.Enabled))) || (v.RequiredWithoutAll != nil)) {
 		dst = append(dst, velo.Issue{Path: "/required_without_all", Rule: "required_without_all"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!((v.Mode == "active user") && (v.Enabled == true)) || (!(v.ExcludedIf != nil))) {
 		dst = append(dst, velo.Issue{Path: "/excluded_if", Rule: "excluded_if"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!((!(v.Mode == "active user")) && (!(v.Enabled == true))) || (!(v.ExcludedUnless != nil))) {
 		dst = append(dst, velo.Issue{Path: "/excluded_unless", Rule: "excluded_unless"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!((v.Mode != "") || (v.Enabled)) || (!(v.ExcludedWith != nil))) {
 		dst = append(dst, velo.Issue{Path: "/excluded_with", Rule: "excluded_with"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!((v.Mode != "") && (v.Enabled)) || (!(v.ExcludedWithAll != nil))) {
 		dst = append(dst, velo.Issue{Path: "/excluded_with_all", Rule: "excluded_with_all"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !((v.Mode != "") || (!(v.ExcludedWithout != nil))) {
 		dst = append(dst, velo.Issue{Path: "/excluded_without", Rule: "excluded_without"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!((!(v.Mode != "")) && (!(v.Enabled))) || (!(v.ExcludedWithoutAll != nil))) {
 		dst = append(dst, velo.Issue{Path: "/excluded_without_all", Rule: "excluded_without_all"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!((v.Mode == "active user") && (v.Enabled == true)) || (v.SkipUnless != nil)) {
 		dst = append(dst, velo.Issue{Path: "/skip_unless", Rule: "skip_unless"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -2947,8 +2520,8 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 	return p.take('}') && p.end()
 }
 
-// Check reports whether every rule passes.
-func (v *ConditionalStruct) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *ConditionalStruct) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -2969,30 +2542,14 @@ func (v *ConditionalStruct) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *ConditionalStruct) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *ConditionalStruct) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(!(v.Mode == true) || (!((v.Value.Text != "") || (v.Value.Pointer != nil)))) {
 		dst = append(dst, velo.Issue{Path: "/value", Rule: "excluded_if"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -3012,8 +2569,8 @@ func (v *ConditionalStruct) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *ConditionalStructValue) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *ConditionalStructValue) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -3028,25 +2585,12 @@ func (v *ConditionalStructValue) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *ConditionalStructValue) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *ConditionalStructValue) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	return dst
 }
 
@@ -3065,8 +2609,8 @@ func (v *ConditionalStructValue) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *ConditionalValues) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *ConditionalValues) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -3105,48 +2649,23 @@ func (v *ConditionalValues) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *ConditionalValues) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *ConditionalValues) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(!((v.Duration == 9223372036854775807) && (v.Fraction == 0.5) && (v.Flag == false)) || (v.Text != "")) {
 		dst = append(dst, velo.Issue{Path: "/text", Rule: "required_if"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!((len(v.Items) == 0) && (v.Pointer == nil)) || (v.Empty != "")) {
 		dst = append(dst, velo.Issue{Path: "/empty", Rule: "required_if"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!(v.Items == nil) || (v.Absent != "")) {
 		dst = append(dst, velo.Issue{Path: "/absent", Rule: "required_if"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!(v.Flag) || (v.List != nil)) {
 		dst = append(dst, velo.Issue{Path: "/list", Rule: "required_with"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -3166,8 +2685,8 @@ func (v *ConditionalValues) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *Content) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Content) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -3230,72 +2749,35 @@ func (v *Content) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Content) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Content) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(strings.Contains(v.Contains, "velo")) {
 		dst = append(dst, velo.Issue{Path: "/contains", Rule: "contains"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(strings.ContainsAny(v.ContainsAny, "abc")) {
 		dst = append(dst, velo.Issue{Path: "/contains_any", Rule: "containsany"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if strings.Contains(v.Excludes, "secret") {
 		dst = append(dst, velo.Issue{Path: "/excludes", Rule: "excludes"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if strings.ContainsAny(v.ExcludesAll, "<>") {
 		dst = append(dst, velo.Issue{Path: "/excludes_all", Rule: "excludesall"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(strings.HasPrefix(v.Starts, "api-")) {
 		dst = append(dst, velo.Issue{Path: "/starts", Rule: "startswith"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(strings.HasSuffix(v.Ends, ".json")) {
 		dst = append(dst, velo.Issue{Path: "/ends", Rule: "endswith"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if strings.HasPrefix(v.StartsNot, "tmp-") {
 		dst = append(dst, velo.Issue{Path: "/starts_not", Rule: "startsnotwith"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if strings.HasSuffix(v.EndsNot, ".exe") {
 		dst = append(dst, velo.Issue{Path: "/ends_not", Rule: "endsnotwith"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -3558,8 +3040,8 @@ func veloJSONDecodeOrderedContent(p *veloJSONScanner, dst *Content) bool {
 	return p.take('}') && p.end()
 }
 
-// Check reports whether every rule passes.
-func (v *Counter) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Counter) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -3580,30 +3062,14 @@ func (v *Counter) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Counter) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Counter) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(v.Total >= 1) {
 		dst = append(dst, velo.Issue{Path: "/total", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -3674,8 +3140,8 @@ func veloJSONDecodeCounter(body []byte, dst *Counter) bool {
 	}
 }
 
-// Check reports whether every rule passes.
-func (v *Crate) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Crate) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -3696,30 +3162,14 @@ func (v *Crate) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Crate) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Crate) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(v.Count >= 1) {
 		dst = append(dst, velo.Issue{Path: "/count", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -3803,8 +3253,8 @@ func veloJSONDecodeCrate(body []byte, dst *Crate) bool {
 	}
 }
 
-// Check reports whether every rule passes.
-func (v *Draft) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Draft) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -3825,30 +3275,14 @@ func (v *Draft) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Draft) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Draft) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(len(v.Body) > 0) {
 		dst = append(dst, velo.Issue{Path: "/body", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -3915,8 +3349,8 @@ func veloJSONDecodeDraft(body []byte, dst *Draft) bool {
 	}
 }
 
-// Check reports whether every rule passes.
-func (v *DurationExact) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *DurationExact) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -3937,30 +3371,14 @@ func (v *DurationExact) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *DurationExact) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *DurationExact) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(v.Value == 9223372036854775807) {
 		dst = append(dst, velo.Issue{Path: "/value", Rule: "eq"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -3980,8 +3398,8 @@ func (v *DurationExact) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *DurationSequence) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *DurationSequence) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -4035,62 +3453,31 @@ func (v *DurationSequence) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *DurationSequence) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *DurationSequence) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(v.Start != nil) {
 		dst = append(dst, velo.Issue{Path: "/start", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.End != nil) {
 		dst = append(dst, velo.Issue{Path: "/end", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.End != nil && !(v.Start != nil && (*v.End) >= (*v.Start)) {
 		dst = append(dst, velo.Issue{Path: "/end", Rule: "gtefield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(len(v.Values) >= 1) {
 		dst = append(dst, velo.Issue{Path: "/values", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.Unique(v.Values)) {
 		dst = append(dst, velo.Issue{Path: "/values", Rule: "unique"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	for veloIndex65 := range v.Values {
 		_ = veloIndex65
 		if !(v.Values[veloIndex65] >= 0) {
 			dst = append(dst, velo.Issue{Path: "/values" + "/" + strconv.Itoa(veloIndex65), Rule: "gte"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	return dst
@@ -4111,8 +3498,8 @@ func (v *DurationSequence) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *DurationWindow) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *DurationWindow) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -4136,36 +3523,17 @@ func (v *DurationWindow) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *DurationWindow) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *DurationWindow) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(v.Value >= 500000000) {
 		dst = append(dst, velo.Issue{Path: "/value", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Value <= 1500000000) {
 		dst = append(dst, velo.Issue{Path: "/value", Rule: "max"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -4185,8 +3553,8 @@ func (v *DurationWindow) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *Dynamic) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Dynamic) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -4241,58 +3609,30 @@ func (v *Dynamic) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Dynamic) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Dynamic) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(v.Payload != nil) {
 		dst = append(dst, velo.Issue{Path: "/payload", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!(v.Mode == "retry") || (v.Retry != nil)) {
 		dst = append(dst, velo.Issue{Path: "/retry", Rule: "required_if"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.UniqueAny(v.Tags)) {
 		dst = append(dst, velo.Issue{Path: "/tags", Rule: "unique"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	for veloIndex68 := range v.Tags {
 		_ = veloIndex68
 		if !(v.Tags[veloIndex68] != nil) {
 			dst = append(dst, velo.Issue{Path: "/tags" + "/" + strconv.Itoa(veloIndex68), Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Labels != nil {
 		if !(velo.UniqueMapAny(v.Labels)) {
 			dst = append(dst, velo.Issue{Path: "/labels", Rule: "unique"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	return dst
@@ -4313,8 +3653,8 @@ func (v *Dynamic) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *Embedded) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Embedded) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -4383,75 +3723,38 @@ func (v *Embedded) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Embedded) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Embedded) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	veloLength71 := velo.RuneLength(v.Entity.ID)
 	if !(len(v.Entity.ID) > 0) {
 		dst = append(dst, velo.Issue{Path: "/id", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(veloLength71 >= 0 && veloLength71 <= 8) {
 		dst = append(dst, velo.Issue{Path: "/id", Rule: "max"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Entity.Version >= 1) {
 		dst = append(dst, velo.Issue{Path: "/version", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.Audit != nil {
 		if !(len(v.Audit.By) > 0) {
 			dst = append(dst, velo.Issue{Path: "/by", Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if !(v.stamps.Created >= 0) {
 		dst = append(dst, velo.Issue{Path: "/created", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(int64(v.Point.X) >= 0) {
 		dst = append(dst, velo.Issue{Path: "/origin" + "/x", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!(v.Entity.ID != "") || (v.Title != "")) {
 		dst = append(dst, velo.Issue{Path: "/title", Rule: "required_with"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Next > v.Entity.Version) {
 		dst = append(dst, velo.Issue{Path: "/next", Rule: "gtfield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -4471,8 +3774,8 @@ func (v *Embedded) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *Encodings) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Encodings) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -4567,97 +3870,51 @@ func (v *Encodings) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Encodings) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Encodings) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(velo.JWT(v.Token)) {
 		dst = append(dst, velo.Issue{Path: "/token", Rule: "jwt"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.Payload != "" {
 		if !(velo.Base64(v.Payload)) {
 			dst = append(dst, velo.Issue{Path: "/payload", Rule: "base64"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if !(velo.Base64RawURL(v.Key)) {
 		dst = append(dst, velo.Issue{Path: "/key", Rule: "base64rawurl"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.LowerHex(v.Digest, 64)) {
 		dst = append(dst, velo.Issue{Path: "/digest", Rule: "sha256"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.ObjectID != "" {
 		if !(velo.LowerHex(v.ObjectID, 24)) {
 			dst = append(dst, velo.Issue{Path: "/object_id", Rule: "mongodb"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if !(velo.URLEncoded(v.Query)) {
 		dst = append(dst, velo.Issue{Path: "/query", Rule: "url_encoded"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.Image != "" {
 		if !(velo.DataURI(v.Image)) {
 			dst = append(dst, velo.Issue{Path: "/image", Rule: "datauri"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	veloLength74 := velo.RuneLength(v.Name)
 	if !(velo.AlphaSpace(v.Name)) {
 		dst = append(dst, velo.Issue{Path: "/name", Rule: "alphaspace"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(veloLength74 >= 0 && veloLength74 <= 20) {
 		dst = append(dst, velo.Issue{Path: "/name", Rule: "max"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if strings.Contains(v.Note, "☻") {
 		dst = append(dst, velo.Issue{Path: "/note", Rule: "excludesrune"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(strings.EqualFold(v.Mode, "strict")) {
 		dst = append(dst, velo.Issue{Path: "/mode", Rule: "eq_ignore_case"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -4970,8 +4227,8 @@ func veloJSONDecodeOrderedEncodings(p *veloJSONScanner, dst *Encodings) bool {
 	return p.take('}') && p.end()
 }
 
-// Check reports whether every rule passes.
-func (v *Endpoints) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Endpoints) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -5030,64 +4287,33 @@ func (v *Endpoints) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Endpoints) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Endpoints) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(velo.IPAddr(v.Host)) {
 		dst = append(dst, velo.Issue{Path: "/host", Rule: "ip_addr"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.TCPAddr(v.Listen)) {
 		dst = append(dst, velo.Issue{Path: "/listen", Rule: "tcp_addr"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.Metrics != "" {
 		if !(velo.UDP4Addr(v.Metrics)) {
 			dst = append(dst, velo.Issue{Path: "/metrics", Rule: "udp4_addr"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Mirror != "" {
 		if !(velo.TCP6Addr(v.Mirror)) {
 			dst = append(dst, velo.Issue{Path: "/mirror", Rule: "tcp6_addr"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if !(velo.UnixAddr(v.Socket)) {
 		dst = append(dst, velo.Issue{Path: "/socket", Rule: "unix_addr"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.JSONBytes(v.Payload)) {
 		dst = append(dst, velo.Issue{Path: "/payload", Rule: "json"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -5107,8 +4333,8 @@ func (v *Endpoints) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *Entity) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Entity) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -5143,43 +4369,21 @@ func (v *Entity) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Entity) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Entity) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	veloLength77 := velo.RuneLength(v.ID)
 	if !(len(v.ID) > 0) {
 		dst = append(dst, velo.Issue{Path: "/id", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(veloLength77 >= 0 && veloLength77 <= 8) {
 		dst = append(dst, velo.Issue{Path: "/id", Rule: "max"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Version >= 1) {
 		dst = append(dst, velo.Issue{Path: "/version", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -5263,8 +4467,8 @@ func veloJSONDecodeEntity(body []byte, dst *Entity) bool {
 	}
 }
 
-// Check reports whether every rule passes.
-func (v *Enums) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Enums) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -5309,54 +4513,26 @@ func (v *Enums) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Enums) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Enums) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(uint64(v.Status) == 200 || uint64(v.Status) == 404) {
 		dst = append(dst, velo.Issue{Path: "/status", Rule: "oneof"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if int64(v.Delta) == -1 || int64(v.Delta) == 0 {
 		dst = append(dst, velo.Issue{Path: "/delta", Rule: "noneof"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(uint64(v.Level) == 1 || uint64(v.Level) == 2) {
 		dst = append(dst, velo.Issue{Path: "/level", Rule: "oneof"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(strings.EqualFold(v.Color, "red") || strings.EqualFold(v.Color, "green")) {
 		dst = append(dst, velo.Issue{Path: "/color", Rule: "oneofci"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if strings.EqualFold(v.Name, "admin") || strings.EqualFold(v.Name, "root") {
 		dst = append(dst, velo.Issue{Path: "/name", Rule: "noneofci"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -5376,8 +4552,8 @@ func (v *Enums) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *FieldTypes) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *FieldTypes) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -5541,42 +4717,20 @@ func (v *FieldTypes) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *FieldTypes) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *FieldTypes) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(len(v.Role) > 0) {
 		dst = append(dst, velo.Issue{Path: "/role", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.Lowercase(string(v.Role))) {
 		dst = append(dst, velo.Issue{Path: "/role", Rule: "lowercase"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(string(v.Role) == "admin" || string(v.Role) == "member") {
 		dst = append(dst, velo.Issue{Path: "/role", Rule: "oneof"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	var veloLength84 int
 	if v.Backup != nil {
@@ -5585,114 +4739,60 @@ func (v *FieldTypes) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if v.Backup != nil {
 		if v.Backup != nil && !(veloLength84 >= 0 && veloLength84 >= 3) {
 			dst = append(dst, velo.Issue{Path: "/backup", Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if v.Backup != nil && !(string((*v.Backup)) != string(v.Role)) {
 			dst = append(dst, velo.Issue{Path: "/backup", Rule: "nefield"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if !(uint64(v.Level) <= 300) {
 		dst = append(dst, velo.Issue{Path: "/level", Rule: "max"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(uint64(v.Level) <= uint64(v.Limit)) {
 		dst = append(dst, velo.Issue{Path: "/level", Rule: "ltefield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(uint64(v.Limit) >= 1) {
 		dst = append(dst, velo.Issue{Path: "/limit", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(int64(v.Offset) >= -100) {
 		dst = append(dst, velo.Issue{Path: "/offset", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(int64(v.Offset) <= 100) {
 		dst = append(dst, velo.Issue{Path: "/offset", Rule: "max"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!(string(v.Role) == "admin") || (uint64(v.Seats) != 0)) {
 		dst = append(dst, velo.Issue{Path: "/seats", Rule: "required_if"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Total >= 1) {
 		dst = append(dst, velo.Issue{Path: "/total", Rule: "gte"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Total <= 18446744073709551615) {
 		dst = append(dst, velo.Issue{Path: "/total", Rule: "lte"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(float64(v.Ratio) > 0) {
 		dst = append(dst, velo.Issue{Path: "/ratio", Rule: "gt"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(float64(v.Ratio) <= 0.10000000149011612) {
 		dst = append(dst, velo.Issue{Path: "/ratio", Rule: "max"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.Finite(float64(v.Weight))) {
 		dst = append(dst, velo.Issue{Path: "/weight", Rule: "finite"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!(uint64(v.Seats) != 0) || (bool(v.Enabled))) {
 		dst = append(dst, velo.Issue{Path: "/enabled", Rule: "required_with"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!(uint64(v.Level) == 0) || (!(bool(v.Enabled)))) {
 		dst = append(dst, velo.Issue{Path: "/enabled", Rule: "excluded_if"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(int64(v.Timeout) <= 1000) {
 		dst = append(dst, velo.Issue{Path: "/timeout", Rule: "max"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.Unique(v.Roles)) {
 		dst = append(dst, velo.Issue{Path: "/roles", Rule: "unique"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	for veloIndex85 := range v.Roles {
 		_ = veloIndex85
 		if !(string(v.Roles[veloIndex85]) == "admin" || string(v.Roles[veloIndex85]) == "member") {
 			dst = append(dst, velo.Issue{Path: "/roles" + "/" + strconv.Itoa(veloIndex85), Rule: "oneof"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	for veloKey86, veloValue86 := range velo.OrderedMapEntries(v.Scores) {
@@ -5700,9 +4800,6 @@ func (v *FieldTypes) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue86
 		if !(int64(veloValue86) >= -1000) {
 			dst = append(dst, velo.Issue{Path: "/scores" + "/" + velo.EscapePointerToken(veloKey86), Rule: "gte"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	return dst
@@ -5723,8 +4820,8 @@ func (v *FieldTypes) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *Formats) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Formats) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -5825,99 +4922,53 @@ func (v *Formats) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Formats) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Formats) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if v.Website != "" {
 		if !(velo.URL(v.Website)) {
 			dst = append(dst, velo.Issue{Path: "/website", Rule: "url"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Callback != "" {
 		if !(velo.HTTPSURL(v.Callback)) {
 			dst = append(dst, velo.Issue{Path: "/callback", Rule: "https_url"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if !(velo.UUID(v.ID)) {
 		dst = append(dst, velo.Issue{Path: "/id", Rule: "uuid"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.Semver(v.Version)) {
 		dst = append(dst, velo.Issue{Path: "/version", Rule: "semver"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.HostnameRFC1123(v.Host)) {
 		dst = append(dst, velo.Issue{Path: "/host", Rule: "hostname_rfc1123"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(uint64(v.Port) >= 1 && uint64(v.Port) <= 65535) {
 		dst = append(dst, velo.Issue{Path: "/port", Rule: "port"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.Phone != "" {
 		if !(velo.E164(v.Phone)) {
 			dst = append(dst, velo.Issue{Path: "/phone", Rule: "e164"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Network != "" {
 		if !(velo.CIDR(v.Network)) {
 			dst = append(dst, velo.Issue{Path: "/network", Rule: "cidr"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if !(v.Lat >= -90 && v.Lat <= 90) {
 		dst = append(dst, velo.Issue{Path: "/lat", Rule: "latitude"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(int64(v.Lng) >= -180 && int64(v.Lng) <= 180) {
 		dst = append(dst, velo.Issue{Path: "/lng", Rule: "longitude"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.Meta != "" {
 		if !(velo.JSON(v.Meta)) {
 			dst = append(dst, velo.Issue{Path: "/meta", Rule: "json"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	return dst
@@ -5938,8 +4989,8 @@ func (v *Formats) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *FuncRules) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *FuncRules) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -6028,84 +5079,47 @@ func (v *FuncRules) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *FuncRules) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *FuncRules) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(len(v.Owner) > 0) {
 		dst = append(dst, velo.Issue{Path: "/owner", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(unreserved(v.Owner)) {
 		dst = append(dst, velo.Issue{Path: "/owner", Rule: "unreserved"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	veloFunc93 := fresh(v.Crate)
 	if !(veloFunc93) {
 		dst = append(dst, velo.Issue{Path: "/crate", Rule: "fresh"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if veloFunc93 {
 		if !(v.Crate.Count >= 1) {
 			dst = append(dst, velo.Issue{Path: "/crate" + "/count", Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Spare != nil {
 		veloFunc94 := v.Spare == nil || fresh(*v.Spare)
 		if !(veloFunc94) {
 			dst = append(dst, velo.Issue{Path: "/spare", Rule: "fresh"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if veloFunc94 {
 			if v.Spare != nil {
 				if !(v.Spare.Count >= 1) {
 					dst = append(dst, velo.Issue{Path: "/spare" + "/count", Rule: "min"})
-					if limit > 0 && len(dst)-start >= limit {
-						return dst
-					}
 				}
 			}
 		}
 	}
 	if !(unset(v.Note)) {
 		dst = append(dst, velo.Issue{Path: "/note", Rule: "unset"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	for veloIndex95 := range v.Tags {
 		_ = veloIndex95
 		if !(unreserved(v.Tags[veloIndex95])) {
 			dst = append(dst, velo.Issue{Path: "/tags" + "/" + strconv.Itoa(veloIndex95), Rule: "unreserved"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	return dst
@@ -6126,8 +5140,8 @@ func (v *FuncRules) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *Gauge) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Gauge) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -6190,65 +5204,34 @@ func (v *Gauge) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Gauge) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Gauge) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(v.Offset != 0) {
 		dst = append(dst, velo.Issue{Path: "/offset", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if float64(v.Scale) != 0 {
 		if !(float64(v.Scale) > 1) {
 			dst = append(dst, velo.Issue{Path: "/scale", Rule: "gt"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Bias != 0 {
 		dst = append(dst, velo.Issue{Path: "/bias", Rule: "isdefault"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !((v.Unit.Name != "") || (v.Unit.Code != 0)) {
 		dst = append(dst, velo.Issue{Path: "/unit", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if (v.Unit.Name != "") || (v.Unit.Code != 0) {
 		if !(len(v.Unit.Name) > 0) {
 			dst = append(dst, velo.Issue{Path: "/unit" + "/name", Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if (v.Spare.Name != "") || (v.Spare.Code != 0) {
 		if !(len(v.Spare.Name) > 0) {
 			dst = append(dst, velo.Issue{Path: "/spare" + "/name", Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	return dst
@@ -6269,8 +5252,8 @@ func (v *Gauge) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *Identifiers) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Identifiers) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -6373,98 +5356,55 @@ func (v *Identifiers) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Identifiers) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Identifiers) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(velo.HexColor(v.Color)) {
 		dst = append(dst, velo.Issue{Path: "/color", Rule: "hexcolor"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.Accent != "" {
 		if !(velo.RGBA(v.Accent)) {
 			dst = append(dst, velo.Issue{Path: "/accent", Rule: "rgba"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Device != "" {
 		if !(velo.MAC(v.Device)) {
 			dst = append(dst, velo.Issue{Path: "/device", Rule: "mac"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Card != "" {
 		if !(velo.CreditCard(v.Card)) {
 			dst = append(dst, velo.Issue{Path: "/card", Rule: "credit_card"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if !(velo.LuhnChecksumUint(v.Account)) {
 		dst = append(dst, velo.Issue{Path: "/account", Rule: "luhn_checksum"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if int64(v.Ref) != 0 {
 		if !(int64(v.Ref) >= 0 && velo.LuhnChecksumUint(uint64(int64(v.Ref)))) {
 			dst = append(dst, velo.Issue{Path: "/ref", Rule: "luhn_checksum"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Book != "" {
 		if !(velo.ISBN(v.Book)) {
 			dst = append(dst, velo.Issue{Path: "/book", Rule: "isbn"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Journal != "" {
 		if !(velo.ISSN(v.Journal)) {
 			dst = append(dst, velo.Issue{Path: "/journal", Rule: "issn"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Vuln != "" {
 		if !(velo.CVE(v.Vuln)) {
 			dst = append(dst, velo.Issue{Path: "/vuln", Rule: "cve"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if !(velo.Cron(v.Schedule)) {
 		dst = append(dst, velo.Issue{Path: "/schedule", Rule: "cron"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -6484,8 +5424,8 @@ func (v *Identifiers) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *Locations) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Locations) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -6496,7 +5436,7 @@ func (v *Locations) Check() bool {
 		return false
 	}
 	if uint64(v.Member) != 0 {
-		if !(velo.EUCountryNumber(uint64(v.Member))) {
+		if !(velo.EUCountryNumericUint(uint64(v.Member))) {
 			return false
 		}
 	}
@@ -6508,7 +5448,7 @@ func (v *Locations) Check() bool {
 	if !(velo.Currency(v.Currency)) {
 		return false
 	}
-	if !(v.CurrencyID >= 0 && velo.CurrencyNumber(uint64(v.CurrencyID))) {
+	if !(v.CurrencyID >= 0 && velo.CurrencyNumericUint(uint64(v.CurrencyID))) {
 		return false
 	}
 	if v.Zip != "" {
@@ -6534,7 +5474,7 @@ func (v *Locations) Validate() error {
 		return velo.Issue{Path: "/origin", Rule: "country_code"}
 	}
 	if uint64(v.Member) != 0 {
-		if !(velo.EUCountryNumber(uint64(v.Member))) {
+		if !(velo.EUCountryNumericUint(uint64(v.Member))) {
 			return velo.Issue{Path: "/member", Rule: "eu_country_code"}
 		}
 	}
@@ -6546,7 +5486,7 @@ func (v *Locations) Validate() error {
 	if !(velo.Currency(v.Currency)) {
 		return velo.Issue{Path: "/currency", Rule: "iso4217"}
 	}
-	if !(v.CurrencyID >= 0 && velo.CurrencyNumber(uint64(v.CurrencyID))) {
+	if !(v.CurrencyID >= 0 && velo.CurrencyNumericUint(uint64(v.CurrencyID))) {
 		return velo.Issue{Path: "/currency_id", Rule: "iso4217_numeric"}
 	}
 	if v.Zip != "" {
@@ -6560,78 +5500,41 @@ func (v *Locations) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Locations) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Locations) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(velo.CountryAlpha2(v.Country)) {
 		dst = append(dst, velo.Issue{Path: "/country", Rule: "iso3166_1_alpha2"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.CountryCode(v.Origin)) {
 		dst = append(dst, velo.Issue{Path: "/origin", Rule: "country_code"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if uint64(v.Member) != 0 {
-		if !(velo.EUCountryNumber(uint64(v.Member))) {
+		if !(velo.EUCountryNumericUint(uint64(v.Member))) {
 			dst = append(dst, velo.Issue{Path: "/member", Rule: "eu_country_code"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Region != "" {
 		if !(velo.CountrySubdivision(v.Region)) {
 			dst = append(dst, velo.Issue{Path: "/region", Rule: "iso3166_2"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if !(velo.Currency(v.Currency)) {
 		dst = append(dst, velo.Issue{Path: "/currency", Rule: "iso4217"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
-	if !(v.CurrencyID >= 0 && velo.CurrencyNumber(uint64(v.CurrencyID))) {
+	if !(v.CurrencyID >= 0 && velo.CurrencyNumericUint(uint64(v.CurrencyID))) {
 		dst = append(dst, velo.Issue{Path: "/currency_id", Rule: "iso4217_numeric"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.Zip != "" {
 		if !(velo.Postcode("US", v.Zip)) {
 			dst = append(dst, velo.Issue{Path: "/zip", Rule: "postcode_iso3166_alpha2"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if !(velo.Postcode(v.Country, v.Postcode)) {
 		dst = append(dst, velo.Issue{Path: "/postcode", Rule: "postcode_iso3166_alpha2_field"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -6651,8 +5554,8 @@ func (v *Locations) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *MapBoolKeys) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *MapBoolKeys) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -6681,33 +5584,17 @@ func (v *MapBoolKeys) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *MapBoolKeys) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *MapBoolKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	for veloKey98, veloValue98 := range velo.BoolMapEntries(v.Values) {
 		_ = veloKey98
 		_ = veloValue98
 		if !(veloValue98 >= 1) {
 			dst = append(dst, velo.Issue{Path: "/values" + "/" + strconv.FormatBool(veloKey98), Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	return dst
@@ -6728,8 +5615,8 @@ func (v *MapBoolKeys) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *MapBounds) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *MapBounds) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -6774,54 +5661,26 @@ func (v *MapBounds) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *MapBounds) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *MapBounds) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(v.Values != nil) {
 		dst = append(dst, velo.Issue{Path: "/values", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(len(v.Values) >= 2) {
 		dst = append(dst, velo.Issue{Path: "/values", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(len(v.Values) <= 3) {
 		dst = append(dst, velo.Issue{Path: "/values", Rule: "max"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(len(v.Equal) == 2) {
 		dst = append(dst, velo.Issue{Path: "/equal", Rule: "eq"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(len(v.Equal) != 1) {
 		dst = append(dst, velo.Issue{Path: "/equal", Rule: "ne"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -6841,8 +5700,8 @@ func (v *MapBounds) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *MapChild) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *MapChild) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -6863,30 +5722,14 @@ func (v *MapChild) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *MapChild) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *MapChild) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(len(v.Name) > 0) {
 		dst = append(dst, velo.Issue{Path: "/name", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -6953,8 +5796,8 @@ func veloJSONDecodeMapChild(body []byte, dst *MapChild) bool {
 	}
 }
 
-// Check reports whether every rule passes.
-func (v *MapConditional) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *MapConditional) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -6981,36 +5824,17 @@ func (v *MapConditional) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *MapConditional) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *MapConditional) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(!(v.Mode == "active") || (v.Data != nil)) {
 		dst = append(dst, velo.Issue{Path: "/data", Rule: "required_if"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!(v.Data == nil) || (v.Text != "")) {
 		dst = append(dst, velo.Issue{Path: "/text", Rule: "required_if"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -7030,8 +5854,8 @@ func (v *MapConditional) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *MapEntries) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *MapEntries) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -7074,25 +5898,12 @@ func (v *MapEntries) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *MapEntries) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *MapEntries) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	for veloKey103, veloValue103 := range velo.OrderedMapEntries(v.Values) {
 		_ = veloKey103
 		var veloPath103 string
@@ -7102,9 +5913,6 @@ func (v *MapEntries) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath103 = "/values" + "/" + velo.EscapePointerToken(veloKey103)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath103, Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		_ = veloValue103
 		if !(len(veloValue103) > 0) {
@@ -7112,16 +5920,10 @@ func (v *MapEntries) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath103 = "/values" + "/" + velo.EscapePointerToken(veloKey103)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath103, Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if !(len(v.Tail) > 0) {
 		dst = append(dst, velo.Issue{Path: "/tail", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -7141,8 +5943,8 @@ func (v *MapEntries) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *MapEntryRules) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *MapEntryRules) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -7253,25 +6055,12 @@ func (v *MapEntryRules) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *MapEntryRules) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *MapEntryRules) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	for veloKey121, veloValue121 := range velo.OrderedMapEntries(v.Scalars) {
 		_ = veloKey121
 		var veloPath121 string
@@ -7281,9 +6070,6 @@ func (v *MapEntryRules) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath121 = "/scalars" + "/" + velo.EscapePointerToken(veloKey121)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath121, Rule: "max"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		_ = veloValue121
 		veloLength123 := velo.RuneLength(veloValue121)
@@ -7292,18 +6078,12 @@ func (v *MapEntryRules) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath121 = "/scalars" + "/" + velo.EscapePointerToken(veloKey121)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath121, Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if !(veloLength123 >= 0 && veloLength123 <= 3) {
 			if veloPath121 == "" {
 				veloPath121 = "/scalars" + "/" + velo.EscapePointerToken(veloKey121)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath121, Rule: "max"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	for veloKey124, veloValue124 := range velo.OrderedMapEntries(v.Pointers) {
@@ -7315,9 +6095,6 @@ func (v *MapEntryRules) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath124 = "/pointers" + "/" + velo.EscapePointerToken(veloKey124)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath124, Rule: "max"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		_ = veloValue124
 		if !(veloValue124 != nil) {
@@ -7325,16 +6102,10 @@ func (v *MapEntryRules) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath124 = "/pointers" + "/" + velo.EscapePointerToken(veloKey124)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath124, Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if veloValue124 != nil {
 			if !(len(veloValue124.Name) > 0) {
 				dst = append(dst, velo.Issue{Path: "/pointers" + "/" + velo.EscapePointerToken(veloKey124) + "/name", Rule: "required"})
-				if limit > 0 && len(dst)-start >= limit {
-					return dst
-				}
 			}
 		}
 	}
@@ -7347,9 +6118,6 @@ func (v *MapEntryRules) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath126 = "/slices" + "/" + velo.EscapePointerToken(veloKey126)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath126, Rule: "max"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		_ = veloValue126
 		if !(len(veloValue126) >= 1) {
@@ -7357,17 +6125,11 @@ func (v *MapEntryRules) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath126 = "/slices" + "/" + velo.EscapePointerToken(veloKey126)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath126, Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		for veloIndex128 := range veloValue126 {
 			_ = veloIndex128
 			if !(veloValue126[veloIndex128] >= 1) {
 				dst = append(dst, velo.Issue{Path: "/slices" + "/" + velo.EscapePointerToken(veloKey126) + "/" + strconv.Itoa(veloIndex128), Rule: "min"})
-				if limit > 0 && len(dst)-start >= limit {
-					return dst
-				}
 			}
 		}
 	}
@@ -7389,8 +6151,8 @@ func (v *MapEntryRules) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *MapFixedKeyOnly) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *MapFixedKeyOnly) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -7537,25 +6299,12 @@ func (v *MapFixedKeyOnly) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *MapFixedKeyOnly) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *MapFixedKeyOnly) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	veloKeyCount141 := len(v.Slices)
 	var veloKeys141 []string
 	if veloKeyCount141 > 0 {
@@ -7584,9 +6333,6 @@ func (v *MapFixedKeyOnly) AppendIssues(dst []velo.Issue, limit int) []velo.Issue
 		_ = veloKey140
 		if !(veloKey140 == "x") {
 			dst = append(dst, velo.Issue{Path: "/slices" + "/" + velo.EscapePointerToken(veloKey140), Rule: "eq"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	veloKeyCount143 := len(v.Maps)
@@ -7621,9 +6367,6 @@ func (v *MapFixedKeyOnly) AppendIssues(dst []velo.Issue, limit int) []velo.Issue
 		_ = veloKey142
 		if !(veloKey142 == false) {
 			dst = append(dst, velo.Issue{Path: "/maps" + "/" + strconv.FormatBool(veloKey142), Rule: "eq"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	veloKeyCount145 := len(v.Any)
@@ -7654,25 +6397,16 @@ func (v *MapFixedKeyOnly) AppendIssues(dst []velo.Issue, limit int) []velo.Issue
 		_ = veloKey144
 		if !(veloKey144 == 1000000000) {
 			dst = append(dst, velo.Issue{Path: "/any" + "/" + strconv.FormatInt(int64(veloKey144), 10), Rule: "eq"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	for veloKey146, veloValue146 := range velo.OrderedMapEntries(v.Child) {
 		_ = veloKey146
 		if !(veloKey146 == "k") {
 			dst = append(dst, velo.Issue{Path: "/child" + "/" + velo.EscapePointerToken(veloKey146), Rule: "eq"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		_ = veloValue146
 		if !(len(veloValue146.Name) > 0) {
 			dst = append(dst, velo.Issue{Path: "/child" + "/" + velo.EscapePointerToken(veloKey146) + "/name", Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	return dst
@@ -7693,8 +6427,8 @@ func (v *MapFixedKeyOnly) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *MapFixedKeys) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *MapFixedKeys) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -7875,25 +6609,12 @@ func (v *MapFixedKeys) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *MapFixedKeys) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	for veloKey162, veloValue162 := range velo.OrderedMapEntries(v.Text) {
 		_ = veloKey162
 		var veloPath162 string
@@ -7902,9 +6623,6 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath162 = "/text" + "/" + velo.EscapePointerToken(veloKey162)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath162, Rule: "eq"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		_ = veloValue162
 		if !(veloValue162 == "ok") {
@@ -7912,9 +6630,6 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath162 = "/text" + "/" + velo.EscapePointerToken(veloKey162)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath162, Rule: "eq"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	for veloKey163, veloValue163 := range velo.OrderedMapEntries(v.Integer) {
@@ -7925,9 +6640,6 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath163 = "/integer" + "/" + strconv.FormatInt(int64(veloKey163), 10)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath163, Rule: "eq"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		_ = veloValue163
 		if !(veloValue163 == 1) {
@@ -7935,9 +6647,6 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath163 = "/integer" + "/" + strconv.FormatInt(int64(veloKey163), 10)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath163, Rule: "eq"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	for veloKey164, veloValue164 := range velo.OrderedMapEntries(v.Long) {
@@ -7948,9 +6657,6 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath164 = "/long" + "/" + strconv.FormatInt(int64(veloKey164), 10)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath164, Rule: "eq"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		_ = veloValue164
 		if !(veloValue164 == 1) {
@@ -7958,9 +6664,6 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath164 = "/long" + "/" + strconv.FormatInt(int64(veloKey164), 10)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath164, Rule: "eq"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	for veloKey165, veloValue165 := range velo.OrderedMapEntries(v.Duration) {
@@ -7971,9 +6674,6 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath165 = "/duration" + "/" + strconv.FormatInt(int64(veloKey165), 10)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath165, Rule: "eq"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		_ = veloValue165
 		if !(veloValue165 == 1) {
@@ -7981,9 +6681,6 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath165 = "/duration" + "/" + strconv.FormatInt(int64(veloKey165), 10)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath165, Rule: "eq"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	for veloKey166, veloValue166 := range velo.BoolMapEntries(v.Boolean) {
@@ -7994,9 +6691,6 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath166 = "/boolean" + "/" + strconv.FormatBool(veloKey166)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath166, Rule: "eq"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		_ = veloValue166
 		if !(veloValue166 == 1) {
@@ -8004,9 +6698,6 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath166 = "/boolean" + "/" + strconv.FormatBool(veloKey166)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath166, Rule: "eq"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	veloKeyCount168 := len(v.KeyOnly)
@@ -8037,9 +6728,6 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey167
 		if !(veloKey167 == "x") {
 			dst = append(dst, velo.Issue{Path: "/key_only" + "/" + velo.EscapePointerToken(veloKey167), Rule: "eq"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	for veloKey169, veloValue169 := range velo.OrderedMapEntries(v.Nested) {
@@ -8050,9 +6738,6 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath169 = "/nested" + "/" + velo.EscapePointerToken(veloKey169)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath169, Rule: "eq"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		_ = veloValue169
 		if !(veloValue169 != nil) {
@@ -8060,16 +6745,10 @@ func (v *MapFixedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath169 = "/nested" + "/" + velo.EscapePointerToken(veloKey169)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath169, Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if veloValue169 != nil {
 			if !(len(veloValue169.Name) > 0) {
 				dst = append(dst, velo.Issue{Path: "/nested" + "/" + velo.EscapePointerToken(veloKey169) + "/name", Rule: "required"})
-				if limit > 0 && len(dst)-start >= limit {
-					return dst
-				}
 			}
 		}
 	}
@@ -8091,8 +6770,8 @@ func (v *MapFixedKeys) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *MapNamedKeys) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *MapNamedKeys) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -8316,25 +6995,12 @@ func (v *MapNamedKeys) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *MapNamedKeys) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *MapNamedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	for veloKey189, veloValue189 := range velo.OrderedMapEntries(v.Names) {
 		_ = veloKey189
 		var veloPath189 string
@@ -8344,18 +7010,12 @@ func (v *MapNamedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath189 = "/names" + "/" + velo.EscapePointerToken(string(veloKey189))
 			}
 			dst = append(dst, velo.Issue{Path: veloPath189, Rule: "len"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if !(velo.Lowercase(string(veloKey189))) {
 			if veloPath189 == "" {
 				veloPath189 = "/names" + "/" + velo.EscapePointerToken(string(veloKey189))
 			}
 			dst = append(dst, velo.Issue{Path: veloPath189, Rule: "lowercase"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		_ = veloValue189
 		if !(len(veloValue189) > 0) {
@@ -8363,9 +7023,6 @@ func (v *MapNamedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath189 = "/names" + "/" + velo.EscapePointerToken(string(veloKey189))
 			}
 			dst = append(dst, velo.Issue{Path: veloPath189, Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	veloKeyCount192 := len(v.Wide)
@@ -8396,17 +7053,11 @@ func (v *MapNamedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey191
 		if !(velo.Lowercase(string(veloKey191))) {
 			dst = append(dst, velo.Issue{Path: "/wide" + "/" + velo.EscapePointerToken(string(veloKey191)), Rule: "lowercase"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		veloValue191 := v.Wide[veloKey191]
 		_ = veloValue191
 		if !(len(veloValue191.Name) > 0) {
 			dst = append(dst, velo.Issue{Path: "/wide" + "/" + velo.EscapePointerToken(string(veloKey191)) + "/name", Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	for veloKey193, veloValue193 := range velo.OrderedMapEntries(v.Small) {
@@ -8417,9 +7068,6 @@ func (v *MapNamedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath193 = "/small" + "/" + strconv.FormatInt(int64(veloKey193), 10)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath193, Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		_ = veloValue193
 		if !(veloValue193 >= 1) {
@@ -8427,9 +7075,6 @@ func (v *MapNamedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 				veloPath193 = "/small" + "/" + strconv.FormatInt(int64(veloKey193), 10)
 			}
 			dst = append(dst, velo.Issue{Path: veloPath193, Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	for veloKey194, veloValue194 := range velo.OrderedMapEntries(v.Unsigned) {
@@ -8437,9 +7082,6 @@ func (v *MapNamedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue194
 		if !(len(veloValue194) > 0) {
 			dst = append(dst, velo.Issue{Path: "/unsigned" + "/" + strconv.FormatUint(uint64(veloKey194), 10), Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	veloKeyCount196 := len(v.Ports)
@@ -8470,17 +7112,11 @@ func (v *MapNamedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloKey195
 		if !(uint64(veloKey195) >= 80) {
 			dst = append(dst, velo.Issue{Path: "/ports" + "/" + strconv.FormatUint(uint64(veloKey195), 10), Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		veloValue195 := v.Ports[veloKey195]
 		_ = veloValue195
 		if !(len(veloValue195.Name) > 0) {
 			dst = append(dst, velo.Issue{Path: "/ports" + "/" + strconv.FormatUint(uint64(veloKey195), 10) + "/name", Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	for veloKey197, veloValue197 := range velo.BoolMapEntries(v.Flags) {
@@ -8488,9 +7124,6 @@ func (v *MapNamedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue197
 		if !(veloValue197 >= 1) {
 			dst = append(dst, velo.Issue{Path: "/flags" + "/" + strconv.FormatBool(bool(veloKey197)), Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	veloKeyCount199 := len(v.Switches)
@@ -8527,9 +7160,6 @@ func (v *MapNamedKeys) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue198
 		if !(len(veloValue198.Name) > 0) {
 			dst = append(dst, velo.Issue{Path: "/switches" + "/" + strconv.FormatBool(bool(veloKey198)) + "/name", Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	return dst
@@ -8550,8 +7180,8 @@ func (v *MapNamedKeys) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *MapNestedValues) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *MapNestedValues) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -8604,25 +7234,12 @@ func (v *MapNestedValues) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *MapNestedValues) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *MapNestedValues) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	for veloKey206, veloValue206 := range velo.OrderedMapEntries(v.Values) {
 		_ = veloKey206
 		_ = veloValue206
@@ -8633,16 +7250,10 @@ func (v *MapNestedValues) AppendIssues(dst []velo.Issue, limit int) []velo.Issue
 				_ = veloIndex208
 				if !(veloValue207[veloIndex208] != nil) {
 					dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey206) + "/" + strconv.FormatInt(int64(veloKey207), 10) + "/" + strconv.Itoa(veloIndex208), Rule: "required"})
-					if limit > 0 && len(dst)-start >= limit {
-						return dst
-					}
 				}
 				if veloValue207[veloIndex208] != nil {
 					if !(len(veloValue207[veloIndex208].Name) > 0) {
 						dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey206) + "/" + strconv.FormatInt(int64(veloKey207), 10) + "/" + strconv.Itoa(veloIndex208) + "/name", Rule: "required"})
-						if limit > 0 && len(dst)-start >= limit {
-							return dst
-						}
 					}
 				}
 			}
@@ -8666,8 +7277,8 @@ func (v *MapNestedValues) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *MapOmission) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *MapOmission) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -8712,47 +7323,25 @@ func (v *MapOmission) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *MapOmission) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *MapOmission) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if v.Empty != nil {
 		if !(len(v.Empty) >= 2) {
 			dst = append(dst, velo.Issue{Path: "/empty", Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if len(v.Zero) > 0 {
 		if !(len(v.Zero) >= 2) {
 			dst = append(dst, velo.Issue{Path: "/zero", Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Nil != nil {
 		if !(len(v.Nil) >= 2) {
 			dst = append(dst, velo.Issue{Path: "/nil", Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	return dst
@@ -8773,8 +7362,8 @@ func (v *MapOmission) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *MapStructValues) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *MapStructValues) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -8815,41 +7404,22 @@ func (v *MapStructValues) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *MapStructValues) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *MapStructValues) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	for veloKey213, veloValue213 := range velo.OrderedMapEntries(v.Values) {
 		_ = veloKey213
 		veloLength214 := velo.RuneLength(veloKey213)
 		if !(veloLength214 >= 0 && veloLength214 <= 3) {
 			dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey213), Rule: "max"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		_ = veloValue213
 		if veloValue213 != nil {
 			if !(len(veloValue213.Name) > 0) {
 				dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey213) + "/name", Rule: "required"})
-				if limit > 0 && len(dst)-start >= limit {
-					return dst
-				}
 			}
 		}
 	}
@@ -8871,8 +7441,8 @@ func (v *MapStructValues) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *MapUnique) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *MapUnique) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -8899,36 +7469,17 @@ func (v *MapUnique) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *MapUnique) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *MapUnique) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(velo.UniqueMapValues(v.Values)) {
 		dst = append(dst, velo.Issue{Path: "/values", Rule: "unique"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.UniqueMapPointers(v.Pointers)) {
 		dst = append(dst, velo.Issue{Path: "/pointers", Rule: "unique"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -8948,8 +7499,8 @@ func (v *MapUnique) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *MapWide) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *MapWide) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -8970,30 +7521,14 @@ func (v *MapWide) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *MapWide) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *MapWide) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(len(v.Name) > 0) {
 		dst = append(dst, velo.Issue{Path: "/name", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -9084,8 +7619,8 @@ func veloJSONDecodeMapWide(body []byte, dst *MapWide) bool {
 	}
 }
 
-// Check reports whether every rule passes.
-func (v *NamedTimes) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *NamedTimes) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -9132,51 +7667,26 @@ func (v *NamedTimes) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *NamedTimes) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *NamedTimes) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(time.Time(v.Start) != (time.Time{})) {
 		dst = append(dst, velo.Issue{Path: "/start", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.End != nil && (time.Time(v.Same)).Compare((*v.End)) == 0) {
 		dst = append(dst, velo.Issue{Path: "/same", Rule: "eqfield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.Later != nil {
 		if v.Later != nil && !((time.Time((*v.Later))).Compare(time.Time(v.Start)) > 0) {
 			dst = append(dst, velo.Issue{Path: "/later", Rule: "gtfield"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if time.Time(v.Past) != (time.Time{}) {
 		if !((time.Time(v.Past)).Compare(time.Now().UTC()) < 0) {
 			dst = append(dst, velo.Issue{Path: "/past", Rule: "lt"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	return dst
@@ -9197,8 +7707,8 @@ func (v *NamedTimes) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *OmissionNested) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *OmissionNested) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -9219,30 +7729,14 @@ func (v *OmissionNested) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *OmissionNested) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *OmissionNested) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(len(v.Name) > 0) {
 		dst = append(dst, velo.Issue{Path: "/name", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -9309,8 +7803,8 @@ func veloJSONDecodeOmissionNested(body []byte, dst *OmissionNested) bool {
 	}
 }
 
-// Check reports whether every rule passes.
-func (v *OmissionOrder) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *OmissionOrder) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -9391,65 +7885,34 @@ func (v *OmissionOrder) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *OmissionOrder) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *OmissionOrder) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(v.Required != 0) {
 		dst = append(dst, velo.Issue{Path: "/required", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.Required != 0 {
 		if !(v.Required >= 2) {
 			dst = append(dst, velo.Issue{Path: "/required", Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if !(v.Bound >= 1) {
 		dst = append(dst, velo.Issue{Path: "/bound", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.Bound != 0 {
 		if !(v.Bound > 2) {
 			dst = append(dst, velo.Issue{Path: "/bound", Rule: "gt"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if !(v.Pointer != nil) {
 		dst = append(dst, velo.Issue{Path: "/pointer", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.Pointer != nil {
 		if v.Pointer != nil && !((*v.Pointer) >= 2) {
 			dst = append(dst, velo.Issue{Path: "/pointer", Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	for veloIndex219 := range v.Values {
@@ -9458,9 +7921,6 @@ func (v *OmissionOrder) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		if v.Values[veloIndex219] != "" {
 			if !(veloLength220 >= 0 && veloLength220 >= 2) {
 				dst = append(dst, velo.Issue{Path: "/values" + "/" + strconv.Itoa(veloIndex219), Rule: "min"})
-				if limit > 0 && len(dst)-start >= limit {
-					return dst
-				}
 			}
 		}
 	}
@@ -9482,8 +7942,8 @@ func (v *OmissionOrder) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *OmitEmpty) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *OmitEmpty) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -9595,102 +8055,59 @@ func (v *OmitEmpty) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *OmitEmpty) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *OmitEmpty) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	veloLength225 := velo.RuneLength(v.Text)
 	if v.Text != "" {
 		if !(veloLength225 >= 0 && veloLength225 >= 2) {
 			dst = append(dst, velo.Issue{Path: "/text", Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Number != 0 {
 		if !(v.Number >= 2) {
 			dst = append(dst, velo.Issue{Path: "/number", Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Flag {
 		if !(v.Flag == true) {
 			dst = append(dst, velo.Issue{Path: "/flag", Rule: "eq"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Duration != 0 {
 		if !(v.Duration >= 2) {
 			dst = append(dst, velo.Issue{Path: "/duration", Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Pointer != nil {
 		if !(v.Pointer != nil) {
 			dst = append(dst, velo.Issue{Path: "/pointer", Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if v.Pointer != nil && !((*v.Pointer) >= 2) {
 			dst = append(dst, velo.Issue{Path: "/pointer", Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Values != nil {
 		if !(len(v.Values) > 0) {
 			dst = append(dst, velo.Issue{Path: "/values", Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		for veloIndex226 := range v.Values {
 			_ = veloIndex226
 			if !(v.Values[veloIndex226] >= 2) {
 				dst = append(dst, velo.Issue{Path: "/values" + "/" + strconv.Itoa(veloIndex226), Rule: "min"})
-				if limit > 0 && len(dst)-start >= limit {
-					return dst
-				}
 			}
 		}
 	}
 	if v.Nested != nil {
 		if !(v.Nested != nil) {
 			dst = append(dst, velo.Issue{Path: "/nested", Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if v.Nested != nil {
 			if !(len(v.Nested.Name) > 0) {
 				dst = append(dst, velo.Issue{Path: "/nested" + "/name", Rule: "required"})
-				if limit > 0 && len(dst)-start >= limit {
-					return dst
-				}
 			}
 		}
 	}
@@ -9712,8 +8129,8 @@ func (v *OmitEmpty) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *OmitNil) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *OmitNil) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -9789,75 +8206,41 @@ func (v *OmitNil) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *OmitNil) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *OmitNil) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(v.Number >= 2) {
 		dst = append(dst, velo.Issue{Path: "/number", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.Pointer != nil {
 		if !(v.Pointer != nil) {
 			dst = append(dst, velo.Issue{Path: "/pointer", Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if v.Pointer != nil && !((*v.Pointer) >= 2) {
 			dst = append(dst, velo.Issue{Path: "/pointer", Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Values != nil {
 		if !(len(v.Values) > 0) {
 			dst = append(dst, velo.Issue{Path: "/values", Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		for veloIndex229 := range v.Values {
 			_ = veloIndex229
 			if !(v.Values[veloIndex229] >= 2) {
 				dst = append(dst, velo.Issue{Path: "/values" + "/" + strconv.Itoa(veloIndex229), Rule: "min"})
-				if limit > 0 && len(dst)-start >= limit {
-					return dst
-				}
 			}
 		}
 	}
 	if v.Nested != nil {
 		if !(v.Nested != nil) {
 			dst = append(dst, velo.Issue{Path: "/nested", Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if v.Nested != nil {
 			if !(len(v.Nested.Name) > 0) {
 				dst = append(dst, velo.Issue{Path: "/nested" + "/name", Rule: "required"})
-				if limit > 0 && len(dst)-start >= limit {
-					return dst
-				}
 			}
 		}
 	}
@@ -9879,8 +8262,8 @@ func (v *OmitNil) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *OmitZero) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *OmitZero) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -9962,78 +8345,44 @@ func (v *OmitZero) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *OmitZero) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *OmitZero) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	veloLength234 := velo.RuneLength(v.Text)
 	if v.Text != "" {
 		if !(veloLength234 >= 0 && veloLength234 >= 2) {
 			dst = append(dst, velo.Issue{Path: "/text", Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Number != 0 {
 		if !(v.Number >= 2) {
 			dst = append(dst, velo.Issue{Path: "/number", Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Fraction != 0 {
 		if !(v.Fraction > 1) {
 			dst = append(dst, velo.Issue{Path: "/fraction", Rule: "gt"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Pointer != nil && (*v.Pointer) != 0 {
 		if !(v.Pointer != nil) {
 			dst = append(dst, velo.Issue{Path: "/pointer", Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if v.Pointer != nil && !((*v.Pointer) >= 2) {
 			dst = append(dst, velo.Issue{Path: "/pointer", Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if len(v.Values) > 0 {
 		if !(len(v.Values) > 0) {
 			dst = append(dst, velo.Issue{Path: "/values", Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		for veloIndex235 := range v.Values {
 			_ = veloIndex235
 			if !(v.Values[veloIndex235] >= 2) {
 				dst = append(dst, velo.Issue{Path: "/values" + "/" + strconv.Itoa(veloIndex235), Rule: "min"})
-				if limit > 0 && len(dst)-start >= limit {
-					return dst
-				}
 			}
 		}
 	}
@@ -10055,8 +8404,8 @@ func (v *OmitZero) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *Palette) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Palette) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -10104,57 +8453,29 @@ func (v *Palette) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Palette) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Palette) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !((velo.RGB(v.Color)) || (velo.RGBA(v.Color)) || (velo.HexColor(v.Color))) {
 		dst = append(dst, velo.Issue{Path: "/color", Rule: "rgb|rgba|hexcolor"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	veloLength238 := velo.RuneLength(v.Accent)
 	if v.Accent != "" {
 		if !((velo.HexColor(v.Accent)) || (veloLength238 >= 0 && veloLength238 == 4)) {
 			dst = append(dst, velo.Issue{Path: "/accent", Rule: "hexcolor|len=4"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if !((v.Level == 1) || (v.Level >= 5)) {
 		dst = append(dst, velo.Issue{Path: "/level", Rule: "eq=1|gte=5"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !((v.Level == 1) || (v.Level < 7)) {
 		dst = append(dst, velo.Issue{Path: "/level", Rule: "eq=1|lt=7"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if strings.ContainsAny(v.Label, ",|") {
 		dst = append(dst, velo.Issue{Path: "/label", Rule: "excludesall"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -10262,8 +8583,8 @@ func veloJSONDecodePalette(body []byte, dst *Palette) bool {
 	}
 }
 
-// Check reports whether every rule passes.
-func (v *Point) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Point) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -10284,30 +8605,14 @@ func (v *Point) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Point) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Point) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(int64(v.X) >= 0) {
 		dst = append(dst, velo.Issue{Path: "/x", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -10327,8 +8632,8 @@ func (v *Point) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *Private) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Private) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -10363,43 +8668,21 @@ func (v *Private) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Private) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Private) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(len(v.Name) > 0) {
 		dst = append(dst, velo.Issue{Path: "/name", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	veloLength241 := velo.RuneLength(v.token)
 	if !(veloLength241 >= 0 && veloLength241 == 8) {
 		dst = append(dst, velo.Issue{Path: "/token", Rule: "len"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.limits.burst >= 1) {
 		dst = append(dst, velo.Issue{Path: "/limits" + "/burst", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -10419,8 +8702,8 @@ func (v *Private) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *Profile) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Profile) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -10489,71 +8772,37 @@ func (v *Profile) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Profile) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Profile) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(strings.Contains(v.Title, v.Keyword)) {
 		dst = append(dst, velo.Issue{Path: "/title", Rule: "fieldcontains"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if strings.Contains(v.Summary, v.Secret) {
 		dst = append(dst, velo.Issue{Path: "/summary", Rule: "fieldexcludes"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.Legacy != "" {
 		dst = append(dst, velo.Issue{Path: "/legacy", Rule: "isdefault"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.Draft != nil {
 		dst = append(dst, velo.Issue{Path: "/draft", Rule: "isdefault"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Draft != nil) {
 		if v.Draft != nil {
 			if !(len(v.Draft.Body) > 0) {
 				dst = append(dst, velo.Issue{Path: "/draft" + "/body", Rule: "required"})
-				if limit > 0 && len(dst)-start >= limit {
-					return dst
-				}
 			}
 		}
 	}
 	if !(velo.TimeZone(v.Zone)) {
 		dst = append(dst, velo.Issue{Path: "/zone", Rule: "timezone"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.Wallet != "" {
 		if !(velo.EthereumAddressChecksum(v.Wallet)) {
 			dst = append(dst, velo.Issue{Path: "/wallet", Rule: "eth_addr_checksum"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	return dst
@@ -10574,8 +8823,8 @@ func (v *Profile) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *Quota) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Quota) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -10614,48 +8863,23 @@ func (v *Quota) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Quota) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Quota) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !((v.Plan != nil) && v.Used <= v.Plan.Limit) {
 		dst = append(dst, velo.Issue{Path: "/used", Rule: "ltecsfield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!(v.Plan != nil) || v.Name != v.Plan.Name) {
 		dst = append(dst, velo.Issue{Path: "/name", Rule: "necsfield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !((v.Plan != nil) && len(v.Members) <= len(v.Plan.Seats)) {
 		dst = append(dst, velo.Issue{Path: "/members", Rule: "ltecsfield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !((v.Plan != nil && v.Plan.Enabled != nil) && v.Active == (*v.Plan.Enabled)) {
 		dst = append(dst, velo.Issue{Path: "/active", Rule: "eqcsfield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -10675,15 +8899,15 @@ func (v *Quota) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *Room) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Room) IsValid() bool {
 	if v == nil {
 		return false
 	}
 	if !(v.Beds >= 1) {
 		return false
 	}
-	if len(v.AppendStructIssues(nil)) > 0 {
+	if len(v.StructIssues()) > 0 {
 		return false
 	}
 	return true
@@ -10697,41 +8921,22 @@ func (v *Room) Validate() error {
 	if !(v.Beds >= 1) {
 		return velo.Issue{Path: "/beds", Rule: "min"}
 	}
-	if veloStruct243 := v.AppendStructIssues(nil); len(veloStruct243) > 0 {
+	if veloStruct243 := v.StructIssues(); len(veloStruct243) > 0 {
 		return veloStruct243[0]
 	}
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Room) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Room) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(v.Beds >= 1) {
 		dst = append(dst, velo.Issue{Path: "/beds", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
-	dst = v.AppendStructIssues(dst)
-	if limit > 0 && len(dst)-start >= limit {
-		return dst[:start+limit]
-	}
+	dst = append(dst, v.StructIssues()...)
 	return dst
 }
 
@@ -10819,8 +9024,8 @@ func veloJSONDecodeRoom(body []byte, dst *Room) bool {
 	}
 }
 
-// Check reports whether every rule passes.
-func (v *Services) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Services) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -10915,94 +9120,51 @@ func (v *Services) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Services) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Services) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(velo.Origin(v.Origin)) {
 		dst = append(dst, velo.Issue{Path: "/origin", Rule: "origin"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.HostnamePort(v.Upstream)) {
 		dst = append(dst, velo.Issue{Path: "/upstream", Rule: "hostname_port"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.DNSRFC1035Label(v.Label)) {
 		dst = append(dst, velo.Issue{Path: "/label", Rule: "dns_rfc1035_label"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.Database != "" {
 		if !(velo.MongoDBConnectionString(v.Database)) {
 			dst = append(dst, velo.Issue{Path: "/database", Rule: "mongodb_connection_string"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Bank != "" {
 		if !(velo.BIC(v.Bank)) {
 			dst = append(dst, velo.Issue{Path: "/bank", Rule: "bic"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Wallet != "" {
 		if !(velo.BitcoinAddress(v.Wallet)) {
 			dst = append(dst, velo.Issue{Path: "/wallet", Rule: "btc_addr"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Segwit != "" {
 		if !(velo.BitcoinBech32Address(v.Segwit)) {
 			dst = append(dst, velo.Issue{Path: "/segwit", Rule: "btc_addr_bech32"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Account != "" {
 		if !(velo.EthereumAddress(v.Account)) {
 			dst = append(dst, velo.Issue{Path: "/account", Rule: "eth_addr"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if !(velo.SpiceDBPermission(v.Relation)) {
 		dst = append(dst, velo.Issue{Path: "/relation", Rule: "spicedb"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.SpiceDBType(v.Resource)) {
 		dst = append(dst, velo.Issue{Path: "/resource", Rule: "spicedb"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -11315,8 +9477,8 @@ func veloJSONDecodeOrderedServices(p *veloJSONScanner, dst *Services) bool {
 	return p.take('}') && p.end()
 }
 
-// Check reports whether every rule passes.
-func (v *Text) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Text) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -11405,97 +9567,48 @@ func (v *Text) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Text) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Text) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(velo.Alpha(v.Alpha)) {
 		dst = append(dst, velo.Issue{Path: "/alpha", Rule: "alpha"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.Alphanum(v.Alphanum)) {
 		dst = append(dst, velo.Issue{Path: "/alphanum", Rule: "alphanum"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.AlphaUnicode(v.Unicode)) {
 		dst = append(dst, velo.Issue{Path: "/unicode", Rule: "alphaunicode"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.AlphanumUnicode(v.UnicodeNum)) {
 		dst = append(dst, velo.Issue{Path: "/unicode_num", Rule: "alphanumunicode"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.ASCII(v.ASCII)) {
 		dst = append(dst, velo.Issue{Path: "/ascii", Rule: "ascii"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.PrintASCII(v.Printable)) {
 		dst = append(dst, velo.Issue{Path: "/printable", Rule: "printascii"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.Number(v.Digits)) {
 		dst = append(dst, velo.Issue{Path: "/digits", Rule: "number"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.Numeric(v.Decimal)) {
 		dst = append(dst, velo.Issue{Path: "/decimal", Rule: "numeric"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.Boolean(v.Boolean)) {
 		dst = append(dst, velo.Issue{Path: "/boolean", Rule: "boolean"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.Lowercase(v.Lower)) {
 		dst = append(dst, velo.Issue{Path: "/lower", Rule: "lowercase"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.Uppercase(v.Upper)) {
 		dst = append(dst, velo.Issue{Path: "/upper", Rule: "uppercase"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	veloLength247 := velo.RuneLength(v.Code)
 	if !(veloLength247 >= 0 && veloLength247 == 8) {
 		dst = append(dst, velo.Issue{Path: "/code", Rule: "len"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -11858,8 +9971,8 @@ func veloJSONDecodeOrderedText(p *veloJSONScanner, dst *Text) bool {
 	return p.take('}') && p.end()
 }
 
-// Check reports whether every rule passes.
-func (v *TimeClock) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *TimeClock) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -11898,48 +10011,23 @@ func (v *TimeClock) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *TimeClock) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *TimeClock) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !((v.Future).Compare(time.Now().UTC()) > 0) {
 		dst = append(dst, velo.Issue{Path: "/future", Rule: "gt"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.FutureEqual != nil && !((*v.FutureEqual).Compare(time.Now().UTC()) >= 0) {
 		dst = append(dst, velo.Issue{Path: "/future_equal", Rule: "gte"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !((v.Past).Compare(time.Now().UTC()) < 0) {
 		dst = append(dst, velo.Issue{Path: "/past", Rule: "lt"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.PastEqual != nil && !((*v.PastEqual).Compare(time.Now().UTC()) <= 0) {
 		dst = append(dst, velo.Issue{Path: "/past_equal", Rule: "lte"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -11959,8 +10047,8 @@ func (v *TimeClock) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *TimeComparisons) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *TimeComparisons) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -12011,60 +10099,29 @@ func (v *TimeComparisons) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *TimeComparisons) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *TimeComparisons) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !((v.Equal).Compare(v.Anchor) == 0) {
 		dst = append(dst, velo.Issue{Path: "/equal", Rule: "eqfield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !((v.Different).Compare(v.Anchor) != 0) {
 		dst = append(dst, velo.Issue{Path: "/different", Rule: "nefield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !((v.Before).Compare(v.Anchor) < 0) {
 		dst = append(dst, velo.Issue{Path: "/before", Rule: "ltfield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !((v.NotAfter).Compare(v.Anchor) <= 0) {
 		dst = append(dst, velo.Issue{Path: "/not_after", Rule: "ltefield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !((v.After).Compare(v.Anchor) > 0) {
 		dst = append(dst, velo.Issue{Path: "/after", Rule: "gtfield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !((v.NotBefore).Compare(v.Anchor) >= 0) {
 		dst = append(dst, velo.Issue{Path: "/not_before", Rule: "gtefield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -12084,8 +10141,8 @@ func (v *TimeComparisons) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *TimeOmission) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *TimeOmission) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -12130,47 +10187,25 @@ func (v *TimeOmission) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *TimeOmission) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *TimeOmission) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if v.Empty != (time.Time{}) {
 		if !((v.Empty).Compare(time.Now().UTC()) > 0) {
 			dst = append(dst, velo.Issue{Path: "/empty", Rule: "gt"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Zero != nil && (*v.Zero) != (time.Time{}) {
 		if v.Zero != nil && !((*v.Zero).Compare(time.Now().UTC()) > 0) {
 			dst = append(dst, velo.Issue{Path: "/zero", Rule: "gt"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if v.Nil != nil {
 		if v.Nil != nil && !((*v.Nil).Compare(time.Now().UTC()) > 0) {
 			dst = append(dst, velo.Issue{Path: "/nil", Rule: "gt"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	return dst
@@ -12191,8 +10226,8 @@ func (v *TimeOmission) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *TimePaths) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *TimePaths) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -12243,60 +10278,29 @@ func (v *TimePaths) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *TimePaths) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *TimePaths) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !((v.Anchor != nil && v.Anchor.Value != nil) && (v.Equal).Compare((*v.Anchor.Value)) == 0) {
 		dst = append(dst, velo.Issue{Path: "/equal", Rule: "eqcsfield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!(v.Anchor != nil && v.Anchor.Value != nil) || (v.Different).Compare((*v.Anchor.Value)) != 0) {
 		dst = append(dst, velo.Issue{Path: "/different", Rule: "necsfield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !((v.Anchor != nil && v.Anchor.Value != nil) && (v.Before).Compare((*v.Anchor.Value)) < 0) {
 		dst = append(dst, velo.Issue{Path: "/before", Rule: "ltcsfield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !((v.Anchor != nil && v.Anchor.Value != nil) && (v.NotAfter).Compare((*v.Anchor.Value)) <= 0) {
 		dst = append(dst, velo.Issue{Path: "/not_after", Rule: "ltecsfield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !((v.Anchor != nil && v.Anchor.Value != nil) && (v.After).Compare((*v.Anchor.Value)) > 0) {
 		dst = append(dst, velo.Issue{Path: "/after", Rule: "gtcsfield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !((v.Anchor != nil && v.Anchor.Value != nil) && (v.NotBefore).Compare((*v.Anchor.Value)) >= 0) {
 		dst = append(dst, velo.Issue{Path: "/not_before", Rule: "gtecsfield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -12316,8 +10320,8 @@ func (v *TimePaths) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *TimePointerComparisons) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *TimePointerComparisons) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -12344,36 +10348,17 @@ func (v *TimePointerComparisons) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *TimePointerComparisons) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *TimePointerComparisons) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if v.Value != nil && !(v.Anchor != nil && (*v.Value).Compare((*v.Anchor)) == 0) {
 		dst = append(dst, velo.Issue{Path: "/value", Rule: "eqfield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if v.End != nil && !(v.Anchor != nil && (*v.End).Compare((*v.Anchor)) > 0) {
 		dst = append(dst, velo.Issue{Path: "/end", Rule: "gtfield"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -12393,8 +10378,8 @@ func (v *TimePointerComparisons) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *TimePresence) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *TimePresence) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -12427,42 +10412,20 @@ func (v *TimePresence) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *TimePresence) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *TimePresence) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(v.Value != (time.Time{})) {
 		dst = append(dst, velo.Issue{Path: "/value", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(v.Pointer != nil) {
 		dst = append(dst, velo.Issue{Path: "/pointer", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(!(v.Value != (time.Time{})) || (v.Text != "")) {
 		dst = append(dst, velo.Issue{Path: "/text", Rule: "required_with"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -12482,8 +10445,8 @@ func (v *TimePresence) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *TimeStorage) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *TimeStorage) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -12504,30 +10467,14 @@ func (v *TimeStorage) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *TimeStorage) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *TimeStorage) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(len(v.Values) >= 1) {
 		dst = append(dst, velo.Issue{Path: "/values", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -12547,8 +10494,8 @@ func (v *TimeStorage) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *TimeTraversal) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *TimeTraversal) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -12589,32 +10536,16 @@ func (v *TimeTraversal) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *TimeTraversal) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *TimeTraversal) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	for veloIndex252 := range v.List {
 		_ = veloIndex252
 		if !(v.List[veloIndex252] != (time.Time{})) {
 			dst = append(dst, velo.Issue{Path: "/list" + "/" + strconv.Itoa(veloIndex252), Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	for veloKey253, veloValue253 := range velo.OrderedMapEntries(v.Values) {
@@ -12622,9 +10553,6 @@ func (v *TimeTraversal) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 		_ = veloValue253
 		if !(veloValue253 != nil) {
 			dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey253), Rule: "required"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	return dst
@@ -12645,8 +10573,8 @@ func (v *TimeTraversal) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *TypeRules) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *TypeRules) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -12749,49 +10677,24 @@ func (v *TypeRules) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *TypeRules) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *TypeRules) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	veloLength262 := velo.RuneLength(string(v.Owner))
 	if !(len(v.Owner) > 0) {
 		dst = append(dst, velo.Issue{Path: "/owner", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(veloLength262 >= 0 && veloLength262 >= 3) {
 		dst = append(dst, velo.Issue{Path: "/owner", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(veloLength262 >= 0 && veloLength262 <= 20) {
 		dst = append(dst, velo.Issue{Path: "/owner", Rule: "max"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	if !(velo.Alphanum(string(v.Owner))) {
 		dst = append(dst, velo.Issue{Path: "/owner", Rule: "alphanum"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	var veloLength263 int
 	if v.Backup != nil {
@@ -12800,49 +10703,28 @@ func (v *TypeRules) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
 	if v.Backup != nil {
 		if v.Backup != nil && !(veloLength263 >= 0 && veloLength263 >= 3) {
 			dst = append(dst, velo.Issue{Path: "/backup", Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if v.Backup != nil && !(veloLength263 >= 0 && veloLength263 <= 20) {
 			dst = append(dst, velo.Issue{Path: "/backup", Rule: "max"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if v.Backup != nil && !(velo.Alphanum(string((*v.Backup)))) {
 			dst = append(dst, velo.Issue{Path: "/backup", Rule: "alphanum"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	if !(len(v.Members) <= 3) {
 		dst = append(dst, velo.Issue{Path: "/members", Rule: "max"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	for veloIndex264 := range v.Members {
 		_ = veloIndex264
 		veloLength265 := velo.RuneLength(string(v.Members[veloIndex264]))
 		if !(veloLength265 >= 0 && veloLength265 >= 3) {
 			dst = append(dst, velo.Issue{Path: "/members" + "/" + strconv.Itoa(veloIndex264), Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if !(veloLength265 >= 0 && veloLength265 <= 20) {
 			dst = append(dst, velo.Issue{Path: "/members" + "/" + strconv.Itoa(veloIndex264), Rule: "max"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 		if !(velo.Alphanum(string(v.Members[veloIndex264]))) {
 			dst = append(dst, velo.Issue{Path: "/members" + "/" + strconv.Itoa(veloIndex264), Rule: "alphanum"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
 		}
 	}
 	return dst
@@ -12863,8 +10745,8 @@ func (v *TypeRules) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *Unit) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *Unit) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -12885,30 +10767,14 @@ func (v *Unit) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *Unit) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *Unit) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(len(v.Name) > 0) {
 		dst = append(dst, velo.Issue{Path: "/name", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -12992,8 +10858,8 @@ func veloJSONDecodeUnit(body []byte, dst *Unit) bool {
 	}
 }
 
-// Check reports whether every rule passes.
-func (v *limits) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *limits) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -13014,30 +10880,14 @@ func (v *limits) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *limits) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *limits) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(v.burst >= 1) {
 		dst = append(dst, velo.Issue{Path: "/burst", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }
@@ -13057,8 +10907,8 @@ func (v *limits) DecodeJSON(body []byte) error {
 	return nil
 }
 
-// Check reports whether every rule passes.
-func (v *stamps) Check() bool {
+// IsValid reports whether every rule passes.
+func (v *stamps) IsValid() bool {
 	if v == nil {
 		return false
 	}
@@ -13079,30 +10929,14 @@ func (v *stamps) Validate() error {
 	return nil
 }
 
-// ValidateAll returns every failed rule in validation order.
+// ValidateAll returns every failed rule in validation order, or nil.
 func (v *stamps) ValidateAll() []velo.Issue {
-	return v.AppendIssues(nil, 0)
-}
-
-// AppendIssues preserves dst and appends up to limit new issues.
-// A limit of zero is unlimited. A negative limit appends nothing.
-func (v *stamps) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
-	start := len(dst)
 	if v == nil {
-		dst = append(dst, velo.Issue{Path: "", Rule: "required"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
-		return dst
+		return []velo.Issue{{Path: "", Rule: "required"}}
 	}
+	var dst []velo.Issue
 	if !(v.Created >= 0) {
 		dst = append(dst, velo.Issue{Path: "/created", Rule: "min"})
-		if limit > 0 && len(dst)-start >= limit {
-			return dst
-		}
 	}
 	return dst
 }

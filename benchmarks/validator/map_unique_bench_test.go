@@ -19,7 +19,7 @@ func BenchmarkMapUniqueCases(b *testing.B) {
 		b.Run(c.ID, func(b *testing.B) {
 			b.ReportAllocs()
 			for b.Loop() {
-				upstreamBool = c.Model.Check()
+				upstreamBool = c.Model.IsValid()
 			}
 		})
 	}

@@ -34,10 +34,10 @@ func FuzzOrRules(f *testing.F) {
 
 func checkPalette(t *testing.T, model rules.Palette) {
 	t.Helper()
-	if got, want := model.AppendIssues(nil, 0), playgroundIssues(nil, &model); !slices.Equal(got, want) {
+	if got, want := model.ValidateAll(), playgroundIssues(nil, &model); !slices.Equal(got, want) {
 		t.Fatalf("%+v: velo=%v playground=%v", model, got, want)
 	}
-	if got, want := model.Check(), validate.Struct(&model) == nil; got != want {
+	if got, want := model.IsValid(), validate.Struct(&model) == nil; got != want {
 		t.Fatalf("%+v: Check=%v playground=%v", model, got, want)
 	}
 }

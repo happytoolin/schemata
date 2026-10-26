@@ -96,7 +96,7 @@ func FuzzReferences(f *testing.F) {
 		if len(body) > 10000 {
 			t.Skip()
 		}
-		got := s.AppendIssues(nil, body, 0)
+		got := s.ValidateAll(body)
 		assertJSONModes(t, s, body, len(got) == 0)
 		r := jsonResult{}
 		evaluateReference(s, body, &r)
@@ -265,8 +265,8 @@ func TestRemoteReferenceAllocations(t *testing.T) {
 	l := newTestLoader(map[string]string{"http://example.com/n.json": `{"type":"integer","minimum":1}`})
 	remote := l.compile(t, `{"type":"array","items":{"$ref":"http://example.com/n.json"}}`)
 	body := []byte(`[1,2,3,4]`)
-	want := testing.AllocsPerRun(100, func() { local.CheckJSON(body) })
-	if got := testing.AllocsPerRun(100, func() { remote.CheckJSON(body) }); got != want {
+	want := testing.AllocsPerRun(100, func() { local.IsValid(body) })
+	if got := testing.AllocsPerRun(100, func() { remote.IsValid(body) }); got != want {
 		t.Fatalf("%v allocations; want %v", got, want)
 	}
 }

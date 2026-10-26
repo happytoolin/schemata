@@ -289,11 +289,10 @@ func TestSchemaPatternAllocations(t *testing.T) {
 		{`{"unevaluatedProperties":false,"patternProperties":{"^a":true}}`, `{"unevaluatedProperties":false,"patternProperties":{"^(?=a)":true}}`, `{"ab":1,"b":2}`},
 	} {
 		re2, engine, body := mustCompile(t, tc[0]), mustCompile(t, tc[1]), []byte(tc[2])
-		dst := make([]Issue, 0, 8)
 		for _, mode := range []func(s *Schema){
-			func(s *Schema) { s.CheckJSON(body) },
-			func(s *Schema) { _ = s.ValidateJSON(body) },
-			func(s *Schema) { dst = s.AppendIssues(dst[:0], body, 0) },
+			func(s *Schema) { s.IsValid(body) },
+			func(s *Schema) { _ = s.Validate(body) },
+			func(s *Schema) { _ = s.ValidateAll(body) },
 		} {
 			want := testing.AllocsPerRun(100, func() { mode(re2) })
 			if got := testing.AllocsPerRun(100, func() { mode(engine) }); got != want {
@@ -303,7 +302,7 @@ func TestSchemaPatternAllocations(t *testing.T) {
 	}
 	// An RE2 pattern needs no allocation.
 	plain, re2, body := mustCompile(t, `{"type":"string","minLength":1}`), mustCompile(t, `{"type":"string","pattern":"^a+$"}`), []byte(`"aaa"`)
-	if want, got := testing.AllocsPerRun(100, func() { plain.CheckJSON(body) }), testing.AllocsPerRun(100, func() { re2.CheckJSON(body) }); got != want {
+	if want, got := testing.AllocsPerRun(100, func() { plain.IsValid(body) }), testing.AllocsPerRun(100, func() { re2.IsValid(body) }); got != want {
 		t.Errorf("pattern: %v allocations; want %v", got, want)
 	}
 }

@@ -22,7 +22,7 @@ func TestGenerate(t *testing.T) {
 	if _, err := parser.ParseFile(token.NewFileSet(), "generated.go", a, 0); err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Check() bool", "Validate() error", "ValidateAll() []velo.Issue", "return v.AppendIssues(nil, 0)", "AppendIssues(dst []velo.Issue, limit int)", "DecodeJSON(body []byte) error", "/a~0~1b", "strconv.Itoa", "!= nil"} {
+	for _, s := range []string{"IsValid() bool", "Validate() error", "ValidateAll() []velo.Issue", "var dst []velo.Issue", "DecodeJSON(body []byte) error", "/a~0~1b", "strconv.Itoa", "!= nil"} {
 		if !strings.Contains(string(a), s) {
 			t.Errorf("missing %s", s)
 		}
@@ -65,7 +65,7 @@ func TestCheckASCIIOnlyLength(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, after, ok := strings.Cut(string(code), "func (v *Input) Check() bool {")
+	_, after, ok := strings.Cut(string(code), "func (v *Input) IsValid() bool {")
 	if !ok {
 		t.Fatal("missing Check")
 	}
@@ -95,7 +95,7 @@ func TestRejectUnsupported(t *testing.T) {
 		"type Input struct { N string `json:\"-\"` }",
 		"type Input struct { A string `json:\"x\"`; B string `json:\"x\"` }",
 		"type Input struct { A, B string }",
-		"type Input struct { Name string };func (*Input) Check() bool {return true}",
+		"type Input struct { Name string };func (*Input) IsValid() bool {return true}",
 		"type Input struct { Name string };func (*Input) ValidateAll() []velo.Issue {return nil}",
 		"type Input struct { Name string };func (*Input) DecodeJSON([]byte) error {return nil}",
 		"type Input[T any] struct { Name string }",
@@ -140,7 +140,7 @@ func TestGenerateFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"func (v *Address) Check()", "func (v *Signup) Check()", "v.Address.City", `"/Address"`, `"/city"`} {
+	for _, want := range []string{"func (v *Address) IsValid()", "func (v *Signup) IsValid()", "v.Address.City", `"/Address"`, `"/city"`} {
 		if !strings.Contains(string(code), want) {
 			t.Errorf("missing %s", want)
 		}

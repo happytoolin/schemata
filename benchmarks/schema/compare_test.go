@@ -245,7 +245,8 @@ func xeipuuvIssues(dst []velo.Issue, result *xeipuuv.Result) []velo.Issue {
 
 func (e engines) issues(engine string, body []byte, dst []velo.Issue) []velo.Issue {
 	if engine == "Velo" {
-		return sortIssues(e.velo.AppendIssues(dst, body, 0))
+		// ValidateAll returns its own slice. The callers pass an empty dst.
+		return sortIssues(e.velo.ValidateAll(body))
 	}
 	value, err := decode(body)
 	if err != nil {
@@ -283,7 +284,7 @@ func (e engines) issues(engine string, body []byte, dst []velo.Issue) []velo.Iss
 func (e engines) accepts(engine string, body []byte) bool {
 	switch engine {
 	case "Velo":
-		return e.velo.CheckJSON(body)
+		return e.velo.IsValid(body)
 	case "Google", "Qri":
 		var value any
 		if json.Unmarshal(body, &value) != nil {
@@ -369,7 +370,7 @@ func FuzzEquivalentRequests(f *testing.F) {
 		if !boundedNumbers(value) {
 			t.Skip()
 		}
-		want := e.velo.CheckJSON(body)
+		want := e.velo.IsValid(body)
 		if err != nil {
 			if want {
 				t.Fatal("strict decode mismatch")
@@ -470,7 +471,7 @@ func BenchmarkSchemaAcceptance(b *testing.B) {
 			raw := requests(w, state)
 			for _, engine := range acceptEngines {
 				for _, body := range raw {
-					if e.accepts(engine, body) != e.velo.CheckJSON(body) {
+					if e.accepts(engine, body) != e.velo.IsValid(body) {
 						b.Fatal("acceptance mismatch", engine, string(body))
 					}
 				}
