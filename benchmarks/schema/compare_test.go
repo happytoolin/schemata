@@ -3,7 +3,8 @@ package compare
 import (
 	"bytes"
 	"cmp"
-	legacy "encoding/json" // Both external libraries use Number as their exact-number input type.
+	"context"
+	legacy "encoding/json" // Tekuri, kaptinlin, and GoJSONSchema use Number as their exact-number input type.
 	"encoding/json/jsontext"
 	json "encoding/json/v2"
 	"errors"
@@ -13,7 +14,10 @@ import (
 	"strings"
 	"testing"
 
+	google "github.com/google/jsonschema-go/jsonschema"
 	"github.com/happytoolin/velo"
+	kaptinlin "github.com/kaptinlin/jsonschema"
+	qri "github.com/qri-io/jsonschema"
 	tekuri "github.com/santhosh-tekuri/jsonschema/v6"
 	"github.com/santhosh-tekuri/jsonschema/v6/kind"
 	xeipuuv "github.com/xeipuuv/gojsonschema"
@@ -60,10 +64,21 @@ func decode(body []byte) (any, error) {
 	return value, err
 }
 
+// Engines that collect complete issue lists. The other engines are timed
+// for acceptance only: google/jsonschema-go stops at the first error, and
+// qri-io/jsonschema reports a message without the keyword.
+var (
+	issueEngines  = []string{"Velo", "Tekuri", "Kaptinlin", "GoJSONSchema"}
+	acceptEngines = []string{"Velo", "Tekuri", "Kaptinlin", "Google", "GoJSONSchema", "Qri"}
+)
+
 type engines struct {
-	velo    *velo.Schema
-	tekuri  *tekuri.Schema
-	xeipuuv *xeipuuv.Schema
+	velo      *velo.Schema
+	tekuri    *tekuri.Schema
+	kaptinlin *kaptinlin.Schema
+	google    *google.Resolved
+	xeipuuv   *xeipuuv.Schema
+	qri       *qri.Schema
 }
 
 func compile(tb testing.TB, raw []byte) engines {
@@ -94,7 +109,23 @@ func compile(tb testing.TB, raw []byte) engines {
 	if err != nil {
 		tb.Fatal(err)
 	}
-	return engines{v, t, x}
+	k, err := kaptinlin.NewCompiler().Compile(raw)
+	if err != nil {
+		tb.Fatal(err)
+	}
+	var g google.Schema
+	if err := json.Unmarshal(raw, &g); err != nil {
+		tb.Fatal(err)
+	}
+	resolved, err := g.Resolve(nil)
+	if err != nil {
+		tb.Fatal(err)
+	}
+	q := new(qri.Schema)
+	if err := json.Unmarshal(raw, q); err != nil {
+		tb.Fatal(err)
+	}
+	return engines{velo: v, tekuri: t, kaptinlin: k, google: resolved, xeipuuv: x, qri: q}
 }
 
 func child(path, name string) string {
@@ -150,6 +181,44 @@ func tekuriIssues(dst []velo.Issue, err error) []velo.Issue {
 	return dst
 }
 
+// kaptinlinIssues walks the nested results. Each instance location is
+// relative to the parent result. The required and additionalProperties
+// errors give quoted names, which is enough for the plain fixture names.
+// kaptinlin also validates null for a missing required property, so the
+// result for that property repeats the required issue and is skipped.
+func kaptinlinIssues(dst []velo.Issue, r *kaptinlin.EvaluationResult, path string) []velo.Issue {
+	path += r.InstanceLocation
+	start := len(dst)
+	for keyword, e := range r.Errors {
+		switch keyword {
+		case "properties", "items", "$ref":
+			// These summarize the nested results.
+		case "required", "additionalProperties":
+			names, ok := e.Params["property"].(string)
+			if !ok {
+				names = e.Params["properties"].(string)
+			}
+			for name := range strings.SplitSeq(names, ", ") {
+				dst = append(dst, velo.Issue{Path: child(path, strings.Trim(name, "'")), Rule: keyword})
+			}
+		case "schema":
+			// The additionalProperties error above reports each name.
+			if !strings.HasPrefix(r.EvaluationPath, "/additionalProperties/") {
+				dst = append(dst, velo.Issue{Path: path, Rule: "false"})
+			}
+		default:
+			dst = append(dst, velo.Issue{Path: path, Rule: keyword})
+		}
+	}
+	for _, d := range r.Details {
+		missing := velo.Issue{Path: path + d.InstanceLocation, Rule: "required"}
+		if !slices.Contains(dst[start:], missing) {
+			dst = kaptinlinIssues(dst, d, path)
+		}
+	}
+	return dst
+}
+
 var keywords = map[string]string{
 	"invalid_type": "type", "enum": "enum", "false": "false", "required": "required", "additional_property_not_allowed": "additionalProperties",
 	"number_gte": "minimum", "number_lte": "maximum", "number_gt": "exclusiveMinimum", "number_lt": "exclusiveMaximum",
@@ -194,14 +263,52 @@ func (e engines) issues(engine string, body []byte, dst []velo.Issue) []velo.Iss
 		}
 		return append(dst, velo.Issue{Path: path, Rule: "json"})
 	}
-	if engine == "Tekuri" {
+	switch engine {
+	case "Tekuri":
 		return sortIssues(tekuriIssues(dst, e.tekuri.Validate(value)))
+	case "Kaptinlin":
+		return sortIssues(kaptinlinIssues(dst, e.kaptinlin.Validate(value), ""))
 	}
 	result, err := e.xeipuuv.Validate(xeipuuv.NewRawLoader(value))
 	if err != nil {
 		panic(err)
 	}
 	return sortIssues(xeipuuvIssues(dst, result))
+}
+
+// accepts reports only whether an engine accepts body. Velo checks the
+// bytes. The other engines validate a strict decoded value. google and qri
+// get float64 numbers: google gives json.Number the string type, and qri
+// does not read it.
+func (e engines) accepts(engine string, body []byte) bool {
+	switch engine {
+	case "Velo":
+		return e.velo.CheckJSON(body)
+	case "Google", "Qri":
+		var value any
+		if json.Unmarshal(body, &value) != nil {
+			return false
+		}
+		if engine == "Google" {
+			return e.google.Validate(value) == nil
+		}
+		return e.qri.Validate(context.Background(), value).IsValid()
+	}
+	value, err := decode(body)
+	if err != nil {
+		return false
+	}
+	switch engine {
+	case "Tekuri":
+		return e.tekuri.Validate(value) == nil
+	case "Kaptinlin":
+		return e.kaptinlin.Validate(value).IsValid()
+	}
+	result, err := e.xeipuuv.Validate(xeipuuv.NewRawLoader(value))
+	if err != nil {
+		panic(err)
+	}
+	return result.Valid()
 }
 
 func TestEquivalentRequests(t *testing.T) {
@@ -213,9 +320,14 @@ func TestEquivalentRequests(t *testing.T) {
 				if (len(want) == 0) != (i < len(w.Valid)) {
 					t.Fatal("fixture acceptance", i, want)
 				}
-				for _, engine := range []string{"Tekuri", "GoJSONSchema"} {
+				for _, engine := range issueEngines[1:] {
 					if got := e.issues(engine, body, nil); !slices.Equal(got, want) {
 						t.Fatalf("%s/%d: got %v; want %v", engine, i, got, want)
+					}
+				}
+				for _, engine := range acceptEngines {
+					if e.accepts(engine, body) != (i < len(w.Valid)) {
+						t.Fatalf("%s/%d: acceptance", engine, i)
 					}
 				}
 			}
@@ -231,6 +343,10 @@ func TestExactNumbersAndStrictBoundary(t *testing.T) {
 			if got := e.issues(engine, []byte(body), nil); !slices.Equal(got, want) {
 				t.Fatalf("%s %s: got %v; want %v", engine, body, got, want)
 			}
+		}
+		// kaptinlin also reports minimum for 0.1, so compare its acceptance.
+		if e.accepts("Kaptinlin", []byte(body)) != (len(want) == 0) {
+			t.Fatalf("Kaptinlin %s: acceptance", body)
 		}
 	}
 }
@@ -297,29 +413,41 @@ func boundedNumbers(value any) bool {
 	return true
 }
 
-var sink []velo.Issue
+var (
+	sink         []velo.Issue
+	sinkAccepted bool
+)
+
+// requests returns 16 request bodies. A mixed state has one invalid body
+// in four.
+func requests(w workload, state string) [][]byte {
+	raw := make([][]byte, 16)
+	for i := range raw {
+		raw[i] = w.Valid[i%len(w.Valid)]
+		if state == "invalid" {
+			raw[i] = w.Invalid[i%len(w.Invalid)]
+		}
+		if state == "mixed" && i%4 == 0 {
+			raw[i] = w.Invalid[(i/4)%len(w.Invalid)]
+		}
+	}
+	return raw
+}
 
 func BenchmarkSchemaLibraries(b *testing.B) {
 	for _, w := range corpus(b) {
 		e := compile(b, w.Schema)
 		for _, state := range []string{"valid", "invalid", "mixed"} {
-			raw := make([][]byte, 16)
-			for i := range raw {
-				raw[i] = w.Valid[i%len(w.Valid)]
-				if state == "invalid" {
-					raw[i] = w.Invalid[i%len(w.Invalid)]
-				}
-				if state == "mixed" && i%4 == 0 {
-					raw[i] = w.Invalid[(i/4)%len(w.Invalid)]
-				}
-				want := e.issues("Velo", raw[i], nil)
-				for _, engine := range []string{"Tekuri", "GoJSONSchema"} {
-					if got := e.issues(engine, raw[i], nil); !slices.Equal(got, want) {
+			raw := requests(w, state)
+			for _, body := range raw {
+				want := e.issues("Velo", body, nil)
+				for _, engine := range issueEngines[1:] {
+					if got := e.issues(engine, body, nil); !slices.Equal(got, want) {
 						b.Fatal("diagnostic mismatch", got, want)
 					}
 				}
 			}
-			for _, engine := range []string{"Velo", "Tekuri", "GoJSONSchema"} {
+			for _, engine := range issueEngines {
 				b.Run(w.Name+"/"+state+"/"+engine+"/DecodeAllIssues", func(b *testing.B) {
 					dst := make([]velo.Issue, 0, 32)
 					i := 0
@@ -329,6 +457,30 @@ func BenchmarkSchemaLibraries(b *testing.B) {
 						i++
 					}
 					sink = dst
+				})
+			}
+		}
+	}
+}
+
+func BenchmarkSchemaAcceptance(b *testing.B) {
+	for _, w := range corpus(b) {
+		e := compile(b, w.Schema)
+		for _, state := range []string{"valid", "invalid", "mixed"} {
+			raw := requests(w, state)
+			for _, engine := range acceptEngines {
+				for _, body := range raw {
+					if e.accepts(engine, body) != e.velo.CheckJSON(body) {
+						b.Fatal("acceptance mismatch", engine, string(body))
+					}
+				}
+				b.Run(w.Name+"/"+state+"/"+engine+"/Accept", func(b *testing.B) {
+					i := 0
+					b.ReportAllocs()
+					for b.Loop() {
+						sinkAccepted = e.accepts(engine, raw[i&15])
+						i++
+					}
 				})
 			}
 		}

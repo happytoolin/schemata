@@ -141,15 +141,13 @@ All result modes accept the same values and report the same first issue. Each is
 
 ## Performance
 
-The following request cases include strict JSON decoding and collection of all issues. Both validators return the same ordered paths and rules.
+In these comparisons, each request decodes strict JSON and validates it. Lower is better.
 
-| Valid request | Velo ns/op | go-playground ns/op | Speed ratio | Allocations: Velo / go-playground |
-|---|---:|---:|---:|---:|
-| Text, 12 fields | 976.5 | 2,791.0 | 2.86× | 1 / 13 |
-| Bounds, 13 fields | 956.9 | 2,269.0 | 2.37× | 1 / 22 |
-| Batch, 3 nested entries | 2,191.0 | 4,160.0 | 1.90× | 4 / 40 |
+![JSON Schema: time per request compared with Velo](docs/images/json-schema-speed.svg)
 
-These are medians of five 200 ms samples on Apple M4, Go 1.27.1, darwin/arm64, with `GOMAXPROCS=1`, measured on 26 September 2026 against go-playground/validator v10.30.5. They are synthetic workloads, not a general speed guarantee, and go-playground supports more features. See the [benchmark reports](docs/benchmarks/README.md) for every case, the method, and the limits.
+![Struct validation: time per valid JSON request by fixture](docs/images/validator-speed.svg)
+
+These are medians of five 200 ms samples on Apple M4, Go 1.27.1, with `GOMAXPROCS=1`, measured on 26 October 2026. They are synthetic workloads, not a general speed guarantee. The other libraries support features that Velo does not. See the [speed comparison](docs/benchmarks/speed.md) for every case, the method, and the limits.
 
 ## Examples
 

@@ -13,6 +13,8 @@ import math
 import pathlib
 import re
 
+from svgchart import bar, esc, svg, text
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs/benchmarks/json-schema-compliance.json"
 DOC = ROOT / "docs/benchmarks/json-schema-compliance.md"
@@ -21,33 +23,7 @@ IMAGES = ROOT / "docs/images"
 DRAFTS = ["2020-12", "2019-09", "7", "6", "4", "3", "v1"]
 DRAFT_NAMES = {"2020-12": "2020-12", "2019-09": "2019-09", "7": "Draft 7", "6": "Draft 6", "4": "Draft 4", "3": "Draft 3", "v1": "v1 preview"}
 KINDS = ["required", "optional", "format"]
-FONT = 'system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif'
-
-# Light and dark tokens. The sequential steps go from the lowest bin to 100%.
-STYLE = """
-.card { fill: #fcfcfb; stroke: rgba(11,11,11,0.10); }
-.t1 { fill: #0b0b0b; } .t2 { fill: #52514e; } .t3 { fill: #898781; }
-.grid { stroke: #e1e0d9; } .base { stroke: #c3c2b7; }
-.na { fill: #f0efec; }
-.accent { fill: #2a78d6; } .muted { fill: #a8a7a0; }
-.s0 { fill: #86b6ef; } .s1 { fill: #5598e7; } .s2 { fill: #2a78d6; } .s3 { fill: #1c5cab; } .s4 { fill: #104281; }
-.on0, .on1 { fill: #0b0b0b; } .on2, .on3, .on4 { fill: #ffffff; }
-@media (prefers-color-scheme: dark) {
-  .card { fill: #1a1a19; stroke: rgba(255,255,255,0.10); }
-  .t1 { fill: #f0efec; } .t2 { fill: #c3c2b7; } .t3 { fill: #898781; }
-  .grid { stroke: #2c2c2a; } .base { stroke: #383835; }
-  .na { fill: #262624; }
-  .accent { fill: #3987e5; } .muted { fill: #6b6a66; }
-  .s0 { fill: #184f95; } .s1 { fill: #256abf; } .s2 { fill: #3987e5; } .s3 { fill: #6da7ec; } .s4 { fill: #9ec5f4; }
-  .on0, .on1, .on2 { fill: #ffffff; } .on3, .on4 { fill: #0b0b0b; }
-}
-"""
-
 BINS = [(100, "100%"), (95, "95% to 99.9%"), (90, "90% to 94.9%"), (80, "80% to 89.9%"), (0, "Less than 80%")]
-
-
-def esc(text):
-    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 def percent(passed, total):
@@ -66,32 +42,6 @@ def step(passed, total):
         if share >= low:
             return 4 - i
     return 0
-
-
-def text(x, y, value, cls, size, weight=400, anchor="start"):
-    return f'<text x="{x}" y="{y}" class="{cls}" font-size="{size}" font-weight="{weight}" text-anchor="{anchor}">{esc(value)}</text>'
-
-
-def svg(width, height, title, body):
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
-        f'font-family=\'{FONT}\' role="img" aria-labelledby="title">\n'
-        f"<title id=\"title\">{esc(title)}</title>\n<style>{STYLE}</style>\n"
-        f'<rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="12" class="card"/>\n'
-        + "\n".join(body)
-        + "\n</svg>\n"
-    )
-
-
-def bar(x, y, length, thickness, cls):
-    """A bar with a square end at the baseline and a 4px rounded data end."""
-    if length <= 0:
-        return ""
-    r = min(4, length, thickness / 2)
-    return (
-        f'<path class="{cls}" d="M{x},{y} h{length - r:.1f} a{r},{r} 0 0 1 {r},{r} '
-        f'v{thickness - 2 * r} a{r},{r} 0 0 1 -{r},{r} h-{length - r:.1f} z"/>'
-    )
 
 
 def totals(results, library, draft, kinds=KINDS):

@@ -4,17 +4,15 @@ Velo's benchmarks separate validation of decoded values from complete decode-and
 
 ## Results
 
-The following request cases include strict JSON decoding and collection of all issues. Both validators return the same ordered paths and rules, use warmed validation state, and reuse the output buffer.
+The [speed comparison](speed.md) of 26 October 2026 measures complete requests: strict JSON decoding and validation. The libraries return the same results for each request.
 
-| Valid request | Velo ns/op | go-playground ns/op | Speed ratio | Allocations: Velo / go-playground |
-|---|---:|---:|---:|---:|
-| Text, 12 fields | 976.5 | 2,791.0 | 2.86× | 1 / 13 |
-| Bounds, 13 fields | 956.9 | 2,269.0 | 2.37× | 1 / 22 |
-| Batch, 3 nested entries | 2,191.0 | 4,160.0 | 1.90× | 4 / 40 |
+- **JSON Schema:** to accept or reject a request, the five other libraries took 3.5× to 7.7× the time of Velo, as medians of 15 cases. To collect all issues, three other libraries took 2.9× to 7.3× the time of Velo.
+- **Struct validation:** go-playground/validator v10.30.5 took 4.2× the time of Velo with generated `DecodeJSON`, and 2.5× the time of Velo with `encoding/json/v2`. Nested structs had the smallest difference, 1.8×.
+- **Struct rules:** for the median of 176 rules of the [upstream matrix](upstream-matrix.md#rule-matrix), go-playground/validator took 7.6× the time of Velo.
 
-These are medians of five 200 ms samples on Apple M4, Go 1.27.1, darwin/arm64, with `GOMAXPROCS=1`, measured on 26 September 2026 against go-playground/validator v10.30.5. Across all nine valid, invalid, and mixed cases, Velo was 1.82–2.94× faster. Go-playground supports more features. See the [request comparison](requests.md) and the [fixed contract differences](upstream-matrix.md#fixed-contract-differences).
+![JSON Schema: time per request compared with Velo](../images/json-schema-speed.svg)
 
-With generated `DecodeJSON` and all-issue collection, the median peer/Velo time ratio was 4.29× across 15 complete-request cases. The standard decoder path measured 2.37× in the same run. Flat models gained most. Nested models use the standard decoder and showed little change. The generated path uses more memory on flat models. See the [generated JSON decoding report](generated-decode.md).
+![Struct validation: time per valid JSON request by fixture](../images/validator-speed.svg)
 
 A separate eight-field integer fixture measured generated `Check` at 2.365 ns/op with zero allocations for valid input. That is validation alone. The measured optimization did not establish a gain for diagnostics or complete JSON requests. See the [performance log](performance-log.md#september-2026).
 
@@ -22,6 +20,7 @@ A separate eight-field integer fixture measured generated `Check` at 2.365 ns/op
 
 | Report | Coverage |
 |---|---|
+| [Speed comparison](speed.md) | Velo, five other JSON Schema libraries, and go-playground/validator on 26 October 2026, with charts. |
 | [Request comparison](requests.md) | Native and schema request measurements from 26 September 2026. |
 | [Generated JSON decoding](generated-decode.md) | Complete native request speed, allocation cost, and strict decode checks. |
 | [Upstream rule matrix](upstream-matrix.md) | Pinned go-playground input cases, core checks, support gaps, and per-rule speed and allocations. |
@@ -37,7 +36,7 @@ Each comparison is a separate Go module, so the peers never become dependencies 
 | Module | Compares |
 |---|---|
 | [`benchmarks/validator`](../../benchmarks/validator) | Generated checks with go-playground/validator, including the pinned upstream test cases. |
-| [`benchmarks/schema`](../../benchmarks/schema) | Compiled schemas with Tekuri and GoJSONSchema, and the test suite results of six Go libraries. |
+| [`benchmarks/schema`](../../benchmarks/schema) | Compiled schemas with five other Go JSON Schema libraries: speed and test suite results. |
 | [`benchmarks/approaches`](../../benchmarks/approaches) | Generated checks with other validation approaches. |
 
 Run the checks and fuzz targets before timing. [CONTRIBUTING.md](../../CONTRIBUTING.md#timing) lists the timing scripts.
