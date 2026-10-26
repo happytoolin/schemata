@@ -1,6 +1,6 @@
 # Performance log
 
-This log records the speed work from 25 September to 13 October 2026 and the cleanups on 21 October 2026. It replaces the separate plan, trial, and speed reports for each change. The raw samples, coverage profiles, and check logs stay in the commits of PRs #2 to #22 and in commit `3c651bc` of PR #23.
+This log records the speed work from 25 September to 13 October 2026, the cleanups on 21 October 2026, and the cost of API changes. It replaces the separate plan, trial, and speed reports for each change. The raw samples, coverage profiles, and check logs stay in the commits of PRs #2 to #22 and in commit `3c651bc` of PR #23.
 
 ## Method
 
@@ -86,6 +86,14 @@ These changes limit the time or memory that one value can use. They are not spee
 | PR | Change | Measured result |
 |---|---|---|
 | #93 | The backtracking engine checks an 8 MiB limit on its backtrack state every 1,024 steps. | Four engine fixtures, 1 s samples, load average 3–6. In two runs, the medians were 4–11% higher on a match that reaches the step limit and on a backreference loop over 401 bytes. One run swapped the binary order. Its ranges overlapped, and the ranges of the other run separated. A run of one binary against itself showed up to 5% bias against the second binary. RE2 patterns and the request workloads do not use the engine. |
+
+## API costs
+
+These changes alter the public API. They are not speed work, but this table records their measured cost.
+
+| PR | Change | Measured result |
+|---|---|---|
+| #106 | Rename the result methods to `IsValid`, `Validate`, and `ValidateAll`, and remove `AppendIssues`. `ValidateAll` returns a new slice, so a failed call allocates it. | Paired run on 27 October 2026, `95afa27` against the change, `BenchmarkValidator` and `BenchmarkConsumer`, 500 ms samples. The load average fell from about 34 to about 3 during the run. Valid input: all ranges overlap, with no new allocations. Invalid validation alone, with one more allocation: Bounds 6.7 → 35.6 ns, Patch 6.7 → 32.8 ns, Text 94.3 → 127.9 ns, Batch 138.5 → 173.6 ns. Invalid requests: Patch with `encoding/json/v2` 217.7 → 255.8 ns, and Text with `DecodeJSON` 548.7 → 596.2 ns. The other request rows overlap. |
 
 ## Rejected trials
 
