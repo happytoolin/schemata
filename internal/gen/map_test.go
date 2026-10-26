@@ -53,9 +53,9 @@ func TestMapGenerationErrors(t *testing.T) {
 		}
 	}
 	for _, field := range []string{
-		"map[float64]string", "map[string]chan int", "map[string]**int", "map[string][2]chan int", "map[string]*[]chan int",
+		"map[float64]string", "map[float32]string", "map[Ratio]string", "map[string]chan int", "map[string]**int", "map[string][2]chan int", "map[string]*[]chan int",
 	} {
-		if _, err := generate([]byte("package fixture; type Input struct { Values "+field+" `velo:\"omitempty\"` }"), nil, "velo"); err == nil {
+		if _, err := generate([]byte("package fixture; type Ratio float64; type Input struct { Values "+field+" `velo:\"omitempty\"` }"), nil, "velo"); err == nil {
 			t.Fatalf("unsupported map type accepted: %s", field)
 		}
 	}
@@ -95,6 +95,24 @@ func TestMapPathChecks(t *testing.T) {
 		}
 		if strings.Contains(string(code), "var veloPath") {
 			t.Fatalf("path cache without key and entry checks: %s", tag)
+		}
+	}
+}
+
+// The sorted key loop names the key type, and generated code imports no model
+// package. A map that is not visited needs no key name.
+func TestMapImportedKeyType(t *testing.T) {
+	loader := func(path string) (map[string][]byte, error) {
+		return map[string][]byte{"shared.go": []byte("package shared\ntype Code string\n")}, nil
+	}
+	for _, tc := range []struct{ tag, want string }{
+		{"min=1", ""},
+		{"dive", "map key: generated code cannot name type example.com/shared.Code of an imported package"},
+	} {
+		src := "package sample\nimport \"example.com/shared\"\ntype Input struct { M map[shared.Code]string `velo:\"" + tc.tag + "\"` }\n"
+		_, err := GeneratePackage(map[string][]byte{"models.go": []byte(src)}, []string{"Input"}, "velo", loader)
+		if tc.want == "" && err != nil || tc.want != "" && (err == nil || !strings.Contains(err.Error(), tc.want)) {
+			t.Errorf("%s: got %v, want %q", tc.tag, err, tc.want)
 		}
 	}
 }

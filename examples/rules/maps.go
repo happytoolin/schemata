@@ -67,3 +67,30 @@ type MapFixedKeyOnly struct {
 	Any    map[time.Duration]any `json:"any" velo:"dive,keys,eq=1s,endkeys"`
 	Child  map[string]MapChild   `json:"child" velo:"dive,keys,eq=k,endkeys"`
 }
+
+// MapKey is a named key type. Its VeloTag rules apply to each key after dive.
+type MapKey string
+
+func (MapKey) VeloTag() string { return "lowercase" }
+
+type MapFlag bool
+
+// MapWide is too large for the entry iterator, so AppendIssues sorts the keys
+// in the generated code.
+type MapWide struct {
+	Name string `json:"name" velo:"required" validate:"required"`
+	Note string `json:"note"`
+	Tag  string `json:"tag"`
+}
+
+// MapNamedKeys has named and sized keys. The validate tags hold the rules of
+// the MapKey type.
+type MapNamedKeys struct {
+	Names    map[MapKey]string   `json:"names" velo:"dive,keys,len=2,endkeys,required" validate:"dive,keys,len=2,lowercase,endkeys,required"`
+	Wide     map[MapKey]MapWide  `json:"wide" velo:"dive" validate:"dive,keys,lowercase,endkeys"`
+	Small    map[int8]int        `json:"small" velo:"dive,keys,min=0,endkeys,min=1" validate:"dive,keys,min=0,endkeys,min=1"`
+	Unsigned map[uint64]string   `json:"unsigned" velo:"dive,required" validate:"dive,required"`
+	Ports    map[uint16]MapWide  `json:"ports" velo:"dive,keys,min=80,endkeys" validate:"dive,keys,min=80,endkeys"`
+	Flags    map[MapFlag]int     `json:"flags" velo:"dive,min=1" validate:"dive,min=1"`
+	Switches map[MapFlag]MapWide `json:"switches" velo:"dive" validate:"dive"`
+}

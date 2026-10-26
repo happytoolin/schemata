@@ -110,7 +110,7 @@ func (g *generator) typeText(t ast.Expr) (string, error) {
 		}
 		// A scoped name holds the package path.
 		if strings.Contains(text, ".") && text != "time.Time" && text != "time.Duration" {
-			return "", fmt.Errorf("a function cannot take type %s of an imported package", text)
+			return "", fmt.Errorf("generated code cannot name type %s of an imported package", text)
 		}
 		return text, nil
 	case *ast.StarExpr:

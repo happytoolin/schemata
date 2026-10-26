@@ -71,7 +71,8 @@ func TestTypeTagErrors(t *testing.T) {
 		{"type", "type H bool\nfunc (H) VeloTag() string { return \"alpha\" }\n", "H H", "Input.H: H.VeloTag: alpha requires a string"},
 		{"duplicate", "type H string\nfunc (H) VeloTag() string { return \"min=3\" }\n", "H H `velo:\"min=1\"`", "duplicate rule min in the field tag and in H.VeloTag"},
 		{"elements", "type H string\nfunc (H) VeloTag() string { return \"alpha\" }\n", "H []H", "elements require dive"},
-		{"map values", "type H string\nfunc (H) VeloTag() string { return \"alpha\" }\n", "H map[string][]H", "map values with VeloTag rules require dive"},
+		{"map values", "type H string\nfunc (H) VeloTag() string { return \"alpha\" }\n", "H map[string][]H", "map keys and values with VeloTag rules require dive"},
+		{"map keys", "type H string\nfunc (H) VeloTag() string { return \"alpha\" }\n", "H map[H]int", "map keys and values with VeloTag rules require dive"},
 		{"valuer", "import \"database/sql/driver\"\n//velo:valuer H\ntype H string\nfunc (h H) Value() (driver.Value, error) { return string(h), nil }\nfunc (H) VeloTag() string { return \"alpha\" }\n", "H H", "valuer H cannot have a VeloTag method"},
 		{"directive", "//velo:alias handle alpha\n", "H string", "unknown directive"},
 	} {

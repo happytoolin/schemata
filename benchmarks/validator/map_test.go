@@ -3,6 +3,7 @@ package compare
 import (
 	"cmp"
 	"fmt"
+	"math"
 	"reflect"
 	"slices"
 	"strconv"
@@ -62,6 +63,9 @@ func mapIssueLocations(c upstream.Case) map[string]mapIssueLocation {
 					}
 					return 1
 				default:
+					if a.CanUint() {
+						return cmp.Compare(a.Uint(), b.Uint())
+					}
 					return cmp.Compare(a.Int(), b.Int())
 				}
 			})
@@ -179,4 +183,32 @@ func FuzzUpstreamMaps(f *testing.F) {
 			}
 		}
 	})
+}
+
+// Each key fails at most one rule, because go-playground stops at the first.
+func TestNamedMapKeyParity(t *testing.T) {
+	wide := rules.MapWide{Name: "ok"}
+	for _, model := range []*rules.MapNamedKeys{
+		{},
+		{
+			Names: map[rules.MapKey]string{"en": "a"}, Wide: map[rules.MapKey]rules.MapWide{"en": wide},
+			Small: map[int8]int{0: 1}, Unsigned: map[uint64]string{math.MaxUint64: "a"},
+			Ports: map[uint16]rules.MapWide{443: wide}, Flags: map[rules.MapFlag]int{true: 1},
+			Switches: map[rules.MapFlag]rules.MapWide{false: wide},
+		},
+		{
+			Names:    map[rules.MapKey]string{"pt": "", "EN": "a", "xxx": "a"},
+			Wide:     map[rules.MapKey]rules.MapWide{"b": {}, "A": wide},
+			Small:    map[int8]int{10: 0, -1: 1, 2: 0},
+			Unsigned: map[uint64]string{math.MaxUint64: "", 1: ""},
+			Ports:    map[uint16]rules.MapWide{8080: {}, 79: wide},
+			Flags:    map[rules.MapFlag]int{true: 0, false: 0},
+			Switches: map[rules.MapFlag]rules.MapWide{true: {}, false: {}},
+		},
+	} {
+		c := upstream.Case{Struct: true, Maps: true, RequiredStruct: true, Value: model, Model: model}
+		if got, peer := verifyModes(t, model), upstreamIssues(nil, c); !slices.Equal(got, peer) {
+			t.Fatalf("Velo=%v peer=%v", got, peer)
+		}
+	}
 }
