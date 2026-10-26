@@ -8,13 +8,16 @@ import (
 
 // helper is a generated function that checks one recursive struct type in
 // one method mode. Inlined checks cannot visit a value of the same type again.
-type helper struct{ mode, name string }
+type helper struct {
+	mode mode
+	name string
+}
 
 // helperPrefix is the parameter that holds the JSON Pointer of the checked
 // value. The generated code builds it for each nested call.
 const helperPrefix = "veloPrefix"
 
-func helperName(h helper) string { return "velo" + h.mode + h.name }
+func helperName(h helper) string { return "velo" + h.mode.String() + h.name }
 
 // callHelper checks the struct pointer expr with the helper for type name.
 func (g *generator) callHelper(name, expr string, path pointerPath) error {
@@ -26,11 +29,11 @@ func (g *generator) callHelper(name, expr string, path pointerPath) error {
 		g.helpers = append(g.helpers, h)
 	}
 	switch g.mode {
-	case "IsValid":
+	case modeIsValid:
 		g.line("if !%s(%s) { return false }", helperName(h), expr)
-	case "Validate":
+	case modeValidate:
 		g.line("if veloErr := %s(%s, %s); veloErr != nil { return veloErr }", helperName(h), expr, g.pathExpression(path))
-	case "ValidateAll":
+	case modeValidateAll:
 		g.line("dst = %s(dst, %s, %s)", helperName(h), expr, g.pathExpression(path))
 	}
 	return nil
@@ -39,11 +42,11 @@ func (g *generator) callHelper(name, expr string, path pointerPath) error {
 // returnHelper returns the result of the helper for a selected model.
 func (g *generator) returnHelper(h helper) {
 	switch h.mode {
-	case "IsValid":
+	case modeIsValid:
 		g.line("return %s(v)", helperName(h))
-	case "Validate":
+	case modeValidate:
 		g.line(`return %s(v, "")`, helperName(h))
-	case "ValidateAll":
+	case modeValidateAll:
 		g.line(`return %s(nil, v, "")`, helperName(h))
 	}
 }
@@ -53,22 +56,22 @@ func (g *generator) emitHelper(h helper) error {
 	name := helperName(h)
 	path := pointerPath{parts: []pointerPart{{expr: helperPrefix}}}
 	switch h.mode {
-	case "IsValid":
+	case modeIsValid:
 		g.line("func %s(v *%s) bool {", name, h.name)
-	case "Validate":
+	case modeValidate:
 		g.line("func %s(v *%s, %s string) error {", name, h.name, helperPrefix)
-	case "ValidateAll":
+	case modeValidateAll:
 		g.line("func %s(dst []velo.Issue, v *%s, %s string) []velo.Issue {", name, h.name, helperPrefix)
 	}
 	if err := g.walkStruct(h.name, "v", true, path, nil); err != nil {
 		return err
 	}
 	switch h.mode {
-	case "IsValid":
+	case modeIsValid:
 		g.line("return true")
-	case "Validate":
+	case modeValidate:
 		g.line("return nil")
-	case "ValidateAll":
+	case modeValidateAll:
 		g.line("return dst")
 	}
 	g.line("}")

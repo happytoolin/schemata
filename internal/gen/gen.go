@@ -47,6 +47,21 @@ type rule struct {
 	typeTag string
 }
 
+// mode is the result mode of a generated validation method.
+type mode int
+
+const (
+	modeIsValid     mode = iota // IsValid reports a boolean.
+	modeValidate                // Validate reports the first issue.
+	modeValidateAll             // ValidateAll reports every issue.
+)
+
+// modes are the result modes in the order of the generated methods.
+var modes = []mode{modeIsValid, modeValidate, modeValidateAll}
+
+// String returns the name of the method of m.
+func (m mode) String() string { return [...]string{"IsValid", "Validate", "ValidateAll"}[m] }
+
 // issueRule is the rule name that an issue reports.
 func (r rule) issueRule() string {
 	if r.report != "" {
@@ -66,7 +81,7 @@ type generator struct {
 	funcs             map[string]method
 	selected          map[string]bool
 	resolving         []string
-	mode              string
+	mode              mode
 	serial            int
 	needsIndex        bool
 	needsStrings      bool
@@ -128,29 +143,25 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 				return nil, fmt.Errorf("%s.%s: field has the name of a generated method", name, f.name)
 			}
 		}
-		for _, mode := range generatedMethods {
-			if _, ok := methods[name+"."+mode]; ok {
+		for _, mode := range modes {
+			if _, ok := methods[name+"."+mode.String()]; ok {
 				return nil, fmt.Errorf("%s.%s already exists", name, mode)
-			}
-			if mode == "DecodeJSON" {
-				g.emitDecodeJSON(name, models[name])
-				continue
 			}
 			g.mode = mode
 			switch mode {
-			case "IsValid":
+			case modeIsValid:
 				g.line("// IsValid reports whether every rule passes.")
 				g.line("func (v *%s) IsValid() bool {", name)
-			case "Validate":
+			case modeValidate:
 				g.line("// Validate returns the first failed rule, or nil.")
 				g.line("func (v *%s) Validate() error {", name)
-			case "ValidateAll":
+			case modeValidateAll:
 				g.line("// ValidateAll returns every failed rule in validation order, or nil.")
 				g.line("func (v *%s) ValidateAll() []velo.Issue {", name)
 			}
 			g.fail("v == nil", pointerPath{}, "required")
 			body := g.out.Len()
-			if mode == "ValidateAll" {
+			if mode == modeValidateAll {
 				g.line("var dst []velo.Issue")
 			}
 			if err := g.walkStruct(name, "v", true, pointerPath{}, nil); err != nil {
@@ -165,15 +176,19 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 				continue
 			}
 			switch mode {
-			case "IsValid":
+			case modeIsValid:
 				g.line("return true")
-			case "Validate":
+			case modeValidate:
 				g.line("return nil")
-			case "ValidateAll":
+			case modeValidateAll:
 				g.line("return dst")
 			}
 			g.line("}")
 		}
+		if _, ok := methods[name+".DecodeJSON"]; ok {
+			return nil, fmt.Errorf("%s.DecodeJSON already exists", name)
+		}
+		g.emitDecodeJSON(name, models[name])
 	}
 	// A helper can add helpers for other recursive types.
 	for i := 0; i < len(g.helpers); i++ {
@@ -235,16 +250,16 @@ func usesTime(decls []byte) bool {
 func (g *generator) line(s string, args ...any) { fmt.Fprintf(&g.out, s+"\n", args...) }
 func (g *generator) fail(condition string, path pointerPath, keyword string) {
 	expr := ""
-	if g.mode != "IsValid" {
+	if g.mode != modeIsValid {
 		expr = g.pathExpression(path)
 	}
 	g.line("if %s {", condition)
 	switch g.mode {
-	case "IsValid":
+	case modeIsValid:
 		g.line("return false")
-	case "Validate":
+	case modeValidate:
 		g.line("return velo.Issue{Path:%s, Rule:%q}", expr, keyword)
-	case "ValidateAll":
+	case modeValidateAll:
 		// A nil root cannot be traversed, so its issue is the only one.
 		if condition == "v == nil" {
 			g.line("return []velo.Issue{{Path:%s, Rule:%q}}", expr, keyword)

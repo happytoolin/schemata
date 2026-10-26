@@ -65,7 +65,7 @@ func (g *generator) issueSlice(t ast.Expr, imports []*ast.ImportSpec) bool {
 func (g *generator) callStructRules(expr string, path pointerPath) {
 	call := expr + "." + structMethod
 	prefix := `""`
-	if g.mode != "IsValid" {
+	if g.mode != modeIsValid {
 		prefix = g.pathExpression(path)
 	}
 	issues := fmt.Sprintf("veloStruct%d", g.serial)
@@ -73,9 +73,9 @@ func (g *generator) callStructRules(expr string, path pointerPath) {
 	// The method owns the slice that it returns, so the generated code
 	// copies each issue before it adds the path of the struct.
 	switch g.mode {
-	case "IsValid":
+	case modeIsValid:
 		g.line("if len(%s()) > 0 { return false }", call)
-	case "Validate":
+	case modeValidate:
 		g.line("if %s := %s(); len(%s) > 0 {", issues, call, issues)
 		if prefix == `""` {
 			g.line("return %s[0]", issues)
@@ -83,7 +83,7 @@ func (g *generator) callStructRules(expr string, path pointerPath) {
 			g.line("return velo.Issue{Path: %s + %s[0].Path, Rule: %s[0].Rule}", prefix, issues, issues)
 		}
 		g.line("}")
-	case "ValidateAll":
+	case modeValidateAll:
 		if prefix == `""` {
 			g.line("dst = append(dst, %s()...)", call)
 		} else {
