@@ -1,8 +1,10 @@
 # External schema comparison
 
-This test-only module compares Velo with Tekuri JSON Schema v6 and GoJSONSchema. The versions are pinned in `go.mod`. The root Velo module has no external dependencies.
+This test-only module compares Velo with five other Go JSON Schema libraries: Tekuri JSON Schema v6, kaptinlin/jsonschema, google/jsonschema-go, GoJSONSchema, and qri-io/jsonschema. The versions are pinned in `go.mod`. The root Velo module has no external dependencies.
 
-Both external libraries receive values from the same strict `encoding/json/v2` decoder. A custom number decoder preserves `encoding/json.Number` for their APIs. GoJSONSchema uses `NewRawLoader`, so it does not encode and decode the value again.
+`BenchmarkSchemaLibraries` times requests that collect all issues. Velo, Tekuri, kaptinlin, and GoJSONSchema take part, and the tests require the same issue lists from each. google/jsonschema-go stops at the first error, and qri-io/jsonschema gives no keyword for an error. `BenchmarkSchemaAcceptance` therefore times only acceptance, for all six libraries. Before each benchmark, each library must give the same results as Velo for each request.
+
+The external libraries receive values from the same strict `encoding/json/v2` decoder. A custom number decoder preserves `encoding/json.Number` for Tekuri, kaptinlin, and GoJSONSchema. google/jsonschema-go and qri-io/jsonschema get `float64` numbers: google/jsonschema-go gives `json.Number` the string type, and qri-io/jsonschema cannot read it. GoJSONSchema uses `NewRawLoader`, so it does not encode and decode the value again.
 
 `FuzzKeywordsWithTekuri` changes a draft, a schema, and an instance. Its seeds are the required and optional suite tests of each draft that Velo compiles. The draft is the dialect of a schema without `$schema`: Velo gets it as `DefaultDialect`, and Tekuri as its default draft. Velo compiles with `IgnoreUnknown`, because Tekuri also ignores unknown keywords. Each schema that Velo compiles must also compile with Tekuri, and both libraries must give the same acceptance. Both libraries load the remote documents of the suite from the same memory. Tekuri runs patterns with Go `regexp`, not with ECMA-262. The target therefore gives Tekuri only patterns in a subset where both dialects have the same meaning, and skips schemas with other patterns. It also skips schemas that name the format-assertion vocabulary. Velo applies a known vocabulary that a meta-schema lists with `false`, as the specification says, and Tekuri does not.
 
@@ -24,4 +26,4 @@ sh scripts/bench-schema-libraries.sh /tmp/velo-schema-libraries.txt
 python3 scripts/bench-summary.py /tmp/velo-schema-libraries.txt
 ```
 
-See [the comparison report](../../docs/benchmarks/consumer-validation.md) for workload definitions, equivalent issue handling, results, and limits. The adapters are specific to the fixtures. They are not public APIs.
+See [the speed comparison](../../docs/benchmarks/speed.md) for the results, the charts, and the method, and [the earlier comparison report](../../docs/benchmarks/consumer-validation.md) for the workload definitions. The adapters are specific to the fixtures. They are not public APIs.
