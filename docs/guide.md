@@ -121,7 +121,7 @@ type Account struct {
 
 `len` compares string code-point counts, slice lengths, or exact numeric values. `eq` and `ne` compare string content, scalar values, or slice lengths. String matching is case-sensitive. Unicode character rules do not normalize text. For example, a composed `é` passes `alphaunicode`; `e` followed by a combining accent does not.
 
-The [struct rule reference](rules.md) defines the supported types and empty-value behavior. See the [runnable rule catalog](../examples/rules) and the [upstream matrix](benchmarks/upstream-matrix.md). Existing email, URL, and UUID policies have not changed. Custom callbacks and rule registration remain unsupported.
+The [struct rule reference](rules.md) defines the supported types and empty-value behavior. See the [runnable rule catalog](../examples/rules) and the [upstream matrix](benchmarks/upstream-matrix.md). For checks of your own, use [method rules](rules.md#method-rules), [function rules](rules.md#function-rules), [type rules](rules.md#type-rules), or [struct-level rules](rules.md#struct-level-rules). Velo has no rule registration.
 
 ## First application: JSON bytes
 
@@ -160,7 +160,7 @@ Output:
 true
 ```
 
-Compile during startup or when a schema changes. A compile error means the schema is invalid or outside the [supported subset](json-schema.md#supported-subset). Do not discard that error. Reuse the compiled schema for requests. The [JSON Schema example](../examples/jsonschema) embeds its schema from a separate JSON file.
+Compile during startup or when a schema changes. A compile error means that the schema is invalid or uses a keyword that Velo does not know. See the [keyword list](json-schema.md#keywords). Do not discard that error. Reuse the compiled schema for requests. The [JSON Schema example](../examples/jsonschema) embeds its schema from a separate JSON file.
 
 ## Choose the result you need
 

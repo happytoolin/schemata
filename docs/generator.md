@@ -41,7 +41,7 @@ internal/config/
   velo.gen.go     # Generated methods for Config.
 ```
 
-Only active, non-test source files are scanned. Build selection uses `GOFLAGS`, `GOOS`, and `GOARCH`. The generated file reflects that build configuration. Existing methods in another source file are detected as conflicts. Imported ordinary structs are supported. Their tags are expanded into the caller's checks; they need no generated methods. Build selection also applies to imported sources. Aliases, generics, and dot-imported models remain unsupported.
+Only active, non-test source files are scanned. Build selection uses `GOFLAGS`, `GOOS`, and `GOARCH`. The generated file reflects that build configuration. Existing methods in another source file are detected as conflicts. Imported ordinary structs are supported. Their tags are expanded into the caller's checks; they need no generated methods. Build selection also applies to imported sources. A Go type alias can name a field type, such as `type Name = string`. A tagged struct declared as a type alias, generic models, and dot-imported models remain unsupported.
 
 The generator validates all selected packages and output ownership before it writes any files. Unchanged output is left in place. If all tagged models are removed from a package, the generator removes its old output. `-check` reports that obsolete file as stale and does not remove it. Handwritten files are never replaced or removed.
 

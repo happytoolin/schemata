@@ -639,19 +639,23 @@ def main():
                      "|---|---:|---:|"]
         for r in sorted(conditional_gains, key=lambda r: (-(r["added_fields"] + r["added_rules"]), r["rule"])):
             progress.append(f"| {r['rule']} | {r['added_fields']} | {r['added_rules']} |")
-    progress += ["", "## Missing-feature priorities", "",
-                 "This table counts the first recorded blocker for each entry. "
-                 "Removing it can reveal another blocker, so these counts are candidates, not guaranteed unlocks. "
-                 "Families such as conditional rules contain several validations. "
-                 "The table ranks by blocked entries and shows original calls and complete structs separately. "
-                 "Generation checks and not-applicable entries are outside this feature ranking. "
-                 "The inventory retains each reason. Native implementations must keep generation errors for unsupported assertions.", "",
-                 "| Feature or family | Blocked entries | Original calls | Complete structs | Derived entries | Source functions |",
-                 "|---|---:|---:|---:|---:|---:|"]
-    for r in priorities[:15]:
-        progress.append(f"| {r['feature']} | {r['blocked_entries']} | {r['original_calls']} | "
-                        f"{r['complete_structs']} | {r['derived_entries']} | {r['source_functions']} |")
-    progress += [""]
+    progress += ["", "## Missing-feature priorities", ""]
+    if not priorities:
+        progress += ["No inventory entry is blocked. Each entry is a runnable case, a generation check, or not applicable. "
+                     "The inventory retains each reason. Native implementations must keep generation errors for unsupported assertions.", ""]
+    else:
+        progress += ["This table counts the first recorded blocker for each entry. "
+                     "Removing it can reveal another blocker, so these counts are candidates, not guaranteed unlocks. "
+                     "Families such as conditional rules contain several validations. "
+                     "The table ranks by blocked entries and shows original calls and complete structs separately. "
+                     "Generation checks and not-applicable entries are outside this feature ranking. "
+                     "The inventory retains each reason. Native implementations must keep generation errors for unsupported assertions.", "",
+                     "| Feature or family | Blocked entries | Original calls | Complete structs | Derived entries | Source functions |",
+                     "|---|---:|---:|---:|---:|---:|"]
+        for r in priorities[:15]:
+            progress.append(f"| {r['feature']} | {r['blocked_entries']} | {r['original_calls']} | "
+                            f"{r['complete_structs']} | {r['derived_entries']} | {r['source_functions']} |")
+        progress += [""]
     offset = text.index("## Method")
     text[offset:offset] = progress
     text += ["", "## Complete upstream structs", "",

@@ -8,7 +8,7 @@ import (
 	"io"
 )
 
-// Schema is an immutable compiled JSON Schema subset. It is safe for concurrent
+// Schema is an immutable compiled JSON Schema. It is safe for concurrent
 // calls. Compile must create it; a nil or zero Schema fails with rule "schema".
 type Schema struct{ root *schemaNode }
 
@@ -98,10 +98,11 @@ type schemaBound struct {
 	multiple  bool // multipleOf; lower and exclusive do not apply.
 }
 
-// Compile prepares a strict, limited subset of JSON Schema 2020-12. A $schema of
-// draft 2019-09 selects that draft. Unsupported keywords and invalid keyword
-// values return an error. See README.md for the complete subset. The result
-// retains no schemaJSON bytes owned by the caller.
+// Compile prepares a JSON Schema document. Its $schema selects the draft:
+// 2020-12, 2019-09, 7, 6, or 4. A document without $schema uses 2020-12.
+// Unknown keywords and invalid keyword values return an error. See
+// docs/json-schema.md. The result retains no schemaJSON bytes owned by the
+// caller.
 func Compile(schemaJSON []byte) (*Schema, error) {
 	return CompileOptions{}.Compile(schemaJSON)
 }
@@ -111,8 +112,8 @@ func Compile(schemaJSON []byte) (*Schema, error) {
 type CompileOptions struct {
 	// AssertFormat makes format an assertion that reports rule "format". By
 	// default, format is an annotation, as in the 2020-12 format-annotation
-	// vocabulary. A format that Velo cannot check exactly, such as
-	// "idn-hostname", causes a compile error. See docs/json-schema.md.
+	// vocabulary. Velo checks each format that the specification of the
+	// draft defines. See docs/json-schema.md.
 	AssertFormat bool
 
 	// Loader returns the schema document at uri, an absolute URI without a
