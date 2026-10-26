@@ -15,6 +15,7 @@ import (
 	playground "github.com/go-playground/validator/v10"
 	"github.com/happytoolin/velo"
 	"github.com/happytoolin/velo/examples/rules"
+	"github.com/happytoolin/velo/internal/velotest"
 )
 
 var validate = newPlayground(playground.WithRequiredStructEnabled())
@@ -89,17 +90,11 @@ func compareCorpus[T any, P native[T]](t *testing.T, w workload) {
 		if err := decoded.DecodeJSON(body); err != nil || !reflect.DeepEqual(decoded, value) {
 			t.Fatalf("%s/%d: generated decode mismatch: %v", w.Name, i, err)
 		}
-		got := value.ValidateAll()
 		want := playgroundIssues(nil, value)
-		if !slices.Equal(got, want) {
-			t.Fatalf("%s/%d: velo=%v playground=%v", w.Name, i, got, want)
+		if (len(want) == 0) != (i == 0) {
+			t.Fatalf("%s/%d: playground=%v", w.Name, i, want)
 		}
-		if value.IsValid() != (i == 0) || (value.Validate() == nil) != (i == 0) {
-			t.Fatal("mode acceptance", i)
-		}
-		if i > 0 && value.Validate() != got[0] {
-			t.Fatal("first error order", i)
-		}
+		velotest.Modes(t, value, want)
 	}
 }
 
@@ -125,33 +120,28 @@ func TestEquivalentCorpus(t *testing.T) {
 var embeddedSegments = strings.NewReplacer("/Entity/", "/", "/Audit/", "/", "/stamps/", "/")
 
 func TestEmbeddedParity(t *testing.T) {
-	for i, model := range []rules.Embedded{
+	for _, model := range []rules.Embedded{
 		{Entity: rules.Entity{ID: "a1", Version: 1}, Title: "t", Next: 2},
 		{Entity: rules.Entity{ID: "a1", Version: 1}, Audit: &rules.Audit{By: "me"}, Title: "t", Next: 2},
 		{Audit: &rules.Audit{}, Point: rules.Point{X: -1}, Next: -1},
 		{Entity: rules.Entity{ID: "too-long-id", Version: 3}, Next: 3},
 		{Entity: rules.Entity{ID: "a1"}, Audit: &rules.Audit{}, Title: "t"},
 	} {
-		got := model.ValidateAll()
 		want := playgroundIssues(nil, &model)
 		for j := range want {
 			want[j].Path = embeddedSegments.Replace(want[j].Path)
 		}
-		if !slices.Equal(got, want) {
-			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
-		}
+		velotest.Modes(t, &model, want)
 	}
 }
 
 // go-playground names an unexported field by its Go name, as Velo does.
 func TestPrivateParity(t *testing.T) {
-	for i, model := range []rules.Private{
+	for _, model := range []rules.Private{
 		{Name: "a"},
 		{},
 	} {
-		if got, want := model.ValidateAll(), issuesFrom(nil, privateValidate.Struct(&model)); !slices.Equal(got, want) {
-			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
-		}
+		velotest.Modes(t, &model, issuesFrom(nil, privateValidate.Struct(&model)))
 	}
 }
 
@@ -160,14 +150,12 @@ func TestPrivateParity(t *testing.T) {
 func TestTypeRuleParity(t *testing.T) {
 	v := newPlayground(playground.WithRequiredStructEnabled())
 	backup := rules.Handle("a-b")
-	for i, model := range []rules.TypeRules{
+	for _, model := range []rules.TypeRules{
 		{Owner: "velo1", Members: []rules.Handle{"abc", "go123"}},
 		{Owner: "ab", Backup: &backup, Members: []rules.Handle{"x", "abcd"}},
 		{Owner: "a-b-c", Members: []rules.Handle{"ab", "abc", "a-b"}},
 	} {
-		if got, want := model.ValidateAll(), issuesFrom(nil, v.Struct(&model)); !slices.Equal(got, want) {
-			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
-		}
+		velotest.Modes(t, &model, issuesFrom(nil, v.Struct(&model)))
 	}
 }
 
@@ -190,82 +178,70 @@ func TestFuncRuleParity(t *testing.T) {
 		t.Fatal(err)
 	}
 	note := "later"
-	for i, model := range []rules.FuncRules{
+	for _, model := range []rules.FuncRules{
 		{Owner: "kit", Crate: rules.Crate{Label: "pear", Count: 1}, Tags: []string{"a", "b"}},
 		{Owner: "root", Spare: &rules.Crate{}, Note: &note, Tags: []string{"x", "admin"}},
 		{Crate: rules.Crate{Label: "fig"}, Spare: &rules.Crate{Label: "kiwi"}},
 	} {
-		if got, want := model.ValidateAll(), issuesFrom(nil, v.Struct(&model)); !slices.Equal(got, want) {
-			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
-		}
+		velotest.Modes(t, &model, issuesFrom(nil, v.Struct(&model)))
 	}
 }
 
 func TestStructLevelParity(t *testing.T) {
 	v := newPlayground(playground.WithRequiredStructEnabled())
 	v.RegisterStructValidation(reportStructRules, rules.Booking{}, rules.Room{})
-	for i, model := range []rules.Booking{
+	for _, model := range []rules.Booking{
 		{Guests: 3, Rooms: []rules.Room{{Beds: 1, Guests: 2}, {Beds: 1, Guests: 1}}},
 		{Guests: 5, Rooms: []rules.Room{{Guests: 1}, {Beds: 1, Guests: 3}}, Backup: &rules.Room{Guests: 1}, Draft: &rules.Room{Guests: 9}},
 		{Guests: 0, Backup: &rules.Room{Beds: 1, Guests: 2}},
 		{Guests: 1, Rooms: []rules.Room{{Beds: 2, Guests: 1}}, Draft: &rules.Room{}},
 	} {
-		if got, want := model.ValidateAll(), issuesFrom(nil, v.Struct(&model)); !slices.Equal(got, want) {
-			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
-		}
+		velotest.Modes(t, &model, issuesFrom(nil, v.Struct(&model)))
 	}
 }
 
 func TestValuerParity(t *testing.T) {
 	v := newPlayground(playground.WithRequiredStructEnabled())
 	v.RegisterCustomTypeFunc(valuerValue, rules.Nickname{}, sql.NullString{})
-	for i, model := range []rules.Account{
+	for _, model := range []rules.Account{
 		{Nickname: rules.Nickname{Text: "kit"}, Email: sql.NullString{String: "a@b.c", Valid: true}},
 		{Email: sql.NullString{Valid: true}},
 		{Nickname: rules.Nickname{Text: "x"}, Aliases: []rules.Nickname{{Text: "y"}, {}}, Email: sql.NullString{String: "b"}},
 		{Aliases: []rules.Nickname{}, Email: sql.NullString{String: "a", Valid: true}, Phone: "1"},
 	} {
-		if got, want := model.ValidateAll(), issuesFrom(nil, v.Struct(&model)); !slices.Equal(got, want) {
-			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
-		}
+		velotest.Modes(t, &model, issuesFrom(nil, v.Struct(&model)))
 	}
 }
 
 func TestEnumParity(t *testing.T) {
-	for i, model := range []rules.Enums{
+	for _, model := range []rules.Enums{
 		{Status: 200, Delta: 1, Level: 2, Color: "RED", Name: "bob"},
 		{Status: 0, Delta: -1, Level: 0, Color: "", Name: "ROOT"},
 		{Status: 65535, Delta: 0, Level: 255, Color: "redd", Name: "admins"},
 		{Status: 404, Delta: -128, Level: 1, Color: "gReEn", Name: "AdMiN"},
 	} {
-		if got, want := model.ValidateAll(), playgroundIssues(nil, &model); !slices.Equal(got, want) {
-			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
-		}
+		velotest.Modes(t, &model, playgroundIssues(nil, &model))
 	}
 }
 
 func TestFormatParity(t *testing.T) {
-	for i, model := range []rules.Formats{
+	for _, model := range []rules.Formats{
 		{ID: "a987fbc9-4bed-3078-cf07-9141ba07c9f3", Version: "0.0.0", Host: "a", Port: 1, Lat: 90, Lng: -180},
 		{Lat: math.NaN(), Lng: 181, Port: 0},
 		{Website: "file:///", Callback: "https://", Lat: -90.000001, Lng: 180, Port: 65535},
 		{Website: "a:#x", Phone: "12345678", Network: "::/0", Lat: math.Inf(1), Lng: -1, Meta: "01"},
 	} {
-		if got, want := model.ValidateAll(), playgroundIssues(nil, &model); !slices.Equal(got, want) {
-			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
-		}
+		velotest.Modes(t, &model, playgroundIssues(nil, &model))
 	}
 }
 
 func TestEncodingParity(t *testing.T) {
-	for i, model := range []rules.Encodings{
+	for _, model := range []rules.Encodings{
 		{Token: "a.b.", Key: "ab", Digest: strings.Repeat("f", 64), Name: " ", Mode: "STRICT"},
 		{Token: "a.b.c=", Payload: "dmVs===", Key: "abcde", ObjectID: strings.Repeat("A", 24), Query: "%", Image: "data:,"},
 		{Name: strings.Repeat("a", 21), Note: "☻", Mode: "ſtrict"},
 	} {
-		if got, want := model.ValidateAll(), playgroundIssues(nil, &model); !slices.Equal(got, want) {
-			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
-		}
+		velotest.Modes(t, &model, playgroundIssues(nil, &model))
 	}
 }
 
@@ -353,9 +329,7 @@ func checkPredicates(t *testing.T, s string) {
 		t.Fatalf("json bytes %q: velo=%t playground=%t", s, got, want)
 	}
 	content := rules.Content{Contains: s, ContainsAny: s, Excludes: s, ExcludesAll: s, Starts: s, Ends: s, StartsNot: s, EndsNot: s}
-	if got, want := content.ValidateAll(), playgroundIssues(nil, &content); !slices.Equal(got, want) {
-		t.Fatalf("string rules %q: velo=%v playground=%v", s, got, want)
-	}
+	velotest.Modes(t, &content, playgroundIssues(nil, &content))
 }
 
 func TestPredicateParity(t *testing.T) {
@@ -429,26 +403,22 @@ var networkSeeds = []string{
 }
 
 func TestServicesParity(t *testing.T) {
-	for i, model := range []rules.Services{
+	for _, model := range []rules.Services{
 		{Origin: "http://1.2.3.4", Upstream: ":80", Label: "a"},
 		{Origin: "HTTP://example.com:65536", Upstream: "[example.com]:80", Label: "a_b", Database: "mongodb://h/", Relation: "Read", Resource: "tenant/"},
 		{Wallet: "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy", Segwit: "BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4", Bank: "1234DEFF", Relation: "", Resource: "document"},
 	} {
-		if got, want := model.ValidateAll(), playgroundIssues(nil, &model); !slices.Equal(got, want) {
-			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
-		}
+		velotest.Modes(t, &model, playgroundIssues(nil, &model))
 	}
 }
 
 func TestIdentifierParity(t *testing.T) {
-	for i, model := range []rules.Identifiers{
+	for _, model := range []rules.Identifiers{
 		{Color: "#FFF", Account: 18, Schedule: "@hourly"},
 		{Color: "#fff0", Accent: "rgba(1%,2%,3%, 0.)", Device: "0000.5e00.5301", Card: "41 11111111111111", Account: 9, Ref: -18, Schedule: "* * * *"},
 		{Color: "#", Book: "080442957X", Journal: "2434-561X", Vuln: "CVE-2020-0a12", Ref: 2147483647, Account: 1<<64 - 1, Schedule: "@every 1ms"},
 	} {
-		if got, want := model.ValidateAll(), playgroundIssues(nil, &model); !slices.Equal(got, want) {
-			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
-		}
+		velotest.Modes(t, &model, playgroundIssues(nil, &model))
 	}
 }
 

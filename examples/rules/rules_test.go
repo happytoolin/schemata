@@ -3,13 +3,12 @@ package rules
 import (
 	"encoding/json/jsontext"
 	json "encoding/json/v2"
-	"errors"
 	"fmt"
 	"os"
-	"reflect"
 	"testing"
 
 	"github.com/happytoolin/velo"
+	"github.com/happytoolin/velo/internal/velotest"
 )
 
 func ExampleContent_Validate() {
@@ -58,16 +57,10 @@ func TestRuleCorpus(t *testing.T) {
 					t.Fatal(err)
 				}
 				issues := value.ValidateAll()
-				valid := i == 0
-				if value.IsValid() != valid || (value.Validate() == nil) != valid || (issues == nil) != valid {
+				if (issues == nil) != (i == 0) {
 					t.Fatal("acceptance", issues)
 				}
-				if !valid {
-					first, ok := errors.AsType[velo.Issue](value.Validate())
-					if !ok || first != issues[0] {
-						t.Fatal("first issue", first, issues)
-					}
-				}
+				velotest.Modes(t, value, issues)
 			})
 		}
 	}
@@ -78,9 +71,7 @@ func TestComparisonKinds(t *testing.T) {
 		return Comparisons{Text: "é🙂", Values: []int{0, 2}, Count: 7, Exact: 9007199254740993, Fraction: 1.5, Enabled: true, Other: "different"}
 	}
 	value := good()
-	if !value.IsValid() || value.Validate() != nil || value.ValidateAll() != nil {
-		t.Fatal("valid comparisons")
-	}
+	velotest.Modes(t, &value, nil)
 	for _, tc := range []struct {
 		name, path, rule string
 		change           func(*Comparisons)
@@ -99,15 +90,14 @@ func TestComparisonKinds(t *testing.T) {
 			tc.change(&v)
 			want := velo.Issue{Path: tc.path, Rule: tc.rule}
 			issues := v.ValidateAll()
-			if v.IsValid() || v.Validate() != want || len(issues) == 0 || issues[0] != want {
-				t.Fatal("comparison", v.Validate(), issues)
+			if len(issues) == 0 || issues[0] != want {
+				t.Fatal("comparison", issues)
 			}
+			velotest.Modes(t, &v, issues)
 		})
 	}
 	value.Count = 8 // Both eq and ne fail; ValidateAll must retain both failures.
-	if got := value.ValidateAll(); !reflect.DeepEqual(got, []velo.Issue{{Path: "/count", Rule: "eq"}, {Path: "/count", Rule: "ne"}}) {
-		t.Fatal("all field failures", got)
-	}
+	velotest.Modes(t, &value, []velo.Issue{{Path: "/count", Rule: "eq"}, {Path: "/count", Rule: "ne"}})
 }
 
 var textCheckResult bool
@@ -155,12 +145,6 @@ func FuzzComparisonModes(f *testing.F) {
 	f.Add("\xff", int64(-1), 0.0, false)
 	f.Fuzz(func(t *testing.T, text string, exact int64, fraction float64, enabled bool) {
 		v := Comparisons{Text: text, Values: []int{0, 2}, Count: 7, Exact: exact, Fraction: fraction, Enabled: enabled, Other: "different"}
-		issues := v.ValidateAll()
-		if v.IsValid() != (len(issues) == 0) || (v.Validate() == nil) != (len(issues) == 0) {
-			t.Fatal("acceptance", issues)
-		}
-		if len(issues) > 0 && v.Validate() != issues[0] {
-			t.Fatal("first error", issues)
-		}
+		velotest.Modes(t, &v, v.ValidateAll())
 	})
 }
