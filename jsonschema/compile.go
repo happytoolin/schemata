@@ -8,11 +8,7 @@ import (
 	"maps"
 	"net/url"
 	"slices"
-	"strconv"
 	"strings"
-
-	"github.com/happytoolin/velo"
-	"github.com/happytoolin/velo/internal/ecmaregex"
 )
 
 // schemaPassive lists the keywords that add no assertion of their own: the
@@ -144,582 +140,49 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 		c.base = base
 		c.resourceOf[n] = base.String()
 	}
-	assertFormat := c.assertFormat || c.vocab&vocabFormatAssertion != 0
-	// Sorted keys make compile failures stable. Runtime order is documented below.
-	keys := slices.Sorted(maps.Keys(fields))
-	assertions := 0
-	var dependents []schemaDependent
-	hasRef := false
-	for _, key := range keys {
-		value := fields[key]
-		keywordPath := pointerChild(path, key)
-		invalid := func(message string) (*schemaNode, error) {
-			return nil, fmt.Errorf("schema %s: %s", keywordPath, message)
-		}
+	s := &nodeState{n: n, fields: fields, path: path, depth: depth}
+	// Sorted keys make compile failures stable. docs/json-schema.md documents
+	// the runtime order.
+	for _, key := range slices.Sorted(maps.Keys(fields)) {
+		k := schemaKeyword{name: key, value: fields[key], path: pointerChild(path, key)}
 		// The dialect can leave out the vocabulary of a keyword. The keyword
 		// is then unknown, and the specification says to ignore it.
 		vocab, known := c.draft.keywords[key]
 		// In v1, a keyword that starts with "x-" is an annotation, and the
 		// specification reserves each keyword that starts with "$".
 		if !known && c.draft == draftV1 && strings.HasPrefix(key, "x-") {
-			c.detach(keywordPath, value, depth)
+			c.detach(k.path, k.value, depth)
 			continue
 		}
 		if !known && (!c.ignore || c.draft == draftV1 && strings.HasPrefix(key, "$")) {
-			return invalid("unsupported keyword")
+			return nil, k.invalid("unsupported keyword")
 		}
 		if !known || vocab&c.vocab == 0 || schemaValueKeywords[key] {
-			c.detach(keywordPath, value, depth)
+			c.detach(k.path, k.value, depth)
 		}
 		if !known || vocab&c.vocab == 0 {
 			continue
 		}
 		if !schemaPassive[key] {
-			assertions++
+			s.assertions++
 		}
-		switch key {
-		case "$ref", "$dynamicRef", "$recursiveRef":
-			var ref string
-			if value.Kind() != '"' || json.Unmarshal(value, &ref) != nil {
-				return invalid("expected a string")
-			}
-			if _, ok := fields["$ref"]; ok && key != "$ref" {
-				return invalid(key + " with $ref in the same schema is not supported")
-			}
-			// The specification defines $recursiveRef only for "#".
-			if key == "$recursiveRef" && ref != "#" {
-				return invalid(`expected "#"`)
-			}
-			// In v1, $dynamicRef holds the name of a $dynamicAnchor, not a
-			// URI. The test suite writes the name after "#".
-			if key == "$dynamicRef" && c.draft == draftV1 {
-				name := strings.TrimPrefix(ref, "#")
-				if !anchorName(name, c.draft.version) {
-					return invalid("expected an anchor name")
-				}
-				c.dynamicRefs[path] = schemaRef{text: ref, resource: c.base.String(), fragment: name, named: true}
-				hasRef = true
-				break
-			}
-			target, err := c.resolveURI(ref)
-			if err != nil {
-				return invalid(err.Error())
-			}
-			fragment := target.Fragment
-			target.Fragment, target.RawFragment = "", ""
-			refs := c.refs
-			if key != "$ref" {
-				refs = c.dynamicRefs
-			}
-			resource := target.String()
-			if resource == draftV1.uri {
-				resource = metaV1
-			}
-			refs[path] = schemaRef{text: ref, resource: resource, fragment: fragment, recursive: key == "$recursiveRef"}
-			hasRef = true
-		case "$recursiveAnchor":
-			if value.Kind() != 't' && value.Kind() != 'f' {
-				return invalid("expected a boolean")
-			}
-			// A $recursiveRef can target only a resource root. The
-			// specification leaves true elsewhere unclear, so Velo rejects it.
-			if _, ok := fields["$id"]; value.Kind() == 't' && !ok && path != c.document {
-				return invalid("expected true only at the root of a resource")
-			}
-			if value.Kind() == 't' {
-				c.dynamic[c.base.String()+"#"] = path
-			}
-		case "$id", "id", "$schema": // Read before this loop.
-		case "$vocabulary":
-			// It has an effect only in a meta-schema. See readDialect.
-			if _, ok := fields["$id"]; !ok && path != c.document {
-				return invalid("expected only at the root of a resource")
-			}
-			var vocabularies map[string]jsontext.Value
-			if value.Kind() != '{' || json.Unmarshal(value, &vocabularies) != nil {
-				return invalid("expected an object of absolute URIs and booleans")
-			}
-			for uri, required := range vocabularies {
-				if scheme, ok := uriText(uri, false); !ok || !scheme || required.Kind() != 't' && required.Kind() != 'f' {
-					return invalid("expected an object of absolute URIs and booleans")
-				}
-			}
-		case "$anchor", "$dynamicAnchor":
-			var name string
-			if value.Kind() != '"' || json.Unmarshal(value, &name) != nil {
-				return invalid("expected a string")
-			}
-			// In v1, a $dynamicAnchor is not a fragment, so only a
-			// $dynamicRef finds it.
-			if key == "$dynamicAnchor" && c.draft == draftV1 {
-				if !anchorName(name, c.draft.version) {
-					return invalid("expected a name that starts with a letter or underscore")
-				}
-				uri := c.base.String() + "#" + name
-				if _, ok := c.dynamic[uri]; ok {
-					return invalid("duplicate dynamic anchor in the same resource")
-				}
-				c.dynamic[uri] = path
-				break
-			}
-			uri, err := c.anchor(name, path, keywordPath)
-			if err != nil {
-				return nil, err
-			}
-			if key == "$dynamicAnchor" {
-				c.dynamic[uri] = path
-			}
-		case "$defs", "definitions":
-			if value.Kind() != '{' {
-				return invalid("expected an object of schemas")
-			}
-			var defs map[string]jsontext.Value
-			if err := json.Unmarshal(value, &defs); err != nil {
-				return nil, err
-			}
-			for _, name := range slices.Sorted(maps.Keys(defs)) {
-				if _, err := c.compileNode(defs[name], pointerChild(keywordPath, name), depth+1); err != nil {
-					return nil, err
-				}
-			}
-		case "$comment", "title", "description", "format", "contentEncoding", "contentMediaType":
-			if value.Kind() != '"' {
-				return invalid("expected a string")
-			}
-			var text string
-			if err := json.Unmarshal(value, &text); err != nil {
-				return nil, err
-			}
-			if key == "contentEncoding" || key == "contentMediaType" {
-				if !c.assertContent {
-					break
-				}
-				// MIME names are case-insensitive.
-				switch {
-				case key == "contentEncoding" && strings.EqualFold(text, "base64"):
-					n.base64 = true
-				case key == "contentMediaType" && strings.EqualFold(text, "application/json"):
-					n.jsonContent = true
-				case c.ignore: // An annotation, as an unknown format name.
-				case key == "contentEncoding":
-					return invalid(fmt.Sprintf("unknown encoding %q", text))
-				default:
-					return invalid(fmt.Sprintf("unknown media type %q", text))
-				}
-				// From 2019-09, the content result is apart from the instance
-				// result, so the keywords add no assertion.
-				if n.base64 || n.jsonContent {
-					if n.apart = c.draft.version >= 2019; !n.apart {
-						assertions++
-					}
-				}
-				break
-			}
-			if key != "format" {
-				break
-			}
-			// The format-assertion vocabulary requires a compile error for an
-			// unknown name.
-			known := c.draft.formats[text]
-			if !known && (!c.ignore || c.vocab&vocabFormatAssertion != 0) {
-				return invalid(fmt.Sprintf("unknown format %q", text))
-			}
-			if known && assertFormat {
-				check, own := c.draft.checks[text]
-				if !own {
-					check = schemaFormatChecks[text]
-				}
-				switch {
-				case check != nil:
-					n.format = check
-					assertions++
-				case !c.ignore:
-					return invalid(fmt.Sprintf("format %q has no check", text))
-				}
-			}
-		case "contentSchema":
-			child, err := c.compileNode(value, keywordPath, depth+1)
-			if err != nil {
-				return nil, err
-			}
-			// Without a checked contentMediaType, contentSchema is an
-			// annotation, as the specification says. contentMediaType sorts
-			// first, so jsonContent is already set. Only drafts with an apart
-			// content result have contentSchema.
-			if n.jsonContent {
-				n.content = child
-			}
-		case "default": // Annotation only; never inserts or validates a value.
-		case "examples":
-			if value.Kind() != '[' {
-				return invalid("expected an array")
-			}
-		case "deprecated", "readOnly", "writeOnly", "uniqueItems":
-			if value.Kind() != 't' && value.Kind() != 'f' {
-				return invalid("only boolean values are supported")
-			}
-			if key == "uniqueItems" {
-				n.unique = value.Kind() == 't'
-			}
-		case "additionalProperties":
-			c.boolean = true
-			child, err := c.compileNode(value, keywordPath, depth+1)
-			if err != nil {
-				return nil, err
-			}
-			// False keeps its own rule name. True adds no rule, but it still
-			// evaluates the remaining members for unevaluatedProperties.
-			n.anyExtra = true
-			switch value.Kind() {
-			case 'f':
-				n.closed = true
-			case '{':
-				n.additional = child
-			}
-		case "multipleOf", "divisibleBy":
-			if value.Kind() != '0' {
-				return invalid("expected a positive number")
-			}
-			m := parseDecimal(string(value))
-			if m.neg || m.digits == "" {
-				return invalid("expected a positive number")
-			}
-			n.bounds = append(n.bounds, schemaBound{rule: key, value: m, kind: numberType, multiple: true})
-		case "type", "disallow":
-			if c.draft.version == 3 {
-				types, schemas, err := c.unionTypes(value, keywordPath, depth)
-				if err != nil {
-					return nil, err
-				}
-				if key == "type" {
-					n.types, n.typeSchemas, n.wholeInt = types, schemas, types&integerType != 0
-				} else {
-					n.disallow = &schemaNode{types: types, typeSchemas: schemas, wholeInt: types&integerType != 0, replay: schemas != nil}
-				}
-				break
-			}
-			var names []string
-			if value.Kind() == '"' {
-				var name string
-				if err := json.Unmarshal(value, &name); err != nil {
-					return nil, err
-				}
-				names = []string{name}
-			} else if value.Kind() == '[' {
-				if err := json.Unmarshal(value, &names); err != nil {
-					return invalid("expected type names")
-				}
-			}
-			if len(names) == 0 {
-				return invalid("expected a type name or nonempty array")
-			}
-			for _, name := range names {
-				bit := schemaTypes[name]
-				if bit == 0 || n.types&bit != 0 {
-					return invalid("unknown or duplicate type")
-				}
-				n.types |= bit
-			}
-			n.wholeInt = n.types&integerType != 0 && c.draft.version < 6
-		case "properties":
-			if value.Kind() != '{' {
-				return invalid("expected an object")
-			}
-			var props map[string]jsontext.Value
-			if err := json.Unmarshal(value, &props); err != nil {
-				return nil, err
-			}
-			n.properties = make(map[string]schemaProperty, len(props))
-			propNames := slices.Sorted(maps.Keys(props))
-			for _, name := range propNames {
-				child, err := c.compileNode(props[name], pointerChild(keywordPath, name), depth+1)
-				if err != nil {
-					return nil, err
-				}
-				n.properties[name] = schemaProperty{node: child, seen: -1}
-				if c.draft.version == 3 && draft3Required(props[name]) {
-					n.required = append(n.required, name)
-				}
-			}
-		case "required":
-			// In draft 3, required is a boolean in a property schema, and
-			// properties reads it.
-			if c.draft.version == 3 {
-				if value.Kind() != 't' && value.Kind() != 'f' {
-					return invalid("expected a boolean")
-				}
-				break
-			}
-			var names []jsontext.Value
-			if value.Kind() != '[' || json.Unmarshal(value, &names) != nil {
-				return invalid("expected unique property names")
-			}
-			for _, rawName := range names {
-				var name string
-				if rawName.Kind() != '"' || json.Unmarshal(rawName, &name) != nil {
-					return invalid("expected property names")
-				}
-				n.required = append(n.required, name)
-			}
-			// The draft 4 meta-schema requires at least one name.
-			if len(names) == 0 && c.draft.version < 6 {
-				return invalid("expected a nonempty array of property names")
-			}
-			if !velo.Unique(n.required) {
-				return invalid("expected unique property names")
-			}
-		case "items", "additionalItems", "not", "propertyNames", "contains", "if", "then", "else", "unevaluatedProperties", "unevaluatedItems":
-			// Before 2020-12, an array of items schemas works as prefixItems.
-			if key == "items" && value.Kind() == '[' && c.draft.version < 2020 {
-				// The draft 3 meta-schema allows an empty array.
-				var schemas []jsontext.Value
-				if c.draft.version == 3 && json.Unmarshal(value, &schemas) == nil && len(schemas) == 0 {
-					break
-				}
-				prefix, err := c.compileSchemas(value, keywordPath, depth)
-				if err != nil {
-					return nil, err
-				}
-				n.prefix = prefix
-				break
-			}
-			c.boolean = key == "additionalItems"
-			child, err := c.compileNode(value, keywordPath, depth+1)
-			if err != nil {
-				return nil, err
-			}
-			switch key {
-			case "items":
-				n.items = child
-			case "additionalItems":
-				// It applies only after an array of items schemas. False
-				// reports its own rule, as additionalProperties does.
-				if fields["items"].Kind() == '[' {
-					n.items = child
-					n.closedItems = value.Kind() == 'f'
-				}
-			case "not":
-				n.not = child
-			case "contains":
-				n.contains = child
-				n.oldContains = c.draft.version < 2020
-			case "if":
-				n.ifNode = child
-			case "then":
-				n.thenNode = child
-			case "else":
-				n.elseNode = child
-			case "unevaluatedProperties":
-				n.unevalObj = child
-			case "unevaluatedItems":
-				n.unevalArr = child
-			default:
-				n.names = child
-			}
-		case "dependentSchemas":
-			if value.Kind() != '{' {
-				return invalid("expected an object of schemas")
-			}
-			var schemas map[string]jsontext.Value
-			if err := json.Unmarshal(value, &schemas); err != nil {
-				return nil, err
-			}
-			for _, name := range slices.Sorted(maps.Keys(schemas)) {
-				child, err := c.compileNode(schemas[name], pointerChild(keywordPath, name), depth+1)
-				if err != nil {
-					return nil, err
-				}
-				n.dependents = append(n.dependents, schemaDependentSchema{name: name, node: child})
-			}
-		case "dependentRequired", "dependencies":
-			// In dependencies, an array works as in dependentRequired, and a
-			// schema works as in dependentSchemas. This is the draft 7 meaning.
-			var deps map[string]jsontext.Value
-			if value.Kind() != '{' || json.Unmarshal(value, &deps) != nil {
-				return invalid("expected an object of property name arrays")
-			}
-			for _, name := range slices.Sorted(maps.Keys(deps)) {
-				// In draft 3, a value can be one name.
-				if c.draft.version == 3 && deps[name].Kind() == '"' {
-					deps[name] = jsontext.Value("[" + string(deps[name]) + "]")
-				}
-				if key == "dependencies" && deps[name].Kind() != '[' {
-					child, err := c.compileNode(deps[name], pointerChild(keywordPath, name), depth+1)
-					if err != nil {
-						return nil, err
-					}
-					n.dependents = append(n.dependents, schemaDependentSchema{name: name, node: child})
-					continue
-				}
-				var rawNames []jsontext.Value
-				if deps[name].Kind() != '[' || json.Unmarshal(deps[name], &rawNames) != nil {
-					return invalid("expected an object of property name arrays")
-				}
-				var targets []string
-				for _, rawName := range rawNames {
-					var target string
-					if rawName.Kind() != '"' || json.Unmarshal(rawName, &target) != nil {
-						return invalid("expected property names")
-					}
-					targets = append(targets, target)
-				}
-				if len(targets) == 0 && c.draft.version == 4 {
-					return invalid("expected nonempty arrays of property names")
-				}
-				if !velo.Unique(targets) {
-					return invalid("expected unique property names")
-				}
-				dependents = append(dependents, schemaDependent{rule: key, name: name, targets: targets})
-			}
-		case "pattern":
-			var source string
-			if value.Kind() != '"' || json.Unmarshal(value, &source) != nil {
-				return invalid("expected a string")
-			}
-			re, err := ecmaregex.Compile(source)
-			if err != nil {
-				return invalid("pattern: " + err.Error())
-			}
-			n.pattern = &re
-		case "patternProperties":
-			if value.Kind() != '{' {
-				return invalid("expected an object of schemas")
-			}
-			var props map[string]jsontext.Value
-			if err := json.Unmarshal(value, &props); err != nil {
-				return nil, err
-			}
-			for _, source := range slices.Sorted(maps.Keys(props)) {
-				childPath := pointerChild(keywordPath, source)
-				re, err := ecmaregex.Compile(source)
-				if err != nil {
-					return nil, fmt.Errorf("schema %s: pattern: %v", childPath, err)
-				}
-				child, err := c.compileNode(props[source], childPath, depth+1)
-				if err != nil {
-					return nil, err
-				}
-				n.patterns = append(n.patterns, schemaPattern{re: re, node: child})
-			}
-		case "extends":
-			// One schema or an array of schemas, as allOf.
-			if value.Kind() != '[' {
-				child, err := c.compileNode(value, keywordPath, depth+1)
-				if err != nil {
-					return nil, err
-				}
-				n.allOf = []*schemaNode{child}
-				break
-			}
-			var schemas []jsontext.Value
-			if err := json.Unmarshal(value, &schemas); err != nil {
-				return nil, err
-			}
-			for i, schema := range schemas {
-				child, err := c.compileNode(schema, pointerChild(keywordPath, strconv.Itoa(i)), depth+1)
-				if err != nil {
-					return nil, err
-				}
-				n.allOf = append(n.allOf, child)
-			}
-		case "allOf", "anyOf", "oneOf", "prefixItems":
-			children, err := c.compileSchemas(value, keywordPath, depth)
-			if err != nil {
-				return nil, err
-			}
-			switch key {
-			case "allOf":
-				n.allOf = children
-			case "anyOf":
-				n.anyOf = children
-			case "oneOf":
-				n.oneOf = children
-			default:
-				n.prefix = children
-			}
-		case "const", "enum":
-			v := schemaValues{rule: key}
-			d := jsontext.NewDecoder(bytes.NewReader(value))
-			if key == "const" {
-				if err := v.read(d); err != nil {
-					return nil, err
-				}
-			} else {
-				if value.Kind() != '[' {
-					return invalid("expected an array")
-				}
-				if _, err := d.ReadToken(); err != nil {
-					return nil, err
-				}
-				count := 0
-				for ; d.PeekKind() != ']'; count++ {
-					if err := v.read(d); err != nil {
-						return nil, err
-					}
-				}
-				// The meta-schemas before 2019-09 require this.
-				if c.draft.version < 2019 {
-					if unique, err := uniqueItems(value); err != nil || !unique || count == 0 {
-						return invalid("expected a nonempty array of unique values")
-					}
-				}
-			}
-			n.values = append(n.values, v)
-			n.containers = n.containers || len(v.containers) > 0
-		case "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength", "minItems", "maxItems", "minProperties", "maxProperties", "minContains", "maxContains":
-			// Before draft 6, exclusiveMaximum and exclusiveMinimum are
-			// booleans. True makes maximum or minimum exclusive.
-			if c.draft.version < 6 && strings.HasPrefix(key, "exclusive") {
-				bound := strings.ToLower(key[len("exclusive"):])
-				if value.Kind() != 't' && value.Kind() != 'f' {
-					return invalid("expected a boolean")
-				}
-				if _, ok := fields[bound]; !ok {
-					return invalid("expected " + bound + " in the same schema")
-				}
-				break
-			}
-			if value.Kind() != '0' {
-				return invalid("expected a number")
-			}
-			b := schemaBound{rule: key, value: parseDecimal(string(value)), kind: numberType, lower: strings.Contains(key, "inimum") || strings.HasPrefix(key, "min"), exclusive: strings.HasPrefix(key, "exclusive")}
-			switch {
-			case strings.HasSuffix(key, "Length"):
-				b.kind = stringType
-			case strings.HasSuffix(key, "Items"):
-				b.kind = arrayType
-			case strings.HasSuffix(key, "Properties"):
-				b.kind = objectType
-			case strings.HasSuffix(key, "Contains"):
-				b.kind = containsKind
-				n.minContain = n.minContain || b.lower
-				n.maxContain = n.maxContain || !b.lower
-				n.oneContains = c.draft == draftV1
-			}
-			if b.kind != numberType && (b.value.neg || !b.value.integer() || c.draft.version < 6 && !wholeInteger(string(value))) {
-				return invalid("expected a nonnegative integer")
-			}
-			if c.draft.version < 6 && (key == "maximum" || key == "minimum") {
-				b.exclusive = fields["exclusiveM"+key[1:]].Kind() == 't'
-			}
-			n.bounds = append(n.bounds, b)
-		default:
-			return invalid("unsupported keyword")
+		if err := c.compileKeyword(s, k); err != nil {
+			return nil, err
 		}
 	}
 	if oldRef {
 		*n = schemaNode{refOnly: true}
 		return n, nil
 	}
-	n.refOnly = hasRef && assertions == 0
-	n.replay = hasRef && assertions > 0 || len(n.allOf)+len(n.anyOf)+len(n.oneOf) > 0 || n.not != nil || n.typeSchemas != nil || n.disallow != nil ||
+	n.refOnly = s.hasRef && s.assertions == 0
+	n.replay = s.hasRef && s.assertions > 0 || len(n.allOf)+len(n.anyOf)+len(n.oneOf) > 0 || n.not != nil || n.typeSchemas != nil || n.disallow != nil ||
 		n.ifNode != nil && (n.thenNode != nil || n.elseNode != nil) || len(n.dependents) > 0 || n.unevalObj != nil || n.unevalArr != nil
 	// Required names come first in the presence list, so their indexes match
 	// their positions in n.required.
 	for _, name := range n.required {
 		n.watch(name)
 	}
-	for _, dep := range dependents {
+	for _, dep := range s.dependents {
 		dep.seen = n.watch(dep.name)
 		for _, target := range dep.targets {
 			dep.targetSeen = append(dep.targetSeen, n.watch(target))
@@ -729,72 +192,94 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 	return n, nil
 }
 
-// schemaTypes has the bit of each type name.
-var schemaTypes = map[string]uint8{"object": objectType, "array": arrayType, "string": stringType, "number": numberType, "integer": integerType, "boolean": booleanType, "null": nullType}
-
-// unionTypes reads a draft 3 type or disallow: a type name, or an array of
-// unique type names and schemas. "any" names each type.
-func (c *schemaCompiler) unionTypes(value jsontext.Value, path string, depth int) (uint8, []*schemaNode, error) {
-	items := []jsontext.Value{value}
-	if value.Kind() == '[' {
-		if json.Unmarshal(value, &items) != nil || len(items) == 0 {
-			return 0, nil, fmt.Errorf("schema %s: expected a type name or nonempty array", path)
-		}
-		if unique, err := uniqueItems(value); err != nil || !unique {
-			return 0, nil, fmt.Errorf("schema %s: unknown or duplicate type", path)
-		}
-	}
-	var types uint8
-	var schemas []*schemaNode
-	for i, item := range items {
-		if item.Kind() == '{' && value.Kind() == '[' {
-			child, err := c.compileNode(item, pointerChild(path, strconv.Itoa(i)), depth+1)
-			if err != nil {
-				return 0, nil, err
-			}
-			schemas = append(schemas, child)
-			continue
-		}
-		var name string
-		if item.Kind() != '"' || json.Unmarshal(item, &name) != nil {
-			return 0, nil, fmt.Errorf("schema %s: expected type names and schemas", path)
-		}
-		bit := schemaTypes[name]
-		if name == "any" {
-			bit = objectType | arrayType | stringType | numberType | integerType | booleanType | nullType
-		}
-		if bit == 0 {
-			return 0, nil, fmt.Errorf("schema %s: unknown or duplicate type", path)
-		}
-		types |= bit
-	}
-	return types, schemas, nil
+// nodeState is the state of compileNode for one schema object.
+type nodeState struct {
+	n          *schemaNode
+	fields     map[string]jsontext.Value // The keywords of the schema.
+	path       string                    // JSON Pointer of the schema.
+	depth      int
+	assertions int  // Keywords that are not in schemaPassive.
+	hasRef     bool // The schema has $ref, $dynamicRef, or $recursiveRef.
+	// dependents are the dependentRequired and dependencies arrays. They get
+	// their presence indexes after the required names.
+	dependents []schemaDependent
 }
 
-// draft3Required reports whether the draft 3 schema raw has required true.
-// Velo reads it also next to $ref, as other draft 3 validators do.
-func draft3Required(raw jsontext.Value) bool {
-	var schema struct {
-		Required bool `json:"required"`
-	}
-	return raw.Kind() == '{' && json.Unmarshal(raw, &schema) == nil && schema.Required
+// schemaKeyword is one keyword of a schema object.
+type schemaKeyword struct {
+	name  string
+	value jsontext.Value
+	path  string // JSON Pointer of the keyword.
 }
 
-// compileSchemas compiles the nonempty array of schemas of the keyword at path.
-func (c *schemaCompiler) compileSchemas(value jsontext.Value, path string, depth int) ([]*schemaNode, error) {
-	var schemas []jsontext.Value
-	if value.Kind() != '[' || json.Unmarshal(value, &schemas) != nil || len(schemas) == 0 {
-		return nil, fmt.Errorf("schema %s: expected a nonempty array of schemas", path)
+func (k schemaKeyword) invalid(message string) error {
+	return fmt.Errorf("schema %s: %s", k.path, message)
+}
+
+// text returns the value of a keyword that takes a string.
+func (k schemaKeyword) text() (string, error) {
+	if k.value.Kind() != '"' {
+		return "", k.invalid("expected a string")
 	}
-	children := make([]*schemaNode, len(schemas))
-	for i, schema := range schemas {
-		child, err := c.compileNode(schema, pointerChild(path, strconv.Itoa(i)), depth+1)
-		if err != nil {
-			return nil, err
+	var text string
+	err := json.Unmarshal(k.value, &text)
+	return text, err
+}
+
+// compileKeyword adds the keyword k to the schema of s. Each group of
+// keywords has its own method.
+func (c *schemaCompiler) compileKeyword(s *nodeState, k schemaKeyword) error {
+	switch k.name {
+	case "$id", "id", "$schema": // compileNode reads them first.
+		return nil
+	case "$ref", "$dynamicRef", "$recursiveRef":
+		return c.compileRef(s, k)
+	case "$anchor", "$dynamicAnchor", "$recursiveAnchor":
+		return c.compileAnchor(s, k)
+	case "$vocabulary":
+		return c.compileVocabulary(s, k)
+	case "$comment", "title", "description", "default", "examples", "deprecated", "readOnly", "writeOnly":
+		return compileAnnotation(k)
+	case "format":
+		return c.compileFormat(s, k)
+	case "contentEncoding", "contentMediaType", "contentSchema":
+		return c.compileContent(s, k)
+	case "$defs", "definitions", "properties", "patternProperties", "additionalProperties", "dependentSchemas",
+		"items", "additionalItems", "prefixItems", "contains", "propertyNames", "not", "if", "then", "else",
+		"unevaluatedProperties", "unevaluatedItems", "allOf", "anyOf", "oneOf", "extends":
+		return c.compileApplicator(s, k)
+	case "type", "disallow":
+		return c.compileType(s, k)
+	case "required", "dependentRequired", "dependencies":
+		return c.compileRequired(s, k)
+	case "const", "enum":
+		return c.compileValues(s, k)
+	case "pattern":
+		return compilePattern(s, k)
+	case "multipleOf", "divisibleBy", "uniqueItems", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum",
+		"minLength", "maxLength", "minItems", "maxItems", "minProperties", "maxProperties", "minContains", "maxContains":
+		return c.compileBound(s, k)
+	}
+	return k.invalid("unsupported keyword")
+}
+
+// compileAnnotation checks the value of an annotation. An annotation adds no
+// assertion.
+func compileAnnotation(k schemaKeyword) error {
+	switch k.name {
+	case "$comment", "title", "description":
+		_, err := k.text()
+		return err
+	case "examples":
+		if k.value.Kind() != '[' {
+			return k.invalid("expected an array")
 		}
-		children[i] = child
+	case "deprecated", "readOnly", "writeOnly":
+		if k.value.Kind() != 't' && k.value.Kind() != 'f' {
+			return k.invalid("only boolean values are supported")
+		}
 	}
-	return children, nil
+	return nil
 }
 
 // watch adds name to the presence list and returns its index.

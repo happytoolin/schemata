@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"encoding/base64"
 	"encoding/json/jsontext"
+	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/happytoolin/velo"
 )
@@ -357,4 +359,48 @@ func (w *contentWalk) items(set []*schemaNode, raw []byte, path string) {
 		w.visit(next, value, at)
 		return nil
 	})
+}
+
+// compileContent reads contentEncoding, contentMediaType, or contentSchema.
+// Without CompileOptions.AssertContent, they are annotations.
+func (c *schemaCompiler) compileContent(s *nodeState, k schemaKeyword) error {
+	n := s.n
+	if k.name == "contentSchema" {
+		child, err := c.compileNode(k.value, k.path, s.depth+1)
+		if err != nil {
+			return err
+		}
+		// Without a checked contentMediaType, contentSchema is an annotation,
+		// as the specification says. contentMediaType sorts first, so
+		// jsonContent is already set. Only drafts with an apart content
+		// result have contentSchema.
+		if n.jsonContent {
+			n.content = child
+		}
+		return nil
+	}
+	text, err := k.text()
+	if err != nil || !c.assertContent {
+		return err
+	}
+	// MIME names are case-insensitive.
+	switch {
+	case k.name == "contentEncoding" && strings.EqualFold(text, "base64"):
+		n.base64 = true
+	case k.name == "contentMediaType" && strings.EqualFold(text, "application/json"):
+		n.jsonContent = true
+	case c.ignore: // An annotation, as an unknown format name.
+	case k.name == "contentEncoding":
+		return k.invalid(fmt.Sprintf("unknown encoding %q", text))
+	default:
+		return k.invalid(fmt.Sprintf("unknown media type %q", text))
+	}
+	// From 2019-09, the content result is apart from the instance result, so
+	// the keywords add no assertion.
+	if n.base64 || n.jsonContent {
+		if n.apart = c.draft.version >= 2019; !n.apart {
+			s.assertions++
+		}
+	}
+	return nil
 }

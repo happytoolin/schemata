@@ -283,3 +283,21 @@ func metaVocabularies(value jsontext.Value, draft *schemaDraft) (schemaVocab, er
 	}
 	return vocab, nil
 }
+
+// compileVocabulary checks $vocabulary. It has an effect only in a
+// meta-schema; see readDialect.
+func (c *schemaCompiler) compileVocabulary(s *nodeState, k schemaKeyword) error {
+	if _, ok := s.fields["$id"]; !ok && s.path != c.document {
+		return k.invalid("expected only at the root of a resource")
+	}
+	var vocabularies map[string]jsontext.Value
+	if k.value.Kind() != '{' || json.Unmarshal(k.value, &vocabularies) != nil {
+		return k.invalid("expected an object of absolute URIs and booleans")
+	}
+	for uri, required := range vocabularies {
+		if scheme, ok := uriText(uri, false); !ok || !scheme || required.Kind() != 't' && required.Kind() != 'f' {
+			return k.invalid("expected an object of absolute URIs and booleans")
+		}
+	}
+	return nil
+}
