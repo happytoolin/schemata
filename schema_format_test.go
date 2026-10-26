@@ -198,15 +198,30 @@ func TestSchemaFormatCompileErrors(t *testing.T) {
 		{`{"format":"unknown"}`, `schema /format: unknown format "unknown"`},
 		// An unreachable schema is still compiled.
 		{`{"$defs":{"a":{"format":"unknown"}}}`, `schema /$defs/a/format: unknown format "unknown"`},
+		// Draft 3 defines style and phone without a grammar.
+		{`{"$schema":"http://json-schema.org/draft-03/schema#","format":"style"}`, `schema /format: format "style" has no check`},
+		{`{"$schema":"http://json-schema.org/draft-03/schema#","properties":{"a":{"format":"phone"}}}`, `schema /properties/a/format: format "phone" has no check`},
 	} {
 		if _, err := assertFormat.Compile([]byte(tc.schema)); err == nil || err.Error() != tc.want {
 			t.Errorf("%s: got %v; want %s", tc.schema, err, tc.want)
 		}
 	}
-	// Velo asserts each format name of each draft.
+	// Without AssertFormat, or with IgnoreUnknown, they are annotations.
+	for _, options := range []CompileOptions{{}, {AssertFormat: true, IgnoreUnknown: true}} {
+		s, err := options.Compile([]byte(`{"$schema":"http://json-schema.org/draft-03/schema#","format":"phone"}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		assertJSONModes(t, s, []byte(`"not a phone number"`), true)
+	}
+	// Velo asserts each format name of each draft, except style and phone.
 	for _, draft := range schemaDrafts {
 		for name := range draft.formats {
-			if _, ok := schemaFormatChecks[name]; !ok {
+			check, own := draft.checks[name]
+			if !own {
+				check = schemaFormatChecks[name]
+			}
+			if check == nil && !(draft == draft3 && (name == "style" || name == "phone")) {
 				t.Errorf("%s: format %q has no check", draft.uri, name)
 			}
 		}

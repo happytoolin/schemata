@@ -74,7 +74,7 @@ func (n *schemaNode) evaluate(r *jsonResult, raw []byte, kind jsontext.Kind, e *
 			return err
 		}
 	}
-	for _, branches := range [][]*schemaNode{n.anyOf, n.oneOf} {
+	for _, branches := range [][]*schemaNode{n.anyOf, n.oneOf, n.typeSchemas} {
 		for _, sub := range branches {
 			passed, err := r.probe(sub, raw)
 			if err == nil && passed {

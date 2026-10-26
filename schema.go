@@ -35,6 +35,8 @@ type schemaNode struct {
 	oneOf       []*schemaNode
 	not         *schemaNode
 	types       uint8
+	typeSchemas []*schemaNode // Draft 3: the schemas in type.
+	disallow    *schemaNode   // Draft 3: the type names and schemas of disallow, as type.
 	reject      bool
 	wholeInt    bool           // Draft 4: an integer has no fraction or exponent part.
 	values      []schemaValues // const, then enum.
@@ -106,7 +108,7 @@ type schemaBound struct {
 }
 
 // Compile prepares a JSON Schema document. Its $schema selects the draft:
-// 2020-12, 2019-09, 7, 6, or 4. A document without $schema uses 2020-12.
+// 2020-12, 2019-09, 7, 6, 4, or 3. A document without $schema uses 2020-12.
 // Unknown keywords and invalid keyword values return an error. See
 // docs/json-schema.md. The result retains no schemaJSON bytes owned by the
 // caller.
@@ -120,7 +122,9 @@ type CompileOptions struct {
 	// AssertFormat makes format an assertion that reports rule "format". By
 	// default, format is an annotation, as in the 2020-12 format-annotation
 	// vocabulary. Velo checks each format that the specification of the
-	// draft defines. See docs/json-schema.md.
+	// draft defines. The draft 3 formats style and phone have no exact
+	// grammar, so they cause a compile error, unless IgnoreUnknown is true.
+	// See docs/json-schema.md.
 	AssertFormat bool
 
 	// AssertContent makes Velo check the content keywords. By default, they

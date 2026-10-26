@@ -460,6 +460,10 @@ func (n *schemaNode) inPlace(dst []*schemaNode) []*schemaNode {
 	dst = append(dst, n.allOf...)
 	dst = append(dst, n.anyOf...)
 	dst = append(dst, n.oneOf...)
+	dst = append(dst, n.typeSchemas...)
+	if n.disallow != nil {
+		dst = n.disallow.inPlace(dst)
+	}
 	for _, sub := range []*schemaNode{n.not, n.ifNode, n.thenNode, n.elseNode} {
 		if sub != nil {
 			dst = append(dst, sub)

@@ -1,6 +1,6 @@
 # JSON Schema
 
-`velo.Compile` accepts JSON Schema 2020-12. This page lists the keywords, references, number handling, and issue order. Velo passes every required test of the [official test suite](#official-test-suite). By default, compilation rejects unknown keywords. Velo also accepts schemas of drafts 2019-09, 7, 6, and 4. See [Earlier JSON Schema drafts](json-schema-drafts.md) for the differences.
+`velo.Compile` accepts JSON Schema 2020-12. This page lists the keywords, references, number handling, and issue order. Velo passes every required test of the [official test suite](#official-test-suite). By default, compilation rejects unknown keywords. Velo also accepts schemas of drafts 2019-09, 7, 6, 4, and 3. See [Earlier JSON Schema drafts](json-schema-drafts.md) for the differences.
 
 ## Keywords
 
@@ -155,7 +155,7 @@ The vocabularies change `format`:
 These cause a compile error:
 
 - A `$schema` that is not an absolute URI, or that has a fragment. An empty fragment, as in `https://json-schema.org/draft/2020-12/schema#`, is allowed.
-- The meta-schema of a draft that Velo does not support, such as draft 3. See [Earlier JSON Schema drafts](json-schema-drafts.md).
+- The meta-schema of a draft that Velo does not support, such as draft 2. See [Earlier JSON Schema drafts](json-schema-drafts.md).
 - In a schema that is not a document root, a `$schema` with another dialect than the document root. The specification allows another dialect in an embedded resource, but Velo checks a whole document against one meta-schema.
 - A meta-schema with a custom `$schema`, because that meta-schema needs its own meta-schema.
 - A `$vocabulary` outside the root of a resource. A resource root is a document root or a schema with `$id`. Each member name must be an absolute URI, and each value must be a boolean.

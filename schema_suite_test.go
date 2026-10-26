@@ -46,6 +46,7 @@ var suiteDrafts = []struct{ name, dialect string }{
 	{"draft7", "http://json-schema.org/draft-07/schema"},
 	{"draft6", "http://json-schema.org/draft-06/schema"},
 	{"draft4", "http://json-schema.org/draft-04/schema"},
+	{"draft3", "http://json-schema.org/draft-03/schema"},
 }
 
 // draftSuites returns the required, optional, and format runs of the suite
@@ -269,7 +270,7 @@ func referenceCovers(s *Schema) bool {
 			return true
 		}
 		seen[n] = true
-		if n.containers || n.format != nil || (n.base64 || n.jsonContent) && !n.apart || n.pattern.prog != nil || n.unevalObj != nil || n.unevalArr != nil || len(n.inPlace(nil)) > 0 && !n.refOnly && n.ref == nil {
+		if n.containers || n.format != nil || (n.base64 || n.jsonContent) && !n.apart || n.pattern.prog != nil || n.unevalObj != nil || n.unevalArr != nil || n.typeSchemas != nil || n.disallow != nil || len(n.inPlace(nil)) > 0 && !n.refOnly && n.ref == nil {
 			return false
 		}
 		for _, p := range n.properties {

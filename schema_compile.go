@@ -287,8 +287,17 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				return invalid(fmt.Sprintf("unknown format %q", text))
 			}
 			if known && assertFormat {
-				n.format = schemaFormatChecks[text]
-				assertions++
+				check, own := c.draft.checks[text]
+				if !own {
+					check = schemaFormatChecks[text]
+				}
+				switch {
+				case check != nil:
+					n.format = check
+					assertions++
+				case !c.ignore:
+					return invalid(fmt.Sprintf("format %q has no check", text))
+				}
 			}
 		case "contentSchema":
 			child, err := c.compileNode(value, keywordPath, depth+1)
@@ -327,7 +336,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			case '{':
 				n.additional = child
 			}
-		case "multipleOf":
+		case "multipleOf", "divisibleBy":
 			if value.Kind() != '0' {
 				return invalid("expected a positive number")
 			}
@@ -336,7 +345,19 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				return invalid("expected a positive number")
 			}
 			n.bounds = append(n.bounds, schemaBound{rule: key, value: m, kind: numberType, multiple: true})
-		case "type":
+		case "type", "disallow":
+			if c.draft.version == 3 {
+				types, schemas, err := c.unionTypes(value, keywordPath, depth)
+				if err != nil {
+					return nil, err
+				}
+				if key == "type" {
+					n.types, n.typeSchemas, n.wholeInt = types, schemas, types&integerType != 0
+				} else {
+					n.disallow = &schemaNode{types: types, typeSchemas: schemas, wholeInt: types&integerType != 0, replay: schemas != nil}
+				}
+				break
+			}
 			var names []string
 			if value.Kind() == '"' {
 				var name string
@@ -353,7 +374,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				return invalid("expected a type name or nonempty array")
 			}
 			for _, name := range names {
-				bit := map[string]uint8{"object": objectType, "array": arrayType, "string": stringType, "number": numberType, "integer": integerType, "boolean": booleanType, "null": nullType}[name]
+				bit := schemaTypes[name]
 				if bit == 0 || n.types&bit != 0 {
 					return invalid("unknown or duplicate type")
 				}
@@ -376,8 +397,19 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 					return nil, err
 				}
 				n.properties[name] = schemaProperty{node: child, seen: -1}
+				if c.draft.version == 3 && draft3Required(props[name]) {
+					n.required = append(n.required, name)
+				}
 			}
 		case "required":
+			// In draft 3, required is a boolean in a property schema, and
+			// properties reads it.
+			if c.draft.version == 3 {
+				if value.Kind() != 't' && value.Kind() != 'f' {
+					return invalid("expected a boolean")
+				}
+				break
+			}
 			var names []jsontext.Value
 			if value.Kind() != '[' || json.Unmarshal(value, &names) != nil {
 				return invalid("expected unique property names")
@@ -399,6 +431,11 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 		case "items", "additionalItems", "not", "propertyNames", "contains", "if", "then", "else", "unevaluatedProperties", "unevaluatedItems":
 			// Before 2020-12, an array of items schemas works as prefixItems.
 			if key == "items" && value.Kind() == '[' && c.draft.version < 2020 {
+				// The draft 3 meta-schema allows an empty array.
+				var schemas []jsontext.Value
+				if c.draft.version == 3 && json.Unmarshal(value, &schemas) == nil && len(schemas) == 0 {
+					break
+				}
 				prefix, err := c.compileSchemas(value, keywordPath, depth)
 				if err != nil {
 					return nil, err
@@ -462,6 +499,10 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				return invalid("expected an object of property name arrays")
 			}
 			for _, name := range slices.Sorted(maps.Keys(deps)) {
+				// In draft 3, a value can be one name.
+				if c.draft.version == 3 && deps[name].Kind() == '"' {
+					deps[name] = jsontext.Value("[" + string(deps[name]) + "]")
+				}
 				if key == "dependencies" && deps[name].Kind() != '[' {
 					child, err := c.compileNode(deps[name], pointerChild(keywordPath, name), depth+1)
 					if err != nil {
@@ -482,7 +523,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 					}
 					targets = append(targets, target)
 				}
-				if len(targets) == 0 && c.draft.version < 6 {
+				if len(targets) == 0 && c.draft.version == 4 {
 					return invalid("expected nonempty arrays of property names")
 				}
 				if !Unique(targets) {
@@ -519,6 +560,27 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 					return nil, err
 				}
 				n.patterns = append(n.patterns, schemaPattern{re: re, node: child})
+			}
+		case "extends":
+			// One schema or an array of schemas, as allOf.
+			if value.Kind() != '[' {
+				child, err := c.compileNode(value, keywordPath, depth+1)
+				if err != nil {
+					return nil, err
+				}
+				n.allOf = []*schemaNode{child}
+				break
+			}
+			var schemas []jsontext.Value
+			if err := json.Unmarshal(value, &schemas); err != nil {
+				return nil, err
+			}
+			for i, schema := range schemas {
+				child, err := c.compileNode(schema, pointerChild(keywordPath, strconv.Itoa(i)), depth+1)
+				if err != nil {
+					return nil, err
+				}
+				n.allOf = append(n.allOf, child)
 			}
 		case "allOf", "anyOf", "oneOf", "prefixItems":
 			children, err := c.compileSchemas(value, keywordPath, depth)
@@ -609,7 +671,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 		return n, nil
 	}
 	n.refOnly = hasRef && assertions == 0
-	n.replay = hasRef && assertions > 0 || len(n.allOf)+len(n.anyOf)+len(n.oneOf) > 0 || n.not != nil ||
+	n.replay = hasRef && assertions > 0 || len(n.allOf)+len(n.anyOf)+len(n.oneOf) > 0 || n.not != nil || n.typeSchemas != nil || n.disallow != nil ||
 		n.ifNode != nil && (n.thenNode != nil || n.elseNode != nil) || len(n.dependents) > 0 || n.unevalObj != nil || n.unevalArr != nil
 	// Required names come first in the presence list, so their indexes match
 	// their positions in n.required.
@@ -624,6 +686,57 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 		n.dependent = append(n.dependent, dep)
 	}
 	return n, nil
+}
+
+// schemaTypes has the bit of each type name.
+var schemaTypes = map[string]uint8{"object": objectType, "array": arrayType, "string": stringType, "number": numberType, "integer": integerType, "boolean": booleanType, "null": nullType}
+
+// unionTypes reads a draft 3 type or disallow: a type name, or an array of
+// unique type names and schemas. "any" names each type.
+func (c *schemaCompiler) unionTypes(value jsontext.Value, path string, depth int) (uint8, []*schemaNode, error) {
+	items := []jsontext.Value{value}
+	if value.Kind() == '[' {
+		if json.Unmarshal(value, &items) != nil || len(items) == 0 {
+			return 0, nil, fmt.Errorf("schema %s: expected a type name or nonempty array", path)
+		}
+		if unique, err := uniqueItems(value); err != nil || !unique {
+			return 0, nil, fmt.Errorf("schema %s: unknown or duplicate type", path)
+		}
+	}
+	var types uint8
+	var schemas []*schemaNode
+	for i, item := range items {
+		if item.Kind() == '{' && value.Kind() == '[' {
+			child, err := c.compileNode(item, pointerChild(path, strconv.Itoa(i)), depth+1)
+			if err != nil {
+				return 0, nil, err
+			}
+			schemas = append(schemas, child)
+			continue
+		}
+		var name string
+		if item.Kind() != '"' || json.Unmarshal(item, &name) != nil {
+			return 0, nil, fmt.Errorf("schema %s: expected type names and schemas", path)
+		}
+		bit := schemaTypes[name]
+		if name == "any" {
+			bit = objectType | arrayType | stringType | numberType | integerType | booleanType | nullType
+		}
+		if bit == 0 {
+			return 0, nil, fmt.Errorf("schema %s: unknown or duplicate type", path)
+		}
+		types |= bit
+	}
+	return types, schemas, nil
+}
+
+// draft3Required reports whether the draft 3 schema raw has required true.
+// Velo reads it also next to $ref, as other draft 3 validators do.
+func draft3Required(raw jsontext.Value) bool {
+	var schema struct {
+		Required bool `json:"required"`
+	}
+	return raw.Kind() == '{' && json.Unmarshal(raw, &schema) == nil && schema.Required
 }
 
 // compileSchemas compiles the nonempty array of schemas of the keyword at path.
