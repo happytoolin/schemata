@@ -23,22 +23,23 @@ var schemaPassive = map[string]bool{"id": true, "$ref": true, "$dynamicRef": tru
 var schemaFormats = map[string]bool{"date-time": true, "date": true, "time": true, "duration": true, "email": true, "idn-email": true, "hostname": true, "idn-hostname": true, "ipv4": true, "ipv6": true, "uri": true, "uri-reference": true, "iri": true, "iri-reference": true, "uuid": true, "uri-template": true, "json-pointer": true, "relative-json-pointer": true, "regex": true}
 
 type schemaCompiler struct {
-	nodes        map[string]*schemaNode // By JSON Pointer from the document root.
-	refs         map[string]schemaRef   // By the path of the schema with $ref.
-	dynamicRefs  map[string]schemaRef   // By the path of the schema with $dynamicRef.
-	resources    map[string]string      // Path of each resource, by absolute URI.
-	anchors      map[string]string      // Path of each $anchor or $dynamicAnchor, by URI#name.
-	dynamic      map[string]string      // Path of each $dynamicAnchor, by URI#name.
-	resourceOf   map[*schemaNode]string // Absolute URI of the resource that holds each schema.
-	base         *url.URL               // Base URI of the schema that compileNode reads.
-	assertFormat bool                   // CompileOptions.AssertFormat.
-	ignore       bool                   // CompileOptions.IgnoreUnknown.
-	documents    *schemaDocuments       // Remote documents of this Compile call.
-	document     string                 // Path of the root of the document that compileNode reads.
-	dialect      string                 // $schema of that document.
-	draft        *schemaDraft           // Draft of that dialect.
-	vocab        schemaVocab            // Vocabularies of that dialect.
-	boolean      bool                   // The next schema can be a boolean before draft 6.
+	nodes         map[string]*schemaNode // By JSON Pointer from the document root.
+	refs          map[string]schemaRef   // By the path of the schema with $ref.
+	dynamicRefs   map[string]schemaRef   // By the path of the schema with $dynamicRef.
+	resources     map[string]string      // Path of each resource, by absolute URI.
+	anchors       map[string]string      // Path of each $anchor or $dynamicAnchor, by URI#name.
+	dynamic       map[string]string      // Path of each $dynamicAnchor, by URI#name.
+	resourceOf    map[*schemaNode]string // Absolute URI of the resource that holds each schema.
+	base          *url.URL               // Base URI of the schema that compileNode reads.
+	assertFormat  bool                   // CompileOptions.AssertFormat.
+	assertContent bool                   // CompileOptions.AssertContent.
+	ignore        bool                   // CompileOptions.IgnoreUnknown.
+	documents     *schemaDocuments       // Remote documents of this Compile call.
+	document      string                 // Path of the root of the document that compileNode reads.
+	dialect       string                 // $schema of that document.
+	draft         *schemaDraft           // Draft of that dialect.
+	vocab         schemaVocab            // Vocabularies of that dialect.
+	boolean       bool                   // The next schema can be a boolean before draft 6.
 
 	// detached holds the keyword values that compileNode does not compile
 	// as schemas, by path, when ignore is true.
@@ -247,6 +248,26 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			if err := json.Unmarshal(value, &text); err != nil {
 				return nil, err
 			}
+			if key == "contentEncoding" || key == "contentMediaType" {
+				if !c.assertContent {
+					break
+				}
+				// MIME names are case-insensitive.
+				switch {
+				case key == "contentEncoding" && strings.EqualFold(text, "base64"):
+					n.base64 = true
+					assertions++
+				case key == "contentMediaType" && strings.EqualFold(text, "application/json"):
+					n.jsonContent = true
+					assertions++
+				case c.ignore: // An annotation, as an unknown format name.
+				case key == "contentEncoding":
+					return invalid(fmt.Sprintf("unknown encoding %q", text))
+				default:
+					return invalid(fmt.Sprintf("unknown media type %q", text))
+				}
+				break
+			}
 			if key != "format" {
 				break
 			}
@@ -260,9 +281,17 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				n.format = schemaFormatChecks[text]
 				assertions++
 			}
-		case "contentSchema": // Annotation only; the schema must still compile.
-			if _, err := c.compileNode(value, keywordPath, depth+1); err != nil {
+		case "contentSchema":
+			child, err := c.compileNode(value, keywordPath, depth+1)
+			if err != nil {
 				return nil, err
+			}
+			// Without an asserted contentMediaType, contentSchema is an
+			// annotation, as the specification says. contentMediaType sorts
+			// first, so jsonContent is already set.
+			if n.jsonContent {
+				n.content = child
+				assertions++
 			}
 		case "default": // Annotation only; never inserts or validates a value.
 		case "examples":

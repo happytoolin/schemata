@@ -39,6 +39,9 @@ type schemaNode struct {
 	bounds      []schemaBound
 	pattern     ecmaPattern       // The zero value when pattern is absent.
 	format      func(string) bool // Asserted format, or nil.
+	base64      bool              // contentEncoding asserts base64.
+	jsonContent bool              // contentMediaType asserts application/json.
+	content     *schemaNode       // contentSchema, when jsonContent is true.
 	properties  map[string]schemaProperty
 	patterns    []schemaPattern         // patternProperties in byte order of the pattern.
 	names       *schemaNode             // propertyNames.
@@ -116,6 +119,15 @@ type CompileOptions struct {
 	// draft defines. See docs/json-schema.md.
 	AssertFormat bool
 
+	// AssertContent makes contentEncoding, contentMediaType, and
+	// contentSchema assertions. By default, they are annotations. A string
+	// that is not base64 fails contentEncoding "base64". A string whose
+	// decoded content is not JSON fails contentMediaType "application/json".
+	// The JSON value of the content must satisfy contentSchema. Another
+	// encoding or media type causes a compile error, unless IgnoreUnknown is
+	// true. See docs/json-schema.md.
+	AssertContent bool
+
 	// Loader returns the schema document at uri, an absolute URI without a
 	// fragment. Compile calls it for a reference to a URI that no $id in the
 	// compiled documents defines, and for a custom $schema, at most once for
@@ -157,6 +169,7 @@ func (o CompileOptions) Compile(schemaJSON []byte) (*Schema, error) {
 	}
 	c := newSchemaCompiler(&schemaDocuments{load: o.Loader, dialect: dialect, done: map[string]schemaDocument{}, metas: map[string]schemaMeta{}}, schemaBase)
 	c.assertFormat = o.AssertFormat
+	c.assertContent = o.AssertContent
 	c.ignore = o.IgnoreUnknown
 	return c.compile(schemaJSON)
 }

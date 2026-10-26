@@ -60,7 +60,7 @@ Draft 7 has no vocabularies. All of its keywords apply, and `$vocabulary` is an 
 | `dependencies` | An array of property names works as `dependentRequired`, with the rule `dependencies`. A schema works as `dependentSchemas`. |
 | `items`, `additionalItems` | They work as in 2019-09. |
 | `enum` | A nonempty array of unique values, as the draft 7 meta-schema requires. Another value causes a compile error. |
-| `contentMediaType`, `contentEncoding` | Annotations. Draft 7 lets an implementation assert them. Velo does not. |
+| `contentMediaType`, `contentEncoding` | Annotations. Draft 7 lets an implementation assert them. Velo asserts them only with `AssertContent`. See [Content assertion](json-schema.md#content-assertion). |
 | `format` | 17 format names: `date-time`, `date`, `time`, `email`, `idn-email`, `hostname`, `idn-hostname`, `ipv4`, `ipv6`, `uri`, `uri-reference`, `iri`, `iri-reference`, `uri-template`, `json-pointer`, `relative-json-pointer`, and `regex`. `duration` and `uuid` are unknown format names. |
 | `$defs`, `$anchor`, `$dynamicRef`, `$dynamicAnchor`, `$recursiveRef`, `$recursiveAnchor`, `$vocabulary`, `prefixItems`, `dependentRequired`, `dependentSchemas`, `unevaluatedItems`, `unevaluatedProperties`, `minContains`, `maxContains`, `contentSchema`, `deprecated` | Unknown keywords. They cause a compile error, unless `IgnoreUnknown` is true. |
 
@@ -115,9 +115,7 @@ Velo never compiles a schema and then gives a wrong result. When the specificati
 
 ## Official test suite results
 
-Velo runs the required, optional, and format files of each draft of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests) at commit `89e83a7`. Each run gives the draft URI as `DefaultDialect`. The optional runs add `IgnoreUnknown`, and the format runs add `AssertFormat` and `IgnoreUnknown`. A test passes when Velo compiles its schema and gives the expected result in all result modes. A test is rejected when Velo does not compile its schema. The `unsupported.json` files in each draft directory of [the suite copy](../testdata/json-schema-suite) record the compile error of each rejected group. A compiled schema with a wrong result fails the tests.
-
-The runs leave out `draft7/optional/content.json`. It expects assertions from `contentMediaType` and `contentEncoding`, and Velo does not assert content in any draft.
+Velo runs the required, optional, and format files of each draft of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests) at commit `89e83a7`. Each run gives the draft URI as `DefaultDialect`. The optional runs add `AssertContent` and `IgnoreUnknown`, and the format runs add `AssertFormat` and `IgnoreUnknown`. A test passes when Velo compiles its schema and gives the expected result in all result modes. A test is rejected when Velo does not compile its schema. The `unsupported.json` files in each draft directory of [the suite copy](../testdata/json-schema-suite) record the compile error of each rejected group. A compiled schema with a wrong result fails the tests.
 
 ### Draft 2019-09
 
@@ -257,13 +255,14 @@ The runs leave out `draft7/optional/content.json`. It expects assertions from `c
 | draft7 optional file | Tests | Passed | Rejected |
 |---|---:|---:|---:|
 | `bignum.json` | 9 | 9 | 0 |
+| `content.json` | 10 | 10 | 0 |
 | `cross-draft.json` | 2 | 2 | 0 |
 | `ecmascript-regex.json` | 74 | 74 | 0 |
 | `float-overflow.json` | 1 | 1 | 0 |
 | `id.json` | 7 | 7 | 0 |
 | `non-bmp-regex.json` | 12 | 12 | 0 |
 | `unknownKeyword.json` | 3 | 3 | 0 |
-| **Total** | 108 | 108 | 0 |
+| **Total** | 118 | 118 | 0 |
 
 | draft7 format file | Tests | Passed | Rejected |
 |---|---:|---:|---:|

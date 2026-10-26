@@ -35,7 +35,7 @@ type suiteRun struct {
 
 var (
 	requiredSuite = suiteRun{suiteDir + "/*.json", suiteDir + "/unsupported.json", suiteDoc, "| File | Tests | Passed | Rejected |", CompileOptions{Loader: suiteLoader}.Compile}
-	optionalSuite = suiteRun{suiteDir + "/optional/*.json", suiteDir + "/optional/unsupported.json", suiteDoc, "| Optional file | Tests | Passed | Rejected |", CompileOptions{IgnoreUnknown: true, Loader: suiteLoader}.Compile}
+	optionalSuite = suiteRun{suiteDir + "/optional/*.json", suiteDir + "/optional/unsupported.json", suiteDoc, "| Optional file | Tests | Passed | Rejected |", CompileOptions{AssertContent: true, IgnoreUnknown: true, Loader: suiteLoader}.Compile}
 	formatSuite   = suiteRun{suiteDir + "/optional/format/*.json", suiteDir + "/optional/format-unsupported.json", suiteDoc, "| Format file | Tests | Passed | Rejected |", CompileOptions{AssertFormat: true, IgnoreUnknown: true, Loader: suiteLoader}.Compile}
 )
 
@@ -48,14 +48,6 @@ var suiteDrafts = []struct{ name, dialect string }{
 	{"draft4", "http://json-schema.org/draft-04/schema"},
 }
 
-// suiteSkipped has the suite files that no run reads, with the reason. The
-// docs give the same reason.
-var suiteSkipped = map[string]string{
-	// Draft 7 lets an implementation assert content keywords or not. Velo
-	// never asserts them, in each draft.
-	"draft7/optional/content.json": "expects contentMediaType and contentEncoding assertions",
-}
-
 // draftSuites returns the required, optional, and format runs of the suite
 // files in dir. Each run gives the dialect as CompileOptions.DefaultDialect,
 // as the suite expects for drafts that define no default.
@@ -63,7 +55,7 @@ func draftSuites(name, dialect string) []suiteRun {
 	dir := suiteDir + "/" + name
 	return []suiteRun{
 		{dir + "/*.json", dir + "/unsupported.json", suiteDraftDoc, "| " + name + " file | Tests | Passed | Rejected |", CompileOptions{DefaultDialect: dialect, Loader: suiteLoader}.Compile},
-		{dir + "/optional/*.json", dir + "/optional/unsupported.json", suiteDraftDoc, "| " + name + " optional file | Tests | Passed | Rejected |", CompileOptions{DefaultDialect: dialect, IgnoreUnknown: true, Loader: suiteLoader}.Compile},
+		{dir + "/optional/*.json", dir + "/optional/unsupported.json", suiteDraftDoc, "| " + name + " optional file | Tests | Passed | Rejected |", CompileOptions{DefaultDialect: dialect, AssertContent: true, IgnoreUnknown: true, Loader: suiteLoader}.Compile},
 		{dir + "/optional/format/*.json", dir + "/optional/format-unsupported.json", suiteDraftDoc, "| " + name + " format file | Tests | Passed | Rejected |", CompileOptions{DefaultDialect: dialect, AssertFormat: true, IgnoreUnknown: true, Loader: suiteLoader}.Compile},
 	}
 }
@@ -97,7 +89,8 @@ type suiteCount struct{ tests, passed, rejected int }
 func TestJSONSchemaSuite(t *testing.T) { requiredSuite.run(t) }
 
 // TestJSONSchemaOptionalSuite runs the other optional files of the suite with
-// CompileOptions.IgnoreUnknown, as TestJSONSchemaSuite runs the required files.
+// CompileOptions.AssertContent and IgnoreUnknown, as TestJSONSchemaSuite runs
+// the required files.
 func TestJSONSchemaOptionalSuite(t *testing.T) { optionalSuite.run(t) }
 
 // TestJSONSchemaFormatSuite runs the optional format files of the suite with
@@ -125,7 +118,7 @@ func (run suiteRun) run(t *testing.T) {
 	var names []string
 	for _, file := range files {
 		// The recorded compile errors are Velo files.
-		if strings.HasSuffix(file, "unsupported.json") || suiteSkipped[strings.TrimPrefix(filepath.ToSlash(file), suiteDir+"/")] != "" {
+		if strings.HasSuffix(file, "unsupported.json") {
 			continue
 		}
 		raw, err := os.ReadFile(file)
@@ -276,7 +269,7 @@ func referenceCovers(s *Schema) bool {
 			return true
 		}
 		seen[n] = true
-		if n.containers || n.format != nil || n.pattern.prog != nil || n.unevalObj != nil || n.unevalArr != nil || len(n.inPlace(nil)) > 0 && !n.refOnly && n.ref == nil {
+		if n.containers || n.format != nil || n.base64 || n.jsonContent || n.pattern.prog != nil || n.unevalObj != nil || n.unevalArr != nil || len(n.inPlace(nil)) > 0 && !n.refOnly && n.ref == nil {
 			return false
 		}
 		for _, p := range n.properties {

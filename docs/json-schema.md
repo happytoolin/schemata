@@ -53,11 +53,11 @@ The 2020-12 meta-schema keeps `definitions` and `dependencies` from draft 7 for 
 
 Length and count bounds must be nonnegative mathematical integers. Decimal spellings such as `2.0` are allowed. Keywords apply only to their matching instance type. For example, `minimum` alone does not reject a string; add `type` to require a number. There is no coercion, default insertion, string normalization, or implicit nonempty constraint. Contradictory bounds compile and reject values of the affected type.
 
-The compiler accepts these annotations: `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, `writeOnly`, `format`, `contentEncoding`, `contentMediaType`, and `contentSchema`. They do not change acceptance, except an asserted `format`.
+The compiler accepts these annotations: `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, `writeOnly`, `format`, `contentEncoding`, `contentMediaType`, and `contentSchema`. They do not change acceptance, except an asserted `format` or content keyword.
 
 By default, `format` is an annotation, as in the default 2020-12 format-annotation vocabulary. **`Compile` does not check the value against the format.** For example, `{"format": "email"}` accepts `"not an email"`. To check formats, use `velo.CompileOptions{AssertFormat: true}.Compile`. See [Format assertion](#format-assertion). The name must be one of the 19 formats that the specification defines, such as `date-time`, `email`, `ipv4`, `uri`, or `uuid`. Another name, such as a misspelling or a custom format, causes a compile error, unless `IgnoreUnknown` is true. See [Unknown keywords](#unknown-keywords).
 
-`contentEncoding` and `contentMediaType` must be strings. `contentSchema` must be a supported schema. Velo does not decode the content or apply `contentSchema`.
+`contentEncoding` and `contentMediaType` must be strings. `contentSchema` must be a supported schema. By default, Velo does not decode the content or apply `contentSchema`. To check the content, use `velo.CompileOptions{AssertContent: true}.Compile`. See [Content assertion](#content-assertion).
 
 **By default, every other keyword causes a compile error**, including unknown extension names and misspelled keywords. In a 2020-12 document, this includes the 2019-09 keywords `$recursiveRef`, `$recursiveAnchor`, and `additionalItems`. There are two exceptions: `IgnoreUnknown` ignores unknown keywords, and a custom meta-schema can leave out the vocabulary of a keyword. See [Unknown keywords](#unknown-keywords) and [Meta-schemas and vocabularies](#meta-schemas-and-vocabularies). Unsupported assertions are rejected even below `items` or an optional property.
 
@@ -71,6 +71,7 @@ The specification says that a validator ignores the keywords that it does not kn
 
 - An unknown keyword adds no assertion and no issue. Velo does not check its value, so the value need not be a schema.
 - An unknown format name, such as `int32`, is an annotation, also with `AssertFormat`. A meta-schema with the format-assertion vocabulary still makes it a compile error, because the specification requires an error there.
+- An unknown `contentEncoding` or `contentMediaType` value, such as `base32` or `text/plain`, is an annotation, also with `AssertContent`.
 - A `$id`, `$anchor`, or `$dynamicAnchor` inside the value of an unknown keyword, `enum`, or `const` defines nothing.
 
 The specification leaves undefined a `$ref` into a value that is not a schema location. The official suite expects it to work, so with `IgnoreUnknown`, Velo compiles the part that a JSON Pointer names. This applies to the values of unknown keywords, of keywords that a custom meta-schema leaves out, and of `examples`, `default`, `enum`, and `const`. For example, `{"examples": [{"type": "string"}], "$ref": "#/examples/0"}` then accepts only strings. The part gets the base URI and the dialect of the schema that has the keyword, and its own references resolve as usual. Without `IgnoreUnknown`, such a reference causes a compile error.
@@ -264,6 +265,26 @@ Velo computes the RFC 5892 derived property for Unicode 17.0.0. `benchmarks/sche
 - Python idna applies the Bidi rule only to the labels with an R, AL, or AN character, and it accepts a final dot.
 - `golang.org/x/net/idna` follows UTS 46. It accepts some code points that IDNA2008 does not allow, and it does not apply the CONTEXTO rules. It also accepts a ZERO WIDTH NON-JOINER before a non-joining character, and it looks for `--` at byte positions, not code point positions.
 
+## Content assertion
+
+```go
+schema, err := velo.CompileOptions{AssertContent: true}.Compile(schemaJSON)
+```
+
+With `AssertContent`, the content keywords are assertions. A value that is not a string passes, as with other string keywords. Velo checks the keywords in this order. A failure stops the next content keywords, but not the other keywords.
+
+1. `contentEncoding` with `base64` decodes the string with the standard alphabet and padding of RFC 4648 section 4. Line breaks (CR and LF) are ignored, as in MIME. A string that does not decode reports rule `contentEncoding`.
+2. `contentMediaType` with `application/json` reads the decoded string as one JSON value. The content must be strict JSON, as the body must. For example, duplicate member names fail. Other content reports rule `contentMediaType`.
+3. `contentSchema` applies to the JSON value of the content. A failure reports one issue with rule `contentSchema` at the path of the string. The issues in the content do not appear, because they have no instance path.
+
+Without `contentEncoding`, the content is the string itself. Without an asserted `contentMediaType`, `contentSchema` has no effect, as the specification says. Draft 7 has no `contentSchema`. A `contentSchema` can refer to its own schema, such as `{"$ref": "#"}`. Each content is shorter than its string, so the check always stops.
+
+The names are case-insensitive, as in MIME. Velo asserts only `base64` and `application/json`. Another encoding or media type causes a compile error, unless `IgnoreUnknown` is true. For example, `application/json; charset=utf-8` causes an error. With `IgnoreUnknown`, an unknown name is an annotation.
+
+Draft 7 lets an implementation assert the content keywords. The 2019-09 and 2020-12 specifications let an implementation check the content only on request, and they want the content result apart from the instance result. Velo gives each content failure its own rule, so a caller can separate those issues. `CheckJSON` counts them as failures of the instance, as other validators with this option do.
+
+The required `content.json` tests of 2019-09 and 2020-12 expect annotations, so the required runs do not use `AssertContent`. The [optional runs](#official-test-suite) use `AssertContent`, and the draft 7 `optional/content.json` tests pass.
+
 ## Regular expressions
 
 `pattern`, the names in `patternProperties`, and the asserted `regex` format use the `Pattern` grammar of ECMA-262 2025, the 16th edition, with the `u` flag, as the 2020-12 specification recommends. One parser reads all three. The early errors of the specification apply:
@@ -359,7 +380,7 @@ Paths are JSON Pointers. Rules use the schema keyword, such as `type`, `minimum`
 The traversal order is fixed:
 
 1. Apply `$ref` or `$dynamicRef`, if present, then check the sibling boolean schema or `type`. A type failure stops the remaining rules within that schema. Reference siblings remain independent.
-2. Check `const`, then `enum`, then an asserted `format`, scalar bounds, `multipleOf`, and `pattern` in keyword name order. A `const` or `enum` failure does not stop the remaining rules. When a `const` or `enum` has an object or array alternative, validation reads an object or array value again for the comparison.
+2. Check `const`, then `enum`, then the asserted content keywords, an asserted `format`, scalar bounds, `multipleOf`, and `pattern` in keyword name order. A `const` or `enum` failure does not stop the remaining rules. When a `const` or `enum` has an object or array alternative, validation reads an object or array value again for the comparison.
 3. Visit object members in input order, or array items in index order. An item gets its `prefixItems` schema, or else the `items` schema. For each member, a name that fails `propertyNames` reports `propertyNames` at the member path. Then a member of a closed object with no `properties` name and no matching pattern reports `additionalProperties` at the member path. Then the member value is checked against its `properties` schema, then against each matching `patternProperties` schema in byte order of the pattern. A member with no `properties` name and no matching pattern is checked against a schema-valued `additionalProperties`. When more than one of these schemas applies, validation reads the member value again for each schema.
 4. Report missing properties in `required` array order, at the missing member path. Then report the missing properties of the `dependencies` arrays, then of `dependentRequired`, at the missing member path: for each present name in name order, the missing names in array order.
 5. Check container bounds in keyword name order. Then check the `contains` count: `contains` when no item matches and `minContains` is absent, then `maxContains`, then `minContains`. Then check `uniqueItems`. Each reports one issue at the array path. When `contains` is present, validation reads each item again to test it. When `uniqueItems` is true, validation reads an array value again for the comparison.
@@ -427,7 +448,7 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `vocabulary.json` | 5 | 5 | 0 |
 | **Total** | 1302 | 1302 | 0 |
 
-The `optional` files run with `IgnoreUnknown`, because some of them test unknown keywords. [`optional/unsupported.json`](../testdata/json-schema-suite/optional/unsupported.json) records the compile error of each rejected group. `TestJSONSchemaRegexSuite` also runs `ecmascript-regex.json` and `non-bmp-regex.json` without options, and every test in them must pass.
+The `optional` files run with `IgnoreUnknown`, because some of them test unknown keywords. They also run with `AssertContent`. [`optional/unsupported.json`](../testdata/json-schema-suite/optional/unsupported.json) records the compile error of each rejected group. `TestJSONSchemaRegexSuite` also runs `ecmascript-regex.json` and `non-bmp-regex.json` without options, and every test in them must pass.
 
 | Optional file | Tests | Passed | Rejected |
 |---|---:|---:|---:|
