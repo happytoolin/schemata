@@ -60,7 +60,7 @@ func TestBCP47(t *testing.T) {
 }
 
 func TestBCP47Tables(t *testing.T) {
-	for _, table := range []string{bcp47ShortLanguages3, bcp47Scripts, bcp47Regions3, bcp47ShortRegions3, bcp47IANARegions} {
+	for _, table := range []string{shortLanguages3, scripts, regions3, shortRegions3, ianaRegions} {
 		codes := strings.Fields(table)
 		for i, code := range codes {
 			if i > 0 && codes[i-1] >= code || len(code) != len(codes[0]) || !codetable.Contains(table, code) {
@@ -68,8 +68,8 @@ func TestBCP47Tables(t *testing.T) {
 			}
 		}
 	}
-	for order, name := range bcp47VariantNames {
-		if got, _, ok := bcp47Variant(name); !ok || int(got) != order {
+	for order, name := range variantNames {
+		if got, _, ok := lookupVariant(name); !ok || int(got) != order {
 			t.Errorf("variant %s has order %d, want %d", name, got, order)
 		}
 	}
