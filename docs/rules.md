@@ -221,7 +221,7 @@ type Account struct {
 - The method holds only value rules. `required`, `isdefault`, the omission rules, the conditional rules, `dive`, `keys`, `endkeys`, `structonly`, `nostructlevel`, and the rules that read another field, such as `eqfield`, apply to a field, so they fail generation there.
 - A rule in both the field tag and the method, such as `min`, fails generation. A rule that does not apply to the type, such as `alpha` on a `bool` type, fails generation for each field of the type.
 - Only a named type that is not a struct can have the method. A struct gives its rules in its field tags and in an `AppendStructIssues` method. A [valuer type](#valuer-types) cannot have the method.
-- A slice, array, or map of the type needs `dive`, so the rules are not skipped silently. Without it, generation fails. Map values have the rules of their type also when the tag has only key rules.
+- A slice, array, or map of the type needs `dive`, so the rules are not skipped silently. Without it, generation fails. This applies to map keys and map values of the type. After `dive`, keys and values have the rules of their types, also when the tag has rules for only one of them.
 - The rules stay with the type in each package that uses it. `type Admin Handle` has no rules until it declares its own method, because a Go named type gets no methods from its underlying type.
 - A failed rule of a type reports its own name, such as `min`. go-playground's `RegisterAlias` has no Velo form.
 
@@ -266,7 +266,7 @@ The [type examples](../examples/rules/types.go) show unexported fields.
 
 ## Maps
 
-Map keys can be `string`, `int`, `int64`, `time.Duration`, or `bool`. Named and sized key types are not supported. Values can be supported scalars, scalar pointers, times, ordinary structs, struct pointers, slices, arrays, or nested maps. Container checks use map length or nil state. An empty non-nil map satisfies `required`. Values are visited only after `dive`.
+Map keys can be strings, signed or unsigned integers of any size, `time.Duration`, `bool`, or named types of these. Float and time keys are not supported. After `dive`, the generated code names the key type, so a named key type of another package fails generation. Values can be supported scalars, scalar pointers, times, ordinary structs, struct pointers, slices, arrays, or nested maps. Container checks use map length or nil state. An empty non-nil map satisfies `required`. Values are visited only after `dive`.
 
 For example, `velo:"min=1,dive,keys,min=1,endkeys,required"` checks the map length, then checks each key and value. `keys` must directly follow `dive` and must have a matching `endkeys`. With only key rules, struct values and non-nil struct pointers still use their own tags. Slice, array, and map values need their own `dive` to visit their contents.
 

@@ -241,9 +241,6 @@ func generateFiles(sources map[string][]byte, names []string, runtimeImport stri
 
 func TestFieldTypes(t *testing.T) {
 	requireRejected(t,
-		"type Key string; type Input struct { M map[Key]int }",
-		"type Input struct { M map[uint8]int }",
-		"type Input struct { M map[uint64]int }",
 		"type Input struct { N uint8 `velo:\"min=-1\"` }",
 		"type Input struct { N uint64 `velo:\"min=18446744073709551615,max=1\"` }",
 		"type Input struct { N uint16 `velo:\"required_if=M -1\"`; M uint }",
@@ -265,6 +262,7 @@ func TestFieldTypes(t *testing.T) {
 		"type Role string; type Input struct { R Role; S string `velo:\"eqfield=R\"`; L uint8; U uint8 `velo:\"gtfield=L\"` }",
 		"type Flag bool; type Other bool; type Input struct { A Flag; B Other; C int `velo:\"required_with_all=A B\"` }",
 		"type Grid [3]Level; type Level uint8; type Input struct { N Grid `velo:\"required,dive,max=9\"` }",
+		"type Key string; type Input struct { K map[Key]int `velo:\"dive,keys,min=1,endkeys\"`; U map[uint8]int `velo:\"dive,keys,max=9,endkeys\"`; L map[uint64][]int `velo:\"dive\"` }",
 	} {
 		code, err := generate([]byte("package sample\n"+src), []string{"Input"}, "velo")
 		if err != nil {

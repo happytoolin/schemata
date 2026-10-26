@@ -7,13 +7,10 @@ import (
 )
 
 func (g *generator) mapTypes(t *ast.MapType, stack []string) error {
-	// Ordered key iteration names the key type, so it supports basic keys only.
-	if id, ok := t.Key.(*ast.Ident); ok && g.conversions[id] != "" {
-		return fmt.Errorf("named and sized map key types are not supported")
-	}
+	// A named or sized key has the kind of the type that checks compare.
 	key := kind(t.Key)
-	if key != "string" && key != "int" && key != "int64" && key != "time.Duration" && key != "bool" {
-		return fmt.Errorf("unsupported map key type %s", key)
+	if key != "string" && key != "int" && key != "int64" && key != "uint64" && key != "time.Duration" && key != "bool" {
+		return fmt.Errorf("unsupported map key type %s", g.basicType(t.Key))
 	}
 	return g.mapValueType(t.Value, stack)
 }
@@ -96,14 +93,19 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 		// Map values are visited only after dive, as in go-playground. The
 		// rules of a type have no go-playground form, so they fail instead
 		// of being skipped.
-		if g.typeRulesInside(t.Value) {
-			return fmt.Errorf("map values with %s rules require dive", typeTagMethod)
+		if g.typeRulesInside(t) {
+			return fmt.Errorf("map keys and values with %s rules require dive", typeTagMethod)
 		}
 		return nil
 	}
 	keys, values, keyOnly, err := mapRules(after)
 	if err != nil {
 		return err
+	}
+	// The sorted key loop names the key type.
+	keyType, err := g.typeText(t.Key)
+	if err != nil {
+		return fmt.Errorf("map key: %w", err)
 	}
 	key := fmt.Sprintf("veloKey%d", g.serial)
 	value := fmt.Sprintf("veloValue%d", g.serial)
@@ -123,7 +125,7 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 		}
 		g.line("for %s, %s := range velo.%s(%s) {", key, value, iterator, expr)
 	} else {
-		ordered := g.mapKeys(t, expr)
+		ordered := g.mapKeys(t, keyType, expr)
 		g.line("for _, %s := range %s {", key, ordered)
 	}
 	g.line("_ = %s", key)
@@ -132,10 +134,13 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 		part := key
 		switch kind(t.Key) {
 		case "string":
-			part = "velo.EscapePointerToken(" + key + ")"
+			part = "velo.EscapePointerToken(" + g.converted(t.Key, key) + ")"
 		case "bool":
 			g.needsIndex = true
-			part = "strconv.FormatBool(" + key + ")"
+			part = "strconv.FormatBool(" + g.converted(t.Key, key) + ")"
+		case "uint64":
+			g.needsIndex = true
+			part = "strconv.FormatUint(uint64(" + key + "), 10)"
 		default:
 			g.needsIndex = true
 			part = "strconv.FormatInt(int64(" + key + "), 10)"
@@ -203,9 +208,8 @@ func (g *generator) smallMapValue(t ast.Expr) bool {
 	return true
 }
 
-func (g *generator) mapKeys(t *ast.MapType, expr string) string {
+func (g *generator) mapKeys(t *ast.MapType, keyType, expr string) string {
 	g.needsMapOrder = true
-	keyType := kind(t.Key)
 	if keyType == "time.Duration" {
 		g.needsTime = true
 	}
@@ -226,8 +230,8 @@ func (g *generator) mapKeys(t *ast.MapType, expr string) string {
 	g.line("%s++", index)
 	g.line("if %s == %s { break }", index, count)
 	g.line("}")
-	if keyType == "bool" {
-		g.line("if len(%s) > 1 { slices.SortFunc(%s, func(a, b bool) int { if a == b { return 0 }; if !a { return -1 }; return 1 }) }", keys, keys)
+	if kind(t.Key) == "bool" {
+		g.line("if len(%s) > 1 { slices.SortFunc(%s, func(a, b %s) int { if a == b { return 0 }; if !a { return -1 }; return 1 }) }", keys, keys, keyType)
 	} else {
 		g.line("if len(%s) == 2 {", keys)
 		g.line("if %s[1] < %s[0] { %s[0], %s[1] = %s[1], %s[0] }", keys, keys, keys, keys, keys, keys)

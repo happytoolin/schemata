@@ -8,7 +8,9 @@ import (
 
 // OrderedMapEntries visits entries in ascending key order.
 // The map must remain unchanged during iteration.
-func OrderedMapEntries[K interface{ ~string | ~int | ~int64 }, V any](m map[K]V) iter.Seq2[K, V] {
+func OrderedMapEntries[K interface {
+	~string | ~int | ~int8 | ~int16 | ~int32 | ~int64 | ~uint | ~uint8 | ~uint16 | ~uint32 | ~uint64 | ~uintptr
+}, V any](m map[K]V) iter.Seq2[K, V] {
 	return func(yield func(K, V) bool) {
 		type entry struct {
 			key   K
@@ -85,9 +87,9 @@ func OrderedMapEntries[K interface{ ~string | ~int | ~int64 }, V any](m map[K]V)
 
 // BoolMapEntries visits false before true and stops when the consumer stops.
 // The map must remain unchanged during iteration.
-func BoolMapEntries[V any](m map[bool]V) iter.Seq2[bool, V] {
-	return func(yield func(bool, V) bool) {
-		for _, key := range [2]bool{false, true} {
+func BoolMapEntries[K ~bool, V any](m map[K]V) iter.Seq2[K, V] {
+	return func(yield func(K, V) bool) {
+		for _, key := range [2]K{false, true} {
 			if value, ok := m[key]; ok && !yield(key, value) {
 				return
 			}

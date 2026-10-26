@@ -177,3 +177,41 @@ func TestMapUniqueAndDecode(t *testing.T) {
 		t.Fatal("failed map decode changed the receiver", decoded, err)
 	}
 }
+
+func TestMapNamedKeys(t *testing.T) {
+	wide := MapWide{Name: "ok"}
+	assertDurationModes(t, &MapNamedKeys{
+		Names: map[MapKey]string{"en": "a"}, Wide: map[MapKey]MapWide{"en": wide}, Small: map[int8]int{0: 1},
+		Unsigned: map[uint64]string{math.MaxUint64: "a"}, Ports: map[uint16]MapWide{443: wide},
+		Flags: map[MapFlag]int{true: 1}, Switches: map[MapFlag]MapWide{false: wide},
+	}, nil)
+	assertDurationModes(t, &MapNamedKeys{
+		Names:    map[MapKey]string{"pt": "", "EN": "a", "xxx": "a"},
+		Wide:     map[MapKey]MapWide{"b": {}, "A": wide},
+		Small:    map[int8]int{10: 0, -1: 1, 2: 0},
+		Unsigned: map[uint64]string{math.MaxUint64: "", 1: ""},
+		Ports:    map[uint16]MapWide{8080: {}, 79: wide},
+		Flags:    map[MapFlag]int{true: 0, false: 0},
+		Switches: map[MapFlag]MapWide{true: {}, false: {}},
+	}, []velo.Issue{
+		{Path: "/names/EN", Rule: "lowercase"}, {Path: "/names/pt", Rule: "required"}, {Path: "/names/xxx", Rule: "len"},
+		{Path: "/wide/A", Rule: "lowercase"}, {Path: "/wide/b/name", Rule: "required"},
+		{Path: "/small/-1", Rule: "min"}, {Path: "/small/2", Rule: "min"}, {Path: "/small/10", Rule: "min"},
+		{Path: "/unsigned/1", Rule: "required"}, {Path: "/unsigned/18446744073709551615", Rule: "required"},
+		{Path: "/ports/79", Rule: "min"}, {Path: "/ports/8080/name", Rule: "required"},
+		{Path: "/flags/false", Rule: "min"}, {Path: "/flags/true", Rule: "min"},
+		{Path: "/switches/false/name", Rule: "required"}, {Path: "/switches/true/name", Rule: "required"},
+	})
+	// More keys than the stack buffer holds.
+	model := &MapNamedKeys{Wide: map[MapKey]MapWide{}, Ports: map[uint16]MapWide{}}
+	var want []velo.Issue
+	for i := range 9 {
+		model.Wide[MapKey(fmt.Sprint(i))] = MapWide{}
+		want = append(want, velo.Issue{Path: fmt.Sprintf("/wide/%d/name", i), Rule: "required"})
+	}
+	for i := range 9 {
+		model.Ports[uint16(100-i)] = MapWide{}
+		want = append(want, velo.Issue{Path: fmt.Sprintf("/ports/%d/name", 92+i), Rule: "required"})
+	}
+	assertDurationModes(t, model, want)
+}
