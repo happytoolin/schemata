@@ -254,6 +254,13 @@ func FuzzJSONSchema(f *testing.F) {
 		mustCompile(f, `{"$schema":"https://json-schema.org/draft/2019-09/schema","$id":"http://e.com/r","$recursiveAnchor":true,"$ref":"t","unevaluatedProperties":false,"$defs":{"t":{"$id":"t","$recursiveAnchor":true,"properties":{"a1":{"items":[{"$recursiveRef":"#"}],"contains":{"type":"integer"},"unevaluatedItems":false},"b":{"type":"string"}}}}}`),
 		mustCompile(f, `{"$schema":"http://json-schema.org/draft-07/schema#","$id":"http://e.com/r","properties":{"a1":{"$id":"x","$ref":"#t","type":"string"},"b":{"items":[{"$ref":"#"}],"additionalItems":false}},"dependencies":{"a1":["b"],"Bx":{"enum":[1,"a"]}},"definitions":{"t":{"$id":"#t","type":"integer"}}}`),
 	}
+	content, err := assertContent.Compile([]byte(`{"items":{"contentEncoding":"base64","contentMediaType":"application/json","contentSchema":{"$ref":"#"}},"properties":{"b":{"contentMediaType":"application/json","contentSchema":{"properties":{"c":{"type":"string"}},"required":["c"]}},"tail":{"contentEncoding":"base64"}}}`))
+	if err != nil {
+		f.Fatal(err)
+	}
+	schemas = append(schemas, content)
+	f.Add([]byte(`{"a":[1],"b":"{\"c\":\"x\"}","tail":"eA=="}`))
+	f.Add([]byte(`["WzEsIld6RXNNbDA9Il0=","e30="]`))
 	anySchema := mustCompile(f, `true`)
 	f.Fuzz(func(t *testing.T, body []byte) {
 		validJSON := jsontext.Value(body).IsValid()
@@ -317,6 +324,7 @@ func FuzzCompile(f *testing.F) {
 		f.Add([]byte(raw))
 	}
 	f.Add([]byte(`{"properties":{"x":{"format":"date"}},"not":{"format":"email"},"items":{"format":"hostname"}}`))
+	f.Add([]byte(`{"contentEncoding":"base64","contentMediaType":"application/json","contentSchema":{"$ref":"#"},"properties":{"x":{"contentMediaType":"application/json","contentSchema":{"items":{"type":"integer"}}}}}`))
 	f.Add([]byte(`{"x-defs":{"a":{"type":"integer"}},"examples":[{"minimum":1}],"allOf":[{"$ref":"#/x-defs/a"},{"$ref":"#/examples/0"}],"format":"int32"}`))
 	f.Add([]byte(`{"definitions":{"a":{"dependencies":{"x":["y"],"y":{"maxProperties":1}}}},"$ref":"#/definitions/a"}`))
 	f.Add([]byte(`{"$schema":"https://json-schema.org/draft/2019-09/schema","items":[{"$recursiveRef":"#"}],"additionalItems":false,"contains":{"$anchor":"a:b"},"unevaluatedItems":false}`))
@@ -326,16 +334,16 @@ func FuzzCompile(f *testing.F) {
 	f.Add([]byte(`{"$schema":"http://json-schema.org/draft-04/schema#","id":"http://e.com/s","type":["integer","object"],"maximum":3,"exclusiveMaximum":true,"additionalProperties":false,"properties":{"a":{"$ref":"#b"}},"definitions":{"b":{"id":"#b","minimum":0,"exclusiveMinimum":false}}}`))
 	f.Fuzz(func(t *testing.T, raw []byte) {
 		s, err := Compile(raw)
-		asserted, assertErr := CompileOptions{AssertFormat: true}.Compile(raw)
+		asserted, assertErr := CompileOptions{AssertFormat: true, AssertContent: true}.Compile(raw)
 		if err != nil && assertErr == nil {
-			t.Fatalf("Compile: %v; with AssertFormat: no error", err)
+			t.Fatalf("Compile: %v; with AssertFormat and AssertContent: no error", err)
 		}
 		// IgnoreUnknown changes only the schemas that Compile rejects.
 		ignored, ignoreErr := ignoreUnknown.Compile(raw)
 		if err == nil && ignoreErr != nil {
 			t.Fatalf("Compile: no error; with IgnoreUnknown: %v", ignoreErr)
 		}
-		for _, body := range []string{`null`, `0`, `true`, `"x"`, `""`, `"2020-01-01"`, `{}`, `[]`, `{"x":1}`, `{"x":1,"y":[]}`} {
+		for _, body := range []string{`null`, `0`, `true`, `"x"`, `""`, `"2020-01-01"`, `"e30="`, `"{\"x\":[1]}"`, `{}`, `[]`, `{"x":1}`, `{"x":1,"y":[]}`} {
 			for _, s := range []*Schema{s, asserted, ignored} {
 				if s != nil {
 					issues := s.AppendIssues(nil, []byte(body), 0)
