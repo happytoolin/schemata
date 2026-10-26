@@ -25,6 +25,7 @@ A separate eight-field integer fixture measured generated `Check` at 2.365 ns/op
 | [Request comparison](requests.md) | Native and schema request measurements from 26 September 2026. |
 | [Generated JSON decoding](generated-decode.md) | Complete native request speed, allocation cost, and strict decode checks. |
 | [Upstream rule matrix](upstream-matrix.md) | Pinned go-playground input cases, core checks, support gaps, and per-rule speed and allocations. |
+| [JSON Schema compliance](json-schema-compliance.md) | The official JSON Schema Test Suite results of Velo and five other Go libraries. |
 | [Consumer and schema comparison](consumer-validation.md) | Request fixtures, go-playground, Tekuri v6.0.3, and GoJSONSchema v1.2.0. |
 | [Generation and runtime approaches](validation-approaches.md) | Generated checks and alternative implementations, including preparation costs. |
 | [Performance log](performance-log.md) | Kept, removed, and rejected speed changes, with measured gains and costs. |
@@ -36,7 +37,7 @@ Each comparison is a separate Go module, so the peers never become dependencies 
 | Module | Compares |
 |---|---|
 | [`benchmarks/validator`](../../benchmarks/validator) | Generated checks with go-playground/validator, including the pinned upstream test cases. |
-| [`benchmarks/schema`](../../benchmarks/schema) | Compiled schemas with Tekuri and GoJSONSchema. |
+| [`benchmarks/schema`](../../benchmarks/schema) | Compiled schemas with Tekuri and GoJSONSchema, and the test suite results of six Go libraries. |
 | [`benchmarks/approaches`](../../benchmarks/approaches) | Generated checks with other validation approaches. |
 
 Run the checks and fuzz targets before timing. [CONTRIBUTING.md](../../CONTRIBUTING.md#timing) lists the timing scripts.
