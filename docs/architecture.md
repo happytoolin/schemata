@@ -75,7 +75,7 @@ Each draft compiles to the same immutable schema nodes, so validation uses one c
 |---|---|
 | `schema.go` | The public API and `CompileOptions`. Start each validation call. |
 | `schema_compile.go` | Check keywords and build the schema nodes. |
-| `schema_draft.go` | The keywords, vocabularies, and format names of each draft. |
+| `schema_draft.go` | The keywords, vocabularies, format names, and format checks of each draft. |
 | `schema_vocab.go` | `$schema`, custom meta-schemas, `$vocabulary`, and the embedded meta-schemas in `metaschema/`. |
 | `schema_refs.go` | Base URIs, `$id`, anchors, `$ref` resolution, Loader calls, and reference cycles. |
 | `schema_dynamic.go` | Bind `$dynamicRef` and `$recursiveRef` at compile time. |

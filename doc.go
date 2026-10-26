@@ -7,7 +7,7 @@
 //     //go:generate go run github.com/happytoolin/velo/cmd/velogen to a
 //     package with tagged structs and run go generate.
 //   - [Compile] builds a [Schema] from a JSON Schema document of draft
-//     2020-12, 2019-09, 7, 6, or 4. A Schema validates raw JSON bytes and is
+//     2020-12, 2019-09, 7, 6, 4, or 3. A Schema validates raw JSON bytes and is
 //     safe for concurrent use.
 //
 // Each API can report a boolean result, the first issue as an error, all

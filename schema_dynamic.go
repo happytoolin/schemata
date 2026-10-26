@@ -128,10 +128,10 @@ func (b *dynamicBinder) bind(n *schemaNode, scope []*schemaNode) *schemaNode {
 	if i, ok := b.rebind[n]; ok && scope[i] != nil {
 		m.ref = scope[i]
 	}
-	for _, child := range []**schemaNode{&m.ref, &m.not, &m.names, &m.ifNode, &m.thenNode, &m.elseNode, &m.additional, &m.unevalObj, &m.unevalArr, &m.items, &m.contains, &m.content} {
+	for _, child := range []**schemaNode{&m.ref, &m.not, &m.disallow, &m.names, &m.ifNode, &m.thenNode, &m.elseNode, &m.additional, &m.unevalObj, &m.unevalArr, &m.items, &m.contains, &m.content} {
 		*child = b.bind(*child, scope)
 	}
-	for _, list := range []*[]*schemaNode{&m.allOf, &m.anyOf, &m.oneOf, &m.prefix} {
+	for _, list := range []*[]*schemaNode{&m.allOf, &m.anyOf, &m.oneOf, &m.typeSchemas, &m.prefix} {
 		*list = slices.Clone(*list)
 		for i, child := range *list {
 			(*list)[i] = b.bind(child, scope)

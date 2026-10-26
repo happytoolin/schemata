@@ -1,6 +1,6 @@
 # Earlier JSON Schema drafts
 
-`velo.Compile` also accepts schemas of drafts 2019-09, 7, 6, and 4. This page lists the differences from the 2020-12 rules in [JSON Schema](json-schema.md). Each draft compiles to the same internal schema nodes. Validation therefore uses the same code, the same result modes, and the same issue order for each draft. An issue uses the keyword of the schema as its rule, such as `additionalItems`. Draft 3 and other drafts cause a compile error.
+`velo.Compile` also accepts schemas of drafts 2019-09, 7, 6, 4, and 3. This page lists the differences from the 2020-12 rules in [JSON Schema](json-schema.md). Each draft compiles to the same internal schema nodes. Validation therefore uses the same code, the same result modes, and the same issue order for each draft. An issue uses the keyword of the schema as its rule, such as `additionalItems`. Drafts 2, 1, and 0 cause a compile error.
 
 ## Select the draft
 
@@ -13,8 +13,9 @@
 | 7 | `http://json-schema.org/draft-07/schema` |
 | 6 | `http://json-schema.org/draft-06/schema` |
 | 4 | `http://json-schema.org/draft-04/schema` |
+| 3 | `http://json-schema.org/draft-03/schema` |
 
-An empty fragment, as in `https://json-schema.org/draft/2019-09/schema#`, is allowed. For drafts 7, 6, and 4, the `https` form of the URI is also allowed, because many schemas use it. Another URI names a custom meta-schema. See [Meta-schemas and vocabularies](json-schema.md#meta-schemas-and-vocabularies).
+An empty fragment, as in `https://json-schema.org/draft/2019-09/schema#`, is allowed. For drafts 7, 6, 4, and 3, the `https` form of the URI is also allowed, because many schemas use it. Another URI names a custom meta-schema. See [Meta-schemas and vocabularies](json-schema.md#meta-schemas-and-vocabularies).
 
 A document without `$schema` uses `CompileOptions.DefaultDialect`. The empty string means 2020-12. The option applies to the root, to each document that the Loader returns, and to each custom meta-schema without `$schema`. Another URI than the URIs in the table causes a compile error.
 
@@ -95,13 +96,47 @@ Draft 4 has the draft 6 rules, with these differences:
 
 Velo embeds the draft 4 meta-schema. A reference to `http://json-schema.org/draft-04/schema` works without a Loader. The draft 4 meta-schema has no `$ref` property. `$ref` comes from JSON Reference, and it works as in draft 6.
 
+## Draft 3
+
+Draft 3 has the draft 4 rules, with these differences:
+
+| Keyword | Behavior |
+|---|---|
+| `type` | A type name, or a nonempty array of unique type names and schemas. `"any"` is the name of each type. A value passes when it has one of the type names or satisfies one of the schemas. A schema in `type` evaluates properties and items for `unevaluatedProperties` and `unevaluatedItems` of a later draft only when it passes, as an `anyOf` branch does. |
+| `disallow` | The opposite of `type`, with the same values. A value fails when it has one of the type names or satisfies one of the schemas. The schemas evaluate no properties or items, as `not` does. |
+| `extends` | A schema or an array of schemas. It works as `allOf`. |
+| `divisibleBy` | It works as `multipleOf`, with the rule `divisibleBy`. |
+| `required` | A boolean. `true` in a schema of `properties` makes that property name required, with the rule `required`. Velo reads it in the `properties` schema itself, also next to `$ref`, as the Python `jsonschema` library does. Elsewhere, such as at the root, in a `$ref` target, or in `additionalProperties`, `required` has no effect. |
+| `dependencies` | A value can also be one property name. An empty array is allowed. |
+| `items` | An empty array is allowed. `additionalItems` then applies to each item. |
+| `definitions`, `$comment` | The draft 3 meta-schema does not define them. Velo accepts them as in draft 4, because the test suite and many schemas use `definitions`. |
+| `multipleOf`, `minProperties`, `maxProperties`, `allOf`, `anyOf`, `oneOf`, `not` | Unknown keywords. Draft 4 adds them. They cause a compile error, unless `IgnoreUnknown` is true. |
+| `format` | 13 format names: `date-time`, `date`, `time`, `utc-millisec`, `regex`, `color`, `style`, `phone`, `uri`, `email`, `ip-address`, `ipv6`, and `host-name`. See the next table. |
+
+The draft 3 formats have these checks:
+
+| Format | Check |
+|---|---|
+| `time` | `hh:mm:ss`, with hours 00 to 23, minutes 00 to 59, and seconds 00 to 60. |
+| `utc-millisec` | Each string passes. A format check applies only to strings, and the draft 3 specification defines `utc-millisec` for numbers. |
+| `color` | A CSS 2.1 color: one of the 17 color keywords or the 28 system color keywords in any letter case, `#rgb`, `#rrggbb`, or `rgb()` with three integers or three percentages. |
+| `ip-address`, `host-name` | The checks of `ipv4` and `hostname` in draft 4. |
+| `date-time`, `date`, `regex`, `uri`, `email`, `ipv6` | The checks of the same names in 2020-12. |
+| `style`, `phone` | No check. The draft 3 specification gives no exact grammar for them. With `AssertFormat`, they cause a compile error, unless `IgnoreUnknown` is true. Otherwise, they are annotations. |
+
+Velo embeds the draft 3 meta-schema. A reference to `http://json-schema.org/draft-03/schema` works without a Loader.
+
 ## Issue order
 
 The [issue order](json-schema.md#issues-and-order) of 2020-12 applies, with these additions:
 
 - Step 1 applies `$recursiveRef` as `$dynamicRef`.
 - Step 3 gives an item its schema in the array form of `items`, or else the `additionalItems` schema. When `additionalItems` is `false`, each extra item reports `additionalItems` at the item path.
-- In drafts 7, 6, and 4, a schema with `$ref` applies only the `$ref` target.
+- In drafts 7, 6, 4, and 3, a schema with `$ref` applies only the `$ref` target.
+- In draft 3, a `type` with schemas reports `type` when the value has none of its type names and satisfies none of its schemas. When the value has none of the type names, validation reads it again for each schema, until one passes.
+- In draft 3, step 4 reports the properties with `"required": true` in name order, before the missing properties of `dependencies`. A string in `dependencies` works as an array with one name.
+- In draft 3, step 6 applies the `extends` schemas as `allOf` schemas.
+- In draft 3, step 9 checks `disallow` at the end. It reports `disallow` at the value path when the value has one of its type names or satisfies one of its schemas. Its schemas add no issues of their own.
 - In draft 7 with `AssertContent`, step 2 checks `contentEncoding` and then `contentMediaType`, after `enum` and before `format`. A failed `contentEncoding` stops `contentMediaType`.
 
 ## Deliberate rejections
@@ -112,7 +147,7 @@ Velo never compiles a schema and then gives a wrong result. When the specificati
 - `"$recursiveAnchor": true` outside the root of a resource. Only the root can be the target of `"$recursiveRef": "#"`, and the specification does not say how such an anchor changes the dynamic scope.
 - `$recursiveRef` together with `$ref` in one schema, as for `$dynamicRef`.
 - In one document, an embedded resource with another dialect than the document root.
-- In drafts 7, 6, and 4, a `$id` or `id` with a fragment that is not a plain name, such as `"#/definitions/a"`, or a `$id` with a fragment and other URI parts, such as `"other.json#foo"`. These drafts define only the plain-name form.
+- In drafts 7, 6, 4, and 3, a `$id` or `id` with a fragment that is not a plain name, such as `"#/definitions/a"`, or a `$id` with a fragment and other URI parts, such as `"other.json#foo"`. These drafts define only the plain-name form.
 
 ## Official test suite results
 
@@ -410,3 +445,56 @@ Velo runs the required, optional, and format files of each draft of the [JSON Sc
 | `unknown.json` | 7 | 7 | 0 |
 | `uri.json` | 48 | 48 | 0 |
 | **Total** | 294 | 294 | 0 |
+
+### Draft 3
+
+| draft3 file | Tests | Passed | Rejected |
+|---|---:|---:|---:|
+| `additionalItems.json` | 14 | 14 | 0 |
+| `additionalProperties.json` | 16 | 16 | 0 |
+| `default.json` | 7 | 7 | 0 |
+| `dependencies.json` | 18 | 18 | 0 |
+| `disallow.json` | 9 | 9 | 0 |
+| `divisibleBy.json` | 9 | 9 | 0 |
+| `enum.json` | 18 | 18 | 0 |
+| `extends.json` | 10 | 10 | 0 |
+| `format.json` | 60 | 60 | 0 |
+| `infinite-loop-detection.json` | 2 | 2 | 0 |
+| `items.json` | 7 | 7 | 0 |
+| `maxItems.json` | 4 | 4 | 0 |
+| `maxLength.json` | 5 | 5 | 0 |
+| `maximum.json` | 14 | 14 | 0 |
+| `minItems.json` | 4 | 4 | 0 |
+| `minLength.json` | 5 | 5 | 0 |
+| `minimum.json` | 13 | 13 | 0 |
+| `pattern.json` | 9 | 9 | 0 |
+| `patternProperties.json` | 17 | 17 | 0 |
+| `properties.json` | 15 | 15 | 0 |
+| `ref.json` | 27 | 27 | 0 |
+| `refRemote.json` | 8 | 8 | 0 |
+| `required.json` | 4 | 4 | 0 |
+| `type.json` | 80 | 80 | 0 |
+| `uniqueItems.json` | 62 | 62 | 0 |
+| **Total** | 437 | 437 | 0 |
+
+| draft3 optional file | Tests | Passed | Rejected |
+|---|---:|---:|---:|
+| `bignum.json` | 9 | 9 | 0 |
+| `non-bmp-regex.json` | 12 | 12 | 0 |
+| `zeroTerminatedFloats.json` | 1 | 1 | 0 |
+| **Total** | 22 | 22 | 0 |
+
+| draft3 format file | Tests | Passed | Rejected |
+|---|---:|---:|---:|
+| `color.json` | 6 | 6 | 0 |
+| `date-time.json` | 21 | 21 | 0 |
+| `date.json` | 33 | 33 | 0 |
+| `ecmascript-regex.json` | 3 | 3 | 0 |
+| `email.json` | 11 | 11 | 0 |
+| `host-name.json` | 15 | 15 | 0 |
+| `ip-address.json` | 3 | 3 | 0 |
+| `ipv6.json` | 12 | 12 | 0 |
+| `regex.json` | 12 | 12 | 0 |
+| `time.json` | 3 | 3 | 0 |
+| `uri.json` | 4 | 4 | 0 |
+| **Total** | 123 | 123 | 0 |

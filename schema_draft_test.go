@@ -149,7 +149,7 @@ func TestDraft2019(t *testing.T) {
 		{draft2019Options, `{"items":[1]}`, "schema /items/0: expected an object or boolean schema"},
 		{draft2019Options, `{"$anchor":"_a"}`, "schema /$anchor: expected a name that starts with a letter"},
 		{CompileOptions{}, `{"$anchor":"a:b"}`, "schema /$anchor: expected a name that starts with a letter or underscore"},
-		{CompileOptions{DefaultDialect: "http://json-schema.org/draft-03/schema#"}, `{}`, `schema: CompileOptions.DefaultDialect "http://json-schema.org/draft-03/schema#" is not a supported dialect`},
+		{CompileOptions{DefaultDialect: "http://json-schema.org/draft-02/schema#"}, `{}`, `schema: CompileOptions.DefaultDialect "http://json-schema.org/draft-02/schema#" is not a supported dialect`},
 		{CompileOptions{DefaultDialect: "http://example.com/meta"}, `{}`, `schema: CompileOptions.DefaultDialect "http://example.com/meta" is not a supported dialect`},
 		{CompileOptions{}, `{"$defs":{"a":{"$id":"a","$schema":"` + draft2019URI + `"}}}`, "schema /$defs/a/$schema: an embedded schema must use the dialect of its document"},
 	}

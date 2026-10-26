@@ -88,7 +88,7 @@ func contentCarriers(root *schemaNode) map[*schemaNode]bool {
 // a separate document.
 func (n *schemaNode) annotating(dst []*schemaNode) []*schemaNode {
 	dst = append(dst, n.ref, n.ifNode, n.thenNode, n.elseNode, n.additional, n.unevalObj, n.unevalArr, n.items, n.contains)
-	for _, list := range [][]*schemaNode{n.allOf, n.anyOf, n.oneOf, n.prefix} {
+	for _, list := range [][]*schemaNode{n.allOf, n.anyOf, n.oneOf, n.typeSchemas, n.prefix} {
 		dst = append(dst, list...)
 	}
 	for _, dep := range n.dependents {
@@ -234,7 +234,7 @@ func (w *contentWalk) expand(set []*schemaNode, raw []byte, path string) []*sche
 				}
 			}
 		}
-		for _, branches := range [][]*schemaNode{n.anyOf, n.oneOf} {
+		for _, branches := range [][]*schemaNode{n.anyOf, n.oneOf, n.typeSchemas} {
 			for _, sub := range branches {
 				if w.carries[sub] && w.applies(sub, raw, path) {
 					add(sub)

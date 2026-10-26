@@ -157,6 +157,15 @@ func (n *schemaNode) walkRaw(raw []byte, pointer jsontext.Pointer, r *jsonResult
 			r.add("", "not")
 		}
 	}
+	if n.disallow != nil && !r.full() {
+		passed, err := r.probe(n.disallow, raw)
+		if err != nil {
+			return err
+		}
+		if passed {
+			r.add("", "disallow")
+		}
+	}
 	if len(n.oneOf) > 0 && !r.full() {
 		count := 0
 		for _, sub := range n.oneOf {
@@ -178,6 +187,27 @@ func (n *schemaNode) walkRaw(raw []byte, pointer jsontext.Pointer, r *jsonResult
 		return n.walkUnevaluated(raw, r)
 	}
 	return nil
+}
+
+// typeMatch reports whether raw, a value, has a type name of n or satisfies a
+// type schema of n. Only draft 3 has type schemas.
+func (n *schemaNode) typeMatch(r *jsonResult, raw []byte) (bool, error) {
+	bit := kindType(jsontext.Value(raw).Kind())
+	if n.types&bit != 0 || bit == numberType && n.types&integerType != 0 && n.isInteger(string(raw), parseDecimal(string(raw))) {
+		return true, nil
+	}
+	for _, sub := range n.typeSchemas {
+		if passed, err := r.probe(sub, raw); passed || err != nil {
+			return passed, err
+		}
+	}
+	return false, nil
+}
+
+// isInteger reports whether the number text, with the value num, is an integer
+// for type integer.
+func (n *schemaNode) isInteger(text string, num decimal) bool {
+	return num.integer() && (!n.wholeInt || wholeInteger(text))
 }
 
 // apply checks raw against n and adds its issues to r. Raw is the value at
@@ -245,7 +275,16 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 		r.add("", "false")
 		return true, nil
 	}
-	if n.types != 0 && n.types&bit == 0 && !(bit == numberType && n.types&integerType != 0) {
+	typeFailed := n.types != 0 && n.types&bit == 0 && !(bit == numberType && n.types&integerType != 0)
+	if n.typeSchemas != nil {
+		// Raw is set, because the type schemas read the value again.
+		matched, err := n.typeMatch(r, raw)
+		if err != nil {
+			return true, err
+		}
+		typeFailed = !matched
+	}
+	if typeFailed {
 		if err := d.SkipValue(); err != nil {
 			return true, err
 		}
@@ -263,7 +302,7 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 	}
 	if kind == '0' {
 		num = parseDecimal(text)
-		if n.types&integerType != 0 && n.types&numberType == 0 && (!num.integer() || n.wholeInt && !wholeInteger(text)) {
+		if n.typeSchemas == nil && n.types&integerType != 0 && n.types&numberType == 0 && !n.isInteger(text, num) {
 			r.add("", "type")
 			return true, nil
 		}

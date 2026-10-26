@@ -5,12 +5,13 @@ import "maps"
 // schemaDraft is one standard dialect: its keywords, vocabularies, and format
 // names. Each draft compiles to the same schema nodes.
 type schemaDraft struct {
-	uri          string                 // Meta-schema URI, without the empty fragment.
-	version      int                    // 4, 6, 7, 2019, or 2020, for comparisons.
-	keywords     map[string]schemaVocab // Vocabularies of each keyword.
-	vocabularies map[string]schemaVocab // Vocabularies by URI. Nil before 2019-09.
-	vocab        schemaVocab            // Vocabularies of the meta-schema.
-	formats      map[string]bool        // Format names that the draft defines.
+	uri          string                       // Meta-schema URI, without the empty fragment.
+	version      int                          // 3, 4, 6, 7, 2019, or 2020, for comparisons.
+	keywords     map[string]schemaVocab       // Vocabularies of each keyword.
+	vocabularies map[string]schemaVocab       // Vocabularies by URI. Nil before 2019-09.
+	vocab        schemaVocab                  // Vocabularies of the meta-schema.
+	formats      map[string]bool              // Format names that the draft defines.
+	checks       map[string]func(string) bool // Format checks that differ from schemaFormatChecks.
 }
 
 var draft2020 = &schemaDraft{uri: schemaDialect, version: 2020, keywords: schemaKeywords, vocabularies: schemaVocabularies, vocab: vocabDefault, formats: schemaFormats}
@@ -91,6 +92,33 @@ var draft4 = &schemaDraft{
 	},
 }
 
+// draft3 has the draft 4 keywords, except multipleOf, minProperties,
+// maxProperties, allOf, anyOf, oneOf, and not. extends works as allOf, and
+// divisibleBy as multipleOf. type can hold schemas, and disallow is its
+// opposite. required is a boolean in a property schema, and a dependencies
+// value can be one name.
+var draft3 = &schemaDraft{
+	uri:     "http://json-schema.org/draft-03/schema",
+	version: 3,
+	keywords: keywordsWith(draft4.keywords, []string{"multipleOf", "minProperties", "maxProperties", "allOf", "anyOf", "oneOf", "not"},
+		map[string]schemaVocab{"extends": vocabApplicator, "disallow": vocabApplicator, "divisibleBy": vocabValidation}),
+	vocab: vocabDefault,
+	formats: map[string]bool{
+		"date-time": true, "date": true, "time": true, "utc-millisec": true, "regex": true, "color": true, "style": true,
+		"phone": true, "uri": true, "email": true, "ip-address": true, "ipv6": true, "host-name": true,
+	},
+	// style and phone have no exact grammar, so they have no check.
+	checks: map[string]func(string) bool{
+		"time":         formatTime3,
+		"utc-millisec": formatUTCMillisec,
+		"color":        formatColor,
+		"ip-address":   IPv4,
+		"host-name":    formatHostname,
+		"style":        nil,
+		"phone":        nil,
+	},
+}
+
 // idKeyword returns the keyword that sets the base URI.
 func (d *schemaDraft) idKeyword() string {
 	if d.version < 6 {
@@ -106,12 +134,13 @@ var schemaDrafts = map[string]*schemaDraft{
 	draft7.uri: draft7, "https://json-schema.org/draft-07/schema": draft7,
 	draft6.uri: draft6, "https://json-schema.org/draft-06/schema": draft6,
 	draft4.uri: draft4, "https://json-schema.org/draft-04/schema": draft4,
+	draft3.uri: draft3, "https://json-schema.org/draft-03/schema": draft3,
 }
 
 // unsupportedDialects has the meta-schema URIs of the drafts that Velo does not
 // support.
 var unsupportedDialects = map[string]bool{
-	"http://json-schema.org/draft-03/schema": true, "https://json-schema.org/draft-03/schema": true,
+	"http://json-schema.org/draft-02/schema": true, "http://json-schema.org/draft-01/schema": true, "http://json-schema.org/draft-00/schema": true,
 }
 
 // keywordsOnly returns the entries of keywords with the given names.

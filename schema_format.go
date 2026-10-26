@@ -84,6 +84,80 @@ func twoDigits(s string) int {
 	return int(s[0]-'0')*10 + int(s[1]-'0')
 }
 
+// formatTime3 checks the draft 3 time, hh:mm:ss. The seconds go to 60 for a
+// leap second, as in ISO 8601.
+func formatTime3(s string) bool {
+	if len(s) != 8 || s[2] != ':' || s[5] != ':' {
+		return false
+	}
+	hour, minute, second := twoDigits(s[0:2]), twoDigits(s[3:5]), twoDigits(s[6:8])
+	return hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59 && second >= 0 && second <= 60
+}
+
+// formatUTCMillisec is the draft 3 utc-millisec: a number of milliseconds
+// since 1970. Each number is one. A format check reads only strings, and a
+// format applies only to its own type, so each string passes too.
+func formatUTCMillisec(string) bool { return true }
+
+// cssColors has the 17 color keywords and the 28 system colors of CSS 2.1, in
+// lowercase.
+var cssColors = map[string]bool{
+	"aqua": true, "black": true, "blue": true, "fuchsia": true, "gray": true, "green": true, "lime": true,
+	"maroon": true, "navy": true, "olive": true, "orange": true, "purple": true, "red": true, "silver": true,
+	"teal": true, "white": true, "yellow": true,
+	"activeborder": true, "activecaption": true, "appworkspace": true, "background": true, "buttonface": true,
+	"buttonhighlight": true, "buttonshadow": true, "buttontext": true, "captiontext": true, "graytext": true,
+	"highlight": true, "highlighttext": true, "inactiveborder": true, "inactivecaption": true,
+	"inactivecaptiontext": true, "infobackground": true, "infotext": true, "menu": true, "menutext": true,
+	"scrollbar": true, "threeddarkshadow": true, "threedface": true, "threedhighlight": true,
+	"threedlightshadow": true, "threedshadow": true, "window": true, "windowframe": true, "windowtext": true,
+}
+
+// formatColor checks the draft 3 color, a CSS 2.1 color: a keyword, #rgb,
+// #rrggbb, or rgb() with three integers or three percentages. Keywords and
+// rgb are ASCII case-insensitive.
+func formatColor(s string) bool {
+	for i := range len(s) {
+		if s[i] >= utf8.RuneSelf {
+			return false
+		}
+	}
+	s = strings.ToLower(s)
+	if hex, ok := strings.CutPrefix(s, "#"); ok {
+		return (len(hex) == 3 || len(hex) == 6) && strings.Trim(hex, "0123456789abcdef") == ""
+	}
+	args, ok := strings.CutPrefix(s, "rgb(")
+	if !ok {
+		return cssColors[s]
+	}
+	args, ok = strings.CutSuffix(args, ")")
+	values := strings.Split(args, ",")
+	if !ok || len(values) != 3 {
+		return false
+	}
+	percents := 0
+	for _, value := range values {
+		value = strings.Trim(value, " \t\r\n\f")
+		value, percent := strings.CutSuffix(value, "%")
+		if value != "" && (value[0] == '+' || value[0] == '-') {
+			value = value[1:]
+		}
+		// A number is [0-9]+ or [0-9]*.[0-9]+. An integer has no dot.
+		whole, fraction, dot := strings.Cut(value, ".")
+		number := digitsOnly(whole) && digitsOnly(fraction) && (dot && fraction != "" || !dot && whole != "")
+		if !number || dot && !percent {
+			return false
+		}
+		if percent {
+			percents++
+		}
+	}
+	return percents == 0 || percents == 3
+}
+
+// digitsOnly reports whether s has only ASCII digits.
+func digitsOnly(s string) bool { return strings.Trim(s, "0123456789") == "" }
+
 // formatDuration checks the duration grammar of RFC 3339 Appendix A. Designators
 // are uppercase, as in ISO 8601.
 func formatDuration(s string) bool {
