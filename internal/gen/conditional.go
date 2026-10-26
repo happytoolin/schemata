@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"errors"
 	"fmt"
 	"go/ast"
 	"math"
@@ -22,12 +23,12 @@ func conditionalParams(text string) ([]string, error) {
 		if text[0] == '\'' {
 			end := strings.IndexByte(text[1:], '\'')
 			if end < 0 {
-				return nil, fmt.Errorf("unterminated conditional value")
+				return nil, errors.New("unterminated conditional value")
 			}
 			params = append(params, text[1:1+end])
 			text = text[2+end:]
 			if text != "" && !strings.ContainsRune(" \t\r\n", rune(text[0])) {
-				return nil, fmt.Errorf("conditional values must be separated by whitespace")
+				return nil, errors.New("conditional values must be separated by whitespace")
 			}
 		} else {
 			end := strings.IndexAny(text, " \t\r\n")
@@ -36,14 +37,14 @@ func conditionalParams(text string) ([]string, error) {
 			}
 			param := text[:end]
 			if strings.ContainsRune(param, '\'') {
-				return nil, fmt.Errorf("conditional quotes must enclose a complete value")
+				return nil, errors.New("conditional quotes must enclose a complete value")
 			}
 			params = append(params, param)
 			text = text[end:]
 		}
 	}
 	if len(params) == 0 {
-		return nil, fmt.Errorf("conditional rule needs fields or field/value pairs")
+		return nil, errors.New("conditional rule needs fields or field/value pairs")
 	}
 	return params, nil
 }
@@ -58,7 +59,7 @@ func (g *generator) conditionalCondition(r rule, typ ast.Expr, expr string, pare
 		return "", fmt.Errorf("%s needs field/value pairs", r.name)
 	}
 	if r.name == "excluded_without" && len(params) != 1 {
-		return "", fmt.Errorf("excluded_without supports exactly one field")
+		return "", errors.New("excluded_without supports exactly one field")
 	}
 	var parts []string
 	seen := map[string]bool{}
@@ -207,7 +208,7 @@ func (g *generator) conditionalPresence(typ ast.Expr, expr string, stack []strin
 
 func (g *generator) conditionalValue(typ ast.Expr, expr, text string) (string, error) {
 	if p, ok := typ.(*ast.StarExpr); g.isValuer(typ) || ok && g.isValuer(p.X) {
-		return "", fmt.Errorf("a conditional rule cannot compare a valuer; its Value result has no fixed type")
+		return "", errors.New("a conditional rule cannot compare a valuer; its Value result has no fixed type")
 	}
 	guard := ""
 	if pointer, ok := typ.(*ast.StarExpr); ok {
@@ -231,14 +232,14 @@ func (g *generator) conditionalValue(typ ast.Expr, expr, text string) (string, e
 		literal = strconv.Quote(text)
 	case "bool":
 		if text != "true" && text != "false" {
-			return "", fmt.Errorf("conditional boolean value must be true or false")
+			return "", errors.New("conditional boolean value must be true or false")
 		}
 		literal = text
 	case "int", "int64", "time.Duration", "slice", "array", "map":
 		collection := collectionKind(kind(typ))
 		if collection && text == "nil" {
 			if kind(typ) == "array" {
-				return "", fmt.Errorf("an array is never nil")
+				return "", errors.New("an array is never nil")
 			}
 			return expr + " == nil", nil
 		}
@@ -267,7 +268,7 @@ func (g *generator) conditionalValue(typ ast.Expr, expr, text string) (string, e
 		}
 		literal = strconv.FormatFloat(value, 'g', -1, 64)
 	default:
-		return "", fmt.Errorf("conditional equality needs a supported scalar, slice, array, map, or nil pointer")
+		return "", errors.New("conditional equality needs a supported scalar, slice, array, map, or nil pointer")
 	}
 	return guard + expr + " == " + literal, nil
 }

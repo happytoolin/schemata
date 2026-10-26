@@ -2,6 +2,7 @@ package gen
 
 import (
 	"cmp"
+	"errors"
 	"fmt"
 	"go/ast"
 	"go/token"
@@ -66,7 +67,7 @@ func (c *ruleContext) validateFn(g *generator, r rule) (string, error) {
 func (c *ruleContext) function(g *generator, r rule) (string, error) {
 	name := r.value
 	if !token.IsIdentifier(name) {
-		return "", fmt.Errorf("func needs the name of a function of the package")
+		return "", errors.New("func needs the name of a function of the package")
 	}
 	// Generated code imports no model package, so it can call only the
 	// functions of its own package.
@@ -138,7 +139,7 @@ func (g *generator) typeText(t ast.Expr) (string, error) {
 	case *ast.InterfaceType:
 		return "any", nil
 	}
-	return "", fmt.Errorf("unsupported function parameter type")
+	return "", errors.New("unsupported function parameter type")
 }
 
 // parameterText returns the Go form of a parameter type, in the form of

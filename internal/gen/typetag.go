@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"errors"
 	"fmt"
 	"go/ast"
 	"go/token"
@@ -68,7 +69,7 @@ func typeTagText(f *ast.FuncDecl, consts map[string]string) (string, error) {
 			}
 		}
 	}
-	return "", fmt.Errorf("the method body must be one return statement with a string literal or a string constant of the package")
+	return "", errors.New("the method body must be one return statement with a string literal or a string constant of the package")
 }
 
 // readStringConstants adds each package constant of file whose value is a

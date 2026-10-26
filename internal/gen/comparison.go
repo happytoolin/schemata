@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"errors"
 	"fmt"
 	"go/ast"
 	"math"
@@ -51,7 +52,7 @@ func parseBound(kind, basic, text string) (numberBound, error) {
 		}
 		b.float, err = strconv.ParseFloat(text, bits)
 		if err == nil && (math.IsNaN(b.float) || math.IsInf(b.float, 0)) {
-			err = fmt.Errorf("bound must be finite")
+			err = errors.New("bound must be finite")
 		}
 		b.literal = strconv.FormatFloat(b.float, 'g', -1, 64)
 	case "uint64":
@@ -61,7 +62,7 @@ func parseBound(kind, basic, text string) (numberBound, error) {
 		b.integer, err = strconv.ParseInt(text, 10, 64)
 		b.literal = strconv.FormatInt(b.integer, 10)
 		if (kind == "string" || collectionKind(kind)) && b.integer < 0 {
-			err = fmt.Errorf("length bounds must be nonnegative")
+			err = errors.New("length bounds must be nonnegative")
 		}
 	}
 	if err != nil {
@@ -73,7 +74,7 @@ func parseBound(kind, basic, text string) (numberBound, error) {
 func (c *ruleContext) bound(g *generator, r rule) (string, error) {
 	if c.kind == "time.Time" {
 		if r.value != "" || r.name == "min" || r.name == "max" || r.name == "len" {
-			return "", fmt.Errorf("time.Time supports only gt/gte/lt/lte without a bound")
+			return "", errors.New("time.Time supports only gt/gte/lt/lte without a bound")
 		}
 		return timeComparison(r.name, c.expr, "time.Now().UTC()"), nil
 	}

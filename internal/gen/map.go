@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"errors"
 	"fmt"
 	"go/ast"
 	"slices"
@@ -65,7 +66,7 @@ func mapUnique(t *ast.MapType, expr string) (string, error) {
 		return "velo.UniqueMapAny(" + expr + ")", nil
 	}
 	if !scalarKind(kind(value)) || kind(value) == "time.Time" {
-		return "", fmt.Errorf("unique requires scalar, scalar-pointer, or any map values")
+		return "", errors.New("unique requires scalar, scalar-pointer, or any map values")
 	}
 	return "velo." + fn + "(" + expr + ")", nil
 }
@@ -75,17 +76,17 @@ func mapRules(after []rule) (keys, values []rule, keyOnly bool, err error) {
 		return nil, after, false, nil
 	}
 	if after[0].value != "" {
-		return nil, nil, false, fmt.Errorf("keys takes no argument")
+		return nil, nil, false, errors.New("keys takes no argument")
 	}
 	for i, r := range after[1:] {
 		if r.name == "endkeys" {
 			if r.value != "" {
-				return nil, nil, false, fmt.Errorf("endkeys takes no argument")
+				return nil, nil, false, errors.New("endkeys takes no argument")
 			}
 			return after[1 : i+1], after[i+2:], i+2 == len(after), nil
 		}
 	}
-	return nil, nil, false, fmt.Errorf("keys requires endkeys")
+	return nil, nil, false, errors.New("keys requires endkeys")
 }
 
 func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after []rule, dived bool, parent model, parentExpr string, stack []string) error {

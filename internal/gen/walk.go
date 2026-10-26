@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"errors"
 	"fmt"
 	"go/ast"
 	"slices"
@@ -173,7 +174,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 	for i, r := range rules {
 		if r.name == "dive" {
 			if r.value != "" || k != "slice" && k != "array" && k != "map" {
-				return fmt.Errorf("dive requires a slice, array, or map and no argument")
+				return errors.New("dive requires a slice, array, or map and no argument")
 			}
 			before, after, dived = rules[:i], rules[i+1:], true
 			break
@@ -307,7 +308,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 		}
 	}
 	if checks.inconsistentBounds() {
-		return fmt.Errorf("min exceeds max")
+		return errors.New("min exceeds max")
 	}
 	flushIntegerChecks()
 	if len(nestedGuards) > 0 && !scalar && k != "any" {
@@ -325,10 +326,10 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 		}
 		n, ok := t.X.(*ast.Ident)
 		if !ok {
-			return fmt.Errorf("only pointers to supported scalars, collections, or ordinary structs are supported")
+			return errors.New("only pointers to supported scalars, collections, or ordinary structs are supported")
 		}
 		if _, ok := g.models[n.Name]; !ok {
-			return fmt.Errorf("only pointers to supported scalars, collections, or ordinary structs are supported")
+			return errors.New("only pointers to supported scalars, collections, or ordinary structs are supported")
 		}
 		g.line("if %s != nil {", expr)
 		if err := g.walkStruct(n.Name, expr, true, path, stack); err != nil {

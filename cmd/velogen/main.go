@@ -75,7 +75,7 @@ func run(args []string) error {
 	var changes []change
 	if filepath.Base(*output) != *output || !strings.HasSuffix(*output, ".go") ||
 		strings.HasSuffix(*output, "_test.go") || strings.HasPrefix(*output, ".") || strings.HasPrefix(*output, "_") {
-		return fmt.Errorf("-output must be a non-test Go filename")
+		return errors.New("-output must be a non-test Go filename")
 	}
 	patterns := flags.Args()
 	if len(patterns) == 0 {

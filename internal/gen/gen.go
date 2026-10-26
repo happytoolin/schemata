@@ -3,6 +3,7 @@ package gen
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"go/ast"
 	"go/format"
@@ -103,7 +104,7 @@ type SourceLoader func(importPath string) (map[string][]byte, error)
 // expanded into the selected models. No selected structs returns nil source.
 func GeneratePackage(sources map[string][]byte, names []string, runtimeImport string, loader SourceLoader) ([]byte, error) {
 	if runtimeImport == "" || strings.ContainsAny(runtimeImport, "\n\r\x00") {
-		return nil, fmt.Errorf("invalid runtime import")
+		return nil, errors.New("invalid runtime import")
 	}
 	pkg, err := readPackage(sources)
 	if err != nil {
