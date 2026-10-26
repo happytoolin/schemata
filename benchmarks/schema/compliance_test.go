@@ -3,6 +3,7 @@ package compare
 import (
 	"bufio"
 	"bytes"
+	"cmp"
 	"context"
 	stdjson "encoding/json"
 	"encoding/json/jsontext"
@@ -11,6 +12,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"os"
@@ -44,12 +46,22 @@ const complianceWorker = "VELO_COMPLIANCE_WORKER"
 // groupTimeout limits the compile and validation time of one schema group.
 const groupTimeout = 30 * time.Second
 
+// A library can give different results in different runs, for example when its
+// result depends on the order of a map. Thus each job runs in workerRounds
+// separate rounds of worker processes, and a worker compiles and validates each
+// schema group groupRuns times.
+const (
+	workerRounds = 3
+	groupRuns    = 20
+)
+
 // Each test of a group has one outcome.
 const (
 	passed   = 'p' // The library gives the expected result.
 	failed   = 'f' // The library gives the other result.
 	rejected = 'r' // The library returns an error for the schema or the instance.
 	crashed  = 'c' // The library panics, stops the process, or passes the time limit.
+	unstable = 'u' // The runs of the group give different outcomes. It counts as failed.
 )
 
 // complianceDraft is a draft directory of the suite copy.
@@ -430,10 +442,24 @@ func TestComplianceWorker(t *testing.T) {
 			start = job.Group
 		}
 		for j := start; j < len(groups); j++ {
-			fmt.Fprintf(out, "RESULT %d %d =%s\n", i, j, runGroup(lib, run, groups[j]))
+			fmt.Fprintf(out, "RESULT %d %d =%s\n", i, j, runGroupStable(lib, run, groups[j]))
 			out.Flush()
 		}
 	}
+}
+
+// runGroupStable runs g groupRuns times. A test with different outcomes in
+// different runs is unstable.
+func runGroupStable(lib complianceLibrary, run complianceRun, g complianceGroup) string {
+	result := []byte(runGroup(lib, run, g))
+	for range groupRuns - 1 {
+		for i, outcome := range []byte(runGroup(lib, run, g)) {
+			if outcome != result[i] {
+				result[i] = unstable
+			}
+		}
+	}
+	return string(result)
 }
 
 // runGroup compiles the schema of g and validates each test instance.
@@ -469,12 +495,15 @@ type complianceCount struct {
 	Failed   int `json:"failed"`
 	Rejected int `json:"rejected"`
 	Crashed  int `json:"crashed"`
+	// Unstable counts the failed tests whose outcome changed between runs.
+	Unstable int `json:"unstable,omitzero"`
 }
 
 func (c *complianceCount) add(outcomes string) {
 	c.Total += len(outcomes)
 	c.Passed += strings.Count(outcomes, string(passed))
-	c.Failed += strings.Count(outcomes, string(failed))
+	c.Unstable += strings.Count(outcomes, string(unstable))
+	c.Failed += strings.Count(outcomes, string(failed)) + strings.Count(outcomes, string(unstable))
 	c.Rejected += strings.Count(outcomes, string(rejected))
 	c.Crashed += strings.Count(outcomes, string(crashed))
 }
@@ -564,7 +593,7 @@ func TestCompliance(t *testing.T) {
 	}
 	wg.Wait()
 	report.Results = results
-	raw, err := json.Marshal(report, jsontext.Multiline(true))
+	raw, err := json.Marshal(report, jsontext.Multiline(true), json.Deterministic(true))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -589,9 +618,9 @@ func runJob(job complianceJob) (complianceResult, error) {
 		}
 		groups = append(groups, g)
 	}
-	outcomes := make([][]string, len(files))
+	merged := make([][]string, len(files))
 	for i := range files {
-		outcomes[i] = make([]string, len(groups[i]))
+		merged[i] = make([]string, len(groups[i]))
 	}
 	// next returns the position after file i, group j.
 	next := func(i, j int) (int, int) {
@@ -602,26 +631,53 @@ func runJob(job complianceJob) (complianceResult, error) {
 		return i, j
 	}
 	name := func(i int) string { return strings.TrimPrefix(filepath.ToSlash(files[i]), draft.dir+"/") }
-	i, j := next(0, -1)
-	for i < len(files) {
-		last, reason, err := runWorker(job, i, j, func(fi, gi int, o string) { outcomes[fi][gi] = o })
-		if err != nil {
-			return result, err
+	crashes := map[[2]int]complianceCrash{}
+	for round := range workerRounds {
+		outcomes := make([][]string, len(files))
+		for i := range files {
+			outcomes[i] = make([]string, len(groups[i]))
 		}
-		if last != [2]int{-1, -1} {
-			i, j = next(last[0], last[1])
+		i, j := next(0, -1)
+		for i < len(files) {
+			last, reason, err := runWorker(job, i, j, func(fi, gi int, o string) { outcomes[fi][gi] = o })
+			if err != nil {
+				return result, err
+			}
+			if last != [2]int{-1, -1} {
+				i, j = next(last[0], last[1])
+			}
+			if i >= len(files) {
+				break
+			}
+			// The worker stopped before the group at i, j finished.
+			outcomes[i][j] = strings.Repeat(string(crashed), len(groups[i][j].Tests))
+			if _, ok := crashes[[2]int{i, j}]; !ok {
+				crashes[[2]int{i, j}] = complianceCrash{name(i), j, groups[i][j].Description, reason}
+			}
+			i, j = next(i, j)
 		}
-		if i >= len(files) {
-			break
+		for fi := range files {
+			for gi, o := range outcomes[fi] {
+				if round == 0 {
+					merged[fi][gi] = o
+					continue
+				}
+				m := []byte(merged[fi][gi])
+				for k := range m {
+					if m[k] != o[k] {
+						m[k] = unstable
+					}
+				}
+				merged[fi][gi] = string(m)
+			}
 		}
-		// The worker stopped before the group at i, j finished.
-		outcomes[i][j] = strings.Repeat(string(crashed), len(groups[i][j].Tests))
-		result.Crashes = append(result.Crashes, complianceCrash{name(i), j, groups[i][j].Description, reason})
-		i, j = next(i, j)
+	}
+	for _, key := range slices.SortedFunc(maps.Keys(crashes), func(a, b [2]int) int { return cmp.Or(a[0]-b[0], a[1]-b[1]) }) {
+		result.Crashes = append(result.Crashes, crashes[key])
 	}
 	for fi := range files {
 		f := complianceFile{File: name(fi)}
-		for _, o := range outcomes[fi] {
+		for _, o := range merged[fi] {
 			f.add(o)
 		}
 		if f.Passed < f.Total {
@@ -632,6 +688,7 @@ func runJob(job complianceJob) (complianceResult, error) {
 		result.Failed += f.Failed
 		result.Rejected += f.Rejected
 		result.Crashed += f.Crashed
+		result.Unstable += f.Unstable
 	}
 	return result, nil
 }

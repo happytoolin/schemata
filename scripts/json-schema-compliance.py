@@ -98,7 +98,7 @@ def totals(results, library, draft, kinds=KINDS):
     rows = [r for r in results if r["library"] == library and r["draft"] == draft and r["kind"] in kinds]
     if not rows:
         return None
-    return {key: sum(r[key] for r in rows) for key in ("total", "passed", "failed", "rejected", "crashed")}
+    return {key: sum(r.get(key, 0) for r in rows) for key in ("total", "passed", "failed", "rejected", "crashed", "unstable")}
 
 
 def library_label(lib):
@@ -212,13 +212,15 @@ def tables(report):
         out.append(f'| {lib["name"]} | {lib["version"]} | ' + " | ".join(cells) + " |")
     for kind in KINDS:
         out += ["", f"### {kind.capitalize()} tests", ""]
-        out.append("| Library | Draft | Tests | Passed | Failed | Rejected | Crashed |")
-        out.append("|---|---|---:|---:|---:|---:|---:|")
+        if kind == "required":
+            out += ["Failed includes the unstable tests.", ""]
+        out.append("| Library | Draft | Tests | Passed | Failed | Rejected | Crashed | Unstable |")
+        out.append("|---|---|---:|---:|---:|---:|---:|---:|")
         for lib in libs:
             for draft in DRAFTS:
                 t = totals(results, lib["name"], draft, [kind])
                 if t is not None:
-                    out.append(f'| {lib["name"]} | {DRAFT_NAMES[draft]} | {t["total"]:,} | {t["passed"]:,} | {t["failed"]:,} | {t["rejected"]:,} | {t["crashed"]:,} |')
+                    out.append(f'| {lib["name"]} | {DRAFT_NAMES[draft]} | {t["total"]:,} | {t["passed"]:,} | {t["failed"]:,} | {t["rejected"]:,} | {t["crashed"]:,} | {t["unstable"]:,} |')
     out += ["", "### Files with a test that did not pass", ""]
     out.append("| Library | Draft | Part | Files |")
     out.append("|---|---|---|---|")

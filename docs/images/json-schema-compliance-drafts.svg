@@ -117,12 +117,12 @@
 <text x="273.0" y="340" class="t3" font-size="11" font-weight="400" text-anchor="middle">not supported</text>
 <rect x="320" y="312" width="86" height="46" rx="4" class="na"/>
 <text x="363.0" y="340" class="t3" font-size="11" font-weight="400" text-anchor="middle">not supported</text>
-<g><title>xeipuuv/gojsonschema, Draft 7: 1,615 of 1,862 tests passed</title><rect x="410" y="312" width="86" height="46" rx="4" class="s1"/></g>
-<text x="453.0" y="333" class="on1" font-size="15" font-weight="700" text-anchor="middle">86.7%</text>
-<text x="453.0" y="349" class="on1" font-size="11" font-weight="400" text-anchor="middle">1,615 of 1,862</text>
-<g><title>xeipuuv/gojsonschema, Draft 6: 1,255 of 1,364 tests passed</title><rect x="500" y="312" width="86" height="46" rx="4" class="s2"/></g>
-<text x="543.0" y="333" class="on2" font-size="15" font-weight="700" text-anchor="middle">92.0%</text>
-<text x="543.0" y="349" class="on2" font-size="11" font-weight="400" text-anchor="middle">1,255 of 1,364</text>
+<g><title>xeipuuv/gojsonschema, Draft 7: 1,614 of 1,862 tests passed</title><rect x="410" y="312" width="86" height="46" rx="4" class="s1"/></g>
+<text x="453.0" y="333" class="on1" font-size="15" font-weight="700" text-anchor="middle">86.6%</text>
+<text x="453.0" y="349" class="on1" font-size="11" font-weight="400" text-anchor="middle">1,614 of 1,862</text>
+<g><title>xeipuuv/gojsonschema, Draft 6: 1,254 of 1,364 tests passed</title><rect x="500" y="312" width="86" height="46" rx="4" class="s2"/></g>
+<text x="543.0" y="333" class="on2" font-size="15" font-weight="700" text-anchor="middle">91.9%</text>
+<text x="543.0" y="349" class="on2" font-size="11" font-weight="400" text-anchor="middle">1,254 of 1,364</text>
 <g><title>xeipuuv/gojsonschema, Draft 4: 945 of 1,012 tests passed</title><rect x="590" y="312" width="86" height="46" rx="4" class="s2"/></g>
 <text x="633.0" y="333" class="on2" font-size="15" font-weight="700" text-anchor="middle">93.3%</text>
 <text x="633.0" y="349" class="on2" font-size="11" font-weight="400" text-anchor="middle">945 of 1,012</text>

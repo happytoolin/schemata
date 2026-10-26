@@ -17,8 +17,8 @@
 			],
 			"settings": {
 				"format": "Adds AssertFormat and IgnoreUnknown. v1 asserts format without options.",
-				"required": "DefaultDialect and Loader. v1 adds PreviewV1.",
-				"optional": "Adds AssertContent and IgnoreUnknown. v1 adds only AssertContent."
+				"optional": "Adds AssertContent and IgnoreUnknown. v1 adds only AssertContent.",
+				"required": "DefaultDialect and Loader. v1 adds PreviewV1."
 			}
 		},
 		{
@@ -33,9 +33,9 @@
 				"4"
 			],
 			"settings": {
-				"required": "DefaultDraft and UseLoader.",
+				"format": "Adds AssertFormat.",
 				"optional": "Adds AssertContent.",
-				"format": "Adds AssertFormat."
+				"required": "DefaultDraft and UseLoader."
 			}
 		},
 		{
@@ -50,9 +50,9 @@
 				"4"
 			],
 			"settings": {
-				"required": "SetDefaultDialect and RegisterLoader. ValidateJSON gets the instance bytes.",
+				"format": "Adds SetAssertFormat(true).",
 				"optional": "The same options.",
-				"format": "Adds SetAssertFormat(true)."
+				"required": "SetDefaultDialect and RegisterLoader. ValidateJSON gets the instance bytes."
 			}
 		},
 		{
@@ -64,9 +64,9 @@
 				"7"
 			],
 			"settings": {
-				"required": "The draft URI as $schema when the schema has none, and ResolveOptions.Loader. encoding/json decodes the schema and the instance.",
+				"format": "The same options. The library has no format assertion.",
 				"optional": "The same options.",
-				"format": "The same options. The library has no format assertion."
+				"required": "The draft URI as $schema when the schema has none, and ResolveOptions.Loader. encoding/json decodes the schema and the instance."
 			}
 		},
 		{
@@ -79,9 +79,9 @@
 				"4"
 			],
 			"settings": {
-				"required": "SchemaLoader.Draft. It loads remote documents over HTTP, which the test serves from memory.",
+				"format": "The same options. The library always asserts format.",
 				"optional": "The same options.",
-				"format": "The same options. The library always asserts format."
+				"required": "SchemaLoader.Draft. It loads remote documents over HTTP, which the test serves from memory."
 			}
 		},
 		{
@@ -92,8 +92,8 @@
 				"2019-09"
 			],
 			"settings": {
-				"optional": "The same options.",
 				"format": "The same options. The library always asserts format.",
+				"optional": "The same options.",
 				"required": "Default options. It loads remote documents over HTTP, which the test serves from memory. encoding/json decodes the schema and the instance."
 			}
 		}
@@ -2038,10 +2038,11 @@
 			"draft": "7",
 			"kind": "optional",
 			"total": 118,
-			"passed": 97,
-			"failed": 17,
+			"passed": 96,
+			"failed": 18,
 			"rejected": 4,
 			"crashed": 0,
+			"unstable": 3,
 			"files": [
 				{
 					"file": "optional/content.json",
@@ -2070,10 +2071,11 @@
 				{
 					"file": "optional/unknownKeyword.json",
 					"total": 3,
-					"passed": 1,
-					"failed": 2,
+					"passed": 0,
+					"failed": 3,
 					"rejected": 0,
-					"crashed": 0
+					"crashed": 0,
+					"unstable": 3
 				}
 			]
 		},
@@ -2314,10 +2316,11 @@
 			"draft": "6",
 			"kind": "optional",
 			"total": 106,
-			"passed": 90,
-			"failed": 12,
+			"passed": 89,
+			"failed": 13,
 			"rejected": 4,
 			"crashed": 0,
+			"unstable": 3,
 			"files": [
 				{
 					"file": "optional/ecmascript-regex.json",
@@ -2330,10 +2333,11 @@
 				{
 					"file": "optional/unknownKeyword.json",
 					"total": 3,
-					"passed": 1,
-					"failed": 2,
+					"passed": 0,
+					"failed": 3,
 					"rejected": 0,
-					"crashed": 0
+					"crashed": 0,
+					"unstable": 3
 				}
 			]
 		},
@@ -2546,6 +2550,7 @@
 			"failed": 59,
 			"rejected": 16,
 			"crashed": 6,
+			"unstable": 1,
 			"files": [
 				{
 					"file": "additionalItems.json",
@@ -2665,7 +2670,8 @@
 					"passed": 74,
 					"failed": 7,
 					"rejected": 0,
-					"crashed": 0
+					"crashed": 0,
+					"unstable": 1
 				},
 				{
 					"file": "refRemote.json",
