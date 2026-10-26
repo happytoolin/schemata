@@ -52,10 +52,10 @@ The root package holds the exported checks that generated code calls. Each file 
 | `network.go` | IP addresses, origins, host and port pairs, DNS labels, MongoDB connection strings, BICs, crypto addresses, and SpiceDB names. |
 | `sockets.go` | IP, TCP, UDP, and Unix addresses, resolved by `net` without a DNS lookup. |
 | `identifiers.go` | MAC addresses, Luhn checksums, ISBN, ISSN, SSN, EIN, CVE, cron, and URN. |
-| `codes.go`, `codes_tables.go` | Country, subdivision, currency, and time zone codes. |
-| `bcp47.go`, `bcp47_tables.go` | BCP 47 language tags. `benchmarks/validator/cmd/bcp47-tables` generates the tables from `golang.org/x/text` and the go-playground IANA registry copy. |
+| `codes.go`, `codes_tables.go` | Country, subdivision, currency, and time zone codes. `internal/codetable` finds a code in a sorted table. |
+| `bcp47.go` | BCP 47 language tags. `internal/bcp47` holds the parser and its tables. `benchmarks/validator/cmd/bcp47-tables` generates the tables from `golang.org/x/text` and the go-playground IANA registry copy. |
 | `colors.go` | Hex, RGB, HSL, and CMYK colors. |
-| `files.go`, `images.go` | File-system checks and image types. |
+| `files.go`, `images.go` | File-system checks and image types. `internal/imagetype` detects the image types. |
 | `unique.go` | Distinct slice elements, map values, and struct keys. |
 | `numbers.go` | Finite floating-point values. |
 | `valuer.go` | The presence of a `driver.Valuer` result. |

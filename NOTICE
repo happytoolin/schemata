@@ -98,7 +98,7 @@ directory named here also holds the original files and their license.
    regular expressions, from https://github.com/tc39/ecma262 at tag es2025.
    Copyright Ecma International. The Ecma text copyright policy applies.
 
-4. BCP 47 language subtags (bcp47_tables.go)
+4. BCP 47 language subtags (internal/bcp47/tables.go)
 
    Generated from the subtags that golang.org/x/text v0.42.0 accepts, and
    from the IANA Language Subtag Registry copy in

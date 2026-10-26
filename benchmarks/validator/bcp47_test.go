@@ -138,7 +138,7 @@ func TestBCP47Subtags(t *testing.T) {
 // tables file: the extended languages of each prefix.
 func extlangPrefixes(t *testing.T) map[string][]string {
 	t.Helper()
-	file, err := parser.ParseFile(token.NewFileSet(), filepath.Join("..", "..", "bcp47_tables.go"), nil, 0)
+	file, err := parser.ParseFile(token.NewFileSet(), filepath.Join("..", "..", "internal", "bcp47", "tables.go"), nil, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -173,7 +173,7 @@ func extlangPrefixes(t *testing.T) map[string][]string {
 // the generated tables file of the Velo runtime.
 func generatedStrings(t *testing.T, name string) []string {
 	t.Helper()
-	file, err := parser.ParseFile(token.NewFileSet(), filepath.Join("..", "..", "bcp47_tables.go"), nil, 0)
+	file, err := parser.ParseFile(token.NewFileSet(), filepath.Join("..", "..", "internal", "bcp47", "tables.go"), nil, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
