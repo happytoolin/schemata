@@ -53,11 +53,11 @@ The 2020-12 meta-schema keeps `definitions` and `dependencies` from draft 7 for 
 
 Length and count bounds must be nonnegative mathematical integers. Decimal spellings such as `2.0` are allowed. Keywords apply only to their matching instance type. For example, `minimum` alone does not reject a string; add `type` to require a number. There is no coercion, default insertion, string normalization, or implicit nonempty constraint. Contradictory bounds compile and reject values of the affected type.
 
-The compiler accepts these annotations: `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, `writeOnly`, `format`, `contentEncoding`, `contentMediaType`, and `contentSchema`. They do not change acceptance, except an asserted `format` or content keyword.
+The compiler accepts these annotations: `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, `writeOnly`, `format`, `contentEncoding`, `contentMediaType`, and `contentSchema`. They do not change acceptance, except an asserted `format`.
 
 By default, `format` is an annotation, as in the default 2020-12 format-annotation vocabulary. **`Compile` does not check the value against the format.** For example, `{"format": "email"}` accepts `"not an email"`. To check formats, use `velo.CompileOptions{AssertFormat: true}.Compile`. See [Format assertion](#format-assertion). The name must be one of the 19 formats that the specification defines, such as `date-time`, `email`, `ipv4`, `uri`, or `uuid`. Another name, such as a misspelling or a custom format, causes a compile error, unless `IgnoreUnknown` is true. See [Unknown keywords](#unknown-keywords).
 
-`contentEncoding` and `contentMediaType` must be strings. `contentSchema` must be a supported schema. By default, Velo does not decode the content or apply `contentSchema`. To check the content, use `velo.CompileOptions{AssertContent: true}.Compile`. See [Content assertion](#content-assertion).
+`contentEncoding` and `contentMediaType` must be strings. `contentSchema` must be a supported schema. By default, Velo does not decode the content or apply `contentSchema`. To check the content, use `velo.CompileOptions{AssertContent: true}.Compile` and `AppendContentIssues`. The content result stays apart from the instance result. See [Content results](#content-results).
 
 **By default, every other keyword causes a compile error**, including unknown extension names and misspelled keywords. In a 2020-12 document, this includes the 2019-09 keywords `$recursiveRef`, `$recursiveAnchor`, and `additionalItems`. There are two exceptions: `IgnoreUnknown` ignores unknown keywords, and a custom meta-schema can leave out the vocabulary of a keyword. See [Unknown keywords](#unknown-keywords) and [Meta-schemas and vocabularies](#meta-schemas-and-vocabularies). Unsupported assertions are rejected even below `items` or an optional property.
 
@@ -265,25 +265,58 @@ Velo computes the RFC 5892 derived property for Unicode 17.0.0. `benchmarks/sche
 - Python idna applies the Bidi rule only to the labels with an R, AL, or AN character, and it accepts a final dot.
 - `golang.org/x/net/idna` follows UTS 46. It accepts some code points that IDNA2008 does not allow, and it does not apply the CONTEXTO rules. It also accepts a ZERO WIDTH NON-JOINER before a non-joining character, and it looks for `--` at byte positions, not code point positions.
 
-## Content assertion
+## Content results
 
 ```go
 schema, err := velo.CompileOptions{AssertContent: true}.Compile(schemaJSON)
+// ...
+contentIssues := schema.AppendContentIssues(nil, body, 0)
 ```
 
-With `AssertContent`, the content keywords are assertions. A value that is not a string passes, as with other string keywords. Velo checks the keywords in this order. A failure stops the next content keywords, but not the other keywords.
+The specification says that the content keywords are not assertions: a string-encoded document that is not valid "MUST NOT cause the containing instance to be considered invalid". A validator can check the content on request, but it "MUST provide the validation result of each string-encoded document separately from the enclosing document". Velo follows both rules:
 
-1. `contentEncoding` with `base64` decodes the string with the standard alphabet and padding of RFC 4648 section 4. Line breaks (CR and LF) are ignored, as in MIME. A string that does not decode reports rule `contentEncoding`.
-2. `contentMediaType` with `application/json` reads the decoded string as one JSON value. The content must be strict JSON, as the body must. For example, duplicate member names fail. Other content reports rule `contentMediaType`.
-3. `contentSchema` applies to the JSON value of the content. A failure reports one issue with rule `contentSchema` at the path of the string. The issues in the content do not appear, because they have no instance path.
+- The content keywords never change the result of `CheckJSON`, `ValidateJSON`, `ValidateAllJSON`, or `AppendIssues`, also with `AssertContent`.
+- With `AssertContent`, `AppendContentIssues` gives the content result. Without it, `AppendContentIssues` gives no issues.
 
-Without `contentEncoding`, the content is the string itself. Without an asserted `contentMediaType`, `contentSchema` has no effect, as the specification says. Draft 7 has no `contentSchema`. A `contentSchema` can refer to its own schema, such as `{"$ref": "#"}`. Each content is shorter than its string, so the check always stops.
+Velo checks each string in this order. A value that is not a string has no content. A failure stops the next content keywords.
 
-The names are case-insensitive, as in MIME. Velo asserts only `base64` and `application/json`. Another encoding or media type causes a compile error, unless `IgnoreUnknown` is true. For example, `application/json; charset=utf-8` causes an error. With `IgnoreUnknown`, an unknown name is an annotation.
+1. `contentEncoding` with `base64` decodes the string with the standard alphabet and padding of RFC 4648 section 4. Line breaks (CR and LF) are ignored, as in MIME. A string that does not decode gives rule `contentEncoding`.
+2. `contentMediaType` with `application/json` reads the decoded string as one JSON value. The content must be strict JSON, as the body must. For example, duplicate member names fail. Other content gives rule `contentMediaType`.
+3. `contentSchema` applies to the JSON value of the content. Its issues appear unchanged. Their paths point into the content.
 
-Draft 7 lets an implementation assert the content keywords. The 2019-09 and 2020-12 specifications let an implementation check the content only on request, and they want the content result apart from the instance result. Velo gives each content failure its own rule, so a caller can separate those issues. `CheckJSON` counts them as failures of the instance, as other validators with this option do.
+Without `contentEncoding`, the content is the string itself. Without a checked `contentMediaType`, `contentSchema` has no effect, as the specification says.
 
-The required `content.json` tests of 2019-09 and 2020-12 expect annotations, so the required runs do not use `AssertContent`. The [optional runs](#official-test-suite) use `AssertContent`, and the draft 7 `optional/content.json` tests pass.
+Each `velo.ContentIssue` has the path of the string in the body and one issue:
+
+```go
+type ContentIssue struct {
+    Path  string `json:"path"`  // JSON Pointer to the string in the body.
+    Issue Issue  `json:"issue"` // The failure. Its path points into the content.
+}
+```
+
+For example, take the schema `{"properties": {"p": {"contentMediaType": "application/json", "contentSchema": {"properties": {"a": {"type": "integer"}}}}}}`. The body `{"p": "{\"a\": \"x\"}"}` is valid, and `AppendContentIssues` gives `{Path: "/p", Issue: {Path: "/a", Rule: "type"}}`.
+
+The content keywords are annotations, and the specification says to check the content with the annotations of a complete validation. So Velo checks a string only when the schema with the content keywords passes, and each schema that applies it passes:
+
+- A body that fails the schema, or that is not JSON, has no content issues. Use `AppendIssues` for its issues.
+- An `anyOf` or `oneOf` schema adds its content keywords only when it passes. Velo tests each of these schemas, also after one passes.
+- `if` adds its content keywords when it passes, together with `then`. Otherwise, `else` adds its content keywords.
+- A `not` schema keeps no annotations, so its content keywords have no effect.
+- `propertyNames` applies to names, which have no path of their own, so its content keywords have no effect.
+- Velo does not check the string-encoded documents in a content. For example, a `contentSchema` of `{"$ref": "#"}` applies the schema to the content, but the content keywords of the schema are annotations there.
+
+Issues come in document order of the strings. For one string, the schemas come in validation order: the schema itself, then `$ref`, `allOf`, `if` with `then` or `else`, `dependentSchemas`, `anyOf`, and `oneOf`. When two schemas give the same issue for one string, the issue appears once. The `limit` argument works as for `AppendIssues`.
+
+A pattern match can reach the step or memory limit of the [backtracking engine](#backtracking-engine). When such a match decides whether a schema with content keywords applies, Velo cannot tell whether the keywords apply. The result then has rule `patternLimit` at the path of the value. In `contentSchema`, a match that reaches a limit gives the result that [Backtracking engine](#backtracking-engine) describes.
+
+`AppendContentIssues` checks the body first, and then reads it again for the content. Velo reads only the parts of the body where a schema with content keywords can apply. The other methods do not read the content, so they do not get slower.
+
+The names are case-insensitive, as in MIME. Velo checks only `base64` and `application/json`. Another encoding or media type causes a compile error, unless `IgnoreUnknown` is true. For example, `application/json; charset=utf-8` causes an error. With `IgnoreUnknown`, an unknown name is an annotation.
+
+Draft 7 lets a validator assert the content keywords. In a draft 7 schema, `AssertContent` makes them assertions. See [Draft 7](json-schema-drafts.md#draft-7).
+
+The required `content.json` tests of 2019-09 and 2020-12 expect valid results for invalid content. `TestSchemaContentSuite` runs them with `AssertContent`, and they pass. The [optional runs](#official-test-suite) also use `AssertContent`, and the draft 7 `optional/content.json` tests pass.
 
 ## Regular expressions
 
@@ -380,7 +413,7 @@ Paths are JSON Pointers. Rules use the schema keyword, such as `type`, `minimum`
 The traversal order is fixed:
 
 1. Apply `$ref` or `$dynamicRef`, if present, then check the sibling boolean schema or `type`. A type failure stops the remaining rules within that schema. Reference siblings remain independent.
-2. Check `const`, then `enum`, then the asserted content keywords, an asserted `format`, scalar bounds, `multipleOf`, and `pattern` in keyword name order. A `const` or `enum` failure does not stop the remaining rules. When a `const` or `enum` has an object or array alternative, validation reads an object or array value again for the comparison.
+2. Check `const`, then `enum`, then an asserted `format`, scalar bounds, `multipleOf`, and `pattern` in keyword name order. A `const` or `enum` failure does not stop the remaining rules. When a `const` or `enum` has an object or array alternative, validation reads an object or array value again for the comparison.
 3. Visit object members in input order, or array items in index order. An item gets its `prefixItems` schema, or else the `items` schema. For each member, a name that fails `propertyNames` reports `propertyNames` at the member path. Then a member of a closed object with no `properties` name and no matching pattern reports `additionalProperties` at the member path. Then the member value is checked against its `properties` schema, then against each matching `patternProperties` schema in byte order of the pattern. A member with no `properties` name and no matching pattern is checked against a schema-valued `additionalProperties`. When more than one of these schemas applies, validation reads the member value again for each schema.
 4. Report missing properties in `required` array order, at the missing member path. Then report the missing properties of the `dependencies` arrays, then of `dependentRequired`, at the missing member path: for each present name in name order, the missing names in array order.
 5. Check container bounds in keyword name order. Then check the `contains` count: `contains` when no item matches and `minContains` is absent, then `maxContains`, then `minContains`. Then check `uniqueItems`. Each reports one issue at the array path. When `contains` is present, validation reads each item again to test it. When `uniqueItems` is true, validation reads an array value again for the comparison.
