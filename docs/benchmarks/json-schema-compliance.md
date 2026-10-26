@@ -28,7 +28,7 @@ Each library runs only the drafts that its documentation names. The versions are
 
 ## Method
 
-`TestCompliance` in [`benchmarks/schema`](../../benchmarks/schema/compliance_test.go) runs each file of the [suite copy](../../testdata/json-schema-suite) for each draft of each library. These are the files of the Velo suite tests. The `unsupported.json` files of Velo are not suite files, so the comparison does not read them.
+`TestCompliance` in [`benchmarks/schema`](../../benchmarks/schema/compliance_test.go) runs each file of the [suite copy](../../jsonschema/testdata/json-schema-suite) for each draft of each library. These are the files of the Velo suite tests. The `unsupported.json` files of Velo are not suite files, so the comparison does not read them.
 
 Each test has one of these results:
 

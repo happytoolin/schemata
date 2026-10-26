@@ -133,11 +133,11 @@ import (
     "fmt"
     "log"
 
-    "github.com/happytoolin/velo"
+    "github.com/happytoolin/velo/jsonschema"
 )
 
 func main() {
-    schema, err := velo.Compile([]byte(`{
+    schema, err := jsonschema.Compile([]byte(`{
       "type": "object",
       "properties": {"age": {"type": "integer", "minimum": 18}},
       "required": ["age"],

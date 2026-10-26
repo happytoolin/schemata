@@ -122,7 +122,7 @@ def idn_hostname(s):
 
 def suite_strings():
     out = []
-    folder = os.path.join(HERE, "..", "..", "..", "..", "testdata", "json-schema-suite", "optional", "format")
+    folder = os.path.join(HERE, "..", "..", "..", "..", "jsonschema", "testdata", "json-schema-suite", "optional", "format")
     for name in ("hostname.json", "idn-hostname.json", "idn-email.json"):
         with open(os.path.join(folder, name), encoding="utf-8") as f:
             for group in json.load(f):

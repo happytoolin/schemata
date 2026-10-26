@@ -11,6 +11,7 @@ import (
 
 	"github.com/happytoolin/velo"
 	"github.com/happytoolin/velo/internal/velotest"
+	"github.com/happytoolin/velo/jsonschema"
 )
 
 func TestPatchPointers(t *testing.T) {
@@ -101,7 +102,7 @@ func TestSharedRequestCorpus(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, row := range rows {
-		schema, err := velo.Compile(row.Schema)
+		schema, err := jsonschema.Compile(row.Schema)
 		if err != nil {
 			t.Fatal(err)
 		}

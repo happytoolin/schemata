@@ -28,7 +28,7 @@ import (
 	"time"
 
 	google "github.com/google/jsonschema-go/jsonschema"
-	"github.com/happytoolin/velo"
+	"github.com/happytoolin/velo/jsonschema"
 	kaptinlin "github.com/kaptinlin/jsonschema"
 	qri "github.com/qri-io/jsonschema"
 	tekuri "github.com/santhosh-tekuri/jsonschema/v6"
@@ -70,13 +70,13 @@ type complianceDraft struct {
 }
 
 var complianceDrafts = []complianceDraft{
-	{"2020-12", "../../testdata/json-schema-suite", "https://json-schema.org/draft/2020-12/schema"},
-	{"2019-09", "../../testdata/json-schema-suite/draft2019-09", "https://json-schema.org/draft/2019-09/schema"},
-	{"7", "../../testdata/json-schema-suite/draft7", "http://json-schema.org/draft-07/schema"},
-	{"6", "../../testdata/json-schema-suite/draft6", "http://json-schema.org/draft-06/schema"},
-	{"4", "../../testdata/json-schema-suite/draft4", "http://json-schema.org/draft-04/schema"},
-	{"3", "../../testdata/json-schema-suite/draft3", "http://json-schema.org/draft-03/schema"},
-	{"v1", "../../testdata/json-schema-suite/v1", "https://json-schema.org/v1"},
+	{"2020-12", "../../jsonschema/testdata/json-schema-suite", "https://json-schema.org/draft/2020-12/schema"},
+	{"2019-09", "../../jsonschema/testdata/json-schema-suite/draft2019-09", "https://json-schema.org/draft/2019-09/schema"},
+	{"7", "../../jsonschema/testdata/json-schema-suite/draft7", "http://json-schema.org/draft-07/schema"},
+	{"6", "../../jsonschema/testdata/json-schema-suite/draft6", "http://json-schema.org/draft-06/schema"},
+	{"4", "../../jsonschema/testdata/json-schema-suite/draft4", "http://json-schema.org/draft-04/schema"},
+	{"3", "../../jsonschema/testdata/json-schema-suite/draft3", "http://json-schema.org/draft-03/schema"},
+	{"v1", "../../jsonschema/testdata/json-schema-suite/v1", "https://json-schema.org/v1"},
 }
 
 var complianceKinds = []string{"required", "optional", "format"}
@@ -182,7 +182,7 @@ var complianceLibraries = []complianceLibrary{
 const complianceBase = "https://velo.invalid/schema.json"
 
 func compileVeloRun(schema []byte, r complianceRun) (validator, error) {
-	o := velo.CompileOptions{DefaultDialect: r.draft.uri, Loader: r.docs.load, PreviewV1: r.draft.name == "v1"}
+	o := jsonschema.CompileOptions{DefaultDialect: r.draft.uri, Loader: r.docs.load, PreviewV1: r.draft.name == "v1"}
 	switch r.kind {
 	case "optional":
 		o.AssertContent = true
@@ -325,7 +325,7 @@ func compileQriRun(schema []byte, r complianceRun) (validator, error) {
 // meta-schemas, but other libraries load them.
 func complianceDocuments(tb testing.TB) suiteDocuments {
 	docs := readSuiteDocuments(tb)
-	const dir = "../../metaschema"
+	const dir = "../../jsonschema/metaschema"
 	metas := map[string]string{
 		"schema.json":          "https://json-schema.org/draft/2020-12/schema",
 		"2019-09/schema.json":  "https://json-schema.org/draft/2019-09/schema",

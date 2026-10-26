@@ -1,6 +1,6 @@
 # JSON Schema
 
-`velo.Compile` accepts JSON Schema 2020-12. This page lists the keywords, references, number handling, and issue order. Velo passes every required test of the [official test suite](#official-test-suite). By default, compilation rejects unknown keywords. Velo also accepts schemas of drafts 2019-09, 7, 6, 4, and 3, and of the unreleased v1 as a preview. See [Other JSON Schema drafts](json-schema-drafts.md) for the differences.
+`jsonschema.Compile` accepts JSON Schema 2020-12. This page lists the keywords, references, number handling, and issue order. Velo passes every required test of the [official test suite](#official-test-suite). By default, compilation rejects unknown keywords. Velo also accepts schemas of drafts 2019-09, 7, 6, 4, and 3, and of the unreleased v1 as a preview. See [Other JSON Schema drafts](json-schema-drafts.md) for the differences.
 
 ## Keywords
 
@@ -55,16 +55,16 @@ Length and count bounds must be nonnegative mathematical integers. Decimal spell
 
 The compiler accepts these annotations: `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, `writeOnly`, `format`, `contentEncoding`, `contentMediaType`, and `contentSchema`. They do not change acceptance, except an asserted `format`.
 
-By default, `format` is an annotation, as in the default 2020-12 format-annotation vocabulary. **`Compile` does not check the value against the format.** For example, `{"format": "email"}` accepts `"not an email"`. To check formats, use `velo.CompileOptions{AssertFormat: true}.Compile`. See [Format assertion](#format-assertion). The name must be one of the 19 formats that the specification defines, such as `date-time`, `email`, `ipv4`, `uri`, or `uuid`. Another name, such as a misspelling or a custom format, causes a compile error, unless `IgnoreUnknown` is true. See [Unknown keywords](#unknown-keywords).
+By default, `format` is an annotation, as in the default 2020-12 format-annotation vocabulary. **`Compile` does not check the value against the format.** For example, `{"format": "email"}` accepts `"not an email"`. To check formats, use `jsonschema.CompileOptions{AssertFormat: true}.Compile`. See [Format assertion](#format-assertion). The name must be one of the 19 formats that the specification defines, such as `date-time`, `email`, `ipv4`, `uri`, or `uuid`. Another name, such as a misspelling or a custom format, causes a compile error, unless `IgnoreUnknown` is true. See [Unknown keywords](#unknown-keywords).
 
-`contentEncoding` and `contentMediaType` must be strings. `contentSchema` must be a supported schema. By default, Velo does not decode the content or apply `contentSchema`. To check the content, use `velo.CompileOptions{AssertContent: true}.Compile` and `ValidateContent`. The content result stays apart from the instance result. See [Content results](#content-results).
+`contentEncoding` and `contentMediaType` must be strings. `contentSchema` must be a supported schema. By default, Velo does not decode the content or apply `contentSchema`. To check the content, use `jsonschema.CompileOptions{AssertContent: true}.Compile` and `ValidateContent`. The content result stays apart from the instance result. See [Content results](#content-results).
 
 **By default, every other keyword causes a compile error**, including unknown extension names and misspelled keywords. In a 2020-12 document, this includes the 2019-09 keywords `$recursiveRef`, `$recursiveAnchor`, and `additionalItems`. There are two exceptions: `IgnoreUnknown` ignores unknown keywords, and a custom meta-schema can leave out the vocabulary of a keyword. See [Unknown keywords](#unknown-keywords) and [Meta-schemas and vocabularies](#meta-schemas-and-vocabularies). Unsupported assertions are rejected even below `items` or an optional property.
 
 ## Unknown keywords
 
 ```go
-schema, err := velo.CompileOptions{IgnoreUnknown: true}.Compile(schemaJSON)
+schema, err := jsonschema.CompileOptions{IgnoreUnknown: true}.Compile(schemaJSON)
 ```
 
 The specification says that a validator ignores the keywords that it does not know. Velo does not do this by default, because a misspelled keyword then has no effect: `{"maxLenght": 2}` accepts every string. With `IgnoreUnknown`, Velo follows the specification:
@@ -111,7 +111,7 @@ Velo itself never reads files or uses the network. To refer to a schema in anoth
 
 ```go
 schemas := os.DirFS("schemas")
-schema, err := velo.CompileOptions{
+schema, err := jsonschema.CompileOptions{
 	Loader: func(uri string) ([]byte, error) {
 		name, ok := strings.CutPrefix(uri, "https://example.com/schemas/")
 		if !ok {
@@ -132,7 +132,7 @@ The compiled `Schema` keeps no document bytes. Validation of a loaded schema use
 
 ## Meta-schemas and vocabularies
 
-Velo embeds the 2020-12 meta-schema, `https://json-schema.org/draft/2020-12/schema`, and its vocabulary meta-schemas, `https://json-schema.org/draft/2020-12/meta/` followed by `core`, `applicator`, `unevaluated`, `validation`, `meta-data`, `format-annotation`, `format-assertion`, or `content`. A reference to one of these URIs works without a Loader, and `Compile` never calls the Loader for them. For example, `{"$ref": "https://json-schema.org/draft/2020-12/schema"}` accepts only valid schemas. The [copies](../metaschema/README.md) come from the 2020-12 patch release. Velo also embeds the [2019-09 meta-schemas](json-schema-drafts.md#draft-2019-09) and the meta-schemas of [draft 7](json-schema-drafts.md#draft-7), [draft 6](json-schema-drafts.md#draft-6), and [draft 4](json-schema-drafts.md#draft-4).
+Velo embeds the 2020-12 meta-schema, `https://json-schema.org/draft/2020-12/schema`, and its vocabulary meta-schemas, `https://json-schema.org/draft/2020-12/meta/` followed by `core`, `applicator`, `unevaluated`, `validation`, `meta-data`, `format-annotation`, `format-assertion`, or `content`. A reference to one of these URIs works without a Loader, and `Compile` never calls the Loader for them. For example, `{"$ref": "https://json-schema.org/draft/2020-12/schema"}` accepts only valid schemas. The [copies](../jsonschema/metaschema/README.md) come from the 2020-12 patch release. Velo also embeds the [2019-09 meta-schemas](json-schema-drafts.md#draft-2019-09) and the meta-schemas of [draft 7](json-schema-drafts.md#draft-7), [draft 6](json-schema-drafts.md#draft-6), and [draft 4](json-schema-drafts.md#draft-4).
 
 `$schema` names the dialect of a document. With the 2020-12 URI, or without `$schema`, the document uses all keywords on this page. `CompileOptions.DefaultDialect` changes the dialect of a document without `$schema`. The URI of an [earlier draft](json-schema-drafts.md) selects that draft. Another URI names a custom meta-schema. `Compile` loads it as it loads a referenced document, and then does these steps:
 
@@ -220,7 +220,7 @@ Each subschema has its own scope. An `unevaluatedProperties` keyword below `prop
 ## Format assertion
 
 ```go
-schema, err := velo.CompileOptions{AssertFormat: true}.Compile(schemaJSON)
+schema, err := jsonschema.CompileOptions{AssertFormat: true}.Compile(schemaJSON)
 ```
 
 With `AssertFormat`, `format` is an assertion. A string that does not match reports rule `format`. A value that is not a string passes, as with other string keywords. Each check follows the grammar that the 2020-12 specification names:
@@ -268,7 +268,7 @@ Velo computes the RFC 5892 derived property for Unicode 17.0.0. `benchmarks/sche
 ## Content results
 
 ```go
-schema, err := velo.CompileOptions{AssertContent: true}.Compile(schemaJSON)
+schema, err := jsonschema.CompileOptions{AssertContent: true}.Compile(schemaJSON)
 // ...
 contentIssues := schema.ValidateContent(body)
 ```
@@ -286,7 +286,7 @@ Velo checks each string in this order. A value that is not a string has no conte
 
 Without `contentEncoding`, the content is the string itself. Without a checked `contentMediaType`, `contentSchema` has no effect, as the specification says.
 
-Each `velo.ContentIssue` has the path of the string in the body, the path in the content, and the rule:
+Each `jsonschema.ContentIssue` has the path of the string in the body, the path in the content, and the rule:
 
 ```go
 type ContentIssue struct {
@@ -426,11 +426,11 @@ The traversal order is fixed:
 
 The other drafts use the same order. See [Other JSON Schema drafts](json-schema-drafts.md#issue-order). A type failure in step 1 also stops steps 2 to 10 for that schema. All failed applicable bounds can produce issues. Reordering object members can change which issue comes first. Reordering schema keyword members cannot. After `Validate` finds its first issue, further schema diagnostics stop, but syntax checking continues.
 
-See the [API tests and example](../schema_test.go) and the [request corpus](../testdata/schema-requests.json). The [consumer comparison](benchmarks/consumer-validation.md) measures schema validation against two other libraries.
+See the [API tests and example](../jsonschema/schema_test.go) and the [request corpus](../testdata/schema-requests.json). The [consumer comparison](benchmarks/consumer-validation.md) measures schema validation against two other libraries.
 
 ## Official test suite
 
-Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests/draft2020-12) at commit `89e83a7`. The test gives `Compile` a Loader that serves the [remote documents](../testdata/json-schema-suite/remotes) of the suite. A test passes when Velo compiles its schema and gives the expected result in all result modes. A test is rejected when Velo does not compile its schema. [`unsupported.json`](../testdata/json-schema-suite/unsupported.json) records the compile error of each rejected group. A compiled schema with a wrong result fails the tests. The `optional` files and the `optional/format` files have separate tables. The results of the other drafts are in [Other JSON Schema drafts](json-schema-drafts.md#official-test-suite-results). [JSON Schema compliance](benchmarks/json-schema-compliance.md) compares these results with five other Go libraries.
+Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests/draft2020-12) at commit `89e83a7`. The test gives `Compile` a Loader that serves the [remote documents](../jsonschema/testdata/json-schema-suite/remotes) of the suite. A test passes when Velo compiles its schema and gives the expected result in all result modes. A test is rejected when Velo does not compile its schema. [`unsupported.json`](../jsonschema/testdata/json-schema-suite/unsupported.json) records the compile error of each rejected group. A compiled schema with a wrong result fails the tests. The `optional` files and the `optional/format` files have separate tables. The results of the other drafts are in [Other JSON Schema drafts](json-schema-drafts.md#official-test-suite-results). [JSON Schema compliance](benchmarks/json-schema-compliance.md) compares these results with five other Go libraries.
 
 | File | Tests | Passed | Rejected |
 |---|---:|---:|---:|
@@ -482,7 +482,7 @@ Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](http
 | `vocabulary.json` | 5 | 5 | 0 |
 | **Total** | 1302 | 1302 | 0 |
 
-The `optional` files run with `IgnoreUnknown`, because some of them test unknown keywords. They also run with `AssertContent`. [`optional/unsupported.json`](../testdata/json-schema-suite/optional/unsupported.json) records the compile error of each rejected group. `TestJSONSchemaRegexSuite` also runs `ecmascript-regex.json` and `non-bmp-regex.json` without options, and every test in them must pass.
+The `optional` files run with `IgnoreUnknown`, because some of them test unknown keywords. They also run with `AssertContent`. [`optional/unsupported.json`](../jsonschema/testdata/json-schema-suite/optional/unsupported.json) records the compile error of each rejected group. `TestJSONSchemaRegexSuite` also runs `ecmascript-regex.json` and `non-bmp-regex.json` without options, and every test in them must pass.
 
 | Optional file | Tests | Passed | Rejected |
 |---|---:|---:|---:|
@@ -501,7 +501,7 @@ The `optional` files run with `IgnoreUnknown`, because some of them test unknown
 | `unknownKeyword.json` | 3 | 3 | 0 |
 | **Total** | 162 | 162 | 0 |
 
-The `optional/format` files run with `AssertFormat` and `IgnoreUnknown`. A test is rejected when Velo does not compile its schema. [`format-unsupported.json`](../testdata/json-schema-suite/optional/format-unsupported.json) records the compile error of each rejected group.
+The `optional/format` files run with `AssertFormat` and `IgnoreUnknown`. A test is rejected when Velo does not compile its schema. [`format-unsupported.json`](../jsonschema/testdata/json-schema-suite/optional/format-unsupported.json) records the compile error of each rejected group.
 
 | Format file | Tests | Passed | Rejected |
 |---|---:|---:|---:|

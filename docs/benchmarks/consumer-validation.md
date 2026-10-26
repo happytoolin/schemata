@@ -16,7 +16,7 @@ Scalar-pointer `required` means non-nil. Other rules apply only when the pointer
 
 Local `$ref` and `$dynamicRef` support JSON Pointer fragments, `$anchor` and `$dynamicAnchor` names, and embedded `$id` resources at supported schema locations. `$defs` entries are checked even when unused. References run before sibling rules. Cycles through `properties` or `items` work; cycles through only `$ref` are rejected. A remote reference needs a `CompileOptions.Loader`, and a reference to a location that is not a schema is rejected. See [References](../json-schema.md#references). These choices follow the [2020-12 reference and sibling rules](https://json-schema.org/draft/2020-12/json-schema-core#section-8.2.3.1).
 
-Fuzzing found that token reads and bulk value reads could report different pointers for the malformed input `[,`. Syntax failures now use a token scan for their path. This keeps paths stable across schemas and result modes. The [failing input](../../testdata/fuzz/FuzzReferences/728700bd4873c2f7) and the initial failure log are retained. Only malformed JSON pays for the extra token scan.
+Fuzzing found that token reads and bulk value reads could report different pointers for the malformed input `[,`. Syntax failures now use a token scan for their path. This keeps paths stable across schemas and result modes. The [failing input](../../jsonschema/testdata/fuzz/FuzzReferences/728700bd4873c2f7) and the initial failure log are retained. Only malformed JSON pays for the extra token scan.
 
 ## Format assertion
 

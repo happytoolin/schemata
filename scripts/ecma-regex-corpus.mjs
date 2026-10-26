@@ -12,7 +12,7 @@ import { setFlagsFromString } from "node:v8";
 // results.
 setFlagsFromString("--regexp-interpret-all");
 
-const suite = new URL("../testdata/json-schema-suite/", import.meta.url).pathname;
+const suite = new URL("../jsonschema/testdata/json-schema-suite/", import.meta.url).pathname;
 
 // Edge cases of the Pattern grammar and its early errors in ECMA-262 2025.
 const cases = [

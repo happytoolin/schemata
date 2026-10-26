@@ -12,7 +12,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/happytoolin/velo"
+	"github.com/happytoolin/velo/jsonschema"
 	"golang.org/x/net/idna"
 	"golang.org/x/text/secure/bidirule"
 	"golang.org/x/text/unicode/bidi"
@@ -57,16 +57,16 @@ func idnaCorpus(tb testing.TB) []idnaCase {
 	return out
 }
 
-func compileFormat(tb testing.TB, format string) *velo.Schema {
+func compileFormat(tb testing.TB, format string) *jsonschema.Schema {
 	tb.Helper()
-	s, err := velo.CompileOptions{AssertFormat: true}.Compile([]byte(`{"format":"` + format + `"}`))
+	s, err := jsonschema.CompileOptions{AssertFormat: true}.Compile([]byte(`{"format":"` + format + `"}`))
 	if err != nil {
 		tb.Fatal(err)
 	}
 	return s
 }
 
-func checkString(tb testing.TB, s *velo.Schema, value string) bool {
+func checkString(tb testing.TB, s *jsonschema.Schema, value string) bool {
 	tb.Helper()
 	body, err := json.Marshal(value)
 	if err != nil {

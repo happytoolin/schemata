@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/happytoolin/velo"
+	"github.com/happytoolin/velo/jsonschema"
 	tekuri "github.com/santhosh-tekuri/jsonschema/v6"
 )
 
@@ -24,7 +24,7 @@ type suiteDocuments map[string][]byte
 
 func readSuiteDocuments(tb testing.TB) suiteDocuments {
 	tb.Helper()
-	const dir = "../../testdata/json-schema-suite/remotes"
+	const dir = "../../jsonschema/testdata/json-schema-suite/remotes"
 	docs := suiteDocuments{}
 	err := filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil || entry.IsDir() {
@@ -74,17 +74,17 @@ type suiteDraft struct {
 // suiteDrafts has the drafts of the fuzz target. A schema without $schema
 // uses the draft that the fuzz input selects.
 var suiteDrafts = []suiteDraft{
-	{"../../testdata/json-schema-suite", "https://json-schema.org/draft/2020-12/schema", tekuri.Draft2020, 2020},
-	{"../../testdata/json-schema-suite/draft2019-09", "https://json-schema.org/draft/2019-09/schema", tekuri.Draft2019, 2019},
-	{"../../testdata/json-schema-suite/draft7", "http://json-schema.org/draft-07/schema", tekuri.Draft7, 7},
-	{"../../testdata/json-schema-suite/draft6", "http://json-schema.org/draft-06/schema", tekuri.Draft6, 6},
-	{"../../testdata/json-schema-suite/draft4", "http://json-schema.org/draft-04/schema", tekuri.Draft4, 4},
+	{"../../jsonschema/testdata/json-schema-suite", "https://json-schema.org/draft/2020-12/schema", tekuri.Draft2020, 2020},
+	{"../../jsonschema/testdata/json-schema-suite/draft2019-09", "https://json-schema.org/draft/2019-09/schema", tekuri.Draft2019, 2019},
+	{"../../jsonschema/testdata/json-schema-suite/draft7", "http://json-schema.org/draft-07/schema", tekuri.Draft7, 7},
+	{"../../jsonschema/testdata/json-schema-suite/draft6", "http://json-schema.org/draft-06/schema", tekuri.Draft6, 6},
+	{"../../jsonschema/testdata/json-schema-suite/draft4", "http://json-schema.org/draft-04/schema", tekuri.Draft4, 4},
 }
 
 // veloOptions are the Velo compile options of the fuzz target for draft.
 // IgnoreUnknown ignores unknown keywords as Tekuri does.
-func veloOptions(docs suiteDocuments, draft suiteDraft) velo.CompileOptions {
-	return velo.CompileOptions{IgnoreUnknown: true, Loader: docs.load, DefaultDialect: draft.dialect}
+func veloOptions(docs suiteDocuments, draft suiteDraft) jsonschema.CompileOptions {
+	return jsonschema.CompileOptions{IgnoreUnknown: true, Loader: docs.load, DefaultDialect: draft.dialect}
 }
 
 // suiteSeed is one fuzz seed: a draft index, a schema, and an instance.
