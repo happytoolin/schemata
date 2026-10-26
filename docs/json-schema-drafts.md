@@ -1,6 +1,6 @@
-# Earlier JSON Schema drafts
+# Other JSON Schema drafts
 
-`velo.Compile` also accepts schemas of drafts 2019-09, 7, 6, 4, and 3. This page lists the differences from the 2020-12 rules in [JSON Schema](json-schema.md). Each draft compiles to the same internal schema nodes. Validation therefore uses the same code, the same result modes, and the same issue order for each draft. An issue uses the keyword of the schema as its rule, such as `additionalItems`. Drafts 2, 1, and 0 cause a compile error.
+`velo.Compile` also accepts schemas of drafts 2019-09, 7, 6, 4, and 3, and of the unreleased v1 as a preview. This page lists the differences from the 2020-12 rules in [JSON Schema](json-schema.md). Each draft compiles to the same internal schema nodes. Validation therefore uses the same code, the same result modes, and the same issue order for each draft. An issue uses the keyword of the schema as its rule, such as `additionalItems`. Drafts 2, 1, and 0 cause a compile error.
 
 ## Select the draft
 
@@ -14,8 +14,9 @@
 | 6 | `http://json-schema.org/draft-06/schema` |
 | 4 | `http://json-schema.org/draft-04/schema` |
 | 3 | `http://json-schema.org/draft-03/schema` |
+| v1, a preview | `https://json-schema.org/v1` or `https://json-schema.org/v1/2026` |
 
-An empty fragment, as in `https://json-schema.org/draft/2019-09/schema#`, is allowed. For drafts 7, 6, 4, and 3, the `https` form of the URI is also allowed, because many schemas use it. Another URI names a custom meta-schema. See [Meta-schemas and vocabularies](json-schema.md#meta-schemas-and-vocabularies).
+An empty fragment, as in `https://json-schema.org/draft/2019-09/schema#`, is allowed, except for v1. For drafts 7, 6, 4, and 3, the `https` form of the URI is also allowed, because many schemas use it. Another URI names a custom meta-schema. See [Meta-schemas and vocabularies](json-schema.md#meta-schemas-and-vocabularies).
 
 A document without `$schema` uses `CompileOptions.DefaultDialect`. The empty string means 2020-12. The option applies to the root, to each document that the Loader returns, and to each custom meta-schema without `$schema`. Another URI than the URIs in the table causes a compile error.
 
@@ -28,6 +29,46 @@ schema, err := velo.CompileOptions{
 Each document keeps its own draft. A `$ref` from a 2020-12 document can refer to a 2019-09 document, and the reverse. Each keyword then has the meaning of the draft of its own document. In one document, an embedded resource must use the dialect of the document root, as in 2020-12.
 
 A custom meta-schema has the draft of its own `$schema`. Its `$vocabulary` can name the vocabularies of that draft. Other vocabularies are unknown.
+
+## v1 preview
+
+v1 is the next JSON Schema release after 2020-12. Its specification is not released yet, and its rules can still change. Velo follows the specification text at [json-schema-spec commit `ce9738c`](https://github.com/json-schema-org/json-schema-spec/tree/ce9738c9064662ec791fcb13f56b5cab5b3bc450/specs) and the v1 files of the test suite at commit `89e83a7`. v1 therefore needs `CompileOptions.PreviewV1`:
+
+```go
+schema, err := velo.CompileOptions{PreviewV1: true}.Compile([]byte(`{
+	"$schema": "https://json-schema.org/v1",
+	"format": "email"
+}`))
+```
+
+Without the option, a v1 `$schema`, a v1 `DefaultDialect`, or a reference to the v1 meta-schema causes a compile error. Until the v1 release, the v1 results of Velo can change in any version.
+
+v1 has the 2020-12 keywords, with these differences:
+
+| Keyword | Behavior |
+|---|---|
+| `x-` keywords | A keyword that starts with `x-` is an annotation. Its value can be any JSON value. |
+| Unknown keywords | A compile error, as v1 requires. `IgnoreUnknown` still ignores them, but not a keyword that starts with `$`, because v1 reserves these keywords. |
+| `$vocabulary`, `definitions`, `dependencies` | Unknown keywords. v1 has no vocabularies. |
+| `format` | An assertion, also without `AssertFormat`. An unknown format name causes a compile error, also with `IgnoreUnknown`. The format names are the names of 2020-12. |
+| `format: "date-time"` | An RFC 9557 date-time: an RFC 3339 date-time, then an optional time zone and suffix tags in brackets, as in `2022-07-08T00:14:07Z[Europe/London][u-ca=chinese]`. A part of a time zone name has at most 14 characters, as the time zone database and the v1 tests require. A leap second must be at 23:59:60 UTC. Velo does not compare the date with the published leap seconds. |
+| `format: "time"` | A leap second is not allowed, because a time without a date cannot identify one. |
+| `$dynamicRef` | The name of a `$dynamicAnchor`, such as `"item"`. Velo also accepts `"#item"`, which the v1 tests use. It refers to the `$dynamicAnchor` of that name in the outermost resource of the dynamic scope. It needs no matching `$dynamicAnchor` in its own resource. When no resource of the dynamic scope has the anchor, it causes a compile error. |
+| `$dynamicAnchor` | Not a URI fragment. A `$ref` cannot refer to it, and an `$anchor` can have the same name. |
+| Anchor names | XML NCNames, so they can have non-ASCII letters, as in `größe`. |
+| `$id`, `$ref` | IRI references. Velo changes a non-ASCII character to its percent-encoded UTF-8 form. `$id` cannot have a fragment, also not an empty one. |
+| `$schema` | It cannot have a fragment, also not an empty one. It is allowed only at the root of a resource. |
+| `minContains`, `maxContains` | They change the `contains` result. A count outside the range reports `contains` one time, at the array path. |
+| `contentEncoding`, `contentMediaType`, `contentSchema` | Annotations. With `AssertContent`, `AppendContentIssues` gives their result, as for 2019-09 and 2020-12. |
+
+Velo embeds the v1 meta-schema. A reference to `https://json-schema.org/v1` or `https://json-schema.org/v1/2026` works without a Loader. Both URIs identify the same meta-schema, because `https://json-schema.org/v1` identifies the latest release of v1. A custom meta-schema can use the v1 dialect.
+
+The specification and the v1 tests are different in some places:
+
+- The v1 tests write `$dynamicRef` with `#`, but the specification writes only the name. Velo accepts the two forms.
+- `optional/format-annotation.json` expects `format` as an annotation. The specification says that a validator should assert `format`, so Velo asserts it and leaves out this file.
+- `optional/unknownKeyword.json`, `optional/refOfUnknownKeyword.json`, and `optional/dependencies-compatibility.json` use unknown keywords, which the specification tells a validator to refuse. The v1 optional run therefore has no `IgnoreUnknown`, and Velo rejects these groups.
+- RFC 9557 does not limit a part of a time zone name. The v1 tests limit it to 14 characters, and Velo follows the tests.
 
 ## Draft 2019-09
 
@@ -133,6 +174,7 @@ The [issue order](json-schema.md#issues-and-order) of 2020-12 applies, with thes
 - Step 1 applies `$recursiveRef` as `$dynamicRef`.
 - Step 3 gives an item its schema in the array form of `items`, or else the `additionalItems` schema. When `additionalItems` is `false`, each extra item reports `additionalItems` at the item path.
 - In drafts 7, 6, 4, and 3, a schema with `$ref` applies only the `$ref` target.
+- In v1, step 5 reports `contains` one time when the count of matching items is outside the range of `minContains` and `maxContains`.
 - In draft 3, a `type` with schemas reports `type` when the value has none of its type names and satisfies none of its schemas. When the value has none of the type names, validation reads it again for each schema, until one passes.
 - In draft 3, step 4 reports the properties with `"required": true` in name order, before the missing properties of `dependencies`. A string in `dependencies` works as an array with one name.
 - In draft 3, step 6 applies the `extends` schemas as `allOf` schemas.
@@ -151,7 +193,7 @@ Velo never compiles a schema and then gives a wrong result. When the specificati
 
 ## Official test suite results
 
-Velo runs the required, optional, and format files of each draft of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests) at commit `89e83a7`. Each run gives the draft URI as `DefaultDialect`. The optional runs add `AssertContent` and `IgnoreUnknown`, and the format runs add `AssertFormat` and `IgnoreUnknown`. A test passes when Velo compiles its schema and gives the expected result in all result modes. A test is rejected when Velo does not compile its schema. The `unsupported.json` files in each draft directory of [the suite copy](../testdata/json-schema-suite) record the compile error of each rejected group. A compiled schema with a wrong result fails the tests.
+Velo runs the required, optional, and format files of each draft of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests) at commit `89e83a7`. Each run gives the draft URI as `DefaultDialect`. The optional runs add `AssertContent` and `IgnoreUnknown`, and the format runs add `AssertFormat` and `IgnoreUnknown`. The v1 runs add `PreviewV1`. v1 asserts `format`, so its format files are in `v1/format` and run without more options. Its optional run adds only `AssertContent`. A test passes when Velo compiles its schema and gives the expected result in all result modes. A test is rejected when Velo does not compile its schema. The `unsupported.json` files in each draft directory of [the suite copy](../testdata/json-schema-suite) record the compile error of each rejected group. A compiled schema with a wrong result fails the tests.
 
 ### Draft 2019-09
 
@@ -498,3 +540,90 @@ Velo runs the required, optional, and format files of each draft of the [JSON Sc
 | `time.json` | 3 | 3 | 0 |
 | `uri.json` | 4 | 4 | 0 |
 | **Total** | 123 | 123 | 0 |
+
+### v1 preview
+
+| v1 file | Tests | Passed | Rejected |
+|---|---:|---:|---:|
+| `additionalProperties.json` | 21 | 21 | 0 |
+| `allOf.json` | 30 | 30 | 0 |
+| `anchor.json` | 8 | 8 | 0 |
+| `anyOf.json` | 18 | 18 | 0 |
+| `boolean_schema.json` | 18 | 18 | 0 |
+| `const.json` | 54 | 54 | 0 |
+| `contains.json` | 25 | 25 | 0 |
+| `content.json` | 18 | 18 | 0 |
+| `default.json` | 7 | 7 | 0 |
+| `dependentRequired.json` | 20 | 20 | 0 |
+| `dependentSchemas.json` | 20 | 20 | 0 |
+| `dynamicRef.json` | 27 | 27 | 0 |
+| `enum.json` | 53 | 53 | 0 |
+| `exclusiveMaximum.json` | 4 | 4 | 0 |
+| `exclusiveMinimum.json` | 4 | 4 | 0 |
+| `if-then-else.json` | 26 | 26 | 0 |
+| `infinite-loop-detection.json` | 2 | 2 | 0 |
+| `items.json` | 29 | 29 | 0 |
+| `maxContains.json` | 14 | 14 | 0 |
+| `maxItems.json` | 6 | 6 | 0 |
+| `maxLength.json` | 7 | 7 | 0 |
+| `maxProperties.json` | 10 | 10 | 0 |
+| `maximum.json` | 8 | 8 | 0 |
+| `minContains.json` | 28 | 28 | 0 |
+| `minItems.json` | 6 | 6 | 0 |
+| `minLength.json` | 7 | 7 | 0 |
+| `minProperties.json` | 10 | 10 | 0 |
+| `minimum.json` | 11 | 11 | 0 |
+| `multipleOf.json` | 11 | 11 | 0 |
+| `not.json` | 40 | 40 | 0 |
+| `oneOf.json` | 27 | 27 | 0 |
+| `pattern.json` | 12 | 12 | 0 |
+| `patternProperties.json` | 26 | 26 | 0 |
+| `prefixItems.json` | 11 | 11 | 0 |
+| `properties.json` | 28 | 28 | 0 |
+| `propertyNames.json` | 12 | 12 | 0 |
+| `ref.json` | 79 | 79 | 0 |
+| `refRemote.json` | 31 | 31 | 0 |
+| `required.json` | 18 | 18 | 0 |
+| `type.json` | 80 | 80 | 0 |
+| `unevaluatedItems.json` | 71 | 71 | 0 |
+| `unevaluatedProperties.json` | 129 | 129 | 0 |
+| `uniqueItems.json` | 69 | 69 | 0 |
+| **Total** | 1135 | 1135 | 0 |
+
+| v1 optional file | Tests | Passed | Rejected |
+|---|---:|---:|---:|
+| `anchor.json` | 4 | 4 | 0 |
+| `bignum.json` | 9 | 9 | 0 |
+| `dependencies-compatibility.json` | 36 | 0 | 36 |
+| `dynamicRef.json` | 2 | 2 | 0 |
+| `ecmascript-regex.json` | 74 | 74 | 0 |
+| `float-overflow.json` | 1 | 1 | 0 |
+| `id.json` | 3 | 3 | 0 |
+| `non-bmp-regex.json` | 12 | 12 | 0 |
+| `refOfUnknownKeyword.json` | 10 | 0 | 10 |
+| `unknownKeyword.json` | 3 | 0 | 3 |
+| **Total** | 154 | 105 | 49 |
+
+| v1 format file | Tests | Passed | Rejected |
+|---|---:|---:|---:|
+| `date-time.json` | 63 | 63 | 0 |
+| `date.json` | 81 | 81 | 0 |
+| `duration.json` | 52 | 52 | 0 |
+| `ecmascript-regex.json` | 12 | 12 | 0 |
+| `email.json` | 71 | 71 | 0 |
+| `hostname.json` | 66 | 66 | 0 |
+| `idn-email.json` | 25 | 25 | 0 |
+| `idn-hostname.json` | 101 | 101 | 0 |
+| `ipv4.json` | 41 | 41 | 0 |
+| `ipv6.json` | 51 | 51 | 0 |
+| `iri-reference.json` | 21 | 21 | 0 |
+| `iri.json` | 26 | 26 | 0 |
+| `json-pointer.json` | 40 | 40 | 0 |
+| `regex.json` | 18 | 18 | 0 |
+| `relative-json-pointer.json` | 26 | 26 | 0 |
+| `time.json` | 56 | 56 | 0 |
+| `uri-reference.json` | 31 | 31 | 0 |
+| `uri-template.json` | 48 | 48 | 0 |
+| `uri.json` | 48 | 48 | 0 |
+| `uuid.json` | 29 | 29 | 0 |
+| **Total** | 906 | 906 | 0 |

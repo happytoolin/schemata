@@ -84,6 +84,94 @@ func twoDigits(s string) int {
 	return int(s[0]-'0')*10 + int(s[1]-'0')
 }
 
+// formatDateTimeExt checks the v1 date-time, an RFC 9557 date-time-ext: an
+// RFC 3339 date-time, then an optional time zone and suffix tags in brackets.
+func formatDateTimeExt(s string) bool {
+	date, suffix, ok := strings.Cut(s, "[")
+	if !ok {
+		return formatDateTime(s)
+	}
+	if !formatDateTime(date) {
+		return false
+	}
+	for i, tag := range strings.Split(suffix, "[") {
+		tag, closed := strings.CutSuffix(tag, "]")
+		key, values, isTag := strings.Cut(strings.TrimPrefix(tag, "!"), "=")
+		switch {
+		case !closed:
+			return false
+		case isTag:
+			if !suffixKey(key) || !suffixValues(values) {
+				return false
+			}
+		case i > 0 || !timeZone(key): // Only the first suffix can be a time zone.
+			return false
+		}
+	}
+	return true
+}
+
+// timeZone checks an RFC 9557 time zone: a numeric offset, or a time zone name
+// of parts separated by "/". A part has at most 14 characters, as the time
+// zone database names have and as the v1 test suite requires. RFC 9557 itself
+// sets no limit.
+func timeZone(s string) bool {
+	if len(s) == 6 && (s[0] == '+' || s[0] == '-') && s[3] == ':' {
+		hour, minute := twoDigits(s[1:3]), twoDigits(s[4:6])
+		return hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59
+	}
+	for part := range strings.SplitSeq(s, "/") {
+		if part == "" || part == "." || part == ".." || len(part) > 14 || '0' <= part[0] && part[0] <= '9' || part[0] == '-' || part[0] == '+' {
+			return false
+		}
+		for i := range len(part) {
+			if c := part[i]; !(asciiAlnum(c) || c == '.' || c == '_' || c == '-' || c == '+') {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// suffixKey checks an RFC 9557 suffix key: a lowercase letter or "_", then
+// lowercase letters, digits, "_", and "-".
+func suffixKey(s string) bool {
+	for i := range len(s) {
+		c := s[i]
+		if !('a' <= c && c <= 'z' || c == '_' || i > 0 && ('0' <= c && c <= '9' || c == '-')) {
+			return false
+		}
+	}
+	return s != ""
+}
+
+// suffixValues checks RFC 9557 suffix values: letters and digits in nonempty
+// parts separated by "-".
+func suffixValues(s string) bool {
+	for part := range strings.SplitSeq(s, "-") {
+		if part == "" {
+			return false
+		}
+		for i := range len(part) {
+			if !asciiAlnum(part[i]) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// asciiAlnum reports whether c is an ASCII letter or digit.
+func asciiAlnum(c byte) bool {
+	return 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || '0' <= c && c <= '9'
+}
+
+// formatTimeV1 checks the v1 time: an RFC 3339 full-time without a leap
+// second, because a time without a date cannot name a leap second.
+func formatTimeV1(s string) bool {
+	return formatTime(s) && s[6:8] != "60"
+}
+
 // formatTime3 checks the draft 3 time, hh:mm:ss. The seconds go to 60 for a
 // leap second, as in ISO 8601.
 func formatTime3(s string) bool {

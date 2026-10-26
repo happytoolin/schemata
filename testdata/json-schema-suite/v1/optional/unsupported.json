@@ -1,0 +1,15 @@
+{
+  "dependencies-compatibility.json/boolean subschemas": "schema /dependencies: unsupported keyword",
+  "dependencies-compatibility.json/dependencies with escaped characters": "schema /dependencies: unsupported keyword",
+  "dependencies-compatibility.json/empty dependents": "schema /dependencies: unsupported keyword",
+  "dependencies-compatibility.json/multiple dependents required": "schema /dependencies: unsupported keyword",
+  "dependencies-compatibility.json/schema dependencies with escaped characters": "schema /dependencies: unsupported keyword",
+  "dependencies-compatibility.json/single dependency": "schema /dependencies: unsupported keyword",
+  "dependencies-compatibility.json/single schema dependency": "schema /dependencies: unsupported keyword",
+  "refOfUnknownKeyword.json/reference internals of known non-applicator": "schema /$ref: target \"#/examples/0\" is not a supported schema location",
+  "refOfUnknownKeyword.json/reference of a root arbitrary keyword ": "schema /unknown-keyword: unsupported keyword",
+  "refOfUnknownKeyword.json/reference of a root arbitrary keyword with encoded ref": "schema /unknown~1keyword: unsupported keyword",
+  "refOfUnknownKeyword.json/reference of an arbitrary keyword of a sub-schema": "schema /properties/foo/unknown-keyword: unsupported keyword",
+  "refOfUnknownKeyword.json/reference of an arbitrary keyword of a sub-schema with encoded ref": "schema /properties/foo/unknown~1keyword: unsupported keyword",
+  "unknownKeyword.json/$id inside an unknown keyword is not a real identifier": "schema /$defs/id_in_unknown0/not/array_of_schemas: unsupported keyword"
+}

@@ -204,10 +204,7 @@ func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) 
 		}
 		n.checkBounds(r, path, bit, parseDecimal(strconv.Itoa(len(v.elements))))
 		if n.contains != nil {
-			if matches == 0 && !n.minContain {
-				r.add(path, "contains")
-			}
-			n.checkBounds(r, path, containsKind, parseDecimal(strconv.Itoa(matches)))
+			n.checkContains(r, path, matches)
 		}
 		if n.unique {
 			seen := map[string]bool{}

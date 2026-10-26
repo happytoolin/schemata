@@ -1,6 +1,6 @@
 # JSON Schema
 
-`velo.Compile` accepts JSON Schema 2020-12. This page lists the keywords, references, number handling, and issue order. Velo passes every required test of the [official test suite](#official-test-suite). By default, compilation rejects unknown keywords. Velo also accepts schemas of drafts 2019-09, 7, 6, 4, and 3. See [Earlier JSON Schema drafts](json-schema-drafts.md) for the differences.
+`velo.Compile` accepts JSON Schema 2020-12. This page lists the keywords, references, number handling, and issue order. Velo passes every required test of the [official test suite](#official-test-suite). By default, compilation rejects unknown keywords. Velo also accepts schemas of drafts 2019-09, 7, 6, 4, and 3, and of the unreleased v1 as a preview. See [Other JSON Schema drafts](json-schema-drafts.md) for the differences.
 
 ## Keywords
 
@@ -155,7 +155,7 @@ The vocabularies change `format`:
 These cause a compile error:
 
 - A `$schema` that is not an absolute URI, or that has a fragment. An empty fragment, as in `https://json-schema.org/draft/2020-12/schema#`, is allowed.
-- The meta-schema of a draft that Velo does not support, such as draft 2. See [Earlier JSON Schema drafts](json-schema-drafts.md).
+- The meta-schema of a draft that Velo does not support, such as draft 2, or v1 without `CompileOptions.PreviewV1`. See [Other JSON Schema drafts](json-schema-drafts.md).
 - In a schema that is not a document root, a `$schema` with another dialect than the document root. The specification allows another dialect in an embedded resource, but Velo checks a whole document against one meta-schema.
 - A meta-schema with a custom `$schema`, because that meta-schema needs its own meta-schema.
 - A `$vocabulary` outside the root of a resource. A resource root is a document root or a schema with `$id`. Each member name must be an absolute URI, and each value must be a boolean.
@@ -423,13 +423,13 @@ The traversal order is fixed:
 9. Check `anyOf`, then `not`, then `oneOf`. Each reports one issue with its keyword at the value path: `anyOf` when no schema passes, `not` when its schema passes, and `oneOf` when the number of passing schemas is not one. Their schemas add no issues of their own.
 10. Apply `unevaluatedProperties` to each unevaluated member in input order, or `unevaluatedItems` to each unevaluated item in index order. A `false` schema reports its keyword at the member or item path. Other schemas add their issues unchanged.
 
-Earlier drafts use the same order. See [Earlier JSON Schema drafts](json-schema-drafts.md#issue-order). A type failure in step 1 also stops steps 2 to 10 for that schema. All failed applicable bounds can produce issues. Reordering object members can change which issue comes first. Reordering schema keyword members cannot. Once an issue limit is reached, further schema diagnostics stop, but syntax checking continues.
+The other drafts use the same order. See [Other JSON Schema drafts](json-schema-drafts.md#issue-order). A type failure in step 1 also stops steps 2 to 10 for that schema. All failed applicable bounds can produce issues. Reordering object members can change which issue comes first. Reordering schema keyword members cannot. Once an issue limit is reached, further schema diagnostics stop, but syntax checking continues.
 
 See the [API tests and example](../schema_test.go) and the [request corpus](../testdata/schema-requests.json). The [consumer comparison](benchmarks/consumer-validation.md) measures schema validation against two other libraries.
 
 ## Official test suite
 
-Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests/draft2020-12) at commit `89e83a7`. The test gives `Compile` a Loader that serves the [remote documents](../testdata/json-schema-suite/remotes) of the suite. A test passes when Velo compiles its schema and gives the expected result in all result modes. A test is rejected when Velo does not compile its schema. [`unsupported.json`](../testdata/json-schema-suite/unsupported.json) records the compile error of each rejected group. A compiled schema with a wrong result fails the tests. The `optional` files and the `optional/format` files have separate tables. The results of the earlier drafts are in [Earlier JSON Schema drafts](json-schema-drafts.md#official-test-suite-results).
+Velo runs every required draft 2020-12 file of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests/draft2020-12) at commit `89e83a7`. The test gives `Compile` a Loader that serves the [remote documents](../testdata/json-schema-suite/remotes) of the suite. A test passes when Velo compiles its schema and gives the expected result in all result modes. A test is rejected when Velo does not compile its schema. [`unsupported.json`](../testdata/json-schema-suite/unsupported.json) records the compile error of each rejected group. A compiled schema with a wrong result fails the tests. The `optional` files and the `optional/format` files have separate tables. The results of the other drafts are in [Other JSON Schema drafts](json-schema-drafts.md#official-test-suite-results).
 
 | File | Tests | Passed | Rejected |
 |---|---:|---:|---:|
