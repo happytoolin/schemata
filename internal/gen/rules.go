@@ -279,7 +279,7 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		if c.pointer != "" {
 			return g.conditionalPresence(c.typ, c.valueExpr, nil)
 		}
-		if c.kind == "string" || c.kind == "slice" {
+		if c.kind == "string" || c.kind == kindSlice {
 			return "len(" + c.valueExpr + ") > 0", nil
 		}
 		// A value struct is present when one of its fields is present, as

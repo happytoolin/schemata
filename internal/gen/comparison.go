@@ -18,11 +18,6 @@ func comparisonOperator(name string) string {
 	return comparisonOperators[strings.TrimSuffix(strings.TrimSuffix(name, "csfield"), "field")]
 }
 
-// collectionKind reports kinds whose bounds compare their length.
-func collectionKind(kind string) bool {
-	return kind == "slice" || kind == "array" || kind == "map"
-}
-
 func lengthRule(name string) bool {
 	return name != "eq" && name != "ne" && comparisonOperators[name] != ""
 }
@@ -34,16 +29,16 @@ type numberBound struct {
 	float    float64
 }
 
-func parseBound(kind, basic, text string) (numberBound, error) {
+func parseBound(k, basic, text string) (numberBound, error) {
 	var b numberBound
 	var err error
-	if kind == "time.Duration" {
+	if k == "time.Duration" {
 		text, err = durationBound(text)
 		if err != nil {
 			return b, err
 		}
 	}
-	switch kind {
+	switch k {
 	case "float64":
 		bits := 64
 		if basic == "float32" {
@@ -61,7 +56,7 @@ func parseBound(kind, basic, text string) (numberBound, error) {
 	default:
 		b.integer, err = strconv.ParseInt(text, 10, 64)
 		b.literal = strconv.FormatInt(b.integer, 10)
-		if (kind == "string" || collectionKind(kind)) && b.integer < 0 {
+		if (k == "string" || collectionKind(k)) && b.integer < 0 {
 			err = errors.New("length bounds must be nonnegative")
 		}
 	}
@@ -95,7 +90,7 @@ func (c *ruleContext) bound(g *generator, r rule) (string, error) {
 	switch c.kind {
 	case "string":
 		left, guard = c.length, c.length+" >= 0 && "
-	case "slice", "array", "map":
+	case kindSlice, kindArray, kindMap:
 		// A length is never negative, so a zero bound decides some rules.
 		// staticcheck reports such a comparison in generated code.
 		switch {
@@ -121,7 +116,7 @@ func (c *ruleContext) equality(r rule) (string, error) {
 			return "", fmt.Errorf("%s needs a boolean value", r.name)
 		}
 		right = strconv.FormatBool(v)
-	case "int", "int64", "uint64", "time.Duration", "float64", "slice", "array", "map":
+	case "int", "int64", "uint64", "time.Duration", "float64", kindSlice, kindArray, kindMap:
 		b, err := parseBound(c.kind, c.basic, r.value)
 		if err != nil {
 			return "", err

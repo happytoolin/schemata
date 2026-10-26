@@ -17,9 +17,9 @@ func (c *ruleContext) unique(g *generator, r rule) (string, error) {
 		collection = p.X
 	}
 	switch {
-	case c.kind == "map" && r.value == "":
+	case c.kind == kindMap && r.value == "":
 		return mapUnique(collection.(*ast.MapType), c.expr)
-	case c.kind != "slice" && c.kind != "array":
+	case c.kind != kindSlice && c.kind != kindArray:
 		return c.uniqueSibling(g, r)
 	}
 	element, pointer := collection.(*ast.ArrayType).Elt, false
@@ -30,13 +30,13 @@ func (c *ruleContext) unique(g *generator, r rule) (string, error) {
 		return c.uniqueField(g, r, element, pointer)
 	}
 	values := c.expr
-	if c.kind == "array" {
+	if c.kind == kindArray {
 		values += "[:]"
 	}
 	ek := kind(element)
 	_, model := g.models[ek]
 	switch {
-	case ek == "any" && !pointer:
+	case ek == kindAny && !pointer:
 		return "velo.UniqueAny(" + values + ")", nil
 	case model && !g.comparable(element):
 		// go-playground panics when it hashes such an element.

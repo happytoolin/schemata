@@ -11,38 +11,38 @@ func omissionRule(name string) bool {
 
 // omissionCondition returns the condition that keeps the later rules active.
 // For a pointer, typ, kind, and expr describe the value that it points to.
-func (g *generator) omissionCondition(rule string, typ ast.Expr, kind, expr, pointer string) (string, error) {
+func (g *generator) omissionCondition(name string, typ ast.Expr, k, expr, pointer string) (string, error) {
 	if pointer != "" {
-		if rule != "omitzero" {
+		if name != "omitzero" {
 			return pointer + " != nil", nil
 		}
-		condition, err := g.omissionCondition(rule, typ, kind, expr, "")
+		condition, err := g.omissionCondition(name, typ, k, expr, "")
 		if err != nil || condition == "" {
 			return pointer + " != nil", err
 		}
 		return pointer + " != nil && " + condition, nil
 	}
 	// An array is never nil. go-playground skips it when every element is zero.
-	if kind == "array" && rule != "omitnil" {
+	if k == kindArray && name != "omitnil" {
 		return g.conditionalPresence(typ, expr, nil)
 	}
-	if kind == "slice" || kind == "map" {
-		if rule == "omitzero" {
+	if k == kindSlice || k == kindMap {
+		if name == "omitzero" {
 			return "len(" + expr + ") > 0", nil
 		}
 		return expr + " != nil", nil
 	}
-	if kind == "pointer" || kind == "any" {
-		if rule == "omitzero" {
+	if k == kindPointer || k == kindAny {
+		if name == "omitzero" {
 			return "", errors.New("omitzero is not supported on struct pointers")
 		}
 		return expr + " != nil", nil
 	}
-	if rule == "omitnil" {
+	if name == "omitnil" {
 		return "", nil
 	}
 	condition := ""
-	switch kind {
+	switch k {
 	case "string":
 		condition = expr + ` != ""`
 	case "bool":

@@ -16,7 +16,3 @@ func durationBound(text string) (string, error) {
 	}
 	return strconv.FormatInt(nanoseconds, 10), nil
 }
-
-func integerKind(kind string) bool {
-	return kind == "int" || kind == "int64" || kind == "uint64" || kind == "time.Duration"
-}

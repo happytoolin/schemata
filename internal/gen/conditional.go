@@ -164,9 +164,9 @@ func (g *generator) conditionalPresence(typ ast.Expr, expr string, stack []strin
 		return expr + " != 0", nil
 	case "time.Time":
 		return expr + " != (time.Time{})", nil
-	case "slice", "map", "pointer", "any":
+	case kindSlice, kindMap, kindPointer, kindAny:
 		return expr + " != nil", nil
-	case "array":
+	case kindArray:
 		// An array is present when any element is present. The loop also
 		// supports elements that Go cannot compare with ==.
 		index := fmt.Sprintf("veloIndex%d", g.serial)
@@ -235,10 +235,10 @@ func (g *generator) conditionalValue(typ ast.Expr, expr, text string) (string, e
 			return "", errors.New("conditional boolean value must be true or false")
 		}
 		literal = text
-	case "int", "int64", "time.Duration", "slice", "array", "map":
+	case "int", "int64", "time.Duration", kindSlice, kindArray, kindMap:
 		collection := collectionKind(kind(typ))
 		if collection && text == "nil" {
-			if kind(typ) == "array" {
+			if kind(typ) == kindArray {
 				return "", errors.New("an array is never nil")
 			}
 			return expr + " == nil", nil

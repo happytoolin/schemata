@@ -190,10 +190,6 @@ func (g *generator) loadPackage(path string) (*sourcePackage, error) {
 	return pkg, nil
 }
 
-func scalarKind(k string) bool {
-	return k == "string" || integerKind(k) || k == "float64" || k == "bool" || k == "time.Time"
-}
-
 // convertedTypes maps sized basic types to the type that checks compare.
 // The conversion keeps bounds outside the field range valid Go.
 var convertedTypes = map[string]string{

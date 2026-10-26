@@ -17,7 +17,7 @@ func (g *generator) mapTypes(t *ast.MapType, stack []string) error {
 }
 
 func (g *generator) mapValueType(t ast.Expr, stack []string) error {
-	if scalarKind(kind(t)) || kind(t) == "any" {
+	if scalarKind(kind(t)) || kind(t) == kindAny {
 		return nil
 	}
 	switch t := t.(type) {
@@ -62,7 +62,7 @@ func mapUnique(t *ast.MapType, expr string) (string, error) {
 	value, fn := t.Value, "UniqueMapValues"
 	if pointer, ok := value.(*ast.StarExpr); ok {
 		value, fn = pointer.X, "UniqueMapPointers"
-	} else if kind(value) == "any" {
+	} else if kind(value) == kindAny {
 		return "velo.UniqueMapAny(" + expr + ")", nil
 	}
 	if !scalarKind(kind(value)) || kind(value) == "time.Time" {
@@ -113,7 +113,7 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 	cache := fmt.Sprintf("veloPath%d", g.serial)
 	g.serial++
 	valueKind := kind(t.Value)
-	skipValue := keyOnly && (scalarKind(valueKind) || collectionKind(valueKind) || valueKind == "any") && !g.typeRulesInside(t.Value)
+	skipValue := keyOnly && (scalarKind(valueKind) || collectionKind(valueKind) || valueKind == kindAny) && !g.typeRulesInside(t.Value)
 	entries := g.mode != modeIsValid && !skipValue && g.smallMapValue(t.Value)
 	if g.mode == modeIsValid && !skipValue {
 		g.line("for %s, %s := range %s {", key, value, expr)
@@ -172,11 +172,11 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 func (g *generator) smallMapValue(t ast.Expr) bool {
 	units := func(t ast.Expr) int {
 		switch kind(t) {
-		case "int", "int64", "uint64", "float64", "bool", "time.Duration", "map", "pointer":
+		case "int", "int64", "uint64", "float64", "bool", "time.Duration", kindMap, kindPointer:
 			return 1
-		case "string", "any":
+		case "string", kindAny:
 			return 2
-		case "slice":
+		case kindSlice:
 			return 3
 		}
 		return 0

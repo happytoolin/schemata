@@ -97,31 +97,6 @@ func (g *generator) checked(t ast.Expr, stack []string) bool {
 	return false
 }
 
-func kind(t ast.Expr) string {
-	switch t := t.(type) {
-	case *ast.Ident:
-		return t.Name
-	case *ast.StarExpr:
-		return "pointer"
-	case *ast.ArrayType:
-		if t.Len == nil {
-			return "slice"
-		}
-		return "array"
-	case *ast.MapType:
-		return "map"
-	case *ast.InterfaceType:
-		if len(t.Methods.List) == 0 {
-			return "any"
-		}
-	case *ast.ChanType:
-		return "chan"
-	case *ast.FuncType:
-		return "func"
-	}
-	return "unsupported"
-}
-
 // owner is the struct that holds a checked value. Cross-field and
 // conditional rules read its other fields. stack holds the struct types on
 // the path to the value, so the walk stops at a recursive type.
@@ -171,7 +146,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 	if err != nil {
 		return err
 	}
-	if v.kind == "any" {
+	if v.kind == kindAny {
 		// Other rules depend on the dynamic type, which only reflection can
 		// read. go-playground also visits a struct inside the value.
 		for _, r := range rules {
@@ -195,7 +170,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 	if err != nil || state.done {
 		return err
 	}
-	if len(state.nestedGuards) > 0 && !v.scalar && v.kind != "any" {
+	if len(state.nestedGuards) > 0 && !v.scalar && v.kind != kindAny {
 		g.line("if %s {", strings.Join(state.nestedGuards, " && "))
 		state.guards++
 	}
@@ -215,12 +190,12 @@ func (g *generator) checkedValue(t ast.Expr, expr string) (checkedValue, error) 
 	v.scalar = scalarKind(v.kind)
 	v.basic = g.basicType(v.scalarType)
 	v.expr = g.converted(v.scalarType, v.expr)
-	if v.kind == "map" {
+	if v.kind == kindMap {
 		if err := g.mapTypes(v.walked.(*ast.MapType), nil); err != nil {
 			return v, err
 		}
 	}
-	if !v.scalar && v.kind != "slice" && v.kind != "array" && v.kind != "map" && v.kind != "pointer" && v.kind != "any" {
+	if !v.scalar && v.kind != kindSlice && v.kind != kindArray && v.kind != kindMap && v.kind != kindPointer && v.kind != kindAny {
 		if _, ok := g.models[v.kind]; !ok {
 			return v, fmt.Errorf("unsupported field type %s", v.kind)
 		}
@@ -230,10 +205,10 @@ func (g *generator) checkedValue(t ast.Expr, expr string) (checkedValue, error) 
 
 // splitDive splits rules at dive into the rules of a value and the rules of
 // its elements.
-func splitDive(rules []rule, kind string) (before, after []rule, dived bool, err error) {
+func splitDive(rules []rule, k string) (before, after []rule, dived bool, err error) {
 	for i, r := range rules {
 		if r.name == "dive" {
-			if r.value != "" || kind != "slice" && kind != "array" && kind != "map" {
+			if r.value != "" || !collectionKind(k) {
 				return nil, nil, false, errors.New("dive requires a slice, array, or map and no argument")
 			}
 			return rules[:i], rules[i+1:], true, nil
@@ -314,7 +289,7 @@ func (g *generator) emitRules(v checkedValue, checks *ruleContext, all, rules []
 			}
 			// go-playground checks only the first rule of a nil pointer. An
 			// earlier rule already checks it or skips it.
-			if v.kind == "pointer" && i == 0 {
+			if v.kind == kindPointer && i == 0 {
 				g.fail(v.expr+" == nil", path, r.issueRule())
 			}
 			structRules, err := g.structRules(name)
@@ -325,7 +300,7 @@ func (g *generator) emitRules(v checkedValue, checks *ruleContext, all, rules []
 				g.line("if %s {", strings.Join(s.nestedGuards, " && "))
 				s.guards++
 			}
-			if v.kind == "pointer" && !s.pointerGuarded {
+			if v.kind == kindPointer && !s.pointerGuarded {
 				g.line("if %s != nil {", v.expr)
 				s.guards++
 			}
@@ -346,7 +321,7 @@ func (g *generator) emitRules(v checkedValue, checks *ruleContext, all, rules []
 				s.guards++
 			}
 			// Every omission condition of a pointer tests it for nil.
-			s.pointerGuarded = s.pointerGuarded || v.pointer != "" || v.kind == "pointer"
+			s.pointerGuarded = s.pointerGuarded || v.pointer != "" || v.kind == kindPointer
 			continue
 		}
 		condition, err := checks.condition(g, r)
@@ -361,7 +336,7 @@ func (g *generator) emitRules(v checkedValue, checks *ruleContext, all, rules []
 		}
 
 		_, isStruct := g.models[v.kind]
-		if r.name == "func" && (isStruct || v.kind == "pointer") {
+		if r.name == "func" && (isStruct || v.kind == kindPointer) {
 			// A failed function also skips the fields of a struct value or
 			// pointer, as a failed registered rule does in go-playground.
 			// The result is kept, so the function runs once.
@@ -370,7 +345,7 @@ func (g *generator) emitRules(v checkedValue, checks *ruleContext, all, rules []
 			g.line("%s := %s", result, condition)
 			condition = result
 		}
-		if r.name == "isdefault" || (r.name == "required" || r.name == "func") && isStruct || r.name == "func" && v.kind == "pointer" {
+		if r.name == "isdefault" || (r.name == "required" || r.name == "func") && isStruct || r.name == "func" && v.kind == kindPointer {
 			s.nestedGuards = append(s.nestedGuards, condition)
 		}
 		failure := negate(condition)
@@ -435,7 +410,7 @@ func (g *generator) walkInside(v checkedValue, path pointerPath, after []rule, d
 	case *ast.MapType:
 		return g.walkMap(t, v.expr, path, after, dived, o)
 	case *ast.Ident:
-		if !v.scalar && v.kind != "any" {
+		if !v.scalar && v.kind != kindAny {
 			return g.walkStruct(t.Name, v.expr, false, path, o.stack)
 		}
 	}
