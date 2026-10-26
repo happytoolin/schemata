@@ -23,7 +23,7 @@ The four validation methods use the same acceptance rules. Diagnostics follow fi
 | Function or method | Result |
 |---|---|
 | `velo.Compile(schemaJSON []byte) (*velo.Schema, error)` | Compiles a supported schema, or returns a compile error. |
-| `velo.CompileOptions{...}.Compile(schemaJSON []byte) (*velo.Schema, error)` | Compiles with options: `AssertFormat` checks `format` values, `AssertContent` checks the content keywords, `Loader` returns the remote documents that references and `$schema` name, `IgnoreUnknown` ignores unknown keywords and format names, and `DefaultDialect` sets the draft of a document without `$schema`. See [JSON Schema](json-schema.md) and [Earlier JSON Schema drafts](json-schema-drafts.md). |
+| `velo.CompileOptions{...}.Compile(schemaJSON []byte) (*velo.Schema, error)` | Compiles with options: `AssertFormat` checks `format` values, `AssertContent` checks the content keywords, `Loader` returns the remote documents that references and `$schema` name, `IgnoreUnknown` ignores unknown keywords and format names, `DefaultDialect` sets the draft of a document without `$schema`, and `PreviewV1` accepts the unreleased v1 dialect. See [JSON Schema](json-schema.md) and [Other JSON Schema drafts](json-schema-drafts.md). |
 | `(*Schema).CheckJSON(body []byte) bool` | `true` when the body is valid JSON and satisfies the schema. |
 | `(*Schema).ValidateJSON(body []byte) error` | The first `velo.Issue`, or `nil` on success. |
 | `(*Schema).ValidateAllJSON(body []byte) []velo.Issue` | All issues, or an empty slice on success. |

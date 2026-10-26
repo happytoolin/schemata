@@ -110,7 +110,8 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 	// $schema sets the draft and the vocabularies of the document, so it is
 	// read first.
 	if value, ok := fields["$schema"]; ok {
-		if err := c.readDialect(value, raw, path); err != nil {
+		_, resource := fields["$id"]
+		if err := c.readDialect(value, raw, path, resource); err != nil {
 			return nil, err
 		}
 	}
@@ -155,7 +156,13 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 		// The dialect can leave out the vocabulary of a keyword. The keyword
 		// is then unknown, and the specification says to ignore it.
 		vocab, known := c.draft.keywords[key]
-		if !known && !c.ignore {
+		// In v1, a keyword that starts with "x-" is an annotation, and the
+		// specification reserves each keyword that starts with "$".
+		if !known && c.draft == draftV1 && strings.HasPrefix(key, "x-") {
+			c.detach(keywordPath, value, depth)
+			continue
+		}
+		if !known && (!c.ignore || c.draft == draftV1 && strings.HasPrefix(key, "$")) {
 			return invalid("unsupported keyword")
 		}
 		if !known || vocab&c.vocab == 0 || schemaValueKeywords[key] {
@@ -180,6 +187,17 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			if key == "$recursiveRef" && ref != "#" {
 				return invalid(`expected "#"`)
 			}
+			// In v1, $dynamicRef holds the name of a $dynamicAnchor, not a
+			// URI. The test suite writes the name after "#".
+			if key == "$dynamicRef" && c.draft == draftV1 {
+				name := strings.TrimPrefix(ref, "#")
+				if !anchorName(name, c.draft.version) {
+					return invalid("expected an anchor name")
+				}
+				c.dynamicRefs[path] = schemaRef{text: ref, resource: c.base.String(), fragment: name, named: true}
+				hasRef = true
+				break
+			}
 			target, err := c.resolveURI(ref)
 			if err != nil {
 				return invalid(err.Error())
@@ -190,7 +208,11 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			if key != "$ref" {
 				refs = c.dynamicRefs
 			}
-			refs[path] = schemaRef{text: ref, resource: target.String(), fragment: fragment, recursive: key == "$recursiveRef"}
+			resource := target.String()
+			if resource == draftV1.uri {
+				resource = metaV1
+			}
+			refs[path] = schemaRef{text: ref, resource: resource, fragment: fragment, recursive: key == "$recursiveRef"}
 			hasRef = true
 		case "$recursiveAnchor":
 			if value.Kind() != 't' && value.Kind() != 'f' {
@@ -223,6 +245,19 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			var name string
 			if value.Kind() != '"' || json.Unmarshal(value, &name) != nil {
 				return invalid("expected a string")
+			}
+			// In v1, a $dynamicAnchor is not a fragment, so only a
+			// $dynamicRef finds it.
+			if key == "$dynamicAnchor" && c.draft == draftV1 {
+				if !anchorName(name, c.draft.version) {
+					return invalid("expected a name that starts with a letter or underscore")
+				}
+				uri := c.base.String() + "#" + name
+				if _, ok := c.dynamic[uri]; ok {
+					return invalid("duplicate dynamic anchor in the same resource")
+				}
+				c.dynamic[uri] = path
+				break
 			}
 			uri, err := c.anchor(name, path, keywordPath)
 			if err != nil {
@@ -654,6 +689,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 				b.kind = containsKind
 				n.minContain = n.minContain || b.lower
 				n.maxContain = n.maxContain || !b.lower
+				n.oneContains = c.draft == draftV1
 			}
 			if b.kind != numberType && (b.value.neg || !b.value.integer() || c.draft.version < 6 && !wholeInteger(string(value))) {
 				return invalid("expected a nonnegative integer")

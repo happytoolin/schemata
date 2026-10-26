@@ -2,6 +2,7 @@ package velo
 
 import (
 	"encoding/json/jsontext"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -418,10 +419,7 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 		}
 		n.checkBounds(r, "", bit, parseDecimal(strconv.Itoa(count)))
 		if n.contains != nil && !r.full() {
-			if matches == 0 && !n.minContain {
-				r.add("", "contains")
-			}
-			n.checkBounds(r, "", containsKind, parseDecimal(strconv.Itoa(matches)))
+			n.checkContains(r, "", matches)
 		}
 		if n.unique && !r.full() {
 			unique, err := uniqueItems(raw)
@@ -539,18 +537,34 @@ func (n *schemaNode) walkMember(d *jsontext.Decoder, r *jsonResult, name string,
 
 func (n *schemaNode) checkBounds(r *jsonResult, path string, kind uint8, value decimal) {
 	for _, b := range n.bounds {
-		if b.kind != kind || r.full() {
-			continue
-		}
-		if b.multiple {
-			if !value.multipleOf(b.value) {
-				r.add(path, b.rule)
-			}
-			continue
-		}
-		c := value.compare(b.value)
-		if b.lower && c < 0 || !b.lower && c > 0 || b.exclusive && c == 0 {
+		if b.kind == kind && !r.full() && b.fails(value) {
 			r.add(path, b.rule)
 		}
+	}
+}
+
+// fails reports whether value breaks b.
+func (b schemaBound) fails(value decimal) bool {
+	if b.multiple {
+		return !value.multipleOf(b.value)
+	}
+	c := value.compare(b.value)
+	return b.lower && c < 0 || !b.lower && c > 0 || b.exclusive && c == 0
+}
+
+// checkContains checks matches, the number of items that satisfy contains.
+// Without minContains, the minimum is 1.
+func (n *schemaNode) checkContains(r *jsonResult, path string, matches int) {
+	count := parseDecimal(strconv.Itoa(matches))
+	switch {
+	case matches == 0 && !n.minContain:
+		r.add(path, "contains")
+	case n.oneContains:
+		// In v1, minContains and maxContains change the contains result.
+		if slices.ContainsFunc(n.bounds, func(b schemaBound) bool { return b.kind == containsKind && b.fails(count) }) {
+			r.add(path, "contains")
+		}
+	default:
+		n.checkBounds(r, path, containsKind, count)
 	}
 }

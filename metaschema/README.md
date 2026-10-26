@@ -54,6 +54,14 @@ An unmodified copy of the draft 3 meta-schema from the `draft-03` branch of [jso
 |---|---|
 | `draft-03/schema.json` | `http://json-schema.org/draft-03/schema` |
 
+## v1
+
+An unmodified copy of `specs/meta/meta.schema.json` from [json-schema-spec](https://github.com/json-schema-org/json-schema-spec/tree/ce9738c9064662ec791fcb13f56b5cab5b3bc450/specs/meta), commit `ce9738c9064662ec791fcb13f56b5cab5b3bc450`. The last change to the file is commit `279b1f3`. v1 is not released, so the file can still change. Velo serves the file at two URIs, because `https://json-schema.org/v1` identifies the latest release of v1.
+
+| File | URI |
+|---|---|
+| `v1/schema.json` | `https://json-schema.org/v1/2026` and `https://json-schema.org/v1` |
+
 ## License
 
 The repository README at the 2020-12 tag says that the material is licensed under the AFL or the BSD license. [LICENSE](LICENSE) is the license file of the same repository at commit `51326f80900357fe3069beb4f5f575db24c1b9a7`, the first commit that has one. It holds the BSD 3-Clause license and the Academic Free License 3.0. The files of the earlier drafts come from the same repository.

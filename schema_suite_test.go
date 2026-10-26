@@ -61,6 +61,23 @@ func draftSuites(name, dialect string) []suiteRun {
 	}
 }
 
+// v1Suites returns the required, optional, and format runs of the v1 files,
+// with CompileOptions.PreviewV1. v1 asserts format, so its format files are
+// required files, in the format directory. Velo leaves out
+// optional/format-annotation.json, which expects format as an annotation.
+func v1Suites() []suiteRun {
+	dir := suiteDir + "/v1"
+	required := CompileOptions{DefaultDialect: draftV1.uri, PreviewV1: true, Loader: suiteLoader}
+	// v1 refuses unknown keywords, so the optional run has no IgnoreUnknown.
+	optional := required
+	optional.AssertContent = true
+	return []suiteRun{
+		{dir + "/*.json", dir + "/unsupported.json", suiteDraftDoc, "| v1 file | Tests | Passed | Rejected |", required.Compile},
+		{dir + "/optional/*.json", dir + "/optional/unsupported.json", suiteDraftDoc, "| v1 optional file | Tests | Passed | Rejected |", optional.Compile},
+		{dir + "/format/*.json", dir + "/format-unsupported.json", suiteDraftDoc, "| v1 format file | Tests | Passed | Rejected |", required.Compile},
+	}
+}
+
 // suiteLoader reads the remote documents of the suite from the remotes
 // directory. The suite serves them at http://localhost:1234/.
 func suiteLoader(uri string) ([]byte, error) {
@@ -106,6 +123,13 @@ func TestJSONSchemaDraftSuites(t *testing.T) {
 		for _, run := range draftSuites(draft.name, draft.dialect) {
 			t.Run(strings.TrimPrefix(run.files, suiteDir+"/"), run.run)
 		}
+	}
+}
+
+// TestJSONSchemaV1Suite runs the v1 files in the same way.
+func TestJSONSchemaV1Suite(t *testing.T) {
+	for _, run := range v1Suites() {
+		t.Run(strings.TrimPrefix(run.files, suiteDir+"/"), run.run)
 	}
 }
 

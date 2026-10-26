@@ -24,14 +24,18 @@ type schemaRef struct {
 
 	// recursive marks a $recursiveRef in c.dynamicRefs.
 	recursive bool
+	// named marks a v1 $dynamicRef in c.dynamicRefs. Fragment is the name of
+	// a $dynamicAnchor, and resource is the base URI. It has no initial target.
+	named bool
 }
 
 // schemaDocuments loads each remote document at most once in one Compile call.
 type schemaDocuments struct {
-	load    func(uri string) ([]byte, error) // CompileOptions.Loader.
-	dialect *schemaDraft                     // CompileOptions.DefaultDialect.
-	done    map[string]schemaDocument        // By absolute URI.
-	metas   map[string]schemaMeta            // Custom meta-schemas by URI.
+	load      func(uri string) ([]byte, error) // CompileOptions.Loader.
+	dialect   *schemaDraft                     // CompileOptions.DefaultDialect.
+	previewV1 bool                             // CompileOptions.PreviewV1.
+	done      map[string]schemaDocument        // By absolute URI.
+	metas     map[string]schemaMeta            // Custom meta-schemas by URI.
 }
 
 type schemaDocument struct {
@@ -179,10 +183,14 @@ func pointerValue(raw jsontext.Value, pointer jsontext.Pointer) (jsontext.Value,
 	return raw, true
 }
 
-// resolveURI resolves ref against the current base URI.
+// resolveURI resolves ref against the current base URI. v1 uses IRIs, and
+// the result then has the URI form of each non-ASCII character.
 func (c *schemaCompiler) resolveURI(ref string) (*url.URL, error) {
 	u, err := url.Parse(ref)
-	if err != nil || !uriReference(ref) {
+	if _, ok := uriText(ref, c.draft == draftV1); err != nil || !ok {
+		if c.draft == draftV1 {
+			return nil, errors.New("expected an IRI reference")
+		}
 		return nil, errors.New("expected a URI reference")
 	}
 	// RFC 3986 does not define a relative path against a base such as a URN.
@@ -200,8 +208,11 @@ func (c *schemaCompiler) identify(value jsontext.Value, path string) (*url.URL, 
 	if value.Kind() != '"' || json.Unmarshal(value, &id) != nil {
 		return nil, fmt.Errorf("schema %s/%s: expected a string", path, key)
 	}
-	// An empty fragment is allowed. Dropping it makes the URI match references.
-	id = strings.TrimSuffix(id, "#")
+	// Before v1, an empty fragment is allowed. Dropping it makes the URI match
+	// references.
+	if c.draft != draftV1 {
+		id = strings.TrimSuffix(id, "#")
+	}
 	if c.draft.version < 2019 {
 		if name, ok := strings.CutPrefix(id, "#"); ok {
 			_, err := c.anchor(name, path, path+"/"+key)
@@ -339,15 +350,26 @@ func uriChars(s, extra string, wide func(rune) bool) bool {
 }
 
 // anchorName reports whether name is a valid $anchor value. Before 2020-12, a
-// name starts with a letter, and later characters can also be colons.
+// name starts with a letter, and later characters can also be colons. In v1, a
+// name is an XML NCName, so it can also have non-ASCII letters.
 func anchorName(name string, version int) bool {
 	old := version < 2020
 	for i, r := range name {
+		if version > 2020 && r >= utf8.RuneSelf && (ncNameStart(r) || i > 0 && (r == 0xB7 || 0x300 <= r && r <= 0x36F || 0x203F <= r && r <= 0x2040)) {
+			continue
+		}
 		if !('a' <= r && r <= 'z' || 'A' <= r && r <= 'Z' || r == '_' && (i > 0 || !old) || i > 0 && (r == '-' || r == '.' || '0' <= r && r <= '9' || r == ':' && old)) {
 			return false
 		}
 	}
-	return name != ""
+	return name != "" && utf8.ValidString(name)
+}
+
+// ncNameStart reports whether the non-ASCII r can start an XML NCName.
+func ncNameStart(r rune) bool {
+	return 0xC0 <= r && r <= 0xD6 || 0xD8 <= r && r <= 0xF6 || 0xF8 <= r && r <= 0x2FF || 0x370 <= r && r <= 0x37D ||
+		0x37F <= r && r <= 0x1FFF || 0x200C <= r && r <= 0x200D || 0x2070 <= r && r <= 0x218F || 0x2C00 <= r && r <= 0x2FEF ||
+		0x3001 <= r && r <= 0xD7FF || 0xF900 <= r && r <= 0xFDCF || 0xFDF0 <= r && r <= 0xFFFD || 0x10000 <= r && r <= 0xEFFFF
 }
 
 // loadRemote compiles the remote document of each reference to a URI that no
@@ -414,6 +436,9 @@ func (c *schemaCompiler) resolve() error {
 	}{{"$ref", c.refs}, {"$dynamicRef", c.dynamicRefs}} {
 		for _, path := range slices.Sorted(maps.Keys(refs.refs)) {
 			ref := refs.refs[path]
+			if ref.named {
+				continue
+			}
 			where := path + "/" + refs.keyword
 			if ref.recursive {
 				where = path + "/$recursiveRef"

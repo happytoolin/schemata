@@ -70,6 +70,7 @@ type schemaNode struct {
 	oldContains bool // contains evaluates no items for unevaluatedItems, as before 2020-12.
 	minContain  bool // minContains is present; otherwise the minimum is 1.
 	maxContain  bool // maxContains is present.
+	oneContains bool // v1: a minContains or maxContains failure reports contains.
 	unique      bool // uniqueItems is true.
 }
 
@@ -108,7 +109,8 @@ type schemaBound struct {
 }
 
 // Compile prepares a JSON Schema document. Its $schema selects the draft:
-// 2020-12, 2019-09, 7, 6, 4, or 3. A document without $schema uses 2020-12.
+// 2020-12, 2019-09, 7, 6, 4, or 3. CompileOptions.PreviewV1 also accepts v1. A
+// document without $schema uses 2020-12.
 // Unknown keywords and invalid keyword values return an error. See
 // docs/json-schema.md. The result retains no schemaJSON bytes owned by the
 // caller.
@@ -124,7 +126,7 @@ type CompileOptions struct {
 	// vocabulary. Velo checks each format that the specification of the
 	// draft defines. The draft 3 formats style and phone have no exact
 	// grammar, so they cause a compile error, unless IgnoreUnknown is true.
-	// See docs/json-schema.md.
+	// In v1, format is always an assertion. See docs/json-schema.md.
 	AssertFormat bool
 
 	// AssertContent makes Velo check the content keywords. By default, they
@@ -167,6 +169,13 @@ type CompileOptions struct {
 	// Test Suite needs this option for drafts that define no default. See
 	// docs/json-schema-drafts.md.
 	DefaultDialect string
+
+	// PreviewV1 accepts the v1 dialect, https://json-schema.org/v1. The v1
+	// specification is not released, so its rules can still change, and
+	// Velo can then change its v1 results without notice. Without this
+	// option, the v1 dialect causes a compile error. See
+	// docs/json-schema-drafts.md.
+	PreviewV1 bool
 }
 
 // Compile prepares schemaJSON as the package function Compile does, with the
@@ -178,8 +187,11 @@ func (o CompileOptions) Compile(schemaJSON []byte) (*Schema, error) {
 		if dialect = schemaDrafts[uri]; err != nil || dialect == nil {
 			return nil, fmt.Errorf("schema: CompileOptions.DefaultDialect %q is not a supported dialect", o.DefaultDialect)
 		}
+		if dialect == draftV1 && !o.PreviewV1 {
+			return nil, fmt.Errorf("schema: CompileOptions.DefaultDialect %q: %w", o.DefaultDialect, errPreviewV1)
+		}
 	}
-	c := newSchemaCompiler(&schemaDocuments{load: o.Loader, dialect: dialect, done: map[string]schemaDocument{}, metas: map[string]schemaMeta{}}, schemaBase)
+	c := newSchemaCompiler(&schemaDocuments{load: o.Loader, dialect: dialect, previewV1: o.PreviewV1, done: map[string]schemaDocument{}, metas: map[string]schemaMeta{}}, schemaBase)
 	c.assertFormat = o.AssertFormat
 	c.assertContent = o.AssertContent
 	c.ignore = o.IgnoreUnknown

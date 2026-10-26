@@ -6,7 +6,7 @@ import "maps"
 // names. Each draft compiles to the same schema nodes.
 type schemaDraft struct {
 	uri          string                       // Meta-schema URI, without the empty fragment.
-	version      int                          // 3, 4, 6, 7, 2019, or 2020, for comparisons.
+	version      int                          // 3, 4, 6, 7, 2019, 2020, or 2026 for v1, for comparisons.
 	keywords     map[string]schemaVocab       // Vocabularies of each keyword.
 	vocabularies map[string]schemaVocab       // Vocabularies by URI. Nil before 2019-09.
 	vocab        schemaVocab                  // Vocabularies of the meta-schema.
@@ -119,6 +119,25 @@ var draft3 = &schemaDraft{
 	},
 }
 
+// draftV1 is the unreleased v1 dialect, a preview behind
+// CompileOptions.PreviewV1. It has the 2020-12 keywords, except $vocabulary,
+// definitions, and dependencies. It has no vocabularies, and format is an
+// assertion. Its date-time allows RFC 9557 suffixes, and its time allows no
+// leap second. A keyword that starts with "x-" is an annotation. Its version is
+// 2026, the year of its first release.
+var draftV1 = &schemaDraft{
+	uri:      "https://json-schema.org/v1",
+	version:  2026,
+	keywords: keywordsWith(schemaKeywords, []string{"$vocabulary", "definitions", "dependencies"}, nil),
+	vocab:    vocabDefault | vocabFormatAssertion,
+	formats:  schemaFormats,
+	checks:   map[string]func(string) bool{"date-time": formatDateTimeExt, "time": formatTimeV1},
+}
+
+// metaV1 is the URI of the v1 meta-schema. The dialect URI of v1 names the
+// latest release of version 1, so a reference to it targets this URI.
+const metaV1 = "https://json-schema.org/v1/2026"
+
 // idKeyword returns the keyword that sets the base URI.
 func (d *schemaDraft) idKeyword() string {
 	if d.version < 6 {
@@ -135,6 +154,7 @@ var schemaDrafts = map[string]*schemaDraft{
 	draft6.uri: draft6, "https://json-schema.org/draft-06/schema": draft6,
 	draft4.uri: draft4, "https://json-schema.org/draft-04/schema": draft4,
 	draft3.uri: draft3, "https://json-schema.org/draft-03/schema": draft3,
+	draftV1.uri: draftV1, metaV1: draftV1,
 }
 
 // unsupportedDialects has the meta-schema URIs of the drafts that Velo does not

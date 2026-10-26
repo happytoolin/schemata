@@ -85,12 +85,12 @@ var schemaKeywords = map[string]schemaVocab{
 // meta-schemas and of their vocabulary meta-schemas, and of the meta-schemas of
 // earlier drafts. See metaschema/README.md.
 //
-//go:embed metaschema/schema.json metaschema/meta/*.json metaschema/2019-09/schema.json metaschema/2019-09/meta/*.json metaschema/draft-*/schema.json
+//go:embed metaschema/schema.json metaschema/meta/*.json metaschema/2019-09/schema.json metaschema/2019-09/meta/*.json metaschema/draft-*/schema.json metaschema/v1/schema.json
 var metaSchemaFiles embed.FS
 
-// oldMetaSchemas has the file of each meta-schema of a draft before 2019-09, by
-// its URI.
-var oldMetaSchemas = map[string]string{
+// metaSchemaPaths has the file of each meta-schema with one file, by its URI.
+var metaSchemaPaths = map[string]string{
+	metaV1:                                   "metaschema/v1/schema.json",
 	"http://json-schema.org/draft-07/schema": "metaschema/draft-07/schema.json",
 	"http://json-schema.org/draft-06/schema": "metaschema/draft-06/schema.json",
 	"http://json-schema.org/draft-04/schema": "metaschema/draft-04/schema.json",
@@ -99,7 +99,7 @@ var oldMetaSchemas = map[string]string{
 
 // metaSchemaFile returns the embedded document at uri, if Velo has one.
 func metaSchemaFile(uri string) ([]byte, bool) {
-	if file, ok := oldMetaSchemas[uri]; ok {
+	if file, ok := metaSchemaPaths[uri]; ok {
 		raw, err := metaSchemaFiles.ReadFile(file)
 		return raw, err == nil
 	}
@@ -125,9 +125,13 @@ type schemaMeta struct {
 	err    error
 }
 
+// errPreviewV1 marks the v1 dialect without CompileOptions.PreviewV1.
+var errPreviewV1 = errors.New("the v1 dialect is a preview and needs CompileOptions.PreviewV1")
+
 // readDialect reads $schema at the root of a document, sets the vocabularies of
-// the document, and checks raw against a custom meta-schema.
-func (c *schemaCompiler) readDialect(value jsontext.Value, raw []byte, path string) error {
+// the document, and checks raw against a custom meta-schema. Resource reports
+// whether the schema at path has $id.
+func (c *schemaCompiler) readDialect(value jsontext.Value, raw []byte, path string, resource bool) error {
 	uri, err := dialectURI(value)
 	if err != nil {
 		return fmt.Errorf("schema %s/$schema: %v", path, err)
@@ -136,12 +140,19 @@ func (c *schemaCompiler) readDialect(value jsontext.Value, raw []byte, path stri
 	if draft != nil {
 		uri = draft.uri
 	}
+	if draft == draftV1 && !c.documents.previewV1 {
+		return fmt.Errorf("schema %s/$schema: %w", path, errPreviewV1)
+	}
 	if path != c.document {
 		// An embedded resource or subschema uses the dialect of its document.
 		// The specification allows another dialect in an embedded resource, but
 		// one meta-schema then checks the whole document.
 		if uri != c.dialect {
 			return fmt.Errorf("schema %s/$schema: an embedded schema must use the dialect of its document, %q", path, c.dialect)
+		}
+		// v1 requires this rule of the earlier drafts.
+		if c.draft == draftV1 && !resource {
+			return fmt.Errorf("schema %s/$schema: expected only at the root of a resource", path)
 		}
 		return nil
 	}
@@ -171,10 +182,12 @@ func dialectURI(value jsontext.Value) (string, error) {
 	return dialectText(uri)
 }
 
-// dialectText checks a dialect URI and drops an empty fragment.
+// dialectText checks a dialect URI and drops an empty fragment. v1 allows no
+// fragment, also no empty one.
 func dialectText(uri string) (string, error) {
+	text := uri
 	uri = strings.TrimSuffix(uri, "#")
-	if scheme, ok := uriText(uri, false); !ok || !scheme || strings.Contains(uri, "#") {
+	if scheme, ok := uriText(uri, false); !ok || !scheme || strings.Contains(uri, "#") || uri != text && schemaDrafts[uri] == draftV1 {
 		return "", errors.New("expected an absolute URI without a fragment")
 	}
 	if unsupportedDialects[uri] {
@@ -221,6 +234,9 @@ func (c *schemaCompiler) loadMeta(uri string) schemaMeta {
 		}
 		if draft = schemaDrafts[dialect]; draft == nil {
 			return fail(errors.New("a meta-schema must use a standard dialect"))
+		}
+		if draft == draftV1 && !c.documents.previewV1 {
+			return fail(errPreviewV1)
 		}
 	}
 	// The meta-schema compiles with format as an annotation.

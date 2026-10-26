@@ -22,7 +22,10 @@ const maxDynamicSchemas = 1 << 16
 // the walk does not track a scope.
 //
 // A 2019-09 $recursiveRef works in the same way, with $recursiveAnchor true as
-// a $dynamicAnchor with the empty name at the root of its resource.
+// a $dynamicAnchor with the empty name at the root of its resource. A v1
+// $dynamicRef has no initial target and always rebinds. When no resource of
+// its dynamic scope has the $dynamicAnchor, the reference cannot resolve, and
+// bindDynamic returns an error.
 func (c *schemaCompiler) bindDynamic(root *schemaNode) (*schemaNode, error) {
 	paths := slices.Sorted(maps.Keys(c.dynamicRefs))
 	index := map[string]int{}
@@ -41,6 +44,7 @@ func (c *schemaCompiler) bindDynamic(root *schemaNode) (*schemaNode, error) {
 		rebind:   map[*schemaNode]int{},
 		copies:   map[dynamicKey]*schemaNode{},
 		ids:      map[*schemaNode]int{},
+		named:    map[*schemaNode]bool{},
 	}
 	for i, name := range b.names {
 		index[name] = i
@@ -48,6 +52,9 @@ func (c *schemaCompiler) bindDynamic(root *schemaNode) (*schemaNode, error) {
 	for _, path := range paths {
 		if ref := c.dynamicRefs[path]; c.rebinds(ref) {
 			b.rebind[c.nodes[path]] = index[ref.fragment]
+			if ref.named {
+				b.named[c.nodes[path]] = true
+			}
 		}
 	}
 	for uri, path := range c.dynamic {
@@ -69,6 +76,9 @@ func (c *schemaCompiler) bindDynamic(root *schemaNode) (*schemaNode, error) {
 	for path, n := range c.nodes {
 		pathOf[n] = path
 	}
+	if b.missing != nil {
+		return nil, fmt.Errorf("schema %s/$dynamicRef: no $dynamicAnchor %q in the dynamic scope", pathOf[b.missing], b.names[b.rebind[b.missing]])
+	}
 	copyPaths := make([]string, len(b.origin))
 	for i, n := range b.origin {
 		copyPaths[i] = pathOf[n]
@@ -81,6 +91,9 @@ func (c *schemaCompiler) bindDynamic(root *schemaNode) (*schemaNode, error) {
 // $recursiveRef has $recursiveAnchor true. The anchor of $recursiveAnchor has
 // the empty name, which no $dynamicAnchor can have.
 func (c *schemaCompiler) rebinds(ref schemaRef) bool {
+	if ref.named {
+		return true
+	}
 	_, ok := c.dynamic[ref.resource+"#"+ref.fragment]
 	return ok && (ref.recursive || ref.fragment != "" && !strings.HasPrefix(ref.fragment, "/"))
 }
@@ -91,9 +104,11 @@ type dynamicBinder struct {
 	resource map[*schemaNode]string   // Resource URI of each schema.
 	rebind   map[*schemaNode]int      // Name index of each $dynamicRef that can rebind.
 	copies   map[dynamicKey]*schemaNode
-	ids      map[*schemaNode]int // Small numbers for scope keys.
-	made     []*schemaNode       // Copies in creation order.
-	origin   []*schemaNode       // The source of each copy.
+	ids      map[*schemaNode]int  // Small numbers for scope keys.
+	made     []*schemaNode        // Copies in creation order.
+	origin   []*schemaNode        // The source of each copy.
+	named    map[*schemaNode]bool // Each v1 $dynamicRef.
+	missing  *schemaNode          // The first v1 $dynamicRef without a target.
 }
 
 type dynamicKey struct {
@@ -127,6 +142,8 @@ func (b *dynamicBinder) bind(n *schemaNode, scope []*schemaNode) *schemaNode {
 	b.origin = append(b.origin, n)
 	if i, ok := b.rebind[n]; ok && scope[i] != nil {
 		m.ref = scope[i]
+	} else if ok && b.named[n] && b.missing == nil {
+		b.missing = n
 	}
 	for _, child := range []**schemaNode{&m.ref, &m.not, &m.disallow, &m.names, &m.ifNode, &m.thenNode, &m.elseNode, &m.additional, &m.unevalObj, &m.unevalArr, &m.items, &m.contains, &m.content} {
 		*child = b.bind(*child, scope)
