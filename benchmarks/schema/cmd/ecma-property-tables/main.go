@@ -1,7 +1,7 @@
-//go:generate go run . -output ../../../../schema_ecmaregex_tables.go
+//go:generate go run . -output ../../../../internal/ecmaregex/tables.go
 
-// Command ecma-property-tables writes schema_ecmaregex_tables.go of the Velo
-// runtime. It reads the Unicode property names that ECMA-262 regular
+// Command ecma-property-tables writes internal/ecmaregex/tables.go of the
+// Velo runtime. It reads the Unicode property names that ECMA-262 regular
 // expressions accept from the files in testdata: the General_Category and
 // Script values of PropertyValueAliases.txt, and the property name tables of
 // ECMA-262 2025. It also writes the code points of each binary property from
@@ -97,7 +97,7 @@ func generate(dir string) ([]byte, error) {
 // PropertyValueAliases.txt, the binary property files, ScriptExtensions.txt,
 // and the property tables of ECMA-262 2025. DO NOT EDIT.
 
-package velo
+package ecmaregex
 
 // ecmaUnicodeVersion is the Unicode version of the property value names and
 // code point tables. The code point tables hold %d bytes.

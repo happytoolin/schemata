@@ -1,6 +1,6 @@
 # Property name sources
 
-Unmodified source files for `schema_ecmaregex_tables.go`:
+Unmodified source files for `internal/ecmaregex/tables.go`:
 
 - `PropertyValueAliases.txt`: [Unicode 17.0.0](https://www.unicode.org/Public/17.0.0/ucd/PropertyValueAliases.txt), the Unicode version of the Go 1.27 `unicode` package. The [Unicode License v3](https://www.unicode.org/license.txt) applies.
 - `PropList.txt`, `DerivedCoreProperties.txt`, `DerivedBinaryProperties.txt`, `DerivedNormalizationProps.txt`, and `ScriptExtensions.txt`: the binary properties and the Script_Extensions values of [Unicode 17.0.0](https://www.unicode.org/Public/17.0.0/ucd/). The [Unicode License v3](https://www.unicode.org/license.txt) applies.

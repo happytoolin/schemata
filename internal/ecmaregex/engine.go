@@ -1,4 +1,4 @@
-package velo
+package ecmaregex
 
 import (
 	"errors"
@@ -28,22 +28,31 @@ const ecmaMemoryLimit = 8 << 20
 // by about 72 KiB at most.
 const ecmaCheckSteps = 1 << 10
 
-// ecmaPattern is a compiled pattern: a Go regexp when RE2 can express the
+// Pattern is a compiled pattern: a Go regexp when RE2 can express the
 // pattern, and a backtracking program otherwise. The zero value has no
 // pattern.
-type ecmaPattern struct {
-	re   *regexp.Regexp
-	prog *ecmaProg
+type Pattern struct {
+	source string
+	re     *regexp.Regexp
+	prog   *ecmaProg
 }
 
-// match reports whether s contains a match. Limited reports that the step or
-// memory limit stopped the match, and then matched is false.
-func (p *ecmaPattern) match(s string) (matched, limited bool) {
+// Match reports whether s contains a match. Limited reports that the step or
+// memory limit stopped the match, and then matched is false. Only a pattern
+// that RE2 cannot express can reach a limit.
+func (p *Pattern) Match(s string) (matched, limited bool) {
 	if p.re != nil {
 		return p.re.MatchString(s), false
 	}
 	return p.prog.match(s, ecmaStepLimit)
 }
+
+// Source returns the text of the pattern.
+func (p *Pattern) Source() string { return p.source }
+
+// Backtracking reports whether the pattern runs on the backtracking engine,
+// because RE2 cannot express it.
+func (p *Pattern) Backtracking() bool { return p.prog != nil }
 
 // compileECMAProgram compiles a pattern to a backtracking program, which runs
 // each construct of ECMA-262 2025 with the u flag. It parses the pattern again

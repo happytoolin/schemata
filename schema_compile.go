@@ -10,6 +10,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/happytoolin/velo/internal/ecmaregex"
 )
 
 // schemaPassive lists the keywords that add no assertion of their own: the
@@ -571,11 +573,11 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			if value.Kind() != '"' || json.Unmarshal(value, &source) != nil {
 				return invalid("expected a string")
 			}
-			re, err := compileECMA(source)
+			re, err := ecmaregex.Compile(source)
 			if err != nil {
 				return invalid("pattern: " + err.Error())
 			}
-			n.pattern = re
+			n.pattern = &re
 		case "patternProperties":
 			if value.Kind() != '{' {
 				return invalid("expected an object of schemas")
@@ -586,7 +588,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			}
 			for _, source := range slices.Sorted(maps.Keys(props)) {
 				childPath := pointerChild(keywordPath, source)
-				re, err := compileECMA(source)
+				re, err := ecmaregex.Compile(source)
 				if err != nil {
 					return nil, fmt.Errorf("schema %s: pattern: %v", childPath, err)
 				}

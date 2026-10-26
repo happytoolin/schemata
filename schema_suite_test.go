@@ -294,7 +294,7 @@ func referenceCovers(s *Schema) bool {
 			return true
 		}
 		seen[n] = true
-		if n.containers || n.format != nil || (n.base64 || n.jsonContent) && !n.apart || n.pattern.prog != nil || n.unevalObj != nil || n.unevalArr != nil || n.typeSchemas != nil || n.disallow != nil || len(n.inPlace(nil)) > 0 && !n.refOnly && n.ref == nil {
+		if n.containers || n.format != nil || (n.base64 || n.jsonContent) && !n.apart || n.pattern != nil && n.pattern.Backtracking() || n.unevalObj != nil || n.unevalArr != nil || n.typeSchemas != nil || n.disallow != nil || len(n.inPlace(nil)) > 0 && !n.refOnly && n.ref == nil {
 			return false
 		}
 		for _, p := range n.properties {
@@ -303,7 +303,7 @@ func referenceCovers(s *Schema) bool {
 			}
 		}
 		for _, p := range n.patterns {
-			if p.re.prog != nil || !covers(p.node) {
+			if p.re.Backtracking() || !covers(p.node) {
 				return false
 			}
 		}

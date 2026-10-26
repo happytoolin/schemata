@@ -1,13 +1,12 @@
-package velo
+// Package idna checks the hostname and idn-hostname formats of JSON Schema.
+// The checks follow IDNA2008: RFC 5890 to RFC 5893. The tables in tables.go
+// give the Unicode properties and the UTS 46 mapping.
+package idna
 
 import (
 	"slices"
 	"strings"
 )
-
-// The hostname and idn-hostname format checks follow IDNA2008: RFC 5890 to
-// RFC 5893. The tables in schema_idna_tables.go give the Unicode properties
-// and the UTS 46 mapping.
 
 const (
 	idnaLabelLength  = 63  // Octets of a label in its ASCII form (RFC 1035).
@@ -43,10 +42,10 @@ func (d *idnaDomain) valid() bool {
 	return d.length <= idnaDomainLength && !(d.rtl && d.bidiBad)
 }
 
-// formatHostname checks an RFC 1123 host name with no final dot. A label
+// Hostname checks an RFC 1123 host name with no final dot. A label
 // that starts with "xn--", in either letter case, must be an IDNA2008
 // A-label.
-func formatHostname(s string) bool {
+func Hostname(s string) bool {
 	var d idnaDomain
 	for label := range strings.SplitSeq(s, ".") {
 		if label == "" || len(label) > idnaLabelLength || label[0] == '-' || label[len(label)-1] == '-' {
@@ -72,10 +71,10 @@ func formatHostname(s string) bool {
 // point of a valid label comes from at most idnaMaxDecomposition code points.
 const idnaLabelBuffer = idnaMaxDecomposition * idnaLabelLength
 
-// formatIDNHostname checks an internationalized host name with no final
+// IDNHostname checks an internationalized host name with no final
 // dot. It applies the nontransitional UTS 46 mapping and NFC, which RFC 5891
 // section 5.2 allows for lookup, and then the IDNA2008 checks to each label.
-func formatIDNHostname(s string) bool {
+func IDNHostname(s string) bool {
 	var d idnaDomain
 	var buf [idnaLabelBuffer]rune
 	label := buf[:0]

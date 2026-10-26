@@ -10,7 +10,7 @@ The external libraries receive values from the same strict `encoding/json/v2` de
 
 `TestCompliance` runs the official JSON Schema Test Suite on Velo, Tekuri, kaptinlin/jsonschema, google/jsonschema-go, GoJSONSchema, and qri-io/jsonschema. It runs only with `-compliance`, and writes the results file. Each library runs in worker processes, so a crash or an endless loop stops only one schema group. See [the compliance report](../../docs/benchmarks/json-schema-compliance.md) for the method and the run commands.
 
-`cmd/idna-tables` writes `schema_idna_tables.go` of the Velo runtime from the Unicode files in `testdata/unicode`. `go generate ./...` runs it. Its tests compare the tables with IANA and Python idna. `TestIDNACorpus` compares the `hostname` and `idn-hostname` formats with the Python idna results in `testdata/idna`. `FuzzIDNAReference` compares the formats with `golang.org/x/net/idna` and `golang.org/x/text/secure/bidirule`, and lists the known differences.
+`cmd/idna-tables` writes `internal/idna/tables.go` of the Velo runtime from the Unicode files in `testdata/unicode`. `go generate ./...` runs it. Its tests compare the tables with IANA and Python idna. `TestIDNACorpus` compares the `hostname` and `idn-hostname` formats with the Python idna results in `testdata/idna`. `FuzzIDNAReference` compares the formats with `golang.org/x/net/idna` and `golang.org/x/text/secure/bidirule`, and lists the known differences.
 
 Run the correctness checks from the repository root:
 

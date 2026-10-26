@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"encoding/json/jsontext"
 	"slices"
+
+	"github.com/happytoolin/velo/internal/ecmaregex"
 )
 
 // patternRunLimit is the number of runs that one check can make after a match
@@ -39,29 +41,26 @@ type patternRuns struct {
 // match reports whether s contains a match of p. For an unfinished match, it
 // returns the outcome that this run assumes. Without an assumed outcome, it
 // returns false, and the run only finds the next match to assume.
-func (r *jsonResult) match(p *ecmaPattern, s string) bool {
-	if p.re != nil {
-		return p.re.MatchString(s)
-	}
+func (r *jsonResult) match(p *ecmaregex.Pattern, s string) bool {
 	if r.runs == nil {
-		matched, limited := p.prog.match(s, ecmaStepLimit)
+		matched, limited := p.Match(s)
 		if !limited {
 			return matched
 		}
-		r.runs = &patternRuns{results: map[patternMatch]int8{{p.prog.source, s}: -1}}
+		r.runs = &patternRuns{results: map[patternMatch]int8{{p.Source(), s}: -1}}
 	}
-	matched := r.runs.outcome(p.prog, s)
+	matched := r.runs.outcome(p, s)
 	r.locate()
 	return matched
 }
 
-// outcome returns the result of prog on s in this run. It keeps each engine
+// outcome returns the result of p on s in this run. It keeps each engine
 // result, so that the next runs do not repeat the match.
-func (u *patternRuns) outcome(prog *ecmaProg, s string) bool {
-	m := patternMatch{prog.source, s}
+func (u *patternRuns) outcome(p *ecmaregex.Pattern, s string) bool {
+	m := patternMatch{p.Source(), s}
 	result, done := u.results[m]
 	if !done {
-		matched, limited := prog.match(s, ecmaStepLimit)
+		matched, limited := p.Match(s)
 		switch {
 		case matched:
 			result = 1

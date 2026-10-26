@@ -2,7 +2,7 @@
 // pattern of the match cases and of the test suite matches each input. The Go
 // test TestECMARegexCorpus checks Velo's ECMA-262 parser and matcher against
 // the results.
-// Usage: node scripts/ecma-regex-corpus.mjs > testdata/ecma-regex-corpus.json
+// Usage: node scripts/ecma-regex-corpus.mjs > internal/ecmaregex/testdata/ecma-regex-corpus.json
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { setFlagsFromString } from "node:v8";

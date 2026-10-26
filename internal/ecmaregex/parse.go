@@ -1,4 +1,10 @@
-package velo
+// Package ecmaregex compiles and runs ECMA-262 regular expressions with the u
+// flag, the dialect of JSON Schema patterns.
+//
+// Go regexp runs each pattern that RE2 can express. A backtracking engine with
+// a step limit and a memory limit runs the other patterns, such as a
+// lookaround or a backreference.
+package ecmaregex
 
 import (
 	"fmt"
@@ -10,35 +16,35 @@ import (
 	"unicode/utf8"
 )
 
-// compileECMA compiles a JSON Schema pattern. JSON Schema patterns use the
-// ECMA-262 dialect with the u flag. compileECMA translates each construct to an
+// Compile compiles a JSON Schema pattern. JSON Schema patterns use the
+// ECMA-262 dialect with the u flag. Compile translates each construct to an
 // RE2 form with the same meaning, and returns an error for a pattern that is
 // not valid ECMA-262. The flags of a modifier group change the translation: Go
 // regexp folds case as ECMA-262 does with the u flag, and the translation
 // handles the m and s flags itself. A pattern that RE2 cannot express, such as
 // a lookaround or a backreference, compiles to a backtracking program.
-func compileECMA(pattern string) (ecmaPattern, error) {
+func Compile(pattern string) (Pattern, error) {
 	var out strings.Builder
 	p := ecmaParser{src: pattern, out: &out}
 	if err := p.parse(); err != nil {
-		return ecmaPattern{}, err
+		return Pattern{}, err
 	}
 	if !p.unsupported {
 		if re, err := regexp.Compile(out.String()); err == nil {
-			return ecmaPattern{re: re}, nil
+			return Pattern{source: pattern, re: re}, nil
 		}
 	}
 	prog, err := compileECMAProgram(pattern)
 	if err != nil {
-		return ecmaPattern{}, err
+		return Pattern{}, err
 	}
-	return ecmaPattern{prog: prog}, nil
+	return Pattern{source: pattern, prog: prog}, nil
 }
 
-// formatRegex reports whether s is a valid ECMA-262 pattern with the u flag.
-// It checks only the syntax and the early errors, so every construct is valid,
-// including the constructs that compileECMA cannot translate.
-func formatRegex(s string) bool {
+// Valid reports whether s is a valid ECMA-262 pattern with the u flag. It
+// checks only the syntax and the early errors, so every construct is valid,
+// including the constructs that RE2 cannot express.
+func Valid(s string) bool {
 	p := ecmaParser{src: s}
 	return p.parse() == nil
 }
@@ -418,6 +424,9 @@ func ecmaNameRune(s string, i int) (rune, int) {
 	}
 	return rune(v), end
 }
+
+// hexDigit reports whether c is an ASCII hexadecimal digit.
+func hexDigit(c byte) bool { return c >= '0' && c <= '9' || c|0x20 >= 'a' && c|0x20 <= 'f' }
 
 // ecmaHexValue reads hex digits in s[i:limit]. It returns the value, capped
 // above unicode.MaxRune, and the offset after the last digit.
