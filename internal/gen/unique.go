@@ -82,9 +82,6 @@ func (c *ruleContext) uniqueField(g *generator, r rule, element ast.Expr, pointe
 	if !ok || !scalarKind(kind(typ)) {
 		return "", fmt.Errorf("unique=%s needs a scalar or scalar-pointer field", r.value)
 	}
-	if strings.HasPrefix(id.Name, "time.") {
-		g.needsTime = true
-	}
 	key = g.converted(typ, key)
 	if len(guards) == 0 {
 		return fmt.Sprintf("velo.UniqueBy(len(%s), func(%s int) (%s, bool) { return %s, true })", c.expr, index, id.Name, key), nil

@@ -75,7 +75,6 @@ func (c *ruleContext) bound(g *generator, r rule) (string, error) {
 		if r.value != "" || r.name == "min" || r.name == "max" || r.name == "len" {
 			return "", fmt.Errorf("time.Time supports only gt/gte/lt/lte without a bound")
 		}
-		g.needsTime = true
 		return timeComparison(r.name, c.expr, "time.Now().UTC()"), nil
 	}
 	if c.kind != "string" && !collectionKind(c.kind) && !integerKind(c.kind) && c.kind != "float64" {

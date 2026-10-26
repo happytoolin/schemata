@@ -264,7 +264,6 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		if v, size := utf8.DecodeRuneInString(r.value); strings.HasSuffix(r.name, "rune") && (v == utf8.RuneError || size != len(r.value)) {
 			return "", fmt.Errorf("%s requires one valid character", r.name)
 		}
-		g.needsStrings = true
 		condition := "strings." + matcher.function + "(" + c.expr + ", " + strconv.Quote(r.value) + ")"
 		if matcher.negate {
 			condition = "!" + condition
@@ -475,7 +474,6 @@ func (c *ruleContext) fieldText(g *generator, r rule) (string, error) {
 	if kind(typ) != "string" {
 		return "", fmt.Errorf("%s needs a string field", r.name)
 	}
-	g.needsStrings = true
 	contains := "strings.Contains(" + c.expr + ", " + g.converted(typ, other) + ")"
 	switch {
 	case r.name == "fieldexcludes" && guard != "":
@@ -506,7 +504,6 @@ func (c *ruleContext) enum(g *generator, r rule) (string, error) {
 		case v == "":
 			return "", fmt.Errorf("empty enum alternative")
 		case fold:
-			g.needsStrings = true
 			parts = append(parts, "strings.EqualFold("+c.expr+", "+strconv.Quote(v)+")")
 		case c.kind == "string":
 			parts = append(parts, c.expr+" == "+strconv.Quote(v))

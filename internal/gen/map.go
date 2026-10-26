@@ -136,13 +136,10 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 		case "string":
 			part = "velo.EscapePointerToken(" + g.converted(t.Key, key) + ")"
 		case "bool":
-			g.needsIndex = true
 			part = "strconv.FormatBool(" + g.converted(t.Key, key) + ")"
 		case "uint64":
-			g.needsIndex = true
 			part = "strconv.FormatUint(uint64(" + key + "), 10)"
 		default:
-			g.needsIndex = true
 			part = "strconv.FormatInt(int64(" + key + "), 10)"
 		}
 		nextPath = path.keyed(part)
@@ -209,10 +206,6 @@ func (g *generator) smallMapValue(t ast.Expr) bool {
 }
 
 func (g *generator) mapKeys(t *ast.MapType, keyType, expr string) string {
-	g.needsMapOrder = true
-	if keyType == "time.Duration" {
-		g.needsTime = true
-	}
 	buffer := fmt.Sprintf("veloKeyBuffer%d", g.serial)
 	keys := fmt.Sprintf("veloKeys%d", g.serial)
 	count := fmt.Sprintf("veloKeyCount%d", g.serial)

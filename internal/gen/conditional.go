@@ -162,7 +162,6 @@ func (g *generator) conditionalPresence(typ ast.Expr, expr string, stack []strin
 	case "int", "int64", "uint64", "time.Duration", "float64":
 		return expr + " != 0", nil
 	case "time.Time":
-		g.needsTime = true
 		return expr + " != (time.Time{})", nil
 	case "slice", "map", "pointer", "any":
 		return expr + " != nil", nil

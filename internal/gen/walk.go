@@ -262,9 +262,6 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 			if err != nil {
 				return err
 			}
-			if k == "time.Time" && r.name != "omitnil" && (pointer == "" || r.name == "omitzero") {
-				g.needsTime = true
-			}
 			flushIntegerChecks()
 			if condition != "" {
 				g.line("if %s {", condition)

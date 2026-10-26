@@ -65,9 +65,6 @@ func (g *generator) pathExpression(p pointerPath) string {
 	if x.paired && len(x.indices) == 2 {
 		return fmt.Sprintf("velo.PointerIndexPair(%q, %q, %s, %s)", x.prefix+"/", x.suffix, x.indices[0], x.indices[1])
 	}
-	if len(x.indices) > 0 {
-		g.needsIndex = true
-	}
 	if len(x.terms) == 0 {
 		return `""`
 	}

@@ -55,7 +55,6 @@ func (g *generator) emitDecodeJSON(name string, m model) {
 	g.line("*v = %s{}", name)
 	options := "veloJSON.RejectUnknownMembers(true)"
 	if g.durationJSON {
-		g.needsDurationJSON = true
 		options += ", veloJSONOptions.FormatDurationAsNano(true)"
 	}
 	g.line("if err := veloJSON.Unmarshal(body, v, %s); err != nil { *v = previous; return err }", options)
@@ -64,7 +63,7 @@ func (g *generator) emitDecodeJSON(name string, m model) {
 	if !fast {
 		return
 	}
-	g.needsFastJSON = true
+	g.fastJSON = true
 	g.line("func veloJSONDecode%s(body []byte, dst *%s) bool {", name, name)
 	g.line("p := veloJSONScanner{src: string(body)}")
 	if ordered {
@@ -121,7 +120,6 @@ func (g *generator) emitFastJSONValue(f field) {
 		g.line("value, ok := p.boolean()")
 		g.line("if !ok { return false }")
 	case "int", "int64", "uint64", "float64":
-		g.needsFastNumber = true
 		g.line("raw, ok := p.number()")
 		g.line("if !ok { return false }")
 		switch kind {
