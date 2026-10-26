@@ -169,8 +169,8 @@ func valuerTypes(t reflect.Type) []any {
 			visit(t.Key())
 			visit(t.Elem())
 		case reflect.Struct:
-			for i := range t.NumField() {
-				visit(t.Field(i).Type)
+			for field := range t.Fields() {
+				visit(field.Type)
 			}
 		}
 	}
@@ -241,7 +241,7 @@ func upstreamIssues(dst []velo.Issue, c upstream.Case) []velo.Issue {
 	for _, failure := range failures {
 		namespace := failure.Namespace()
 		// A nil any value has no type, so Kind reports Invalid.
-		var typ reflect.Type = reflect.TypeFor[any]()
+		typ := reflect.TypeFor[any]()
 		if c.Value != nil {
 			typ = reflect.TypeOf(c.Value)
 		}

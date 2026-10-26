@@ -447,9 +447,10 @@ func (i *importer) installScalar(r *record, b *captureBuilder) error {
 }
 
 func (i *importer) checkModel(name string, b *captureBuilder, definition string) error {
-	header := "package upstream\n"
+	var header strings.Builder
+	header.WriteString("package upstream\n")
 	if i.needsTime || b.needsTime {
-		header += "import \"time\"\n"
+		header.WriteString("import \"time\"\n")
 	}
 	// velogen reads the imports to check the signature of a struct-level
 	// method.
@@ -459,14 +460,14 @@ func (i *importer) checkModel(name string, b *captureBuilder, definition string)
 	}
 	maps.Copy(imports, b.imports)
 	for _, path := range slices.Sorted(maps.Keys(imports)) {
-		header += fmt.Sprintf("import %q\n", path)
+		fmt.Fprintf(&header, "import %q\n", path)
 	}
 	valuers := maps.Clone(i.valuers)
 	if valuers == nil {
 		valuers = map[string]bool{}
 	}
 	maps.Copy(valuers, b.valuers)
-	source := header + valuerDirectives(valuers) + strings.Join(i.definitions, "\n") + strings.Join(b.definitions, "\n") + definition
+	source := header.String() + valuerDirectives(valuers) + strings.Join(i.definitions, "\n") + strings.Join(b.definitions, "\n") + definition
 	_, err := gen.Generate(gen.Config{Sources: map[string][]byte{"models.go": []byte(source)}, Types: []string{name}, Runtime: "github.com/happytoolin/velo"})
 	return err
 }

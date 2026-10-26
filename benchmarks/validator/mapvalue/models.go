@@ -1,3 +1,5 @@
+// Package mapvalue holds map models with small and large values for the map
+// value benchmarks.
 package mapvalue
 
 //go:generate go run github.com/happytoolin/velo/cmd/velogen

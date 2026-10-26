@@ -83,7 +83,7 @@ func translatedSet(pattern string) (ecmaSet, error) {
 // ranges returns the code points of s.
 func (s *ecmaCharSet) ranges() ecmaSet {
 	var set ecmaSet
-	for c := rune(0); c < 0x80; c++ {
+	for c := range rune(0x80) {
 		if s.has(c) {
 			set = append(set, ecmaRange{c, c})
 		}
