@@ -67,7 +67,7 @@ Each behavior change needs tests at the matching level:
 |---|---|
 | A rule in the generator | `internal/gen`: a `<Topic>Generation` test that checks the emitted code with `requireGenerated`, and a `<Topic>GenerationErrors` test that passes each rejected model to `requireRejected`. Add the rule to `docs/rules.md`; `TestRulesDocumented` fails until the page names it. |
 | A runtime helper | A table test in the root package. Compare with the standard library or a reference implementation in a `Fuzz<Topic>Parity` target when one exists. |
-| A go-playground rule | `benchmarks/validator`: a parity test against the pinned go-playground version, and a fuzz target for input classes that a table cannot cover. |
+| A go-playground rule | `benchmarks/validator`: a parity test against the pinned go-playground version, and a fuzz target for input classes that a table cannot cover. Add the rule to `sharedPredicates`, so `TestExternalInputs` compares it on the inputs of other libraries. |
 | A JSON Schema keyword | `jsonschema/schema_test.go`, plus the JSON Schema Test Suite files in `jsonschema/testdata/json-schema-suite/`. |
 
 Unsupported generation must return an error. Never skip an assertion silently. `IsValid`, `Validate`, and `ValidateAll` must accept the same values and report the same first issue, so test every result mode. `internal/velotest.Modes` checks the three modes of a generated model.
