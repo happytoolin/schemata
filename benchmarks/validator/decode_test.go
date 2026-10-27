@@ -180,6 +180,17 @@ func FuzzGeneratedDecodeJSON(f *testing.F) {
 	for _, body := range nestedBodies {
 		f.Add("Checkout", []byte(body))
 	}
+	// The string cases of JSONTestSuite go to a string member, and the
+	// number cases to a float member.
+	for _, c := range jsonTestSuite(f) {
+		values := memberValues(c.body)
+		switch {
+		case strings.Contains(c.name, "_string_"):
+			f.Add("Text", member("alpha", values[len(values)-1]))
+		case strings.Contains(c.name, "_number_"):
+			f.Add("Bounds", member("below", values[len(values)-1]))
+		}
+	}
 	f.Add("Signup", []byte(`{"name":"User0001","age":30,"tags":["go",null]}`))
 	f.Add("Payload", []byte(`{"users":[{"name":"a","address":{"city":"b"}},null],"callback":{"url":"u"}}`))
 	f.Add("Config", []byte(`{"ports":[8080,8081],"servers":[{"address":"192.0.2.1","weight":50}]}`))
