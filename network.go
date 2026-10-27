@@ -238,6 +238,17 @@ func EthereumAddressChecksum(s string) bool {
 
 const base58Alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
+// base58Digits maps each byte to its Base58 digit, or to -1.
+var base58Digits = func() (t [256]int8) {
+	for i := range t {
+		t[i] = -1
+	}
+	for i := range len(base58Alphabet) {
+		t[base58Alphabet[i]] = int8(i)
+	}
+	return t
+}()
+
 // BitcoinAddress accepts a Base58Check P2PKH or P2SH address: 26 to 35
 // characters that start with 1 or 3, with a valid double SHA-256 checksum. As
 // in go-playground, the decoded number keeps only its last 25 bytes.
@@ -245,17 +256,28 @@ func BitcoinAddress(s string) bool {
 	if len(s) < 26 || len(s) > 35 || s[0] != '1' && s[0] != '3' {
 		return false
 	}
+	// The number is held in 32-bit limbs, lowest first; 224 bits hold the
+	// last 25 bytes. Each pass adds up to five digits, because 58^5 < 2^32.
+	var limbs [7]uint32
+	for i := 0; i < len(s); {
+		mul, carry := uint64(1), uint64(0)
+		for end := min(i+5, len(s)); i < end; i++ {
+			d := base58Digits[s[i]]
+			if d < 0 {
+				return false
+			}
+			mul *= 58
+			carry = carry*58 + uint64(d)
+		}
+		for j := range limbs {
+			carry += uint64(limbs[j]) * mul
+			limbs[j] = uint32(carry)
+			carry >>= 32
+		}
+	}
 	var decoded [25]byte
-	for i := range len(s) {
-		d := strings.IndexByte(base58Alphabet, s[i])
-		if d < 0 {
-			return false
-		}
-		for j := len(decoded) - 1; j >= 0; j-- {
-			d += 58 * int(decoded[j])
-			decoded[j] = byte(d)
-			d >>= 8
-		}
+	for i := range decoded {
+		decoded[24-i] = byte(limbs[i/4] >> (8 * (i % 4)))
 	}
 	first := sha256.Sum256(decoded[:21])
 	second := sha256.Sum256(first[:])
