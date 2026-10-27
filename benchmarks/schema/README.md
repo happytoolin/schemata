@@ -10,6 +10,12 @@ The external libraries receive values from the same strict `encoding/json/v2` de
 
 `TestCompliance` runs the official JSON Schema Test Suite on Velo, Tekuri, kaptinlin/jsonschema, google/jsonschema-go, GoJSONSchema, and qri-io/jsonschema. It runs only with `-compliance`, and writes the results file. Each library runs in worker processes, so a crash or an endless loop stops only one schema group. See [the compliance report](../../docs/benchmarks/json-schema-compliance.md) for the method and the run commands.
 
+Four tests run the tests of other projects. Each copy is a compressed archive in `testdata`, with its license and a README that gives the commit and the command that writes it again.
+
+- `TestJSONTestSuite` reads the 318 parsing cases of [JSONTestSuite](https://github.com/nst/JSONTestSuite) with schemas that read every value. Valid JSON must give the expected result. Malformed JSON must give one `json` issue. `jsonTestSuiteAccepts` gives the Velo result of each case that JSONTestSuite leaves to the parser.
+- `TestForeignSuites` runs the Extra-Test-Suite of Tekuri JSON Schema and the canonical suite of [jsonschema-rs](https://github.com/Stranger6667/jsonschema). For a canonical case, Velo must also give the same result for the schema and for the canonical form that jsonschema-rs gives. The test also runs the suite-format tests of [Ajv](https://github.com/ajv-validator/ajv) with draft 7. `foreignDifferences` lists each group where Velo differs, with the reason, such as a schema cycle or a dialect change in an embedded resource.
+- `TestSchemaStore` runs the test files of 36 famous schemas of [SchemaStore](https://github.com/SchemaStore/schemastore), such as `package`, `tsconfig`, and `github-action`. Each file in `src/test` must be valid, and each file in `src/negative_test` must be invalid. The loader serves the SchemaStore URIs of the schemas. `schemaStoreDifferences` lists each file where Velo differs, with the reason.
+
 `cmd/idna-tables` writes `internal/idna/tables.go` of the Velo runtime from the Unicode files in `testdata/unicode`. `go generate ./...` runs it. Its tests compare the tables with IANA and Python idna. `TestIDNACorpus` compares the `hostname` and `idn-hostname` formats with the Python idna results in `testdata/idna`. `FuzzIDNAReference` compares the formats with `golang.org/x/net/idna` and `golang.org/x/text/secure/bidirule`, and lists the known differences.
 
 Run the correctness checks from the repository root:
