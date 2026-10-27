@@ -148,35 +148,36 @@ func (n decimal) appendCanonical(dst []byte) []byte {
 	return strconv.AppendInt(dst, exp, 10)
 }
 
-// replayDecoder reads a value again from bytes that an earlier decoder has
-// already checked. Release it after use.
-type replayDecoder struct {
-	reader  bytes.Reader
+// pooledDecoder reads JSON from a byte slice. jsontext reads a bytes.Buffer
+// without a copy, and a reused decoder keeps its state buffers. Release it
+// after use.
+type pooledDecoder struct {
+	buffer  bytes.Buffer
 	decoder *jsontext.Decoder
 }
 
-var replayPool = sync.Pool{New: func() any {
-	r := new(replayDecoder)
-	r.decoder = jsontext.NewDecoder(&r.reader)
+var decoderPool = sync.Pool{New: func() any {
+	r := new(pooledDecoder)
+	r.decoder = jsontext.NewDecoder(&r.buffer)
 	return r
 }}
 
-func replay(raw []byte) *replayDecoder {
-	r := replayPool.Get().(*replayDecoder)
-	r.reader.Reset(raw)
-	r.decoder.Reset(&r.reader)
+func borrowDecoder(raw []byte) *pooledDecoder {
+	r := decoderPool.Get().(*pooledDecoder)
+	r.buffer = *bytes.NewBuffer(raw)
+	r.decoder.Reset(&r.buffer)
 	return r
 }
 
-func (r *replayDecoder) release() {
-	r.reader.Reset(nil)
-	r.decoder.Reset(&r.reader)
-	replayPool.Put(r)
+func (r *pooledDecoder) release() {
+	r.buffer = bytes.Buffer{}
+	r.decoder.Reset(&r.buffer)
+	decoderPool.Put(r)
 }
 
 // canonicalValue returns the canonical form of the JSON value in raw.
 func canonicalValue(raw []byte) ([]byte, error) {
-	r := replay(raw)
+	r := borrowDecoder(raw)
 	defer r.release()
 	return appendCanonical(nil, r.decoder)
 }
@@ -184,7 +185,7 @@ func canonicalValue(raw []byte) ([]byte, error) {
 // uniqueItems reports whether the array in raw has no two equal items. Items
 // compare in their canonical form, as const and enum values do.
 func uniqueItems(raw []byte) (bool, error) {
-	r := replay(raw)
+	r := borrowDecoder(raw)
 	defer r.release()
 	d := r.decoder
 	if _, err := d.ReadToken(); err != nil {
