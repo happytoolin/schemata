@@ -154,7 +154,7 @@ func (n *schemaNode) walkUnevaluated(raw []byte, r *jsonResult) error {
 // eachChild calls f for each member or item of the object or array in raw.
 // Name is empty for an item, and index counts from zero.
 func eachChild(raw []byte, f func(name string, index int, value []byte) error) error {
-	child := replay(raw)
+	child := borrowDecoder(raw)
 	defer child.release()
 	d := child.decoder
 	t, err := d.ReadToken()

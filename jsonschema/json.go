@@ -95,7 +95,7 @@ func (n *schemaNode) walkRaw(raw []byte, pointer jsontext.Pointer, r *jsonResult
 			return err
 		}
 	}
-	child := replay(raw)
+	child := borrowDecoder(raw)
 	r.decoder = child.decoder
 	stop, err := n.walkLocal(child.decoder, r, raw)
 	r.decoder = nil
@@ -216,7 +216,7 @@ func (n *schemaNode) isInteger(text string, num decimal) bool {
 // apply checks raw against n and adds its issues to r. Raw is the value at
 // r.prefix, and r.decoder is nil.
 func (r *jsonResult) apply(n *schemaNode, raw []byte) error {
-	child := replay(raw)
+	child := borrowDecoder(raw)
 	defer child.release()
 	r.decoder = child.decoder
 	err := n.walk(child.decoder, r)
@@ -226,7 +226,7 @@ func (r *jsonResult) apply(n *schemaNode, raw []byte) error {
 
 // hasMember reports whether the object in raw has a member with name.
 func hasMember(raw []byte, name string) (bool, error) {
-	r := replay(raw)
+	r := borrowDecoder(raw)
 	defer r.release()
 	d := r.decoder
 	if _, err := d.ReadToken(); err != nil {
@@ -250,7 +250,7 @@ func hasMember(raw []byte, name string) (bool, error) {
 // probe reports whether raw satisfies n. It adds no issues. Raw is the value
 // that r reads.
 func (r *jsonResult) probe(n *schemaNode, raw []byte) (bool, error) {
-	child := replay(raw)
+	child := borrowDecoder(raw)
 	defer child.release()
 	p := jsonResult{check: true, decoder: child.decoder, runs: r.runs}
 	err := n.walk(child.decoder, &p)

@@ -232,7 +232,9 @@ func (s *Schema) evaluate(body []byte, r *jsonResult) {
 		r.add("", "schema")
 		return
 	}
-	d := jsontext.NewDecoder(bytes.NewReader(body))
+	pooled := borrowDecoder(body)
+	defer pooled.release()
+	d := pooled.decoder
 	r.decoder = d
 	err := s.root.walk(d, r)
 	if err == nil {

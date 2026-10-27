@@ -25,6 +25,8 @@ func mustCompile(t testing.TB, text string) *Schema {
 
 func assertJSONModes(t testing.TB, s *Schema, body []byte, valid bool) []velo.Issue {
 	t.Helper()
+	// The decoder reads body directly and must not change it.
+	before := string(body)
 	issues := s.ValidateAll(body)
 	if again := s.ValidateAll(body); !slices.Equal(again, issues) {
 		t.Fatalf("ValidateAll is not stable: got %v; want %v", again, issues)
@@ -38,6 +40,9 @@ func assertJSONModes(t testing.TB, s *Schema, body []byte, valid bool) []velo.Is
 		if !ok || first != issues[0] {
 			t.Fatalf("first error mismatch: %v vs %v", err, issues)
 		}
+	}
+	if string(body) != before {
+		t.Fatalf("validation changed body %q to %q", before, body)
 	}
 	return issues
 }
