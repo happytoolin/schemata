@@ -1065,12 +1065,8 @@ func veloJSONDecodeBooking(body []byte, dst *Booking) bool {
 			}
 			seen |= uint64(1) << 0
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -1109,12 +1105,8 @@ func veloJSONDecodeBooking(body []byte, dst *Booking) bool {
 								}
 								seen2 |= uint64(1) << 0
 								if !p.null() {
-									raw, ok := p.number()
-									if !ok {
-										return false
-									}
-									parsed, err := strconv.ParseInt(raw, 10, 0)
-									if err != nil {
+									parsed, ok := p.int64()
+									if !ok || int64(int(parsed)) != parsed {
 										return false
 									}
 									value := int(parsed)
@@ -1126,12 +1118,8 @@ func veloJSONDecodeBooking(body []byte, dst *Booking) bool {
 								}
 								seen2 |= uint64(1) << 1
 								if !p.null() {
-									raw, ok := p.number()
-									if !ok {
-										return false
-									}
-									parsed, err := strconv.ParseInt(raw, 10, 0)
-									if err != nil {
+									parsed, ok := p.int64()
+									if !ok || int64(int(parsed)) != parsed {
 										return false
 									}
 									value := int(parsed)
@@ -1174,12 +1162,8 @@ func veloJSONDecodeBooking(body []byte, dst *Booking) bool {
 						}
 						seen1 |= uint64(1) << 0
 						if !p.null() {
-							raw, ok := p.number()
-							if !ok {
-								return false
-							}
-							parsed, err := strconv.ParseInt(raw, 10, 0)
-							if err != nil {
+							parsed, ok := p.int64()
+							if !ok || int64(int(parsed)) != parsed {
 								return false
 							}
 							value := int(parsed)
@@ -1191,12 +1175,8 @@ func veloJSONDecodeBooking(body []byte, dst *Booking) bool {
 						}
 						seen1 |= uint64(1) << 1
 						if !p.null() {
-							raw, ok := p.number()
-							if !ok {
-								return false
-							}
-							parsed, err := strconv.ParseInt(raw, 10, 0)
-							if err != nil {
+							parsed, ok := p.int64()
+							if !ok || int64(int(parsed)) != parsed {
 								return false
 							}
 							value := int(parsed)
@@ -1234,12 +1214,8 @@ func veloJSONDecodeBooking(body []byte, dst *Booking) bool {
 						}
 						seen1 |= uint64(1) << 0
 						if !p.null() {
-							raw, ok := p.number()
-							if !ok {
-								return false
-							}
-							parsed, err := strconv.ParseInt(raw, 10, 0)
-							if err != nil {
+							parsed, ok := p.int64()
+							if !ok || int64(int(parsed)) != parsed {
 								return false
 							}
 							value := int(parsed)
@@ -1251,12 +1227,8 @@ func veloJSONDecodeBooking(body []byte, dst *Booking) bool {
 						}
 						seen1 |= uint64(1) << 1
 						if !p.null() {
-							raw, ok := p.number()
-							if !ok {
-								return false
-							}
-							parsed, err := strconv.ParseInt(raw, 10, 0)
-							if err != nil {
+							parsed, ok := p.int64()
+							if !ok || int64(int(parsed)) != parsed {
 								return false
 							}
 							value := int(parsed)
@@ -1468,12 +1440,8 @@ func veloJSONDecodeBounds(body []byte, dst *Bounds) bool {
 			}
 			seen |= uint64(1) << 0
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -1485,12 +1453,8 @@ func veloJSONDecodeBounds(body []byte, dst *Bounds) bool {
 			}
 			seen |= uint64(1) << 1
 			if !p.null() {
-				raw, ok := p.number()
+				value, ok := p.int64()
 				if !ok {
-					return false
-				}
-				value, err := strconv.ParseInt(raw, 10, 64)
-				if err != nil {
 					return false
 				}
 				dst.Nonnegative = value
@@ -1517,12 +1481,8 @@ func veloJSONDecodeBounds(body []byte, dst *Bounds) bool {
 			}
 			seen |= uint64(1) << 3
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -1534,12 +1494,8 @@ func veloJSONDecodeBounds(body []byte, dst *Bounds) bool {
 			}
 			seen |= uint64(1) << 4
 			if !p.null() {
-				raw, ok := p.number()
+				value, ok := p.int64()
 				if !ok {
-					return false
-				}
-				value, err := strconv.ParseInt(raw, 10, 64)
-				if err != nil {
 					return false
 				}
 				dst.Exact = value
@@ -1586,12 +1542,8 @@ func veloJSONDecodeBounds(body []byte, dst *Bounds) bool {
 			}
 			seen |= uint64(1) << 8
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -1603,12 +1555,8 @@ func veloJSONDecodeBounds(body []byte, dst *Bounds) bool {
 			}
 			seen |= uint64(1) << 9
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -1620,12 +1568,8 @@ func veloJSONDecodeBounds(body []byte, dst *Bounds) bool {
 			}
 			seen |= uint64(1) << 10
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -1637,12 +1581,8 @@ func veloJSONDecodeBounds(body []byte, dst *Bounds) bool {
 			}
 			seen |= uint64(1) << 11
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -1654,12 +1594,8 @@ func veloJSONDecodeBounds(body []byte, dst *Bounds) bool {
 			}
 			seen |= uint64(1) << 12
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -1679,16 +1615,12 @@ func veloJSONDecodeOrderedBounds(p *veloJSONScanner, dst *Bounds) bool {
 	if !p.take('{') {
 		return false
 	}
-	if !p.field("positive") {
+	if name, ok := p.key(8); !ok || name != "positive" {
 		return false
 	}
 	if !p.null() {
-		raw, ok := p.number()
-		if !ok {
-			return false
-		}
-		parsed, err := strconv.ParseInt(raw, 10, 0)
-		if err != nil {
+		parsed, ok := p.int64()
+		if !ok || int64(int(parsed)) != parsed {
 			return false
 		}
 		value := int(parsed)
@@ -1697,16 +1629,12 @@ func veloJSONDecodeOrderedBounds(p *veloJSONScanner, dst *Bounds) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("nonnegative") {
+	if name, ok := p.key(11); !ok || name != "nonnegative" {
 		return false
 	}
 	if !p.null() {
-		raw, ok := p.number()
+		value, ok := p.int64()
 		if !ok {
-			return false
-		}
-		value, err := strconv.ParseInt(raw, 10, 64)
-		if err != nil {
 			return false
 		}
 		dst.Nonnegative = value
@@ -1714,7 +1642,7 @@ func veloJSONDecodeOrderedBounds(p *veloJSONScanner, dst *Bounds) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("below") {
+	if name, ok := p.key(5); !ok || name != "below" {
 		return false
 	}
 	if !p.null() {
@@ -1731,16 +1659,12 @@ func veloJSONDecodeOrderedBounds(p *veloJSONScanner, dst *Bounds) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("at_most") {
+	if name, ok := p.key(7); !ok || name != "at_most" {
 		return false
 	}
 	if !p.null() {
-		raw, ok := p.number()
-		if !ok {
-			return false
-		}
-		parsed, err := strconv.ParseInt(raw, 10, 0)
-		if err != nil {
+		parsed, ok := p.int64()
+		if !ok || int64(int(parsed)) != parsed {
 			return false
 		}
 		value := int(parsed)
@@ -1749,16 +1673,12 @@ func veloJSONDecodeOrderedBounds(p *veloJSONScanner, dst *Bounds) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("exact") {
+	if name, ok := p.key(5); !ok || name != "exact" {
 		return false
 	}
 	if !p.null() {
-		raw, ok := p.number()
+		value, ok := p.int64()
 		if !ok {
-			return false
-		}
-		value, err := strconv.ParseInt(raw, 10, 64)
-		if err != nil {
 			return false
 		}
 		dst.Exact = value
@@ -1766,7 +1686,7 @@ func veloJSONDecodeOrderedBounds(p *veloJSONScanner, dst *Bounds) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("mode") {
+	if name, ok := p.key(4); !ok || name != "mode" {
 		return false
 	}
 	if !p.null() {
@@ -1779,7 +1699,7 @@ func veloJSONDecodeOrderedBounds(p *veloJSONScanner, dst *Bounds) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("secret") {
+	if name, ok := p.key(6); !ok || name != "secret" {
 		return false
 	}
 	if !p.null() {
@@ -1792,7 +1712,7 @@ func veloJSONDecodeOrderedBounds(p *veloJSONScanner, dst *Bounds) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("enabled") {
+	if name, ok := p.key(7); !ok || name != "enabled" {
 		return false
 	}
 	if !p.null() {
@@ -1805,16 +1725,12 @@ func veloJSONDecodeOrderedBounds(p *veloJSONScanner, dst *Bounds) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("minimum") {
+	if name, ok := p.key(7); !ok || name != "minimum" {
 		return false
 	}
 	if !p.null() {
-		raw, ok := p.number()
-		if !ok {
-			return false
-		}
-		parsed, err := strconv.ParseInt(raw, 10, 0)
-		if err != nil {
+		parsed, ok := p.int64()
+		if !ok || int64(int(parsed)) != parsed {
 			return false
 		}
 		value := int(parsed)
@@ -1823,16 +1739,12 @@ func veloJSONDecodeOrderedBounds(p *veloJSONScanner, dst *Bounds) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("maximum") {
+	if name, ok := p.key(7); !ok || name != "maximum" {
 		return false
 	}
 	if !p.null() {
-		raw, ok := p.number()
-		if !ok {
-			return false
-		}
-		parsed, err := strconv.ParseInt(raw, 10, 0)
-		if err != nil {
+		parsed, ok := p.int64()
+		if !ok || int64(int(parsed)) != parsed {
 			return false
 		}
 		value := int(parsed)
@@ -1841,16 +1753,12 @@ func veloJSONDecodeOrderedBounds(p *veloJSONScanner, dst *Bounds) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("different") {
+	if name, ok := p.key(9); !ok || name != "different" {
 		return false
 	}
 	if !p.null() {
-		raw, ok := p.number()
-		if !ok {
-			return false
-		}
-		parsed, err := strconv.ParseInt(raw, 10, 0)
-		if err != nil {
+		parsed, ok := p.int64()
+		if !ok || int64(int(parsed)) != parsed {
 			return false
 		}
 		value := int(parsed)
@@ -1859,16 +1767,12 @@ func veloJSONDecodeOrderedBounds(p *veloJSONScanner, dst *Bounds) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("strict_below") {
+	if name, ok := p.key(12); !ok || name != "strict_below" {
 		return false
 	}
 	if !p.null() {
-		raw, ok := p.number()
-		if !ok {
-			return false
-		}
-		parsed, err := strconv.ParseInt(raw, 10, 0)
-		if err != nil {
+		parsed, ok := p.int64()
+		if !ok || int64(int(parsed)) != parsed {
 			return false
 		}
 		value := int(parsed)
@@ -1877,16 +1781,12 @@ func veloJSONDecodeOrderedBounds(p *veloJSONScanner, dst *Bounds) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("within") {
+	if name, ok := p.key(6); !ok || name != "within" {
 		return false
 	}
 	if !p.null() {
-		raw, ok := p.number()
-		if !ok {
-			return false
-		}
-		parsed, err := strconv.ParseInt(raw, 10, 0)
-		if err != nil {
+		parsed, ok := p.int64()
+		if !ok || int64(int(parsed)) != parsed {
 			return false
 		}
 		value := int(parsed)
@@ -2189,12 +2089,8 @@ func veloJSONDecodeComparisons(body []byte, dst *Comparisons) bool {
 				for more1 {
 					item1 := veloJSONAppend(&dst.Values)
 					if !p.null() {
-						raw, ok := p.number()
-						if !ok {
-							return false
-						}
-						parsed, err := strconv.ParseInt(raw, 10, 0)
-						if err != nil {
+						parsed, ok := p.int64()
+						if !ok || int64(int(parsed)) != parsed {
 							return false
 						}
 						value := int(parsed)
@@ -2211,12 +2107,8 @@ func veloJSONDecodeComparisons(body []byte, dst *Comparisons) bool {
 			}
 			seen |= uint64(1) << 2
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -2228,12 +2120,8 @@ func veloJSONDecodeComparisons(body []byte, dst *Comparisons) bool {
 			}
 			seen |= uint64(1) << 3
 			if !p.null() {
-				raw, ok := p.number()
+				value, ok := p.int64()
 				if !ok {
-					return false
-				}
-				value, err := strconv.ParseInt(raw, 10, 64)
-				if err != nil {
 					return false
 				}
 				dst.Exact = value
@@ -2292,7 +2180,7 @@ func veloJSONDecodeOrderedComparisons(p *veloJSONScanner, dst *Comparisons) bool
 	if !p.take('{') {
 		return false
 	}
-	if !p.field("text") {
+	if name, ok := p.key(4); !ok || name != "text" {
 		return false
 	}
 	if !p.null() {
@@ -2305,7 +2193,7 @@ func veloJSONDecodeOrderedComparisons(p *veloJSONScanner, dst *Comparisons) bool
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("values") {
+	if name, ok := p.key(6); !ok || name != "values" {
 		return false
 	}
 	if !p.null() {
@@ -2319,12 +2207,8 @@ func veloJSONDecodeOrderedComparisons(p *veloJSONScanner, dst *Comparisons) bool
 		for more1 {
 			item1 := veloJSONAppend(&dst.Values)
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -2338,16 +2222,12 @@ func veloJSONDecodeOrderedComparisons(p *veloJSONScanner, dst *Comparisons) bool
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("count") {
+	if name, ok := p.key(5); !ok || name != "count" {
 		return false
 	}
 	if !p.null() {
-		raw, ok := p.number()
-		if !ok {
-			return false
-		}
-		parsed, err := strconv.ParseInt(raw, 10, 0)
-		if err != nil {
+		parsed, ok := p.int64()
+		if !ok || int64(int(parsed)) != parsed {
 			return false
 		}
 		value := int(parsed)
@@ -2356,16 +2236,12 @@ func veloJSONDecodeOrderedComparisons(p *veloJSONScanner, dst *Comparisons) bool
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("exact") {
+	if name, ok := p.key(5); !ok || name != "exact" {
 		return false
 	}
 	if !p.null() {
-		raw, ok := p.number()
+		value, ok := p.int64()
 		if !ok {
-			return false
-		}
-		value, err := strconv.ParseInt(raw, 10, 64)
-		if err != nil {
 			return false
 		}
 		dst.Exact = value
@@ -2373,7 +2249,7 @@ func veloJSONDecodeOrderedComparisons(p *veloJSONScanner, dst *Comparisons) bool
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("fraction") {
+	if name, ok := p.key(8); !ok || name != "fraction" {
 		return false
 	}
 	if !p.null() {
@@ -2390,7 +2266,7 @@ func veloJSONDecodeOrderedComparisons(p *veloJSONScanner, dst *Comparisons) bool
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("enabled") {
+	if name, ok := p.key(7); !ok || name != "enabled" {
 		return false
 	}
 	if !p.null() {
@@ -2403,7 +2279,7 @@ func veloJSONDecodeOrderedComparisons(p *veloJSONScanner, dst *Comparisons) bool
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("other") {
+	if name, ok := p.key(5); !ok || name != "other" {
 		return false
 	}
 	if !p.null() {
@@ -2750,12 +2626,8 @@ func veloJSONDecodeConditionalOrder(body []byte, dst *ConditionalOrder) bool {
 			}
 			seen |= uint64(1) << 0
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -2767,12 +2639,8 @@ func veloJSONDecodeConditionalOrder(body []byte, dst *ConditionalOrder) bool {
 			}
 			seen |= uint64(1) << 1
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -2843,16 +2711,12 @@ func veloJSONDecodeOrderedConditionalOrder(p *veloJSONScanner, dst *ConditionalO
 	if !p.take('{') {
 		return false
 	}
-	if !p.field("before") {
+	if name, ok := p.key(6); !ok || name != "before" {
 		return false
 	}
 	if !p.null() {
-		raw, ok := p.number()
-		if !ok {
-			return false
-		}
-		parsed, err := strconv.ParseInt(raw, 10, 0)
-		if err != nil {
+		parsed, ok := p.int64()
+		if !ok || int64(int(parsed)) != parsed {
 			return false
 		}
 		value := int(parsed)
@@ -2861,16 +2725,12 @@ func veloJSONDecodeOrderedConditionalOrder(p *veloJSONScanner, dst *ConditionalO
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("after") {
+	if name, ok := p.key(5); !ok || name != "after" {
 		return false
 	}
 	if !p.null() {
-		raw, ok := p.number()
-		if !ok {
-			return false
-		}
-		parsed, err := strconv.ParseInt(raw, 10, 0)
-		if err != nil {
+		parsed, ok := p.int64()
+		if !ok || int64(int(parsed)) != parsed {
 			return false
 		}
 		value := int(parsed)
@@ -2879,7 +2739,7 @@ func veloJSONDecodeOrderedConditionalOrder(p *veloJSONScanner, dst *ConditionalO
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("optional") {
+	if name, ok := p.key(8); !ok || name != "optional" {
 		return false
 	}
 	if !p.null() {
@@ -2892,7 +2752,7 @@ func veloJSONDecodeOrderedConditionalOrder(p *veloJSONScanner, dst *ConditionalO
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("later") {
+	if name, ok := p.key(5); !ok || name != "later" {
 		return false
 	}
 	if !p.null() {
@@ -2905,7 +2765,7 @@ func veloJSONDecodeOrderedConditionalOrder(p *veloJSONScanner, dst *ConditionalO
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("values") {
+	if name, ok := p.key(6); !ok || name != "values" {
 		return false
 	}
 	if !p.null() {
@@ -3385,7 +3245,7 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 	if !p.take('{') {
 		return false
 	}
-	if !p.field("required_if") {
+	if name, ok := p.key(11); !ok || name != "required_if" {
 		return false
 	}
 	if !p.null() {
@@ -3398,7 +3258,7 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("required_unless") {
+	if name, ok := p.key(15); !ok || name != "required_unless" {
 		return false
 	}
 	if !p.null() {
@@ -3411,7 +3271,7 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("required_with") {
+	if name, ok := p.key(13); !ok || name != "required_with" {
 		return false
 	}
 	if !p.null() {
@@ -3424,7 +3284,7 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("required_with_all") {
+	if name, ok := p.key(17); !ok || name != "required_with_all" {
 		return false
 	}
 	if !p.null() {
@@ -3437,7 +3297,7 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("required_without") {
+	if name, ok := p.key(16); !ok || name != "required_without" {
 		return false
 	}
 	if !p.null() {
@@ -3450,7 +3310,7 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("required_without_all") {
+	if name, ok := p.key(20); !ok || name != "required_without_all" {
 		return false
 	}
 	if !p.null() {
@@ -3463,7 +3323,7 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("excluded_if") {
+	if name, ok := p.key(11); !ok || name != "excluded_if" {
 		return false
 	}
 	if !p.null() {
@@ -3476,7 +3336,7 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("excluded_unless") {
+	if name, ok := p.key(15); !ok || name != "excluded_unless" {
 		return false
 	}
 	if !p.null() {
@@ -3489,7 +3349,7 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("excluded_with") {
+	if name, ok := p.key(13); !ok || name != "excluded_with" {
 		return false
 	}
 	if !p.null() {
@@ -3502,7 +3362,7 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("excluded_with_all") {
+	if name, ok := p.key(17); !ok || name != "excluded_with_all" {
 		return false
 	}
 	if !p.null() {
@@ -3515,7 +3375,7 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("excluded_without") {
+	if name, ok := p.key(16); !ok || name != "excluded_without" {
 		return false
 	}
 	if !p.null() {
@@ -3528,7 +3388,7 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("excluded_without_all") {
+	if name, ok := p.key(20); !ok || name != "excluded_without_all" {
 		return false
 	}
 	if !p.null() {
@@ -3541,7 +3401,7 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("skip_unless") {
+	if name, ok := p.key(11); !ok || name != "skip_unless" {
 		return false
 	}
 	if !p.null() {
@@ -3791,12 +3651,8 @@ func veloJSONDecodeConditionalValues(body []byte, dst *ConditionalValues) bool {
 				for more1 {
 					item1 := veloJSONAppend(&dst.List)
 					if !p.null() {
-						raw, ok := p.number()
-						if !ok {
-							return false
-						}
-						parsed, err := strconv.ParseInt(raw, 10, 0)
-						if err != nil {
+						parsed, ok := p.int64()
+						if !ok || int64(int(parsed)) != parsed {
 							return false
 						}
 						value := int(parsed)
@@ -4064,7 +3920,7 @@ func veloJSONDecodeOrderedContent(p *veloJSONScanner, dst *Content) bool {
 	if !p.take('{') {
 		return false
 	}
-	if !p.field("contains") {
+	if name, ok := p.key(8); !ok || name != "contains" {
 		return false
 	}
 	if !p.null() {
@@ -4077,7 +3933,7 @@ func veloJSONDecodeOrderedContent(p *veloJSONScanner, dst *Content) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("contains_any") {
+	if name, ok := p.key(12); !ok || name != "contains_any" {
 		return false
 	}
 	if !p.null() {
@@ -4090,7 +3946,7 @@ func veloJSONDecodeOrderedContent(p *veloJSONScanner, dst *Content) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("excludes") {
+	if name, ok := p.key(8); !ok || name != "excludes" {
 		return false
 	}
 	if !p.null() {
@@ -4103,7 +3959,7 @@ func veloJSONDecodeOrderedContent(p *veloJSONScanner, dst *Content) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("excludes_all") {
+	if name, ok := p.key(12); !ok || name != "excludes_all" {
 		return false
 	}
 	if !p.null() {
@@ -4116,7 +3972,7 @@ func veloJSONDecodeOrderedContent(p *veloJSONScanner, dst *Content) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("starts") {
+	if name, ok := p.key(6); !ok || name != "starts" {
 		return false
 	}
 	if !p.null() {
@@ -4129,7 +3985,7 @@ func veloJSONDecodeOrderedContent(p *veloJSONScanner, dst *Content) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("ends") {
+	if name, ok := p.key(4); !ok || name != "ends" {
 		return false
 	}
 	if !p.null() {
@@ -4142,7 +3998,7 @@ func veloJSONDecodeOrderedContent(p *veloJSONScanner, dst *Content) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("starts_not") {
+	if name, ok := p.key(10); !ok || name != "starts_not" {
 		return false
 	}
 	if !p.null() {
@@ -4155,7 +4011,7 @@ func veloJSONDecodeOrderedContent(p *veloJSONScanner, dst *Content) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("ends_not") {
+	if name, ok := p.key(8); !ok || name != "ends_not" {
 		return false
 	}
 	if !p.null() {
@@ -4243,12 +4099,8 @@ func veloJSONDecodeCounter(body []byte, dst *Counter) bool {
 			}
 			seen |= uint64(1) << 0
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				value, err := strconv.ParseUint(raw, 10, 64)
-				if err != nil {
+				value, negative, ok := p.integer()
+				if !ok || negative {
 					return false
 				}
 				dst.Total = value
@@ -4350,12 +4202,8 @@ func veloJSONDecodeCrate(body []byte, dst *Crate) bool {
 			}
 			seen |= uint64(1) << 1
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -5200,7 +5048,7 @@ func veloJSONDecodeOrderedEncodings(p *veloJSONScanner, dst *Encodings) bool {
 	if !p.take('{') {
 		return false
 	}
-	if !p.field("token") {
+	if name, ok := p.key(5); !ok || name != "token" {
 		return false
 	}
 	if !p.null() {
@@ -5213,7 +5061,7 @@ func veloJSONDecodeOrderedEncodings(p *veloJSONScanner, dst *Encodings) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("payload") {
+	if name, ok := p.key(7); !ok || name != "payload" {
 		return false
 	}
 	if !p.null() {
@@ -5226,7 +5074,7 @@ func veloJSONDecodeOrderedEncodings(p *veloJSONScanner, dst *Encodings) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("key") {
+	if name, ok := p.key(3); !ok || name != "key" {
 		return false
 	}
 	if !p.null() {
@@ -5239,7 +5087,7 @@ func veloJSONDecodeOrderedEncodings(p *veloJSONScanner, dst *Encodings) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("digest") {
+	if name, ok := p.key(6); !ok || name != "digest" {
 		return false
 	}
 	if !p.null() {
@@ -5252,7 +5100,7 @@ func veloJSONDecodeOrderedEncodings(p *veloJSONScanner, dst *Encodings) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("object_id") {
+	if name, ok := p.key(9); !ok || name != "object_id" {
 		return false
 	}
 	if !p.null() {
@@ -5265,7 +5113,7 @@ func veloJSONDecodeOrderedEncodings(p *veloJSONScanner, dst *Encodings) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("query") {
+	if name, ok := p.key(5); !ok || name != "query" {
 		return false
 	}
 	if !p.null() {
@@ -5278,7 +5126,7 @@ func veloJSONDecodeOrderedEncodings(p *veloJSONScanner, dst *Encodings) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("image") {
+	if name, ok := p.key(5); !ok || name != "image" {
 		return false
 	}
 	if !p.null() {
@@ -5291,7 +5139,7 @@ func veloJSONDecodeOrderedEncodings(p *veloJSONScanner, dst *Encodings) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("name") {
+	if name, ok := p.key(4); !ok || name != "name" {
 		return false
 	}
 	if !p.null() {
@@ -5304,7 +5152,7 @@ func veloJSONDecodeOrderedEncodings(p *veloJSONScanner, dst *Encodings) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("note") {
+	if name, ok := p.key(4); !ok || name != "note" {
 		return false
 	}
 	if !p.null() {
@@ -5317,7 +5165,7 @@ func veloJSONDecodeOrderedEncodings(p *veloJSONScanner, dst *Encodings) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("mode") {
+	if name, ok := p.key(4); !ok || name != "mode" {
 		return false
 	}
 	if !p.null() {
@@ -5544,12 +5392,8 @@ func veloJSONDecodeEntity(body []byte, dst *Entity) bool {
 			}
 			seen |= uint64(1) << 1
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -6298,12 +6142,8 @@ func veloJSONDecodeFuncRules(body []byte, dst *FuncRules) bool {
 						}
 						seen1 |= uint64(1) << 1
 						if !p.null() {
-							raw, ok := p.number()
-							if !ok {
-								return false
-							}
-							parsed, err := strconv.ParseInt(raw, 10, 0)
-							if err != nil {
+							parsed, ok := p.int64()
+							if !ok || int64(int(parsed)) != parsed {
 								return false
 							}
 							value := int(parsed)
@@ -6353,12 +6193,8 @@ func veloJSONDecodeFuncRules(body []byte, dst *FuncRules) bool {
 						}
 						seen1 |= uint64(1) << 1
 						if !p.null() {
-							raw, ok := p.number()
-							if !ok {
-								return false
-							}
-							parsed, err := strconv.ParseInt(raw, 10, 0)
-							if err != nil {
+							parsed, ok := p.int64()
+							if !ok || int64(int(parsed)) != parsed {
 								return false
 							}
 							value := int(parsed)
@@ -6425,7 +6261,7 @@ func veloJSONDecodeOrderedFuncRules(p *veloJSONScanner, dst *FuncRules) bool {
 	if !p.take('{') {
 		return false
 	}
-	if !p.field("owner") {
+	if name, ok := p.key(5); !ok || name != "owner" {
 		return false
 	}
 	if !p.null() {
@@ -6438,7 +6274,7 @@ func veloJSONDecodeOrderedFuncRules(p *veloJSONScanner, dst *FuncRules) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("crate") {
+	if name, ok := p.key(5); !ok || name != "crate" {
 		return false
 	}
 	if !p.null() {
@@ -6471,12 +6307,8 @@ func veloJSONDecodeOrderedFuncRules(p *veloJSONScanner, dst *FuncRules) bool {
 				}
 				seen1 |= uint64(1) << 1
 				if !p.null() {
-					raw, ok := p.number()
-					if !ok {
-						return false
-					}
-					parsed, err := strconv.ParseInt(raw, 10, 0)
-					if err != nil {
+					parsed, ok := p.int64()
+					if !ok || int64(int(parsed)) != parsed {
 						return false
 					}
 					value := int(parsed)
@@ -6493,7 +6325,7 @@ func veloJSONDecodeOrderedFuncRules(p *veloJSONScanner, dst *FuncRules) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("spare") {
+	if name, ok := p.key(5); !ok || name != "spare" {
 		return false
 	}
 	if !p.null() {
@@ -6527,12 +6359,8 @@ func veloJSONDecodeOrderedFuncRules(p *veloJSONScanner, dst *FuncRules) bool {
 				}
 				seen1 |= uint64(1) << 1
 				if !p.null() {
-					raw, ok := p.number()
-					if !ok {
-						return false
-					}
-					parsed, err := strconv.ParseInt(raw, 10, 0)
-					if err != nil {
+					parsed, ok := p.int64()
+					if !ok || int64(int(parsed)) != parsed {
 						return false
 					}
 					value := int(parsed)
@@ -6549,7 +6377,7 @@ func veloJSONDecodeOrderedFuncRules(p *veloJSONScanner, dst *FuncRules) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("note") {
+	if name, ok := p.key(4); !ok || name != "note" {
 		return false
 	}
 	if !p.null() {
@@ -6562,7 +6390,7 @@ func veloJSONDecodeOrderedFuncRules(p *veloJSONScanner, dst *FuncRules) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("tags") {
+	if name, ok := p.key(4); !ok || name != "tags" {
 		return false
 	}
 	if !p.null() {
@@ -9250,12 +9078,8 @@ func veloJSONDecodeOmissionOrder(body []byte, dst *OmissionOrder) bool {
 			}
 			seen |= uint64(1) << 0
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -9267,12 +9091,8 @@ func veloJSONDecodeOmissionOrder(body []byte, dst *OmissionOrder) bool {
 			}
 			seen |= uint64(1) << 1
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -9284,12 +9104,8 @@ func veloJSONDecodeOmissionOrder(body []byte, dst *OmissionOrder) bool {
 			}
 			seen |= uint64(1) << 2
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -9672,12 +9488,8 @@ func veloJSONDecodeOmitNil(body []byte, dst *OmitNil) bool {
 			}
 			seen |= uint64(1) << 0
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -9689,12 +9501,8 @@ func veloJSONDecodeOmitNil(body []byte, dst *OmitNil) bool {
 			}
 			seen |= uint64(1) << 1
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -9716,12 +9524,8 @@ func veloJSONDecodeOmitNil(body []byte, dst *OmitNil) bool {
 				for more1 {
 					item1 := veloJSONAppend(&dst.Values)
 					if !p.null() {
-						raw, ok := p.number()
-						if !ok {
-							return false
-						}
-						parsed, err := strconv.ParseInt(raw, 10, 0)
-						if err != nil {
+						parsed, ok := p.int64()
+						if !ok || int64(int(parsed)) != parsed {
 							return false
 						}
 						value := int(parsed)
@@ -9962,12 +9766,8 @@ func veloJSONDecodeOmitZero(body []byte, dst *OmitZero) bool {
 			}
 			seen |= uint64(1) << 1
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -9995,12 +9795,8 @@ func veloJSONDecodeOmitZero(body []byte, dst *OmitZero) bool {
 			}
 			seen |= uint64(1) << 3
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -10022,12 +9818,8 @@ func veloJSONDecodeOmitZero(body []byte, dst *OmitZero) bool {
 				for more1 {
 					item1 := veloJSONAppend(&dst.Values)
 					if !p.null() {
-						raw, ok := p.number()
-						if !ok {
-							return false
-						}
-						parsed, err := strconv.ParseInt(raw, 10, 0)
-						if err != nil {
+						parsed, ok := p.int64()
+						if !ok || int64(int(parsed)) != parsed {
 							return false
 						}
 						value := int(parsed)
@@ -10052,7 +9844,7 @@ func veloJSONDecodeOrderedOmitZero(p *veloJSONScanner, dst *OmitZero) bool {
 	if !p.take('{') {
 		return false
 	}
-	if !p.field("text") {
+	if name, ok := p.key(4); !ok || name != "text" {
 		return false
 	}
 	if !p.null() {
@@ -10065,16 +9857,12 @@ func veloJSONDecodeOrderedOmitZero(p *veloJSONScanner, dst *OmitZero) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("number") {
+	if name, ok := p.key(6); !ok || name != "number" {
 		return false
 	}
 	if !p.null() {
-		raw, ok := p.number()
-		if !ok {
-			return false
-		}
-		parsed, err := strconv.ParseInt(raw, 10, 0)
-		if err != nil {
+		parsed, ok := p.int64()
+		if !ok || int64(int(parsed)) != parsed {
 			return false
 		}
 		value := int(parsed)
@@ -10083,7 +9871,7 @@ func veloJSONDecodeOrderedOmitZero(p *veloJSONScanner, dst *OmitZero) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("fraction") {
+	if name, ok := p.key(8); !ok || name != "fraction" {
 		return false
 	}
 	if !p.null() {
@@ -10100,16 +9888,12 @@ func veloJSONDecodeOrderedOmitZero(p *veloJSONScanner, dst *OmitZero) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("pointer") {
+	if name, ok := p.key(7); !ok || name != "pointer" {
 		return false
 	}
 	if !p.null() {
-		raw, ok := p.number()
-		if !ok {
-			return false
-		}
-		parsed, err := strconv.ParseInt(raw, 10, 0)
-		if err != nil {
+		parsed, ok := p.int64()
+		if !ok || int64(int(parsed)) != parsed {
 			return false
 		}
 		value := int(parsed)
@@ -10118,7 +9902,7 @@ func veloJSONDecodeOrderedOmitZero(p *veloJSONScanner, dst *OmitZero) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("values") {
+	if name, ok := p.key(6); !ok || name != "values" {
 		return false
 	}
 	if !p.null() {
@@ -10132,12 +9916,8 @@ func veloJSONDecodeOrderedOmitZero(p *veloJSONScanner, dst *OmitZero) bool {
 		for more1 {
 			item1 := veloJSONAppend(&dst.Values)
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -10292,12 +10072,8 @@ func veloJSONDecodePalette(body []byte, dst *Palette) bool {
 			}
 			seen |= uint64(1) << 2
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -10714,7 +10490,7 @@ func veloJSONDecodeOrderedProfile(p *veloJSONScanner, dst *Profile) bool {
 	if !p.take('{') {
 		return false
 	}
-	if !p.field("title") {
+	if name, ok := p.key(5); !ok || name != "title" {
 		return false
 	}
 	if !p.null() {
@@ -10727,7 +10503,7 @@ func veloJSONDecodeOrderedProfile(p *veloJSONScanner, dst *Profile) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("keyword") {
+	if name, ok := p.key(7); !ok || name != "keyword" {
 		return false
 	}
 	if !p.null() {
@@ -10740,7 +10516,7 @@ func veloJSONDecodeOrderedProfile(p *veloJSONScanner, dst *Profile) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("summary") {
+	if name, ok := p.key(7); !ok || name != "summary" {
 		return false
 	}
 	if !p.null() {
@@ -10753,7 +10529,7 @@ func veloJSONDecodeOrderedProfile(p *veloJSONScanner, dst *Profile) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("legacy") {
+	if name, ok := p.key(6); !ok || name != "legacy" {
 		return false
 	}
 	if !p.null() {
@@ -10766,7 +10542,7 @@ func veloJSONDecodeOrderedProfile(p *veloJSONScanner, dst *Profile) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("draft") {
+	if name, ok := p.key(5); !ok || name != "draft" {
 		return false
 	}
 	if !p.null() {
@@ -10805,7 +10581,7 @@ func veloJSONDecodeOrderedProfile(p *veloJSONScanner, dst *Profile) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("zone") {
+	if name, ok := p.key(4); !ok || name != "zone" {
 		return false
 	}
 	if !p.null() {
@@ -10818,7 +10594,7 @@ func veloJSONDecodeOrderedProfile(p *veloJSONScanner, dst *Profile) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("wallet") {
+	if name, ok := p.key(6); !ok || name != "wallet" {
 		return false
 	}
 	if !p.null() {
@@ -10933,12 +10709,8 @@ func veloJSONDecodeQuota(body []byte, dst *Quota) bool {
 			}
 			seen |= uint64(1) << 0
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -11087,12 +10859,8 @@ func veloJSONDecodeRoom(body []byte, dst *Room) bool {
 			}
 			seen |= uint64(1) << 0
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -11104,12 +10872,8 @@ func veloJSONDecodeRoom(body []byte, dst *Room) bool {
 			}
 			seen |= uint64(1) << 1
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -11444,7 +11208,7 @@ func veloJSONDecodeOrderedServices(p *veloJSONScanner, dst *Services) bool {
 	if !p.take('{') {
 		return false
 	}
-	if !p.field("origin") {
+	if name, ok := p.key(6); !ok || name != "origin" {
 		return false
 	}
 	if !p.null() {
@@ -11457,7 +11221,7 @@ func veloJSONDecodeOrderedServices(p *veloJSONScanner, dst *Services) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("upstream") {
+	if name, ok := p.key(8); !ok || name != "upstream" {
 		return false
 	}
 	if !p.null() {
@@ -11470,7 +11234,7 @@ func veloJSONDecodeOrderedServices(p *veloJSONScanner, dst *Services) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("label") {
+	if name, ok := p.key(5); !ok || name != "label" {
 		return false
 	}
 	if !p.null() {
@@ -11483,7 +11247,7 @@ func veloJSONDecodeOrderedServices(p *veloJSONScanner, dst *Services) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("database") {
+	if name, ok := p.key(8); !ok || name != "database" {
 		return false
 	}
 	if !p.null() {
@@ -11496,7 +11260,7 @@ func veloJSONDecodeOrderedServices(p *veloJSONScanner, dst *Services) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("bank") {
+	if name, ok := p.key(4); !ok || name != "bank" {
 		return false
 	}
 	if !p.null() {
@@ -11509,7 +11273,7 @@ func veloJSONDecodeOrderedServices(p *veloJSONScanner, dst *Services) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("wallet") {
+	if name, ok := p.key(6); !ok || name != "wallet" {
 		return false
 	}
 	if !p.null() {
@@ -11522,7 +11286,7 @@ func veloJSONDecodeOrderedServices(p *veloJSONScanner, dst *Services) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("segwit") {
+	if name, ok := p.key(6); !ok || name != "segwit" {
 		return false
 	}
 	if !p.null() {
@@ -11535,7 +11299,7 @@ func veloJSONDecodeOrderedServices(p *veloJSONScanner, dst *Services) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("account") {
+	if name, ok := p.key(7); !ok || name != "account" {
 		return false
 	}
 	if !p.null() {
@@ -11548,7 +11312,7 @@ func veloJSONDecodeOrderedServices(p *veloJSONScanner, dst *Services) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("relation") {
+	if name, ok := p.key(8); !ok || name != "relation" {
 		return false
 	}
 	if !p.null() {
@@ -11561,7 +11325,7 @@ func veloJSONDecodeOrderedServices(p *veloJSONScanner, dst *Services) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("resource") {
+	if name, ok := p.key(8); !ok || name != "resource" {
 		return false
 	}
 	if !p.null() {
@@ -11908,7 +11672,7 @@ func veloJSONDecodeOrderedText(p *veloJSONScanner, dst *Text) bool {
 	if !p.take('{') {
 		return false
 	}
-	if !p.field("alpha") {
+	if name, ok := p.key(5); !ok || name != "alpha" {
 		return false
 	}
 	if !p.null() {
@@ -11921,7 +11685,7 @@ func veloJSONDecodeOrderedText(p *veloJSONScanner, dst *Text) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("alphanum") {
+	if name, ok := p.key(8); !ok || name != "alphanum" {
 		return false
 	}
 	if !p.null() {
@@ -11934,7 +11698,7 @@ func veloJSONDecodeOrderedText(p *veloJSONScanner, dst *Text) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("unicode") {
+	if name, ok := p.key(7); !ok || name != "unicode" {
 		return false
 	}
 	if !p.null() {
@@ -11947,7 +11711,7 @@ func veloJSONDecodeOrderedText(p *veloJSONScanner, dst *Text) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("unicode_num") {
+	if name, ok := p.key(11); !ok || name != "unicode_num" {
 		return false
 	}
 	if !p.null() {
@@ -11960,7 +11724,7 @@ func veloJSONDecodeOrderedText(p *veloJSONScanner, dst *Text) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("ascii") {
+	if name, ok := p.key(5); !ok || name != "ascii" {
 		return false
 	}
 	if !p.null() {
@@ -11973,7 +11737,7 @@ func veloJSONDecodeOrderedText(p *veloJSONScanner, dst *Text) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("printable") {
+	if name, ok := p.key(9); !ok || name != "printable" {
 		return false
 	}
 	if !p.null() {
@@ -11986,7 +11750,7 @@ func veloJSONDecodeOrderedText(p *veloJSONScanner, dst *Text) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("digits") {
+	if name, ok := p.key(6); !ok || name != "digits" {
 		return false
 	}
 	if !p.null() {
@@ -11999,7 +11763,7 @@ func veloJSONDecodeOrderedText(p *veloJSONScanner, dst *Text) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("decimal") {
+	if name, ok := p.key(7); !ok || name != "decimal" {
 		return false
 	}
 	if !p.null() {
@@ -12012,7 +11776,7 @@ func veloJSONDecodeOrderedText(p *veloJSONScanner, dst *Text) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("boolean") {
+	if name, ok := p.key(7); !ok || name != "boolean" {
 		return false
 	}
 	if !p.null() {
@@ -12025,7 +11789,7 @@ func veloJSONDecodeOrderedText(p *veloJSONScanner, dst *Text) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("lower") {
+	if name, ok := p.key(5); !ok || name != "lower" {
 		return false
 	}
 	if !p.null() {
@@ -12038,7 +11802,7 @@ func veloJSONDecodeOrderedText(p *veloJSONScanner, dst *Text) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("upper") {
+	if name, ok := p.key(5); !ok || name != "upper" {
 		return false
 	}
 	if !p.null() {
@@ -12051,7 +11815,7 @@ func veloJSONDecodeOrderedText(p *veloJSONScanner, dst *Text) bool {
 	if !p.take(',') {
 		return false
 	}
-	if !p.field("code") {
+	if name, ok := p.key(4); !ok || name != "code" {
 		return false
 	}
 	if !p.null() {
@@ -12913,12 +12677,8 @@ func veloJSONDecodeUnit(body []byte, dst *Unit) bool {
 			}
 			seen |= uint64(1) << 1
 			if !p.null() {
-				raw, ok := p.number()
-				if !ok {
-					return false
-				}
-				parsed, err := strconv.ParseInt(raw, 10, 0)
-				if err != nil {
+				parsed, ok := p.int64()
+				if !ok || int64(int(parsed)) != parsed {
 					return false
 				}
 				value := int(parsed)
@@ -13058,12 +12818,8 @@ func veloJSONDecodestamps(body []byte, dst *stamps) bool {
 			}
 			seen |= uint64(1) << 0
 			if !p.null() {
-				raw, ok := p.number()
+				value, ok := p.int64()
 				if !ok {
-					return false
-				}
-				value, err := strconv.ParseInt(raw, 10, 64)
-				if err != nil {
 					return false
 				}
 				dst.Created = value
@@ -13084,15 +12840,16 @@ type veloJSONScanner struct {
 }
 
 func (p *veloJSONScanner) space() {
-	for p.pos < len(p.src) {
-		switch p.src[p.pos] {
-		case ' ', '\n', '\r', '\t':
-			p.pos++
-		default:
-			return
-		}
+	// A local index keeps the loop in registers.
+	s, i := p.src, p.pos
+	for i < len(s) && s[i] <= ' ' && veloJSONSpaces>>s[i]&1 != 0 {
+		i++
 	}
+	p.pos = i
 }
+
+// veloJSONSpaces has bit c set for each JSON white space byte c.
+const veloJSONSpaces uint64 = 1<<' ' | 1<<'\t' | 1<<'\n' | 1<<'\r'
 
 func (p *veloJSONScanner) take(c byte) bool {
 	p.space()
@@ -13109,48 +12866,51 @@ func (p *veloJSONScanner) end() bool {
 }
 
 func (p *veloJSONScanner) string() (string, bool) {
-	if p.pos >= len(p.src) || p.src[p.pos] != '"' {
+	s, i := p.src, p.pos
+	if i >= len(s) || s[i] != '"' {
 		return "", false
 	}
-	p.pos++
-	start := p.pos
-	end := strings.IndexByte(p.src[start:], '"')
-	if end < 0 {
-		return "", false
-	}
-	end += start
+	start := i + 1
 	ASCII := true
-	for i := start; i < end; i++ {
-		c := p.src[i]
-		if c == '\\' || c < 0x20 {
+	for i = start; i < len(s); i++ {
+		switch veloJSONStringBytes[s[i]] {
+		case 0:
+		case veloJSONQuote:
+			p.pos = i + 1
+			value := s[start:i]
+			return value, ASCII || utf8.ValidString(value)
+		case veloJSONNonASCII:
+			ASCII = false
+		default:
 			return "", false
 		}
-		if c >= 0x80 {
-			ASCII = false
-		}
 	}
-	p.pos = end + 1
-	value := p.src[start:end]
-	return value, ASCII || utf8.ValidString(value)
+	return "", false
 }
+
+const (
+	veloJSONQuote = 1 + iota
+	veloJSONNonASCII
+	veloJSONStop
+)
+
+// veloJSONStringBytes classifies each byte inside a string.
+var veloJSONStringBytes = func() (t [256]byte) {
+	for c := range 0x20 {
+		t[c] = veloJSONStop
+	}
+	t['\\'] = veloJSONStop
+	t['"'] = veloJSONQuote
+	for c := 0x80; c < 0x100; c++ {
+		t[c] = veloJSONNonASCII
+	}
+	return t
+}()
 
 func (p *veloJSONScanner) name() (string, bool) {
 	p.space()
 	name, ok := p.string()
 	return name, ok && p.take(':')
-}
-
-func (p *veloJSONScanner) field(name string) bool {
-	p.space()
-	if len(p.src)-p.pos < len(name)+2 || p.src[p.pos] != '"' {
-		return false
-	}
-	start := p.pos + 1
-	if p.src[start:start+len(name)] != name || p.src[start+len(name)] != '"' {
-		return false
-	}
-	p.pos = start + len(name) + 1
-	return p.take(':')
 }
 
 // open reads the start of an object or array, which ends with end. more
@@ -13201,50 +12961,97 @@ func (p *veloJSONScanner) boolean() (bool, bool) {
 }
 
 func (p *veloJSONScanner) number() (string, bool) {
-	start := p.pos
-	if p.pos < len(p.src) && p.src[p.pos] == '-' {
-		p.pos++
+	s, i := p.src, p.pos
+	start := i
+	if i < len(s) && s[i] == '-' {
+		i++
 	}
-	if p.pos >= len(p.src) {
+	if i >= len(s) {
 		return "", false
 	}
-	if p.src[p.pos] == '0' {
-		p.pos++
-		if p.pos < len(p.src) && '0' <= p.src[p.pos] && p.src[p.pos] <= '9' {
+	if s[i] == '0' {
+		i++
+		if i < len(s) && '0' <= s[i] && s[i] <= '9' {
 			return "", false
 		}
 	} else {
-		if p.src[p.pos] < '1' || p.src[p.pos] > '9' {
+		if s[i] < '1' || s[i] > '9' {
 			return "", false
 		}
-		for p.pos < len(p.src) && '0' <= p.src[p.pos] && p.src[p.pos] <= '9' {
-			p.pos++
+		for i < len(s) && '0' <= s[i] && s[i] <= '9' {
+			i++
 		}
 	}
-	if p.pos < len(p.src) && p.src[p.pos] == '.' {
-		p.pos++
-		digits := p.pos
-		for p.pos < len(p.src) && '0' <= p.src[p.pos] && p.src[p.pos] <= '9' {
-			p.pos++
+	if i < len(s) && s[i] == '.' {
+		i++
+		digits := i
+		for i < len(s) && '0' <= s[i] && s[i] <= '9' {
+			i++
 		}
-		if p.pos == digits {
-			return "", false
-		}
-	}
-	if p.pos < len(p.src) && (p.src[p.pos] == 'e' || p.src[p.pos] == 'E') {
-		p.pos++
-		if p.pos < len(p.src) && (p.src[p.pos] == '+' || p.src[p.pos] == '-') {
-			p.pos++
-		}
-		digits := p.pos
-		for p.pos < len(p.src) && '0' <= p.src[p.pos] && p.src[p.pos] <= '9' {
-			p.pos++
-		}
-		if p.pos == digits {
+		if i == digits {
 			return "", false
 		}
 	}
-	return p.src[start:p.pos], true
+	if i < len(s) && (s[i] == 'e' || s[i] == 'E') {
+		i++
+		if i < len(s) && (s[i] == '+' || s[i] == '-') {
+			i++
+		}
+		digits := i
+		for i < len(s) && '0' <= s[i] && s[i] <= '9' {
+			i++
+		}
+		if i == digits {
+			return "", false
+		}
+	}
+	p.pos = i
+	return s[start:i], true
+}
+
+// key reads a member name of n bytes and the colon after it. The caller
+// compares the name with a constant, which the compiler does inline.
+func (p *veloJSONScanner) key(n int) (string, bool) {
+	p.space()
+	s, i := p.src, p.pos
+	if len(s)-i < n+2 || s[i] != '"' || s[i+n+1] != '"' {
+		return "", false
+	}
+	p.pos = i + n + 2
+	return s[i+1 : i+n+1], p.take(':')
+}
+
+// integer reads a JSON number with at most 19 integer digits and no fraction
+// or exponent. It returns false for every other number, so that
+// encoding/json/v2 decides the result.
+func (p *veloJSONScanner) integer() (n uint64, negative, ok bool) {
+	s, i := p.src, p.pos
+	if i < len(s) && s[i] == '-' {
+		negative = true
+		i++
+	}
+	start := i
+	for i < len(s) && '0' <= s[i] && s[i] <= '9' {
+		n = n*10 + uint64(s[i]-'0')
+		i++
+	}
+	if digits := i - start; digits == 0 || digits > 19 || digits > 1 && s[start] == '0' {
+		return 0, false, false
+	}
+	if i < len(s) && (s[i] == '.' || s[i] == 'e' || s[i] == 'E') {
+		return 0, false, false
+	}
+	p.pos = i
+	return n, negative, true
+}
+
+// int64 reads an integer in the range of int64.
+func (p *veloJSONScanner) int64() (int64, bool) {
+	n, negative, ok := p.integer()
+	if negative {
+		return int64(-n), ok && n <= 1<<63
+	}
+	return int64(n), ok && n < 1<<63
 }
 
 // veloJSONNew sets *p to a new zero value.

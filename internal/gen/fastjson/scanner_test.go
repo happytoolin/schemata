@@ -22,8 +22,35 @@ func TestNumber(t *testing.T) {
 	}
 }
 
+func TestInteger(t *testing.T) {
+	for src, want := range map[string]int64{
+		"0": 0, "-0": 0, "7,": 7, "-42}": -42,
+		"9223372036854775807": 1<<63 - 1, "-9223372036854775808": -1 << 63,
+	} {
+		p := veloJSONScanner{src: src}
+		if got, ok := p.int64(); !ok || got != want {
+			t.Errorf("int64(%q) = %d, %t", src, got, ok)
+		}
+	}
+	// The scanner leaves fractions, exponents, overflow, and more than 19
+	// digits to encoding/json/v2.
+	for _, src := range []string{
+		"", "-", "01", "-01", "1.5", "1e3", "1E3", "+1", "x",
+		"9223372036854775808", "-9223372036854775809", "10000000000000000000",
+	} {
+		p := veloJSONScanner{src: src}
+		if got, ok := p.int64(); ok {
+			t.Errorf("int64(%q) = %d, want failure", src, got)
+		}
+	}
+	p := veloJSONScanner{src: "9999999999999999999"}
+	if n, negative, ok := p.integer(); !ok || negative || n != 9999999999999999999 {
+		t.Errorf("integer = %d, %t, %t", n, negative, ok)
+	}
+}
+
 func TestString(t *testing.T) {
-	for src, want := range map[string]string{`"abc"`: "abc", `""`: "", `"é"`: "é"} {
+	for src, want := range map[string]string{`"abc"`: "abc", `""`: "", `"é"`: "é", "\"\x7f\"": "\x7f"} {
 		p := veloJSONScanner{src: src}
 		if got, ok := p.string(); !ok || got != want || !p.end() {
 			t.Errorf("string(%q) = %q, %t", src, got, ok)
@@ -41,7 +68,7 @@ func TestString(t *testing.T) {
 
 func TestObject(t *testing.T) {
 	p := veloJSONScanner{src: " { \"a\" : 1 ,\n\"b\":null, \"c\": true}\t"}
-	if more, ok := p.open('{', '}'); !more || !ok || !p.field("a") {
+	if more, ok := p.open('{', '}'); !more || !ok || !key(&p, "a") {
 		t.Fatal("field a")
 	}
 	// Generated code calls null before each value, which skips the space.
@@ -54,7 +81,7 @@ func TestObject(t *testing.T) {
 	if name, ok := p.name(); !ok || name != "b" || !p.null() || !next(&p, '}') {
 		t.Fatal("member b")
 	}
-	if !p.field("c") {
+	if !key(&p, "c") {
 		t.Fatal("field c")
 	}
 	if p.null() {
@@ -63,9 +90,9 @@ func TestObject(t *testing.T) {
 	if v, ok := p.boolean(); !ok || !v || next(&p, '}') || !p.end() {
 		t.Fatal("member c")
 	}
-	for _, src := range []string{`{"ab":1}`, `{"a" 1}`, `{a:1}`} {
+	for _, src := range []string{`{"ab":1}`, `{"b":1}`, `{"a" 1}`, `{a:1}`, `{"a`} {
 		p := veloJSONScanner{src: src}
-		if p.take('{') && p.field("a") {
+		if p.take('{') && key(&p, "a") {
 			t.Errorf("field a in %s", src)
 		}
 	}
@@ -73,6 +100,12 @@ func TestObject(t *testing.T) {
 	if _, ok := p.boolean(); ok {
 		t.Error("boolean(fals)")
 	}
+}
+
+// key reports whether the member name name and its colon follow.
+func key(p *veloJSONScanner, name string) bool {
+	got, ok := p.key(len(name))
+	return ok && got == name
 }
 
 // next reports whether another member or element follows, and fails the
