@@ -12,6 +12,18 @@ The external libraries receive values from the same strict `encoding/json/v2` de
 
 `cmd/idna-tables` writes `internal/idna/tables.go` of the Velo runtime from the Unicode files in `testdata/unicode`. `go generate ./...` runs it. Its tests compare the tables with IANA and Python idna. `TestIDNACorpus` compares the `hostname` and `idn-hostname` formats with the Python idna results in `testdata/idna`. `FuzzIDNAReference` compares the formats with `golang.org/x/net/idna` and `golang.org/x/text/secure/bidirule`, and lists the known differences.
 
+`TestSchemaModels` runs the required suite files of 2020-12 and draft 7 through the struct-tag generator. `cmd/schema-models` translates a group to a Go model with `velo` tags only when each keyword has an exact rule, such as `minLength` to `min` or `enum` to `oneof`. `go generate ./...` writes the models to `schemamodels`, and Git ignores them. The test decodes `{"v": instance}` with `DecodeJSON`, and `IsValid`, `Validate`, and `ValidateAll` must agree. A test counts only when the model can read the instance as the schema does. Each counted test must give the suite result and the `jsonschema` result. `modelDifferences` lists each difference with the reason, and is empty. `FuzzSchemaModels` changes the instances and compares each model with `jsonschema` in the same way.
+
+| Suite part | Groups | Tests |
+|---|---|---|
+| Translated to a model | 139 (79 of 2020-12, 60 of draft 7) | 645 |
+| Counted | | 563 |
+| Excluded: another type than the keywords give, which the model cannot decode | | 56 |
+| Excluded: an integer outside `int64` | | 18 |
+| Excluded: null for a required position without a type | | 4 |
+| Excluded: a member outside `properties` of an open object | | 4 |
+| Skipped: no exact rule, such as `allOf` (59 groups), `$defs` (58), `$id` (33), and `contains` (27). The test logs each reason. | 503 | 1,586 |
+
 Run the correctness checks from the repository root:
 
 ```sh
