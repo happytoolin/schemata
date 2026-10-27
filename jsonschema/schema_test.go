@@ -72,6 +72,8 @@ func TestSchemaSubset(t *testing.T) {
 		{`{"minProperties":1,"maxProperties":2}`, []string{`{"a":0}`, `{"a":0,"b":1}`, `[]`}, []string{`{}`, `{"a":0,"b":1,"c":2}`}},
 		{`{"type":"array","minItems":1,"maxItems":2,"items":{"type":"integer","minimum":2}}`, []string{`[2]`, `[2.0,3e1]`}, []string{`[]`, `[2,3,4]`, `[2,null]`, `[2,1]`}},
 		{`{"items":false}`, []string{`[]`, `{}`}, []string{`[null]`}},
+		// writeOnly sorts after uniqueItems, and an annotation changes nothing.
+		{`{"uniqueItems":true,"writeOnly":true}`, []string{`[1,2]`}, []string{`[1,1]`}},
 		{`{"minLength":1e100000,"maxItems":1e100000}`, []string{`[]`, `null`}, []string{`"x"`}},
 		{`{"minimum":1e9223372036854775807}`, []string{`1e9223372036854775807`, `1e9223372036854775808`}, []string{`9e9223372036854775806`}},
 		{`{"maximum":1e-9223372036854775809}`, []string{`0`, `1e-9223372036854775809`}, []string{`2e-9223372036854775809`}},

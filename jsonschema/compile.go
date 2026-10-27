@@ -358,7 +358,9 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			if value.Kind() != 't' && value.Kind() != 'f' {
 				return invalid("only boolean values are supported")
 			}
-			n.unique = key == "uniqueItems" && value.Kind() == 't'
+			if key == "uniqueItems" {
+				n.unique = value.Kind() == 't'
+			}
 		case "additionalProperties":
 			c.boolean = true
 			child, err := c.compileNode(value, keywordPath, depth+1)
