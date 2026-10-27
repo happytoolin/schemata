@@ -183,7 +183,7 @@ func (g *generator) emitDecodeJSON(name string, m model) {
 		if i > 0 {
 			g.line("if !p.take(',') { return false }")
 		}
-		g.line("if !p.field(%s) { return false }", strconv.Quote(f.jsonName))
+		g.line("if name, ok := p.key(%d); !ok || name != %s { return false }", len(f.jsonName), strconv.Quote(f.jsonName))
 		t, _ := g.fastJSONType(f.typ, m, nil)
 		g.emitFastJSONValue(t, "dst."+f.name, 0)
 	}
@@ -263,20 +263,20 @@ func (g *generator) emitFastJSONScalar(kind string) {
 		g.line("value, ok := p.boolean()")
 		g.line("if !ok { return false }")
 	case "int", "int64", "uint64", "float64":
-		g.line("raw, ok := p.number()")
-		g.line("if !ok { return false }")
 		switch kind {
 		case "int":
-			g.line("parsed, err := strconv.ParseInt(raw, 10, 0)")
-			g.line("if err != nil { return false }")
+			g.line("parsed, ok := p.int64()")
+			g.line("if !ok || int64(int(parsed)) != parsed { return false }")
 			g.line("value := int(parsed)")
 		case "int64":
-			g.line("value, err := strconv.ParseInt(raw, 10, 64)")
-			g.line("if err != nil { return false }")
+			g.line("value, ok := p.int64()")
+			g.line("if !ok { return false }")
 		case "uint64":
-			g.line("value, err := strconv.ParseUint(raw, 10, 64)")
-			g.line("if err != nil { return false }")
+			g.line("value, negative, ok := p.integer()")
+			g.line("if !ok || negative { return false }")
 		case "float64":
+			g.line("raw, ok := p.number()")
+			g.line("if !ok { return false }")
 			g.line("value, err := strconv.ParseFloat(raw, 64)")
 			g.line("if err != nil { return false }")
 		}
