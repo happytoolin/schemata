@@ -156,6 +156,10 @@ func TestHelpers(t *testing.T) {
 	if p == nil || *p != [2]int{} {
 		t.Fatal("veloJSONNew", p)
 	}
+	var box *[2]int
+	if b := veloJSONBox(&box); b != box || b == nil || veloJSONBox(&box) != b {
+		t.Fatal("veloJSONBox", b, box)
+	}
 	var s []string
 	veloJSONEmpty(&s)
 	if s == nil || len(s) != 0 {

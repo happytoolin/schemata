@@ -312,6 +312,10 @@ func veloJSONDecodeCheckout(body []byte, dst *Checkout) bool {
 		return false
 	}
 	var seen uint64
+	var box *struct {
+		Discount  int
+		Confirmed bool
+	}
 	for more {
 		name, ok := p.name()
 		if !ok {
@@ -541,7 +545,8 @@ func veloJSONDecodeCheckout(body []byte, dst *Checkout) bool {
 					return false
 				}
 				value := int(parsed)
-				dst.Discount = new(value)
+				veloJSONBox(&box).Discount = value
+				dst.Discount = &box.Discount
 			}
 		case "confirmed":
 			if seen&(uint64(1)<<5) != 0 {
@@ -553,7 +558,8 @@ func veloJSONDecodeCheckout(body []byte, dst *Checkout) bool {
 				if !ok {
 					return false
 				}
-				dst.Confirmed = new(value)
+				veloJSONBox(&box).Confirmed = value
+				dst.Confirmed = &box.Confirmed
 			}
 		default:
 			return false
@@ -568,6 +574,10 @@ func veloJSONDecodeCheckout(body []byte, dst *Checkout) bool {
 func veloJSONDecodeOrderedCheckout(p *veloJSONScanner, dst *Checkout) bool {
 	if !p.take('{') {
 		return false
+	}
+	var box *struct {
+		Discount  int
+		Confirmed bool
 	}
 	if name, ok := p.key(2); !ok || name != "id" {
 		return false
@@ -794,7 +804,8 @@ func veloJSONDecodeOrderedCheckout(p *veloJSONScanner, dst *Checkout) bool {
 			return false
 		}
 		value := int(parsed)
-		dst.Discount = new(value)
+		veloJSONBox(&box).Discount = value
+		dst.Discount = &box.Discount
 	}
 	if !p.take(',') {
 		return false
@@ -807,7 +818,8 @@ func veloJSONDecodeOrderedCheckout(p *veloJSONScanner, dst *Checkout) bool {
 		if !ok {
 			return false
 		}
-		dst.Confirmed = new(value)
+		veloJSONBox(&box).Confirmed = value
+		dst.Confirmed = &box.Confirmed
 	}
 	return p.take('}') && p.end()
 }
@@ -1116,6 +1128,13 @@ func veloJSONDecodePatch(body []byte, dst *Patch) bool {
 		return false
 	}
 	var seen uint64
+	var box *struct {
+		Name    string
+		Age     int
+		Budget  int64
+		Ratio   float64
+		Enabled bool
+	}
 	for more {
 		name, ok := p.name()
 		if !ok {
@@ -1132,7 +1151,8 @@ func veloJSONDecodePatch(body []byte, dst *Patch) bool {
 				if !ok {
 					return false
 				}
-				dst.Name = new(value)
+				veloJSONBox(&box).Name = value
+				dst.Name = &box.Name
 			}
 		case "age":
 			if seen&(uint64(1)<<1) != 0 {
@@ -1145,7 +1165,8 @@ func veloJSONDecodePatch(body []byte, dst *Patch) bool {
 					return false
 				}
 				value := int(parsed)
-				dst.Age = new(value)
+				veloJSONBox(&box).Age = value
+				dst.Age = &box.Age
 			}
 		case "budget":
 			if seen&(uint64(1)<<2) != 0 {
@@ -1157,7 +1178,8 @@ func veloJSONDecodePatch(body []byte, dst *Patch) bool {
 				if !ok {
 					return false
 				}
-				dst.Budget = new(value)
+				veloJSONBox(&box).Budget = value
+				dst.Budget = &box.Budget
 			}
 		case "ratio":
 			if seen&(uint64(1)<<3) != 0 {
@@ -1173,7 +1195,8 @@ func veloJSONDecodePatch(body []byte, dst *Patch) bool {
 				if err != nil {
 					return false
 				}
-				dst.Ratio = new(value)
+				veloJSONBox(&box).Ratio = value
+				dst.Ratio = &box.Ratio
 			}
 		case "enabled":
 			if seen&(uint64(1)<<4) != 0 {
@@ -1185,7 +1208,8 @@ func veloJSONDecodePatch(body []byte, dst *Patch) bool {
 				if !ok {
 					return false
 				}
-				dst.Enabled = new(value)
+				veloJSONBox(&box).Enabled = value
+				dst.Enabled = &box.Enabled
 			}
 		default:
 			return false
@@ -1201,6 +1225,13 @@ func veloJSONDecodeOrderedPatch(p *veloJSONScanner, dst *Patch) bool {
 	if !p.take('{') {
 		return false
 	}
+	var box *struct {
+		Name    string
+		Age     int
+		Budget  int64
+		Ratio   float64
+		Enabled bool
+	}
 	if name, ok := p.key(4); !ok || name != "name" {
 		return false
 	}
@@ -1209,7 +1240,8 @@ func veloJSONDecodeOrderedPatch(p *veloJSONScanner, dst *Patch) bool {
 		if !ok {
 			return false
 		}
-		dst.Name = new(value)
+		veloJSONBox(&box).Name = value
+		dst.Name = &box.Name
 	}
 	if !p.take(',') {
 		return false
@@ -1223,7 +1255,8 @@ func veloJSONDecodeOrderedPatch(p *veloJSONScanner, dst *Patch) bool {
 			return false
 		}
 		value := int(parsed)
-		dst.Age = new(value)
+		veloJSONBox(&box).Age = value
+		dst.Age = &box.Age
 	}
 	if !p.take(',') {
 		return false
@@ -1236,7 +1269,8 @@ func veloJSONDecodeOrderedPatch(p *veloJSONScanner, dst *Patch) bool {
 		if !ok {
 			return false
 		}
-		dst.Budget = new(value)
+		veloJSONBox(&box).Budget = value
+		dst.Budget = &box.Budget
 	}
 	if !p.take(',') {
 		return false
@@ -1253,7 +1287,8 @@ func veloJSONDecodeOrderedPatch(p *veloJSONScanner, dst *Patch) bool {
 		if err != nil {
 			return false
 		}
-		dst.Ratio = new(value)
+		veloJSONBox(&box).Ratio = value
+		dst.Ratio = &box.Ratio
 	}
 	if !p.take(',') {
 		return false
@@ -1266,7 +1301,8 @@ func veloJSONDecodeOrderedPatch(p *veloJSONScanner, dst *Patch) bool {
 		if !ok {
 			return false
 		}
-		dst.Enabled = new(value)
+		veloJSONBox(&box).Enabled = value
+		dst.Enabled = &box.Enabled
 	}
 	return p.take('}') && p.end()
 }
@@ -1609,6 +1645,14 @@ func (p *veloJSONScanner) int64() (int64, bool) {
 // veloJSONNew sets *p to a new zero value.
 func veloJSONNew[T any](p **T) {
 	*p = new(T)
+}
+
+// veloJSONBox returns *p. It first sets *p to a new zero value if *p is nil.
+func veloJSONBox[T any](p **T) *T {
+	if *p == nil {
+		*p = new(T)
+	}
+	return *p
 }
 
 // veloJSONEmpty sets *s to an empty slice. encoding/json/v2 decodes [] to an

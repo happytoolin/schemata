@@ -3069,6 +3069,21 @@ func veloJSONDecodeConditionalRules(body []byte, dst *ConditionalRules) bool {
 		return false
 	}
 	var seen uint64
+	var box *struct {
+		RequiredIf         string
+		RequiredUnless     string
+		RequiredWith       string
+		RequiredWithAll    string
+		RequiredWithout    string
+		RequiredWithoutAll string
+		ExcludedIf         string
+		ExcludedUnless     string
+		ExcludedWith       string
+		ExcludedWithAll    string
+		ExcludedWithout    string
+		ExcludedWithoutAll string
+		SkipUnless         string
+	}
 	for more {
 		name, ok := p.name()
 		if !ok {
@@ -3085,7 +3100,8 @@ func veloJSONDecodeConditionalRules(body []byte, dst *ConditionalRules) bool {
 				if !ok {
 					return false
 				}
-				dst.RequiredIf = new(value)
+				veloJSONBox(&box).RequiredIf = value
+				dst.RequiredIf = &box.RequiredIf
 			}
 		case "required_unless":
 			if seen&(uint64(1)<<1) != 0 {
@@ -3097,7 +3113,8 @@ func veloJSONDecodeConditionalRules(body []byte, dst *ConditionalRules) bool {
 				if !ok {
 					return false
 				}
-				dst.RequiredUnless = new(value)
+				veloJSONBox(&box).RequiredUnless = value
+				dst.RequiredUnless = &box.RequiredUnless
 			}
 		case "required_with":
 			if seen&(uint64(1)<<2) != 0 {
@@ -3109,7 +3126,8 @@ func veloJSONDecodeConditionalRules(body []byte, dst *ConditionalRules) bool {
 				if !ok {
 					return false
 				}
-				dst.RequiredWith = new(value)
+				veloJSONBox(&box).RequiredWith = value
+				dst.RequiredWith = &box.RequiredWith
 			}
 		case "required_with_all":
 			if seen&(uint64(1)<<3) != 0 {
@@ -3121,7 +3139,8 @@ func veloJSONDecodeConditionalRules(body []byte, dst *ConditionalRules) bool {
 				if !ok {
 					return false
 				}
-				dst.RequiredWithAll = new(value)
+				veloJSONBox(&box).RequiredWithAll = value
+				dst.RequiredWithAll = &box.RequiredWithAll
 			}
 		case "required_without":
 			if seen&(uint64(1)<<4) != 0 {
@@ -3133,7 +3152,8 @@ func veloJSONDecodeConditionalRules(body []byte, dst *ConditionalRules) bool {
 				if !ok {
 					return false
 				}
-				dst.RequiredWithout = new(value)
+				veloJSONBox(&box).RequiredWithout = value
+				dst.RequiredWithout = &box.RequiredWithout
 			}
 		case "required_without_all":
 			if seen&(uint64(1)<<5) != 0 {
@@ -3145,7 +3165,8 @@ func veloJSONDecodeConditionalRules(body []byte, dst *ConditionalRules) bool {
 				if !ok {
 					return false
 				}
-				dst.RequiredWithoutAll = new(value)
+				veloJSONBox(&box).RequiredWithoutAll = value
+				dst.RequiredWithoutAll = &box.RequiredWithoutAll
 			}
 		case "excluded_if":
 			if seen&(uint64(1)<<6) != 0 {
@@ -3157,7 +3178,8 @@ func veloJSONDecodeConditionalRules(body []byte, dst *ConditionalRules) bool {
 				if !ok {
 					return false
 				}
-				dst.ExcludedIf = new(value)
+				veloJSONBox(&box).ExcludedIf = value
+				dst.ExcludedIf = &box.ExcludedIf
 			}
 		case "excluded_unless":
 			if seen&(uint64(1)<<7) != 0 {
@@ -3169,7 +3191,8 @@ func veloJSONDecodeConditionalRules(body []byte, dst *ConditionalRules) bool {
 				if !ok {
 					return false
 				}
-				dst.ExcludedUnless = new(value)
+				veloJSONBox(&box).ExcludedUnless = value
+				dst.ExcludedUnless = &box.ExcludedUnless
 			}
 		case "excluded_with":
 			if seen&(uint64(1)<<8) != 0 {
@@ -3181,7 +3204,8 @@ func veloJSONDecodeConditionalRules(body []byte, dst *ConditionalRules) bool {
 				if !ok {
 					return false
 				}
-				dst.ExcludedWith = new(value)
+				veloJSONBox(&box).ExcludedWith = value
+				dst.ExcludedWith = &box.ExcludedWith
 			}
 		case "excluded_with_all":
 			if seen&(uint64(1)<<9) != 0 {
@@ -3193,7 +3217,8 @@ func veloJSONDecodeConditionalRules(body []byte, dst *ConditionalRules) bool {
 				if !ok {
 					return false
 				}
-				dst.ExcludedWithAll = new(value)
+				veloJSONBox(&box).ExcludedWithAll = value
+				dst.ExcludedWithAll = &box.ExcludedWithAll
 			}
 		case "excluded_without":
 			if seen&(uint64(1)<<10) != 0 {
@@ -3205,7 +3230,8 @@ func veloJSONDecodeConditionalRules(body []byte, dst *ConditionalRules) bool {
 				if !ok {
 					return false
 				}
-				dst.ExcludedWithout = new(value)
+				veloJSONBox(&box).ExcludedWithout = value
+				dst.ExcludedWithout = &box.ExcludedWithout
 			}
 		case "excluded_without_all":
 			if seen&(uint64(1)<<11) != 0 {
@@ -3217,7 +3243,8 @@ func veloJSONDecodeConditionalRules(body []byte, dst *ConditionalRules) bool {
 				if !ok {
 					return false
 				}
-				dst.ExcludedWithoutAll = new(value)
+				veloJSONBox(&box).ExcludedWithoutAll = value
+				dst.ExcludedWithoutAll = &box.ExcludedWithoutAll
 			}
 		case "skip_unless":
 			if seen&(uint64(1)<<12) != 0 {
@@ -3229,7 +3256,8 @@ func veloJSONDecodeConditionalRules(body []byte, dst *ConditionalRules) bool {
 				if !ok {
 					return false
 				}
-				dst.SkipUnless = new(value)
+				veloJSONBox(&box).SkipUnless = value
+				dst.SkipUnless = &box.SkipUnless
 			}
 		default:
 			return false
@@ -3245,6 +3273,21 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 	if !p.take('{') {
 		return false
 	}
+	var box *struct {
+		RequiredIf         string
+		RequiredUnless     string
+		RequiredWith       string
+		RequiredWithAll    string
+		RequiredWithout    string
+		RequiredWithoutAll string
+		ExcludedIf         string
+		ExcludedUnless     string
+		ExcludedWith       string
+		ExcludedWithAll    string
+		ExcludedWithout    string
+		ExcludedWithoutAll string
+		SkipUnless         string
+	}
 	if name, ok := p.key(11); !ok || name != "required_if" {
 		return false
 	}
@@ -3253,7 +3296,8 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 		if !ok {
 			return false
 		}
-		dst.RequiredIf = new(value)
+		veloJSONBox(&box).RequiredIf = value
+		dst.RequiredIf = &box.RequiredIf
 	}
 	if !p.take(',') {
 		return false
@@ -3266,7 +3310,8 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 		if !ok {
 			return false
 		}
-		dst.RequiredUnless = new(value)
+		veloJSONBox(&box).RequiredUnless = value
+		dst.RequiredUnless = &box.RequiredUnless
 	}
 	if !p.take(',') {
 		return false
@@ -3279,7 +3324,8 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 		if !ok {
 			return false
 		}
-		dst.RequiredWith = new(value)
+		veloJSONBox(&box).RequiredWith = value
+		dst.RequiredWith = &box.RequiredWith
 	}
 	if !p.take(',') {
 		return false
@@ -3292,7 +3338,8 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 		if !ok {
 			return false
 		}
-		dst.RequiredWithAll = new(value)
+		veloJSONBox(&box).RequiredWithAll = value
+		dst.RequiredWithAll = &box.RequiredWithAll
 	}
 	if !p.take(',') {
 		return false
@@ -3305,7 +3352,8 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 		if !ok {
 			return false
 		}
-		dst.RequiredWithout = new(value)
+		veloJSONBox(&box).RequiredWithout = value
+		dst.RequiredWithout = &box.RequiredWithout
 	}
 	if !p.take(',') {
 		return false
@@ -3318,7 +3366,8 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 		if !ok {
 			return false
 		}
-		dst.RequiredWithoutAll = new(value)
+		veloJSONBox(&box).RequiredWithoutAll = value
+		dst.RequiredWithoutAll = &box.RequiredWithoutAll
 	}
 	if !p.take(',') {
 		return false
@@ -3331,7 +3380,8 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 		if !ok {
 			return false
 		}
-		dst.ExcludedIf = new(value)
+		veloJSONBox(&box).ExcludedIf = value
+		dst.ExcludedIf = &box.ExcludedIf
 	}
 	if !p.take(',') {
 		return false
@@ -3344,7 +3394,8 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 		if !ok {
 			return false
 		}
-		dst.ExcludedUnless = new(value)
+		veloJSONBox(&box).ExcludedUnless = value
+		dst.ExcludedUnless = &box.ExcludedUnless
 	}
 	if !p.take(',') {
 		return false
@@ -3357,7 +3408,8 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 		if !ok {
 			return false
 		}
-		dst.ExcludedWith = new(value)
+		veloJSONBox(&box).ExcludedWith = value
+		dst.ExcludedWith = &box.ExcludedWith
 	}
 	if !p.take(',') {
 		return false
@@ -3370,7 +3422,8 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 		if !ok {
 			return false
 		}
-		dst.ExcludedWithAll = new(value)
+		veloJSONBox(&box).ExcludedWithAll = value
+		dst.ExcludedWithAll = &box.ExcludedWithAll
 	}
 	if !p.take(',') {
 		return false
@@ -3383,7 +3436,8 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 		if !ok {
 			return false
 		}
-		dst.ExcludedWithout = new(value)
+		veloJSONBox(&box).ExcludedWithout = value
+		dst.ExcludedWithout = &box.ExcludedWithout
 	}
 	if !p.take(',') {
 		return false
@@ -3396,7 +3450,8 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 		if !ok {
 			return false
 		}
-		dst.ExcludedWithoutAll = new(value)
+		veloJSONBox(&box).ExcludedWithoutAll = value
+		dst.ExcludedWithoutAll = &box.ExcludedWithoutAll
 	}
 	if !p.take(',') {
 		return false
@@ -3409,7 +3464,8 @@ func veloJSONDecodeOrderedConditionalRules(p *veloJSONScanner, dst *ConditionalR
 		if !ok {
 			return false
 		}
-		dst.SkipUnless = new(value)
+		veloJSONBox(&box).SkipUnless = value
+		dst.SkipUnless = &box.SkipUnless
 	}
 	return p.take('}') && p.end()
 }
@@ -13057,6 +13113,14 @@ func (p *veloJSONScanner) int64() (int64, bool) {
 // veloJSONNew sets *p to a new zero value.
 func veloJSONNew[T any](p **T) {
 	*p = new(T)
+}
+
+// veloJSONBox returns *p. It first sets *p to a new zero value if *p is nil.
+func veloJSONBox[T any](p **T) *T {
+	if *p == nil {
+		*p = new(T)
+	}
+	return *p
 }
 
 // veloJSONEmpty sets *s to an empty slice. encoding/json/v2 decodes [] to an

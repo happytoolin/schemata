@@ -179,13 +179,14 @@ func (g *generator) emitDecodeJSON(name string, m model) {
 	g.line("")
 	g.line("func veloJSONDecodeOrdered%s(p *veloJSONScanner, dst *%s) bool {", name, name)
 	g.line("if !p.take('{') { return false }")
+	boxes := g.emitFastJSONBox(m, 0)
 	for i, f := range m.fields {
 		if i > 0 {
 			g.line("if !p.take(',') { return false }")
 		}
 		g.line("if name, ok := p.key(%d); !ok || name != %s { return false }", len(f.jsonName), strconv.Quote(f.jsonName))
 		t, _ := g.fastJSONType(f.typ, m, nil)
-		g.emitFastJSONValue(t, "dst."+f.name, 0)
+		g.emitFastJSONValue(t, "dst."+f.name, 0, boxes[i])
 	}
 	g.line("return p.take('}') && p.end()")
 	g.line("}")
@@ -200,6 +201,7 @@ func (g *generator) emitFastJSONObject(name, dst string, depth int) {
 	g.line("%s, ok := p.open('{', '}')", more)
 	g.line("if !ok { return false }")
 	g.line("var %s uint64", seen)
+	boxes := g.emitFastJSONBox(m, depth)
 	g.line("for %s {", more)
 	g.line("name, ok := p.name()")
 	g.line("if !ok { return false }")
@@ -209,7 +211,7 @@ func (g *generator) emitFastJSONObject(name, dst string, depth int) {
 		g.line("if %s & (uint64(1) << %d) != 0 { return false }", seen, i)
 		g.line("%s |= uint64(1) << %d", seen, i)
 		t, _ := g.fastJSONType(f.typ, m, nil)
-		g.emitFastJSONValue(t, dst+"."+f.name, depth)
+		g.emitFastJSONValue(t, dst+"."+f.name, depth, boxes[i])
 	}
 	g.line("default: return false")
 	g.line("}")
@@ -217,9 +219,30 @@ func (g *generator) emitFastJSONObject(name, dst string, depth int) {
 	g.line("}")
 }
 
+// emitFastJSONBox declares one box for the scalar pointer fields of model m
+// when it has two or more, so that the fields share one allocation. It
+// returns the box field of each such field, or empty.
+func (g *generator) emitFastJSONBox(m model, depth int) []string {
+	box := numbered("box", depth)
+	boxes := make([]string, len(m.fields))
+	var fields []string
+	for i, f := range m.fields {
+		if t, _ := g.fastJSONType(f.typ, m, nil); t.pointer && t.scalar != "" {
+			boxes[i] = box + "." + f.name
+			fields = append(fields, f.name+" "+t.scalar)
+		}
+	}
+	if len(fields) < 2 {
+		return make([]string, len(m.fields))
+	}
+	g.line("var %s *struct{ %s }", box, strings.Join(fields, "; "))
+	return boxes
+}
+
 // emitFastJSONValue emits the code that decodes one JSON value into dst. A
-// JSON null leaves the zero value.
-func (g *generator) emitFastJSONValue(t jsonType, dst string, depth int) {
+// JSON null leaves the zero value. A pointer with a box field points into the
+// box.
+func (g *generator) emitFastJSONValue(t jsonType, dst string, depth int, box string) {
 	g.line("if !p.null() {")
 	switch {
 	case t.elem != nil:
@@ -231,9 +254,9 @@ func (g *generator) emitFastJSONValue(t jsonType, dst string, depth int) {
 		g.line("for %s {", more)
 		g.line("%s := veloJSONAppend(&%s)", item, dst)
 		if t.elem.model != "" {
-			g.emitFastJSONValue(*t.elem, item, depth)
+			g.emitFastJSONValue(*t.elem, item, depth, "")
 		} else {
-			g.emitFastJSONValue(*t.elem, "*"+item, depth)
+			g.emitFastJSONValue(*t.elem, "*"+item, depth, "")
 		}
 		g.line("if %s, ok = p.next(']'); !ok { return false }", more)
 		g.line("}")
@@ -244,9 +267,14 @@ func (g *generator) emitFastJSONValue(t jsonType, dst string, depth int) {
 		g.emitFastJSONObject(t.model, dst, depth+1)
 	default:
 		g.emitFastJSONScalar(t.scalar)
-		if t.pointer {
+		switch {
+		case box != "":
+			name, field, _ := strings.Cut(box, ".")
+			g.line("veloJSONBox(&%s).%s = value", name, field)
+			g.line("%s = &%s", dst, box)
+		case t.pointer:
 			g.line("%s = new(value)", dst)
-		} else {
+		default:
 			g.line("%s = value", dst)
 		}
 	}
