@@ -2,7 +2,7 @@
 // PropertyValueAliases.txt, the binary property files, ScriptExtensions.txt,
 // and the property tables of ECMA-262 2025. DO NOT EDIT.
 
-package velo
+package ecmaregex
 
 // ecmaUnicodeVersion is the Unicode version of the property value names and
 // code point tables. The code point tables hold 26260 bytes.

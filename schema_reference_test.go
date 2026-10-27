@@ -8,6 +8,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/happytoolin/velo/internal/ecmaregex"
 )
 
 // Test-only tree reference. It uses the same parser, compiled rules, exact
@@ -107,6 +109,13 @@ func evaluateReference(s *Schema, body []byte, r *jsonResult) {
 	r.add(jsonErrorPath(body), "json")
 }
 
+// patternMatches reports whether p matches s. The reference schemas use only
+// patterns that RE2 runs, so no match reaches a limit.
+func patternMatches(p *ecmaregex.Pattern, s string) bool {
+	matched, _ := p.Match(s)
+	return matched
+}
+
 func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) {
 	if n == nil || r.full() {
 		return
@@ -151,7 +160,7 @@ func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) 
 			}
 			matched := p.node != nil
 			for _, pattern := range n.patterns {
-				matched = matched || pattern.re.re.MatchString(member.name)
+				matched = matched || patternMatches(&pattern.re, member.name)
 			}
 			if !matched && n.closed {
 				r.add(childPath, "additionalProperties")
@@ -161,7 +170,7 @@ func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) 
 			}
 			walkReference(p.node, member.value, r, childPath)
 			for _, pattern := range n.patterns {
-				if pattern.re.re.MatchString(member.name) {
+				if patternMatches(&pattern.re, member.name) {
 					walkReference(pattern.node, member.value, r, childPath)
 				}
 			}
@@ -221,7 +230,7 @@ func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) 
 		if len(n.bounds) > 0 {
 			n.checkBounds(r, path, bit, parseDecimal(strconv.Itoa(RuneLength(v.text))))
 		}
-		if n.pattern.re != nil && !n.pattern.re.MatchString(v.text) {
+		if n.pattern != nil && !patternMatches(n.pattern, v.text) {
 			r.add(path, "pattern")
 		}
 	case '0':

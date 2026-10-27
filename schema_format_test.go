@@ -11,6 +11,8 @@ import (
 	"strings"
 	"testing"
 	"unicode/utf8"
+
+	"github.com/happytoolin/velo/internal/idna"
 )
 
 var assertFormat = CompileOptions{AssertFormat: true}
@@ -337,7 +339,7 @@ func FuzzFormatChecks(f *testing.F) {
 		if is["hostname"] && (!ascii || !is["uri-reference"]) {
 			t.Fatalf("hostname %q is not an ASCII URI reference", s)
 		}
-		if ascii && (is["hostname"] != formatHostname(strings.ToUpper(s)) || is["hostname"] != formatHostname(strings.ToLower(s))) {
+		if ascii && (is["hostname"] != idna.Hostname(strings.ToUpper(s)) || is["hostname"] != idna.Hostname(strings.ToLower(s))) {
 			t.Fatalf("hostname %q differs from its upper-case or lower-case form", s)
 		}
 		// idn-hostname differs from hostname only in non-ASCII names and in
@@ -358,7 +360,7 @@ func FuzzFormatChecks(f *testing.F) {
 		}
 		// The domain of an idn-email is an idn-hostname.
 		if local, domain, ok := strings.Cut(s, "@"); ok && !strings.HasPrefix(s, `"`) && !strings.HasPrefix(domain, "[") && formatIDNEmail(local+"@a") {
-			if is["idn-email"] != formatIDNHostname(domain) {
+			if is["idn-email"] != idna.IDNHostname(domain) {
 				t.Fatalf("idn-email %q: %v; idn-hostname %q: %v", s, is["idn-email"], domain, !is["idn-email"])
 			}
 		}

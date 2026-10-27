@@ -260,7 +260,7 @@ Velo asserts each format that the 2020-12 specification defines. The [official f
 
 When a label of a name has a character of Bidi class R, AL, or AN, every label of the name must pass the Bidi rule of RFC 5893 section 2. For example, an ASCII label in such a name must start with a letter.
 
-Velo computes the RFC 5892 derived property for Unicode 17.0.0. `benchmarks/schema/cmd/idna-tables` writes the tables in `schema_idna_tables.go` from the Unicode data files. The tables have 53,492 bytes: 24,094 for the IDNA2008 properties and NFC, and 29,398 for the UTS 46 mapping. Each of `hostname` and `idn-hostname` adds about 50 KB to a binary. Tests compare the derived property with the IANA table for Unicode 12.0.0 and with Python idna 3.19, and both formats with Python idna and `golang.org/x/net/idna`. These implementations differ from Velo:
+Velo computes the RFC 5892 derived property for Unicode 17.0.0. `benchmarks/schema/cmd/idna-tables` writes the tables in `internal/idna/tables.go` from the Unicode data files. The tables have 53,492 bytes: 24,094 for the IDNA2008 properties and NFC, and 29,398 for the UTS 46 mapping. Each of `hostname` and `idn-hostname` adds about 50 KB to a binary. Tests compare the derived property with the IANA table for Unicode 12.0.0 and with Python idna 3.19, and both formats with Python idna and `golang.org/x/net/idna`. These implementations differ from Velo:
 
 - Python idna applies the Bidi rule only to the labels with an R, AL, or AN character, and it accepts a final dot.
 - `golang.org/x/net/idna` follows UTS 46. It accepts some code points that IDNA2008 does not allow, and it does not apply the CONTEXTO rules. It also accepts a ZERO WIDTH NON-JOINER before a non-joining character, and it looks for `--` at byte positions, not code point positions.
@@ -382,7 +382,7 @@ So the order of the subschemas has no effect, and an unfinished match never lets
 
 ### Tests and differences from Node
 
-[`ecma-regex-corpus.json`](../testdata/ecma-regex-corpus.json) records the results of Node 25.9.0 (V8 14.1, Unicode 17.0). It holds the result of `new RegExp(pattern, "u")` for 634 patterns, and 471 match results of `test` for pairs of a pattern and an input. The pairs come from a list of cases and from each pattern of the test suite with each string of its tests. [`ecma-regex-corpus.mjs`](../scripts/ecma-regex-corpus.mjs) writes the corpus. Velo agrees with Node, except in these cases. Velo follows the specification in these cases:
+[`ecma-regex-corpus.json`](../internal/ecmaregex/testdata/ecma-regex-corpus.json) records the results of Node 25.9.0 (V8 14.1, Unicode 17.0). It holds the result of `new RegExp(pattern, "u")` for 634 patterns, and 471 match results of `test` for pairs of a pattern and an input. The pairs come from a list of cases and from each pattern of the test suite with each string of its tests. [`ecma-regex-corpus.mjs`](../scripts/ecma-regex-corpus.mjs) writes the corpus. Velo agrees with Node, except in these cases. Velo follows the specification in these cases:
 
 - `a{99999999999999999999,99999999999999999998}` fails, because the first count is larger. V8 caps both counts at 2^31-1 before it compares them.
 - `\p{sc=Hrkt}` and `\p{sc=Katakana_Or_Hiragana}` pass the `regex` format, because `PropertyValueAliases.txt` lists the value. V8 rejects the value, because no code point has it.

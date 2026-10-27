@@ -1,4 +1,4 @@
-package velo
+package ecmaregex
 
 import (
 	"encoding/json/v2"
@@ -30,11 +30,11 @@ func TestECMAEngineLimit(t *testing.T) {
 		// Each start position takes a step.
 		{`(?=b)`, strings.Repeat("a", 2*ecmaStepLimit), false, true},
 	} {
-		re, err := compileECMA(tc.pattern)
+		re, err := Compile(tc.pattern)
 		if err != nil || re.prog == nil {
 			t.Fatalf("%s: no backtracking program: %v", tc.pattern, err)
 		}
-		if matched, limited := re.match(tc.input); matched != tc.matched || limited != tc.limited {
+		if matched, limited := re.Match(tc.input); matched != tc.matched || limited != tc.limited {
 			t.Errorf("%s with %d bytes: %v, limited %v; want %v, limited %v", tc.pattern, len(tc.input), matched, limited, tc.matched, tc.limited)
 		}
 	}
@@ -56,11 +56,11 @@ func TestECMAEngineDepth(t *testing.T) {
 		{strings.Repeat("(?=", depth) + "a" + strings.Repeat(")", depth), false},
 		{strings.Repeat("(?<=", depth) + "(a)" + strings.Repeat(")", depth) + `\1`, false},
 	} {
-		re, err := compileECMA(tc.pattern)
+		re, err := Compile(tc.pattern)
 		if err != nil || re.prog == nil {
 			t.Fatalf("%.20s...: no backtracking program: %v", tc.pattern, err)
 		}
-		if matched, limited := re.match("aa"); matched == tc.limited || limited != tc.limited {
+		if matched, limited := re.Match("aa"); matched == tc.limited || limited != tc.limited {
 			t.Errorf("%.20s... with aa: %v, limited %v", tc.pattern, matched, limited)
 		}
 	}
@@ -70,7 +70,7 @@ func TestECMAEngineDepth(t *testing.T) {
 // a step limit, and that ecmaMachine.bytes counts the sizes of a 64-bit
 // platform.
 func TestECMAEngineMemoryLimit(t *testing.T) {
-	re, err := compileECMA(`^(?:a|b)*(?=c)`)
+	re, err := Compile(`^(?:a|b)*(?=c)`)
 	if err != nil || re.prog == nil {
 		t.Fatalf("no backtracking program: %v", err)
 	}
@@ -107,11 +107,11 @@ func TestECMAEngineAllocations(t *testing.T) {
 		{`^(?:(a)|b)+\1$`, "ababa"},
 		{`(?m:^b$)`, "a\nb\nc"},
 	} {
-		re, err := compileECMA(tc[0])
+		re, err := Compile(tc[0])
 		if err != nil || re.prog == nil {
 			t.Fatalf("%s: no backtracking program: %v", tc[0], err)
 		}
-		if got := testing.AllocsPerRun(100, func() { re.match(tc[1]) }); got != 0 {
+		if got := testing.AllocsPerRun(100, func() { re.Match(tc[1]) }); got != 0 {
 			t.Errorf("%s: %v allocations", tc[0], got)
 		}
 	}
@@ -137,8 +137,8 @@ func FuzzECMAEngine(f *testing.F) {
 	}
 	f.Fuzz(func(t *testing.T, pattern, input string) {
 		prog, err := compileECMAProgram(pattern)
-		if valid := formatRegex(pattern); valid != (err == nil) {
-			t.Fatalf("pattern %q: formatRegex %v; compileECMAProgram %v", pattern, valid, err)
+		if valid := Valid(pattern); valid != (err == nil) {
+			t.Fatalf("pattern %q: Valid %v; compileECMAProgram %v", pattern, valid, err)
 		}
 		if err != nil {
 			return
@@ -157,7 +157,7 @@ func FuzzECMAEngine(f *testing.F) {
 		if again, limited := prog.match(input, 2*limit); again != matched || limited {
 			t.Fatalf("pattern %q, input %q: %v; with a larger limit %v, limited %v", pattern, input, matched, again, limited)
 		}
-		re, err := compileECMA(pattern)
+		re, err := Compile(pattern)
 		if err != nil {
 			t.Fatalf("pattern %q: %v", pattern, err)
 		}

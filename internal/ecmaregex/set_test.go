@@ -1,4 +1,4 @@
-package velo
+package ecmaregex
 
 import (
 	"bytes"
@@ -35,7 +35,7 @@ var ecmaScalars = ecmaSet{{0, 0xd7ff}, {0xe000, unicode.MaxRune}}
 // translatedSet returns the code points of a valid string that the
 // translation of a one-code-point pattern matches.
 func translatedSet(pattern string) (ecmaSet, error) {
-	re, err := compileECMA(pattern)
+	re, err := Compile(pattern)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %v", pattern, err)
 	}

@@ -1,6 +1,6 @@
 # Unicode 17.0.0 data files
 
-`cmd/idna-tables` reads these files to write `schema_idna_tables.go` of the Velo runtime. Each `.gz` file is an unmodified file of Unicode 17.0.0, compressed with `gzip -9 -n`. The license is in LICENSE, a copy of <https://www.unicode.org/license.txt>.
+`cmd/idna-tables` reads these files to write `internal/idna/tables.go` of the Velo runtime. Each `.gz` file is an unmodified file of Unicode 17.0.0, compressed with `gzip -9 -n`. The license is in LICENSE, a copy of <https://www.unicode.org/license.txt>.
 
 | File | Source | SHA-256 before compression |
 |---|---|---|

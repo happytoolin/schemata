@@ -3,6 +3,9 @@ package velo
 import (
 	"strings"
 	"unicode/utf8"
+
+	"github.com/happytoolin/velo/internal/ecmaregex"
+	"github.com/happytoolin/velo/internal/idna"
 )
 
 // schemaFormatChecks maps each format that CompileOptions.AssertFormat can
@@ -16,8 +19,8 @@ var schemaFormatChecks = map[string]func(string) bool{
 	"duration":              formatDuration,
 	"email":                 formatEmail,
 	"idn-email":             formatIDNEmail,
-	"hostname":              formatHostname,
-	"idn-hostname":          formatIDNHostname,
+	"hostname":              idna.Hostname,
+	"idn-hostname":          idna.IDNHostname,
 	"ipv4":                  IPv4,
 	"ipv6":                  func(s string) bool { return ipv6Text(s, false) },
 	"uri":                   func(s string) bool { scheme, ok := uriText(s, false); return ok && scheme },
@@ -28,7 +31,7 @@ var schemaFormatChecks = map[string]func(string) bool{
 	"uri-template":          formatURITemplate,
 	"json-pointer":          formatJSONPointer,
 	"relative-json-pointer": formatRelativeJSONPointer,
-	"regex":                 formatRegex,
+	"regex":                 ecmaregex.Valid,
 }
 
 // formatDateTime checks an RFC 3339 date-time. T and Z can be lowercase.
@@ -341,7 +344,7 @@ func emailText(s string, idn bool) bool {
 		return ipv4Text(literal, true)
 	}
 	if idn {
-		return formatIDNHostname(domain)
+		return idna.IDNHostname(domain)
 	}
 	for label := range strings.SplitSeq(domain, ".") {
 		if label == "" || label[0] == '-' || label[len(label)-1] == '-' {

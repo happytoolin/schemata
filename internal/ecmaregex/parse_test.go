@@ -1,4 +1,4 @@
-package velo
+package ecmaregex
 
 import (
 	"bufio"
@@ -69,20 +69,20 @@ var ecmaMatchDifferences = map[[2]string]bool{
 }
 
 // checkECMASyntax compares the parser with the expected validity of pattern.
-// compileECMA must compile each valid pattern, and report a syntax error for
+// Compile must compile each valid pattern, and report a syntax error for
 // each invalid one.
 func checkECMASyntax(t *testing.T, pattern string, valid bool) {
 	t.Helper()
 	if want, ok := ecmaSpecDifferences[pattern]; ok {
 		valid = want
 	}
-	if got := formatRegex(pattern); got != valid {
-		t.Errorf("formatRegex(%q) = %v; want %v", pattern, got, valid)
+	if got := Valid(pattern); got != valid {
+		t.Errorf("Valid(%q) = %v; want %v", pattern, got, valid)
 	}
-	_, err := compileECMA(pattern)
+	_, err := Compile(pattern)
 	var syntax ecmaError
 	if valid && err != nil || !valid && !errors.As(err, &syntax) {
-		t.Errorf("compileECMA(%q): %v; want a syntax error: %v", pattern, err, !valid)
+		t.Errorf("Compile(%q): %v; want a syntax error: %v", pattern, err, !valid)
 	}
 }
 
@@ -114,12 +114,12 @@ func TestECMARegexCorpus(t *testing.T) {
 		if spec, ok := ecmaMatchDifferences[[2]string{e.Pattern, e.Input}]; ok {
 			want = spec
 		}
-		re, err := compileECMA(e.Pattern)
+		re, err := Compile(e.Pattern)
 		if err != nil {
 			t.Errorf("%s: %v", e.Pattern, err)
 			continue
 		}
-		if matched, limited := re.match(e.Input); limited || matched != want {
+		if matched, limited := re.Match(e.Input); limited || matched != want {
 			t.Errorf("%s with %q: %v, limited %v; want %v", e.Pattern, e.Input, matched, limited, want)
 		}
 	}
@@ -209,7 +209,7 @@ func TestECMARegexManyNames(t *testing.T) {
 	checkECMASyntax(t, strings.Join(sequence, "|")+`|(?<nx>c)`, true)
 }
 
-// TestECMARegexAllocations checks that formatRegex needs no allocation for
+// TestECMARegexAllocations checks that Valid needs no allocation for
 // a typical pattern.
 func TestECMARegexAllocations(t *testing.T) {
 	for _, pattern := range []string{
@@ -218,24 +218,9 @@ func TestECMARegexAllocations(t *testing.T) {
 		`(a]`,
 		`\p{Foo}`,
 	} {
-		if got := testing.AllocsPerRun(100, func() { formatRegex(pattern) }); got != 0 {
-			t.Errorf("formatRegex(%q): %v allocations", pattern, got)
+		if got := testing.AllocsPerRun(100, func() { Valid(pattern) }); got != 0 {
+			t.Errorf("Valid(%q): %v allocations", pattern, got)
 		}
-	}
-}
-
-// TestECMARegexMetaSchema checks the regex format of the 2020-12 meta-schema
-// on pattern and on the names in patternProperties.
-func TestECMARegexMetaSchema(t *testing.T) {
-	s, err := assertFormat.Compile([]byte(`{"$ref":"https://json-schema.org/draft/2020-12/schema"}`))
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, body := range []string{`{"pattern":"(?<=a)\\1(b)"}`, `{"patternProperties":{"^\\p{sc=Hrkt}":{}}}`} {
-		assertJSONModes(t, s, []byte(body), true)
-	}
-	for _, body := range []string{`{"pattern":"(a"}`, `{"patternProperties":{"\\a":{}}}`, `{"properties":{"a":{"pattern":"(?i)a"}}}`} {
-		assertJSONModes(t, s, []byte(body), false)
 	}
 }
 
@@ -439,7 +424,7 @@ console.log(out.join(""));
 		t.Fatalf("node returned %d results for %d pairs", len(results), len(pairs))
 	}
 	checked, skipped := 0, 0
-	var re ecmaPattern
+	var re Pattern
 	last := ""
 	for i, p := range pairs {
 		if results[i] == '-' {
@@ -451,26 +436,26 @@ console.log(out.join(""));
 		}
 		// V8 accepts some duplicate group names that the specification
 		// rejects. See ecmaSpecDifferences.
-		if !formatRegex(pattern) {
+		if !Valid(pattern) {
 			skipped++
 			continue
 		}
 		if pattern != last {
-			if re, err = compileECMA(pattern); err != nil {
+			if re, err = Compile(pattern); err != nil {
 				t.Fatalf("%s: %v", pattern, err)
 			}
 			last = pattern
 		}
 		checked++
 		want := results[i] == '1'
-		if matched, limited := re.match(p.Input); limited || matched != want {
+		if matched, limited := re.Match(p.Input); limited || matched != want {
 			t.Errorf("%s with %q: %v, limited %v; Node %v", pattern, p.Input, matched, limited, want)
 		}
 	}
 	t.Logf("%d pairs checked; %d pairs with a pattern that only V8 accepts", checked, skipped)
 }
 
-// FuzzECMARegex checks that the parser does not panic, and that compileECMA
+// FuzzECMARegex checks that the parser does not panic, and that Compile
 // compiles each pattern that the syntax check accepts.
 func FuzzECMARegex(f *testing.F) {
 	raw, err := os.ReadFile("testdata/ecma-regex-corpus.json")
@@ -485,14 +470,14 @@ func FuzzECMARegex(f *testing.F) {
 		f.Add(e.Pattern)
 	}
 	f.Fuzz(func(t *testing.T, pattern string) {
-		valid := formatRegex(pattern)
-		if formatRegex(pattern) != valid {
-			t.Fatalf("formatRegex(%q) is not stable", pattern)
+		valid := Valid(pattern)
+		if Valid(pattern) != valid {
+			t.Fatalf("Valid(%q) is not stable", pattern)
 		}
-		_, err := compileECMA(pattern)
+		_, err := Compile(pattern)
 		var syntax ecmaError
 		if valid && err != nil || !valid && !errors.As(err, &syntax) {
-			t.Fatalf("pattern %q: formatRegex %v; compileECMA %v", pattern, valid, err)
+			t.Fatalf("pattern %q: Valid %v; Compile %v", pattern, valid, err)
 		}
 	})
 }

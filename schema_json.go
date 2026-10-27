@@ -442,7 +442,7 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 		if len(n.bounds) > 0 {
 			n.checkBounds(r, "", bit, parseDecimal(strconv.Itoa(RuneLength(text))))
 		}
-		if (n.pattern != ecmaPattern{}) && !r.full() && !r.match(&n.pattern, text) {
+		if n.pattern != nil && !r.full() && !r.match(n.pattern, text) {
 			r.add("", "pattern")
 		}
 	case '0':

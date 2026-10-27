@@ -85,11 +85,11 @@ Each draft compiles to the same immutable schema nodes, so validation uses one c
 | `schema_unevaluated.go` | Find the members and items for `unevaluatedProperties` and `unevaluatedItems`. |
 | `decimal.go`, `schema_multiple.go` | Compare numbers and check `multipleOf` without conversion to `float64`. |
 | `schema_format.go` | The asserted formats. |
-| `schema_idna.go`, `schema_punycode.go`, `schema_idna_tables.go` | IDNA2008 for `hostname`, `idn-hostname`, and `idn-email`. `benchmarks/schema/cmd/idna-tables` generates the tables. |
-| `schema_regexp.go` | Parse ECMA-262 patterns and translate them to Go `regexp`. |
-| `schema_regexp_engine.go` | The backtracking engine for the patterns that Go `regexp` cannot express, with its step and memory limits. |
 | `schema_pattern_runs.go` | Check a value again when a pattern match reaches a limit. |
-| `schema_ecmaregex_set.go`, `schema_ecmaregex_tables.go` | Code point sets and Unicode property tables. `benchmarks/schema/cmd/ecma-property-tables` generates the tables. |
+| `internal/idna` | IDNA2008 for `hostname`, `idn-hostname`, and `idn-email`: `idna.go`, `punycode.go`, and `tables.go`. `benchmarks/schema/cmd/idna-tables` generates the tables. |
+| `internal/ecmaregex/parse.go` | Parse ECMA-262 patterns and translate them to Go `regexp`. |
+| `internal/ecmaregex/engine.go` | The backtracking engine for the patterns that Go `regexp` cannot express, with its step and memory limits. |
+| `internal/ecmaregex/set.go`, `internal/ecmaregex/tables.go` | Code point sets and Unicode property tables. `benchmarks/schema/cmd/ecma-property-tables` generates the tables. |
 
 ## Upstream comparison
 

@@ -1,4 +1,4 @@
-package velo
+package idna
 
 import "unicode/utf8"
 

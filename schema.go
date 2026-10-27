@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+
+	"github.com/happytoolin/velo/internal/ecmaregex"
 )
 
 // Schema is an immutable compiled JSON Schema. It is safe for concurrent
@@ -42,12 +44,12 @@ type schemaNode struct {
 	values      []schemaValues // const, then enum.
 	containers  bool           // values has object or array alternatives.
 	bounds      []schemaBound
-	pattern     ecmaPattern       // The zero value when pattern is absent.
-	format      func(string) bool // Asserted format, or nil.
-	base64      bool              // contentEncoding is base64.
-	jsonContent bool              // contentMediaType is application/json.
-	content     *schemaNode       // contentSchema, when jsonContent is true.
-	apart       bool              // From 2019-09, the content result is apart from the instance result.
+	pattern     *ecmaregex.Pattern // Nil when pattern is absent.
+	format      func(string) bool  // Asserted format, or nil.
+	base64      bool               // contentEncoding is base64.
+	jsonContent bool               // contentMediaType is application/json.
+	content     *schemaNode        // contentSchema, when jsonContent is true.
+	apart       bool               // From 2019-09, the content result is apart from the instance result.
 	properties  map[string]schemaProperty
 	patterns    []schemaPattern         // patternProperties in byte order of the pattern.
 	names       *schemaNode             // propertyNames.
@@ -75,7 +77,7 @@ type schemaNode struct {
 }
 
 type schemaPattern struct {
-	re   ecmaPattern
+	re   ecmaregex.Pattern
 	node *schemaNode
 }
 

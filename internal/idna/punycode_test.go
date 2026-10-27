@@ -1,4 +1,4 @@
-package velo
+package idna
 
 import (
 	"slices"

@@ -40,12 +40,12 @@ func TestTablesCurrent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "schema_idna_tables.go"))
+	got, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "internal", "idna", "tables.go"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !bytes.Equal(got, want) {
-		t.Fatal("schema_idna_tables.go is stale; run go generate ./... in benchmarks/schema")
+		t.Fatal("internal/idna/tables.go is stale; run go generate ./... in benchmarks/schema")
 	}
 }
 

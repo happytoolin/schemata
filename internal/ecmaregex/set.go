@@ -1,4 +1,4 @@
-package velo
+package ecmaregex
 
 import (
 	"fmt"
@@ -14,7 +14,7 @@ type ecmaRange struct{ lo, hi rune }
 // touch.
 type ecmaSet []ecmaRange
 
-// ecmaDecodeRanges reads a range list of schema_ecmaregex_tables.go: for each
+// ecmaDecodeRanges reads a range list of tables.go: for each
 // range, the gap after the previous range and the length minus one, as
 // unsigned varints.
 func ecmaDecodeRanges(data string) ecmaSet {

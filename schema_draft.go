@@ -1,6 +1,10 @@
 package velo
 
-import "maps"
+import (
+	"maps"
+
+	"github.com/happytoolin/velo/internal/idna"
+)
 
 // schemaDraft is one standard dialect: its keywords, vocabularies, and format
 // names. Each draft compiles to the same schema nodes.
@@ -113,7 +117,7 @@ var draft3 = &schemaDraft{
 		"utc-millisec": formatUTCMillisec,
 		"color":        formatColor,
 		"ip-address":   IPv4,
-		"host-name":    formatHostname,
+		"host-name":    idna.Hostname,
 		"style":        nil,
 		"phone":        nil,
 	},

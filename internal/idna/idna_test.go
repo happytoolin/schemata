@@ -1,4 +1,4 @@
-package velo
+package idna
 
 import (
 	"strings"
@@ -41,7 +41,7 @@ func TestFormatHostname(t *testing.T) {
 		{"xn--tda.", false},
 		{"xn--99999999a", false},
 	} {
-		if got := formatHostname(tc.s); got != tc.valid {
+		if got := Hostname(tc.s); got != tc.valid {
 			t.Errorf("hostname %q: %v; want %v", tc.s, got, tc.valid)
 		}
 	}
@@ -123,14 +123,14 @@ func TestFormatHostnameULabel(t *testing.T) {
 		if a := strings.Join(labels, "."); a != tc.a {
 			t.Errorf("%+q: A-label %q; want %q", tc.u, a, tc.a)
 		}
-		if got := formatHostname(tc.a); got != tc.valid {
+		if got := Hostname(tc.a); got != tc.valid {
 			t.Errorf("hostname %q (%+q): %v; want %v", tc.a, tc.u, got, tc.valid)
 		}
 	}
 	// An A-label has at most 63 octets.
 	for n := 1; n < 80; n++ {
 		a := "xn--" + punycodeString(t, strings.Repeat("ü", n))
-		if got := formatHostname(a); got != (len(a) <= idnaLabelLength) {
+		if got := Hostname(a); got != (len(a) <= idnaLabelLength) {
 			t.Errorf("hostname of %d octets: %v", len(a), got)
 		}
 	}
@@ -225,7 +225,7 @@ func TestFormatIDNHostname(t *testing.T) {
 		{strings.Repeat("a\u0300", 100), false},
 		{strings.Repeat("a", 64) + "." + strings.Repeat("a", 64), false},
 	} {
-		if got := formatIDNHostname(tc.s); got != tc.valid {
+		if got := IDNHostname(tc.s); got != tc.valid {
 			t.Errorf("idn-hostname %+q: %v; want %v", tc.s, got, tc.valid)
 		}
 	}
