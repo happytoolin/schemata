@@ -1,6 +1,6 @@
 # Other JSON Schema drafts
 
-`velo.Compile` also accepts schemas of drafts 2019-09, 7, 6, 4, and 3, and of the unreleased v1 as a preview. This page lists the differences from the 2020-12 rules in [JSON Schema](json-schema.md). Each draft compiles to the same internal schema nodes. Validation therefore uses the same code, the same result modes, and the same issue order for each draft. An issue uses the keyword of the schema as its rule, such as `additionalItems`. Drafts 2, 1, and 0 cause a compile error.
+`jsonschema.Compile` also accepts schemas of drafts 2019-09, 7, 6, 4, and 3, and of the unreleased v1 as a preview. This page lists the differences from the 2020-12 rules in [JSON Schema](json-schema.md). Each draft compiles to the same internal schema nodes. Validation therefore uses the same code, the same result modes, and the same issue order for each draft. An issue uses the keyword of the schema as its rule, such as `additionalItems`. Drafts 2, 1, and 0 cause a compile error.
 
 ## Select the draft
 
@@ -21,7 +21,7 @@ An empty fragment, as in `https://json-schema.org/draft/2019-09/schema#`, is all
 A document without `$schema` uses `CompileOptions.DefaultDialect`. The empty string means 2020-12. The option applies to the root, to each document that the Loader returns, and to each custom meta-schema without `$schema`. Another URI than the URIs in the table causes a compile error.
 
 ```go
-schema, err := velo.CompileOptions{
+schema, err := jsonschema.CompileOptions{
 	DefaultDialect: "https://json-schema.org/draft/2019-09/schema",
 }.Compile([]byte(`{"items": [{"type": "integer"}], "additionalItems": false}`))
 ```
@@ -35,7 +35,7 @@ A custom meta-schema has the draft of its own `$schema`. Its `$vocabulary` can n
 v1 is the next JSON Schema release after 2020-12. Its specification is not released yet, and its rules can still change. Velo follows the specification text at [json-schema-spec commit `ce9738c`](https://github.com/json-schema-org/json-schema-spec/tree/ce9738c9064662ec791fcb13f56b5cab5b3bc450/specs) and the v1 files of the test suite at commit `89e83a7`. v1 therefore needs `CompileOptions.PreviewV1`:
 
 ```go
-schema, err := velo.CompileOptions{PreviewV1: true}.Compile([]byte(`{
+schema, err := jsonschema.CompileOptions{PreviewV1: true}.Compile([]byte(`{
 	"$schema": "https://json-schema.org/v1",
 	"format": "email"
 }`))
@@ -88,7 +88,7 @@ Draft 2019-09 has the 2020-12 keywords, with these differences:
 
 The 2019-09 vocabularies are `https://json-schema.org/draft/2019-09/vocab/` followed by `core`, `applicator`, `validation`, `meta-data`, `format`, or `content`. The applicator vocabulary also has `unevaluatedItems` and `unevaluatedProperties`. The format vocabulary works by its value, as the 2019-09 specification says. With `true`, `format` is an assertion. With `false`, `format` is an annotation, unless `AssertFormat` is true. The 2019-09 meta-schema has the format vocabulary with `false`.
 
-Velo embeds the 2019-09 meta-schema and its six vocabulary meta-schemas. A reference to `https://json-schema.org/draft/2019-09/schema` or to `https://json-schema.org/draft/2019-09/meta/<name>` works without a Loader. See [metaschema/README.md](../metaschema/README.md) for the origin of the copies.
+Velo embeds the 2019-09 meta-schema and its six vocabulary meta-schemas. A reference to `https://json-schema.org/draft/2019-09/schema` or to `https://json-schema.org/draft/2019-09/meta/<name>` works without a Loader. See [metaschema/README.md](../jsonschema/metaschema/README.md) for the origin of the copies.
 
 ## Draft 7
 
@@ -106,7 +106,7 @@ Draft 7 has no vocabularies. All of its keywords apply, and `$vocabulary` is an 
 | `format` | 17 format names: `date-time`, `date`, `time`, `email`, `idn-email`, `hostname`, `idn-hostname`, `ipv4`, `ipv6`, `uri`, `uri-reference`, `iri`, `iri-reference`, `uri-template`, `json-pointer`, `relative-json-pointer`, and `regex`. `duration` and `uuid` are unknown format names. |
 | `$defs`, `$anchor`, `$dynamicRef`, `$dynamicAnchor`, `$recursiveRef`, `$recursiveAnchor`, `$vocabulary`, `prefixItems`, `dependentRequired`, `dependentSchemas`, `unevaluatedItems`, `unevaluatedProperties`, `minContains`, `maxContains`, `contentSchema`, `deprecated` | Unknown keywords. They cause a compile error, unless `IgnoreUnknown` is true. |
 
-Velo embeds the draft 7 meta-schema. A reference to `http://json-schema.org/draft-07/schema` works without a Loader. See [metaschema/README.md](../metaschema/README.md) for the origin of the copy.
+Velo embeds the draft 7 meta-schema. A reference to `http://json-schema.org/draft-07/schema` works without a Loader. See [metaschema/README.md](../jsonschema/metaschema/README.md) for the origin of the copy.
 
 ## Draft 6
 
@@ -193,7 +193,7 @@ Velo never compiles a schema and then gives a wrong result. When the specificati
 
 ## Official test suite results
 
-Velo runs the required, optional, and format files of each draft of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests) at commit `89e83a7`. Each run gives the draft URI as `DefaultDialect`. The optional runs add `AssertContent` and `IgnoreUnknown`, and the format runs add `AssertFormat` and `IgnoreUnknown`. The v1 runs add `PreviewV1`. v1 asserts `format`, so its format files are in `v1/format` and run without more options. Its optional run adds only `AssertContent`. A test passes when Velo compiles its schema and gives the expected result in all result modes. A test is rejected when Velo does not compile its schema. The `unsupported.json` files in each draft directory of [the suite copy](../testdata/json-schema-suite) record the compile error of each rejected group. A compiled schema with a wrong result fails the tests.
+Velo runs the required, optional, and format files of each draft of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests) at commit `89e83a7`. Each run gives the draft URI as `DefaultDialect`. The optional runs add `AssertContent` and `IgnoreUnknown`, and the format runs add `AssertFormat` and `IgnoreUnknown`. The v1 runs add `PreviewV1`. v1 asserts `format`, so its format files are in `v1/format` and run without more options. Its optional run adds only `AssertContent`. A test passes when Velo compiles its schema and gives the expected result in all result modes. A test is rejected when Velo does not compile its schema. The `unsupported.json` files in each draft directory of [the suite copy](../jsonschema/testdata/json-schema-suite) record the compile error of each rejected group. A compiled schema with a wrong result fails the tests.
 
 ### Draft 2019-09
 

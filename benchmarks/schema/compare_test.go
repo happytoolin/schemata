@@ -16,6 +16,7 @@ import (
 
 	google "github.com/google/jsonschema-go/jsonschema"
 	"github.com/happytoolin/velo"
+	"github.com/happytoolin/velo/jsonschema"
 	kaptinlin "github.com/kaptinlin/jsonschema"
 	qri "github.com/qri-io/jsonschema"
 	tekuri "github.com/santhosh-tekuri/jsonschema/v6"
@@ -73,7 +74,7 @@ var (
 )
 
 type engines struct {
-	velo      *velo.Schema
+	velo      *jsonschema.Schema
 	tekuri    *tekuri.Schema
 	kaptinlin *kaptinlin.Schema
 	google    *google.Resolved
@@ -83,7 +84,7 @@ type engines struct {
 
 func compile(tb testing.TB, raw []byte) engines {
 	tb.Helper()
-	v, err := velo.Compile(raw)
+	v, err := jsonschema.Compile(raw)
 	if err != nil {
 		tb.Fatal(err)
 	}

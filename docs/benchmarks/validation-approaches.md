@@ -139,7 +139,7 @@ Valid request memory use:
 Times are medians in **microseconds**. Direct and generated checks need no
 runtime validation plan. The typed plan test forces a plan to be materialized
 and stored through an interface. A program can instead keep a static typed
-plan. Schema source construction is excluded; `velo.Compile` is measured.
+plan. Schema source construction is excluded; `jsonschema.Compile` is measured.
 Reflection includes reading and compiling the tags.
 
 | Workload | Typed plan | Reflection plan | JSON Schema compilation |

@@ -11,6 +11,7 @@ import (
 
 	"github.com/happytoolin/velo"
 	"github.com/happytoolin/velo/benchmarks/approaches/models"
+	"github.com/happytoolin/velo/jsonschema"
 )
 
 // engine holds the three result modes of one validation approach.
@@ -143,13 +144,13 @@ func schemaSource(t reflect.Type) ([]byte, error) {
 	return json.Marshal(node, json.Deterministic(true))
 }
 
-func (f fixture[T]) schema(tb testing.TB) (*velo.Schema, []byte) {
+func (f fixture[T]) schema(tb testing.TB) (*jsonschema.Schema, []byte) {
 	tb.Helper()
 	src, err := schemaSource(reflect.TypeFor[T]())
 	if err != nil {
 		tb.Fatal(err)
 	}
-	s, err := velo.Compile(src)
+	s, err := jsonschema.Compile(src)
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -260,7 +261,7 @@ func FuzzEquivalence(f *testing.F) {
 	})
 }
 
-func fuzzValue[T any](t *testing.T, f fixture[T], es []engine[T], p reflectPlan[T], schema *velo.Schema, number int64, text string, selector uint8) {
+func fuzzValue[T any](t *testing.T, f fixture[T], es []engine[T], p reflectPlan[T], schema *jsonschema.Schema, number int64, text string, selector uint8) {
 	value := f.valid
 	field := p[int(selector)%len(p)]
 	v := reflect.ValueOf(&value).Elem().FieldByIndex(field.index)
@@ -287,7 +288,7 @@ var sinkBool bool
 var sinkError error
 var sinkIssues []velo.Issue
 var sinkPlan any
-var sinkSchema *velo.Schema
+var sinkSchema *jsonschema.Schema
 
 func (f fixture[T]) benchmark(b *testing.B) {
 	es, _ := f.engines(b)
@@ -364,7 +365,7 @@ func (f fixture[T]) benchmarkSetup(b *testing.B) {
 	b.Run(f.name+"/JSONSchema", func(b *testing.B) {
 		b.ReportAllocs()
 		for b.Loop() {
-			schema, err := velo.Compile(src)
+			schema, err := jsonschema.Compile(src)
 			if err != nil {
 				b.Fatal(err)
 			}

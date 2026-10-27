@@ -9,10 +9,11 @@ import (
 	"testing"
 
 	"github.com/happytoolin/velo"
+	"github.com/happytoolin/velo/jsonschema"
 )
 
 func TestSignupHandler(t *testing.T) {
-	schema, err := velo.Compile([]byte(signupSchema))
+	schema, err := jsonschema.Compile([]byte(signupSchema))
 	if err != nil {
 		t.Fatal(err)
 	}

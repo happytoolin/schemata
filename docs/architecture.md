@@ -1,6 +1,6 @@
 # Architecture
 
-Velo has three parts: the `velogen` generator, the runtime package that generated code calls, and the JSON Schema runtime. The benchmark modules compare each part with other validators.
+Velo has three parts: the `velogen` generator, the runtime package that generated code calls, and the `jsonschema` package. The benchmark modules compare each part with other validators.
 
 ## Generator
 
@@ -69,23 +69,23 @@ The root package holds the exported checks that generated code calls. Each file 
 
 ## JSON Schema
 
-Each draft compiles to the same immutable schema nodes, so validation uses one code path for all drafts.
+The `jsonschema` package compiles each draft to the same immutable schema nodes, so validation uses one code path for all drafts.
 
 | File | Job |
 |---|---|
-| `schema.go` | The public API and `CompileOptions`. Start each validation call. |
-| `schema_compile.go` | Check keywords and build the schema nodes. |
-| `schema_draft.go` | The keywords, vocabularies, format names, and format checks of each draft. |
-| `schema_vocab.go` | `$schema`, custom meta-schemas, `$vocabulary`, and the embedded meta-schemas in `metaschema/`. |
-| `schema_refs.go` | Base URIs, `$id`, anchors, `$ref` resolution, Loader calls, and reference cycles. |
-| `schema_dynamic.go` | Bind `$dynamicRef` and `$recursiveRef` at compile time. |
-| `schema_json.go` | Visit JSON tokens, check the draft 7 content keywords, and record failures. |
-| `schema_content.go` | Find the content annotations of a valid body, and check each string-encoded document. |
-| `schema_values.go` | Read and compare `const` and `enum` values. |
-| `schema_unevaluated.go` | Find the members and items for `unevaluatedProperties` and `unevaluatedItems`. |
-| `decimal.go`, `schema_multiple.go` | Compare numbers and check `multipleOf` without conversion to `float64`. |
-| `schema_format.go` | The asserted formats. |
-| `schema_pattern_runs.go` | Check a value again when a pattern match reaches a limit. |
+| `jsonschema/schema.go` | The public API and `CompileOptions`. Start each validation call. |
+| `jsonschema/compile.go` | Check keywords and build the schema nodes. |
+| `jsonschema/draft.go` | The keywords, vocabularies, format names, and format checks of each draft. |
+| `jsonschema/vocab.go` | `$schema`, custom meta-schemas, `$vocabulary`, and the embedded meta-schemas in `jsonschema/metaschema/`. |
+| `jsonschema/refs.go` | Base URIs, `$id`, anchors, `$ref` resolution, Loader calls, and reference cycles. |
+| `jsonschema/dynamic.go` | Bind `$dynamicRef` and `$recursiveRef` at compile time. |
+| `jsonschema/json.go` | Visit JSON tokens, check the draft 7 content keywords, and record failures. |
+| `jsonschema/content.go` | Find the content annotations of a valid body, and check each string-encoded document. |
+| `jsonschema/values.go` | Read and compare `const` and `enum` values. |
+| `jsonschema/unevaluated.go` | Find the members and items for `unevaluatedProperties` and `unevaluatedItems`. |
+| `jsonschema/decimal.go`, `jsonschema/multiple.go` | Compare numbers and check `multipleOf` without conversion to `float64`. |
+| `jsonschema/format.go` | The asserted formats. |
+| `jsonschema/pattern_runs.go` | Check a value again when a pattern match reaches a limit. |
 | `internal/idna` | IDNA2008 for `hostname`, `idn-hostname`, and `idn-email`: `idna.go`, `punycode.go`, and `tables.go`. `benchmarks/schema/cmd/idna-tables` generates the tables. |
 | `internal/ecmaregex/parse.go` | Parse ECMA-262 patterns and translate them to Go `regexp`. |
 | `internal/ecmaregex/engine.go` | The backtracking engine for the patterns that Go `regexp` cannot express, with its step and memory limits. |
