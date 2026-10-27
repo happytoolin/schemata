@@ -189,10 +189,17 @@ func BenchmarkRequests(b *testing.B) {
 			validate    func(int) error
 			validateAll func(int) []velo.Issue
 			decode      func(int) error
+			generated   func(int) error
 		}{
 			{"Signup", func(i int) bool { return users[i].IsValid() }, func(i int) error { return users[i].Validate() }, func(i int) []velo.Issue { return users[i].ValidateAll() }, func(i int) error {
 				var x *Signup
 				if err := json.Unmarshal(userRaw[i], &x, json.RejectUnknownMembers(true)); err != nil {
+					return err
+				}
+				return x.Validate()
+			}, func(i int) error {
+				var x Signup
+				if err := x.DecodeJSON(userRaw[i]); err != nil {
 					return err
 				}
 				return x.Validate()
@@ -203,6 +210,12 @@ func BenchmarkRequests(b *testing.B) {
 					return err
 				}
 				return x.Validate()
+			}, func(i int) error {
+				var x Payload
+				if err := x.DecodeJSON(payloadRaw[i]); err != nil {
+					return err
+				}
+				return x.Validate()
 			}},
 			{"Config", func(i int) bool { return configs[i].IsValid() }, func(i int) error { return configs[i].Validate() }, func(i int) []velo.Issue { return configs[i].ValidateAll() }, func(i int) error {
 				var x *Config
@@ -210,11 +223,17 @@ func BenchmarkRequests(b *testing.B) {
 					return err
 				}
 				return x.Validate()
+			}, func(i int) error {
+				var x Config
+				if err := x.DecodeJSON(configRaw[i]); err != nil {
+					return err
+				}
+				return x.Validate()
 			}},
 		} {
 			for i := range 16 {
 				want := status == "valid" || status == "mixed" && i%4 != 0
-				if w.isValid(i) != want || (w.validate(i) == nil) != want || (w.decode(i) == nil) != want || (w.validateAll(i) == nil) != want {
+				if w.isValid(i) != want || (w.validate(i) == nil) != want || (w.decode(i) == nil) != want || (w.generated(i) == nil) != want || (w.validateAll(i) == nil) != want {
 					b.Fatalf("bad benchmark result %s/%s", w.name, status)
 				}
 			}
@@ -247,6 +266,14 @@ func BenchmarkRequests(b *testing.B) {
 				i := 0
 				for b.Loop() {
 					sinkErr = w.decode(i & 15)
+					i++
+				}
+			})
+			b.Run(w.name+"/"+status+"/GeneratedDecodeAndValidate", func(b *testing.B) {
+				b.ReportAllocs()
+				i := 0
+				for b.Loop() {
+					sinkErr = w.generated(i & 15)
 					i++
 				}
 			})
