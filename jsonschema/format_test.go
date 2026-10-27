@@ -231,8 +231,8 @@ func TestSchemaFormatCompileErrors(t *testing.T) {
 	}
 }
 
-// TestSchemaFormatAllocations checks that an asserted format adds no
-// allocations to IsValid.
+// TestSchemaFormatAllocations checks that an asserted format adds only the
+// copy of the string to the allocations of IsValid.
 func TestSchemaFormatAllocations(t *testing.T) {
 	if raceEnabled {
 		t.Skip("the race detector changes allocation counts")
@@ -264,7 +264,8 @@ func TestSchemaFormatAllocations(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		want := testing.AllocsPerRun(100, func() { plain.IsValid(body) })
+		// The check copies the string once.
+		want := testing.AllocsPerRun(100, func() { plain.IsValid(body) }) + 1
 		if got := testing.AllocsPerRun(100, func() { s.IsValid(body) }); got != want {
 			t.Errorf("format %s: %v allocations; want %v", tc.format, got, want)
 		}

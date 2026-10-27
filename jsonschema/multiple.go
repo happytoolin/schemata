@@ -4,6 +4,7 @@ import (
 	"math/big"
 	"math/bits"
 	"strconv"
+	"strings"
 )
 
 // multipleOf reports whether n is an integer multiple of m. M is positive.
@@ -43,7 +44,8 @@ func (n decimal) multipleOf(m decimal) bool {
 	if k.Sign() < 0 {
 		return false
 	}
-	digits, _ := new(big.Int).SetString(n.digits, 10)
+	// The copy keeps n on the stack of the caller in the common path.
+	digits, _ := new(big.Int).SetString(strings.Clone(n.digits), 10)
 	mod, _ := new(big.Int).SetString(m.digits, 10)
 	rem := new(big.Int).Exp(big.NewInt(10), k, mod)
 	rem.Mul(rem, digits)

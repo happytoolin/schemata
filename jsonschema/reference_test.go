@@ -141,7 +141,7 @@ func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) 
 		return
 	}
 	for i := range n.values {
-		if !n.values[i].matchScalar(v.kind, v.text, num) {
+		if !n.values[i].matchScalar(v.kind, []byte(v.text), num) {
 			r.add(path, n.values[i].rule)
 		}
 	}

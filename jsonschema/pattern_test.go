@@ -130,9 +130,9 @@ func TestSchemaPatternAllocations(t *testing.T) {
 			}
 		}
 	}
-	// An RE2 pattern needs no allocation.
+	// An RE2 pattern needs no allocation after the copy of the string.
 	plain, re2, body := mustCompile(t, `{"type":"string","minLength":1}`), mustCompile(t, `{"type":"string","pattern":"^a+$"}`), []byte(`"aaa"`)
-	if want, got := testing.AllocsPerRun(100, func() { plain.IsValid(body) }), testing.AllocsPerRun(100, func() { re2.IsValid(body) }); got != want {
+	if want, got := testing.AllocsPerRun(100, func() { plain.IsValid(body) })+1, testing.AllocsPerRun(100, func() { re2.IsValid(body) }); got != want {
 		t.Errorf("pattern: %v allocations; want %v", got, want)
 	}
 }

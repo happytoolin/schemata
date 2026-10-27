@@ -216,6 +216,23 @@ func TestSchemaOwnershipAndParallel(t *testing.T) {
 	wg.Wait()
 }
 
+// TestSchemaValueAllocations checks that IsValid copies no string or number
+// that only bounds, types, and enums check. A number with significant digits
+// on both sides of the point, such as 2.5, needs one copy.
+func TestSchemaValueAllocations(t *testing.T) {
+	if raceEnabled {
+		t.Skip("the race detector changes allocation counts")
+	}
+	s := mustCompile(t, `{"properties":{"name":{"type":"string","minLength":1},"age":{"type":"integer","minimum":18},"rate":{"multipleOf":0.25},"role":{"enum":["member",1.5]},"tags":{"maxItems":3,"items":{"type":"string","maxLength":4}}}}`)
+	body := []byte(`{"name":"K\u00e4mran","age":30,"rate":0.5,"role":"member","tags":["a","b\u0063"]}`)
+	if !s.IsValid(body) {
+		t.Fatal("want valid")
+	}
+	if got := testing.AllocsPerRun(100, func() { s.IsValid(body) }); got != 0 {
+		t.Errorf("%v allocations; want 0", got)
+	}
+}
+
 func TestSchemaDepthAndManyRequired(t *testing.T) {
 	s := mustCompile(t, `true`)
 	assertJSONModes(t, s, []byte(strings.Repeat("[", 10000)+"0"+strings.Repeat("]", 10000)), true)

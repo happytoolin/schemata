@@ -64,7 +64,8 @@ func parseDecimal(s string) decimal {
 		return n
 	}
 	n.large = new(big.Int)
-	n.large.SetString(exponent, 10)
+	// The copy keeps s on the stack of the caller in the common path.
+	n.large.SetString(strings.Clone(exponent), 10)
 	n.large.Add(n.large, big.NewInt(shift))
 	return n
 }
@@ -129,7 +130,8 @@ func (n decimal) compare(m decimal) int {
 		c = n.compareExponent(m)
 		if c == 0 {
 			// Missing suffix digits are zero. Trailing zeroes were removed.
-			c = strings.Compare(n.digits, m.digits)
+			// strings.Compare would move the digits to the heap.
+			c = cmp.Compare(n.digits, m.digits)
 		}
 	}
 	if n.neg {
