@@ -45,12 +45,18 @@ const (
 	reasonRecursiveRef = "In 2019-09, the value of $recursiveRef must be \"#\"."
 	reasonContains     = "In 2019-09, unevaluatedItems uses the results of items and additionalItems, not of contains."
 	reasonRefTarget    = "The specification does not define a reference to the properties object, which is not a schema."
+	reasonRefQuote     = "A quote is not a URI character, so the $ref value is not a URI reference."
+	reasonLatestSchema = "http://json-schema.org/schema names no meta-schema that Velo embeds, and the test gives no document for it."
+	reasonEmbeddedID   = "Ajv also finds a schema by an $id inside another document that the test adds. Velo loads a document only at its own URI."
 )
 
 // foreignDifferences lists the groups where Velo does not give the result
 // that the other library expects, with the reason. TestForeignSuites fails
 // when a listed group gives the expected result, so the list stays current.
 var foreignDifferences = map[string]string{
+	"ajv/tests/issues/311_quotes_in_refs.json: quotes in refs (#311)":                                                                                                    reasonRefQuote,
+	"ajv/tests/issues/33_json_schema_latest.json: use latest json schema as v4 (#33)":                                                                                    reasonLatestSchema,
+	"ajv/tests/issues/62_resolution_scope_change.json: change resolution scope - change filename (#62)":                                                                  reasonEmbeddedID,
 	"tekuri/draft2020-12/infinite-loop-detection.json: guard against infinite recursion":                                                                                 reasonCycle,
 	"tekuri/draft2020-12/mixed-dialects.json: draft4":                                                                                                                    reasonDialect,
 	"tekuri/draft2020-12/mixed-dialects.json: subschema without applicator":                                                                                              reasonDialect,
@@ -119,12 +125,14 @@ var foreignDifferences = map[string]string{
 }
 
 // TestForeignSuites runs the JSON Schema tests of other libraries. See
-// testdata/tekuri-extra/README.md and testdata/jsonschema-rs/README.md.
+// testdata/tekuri-extra/README.md, testdata/jsonschema-rs/README.md, and
+// testdata/ajv/README.md.
 func TestForeignSuites(t *testing.T) {
 	docs := complianceDocuments(t)
 	var groups []foreignGroup
 	groups = append(groups, tekuriExtraGroups(t, docs)...)
 	groups = append(groups, canonicalSuiteGroups(t, docs)...)
+	groups = append(groups, ajvGroups(t, docs)...)
 	differ := map[string]bool{}
 	for _, g := range groups {
 		if d := difference(g); d != "" {
@@ -160,6 +168,9 @@ func difference(g foreignGroup) string {
 	}
 	for _, test := range g.tests {
 		got := s.IsValid(test.data)
+		if issues := s.ValidateAll(test.data); (len(issues) == 0) != got || (s.Validate(test.data) == nil) != got {
+			return fmt.Sprintf("%s: the modes disagree: %v", test.data, issues)
+		}
 		if test.valid != nil && got != *test.valid {
 			return fmt.Sprintf("%s: valid %t", test.data, got)
 		}
@@ -284,6 +295,78 @@ func canonicalSuiteGroups(tb testing.TB, docs suiteDocuments) []foreignGroup {
 					key += ": schema " + strconv.Itoa(i)
 				}
 				groups = append(groups, foreignGroup{key: key, options: o, schema: s, tests: tests, equal: equal})
+			}
+		}
+	}
+	return groups
+}
+
+// ajvGroups reads the JSON tests of Ajv. Ajv runs them as draft 7, with the
+// formats of ajv-formats, without strict mode, and with the remote documents
+// of spec/remotes. Its format allowedUnknown accepts each value, as an unknown
+// format does with IgnoreUnknown.
+func ajvGroups(tb testing.TB, docs suiteDocuments) []foreignGroup {
+	files := readArchive(tb, "testdata/ajv/ajv-tests.tar.gz")
+	docs = maps.Clone(docs)
+	// Ajv serves a remote document of the official suite at another URI.
+	docs["http://localhost:1234/folder/folderInteger.json"] = docs["http://localhost:1234/baseUriChange/folderInteger.json"]
+	for _, f := range files {
+		remote, ok := strings.CutPrefix(f.name, "spec/remotes/")
+		if !ok {
+			continue
+		}
+		var doc struct {
+			ID string `json:"$id"`
+		}
+		if err := json.Unmarshal(f.body, &doc, json.RejectUnknownMembers(false)); err != nil {
+			tb.Fatal(f.name, err)
+		}
+		// Ajv adds a document with $id at its $id, and the others at a
+		// localhost URI.
+		uri, _, _ := strings.Cut(cmp.Or(doc.ID, "http://localhost:1234/"+remote), "#")
+		docs[uri] = f.body
+	}
+	o := jsonschema.CompileOptions{DefaultDialect: draftURIs["draft7"], Loader: docs.load, IgnoreUnknown: true, AssertFormat: true}
+	var groups []foreignGroup
+	for _, f := range files {
+		if !strings.HasPrefix(f.name, "spec/tests/") && !strings.HasPrefix(f.name, "spec/extras/") {
+			continue
+		}
+		var suite []struct {
+			Description string           `json:"description"`
+			Schema      jsontext.Value   `json:"schema"`
+			Schemas     []jsontext.Value `json:"schemas"`
+			Tests       []struct {
+				Description string         `json:"description"`
+				Data        jsontext.Value `json:"data"`
+				Valid       bool           `json:"valid"`
+				Skip        bool           `json:"skip"`
+			} `json:"tests"`
+		}
+		if err := json.Unmarshal(f.body, &suite); err != nil {
+			tb.Fatal(f.name, err)
+		}
+		for _, g := range suite {
+			var tests []foreignTest
+			for _, test := range g.Tests {
+				if !test.Skip {
+					tests = append(tests, foreignTest{test.Data, &test.Valid})
+				}
+			}
+			schemas := g.Schemas
+			if g.Schema != nil {
+				schemas = []jsontext.Value{g.Schema}
+			}
+			for i, s := range schemas {
+				// A string names a remote document, which the test checks.
+				if s.Kind() == '"' {
+					s = jsontext.Value(`{"$ref":` + string(s) + `}`)
+				}
+				key := "ajv/" + strings.TrimPrefix(f.name, "spec/") + ": " + g.Description
+				if len(schemas) > 1 {
+					key += ": schema " + strconv.Itoa(i)
+				}
+				groups = append(groups, foreignGroup{key: key, options: o, schema: s, tests: tests})
 			}
 		}
 	}
