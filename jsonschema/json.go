@@ -1,9 +1,11 @@
 package jsonschema
 
 import (
+	"bytes"
 	"encoding/json/jsontext"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/happytoolin/velo"
 )
@@ -293,18 +295,26 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 		r.add("", "type")
 		return true, nil
 	}
-	t, err := d.ReadToken()
+	var value jsontext.Value
+	if kind == '{' || kind == '[' {
+		_, err = d.ReadToken()
+	} else {
+		value, err = d.ReadValue()
+	}
 	if err != nil {
 		return true, err
 	}
-	var text string
-	var num decimal
-	if kind == '0' || kind == '"' || len(n.values) > 0 {
-		text = t.String()
+	// Text holds the contents of a string, or the text of another scalar.
+	var unquoted [64]byte // Holds a short string with escapes.
+	text := []byte(value)
+	if kind == '"' {
+		text = unquote(unquoted[:0], value)
 	}
+	var num decimal
 	if kind == '0' {
-		num = parseDecimal(text)
-		if n.typeSchemas == nil && n.types&integerType != 0 && n.types&numberType == 0 && !n.isInteger(text, num) {
+		number := string(text)
+		num = parseDecimal(number)
+		if n.typeSchemas == nil && n.types&integerType != 0 && n.types&numberType == 0 && !n.isInteger(number, num) {
 			r.add("", "type")
 			return true, nil
 		}
@@ -452,8 +462,24 @@ func (n *schemaNode) walkArray(d *jsontext.Decoder, r *jsonResult, raw []byte, b
 	return nil
 }
 
-// checkString checks the content, format, length, and pattern of a string.
-func (n *schemaNode) checkString(r *jsonResult, text string, bit uint8) {
+// unquote returns the contents of the JSON string v. It appends a string with
+// escapes to dst, and returns other strings without a copy.
+func unquote(dst []byte, v jsontext.Value) []byte {
+	if bytes.IndexByte(v, '\\') < 0 {
+		return v[1 : len(v)-1]
+	}
+	b, _ := jsontext.AppendUnquote(dst, v)
+	return b
+}
+
+// checkString checks the content, format, length, and pattern of the string
+// s. The decoder checked that s is valid UTF-8.
+func (n *schemaNode) checkString(r *jsonResult, s []byte, bit uint8) {
+	var text string
+	if (n.base64 || n.jsonContent) && !n.apart || n.format != nil || n.pattern != nil {
+		// These checks keep the string, so only they copy it.
+		text = string(s)
+	}
 	if (n.base64 || n.jsonContent) && !n.apart && !r.full() {
 		if _, rule := n.decodeContent(text); rule != "" {
 			r.add("", rule)
@@ -463,7 +489,7 @@ func (n *schemaNode) checkString(r *jsonResult, text string, bit uint8) {
 		r.add("", "format")
 	}
 	if len(n.bounds) > 0 {
-		n.checkCount(r, "", bit, velo.RuneLength(text))
+		n.checkCount(r, "", bit, utf8.RuneCount(s))
 	}
 	if n.pattern != nil && !r.full() && !r.match(n.pattern, text) {
 		r.add("", "pattern")

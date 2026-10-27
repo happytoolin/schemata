@@ -46,11 +46,11 @@ func (v *schemaValues) read(d *jsontext.Decoder) error {
 }
 
 // matchScalar reports whether a scalar instance equals an alternative.
-func (v *schemaValues) matchScalar(kind jsontext.Kind, text string, num decimal) bool {
+func (v *schemaValues) matchScalar(kind jsontext.Kind, text []byte, num decimal) bool {
 	// ponytail: linear scan; add an index only if large enums dominate
 	// complete-request measurements.
 	for _, option := range v.scalars {
-		if option.kind == kind && (kind == '0' && num.compare(option.num) == 0 || kind != '0' && text == option.text) {
+		if option.kind == kind && (kind == '0' && num.compare(option.num) == 0 || kind != '0' && string(text) == option.text) {
 			return true
 		}
 	}
