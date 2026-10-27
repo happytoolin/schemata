@@ -284,7 +284,7 @@ func (v *Checkout) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Checkout
 		if veloJSONDecodeCheckout(body, &decoded) {
 			*v = decoded
@@ -906,7 +906,7 @@ func (v *Line) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Line
 		if veloJSONDecodeLine(body, &decoded) {
 			*v = decoded
@@ -1100,7 +1100,7 @@ func (v *Patch) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Patch
 		if veloJSONDecodePatch(body, &decoded) {
 			*v = decoded

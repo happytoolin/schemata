@@ -94,7 +94,7 @@ func (v *Address) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Address
 		if veloJSONDecodeAddress(body, &decoded) {
 			*v = decoded
