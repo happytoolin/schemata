@@ -15,29 +15,29 @@ import (
 func (c *schemaCompiler) compileApplicator(s *nodeState, k schemaKeyword) error {
 	n := s.n
 	switch k.name {
-	case "$defs", "definitions":
-		_, err := c.compileSchemaMap(s, k)
-		return err
-	case "properties":
-		children, err := c.compileSchemaMap(s, k)
+	case "$defs", "definitions", "properties", "dependentSchemas":
+		schemas, names, err := schemaMap(k)
 		if err != nil {
 			return err
 		}
-		n.properties = make(map[string]schemaProperty, len(children))
-		for _, child := range children {
-			n.properties[child.name] = schemaProperty{node: child.node, seen: -1}
-			// In draft 3, required is a boolean in a property schema.
-			if c.draft.version == 3 && draft3Required(child.raw) {
-				n.required = append(n.required, child.name)
+		if k.name == "properties" {
+			n.properties = make(map[string]schemaProperty, len(names))
+		}
+		for _, name := range names {
+			child, err := c.compileNode(schemas[name], pointerChild(k.path, name), s.depth+1)
+			if err != nil {
+				return err
 			}
-		}
-	case "dependentSchemas":
-		children, err := c.compileSchemaMap(s, k)
-		if err != nil {
-			return err
-		}
-		for _, child := range children {
-			n.dependents = append(n.dependents, schemaDependentSchema{name: child.name, node: child.node})
+			switch k.name {
+			case "properties":
+				n.properties[name] = schemaProperty{node: child, seen: -1}
+				// In draft 3, required is a boolean in a property schema.
+				if c.draft.version == 3 && draft3Required(schemas[name]) {
+					n.required = append(n.required, name)
+				}
+			case "dependentSchemas":
+				n.dependents = append(n.dependents, schemaDependentSchema{name: name, node: child})
+			}
 		}
 	case "patternProperties":
 		return c.compilePatternProperties(s, k)
@@ -178,35 +178,20 @@ func (c *schemaCompiler) compileSubschema(s *nodeState, k schemaKeyword) error {
 	return nil
 }
 
-// namedSchema is one member of a keyword value that maps names to schemas.
-type namedSchema struct {
-	name string
-	raw  jsontext.Value
-	node *schemaNode
-}
-
-// compileSchemaMap compiles the object of schemas of the keyword k, in name
-// order.
-func (c *schemaCompiler) compileSchemaMap(s *nodeState, k schemaKeyword) ([]namedSchema, error) {
+// schemaMap reads the object of schemas of the keyword k. It returns the
+// schemas and their names in sorted order.
+func schemaMap(k schemaKeyword) (map[string]jsontext.Value, []string, error) {
 	if k.value.Kind() != '{' {
 		if k.name == "properties" {
-			return nil, k.invalid("expected an object")
+			return nil, nil, k.invalid("expected an object")
 		}
-		return nil, k.invalid("expected an object of schemas")
+		return nil, nil, k.invalid("expected an object of schemas")
 	}
 	var schemas map[string]jsontext.Value
 	if err := json.Unmarshal(k.value, &schemas); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	children := make([]namedSchema, 0, len(schemas))
-	for _, name := range slices.Sorted(maps.Keys(schemas)) {
-		child, err := c.compileNode(schemas[name], pointerChild(k.path, name), s.depth+1)
-		if err != nil {
-			return nil, err
-		}
-		children = append(children, namedSchema{name: name, raw: schemas[name], node: child})
-	}
-	return children, nil
+	return schemas, slices.Sorted(maps.Keys(schemas)), nil
 }
 
 // compileSchemas compiles the nonempty array of schemas of the keyword at path.
