@@ -57,6 +57,8 @@ FUZZ='Parity$' sh scripts/fuzz.sh .                 # targets that match a patte
 
 The script finds every `Fuzz` function and runs each one separately. When a target fails, Go saves the input under `testdata/fuzz/<Target>/`. Fix the bug, then commit that file as a regression seed.
 
+At the end, the script prints a table with one row for each target: the inputs that it ran, the new interesting inputs, and the corpus size. A target marked `baseline only` spent all of `FUZZTIME` on the coverage of its seed corpus and fuzzed no new input. Run such a target again with a longer `FUZZTIME`.
+
 `FuzzUpstreamModes` starts with about 4,300 seed inputs. It needs at least 60 seconds before it fuzzes new inputs.
 
 ## Tests
