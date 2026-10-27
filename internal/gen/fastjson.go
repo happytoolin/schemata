@@ -20,9 +20,26 @@ func fastJSONKind(t ast.Expr) (name string, pointer, ok bool) {
 	return id.Name, pointer, true
 }
 
-func fastJSONModel(m model) bool {
+// jsonMethods are the methods that encoding/json/v2 calls to decode a value.
+var jsonMethods = []string{"UnmarshalJSON", "UnmarshalJSONFrom", "UnmarshalText"}
+
+// fastJSONModel reports whether the scanner can decode model name exactly as
+// encoding/json/v2 does.
+func (g *generator) fastJSONModel(name string, m model) bool {
 	if len(m.fields) == 0 || len(m.fields) > 64 {
 		return false
+	}
+	for _, method := range jsonMethods {
+		if _, ok := g.methods[name+"."+method]; ok {
+			return false
+		}
+	}
+	// An embedded field can promote a JSON method, even when the model
+	// skips its checks.
+	for _, f := range m.contextFields {
+		if f.embedded {
+			return false
+		}
 	}
 	for _, f := range m.fields {
 		if !f.fastJSON || f.unexported {
@@ -41,7 +58,7 @@ func fastJSONModel(m model) bool {
 }
 
 func (g *generator) emitDecodeJSON(name string, m model) {
-	fast := fastJSONModel(m)
+	fast := g.fastJSONModel(name, m)
 	ordered := fast && len(m.fields) >= 5
 	g.line("")
 	g.line("// DecodeJSON replaces the model after strict JSON decoding succeeds.")

@@ -128,6 +128,30 @@ func TestGeneratedDecodeSelection(t *testing.T) {
 	if strings.Contains(string(code), "func veloJSONDecodeInput(") || !strings.Contains(string(code), "veloJSON.Unmarshal(body, v") {
 		t.Fatal("JSON tag option must use the standard decoder")
 	}
+	// encoding/json/v2 calls these methods, and an embedded field can
+	// promote them.
+	for _, src := range []string{
+		"func (*Input) UnmarshalJSON([]byte) error { return nil }",
+		"func (*Input) UnmarshalJSONFrom(*jsontext.Decoder) error { return nil }",
+		"func (Input) UnmarshalText([]byte) error { return nil }",
+	} {
+		methods := []byte("package sample; type Input struct { Name string `json:\"name\" velo:\"required\"` }; " + src)
+		code, err = generate(methods, []string{"Input"}, "velo")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(string(code), "func veloJSONDecodeInput(") {
+			t.Fatalf("%s: a JSON method must use the standard decoder", src)
+		}
+	}
+	embedded := []byte("package sample; type Base struct{}; func (*Base) UnmarshalJSON([]byte) error { return nil }; type Input struct { Base `velo:\"-\"`; Name string `json:\"name\" velo:\"required\"` }")
+	code, err = generate(embedded, []string{"Input"}, "velo")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(code), "func veloJSONDecodeInput(") {
+		t.Fatal("an embedded field must use the standard decoder")
+	}
 }
 
 func TestGenerateFiles(t *testing.T) {
