@@ -28,18 +28,32 @@ func parseDecimal(s string) decimal {
 	if n.neg {
 		s = s[1:]
 	}
-	mantissa, exponent, hasExp := strings.Cut(s, "e")
-	if !hasExp {
-		mantissa, exponent, hasExp = strings.Cut(s, "E")
+	i := digitsEnd(s, 0)
+	whole, fraction := s[:i], ""
+	if i < len(s) && s[i] == '.' {
+		j := digitsEnd(s, i+1)
+		fraction, i = s[i+1:j], j
 	}
-	whole, fraction, _ := strings.Cut(mantissa, ".")
-	digits := whole + fraction
-	trimmed := strings.TrimLeft(digits, "0")
+	exponent, hasExp := "", i < len(s)
+	if hasExp {
+		exponent = s[i+1:]
+	}
+	// Join the digits only when both parts have significant digits.
+	var trimmed string
+	var shift int64
+	if w := strings.TrimLeft(whole, "0"); w != "" {
+		trimmed, shift = w, int64(len(w))
+		if strings.TrimRight(fraction, "0") != "" {
+			trimmed += fraction
+		}
+	} else {
+		trimmed = strings.TrimLeft(fraction, "0")
+		shift = -int64(len(fraction) - len(trimmed))
+	}
 	if trimmed == "" {
 		return decimal{}
 	}
 	n.digits = strings.TrimRight(trimmed, "0")
-	shift := int64(len(whole) - (len(digits) - len(trimmed)))
 	if !hasExp {
 		n.exp = shift
 		return n
@@ -53,6 +67,34 @@ func parseDecimal(s string) decimal {
 	n.large.SetString(exponent, 10)
 	n.large.Add(n.large, big.NewInt(shift))
 	return n
+}
+
+// count returns the nonnegative integer n, or math.MaxInt64 when n is larger.
+func (n decimal) count() int64 {
+	if n.digits == "" {
+		return 0
+	}
+	// 19 digits fit in a uint64.
+	if n.large != nil || n.exp > 19 {
+		return math.MaxInt64
+	}
+	var v uint64
+	for i := range n.exp {
+		v *= 10
+		if i < int64(len(n.digits)) {
+			v += uint64(n.digits[i] - '0')
+		}
+	}
+	return int64(min(v, math.MaxInt64))
+}
+
+// digitsEnd returns the index of the first byte at or after i in s that is
+// not a decimal digit.
+func digitsEnd(s string, i int) int {
+	for i < len(s) && '0' <= s[i] && s[i] <= '9' {
+		i++
+	}
+	return i
 }
 
 func (n decimal) compareExponent(m decimal) int {

@@ -4,6 +4,7 @@ import (
 	"encoding/json/jsontext"
 	"errors"
 	"fmt"
+	"math"
 	"math/big"
 	"slices"
 	"strconv"
@@ -80,6 +81,10 @@ func TestSchemaSubset(t *testing.T) {
 		// writeOnly sorts after uniqueItems, and an annotation changes nothing.
 		{`{"uniqueItems":true,"writeOnly":true}`, []string{`[1,2]`}, []string{`[1,1]`}},
 		{`{"minLength":1e100000,"maxItems":1e100000}`, []string{`[]`, `null`}, []string{`"x"`}},
+		// Count bounds compare as integers, at most math.MaxInt64.
+		{`{"minLength":2.0,"maxLength":10,"maxProperties":1e1}`, []string{`"ab"`, `"abcdefghij"`, `{}`}, []string{`"a"`, `"abcdefghijk"`}},
+		{`{"minItems":9223372036854775807,"maxLength":1e99999999999999999999}`, []string{`"x"`, `{}`}, []string{`[]`, `[1]`}},
+		{`{"maxItems":9223372036854775808,"minProperties":1e19}`, []string{`[]`, `[1]`}, []string{`{}`, `{"a":1}`}},
 		{`{"minimum":1e9223372036854775807}`, []string{`1e9223372036854775807`, `1e9223372036854775808`}, []string{`9e9223372036854775806`}},
 		{`{"maximum":1e-9223372036854775809}`, []string{`0`, `1e-9223372036854775809`}, []string{`2e-9223372036854775809`}},
 		{`{"minimum":-1e999999999999999999999999}`, []string{`-1e999999999999999999999999`, `-9e999999999999999999999998`}, []string{`-2e999999999999999999999999`}},
@@ -297,7 +302,7 @@ func FuzzJSONSchema(f *testing.F) {
 }
 
 func FuzzDecimal(f *testing.F) {
-	for _, pair := range [][2]string{{"1", "1.00"}, {"9007199254740993", "9007199254740992"}, {"-0", "0"}, {"0.123", "0.1230001"}, {"1e100", "9e99"}, {"1e-100", "0.0001"}, {"0.0075", "0.0001"}, {"1e30", "0.123456789"}, {"-1234567890123456789012", "123456789012345678901e1"}} {
+	for _, pair := range [][2]string{{"1", "1.00"}, {"9007199254740993", "9007199254740992"}, {"-0", "0"}, {"0.123", "0.1230001"}, {"1e100", "9e99"}, {"1e-100", "0.0001"}, {"0.0075", "0.0001"}, {"1e30", "0.123456789"}, {"-1234567890123456789012", "123456789012345678901e1"}, {"12.50", "120"}, {"0.05", "5e-2"}, {"10", "1e1"}, {"9223372036854775808", "9223372036854775807"}} {
 		f.Add(pair[0], pair[1])
 	}
 	f.Fuzz(func(t *testing.T, a, b string) {
@@ -322,6 +327,15 @@ func FuzzDecimal(f *testing.F) {
 		}
 		if y.Sign() > 0 && dx.multipleOf(dy) != ratMultipleOf(x, y) {
 			t.Fatalf("multipleOf mismatch: %q, %q", a, b)
+		}
+		if x.Sign() >= 0 && x.IsInt() {
+			want := int64(math.MaxInt64)
+			if x.Num().IsInt64() {
+				want = x.Num().Int64()
+			}
+			if dx.count() != want {
+				t.Fatalf("count mismatch: %q: %d", a, dx.count())
+			}
 		}
 	})
 }

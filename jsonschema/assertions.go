@@ -277,6 +277,9 @@ func (c *schemaCompiler) compileBound(s *nodeState, k schemaKeyword) error {
 	if b.kind != numberType && (b.value.neg || !b.value.integer() || c.draft.version < 6 && !wholeInteger(string(value))) {
 		return k.invalid("expected a nonnegative integer")
 	}
+	if b.kind != numberType {
+		b.count = b.value.count()
+	}
 	if c.draft.version < 6 && (key == "maximum" || key == "minimum") {
 		b.exclusive = s.fields["exclusiveM"+key[1:]].Kind() == 't'
 	}
