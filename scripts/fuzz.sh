@@ -13,6 +13,7 @@ pattern=${FUZZ:-.}
 modules=${*:-. benchmarks/approaches benchmarks/schema benchmarks/validator}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT HUP INT TERM
+: > "$work/summary"
 failed=
 for module in $modules; do
   cd "$root/$module"
@@ -26,11 +27,33 @@ for module in $modules; do
   while read -r package target; do
     echo "==> $target ($fuzztime)"
     # A short minimization time keeps a slow target from pausing every worker.
-    if ! go test -run '^$' -fuzz "^$target\$" -fuzztime "$fuzztime" -fuzzminimizetime 5s "$package"; then
+    { go test -run '^$' -fuzz "^$target\$" -fuzztime "$fuzztime" -fuzzminimizetime 5s "$package" 2>&1
+      echo $? > "$work/status"; } | tee "$work/out"
+    if [ "$(cat "$work/status")" != 0 ]; then
       failed="$failed $target"
     fi
+    # The last progress line gives the inputs run, the new interesting
+    # inputs, and the corpus size. A target that never leaves the baseline
+    # coverage of its corpus fuzzes nothing.
+    awk -v target="$target" '
+      /now fuzzing/ { fuzzing = 1 }
+      /execs: / { line = $0 }
+      END {
+        execs = "-"; new = "-"; total = "-"
+        if (match(line, /execs: [0-9]+/)) execs = substr(line, RSTART + 7, RLENGTH - 7)
+        if (match(line, /interesting: [0-9]+/)) new = substr(line, RSTART + 13, RLENGTH - 13)
+        if (match(line, /total: [0-9]+/)) total = substr(line, RSTART + 7, RLENGTH - 7)
+        printf "%-34s %12s %5s %7s%s\n", target, execs, new, total, fuzzing ? "" : "  baseline only"
+      }
+    ' "$work/out" >> "$work/summary"
   done < "$work/targets"
 done
+echo
+printf '%-34s %12s %5s %7s\n' target execs new corpus
+cat "$work/summary"
+if grep -q 'baseline only' "$work/summary"; then
+  echo "A target with \"baseline only\" spent FUZZTIME on its corpus. Run it longer." >&2
+fi
 if [ -n "$failed" ]; then
   echo "failed:$failed" >&2
   exit 1
