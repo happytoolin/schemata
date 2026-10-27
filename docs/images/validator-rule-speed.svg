@@ -21,44 +21,45 @@
 <rect x="0.5" y="0.5" width="879" height="453" rx="12" class="card"/>
 <text x="24" y="40" class="t1" font-size="20" font-weight="600" text-anchor="start">Struct rules: go-playground time compared with Velo</text>
 <text x="24" y="64" class="t2" font-size="13" font-weight="400" text-anchor="start">176 rules with valid inputs from the go-playground test suite. The benchmark of each rule</text>
-<text x="24" y="82" class="t2" font-size="13" font-weight="400" text-anchor="start">cycles through its inputs, which are already decoded. For the median rule, go-playground takes 7.6×</text>
+<text x="24" y="82" class="t2" font-size="13" font-weight="400" text-anchor="start">cycles through its inputs, which are already decoded. For the median rule, go-playground takes 8.3×</text>
 <text x="24" y="100" class="t2" font-size="13" font-weight="400" text-anchor="start">the time of Velo.</text>
 <line x1="88" y1="358.0" x2="840" y2="358.0" class="base" stroke-width="1"/>
 <text x="80" y="362.0" class="t3" font-size="11" font-weight="400" text-anchor="end">0</text>
-<line x1="88" y1="326.6" x2="840" y2="326.6" class="grid" stroke-width="1"/>
-<text x="80" y="330.6" class="t3" font-size="11" font-weight="400" text-anchor="end">10</text>
-<line x1="88" y1="295.1" x2="840" y2="295.1" class="grid" stroke-width="1"/>
-<text x="80" y="299.1" class="t3" font-size="11" font-weight="400" text-anchor="end">20</text>
-<line x1="88" y1="263.7" x2="840" y2="263.7" class="grid" stroke-width="1"/>
-<text x="80" y="267.7" class="t3" font-size="11" font-weight="400" text-anchor="end">30</text>
-<line x1="88" y1="232.3" x2="840" y2="232.3" class="grid" stroke-width="1"/>
-<text x="80" y="236.3" class="t3" font-size="11" font-weight="400" text-anchor="end">40</text>
-<line x1="88" y1="200.9" x2="840" y2="200.9" class="grid" stroke-width="1"/>
-<text x="80" y="204.9" class="t3" font-size="11" font-weight="400" text-anchor="end">50</text>
-<line x1="88" y1="169.4" x2="840" y2="169.4" class="grid" stroke-width="1"/>
-<text x="80" y="173.4" class="t3" font-size="11" font-weight="400" text-anchor="end">60</text>
+<line x1="88" y1="321.3" x2="840" y2="321.3" class="grid" stroke-width="1"/>
+<text x="80" y="325.3" class="t3" font-size="11" font-weight="400" text-anchor="end">10</text>
+<line x1="88" y1="284.7" x2="840" y2="284.7" class="grid" stroke-width="1"/>
+<text x="80" y="288.7" class="t3" font-size="11" font-weight="400" text-anchor="end">20</text>
+<line x1="88" y1="248.0" x2="840" y2="248.0" class="grid" stroke-width="1"/>
+<text x="80" y="252.0" class="t3" font-size="11" font-weight="400" text-anchor="end">30</text>
+<line x1="88" y1="211.3" x2="840" y2="211.3" class="grid" stroke-width="1"/>
+<text x="80" y="215.3" class="t3" font-size="11" font-weight="400" text-anchor="end">40</text>
+<line x1="88" y1="174.7" x2="840" y2="174.7" class="grid" stroke-width="1"/>
+<text x="80" y="178.7" class="t3" font-size="11" font-weight="400" text-anchor="end">50</text>
 <line x1="88" y1="138.0" x2="840" y2="138.0" class="grid" stroke-width="1"/>
-<text x="80" y="142.0" class="t3" font-size="11" font-weight="400" text-anchor="end">70</text>
-<g><title>Under 1×: 1 rules. eth_addr_checksum</title><path class="accent" d="M100.0,358 v-0.0 a3.142857142857143,3.142857142857143 0 0 1 3.142857142857143,-3.142857142857143 h95.0142857142857 a3.142857142857143,3.142857142857143 0 0 1 3.142857142857143,3.142857142857143 v0.0 z"/></g>
-<text x="150.7" y="346.9" class="t1" font-size="13" font-weight="600" text-anchor="middle">1</text>
-<text x="150.7" y="376" class="t2" font-size="12" font-weight="400" text-anchor="middle">Under 1×</text>
-<text x="150.7" y="392" class="t3" font-size="11" font-weight="400" text-anchor="middle">Velo is slower</text>
-<g><title>1× to 2×: 20 rules. ip4_addr, ip6_addr, ip_addr, ipv6, iso3166_1_alpha2, iso3166_1_alpha3, iso3166_1_alpha_numeric, iso3166_2, iso4217, iso4217_numeric, postcode_iso3166_alpha2, tcp4_addr, ...</title><path class="accent" d="M225.3,358 v-58.9 a4,4 0 0 1 4,-4 h93.3 a4,4 0 0 1 4,4 v58.9 z"/></g>
-<text x="276.0" y="287.1" class="t1" font-size="13" font-weight="600" text-anchor="middle">20</text>
-<text x="276.0" y="376" class="t2" font-size="12" font-weight="400" text-anchor="middle">1× to 2×</text>
-<g><title>2× to 5×: 29 rules. -, alphaunicode, bcp47_language_tag, btc_addr, btc_addr_bech32, cidr, cidrv4, cidrv6, cmyk, containsany, country_code, datetime, ...</title><path class="accent" d="M350.7,358 v-87.1 a4,4 0 0 1 4,-4 h93.3 a4,4 0 0 1 4,4 v87.1 z"/></g>
-<text x="401.3" y="258.9" class="t1" font-size="13" font-weight="600" text-anchor="middle">29</text>
-<text x="401.3" y="376" class="t2" font-size="12" font-weight="400" text-anchor="middle">2× to 5×</text>
-<g><title>5× to 10×: 63 rules. alphanumunicode, bcp47_strict_language_tag, boolean, contains, containsrune, credit_card, cron, endsnotwith, endswith, eq_ignore_case, eqcsfield, eqfield, ...</title><path class="accent" d="M476.0,358 v-194.0 a4,4 0 0 1 4,-4 h93.3 a4,4 0 0 1 4,4 v194.0 z"/></g>
-<text x="526.7" y="152.0" class="t1" font-size="13" font-weight="600" text-anchor="middle">63</text>
-<text x="526.7" y="376" class="t2" font-size="12" font-weight="400" text-anchor="middle">5× to 10×</text>
-<g><title>10× to 20×: 42 rules. alpha, alphanum, alphanumspace, alphaspace, base64, bic, bic_iso_9362_2014, cve, datauri, e164, ein, email, ...</title><path class="accent" d="M601.3,358 v-128.0 a4,4 0 0 1 4,-4 h93.3 a4,4 0 0 1 4,4 v128.0 z"/></g>
-<text x="652.0" y="218.0" class="t1" font-size="13" font-weight="600" text-anchor="middle">42</text>
-<text x="652.0" y="376" class="t2" font-size="12" font-weight="400" text-anchor="middle">10× to 20×</text>
-<g><title>20× to 50×: 21 rules. ascii, base32, base64rawurl, base64url, dive, dns_rfc1035_label, excluded_if, excluded_unless, excluded_with, excluded_with_all, excluded_without, excluded_without_all, ...</title><path class="accent" d="M726.7,358 v-62.0 a4,4 0 0 1 4,-4 h93.3 a4,4 0 0 1 4,4 v62.0 z"/></g>
-<text x="777.3" y="284.0" class="t1" font-size="13" font-weight="600" text-anchor="middle">21</text>
-<text x="777.3" y="376" class="t2" font-size="12" font-weight="400" text-anchor="middle">20× to 50×</text>
+<text x="80" y="142.0" class="t3" font-size="11" font-weight="400" text-anchor="end">60</text>
+<g><title>Under 1×: 0 rules. </title></g>
+<text x="141.7" y="350.0" class="t1" font-size="13" font-weight="600" text-anchor="middle">0</text>
+<text x="141.7" y="376" class="t2" font-size="12" font-weight="400" text-anchor="middle">Under 1×</text>
+<text x="141.7" y="392" class="t3" font-size="11" font-weight="400" text-anchor="middle">Velo is slower</text>
+<g><title>1× to 2×: 19 rules. datetime, ip4_addr, ip6_addr, ip_addr, iso3166_1_alpha2, iso3166_1_alpha3, iso3166_1_alpha_numeric, iso3166_2, iso4217_numeric, postcode_iso3166_alpha2, tcp4_addr, tcp6_addr, ...</title><path class="accent" d="M207.4,358 v-65.7 a4,4 0 0 1 4,-4 h75.4 a4,4 0 0 1 4,4 v65.7 z"/></g>
+<text x="249.1" y="280.3" class="t1" font-size="13" font-weight="600" text-anchor="middle">19</text>
+<text x="249.1" y="376" class="t2" font-size="12" font-weight="400" text-anchor="middle">1× to 2×</text>
+<g><title>2× to 5×: 29 rules. -, alphaunicode, bcp47_language_tag, cidr, cidrv4, cidrv6, cmyk, containsany, country_code, eth_addr_checksum, eu_country_code, excludesall, ...</title><path class="accent" d="M314.9,358 v-102.3 a4,4 0 0 1 4,-4 h75.4 a4,4 0 0 1 4,4 v102.3 z"/></g>
+<text x="356.6" y="243.7" class="t1" font-size="13" font-weight="600" text-anchor="middle">29</text>
+<text x="356.6" y="376" class="t2" font-size="12" font-weight="400" text-anchor="middle">2× to 5×</text>
+<g><title>5× to 10×: 55 rules. alphanumunicode, bcp47_strict_language_tag, boolean, btc_addr_bech32, contains, containsrune, credit_card, cron, endsnotwith, endswith, eq_ignore_case, excludes, ...</title><path class="accent" d="M422.3,358 v-197.7 a4,4 0 0 1 4,-4 h75.4 a4,4 0 0 1 4,4 v197.7 z"/></g>
+<text x="464.0" y="148.3" class="t1" font-size="13" font-weight="600" text-anchor="middle">55</text>
+<text x="464.0" y="376" class="t2" font-size="12" font-weight="400" text-anchor="middle">5× to 10×</text>
+<g><title>10× to 20×: 51 rules. alpha, alphanum, alphanumspace, alphaspace, base64, bic, bic_iso_9362_2014, btc_addr, cve, datauri, e164, ein, ...</title><path class="accent" d="M529.7,358 v-183.0 a4,4 0 0 1 4,-4 h75.4 a4,4 0 0 1 4,4 v183.0 z"/></g>
+<text x="571.4" y="163.0" class="t1" font-size="13" font-weight="600" text-anchor="middle">51</text>
+<text x="571.4" y="376" class="t2" font-size="12" font-weight="400" text-anchor="middle">10× to 20×</text>
+<g><title>20× to 50×: 21 rules. ascii, base32, base64rawurl, base64url, dive, dns_rfc1035_label, excluded_if, excluded_unless, excluded_with, excluded_without, excluded_without_all, fqdn, ...</title><path class="accent" d="M637.1,358 v-73.0 a4,4 0 0 1 4,-4 h75.4 a4,4 0 0 1 4,4 v73.0 z"/></g>
+<text x="678.9" y="273.0" class="t1" font-size="13" font-weight="600" text-anchor="middle">21</text>
+<text x="678.9" y="376" class="t2" font-size="12" font-weight="400" text-anchor="middle">20× to 50×</text>
+<g><title>50× or more: 1 rules. excluded_with_all</title><path class="accent" d="M744.6,358 v-0.0 a3.6666666666666665,3.6666666666666665 0 0 1 3.6666666666666665,-3.6666666666666665 h76.06666666666668 a3.6666666666666665,3.6666666666666665 0 0 1 3.6666666666666665,3.6666666666666665 v0.0 z"/></g>
+<text x="786.3" y="346.3" class="t1" font-size="13" font-weight="600" text-anchor="middle">1</text>
+<text x="786.3" y="376" class="t2" font-size="12" font-weight="400" text-anchor="middle">50× or more</text>
 <text x="24" y="248.0" class="t3" font-size="11" font-weight="400" text-anchor="start">Rules</text>
 <text x="24" y="420" class="t3" font-size="12" font-weight="400" text-anchor="start">go-playground time ÷ Velo time. AllIssues mode: both libraries collect all issues of the value.</text>
-<text x="24" y="438" class="t3" font-size="12" font-weight="400" text-anchor="start">go-playground/validator v10.30.5. Recorded 26 October 2026. Details: docs/benchmarks/upstream-matrix.md</text>
+<text x="24" y="438" class="t3" font-size="12" font-weight="400" text-anchor="start">go-playground/validator v10.30.5. Recorded 27 October 2026. Details: docs/benchmarks/upstream-matrix.md</text>
 </svg>

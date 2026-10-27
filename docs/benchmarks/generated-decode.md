@@ -28,6 +28,8 @@ The summary uses the **median of 15 case ratios**, with each ratio based on that
 
 ## How the decoder works
 
+This section describes the decoder of this run. The current decoder also reads nested structs, pointers to structs, and slices, and its limit is 4 KiB. See [Generated methods](../api.md#generated-methods) and the [speed comparison](speed.md).
+
 For a selected model with only simple scalar or scalar-pointer fields, generated code has a direct parser for small JSON objects. It first checks fields in model declaration order. It then tries a name-dispatch parser if the order differs or a field is absent. The parser accepts exact field names, simple string values, JSON numbers, booleans, null, and standard JSON whitespace. It rejects duplicate names and unexpected members.
 
 An input that does not fit that form goes through `encoding/json/v2` with `RejectUnknownMembers(true)`. This includes escaped names or values, bodies over 1 KiB, and models with nested structs or slices. The fallback also determines the error for malformed input. The generated parser uses safe, portable Go. It does not use `unsafe`, runtime reflection, or a runtime dependency.
