@@ -95,6 +95,8 @@ Each behavior change needs tests at the matching level:
 
 Unsupported generation must return an error. Never skip an assertion silently. `IsValid`, `Validate`, and `ValidateAll` must accept the same values and report the same first issue, so test every result mode. `internal/velotest.Modes` checks the three modes of a generated model.
 
+`TestSchemaModels` in `benchmarks/schema` also runs the suite groups that have an exact struct-tag translation through generated models. When a keyword or rule gets an exact translation, add it to `internal/schemamodel`. When a model gives another result on purpose, add the test to `modelDifferences` with the reason.
+
 ## Timing
 
 Run timing only after the checks and fuzz runs finish, on a machine with low load. Timing scripts use `GOMAXPROCS=1` and report medians of several samples:
