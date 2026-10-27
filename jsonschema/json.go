@@ -356,10 +356,14 @@ func (n *schemaNode) walkObject(d *jsontext.Decoder, r *jsonResult, bit uint8) e
 		seen = make([]bool, n.watched)
 	}
 	count := 0
-	for d.PeekKind() != '}' {
+	for {
+		// ReadToken returns the next name or the end of the object.
 		key, err := d.ReadToken()
 		if err != nil {
 			return err
+		}
+		if key.Kind() == '}' {
+			break
 		}
 		name := key.String()
 		p, exists := n.properties[name]
@@ -383,9 +387,6 @@ func (n *schemaNode) walkObject(d *jsontext.Decoder, r *jsonResult, bit uint8) e
 			return err
 		}
 		count++
-	}
-	if _, err := d.ReadToken(); err != nil {
-		return err
 	}
 	for i, name := range n.required {
 		if !seen[i] && !r.full() {
