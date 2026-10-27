@@ -20,7 +20,7 @@ Each request decodes strict JSON and validates it with a compiled schema. The fi
 
 In the "accept or reject" mode, each library does the least work that its API permits. Velo calls `CheckJSON` on the bytes. The other libraries decode the bytes into a Go value and validate that value. In the "all issues" mode, each library also collects all issues, and the test converts them to the same sorted list. google/jsonschema-go stops at the first error, and qri-io/jsonschema gives no keyword for an error, so these two libraries are not in that mode.
 
-Velo validates while it parses, so it does not build a tree of the value first. This is the largest difference between Velo and the other libraries. kaptinlin/jsonschema also makes a result with formatted paths for each property and each item, also when the value is valid.
+Velo validates while it parses, so it does not build a tree of the value first. This is the largest difference between Velo and the other libraries. kaptinlin/jsonschema also makes a result with formatted paths for each property and each item, also when the value is valid. These results predate later changes to the Velo validator; the [performance log](performance-log.md) records their effect.
 
 ## Struct validation
 
