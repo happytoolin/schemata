@@ -60,3 +60,20 @@ func TestNestedDecodeSelection(t *testing.T) {
 		}
 	}
 }
+
+func TestPointerBox(t *testing.T) {
+	for src, want := range map[string]bool{
+		"type Input struct { A *string; B *int; C string }":                            true,
+		"type Line struct { A *bool; B *float64 }; type Input struct { Lines []Line }": true,
+		"type Input struct { A *string; B string; C []int }":                           false,
+		"type Line struct { A string }; type Input struct { A *string; B *Line }":      false,
+	} {
+		code, err := Generate(Config{Sources: map[string][]byte{"models.go": []byte("package sample\n" + src)}, Types: []string{"Input"}, Runtime: "velo"})
+		if err != nil {
+			t.Fatalf("%s: %v", src, err)
+		}
+		if got := strings.Contains(string(code), "veloJSONBox(&box"); got != want {
+			t.Errorf("%s: pointer box %t, want %t", src, got, want)
+		}
+	}
+}

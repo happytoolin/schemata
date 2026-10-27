@@ -1224,6 +1224,14 @@ func veloJSONNew[T any](p **T) {
 	*p = new(T)
 }
 
+// veloJSONBox returns *p. It first sets *p to a new zero value if *p is nil.
+func veloJSONBox[T any](p **T) *T {
+	if *p == nil {
+		*p = new(T)
+	}
+	return *p
+}
+
 // veloJSONEmpty sets *s to an empty slice. encoding/json/v2 decodes [] to an
 // empty slice, not to nil.
 func veloJSONEmpty[T any](s *[]T) {
