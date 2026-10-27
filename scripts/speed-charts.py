@@ -360,7 +360,7 @@ def validator_tables(rows):
             out.append(f"| {workload} | {state} | " + " | ".join(cells) + f' | {peer["ns"] / gen["ns"]:.2f}× | {peer["ns"] / std["ns"]:.2f}× |')
     out += ["", "### Struct validation: values that are already decoded", ""]
     out.append("These cases do not decode JSON. `Struct` is the go-playground call without conversion of its errors to Velo issues.")
-    out += ["", "| Fixture | State | Velo `AppendIssues` | go-playground, all issues | go-playground `Struct` | Ratio |"]
+    out += ["", "| Fixture | State | Velo `ValidateAll` | go-playground, all issues | go-playground `Struct` | Ratio |"]
     out.append("|---|---|---:|---:|---:|---:|")
     for bench, workload, _ in VALIDATOR_WORKLOADS:
         for state in STATES:

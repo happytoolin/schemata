@@ -74,10 +74,9 @@ Output:
 The generator adds these methods to `Signup`:
 
 ```go
-Check() bool
+IsValid() bool
 Validate() error
 ValidateAll() []velo.Issue
-AppendIssues(dst []velo.Issue, limit int) []velo.Issue
 DecodeJSON(body []byte) error
 ```
 
@@ -148,8 +147,8 @@ func main() {
         log.Fatal(err)
     }
 
-    fmt.Println(schema.ValidateJSON([]byte(`{"age":17}`)))
-    fmt.Println(schema.CheckJSON([]byte(`{"age":18.0}`)))
+    fmt.Println(schema.Validate([]byte(`{"age":17}`)))
+    fmt.Println(schema.IsValid([]byte(`{"age":18.0}`)))
 }
 ```
 
@@ -166,15 +165,14 @@ Compile during startup or when a schema changes. A compile error means that the 
 
 | Result | Native struct | JSON bytes |
 |---|---|---|
-| Boolean | `request.Check()` | `schema.CheckJSON(body)` |
-| First issue as an error | `request.Validate()` | `schema.ValidateJSON(body)` |
-| All issues | `request.ValidateAll()` | `schema.ValidateAllJSON(body)` |
-| Up to eight issues in a reusable slice | `request.AppendIssues(dst, 8)` | `schema.AppendIssues(dst, body, 8)` |
+| Boolean | `request.IsValid()` | `schema.IsValid(body)` |
+| First issue as an error | `request.Validate()` | `schema.Validate(body)` |
+| All issues, or nil | `request.ValidateAll()` | `schema.ValidateAll(body)` |
 
 For typed error handling, use the issue fields. Do not parse the error text:
 
 ```go
-if err := schema.ValidateJSON(body); err != nil {
+if err := schema.Validate(body); err != nil {
     if issue, ok := errors.AsType[velo.Issue](err); ok {
         fmt.Printf("path=%q rule=%q\n", issue.Path, issue.Rule)
     }
@@ -191,21 +189,27 @@ An issue can be encoded directly as JSON:
 
 Paths are JSON Pointers. The empty path means the root. Array indexes start at zero. Property names escape `~` as `~0` and `/` as `~1`. Issues contain no rejected values. Native rule names follow tags, such as `min`; schema rule names follow keywords, such as `minimum`.
 
-## Collect and reuse issues
+## Collect all issues
 
-For sequential calls, reuse a caller-owned slice:
+`ValidateAll` returns every issue in validation order:
 
 ```go
-issues := make([]velo.Issue, 0, 8)
-issues = schema.AppendIssues(issues[:0], body, 8)
-for _, issue := range issues {
+for _, issue := range schema.ValidateAll(body) {
     fmt.Println(issue.Path, issue.Rule)
 }
 ```
 
-The limit counts only new issues. Existing destination entries remain in place. Zero means unlimited. A negative limit returns the destination unchanged. A result with exactly eight issues can have further failures; the API does not return a total failure count.
+A valid value returns nil and does not allocate. Each failed call returns a new slice that the caller owns. Share a compiled `Schema` across goroutines. Input data can be shared if no caller mutates it while Velo reads it.
 
-Reusing the slice can overwrite entries from an earlier call. Copy the slice if you need to keep that earlier result. Share a compiled `Schema` across goroutines. Each concurrent call must own its issue buffer. Input data can be shared if no caller mutates it while Velo reads it.
+Generated models implement the `velo.Validator` interface, so one function can check different models:
+
+```go
+func report(v velo.Validator) {
+    for _, issue := range v.ValidateAll() {
+        fmt.Println(issue.Path, issue.Rule)
+    }
+}
+```
 
 ## Validate an HTTP request
 

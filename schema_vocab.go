@@ -165,7 +165,7 @@ func (c *schemaCompiler) readDialect(value jsontext.Value, raw []byte, path stri
 	if m.err != nil {
 		return fmt.Errorf("schema %s/$schema: %w", path, m.err)
 	}
-	if err := m.schema.ValidateJSON(raw); err != nil {
+	if err := m.schema.Validate(raw); err != nil {
 		return fmt.Errorf("schema %s/$schema: the schema does not satisfy the meta-schema %q: %v", path, uri, err)
 	}
 	c.draft, c.vocab = m.draft, m.vocab

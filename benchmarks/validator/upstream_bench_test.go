@@ -62,10 +62,10 @@ func benchmarkCaptured(b *testing.B, group string) {
 		if slices.Contains([]string{"file", "filepath", "dir", "dirpath", "uds_exists", "image", "mimetype"}, c.Rule) {
 			continue
 		}
-		if c.Model.Check() != c.Expected {
+		if c.Model.IsValid() != c.Expected {
 			b.Fatal("unclassified acceptance difference", c.ID)
 		}
-		if !slices.Equal(c.Model.AppendIssues(nil, 0), upstreamIssues(nil, c)) {
+		if !slices.Equal(c.Model.ValidateAll(), upstreamIssues(nil, c)) {
 			continue
 		}
 		state := "invalid"
@@ -90,13 +90,13 @@ func benchmarkCaptured(b *testing.B, group string) {
 						c := cases[index%len(cases)]
 						if mode == "Check" {
 							if engine == "Velo" {
-								upstreamBool = c.Model.Check()
+								upstreamBool = c.Model.IsValid()
 							} else {
 								upstreamBool = upstreamError(c) == nil
 							}
 						} else {
 							if engine == "Velo" {
-								dst = c.Model.AppendIssues(dst[:0], 0)
+								dst = c.Model.ValidateAll()
 							} else {
 								dst = upstreamIssues(dst[:0], c)
 							}
@@ -115,7 +115,7 @@ func BenchmarkUpstreamCore(b *testing.B) {
 		if c.difference != "" || c.issuesDiffer {
 			continue
 		}
-		if !slices.Equal(c.model.AppendIssues(nil, 0), playgroundIssues(nil, c.model)) {
+		if !slices.Equal(c.model.ValidateAll(), playgroundIssues(nil, c.model)) {
 			b.Fatal("core diagnostics differ", c.name)
 		}
 		for _, engine := range upstreamEngineOrder() {
@@ -124,7 +124,7 @@ func BenchmarkUpstreamCore(b *testing.B) {
 				b.ReportAllocs()
 				for b.Loop() {
 					if engine == "Velo" {
-						dst = c.model.AppendIssues(dst[:0], 0)
+						dst = c.model.ValidateAll()
 					} else {
 						dst = playgroundIssues(dst[:0], c.model)
 					}

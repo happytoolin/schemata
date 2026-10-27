@@ -4,11 +4,12 @@ import (
 	"testing"
 
 	"github.com/happytoolin/velo"
+	"github.com/happytoolin/velo/internal/velotest"
 )
 
 func TestBooking(t *testing.T) {
 	model := Booking{Guests: 3, Rooms: []Room{{Beds: 1, Guests: 2}, {Beds: 1, Guests: 1}}}
-	assertDurationModes(t, &model, nil)
+	velotest.Modes(t, &model, nil)
 
 	// The struct-level rules of a room run after its field rules, and the
 	// rules of the booking run after every field. structonly skips the field
@@ -19,7 +20,7 @@ func TestBooking(t *testing.T) {
 		Backup: &Room{Guests: 1},
 		Draft:  &Room{Guests: 9},
 	}
-	assertDurationModes(t, &model, []velo.Issue{
+	velotest.Modes(t, &model, []velo.Issue{
 		{Path: "/rooms/0/beds", Rule: "min"}, {Path: "/rooms/0/guests", Rule: "room_capacity"},
 		{Path: "/rooms/1/guests", Rule: "room_capacity"}, {Path: "/backup/guests", Rule: "room_capacity"},
 		{Path: "/guests", Rule: "booking_guests"},

@@ -29,22 +29,22 @@ func EUCountryAlpha3(s string) bool { return len(s) == 3 && tableCode(euCountryA
 // pass, and 1578 passes as 578.
 func CountryNumeric(s string) bool {
 	n, err := strconv.Atoi(s)
-	return err == nil && n >= 0 && CountryNumber(uint64(n))
+	return err == nil && n >= 0 && CountryNumericUint(uint64(n))
 }
 
 // EUCountryNumeric is CountryNumeric for the European Union members.
 func EUCountryNumeric(s string) bool {
 	n, err := strconv.Atoi(s)
-	return err == nil && n >= 0 && EUCountryNumber(uint64(n))
+	return err == nil && n >= 0 && EUCountryNumericUint(uint64(n))
 }
 
-// CountryNumber reports whether n modulo 1000 is an ISO 3166-1 numeric
+// CountryNumericUint reports whether n modulo 1000 is an ISO 3166-1 numeric
 // country code.
-func CountryNumber(n uint64) bool { return numberCode(countryNumbers, n%1000) }
+func CountryNumericUint(n uint64) bool { return numberCode(countryNumbers, n%1000) }
 
-// EUCountryNumber reports whether n modulo 1000 is the numeric code of a
+// EUCountryNumericUint reports whether n modulo 1000 is the numeric code of a
 // European Union member.
-func EUCountryNumber(n uint64) bool { return numberCode(euCountryNumbers, n%1000) }
+func EUCountryNumericUint(n uint64) bool { return numberCode(euCountryNumbers, n%1000) }
 
 // CountryCode accepts text that CountryAlpha2, CountryAlpha3, or
 // CountryNumeric accepts.
@@ -72,8 +72,8 @@ func CountrySubdivision(s string) bool {
 // Currency accepts an ISO 4217 currency code, such as EUR.
 func Currency(s string) bool { return len(s) == 3 && tableCode(currencies, s) }
 
-// CurrencyNumber reports whether n is an ISO 4217 numeric currency code.
-func CurrencyNumber(n uint64) bool { return n < 1000 && numberCode(currencyNumbers, n) }
+// CurrencyNumericUint reports whether n is an ISO 4217 numeric currency code.
+func CurrencyNumericUint(n uint64) bool { return n < 1000 && numberCode(currencyNumbers, n) }
 
 // TimeZone accepts a name that time.LoadLocation loads, such as Europe/Oslo
 // or UTC. Empty text and Local in any letter case fail. The result depends on

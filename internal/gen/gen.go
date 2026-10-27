@@ -122,6 +122,12 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 		if _, ok := models[name]; !ok {
 			return nil, fmt.Errorf("%s: struct not found in input package", name)
 		}
+		// Go rejects a field and a method with the same name.
+		for _, f := range models[name].contextFields {
+			if slices.Contains(generatedMethods, f.name) {
+				return nil, fmt.Errorf("%s.%s: field has the name of a generated method", name, f.name)
+			}
+		}
 		for _, mode := range generatedMethods {
 			if _, ok := methods[name+"."+mode]; ok {
 				return nil, fmt.Errorf("%s.%s already exists", name, mode)
@@ -132,26 +138,21 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 			}
 			g.mode = mode
 			switch mode {
-			case "Check":
-				g.line("// Check reports whether every rule passes.")
-				g.line("func (v *%s) Check() bool {", name)
+			case "IsValid":
+				g.line("// IsValid reports whether every rule passes.")
+				g.line("func (v *%s) IsValid() bool {", name)
 			case "Validate":
 				g.line("// Validate returns the first failed rule, or nil.")
 				g.line("func (v *%s) Validate() error {", name)
 			case "ValidateAll":
-				g.line("// ValidateAll returns every failed rule in validation order.")
+				g.line("// ValidateAll returns every failed rule in validation order, or nil.")
 				g.line("func (v *%s) ValidateAll() []velo.Issue {", name)
-				g.line("return v.AppendIssues(nil, 0)")
-				g.line("}")
-				continue
-			case "AppendIssues":
-				g.line("// AppendIssues preserves dst and appends up to limit new issues.")
-				g.line("// A limit of zero is unlimited. A negative limit appends nothing.")
-				g.line("func (v *%s) AppendIssues(dst []velo.Issue, limit int) []velo.Issue {", name)
-				g.line("if limit < 0 { return dst }; start := len(dst)")
 			}
 			g.fail("v == nil", pointerPath{}, "required")
 			body := g.out.Len()
+			if mode == "ValidateAll" {
+				g.line("var dst []velo.Issue")
+			}
 			if err := g.walkStruct(name, "v", true, pointerPath{}, nil); err != nil {
 				return nil, err
 			}
@@ -164,11 +165,11 @@ func GeneratePackage(sources map[string][]byte, names []string, runtimeImport st
 				continue
 			}
 			switch mode {
-			case "Check":
+			case "IsValid":
 				g.line("return true")
 			case "Validate":
 				g.line("return nil")
-			case "AppendIssues":
+			case "ValidateAll":
 				g.line("return dst")
 			}
 			g.line("}")
@@ -234,26 +235,26 @@ func usesTime(decls []byte) bool {
 func (g *generator) line(s string, args ...any) { fmt.Fprintf(&g.out, s+"\n", args...) }
 func (g *generator) fail(condition string, path pointerPath, keyword string) {
 	expr := ""
-	if g.mode != "Check" {
+	if g.mode != "IsValid" {
 		expr = g.pathExpression(path)
 	}
 	g.line("if %s {", condition)
 	switch g.mode {
-	case "Check":
+	case "IsValid":
 		g.line("return false")
 	case "Validate":
 		g.line("return velo.Issue{Path:%s, Rule:%q}", expr, keyword)
-	case "AppendIssues":
+	case "ValidateAll":
+		// A nil root cannot be traversed, so its issue is the only one.
+		if condition == "v == nil" {
+			g.line("return []velo.Issue{{Path:%s, Rule:%q}}", expr, keyword)
+			break
+		}
 		if path.cache != "" {
 			g.line("if %s == \"\" { %s = %s }", path.cache, path.cache, expr)
 			expr = path.cache
 		}
 		g.line("dst = append(dst, velo.Issue{Path:%s, Rule:%q})", expr, keyword)
-		g.line("if limit > 0 && len(dst)-start >= limit { return dst }")
-		// A nil root cannot be traversed after the root issue was collected.
-		if condition == "v == nil" {
-			g.line("return dst")
-		}
 	}
 	g.line("}")
 }

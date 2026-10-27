@@ -3,7 +3,7 @@
 - Keep the runtime dependency-free and use Go 1.27.1 or later.
 - Read the public rule contracts in docs/rules.md and docs/json-schema.md before changing acceptance behavior.
 - Edit internal/gen and model files, then run `go generate ./...`. Do not hand-edit generated files.
-- Keep Check, Validate, and AppendIssues acceptance and first-error order consistent.
+- Keep IsValid, Validate, and ValidateAll acceptance and first-error order consistent.
 - Unsupported generation features must return an error. Never silently skip an assertion.
 - Run `sh scripts/check.sh` for behavior changes, and `sh scripts/fuzz.sh` when a rule, parser, or generator path changes.
 - Keep correctness/fuzz runs separate from timing.

@@ -3,26 +3,26 @@ package rules
 import (
 	"fmt"
 	"math"
-	"slices"
 	"testing"
 	"time"
 
 	"github.com/happytoolin/velo"
+	"github.com/happytoolin/velo/internal/velotest"
 )
 
 func TestMapFixedKeys(t *testing.T) {
-	assertDurationModes(t, &MapFixedKeys{}, nil)
-	assertDurationModes(t, &MapFixedKeys{
+	velotest.Modes(t, &MapFixedKeys{}, nil)
+	velotest.Modes(t, &MapFixedKeys{
 		Text: map[string]string{}, Integer: map[int]int{}, Long: map[int64]int{},
 		Duration: map[time.Duration]int{}, Boolean: map[bool]int{}, KeyOnly: map[string]int{},
 		Nested: map[string]*MapChild{},
 	}, nil)
-	assertDurationModes(t, &MapFixedKeys{
+	velotest.Modes(t, &MapFixedKeys{
 		Text: map[string]string{"a/~": "ok"}, Integer: map[int]int{-1: 1}, Long: map[int64]int{-1: 1},
 		Duration: map[time.Duration]int{time.Second: 1}, Boolean: map[bool]int{false: 1},
 		KeyOnly: map[string]int{"x": 0}, Nested: map[string]*MapChild{"k": {Name: "ok"}},
 	}, nil)
-	assertDurationModes(t, &MapFixedKeys{
+	velotest.Modes(t, &MapFixedKeys{
 		Text: map[string]string{"a/~": "bad"}, Integer: map[int]int{-1: 0}, Long: map[int64]int{-1: 0},
 		Duration: map[time.Duration]int{time.Second: 0}, Boolean: map[bool]int{false: 0},
 		Nested: map[string]*MapChild{"k": nil},
@@ -31,7 +31,7 @@ func TestMapFixedKeys(t *testing.T) {
 		{Path: "/duration/1000000000", Rule: "eq"}, {Path: "/boolean/false", Rule: "eq"},
 		{Path: "/nested/k", Rule: "required"},
 	})
-	assertDurationModes(t, &MapFixedKeys{
+	velotest.Modes(t, &MapFixedKeys{
 		Text: map[string]string{"other": "ok"}, Integer: map[int]int{0: 1}, Long: map[int64]int{0: 1},
 		Duration: map[time.Duration]int{0: 1}, Boolean: map[bool]int{true: 1},
 		KeyOnly: map[string]int{"y": 0}, Nested: map[string]*MapChild{"other": {Name: "ok"}},
@@ -40,7 +40,7 @@ func TestMapFixedKeys(t *testing.T) {
 		{Path: "/duration/0", Rule: "eq"}, {Path: "/boolean/true", Rule: "eq"},
 		{Path: "/key_only/y", Rule: "eq"}, {Path: "/nested/other", Rule: "eq"},
 	})
-	assertDurationModes(t, &MapFixedKeys{
+	velotest.Modes(t, &MapFixedKeys{
 		Text:    map[string]string{"a/~": "ok", "a": "bad", "z": "bad"},
 		Integer: map[int]int{-1: 1, 0: 0}, KeyOnly: map[string]int{"x": 0, "y": 0},
 		Nested: map[string]*MapChild{"k": {}},
@@ -53,16 +53,16 @@ func TestMapFixedKeys(t *testing.T) {
 }
 
 func TestMapFixedKeyOnly(t *testing.T) {
-	assertDurationModes(t, &MapFixedKeyOnly{}, nil)
-	assertDurationModes(t, &MapFixedKeyOnly{
+	velotest.Modes(t, &MapFixedKeyOnly{}, nil)
+	velotest.Modes(t, &MapFixedKeyOnly{
 		Slices: map[string][]int{}, Maps: map[bool]map[int]int{},
 		Any: map[time.Duration]any{}, Child: map[string]MapChild{},
 	}, nil)
-	assertDurationModes(t, &MapFixedKeyOnly{
+	velotest.Modes(t, &MapFixedKeyOnly{
 		Slices: map[string][]int{"x": {0, -1}}, Maps: map[bool]map[int]int{false: nil},
 		Any: map[time.Duration]any{time.Second: nil}, Child: map[string]MapChild{"k": {Name: "ok"}},
 	}, nil)
-	assertDurationModes(t, &MapFixedKeyOnly{
+	velotest.Modes(t, &MapFixedKeyOnly{
 		Slices: map[string][]int{"other": nil}, Maps: map[bool]map[int]int{true: nil},
 		Any: map[time.Duration]any{0: nil}, Child: map[string]MapChild{"other": {}},
 	}, []velo.Issue{
@@ -70,10 +70,10 @@ func TestMapFixedKeyOnly(t *testing.T) {
 		{Path: "/any/0", Rule: "eq"}, {Path: "/child/other", Rule: "eq"},
 		{Path: "/child/other/name", Rule: "required"},
 	})
-	assertDurationModes(t, &MapFixedKeyOnly{Child: map[string]MapChild{"k": {}}}, []velo.Issue{
+	velotest.Modes(t, &MapFixedKeyOnly{Child: map[string]MapChild{"k": {}}}, []velo.Issue{
 		{Path: "/child/k/name", Rule: "required"},
 	})
-	assertDurationModes(t, &MapFixedKeyOnly{
+	velotest.Modes(t, &MapFixedKeyOnly{
 		Slices: map[string][]int{"x": nil, "a": nil}, Child: map[string]MapChild{"z": {}, "k": {}},
 	}, []velo.Issue{
 		{Path: "/slices/a", Rule: "eq"}, {Path: "/child/k/name", Rule: "required"},
@@ -89,18 +89,18 @@ func TestMapOrderAndPaths(t *testing.T) {
 		{Path: "/tail", Rule: "required"},
 	}
 	for range 20 {
-		assertDurationModes(t, model, want)
+		velotest.Modes(t, model, want)
 	}
-	assertDurationModes(t, &MapBoolKeys{Values: map[bool]int{true: 0, false: 0}}, []velo.Issue{
+	velotest.Modes(t, &MapBoolKeys{Values: map[bool]int{true: 0, false: 0}}, []velo.Issue{
 		{Path: "/values/false", Rule: "min"}, {Path: "/values/true", Rule: "min"},
 	})
-	assertDurationModes(t, &MapNestedValues{Values: map[string]map[int][]*MapChild{
+	velotest.Modes(t, &MapNestedValues{Values: map[string]map[int][]*MapChild{
 		"x": {2: {nil}, -1: {{Name: ""}, nil}},
 	}}, []velo.Issue{
 		{Path: "/values/x/-1/0/name", Rule: "required"}, {Path: "/values/x/-1/1", Rule: "required"},
 		{Path: "/values/x/2/0", Rule: "required"},
 	})
-	assertDurationModes(t, &MapStructValues{Values: map[string]*MapChild{"too long": {}, "ok": nil}}, []velo.Issue{
+	velotest.Modes(t, &MapStructValues{Values: map[string]*MapChild{"too long": {}, "ok": nil}}, []velo.Issue{
 		{Path: "/values/too long", Rule: "max"}, {Path: "/values/too long/name", Rule: "required"},
 	})
 }
@@ -120,17 +120,11 @@ func TestMapEntryRulePaths(t *testing.T) {
 		{Path: "/slices/long", Rule: "max"}, {Path: "/slices/long", Rule: "min"},
 		{Path: "/slices/other", Rule: "max"}, {Path: "/slices/other/0", Rule: "min"},
 	}
-	assertDurationModes(t, model, want)
-	for _, limit := range []int{3, 4, 5, 8, 9, 10, len(want), len(want) + 1} {
-		got := model.AppendIssues(nil, limit)
-		if !slices.Equal(got, want[:min(limit, len(want))]) {
-			t.Fatalf("map limit %d: %v", limit, got)
-		}
-	}
+	velotest.Modes(t, model, want)
 	model.Scalars = map[string]string{"a": "ok"}
 	model.Pointers = map[string]*MapChild{"b": {Name: "ok"}}
 	model.Slices = map[string][]int{"c": {1}}
-	assertDurationModes(t, model, nil)
+	velotest.Modes(t, model, nil)
 }
 
 func TestMapOrderAcrossSizes(t *testing.T) {
@@ -141,35 +135,35 @@ func TestMapOrderAcrossSizes(t *testing.T) {
 			model.Values[fmt.Sprintf("%03d", size-i-1)] = ""
 			want = append(want, velo.Issue{Path: fmt.Sprintf("/values/%03d", i), Rule: "required"})
 		}
-		assertDurationModes(t, model, want)
+		velotest.Modes(t, model, want)
 	}
 }
 
 func TestMapPresenceAndOmission(t *testing.T) {
-	assertDurationModes(t, &MapBounds{}, []velo.Issue{
+	velotest.Modes(t, &MapBounds{}, []velo.Issue{
 		{Path: "/values", Rule: "required"}, {Path: "/values", Rule: "min"}, {Path: "/equal", Rule: "eq"},
 	})
-	assertDurationModes(t, &MapBounds{Values: map[string]int{}, Equal: map[int]string{1: "a", 2: "b"}}, []velo.Issue{{Path: "/values", Rule: "min"}})
-	assertDurationModes(t, &MapBounds{Values: map[string]int{"a": 0, "b": 0}, Equal: map[int]string{1: "a", 2: "b"}}, nil)
-	assertDurationModes(t, &MapOmission{}, nil)
-	assertDurationModes(t, &MapOmission{Empty: map[string]int{}, Zero: map[string]int{}, Nil: map[string]int{}}, []velo.Issue{
+	velotest.Modes(t, &MapBounds{Values: map[string]int{}, Equal: map[int]string{1: "a", 2: "b"}}, []velo.Issue{{Path: "/values", Rule: "min"}})
+	velotest.Modes(t, &MapBounds{Values: map[string]int{"a": 0, "b": 0}, Equal: map[int]string{1: "a", 2: "b"}}, nil)
+	velotest.Modes(t, &MapOmission{}, nil)
+	velotest.Modes(t, &MapOmission{Empty: map[string]int{}, Zero: map[string]int{}, Nil: map[string]int{}}, []velo.Issue{
 		{Path: "/empty", Rule: "min"}, {Path: "/nil", Rule: "min"},
 	})
-	assertDurationModes(t, &MapConditional{Mode: "active"}, []velo.Issue{
+	velotest.Modes(t, &MapConditional{Mode: "active"}, []velo.Issue{
 		{Path: "/data", Rule: "required_if"}, {Path: "/text", Rule: "required_if"},
 	})
-	assertDurationModes(t, &MapConditional{Mode: "active", Data: map[string]any{}}, nil)
+	velotest.Modes(t, &MapConditional{Mode: "active", Data: map[string]any{}}, nil)
 }
 
 func TestMapUniqueAndDecode(t *testing.T) {
-	assertDurationModes(t, &MapUnique{}, nil)
-	assertDurationModes(t, &MapUnique{Values: map[string]float64{"a": 1, "b": 1}, Pointers: map[int]*int{1: new(0), 2: new(0)}}, []velo.Issue{
+	velotest.Modes(t, &MapUnique{}, nil)
+	velotest.Modes(t, &MapUnique{Values: map[string]float64{"a": 1, "b": 1}, Pointers: map[int]*int{1: new(0), 2: new(0)}}, []velo.Issue{
 		{Path: "/values", Rule: "unique"}, {Path: "/pointers", Rule: "unique"},
 	})
-	assertDurationModes(t, &MapUnique{Values: map[string]float64{"a": math.NaN(), "b": math.NaN()}, Pointers: map[int]*int{1: nil, 2: new(0)}}, nil)
-	assertDurationModes(t, &MapUnique{Pointers: map[int]*int{1: nil, 2: nil}}, []velo.Issue{{Path: "/pointers", Rule: "unique"}})
+	velotest.Modes(t, &MapUnique{Values: map[string]float64{"a": math.NaN(), "b": math.NaN()}, Pointers: map[int]*int{1: nil, 2: new(0)}}, nil)
+	velotest.Modes(t, &MapUnique{Pointers: map[int]*int{1: nil, 2: nil}}, []velo.Issue{{Path: "/pointers", Rule: "unique"}})
 	var decoded MapNestedValues
-	if err := decoded.DecodeJSON([]byte(`{"values":{"x":{"-1":[{"name":"ok"}]}}}`)); err != nil || !decoded.Check() {
+	if err := decoded.DecodeJSON([]byte(`{"values":{"x":{"-1":[{"name":"ok"}]}}}`)); err != nil || !decoded.IsValid() {
 		t.Fatal("map decode", decoded, err)
 	}
 	before := decoded.Values["x"][-1][0]
@@ -180,12 +174,12 @@ func TestMapUniqueAndDecode(t *testing.T) {
 
 func TestMapNamedKeys(t *testing.T) {
 	wide := MapWide{Name: "ok"}
-	assertDurationModes(t, &MapNamedKeys{
+	velotest.Modes(t, &MapNamedKeys{
 		Names: map[MapKey]string{"en": "a"}, Wide: map[MapKey]MapWide{"en": wide}, Small: map[int8]int{0: 1},
 		Unsigned: map[uint64]string{math.MaxUint64: "a"}, Ports: map[uint16]MapWide{443: wide},
 		Flags: map[MapFlag]int{true: 1}, Switches: map[MapFlag]MapWide{false: wide},
 	}, nil)
-	assertDurationModes(t, &MapNamedKeys{
+	velotest.Modes(t, &MapNamedKeys{
 		Names:    map[MapKey]string{"pt": "", "EN": "a", "xxx": "a"},
 		Wide:     map[MapKey]MapWide{"b": {}, "A": wide},
 		Small:    map[int8]int{10: 0, -1: 1, 2: 0},
@@ -213,5 +207,5 @@ func TestMapNamedKeys(t *testing.T) {
 		model.Ports[uint16(100-i)] = MapWide{}
 		want = append(want, velo.Issue{Path: fmt.Sprintf("/ports/%d/name", 92+i), Rule: "required"})
 	}
-	assertDurationModes(t, model, want)
+	velotest.Modes(t, model, want)
 }

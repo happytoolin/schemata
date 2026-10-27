@@ -547,7 +547,7 @@ def main():
         "It retains declared field order and the order of issues within an entry. "
         "The case report marks peer_map_order_normalized=true. First-error comparison for maps uses this normalized order. "
         "Typed namespace lookup metadata is built in the test harness before timing. Peer issue sorting and conversion remain inside AllIssues timing. "
-        "Velo Check uses unsorted iteration because it returns only acceptance.",
+        "Velo IsValid uses unsorted iteration because it returns only acceptance.",
         "",
         "The importer attempts complete structs, variable calls, field groups and isolated rules. "
         "It rejects unsupported types, rules, OR alternatives that Velo cannot keep unchanged, and APIs with a reason. "
@@ -568,8 +568,8 @@ def main():
         "Time cases also have a separate table, including typed nested-path context. "
         "Preparation and cache warm-up occur before timing. Cases rotate within each rule and state. "
         "Both engines use the same shared inputs. Acceptance or issue differences are excluded from timing. "
-        "Check compares boolean acceptance; the peer still constructs its normal errors on failure. "
-        "AllIssues compares identical normalized issue lists with reused destination buffers; peer error creation and conversion are included. "
+        "Check compares boolean acceptance through Velo IsValid; the peer still constructs its normal errors on failure. "
+        "AllIssues compares identical normalized issue lists. Velo calls ValidateAll, and the peer appends to a reused buffer; peer error creation and conversion are included. "
         "The harness includes a case selection and dispatch cost. These ratios compare APIs, not isolated predicate instructions. "
         "No JSON decoding, generation, I/O or compilation is timed.",
         "The JSON file that the builder writes next to this report records the case IDs in each timing group. "
@@ -586,7 +586,7 @@ def main():
         "",
         "This table uses local supplemental fixtures. The dive values also reproduce the upstream field-array benchmark inputs. "
         "The tests cover scalar zero values, required pointers, Unicode length, sibling bounds, nested pointers, slice traversal, "
-        "all Velo result modes, first-error order, issue limits and preservation of existing destination entries. "
+        "all Velo result modes and first-error order. "
         "The empty case measures an API call with no field assertions. It cannot predict complete-request speed.",
         "",
         "| Core case | Velo ns/op | Peer ns/op | Peer / Velo | Reported allocs/op Velo / peer |",

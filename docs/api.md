@@ -4,19 +4,28 @@ This page lists the generated methods, the compiled schema API, the `Issue` type
 
 ## Generated methods
 
-The generator adds four validation methods and one strict JSON decoding method to each selected model. `T` below is your model type.
+The generator adds three validation methods and one strict JSON decoding method to each selected model. `T` below is your model type.
 
 | Method | Result |
 |---|---|
-| `(*T).Check() bool` | `true` when all rules pass. |
-| `(*T).Validate() error` | The first `velo.Issue`, or `nil` on success. |
-| `(*T).ValidateAll() []velo.Issue` | All failed rules, or an empty slice on success. |
-| `(*T).AppendIssues(dst []velo.Issue, limit int) []velo.Issue` | Appends failed rules to a caller-owned slice. |
+| `(*T).IsValid() bool` | `true` when all rules pass. |
+| `(*T).Validate() error` | The first failed rule as a `velo.Issue`, or `nil` on success. |
+| `(*T).ValidateAll() []velo.Issue` | All failed rules in validation order, or `nil` on success. |
 | `(*T).DecodeJSON(body []byte) error` | Decodes strict JSON into the model. Unknown members cause an error. |
 
-The four validation methods use the same acceptance rules. Diagnostics follow field declaration order, then tag order. `ValidateAll` and `AppendIssues` can report more than one failed rule for a field. A nil model pointer fails with `required` at the root path.
+The three validation methods use the same acceptance rules and report the same first issue. Diagnostics follow field declaration order, then tag order. `ValidateAll` can report more than one failed rule for a field. A nil model pointer fails with `required` at the root path.
 
-`DecodeJSON` replaces the model on success and leaves it unchanged on error. It does not run validation rules. For small, flat models, generated code uses a fast path for ordinary JSON field names and scalar values. Other inputs use `encoding/json/v2` with `RejectUnknownMembers(true)`. The fast path copies up to 1 KiB of input so decoded strings do not depend on the caller's buffer. A stored string can keep that copy alive. Call `Validate`, `ValidateAll`, or `AppendIssues` after decoding.
+The `velo.Validator` interface holds the three validation methods. Every generated model pointer implements it:
+
+```go
+type Validator interface {
+    IsValid() bool
+    Validate() error
+    ValidateAll() []Issue
+}
+```
+
+`DecodeJSON` replaces the model on success and leaves it unchanged on error. It does not run validation rules. For small, flat models, generated code uses a fast path for ordinary JSON field names and scalar values. Other inputs use `encoding/json/v2` with `RejectUnknownMembers(true)`. The fast path copies up to 1 KiB of input so decoded strings do not depend on the caller's buffer. A stored string can keep that copy alive. Call `Validate` or `ValidateAll` after decoding.
 
 ## Compiled schemas
 
@@ -24,17 +33,16 @@ The four validation methods use the same acceptance rules. Diagnostics follow fi
 |---|---|
 | `velo.Compile(schemaJSON []byte) (*velo.Schema, error)` | Compiles a supported schema, or returns a compile error. |
 | `velo.CompileOptions{...}.Compile(schemaJSON []byte) (*velo.Schema, error)` | Compiles with options: `AssertFormat` checks `format` values, `AssertContent` checks the content keywords, `Loader` returns the remote documents that references and `$schema` name, `IgnoreUnknown` ignores unknown keywords and format names, `DefaultDialect` sets the draft of a document without `$schema`, and `PreviewV1` accepts the unreleased v1 dialect. See [JSON Schema](json-schema.md) and [Other JSON Schema drafts](json-schema-drafts.md). |
-| `(*Schema).CheckJSON(body []byte) bool` | `true` when the body is valid JSON and satisfies the schema. |
-| `(*Schema).ValidateJSON(body []byte) error` | The first `velo.Issue`, or `nil` on success. |
-| `(*Schema).ValidateAllJSON(body []byte) []velo.Issue` | All issues, or an empty slice on success. |
-| `(*Schema).AppendIssues(dst []velo.Issue, body []byte, limit int) []velo.Issue` | Appends issues while checking the complete JSON input. |
-| `(*Schema).AppendContentIssues(dst []velo.ContentIssue, body []byte, limit int) []velo.ContentIssue` | With `AssertContent`, appends the failures of the string-encoded documents in a valid body. From 2019-09, this result is apart from the instance result. See [Content results](json-schema.md#content-results). |
+| `(*Schema).IsValid(body []byte) bool` | `true` when the body is valid JSON and satisfies the schema. |
+| `(*Schema).Validate(body []byte) error` | The first `velo.Issue`, or `nil` on success. |
+| `(*Schema).ValidateAll(body []byte) []velo.Issue` | All issues in validation order, or `nil` on success. |
+| `(*Schema).ValidateContent(body []byte) []velo.ContentIssue` | With `AssertContent`, the failures of the string-encoded documents in a valid body, or `nil`. From 2019-09, this result is apart from the instance result. See [Content results](json-schema.md#content-results). |
 
 Compile once at startup or when the schema changes. Reuse the immutable `Schema` across requests and goroutines. Each call owns its parser state. Compilation does not retain the schema buffer, and validation does not retain the request body. Do not mutate a buffer while a call reads it.
 
 A nil or zero-value `Schema` fails validation. Diagnostic calls report `schema` at the root path. See [schema issue order](json-schema.md#issues-and-order) for traversal and syntax errors.
 
-## Issues and limits
+## Issues
 
 Both APIs return the same issue type:
 
@@ -51,28 +59,25 @@ type Issue struct {
 
 `Path` is a JSON Pointer, such as `/users/1/age`. An empty path refers to the root. Native paths use the field's `json` name, or its Go name when no JSON name is set. Property names escape `~` as `~0` and `/` as `~1`. `Rule` is the tag or schema keyword that failed. Issues contain no rejected values.
 
-For both `AppendIssues` methods:
-
-- Existing entries in `dst` stay in place.
-- A positive limit caps the number of **new** issues.
-- Zero means unlimited.
-- A negative limit returns `dst` unchanged without validation.
-- Reaching the limit does not tell you the total number of failures.
-
-Reuse a slice for sequential calls:
-
-```go
-issues := make([]velo.Issue, 0, 8)
-issues = schema.AppendIssues(issues[:0], body, 8)
-```
-
-Each concurrent call must own its destination slice. Copy results before reusing their backing array if you need to keep them. Model values and input bytes must not change during validation. Use one result mode per call. With an empty destination and a nonnegative limit, an empty result means success.
+`ValidateAll` returns a new slice on each failed call. The caller owns it. A valid value or body returns `nil` and does not allocate. Model values and input bytes must not change during validation.
 
 Read the issue fields instead of parsing error text. You can encode issues directly as JSON:
 
 ```json
 [{"path":"/age","rule":"minimum"}]
 ```
+
+`ValidateContent` returns a `ContentIssue` for each failure in a string-encoded document:
+
+```go
+type ContentIssue struct {
+    Path        string `json:"path"`
+    ContentPath string `json:"contentPath"`
+    Rule        string `json:"rule"`
+}
+```
+
+`Path` is the JSON Pointer of the string in the body. `ContentPath` is the JSON Pointer in the decoded document, and `Rule` is the keyword that failed there.
 
 See the [guide](guide.md#choose-the-result-you-need) for typed error handling.
 
@@ -160,10 +165,10 @@ These exported functions can be called directly, without tags or generation. In 
 | `velo.BitcoinBech32Address` | `btc_addr_bech32` | A `bc1` segwit address in one letter case, with a valid bech32 checksum and a 2–40 byte program. As in go-playground, every version uses the bech32 constant, not bech32m. |
 | `velo.SpiceDBID`, `velo.SpiceDBPermission`, `velo.SpiceDBType` | `spicedb`, `spicedb=id`, `spicedb=permission`, `spicedb=type` | SpiceDB object IDs, permission names, and object type names, with go-playground's character and length rules. A permission can be empty. |
 | `velo.CountryAlpha2`, `velo.CountryAlpha3`, `velo.EUCountryAlpha2`, `velo.EUCountryAlpha3` | `iso3166_1_alpha2`, `iso3166_1_alpha3`, `iso3166_1_alpha2_eu`, `iso3166_1_alpha3_eu` | An uppercase ISO 3166-1 country code, such as `NO` or `NOR`. The `_eu` rules accept the European Union members. |
-| `velo.CountryNumeric`, `velo.EUCountryNumeric`, `velo.CountryNumber`, `velo.EUCountryNumber` | `iso3166_1_alpha_numeric`, `iso3166_1_alpha_numeric_eu` | Decimal text that `strconv.Atoi` reads, or an integer, where the value modulo 1000 is an ISO 3166-1 numeric code. A sign and leading zeros pass, and `1578` passes as `578`. Negative values fail. |
+| `velo.CountryNumeric`, `velo.EUCountryNumeric`, `velo.CountryNumericUint`, `velo.EUCountryNumericUint` | `iso3166_1_alpha_numeric`, `iso3166_1_alpha_numeric_eu` | Decimal text that `strconv.Atoi` reads, or an integer, where the value modulo 1000 is an ISO 3166-1 numeric code. A sign and leading zeros pass, and `1578` passes as `578`. Negative values fail. |
 | `velo.CountryCode`, `velo.EUCountryCode` | `country_code`, `eu_country_code` | Text that the alpha-2, alpha-3, or numeric check accepts. An integer uses the numeric check. |
 | `velo.CountrySubdivision` | `iso3166_2` | An uppercase ISO 3166-2 subdivision code, such as `US-CA`. |
-| `velo.Currency`, `velo.CurrencyNumber` | `iso4217`, `iso4217_numeric` | An uppercase ISO 4217 currency code, such as `EUR`, or its numeric code, such as `978`. `iso4217_numeric` applies only to integers. |
+| `velo.Currency`, `velo.CurrencyNumericUint` | `iso4217`, `iso4217_numeric` | An uppercase ISO 4217 currency code, such as `EUR`, or its numeric code, such as `978`. `iso4217_numeric` applies only to integers. |
 | `velo.Postcode`, `velo.PostcodeCountry` | `postcode_iso3166_alpha2=CC`, `postcode_iso3166_alpha2_field=Field` | A match for go-playground's postcode regular expression for the country. Some of these expressions are not anchored at both ends. The field form reads the country from a string field, and a country without a pattern fails. A fixed country without a pattern is a generation error. |
 | `velo.EthereumAddressChecksum` | `eth_addr_checksum` | `0x` and 40 hex digits with a valid EIP-55 checksum. Each letter is uppercase exactly when the matching digit of the Keccak-256 hash is 8 or more. An address in one letter case also needs the checksum. |
 | `velo.BCP47LanguageTag` | `bcp47_language_tag` | A BCP 47 tag that `golang.org/x/text/language.Parse` accepts, such as `en-US` or `zh_Hant`. Letter case does not matter, `_` separates subtags like `-`, and each subtag that x/text reads must be known. The check follows the x/text parser step by step, so x/text quirks also hold: `en-t-en-us-ab-!` passes because x/text stops reading after `ab`. A tag longer than 64 bytes uses a heap copy. |

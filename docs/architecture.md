@@ -26,17 +26,17 @@ The generator has these parts:
 | `internal/gen/duration.go` | Parse `time.Duration` bounds. |
 | `internal/gen/embedded.go` | Resolve embedded structs and reject JSON names that two embedded fields share. |
 | `internal/gen/method.go` | Emit `validateFn` method calls and `func` rule calls. A call to a generated method is rejected. |
-| `internal/gen/structlevel.go` | Emit the calls to `AppendStructIssues` methods. |
+| `internal/gen/structlevel.go` | Emit the calls to `StructIssues` methods. |
 | `internal/gen/valuer.go` | Read `//velo:valuer` directives and emit the `Value` calls. |
 | `internal/gen/fastjson.go` | Emit strict decoding and the small-model decoder. |
 
-Rule tables share comparison operators and string predicate metadata. The same string metadata selects the ASCII length shortcut in `Check`. Presence checks share the typed conditional presence code. `walk.go` owns traversal. Rule expression code does not open loops or choose a result mode.
+Rule tables share comparison operators and string predicate metadata. The same string metadata selects the ASCII length shortcut in `IsValid`. Presence checks share the typed conditional presence code. `walk.go` owns traversal. Rule expression code does not open loops or choose a result mode.
 
-The generator emits a separate traversal for `Check`, `Validate`, and `AppendIssues`. This keeps the boolean path free of diagnostic paths and map sorting. `Validate` returns at the first failure. `ValidateAll` calls `AppendIssues`. The generator shares the rule logic for all modes. Tests require the same acceptance and first issue. Diagnostic map traversal sorts keys from an eight-entry stack buffer. Larger maps use an exact-capacity slice.
+The generator emits a separate traversal for `IsValid`, `Validate`, and `ValidateAll`. This keeps the boolean path free of diagnostic paths and map sorting. `Validate` returns at the first failure. `ValidateAll` appends each failure to a local slice, which stays nil for a valid value. The generator shares the rule logic for all modes. Tests require the same acceptance and first issue. Diagnostic map traversal sorts keys from an eight-entry stack buffer. Larger maps use an exact-capacity slice.
 
 Maps with small values use `OrderedMapEntries` or `BoolMapEntries` from `map_entries.go`. These iterators sort up to three entries without a key slice and stop after the known count. Larger maps use the generated key loop.
 
-When key and value rules can both report errors at one map entry, `AppendIssues` creates the entry path at the first failure and reuses it. The path variable belongs to one loop iteration. A child field or index clears that reuse, because it has a different path. Valid entries do not construct paths.
+When key and value rules can both report errors at one map entry, `ValidateAll` creates the entry path at the first failure and reuses it. The path variable belongs to one loop iteration. A child field or index clears that reuse, because it has a different path. Valid entries do not construct paths.
 
 ## Runtime
 

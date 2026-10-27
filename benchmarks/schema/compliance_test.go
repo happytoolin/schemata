@@ -195,7 +195,7 @@ func compileVeloRun(schema []byte, r complianceRun) (validator, error) {
 	if err != nil {
 		return nil, err
 	}
-	return func(instance []byte) (bool, error) { return s.CheckJSON(instance), nil }, nil
+	return func(instance []byte) (bool, error) { return s.IsValid(instance), nil }, nil
 }
 
 func compileTekuriRun(schema []byte, r complianceRun) (validator, error) {

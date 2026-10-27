@@ -17,6 +17,7 @@ import (
 	"github.com/happytoolin/velo/benchmarks/validator/upstream"
 	"github.com/happytoolin/velo/examples/rules"
 	"github.com/happytoolin/velo/internal/gen"
+	"github.com/happytoolin/velo/internal/velotest"
 )
 
 type contractDifference struct {
@@ -120,15 +121,15 @@ func caseValidate(c upstream.Case) *playground.Validate {
 }
 
 // reportStructRules is a go-playground struct-level function that reports
-// the issues of the AppendStructIssues method of the value. A test with it
+// the issues of the StructIssues method of the value. A test with it
 // compares where Velo and go-playground run struct-level rules.
 func reportStructRules(sl playground.StructLevel) {
 	current := reflect.New(sl.Current().Type())
 	current.Elem().Set(sl.Current())
 	model := current.Interface().(interface {
-		AppendStructIssues([]velo.Issue) []velo.Issue
+		StructIssues() []velo.Issue
 	})
-	for _, issue := range model.AppendStructIssues(nil) {
+	for _, issue := range model.StructIssues() {
 		sl.ReportError(nil, strings.TrimPrefix(issue.Path, "/"), "", issue.Rule, "")
 	}
 }
@@ -275,34 +276,10 @@ func contractIssues(c upstream.Case) []velo.Issue {
 	return upstreamIssues(nil, c)
 }
 
-func verifyModes(t *testing.T, model upstream.Model) []velo.Issue {
+func verifyModes(t *testing.T, model velo.Validator) []velo.Issue {
 	t.Helper()
 	all := model.ValidateAll()
-	accepted := len(all) == 0
-	if model.Check() != accepted || (model.Validate() == nil) != accepted {
-		t.Fatal("Velo result modes disagree")
-	}
-	if !accepted && model.Validate() != all[0] {
-		t.Fatal("Velo first-error order", model.Validate(), all)
-	}
-	if got := model.AppendIssues(nil, 0); !slices.Equal(got, all) {
-		t.Fatal("Velo all-issue modes disagree", got, all)
-	}
-	prefix := velo.Issue{Path: "/retained", Rule: "retained"}
-	for _, limit := range []int{-1, 0, 1, 2} {
-		dst := make([]velo.Issue, 1, 16)
-		dst[0] = prefix
-		got := model.AppendIssues(dst, limit)
-		want := all
-		if limit < 0 {
-			want = nil
-		} else if limit > 0 {
-			want = want[:min(limit, len(want))]
-		}
-		if got[0] != prefix || !slices.Equal(got[1:], want) {
-			t.Fatal("issue limit or retained destination", limit, got, want)
-		}
-	}
+	velotest.Modes(t, model, all)
 	return all
 }
 
@@ -460,7 +437,7 @@ func TestUpstreamRejections(t *testing.T) {
 
 type coreCase struct {
 	name         string
-	model        upstream.Model
+	model        velo.Validator
 	accepted     bool
 	difference   string
 	issuesDiffer bool
@@ -640,7 +617,7 @@ func FuzzUpstreamConditionals(f *testing.F) {
 		if enabled {
 			path.Value, nilText.Value, nilFlag.Value = mode, mode, mode
 		}
-		for _, candidate := range []upstream.Model{path, nilText, nilFlag} {
+		for _, candidate := range []velo.Validator{path, nilText, nilFlag} {
 			got, peer := verifyModes(t, candidate), playgroundIssues(nil, candidate)
 			if (len(got) == 0) != (len(peer) == 0) || len(got) > 0 && got[0] != peer[0] {
 				t.Fatalf("conditional path acceptance or first issue differs: %T Velo=%v peer=%v", candidate, got, peer)
@@ -660,7 +637,7 @@ func FuzzUpstreamDurations(f *testing.F) {
 			sequence.Start = new(time.Duration(other))
 			sequence.End = new(time.Duration(value))
 		}
-		for _, model := range []upstream.Model{
+		for _, model := range []velo.Validator{
 			&rules.DurationWindow{Value: time.Duration(value)},
 			&rules.DurationExact{Value: time.Duration(value)}, sequence,
 		} {

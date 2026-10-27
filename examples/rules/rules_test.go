@@ -43,11 +43,7 @@ func TestRuleCorpus(t *testing.T) {
 	for _, w := range corpus {
 		for i, raw := range append([]jsontext.Value{w.Valid}, w.Invalid...) {
 			t.Run(fmt.Sprintf("%s/%d", w.Name, i), func(t *testing.T) {
-				var value interface {
-					Check() bool
-					Validate() error
-					AppendIssues([]velo.Issue, int) []velo.Issue
-				}
+				var value velo.Validator
 				switch w.Name {
 				case "Text":
 					value = new(Text)
@@ -61,28 +57,15 @@ func TestRuleCorpus(t *testing.T) {
 				if err := json.Unmarshal(raw, value, json.RejectUnknownMembers(true)); err != nil {
 					t.Fatal(err)
 				}
-				issues := value.AppendIssues(nil, 0)
+				issues := value.ValidateAll()
 				valid := i == 0
-				if value.Check() != valid || (value.Validate() == nil) != valid || (len(issues) == 0) != valid {
+				if value.IsValid() != valid || (value.Validate() == nil) != valid || (issues == nil) != valid {
 					t.Fatal("acceptance", issues)
 				}
 				if !valid {
 					first, ok := errors.AsType[velo.Issue](value.Validate())
 					if !ok || first != issues[0] {
 						t.Fatal("first issue", first, issues)
-					}
-				}
-				prefix := velo.Issue{Path: "/earlier", Rule: "example"}
-				for _, limit := range []int{-1, 0, 1, 2, 16} {
-					got := value.AppendIssues([]velo.Issue{prefix}, limit)
-					n := len(issues)
-					if limit < 0 {
-						n = 0
-					} else if limit > 0 {
-						n = min(n, limit)
-					}
-					if !reflect.DeepEqual(got, append([]velo.Issue{prefix}, issues[:n]...)) {
-						t.Fatal("issue limit", limit, got)
 					}
 				}
 			})
@@ -95,7 +78,7 @@ func TestComparisonKinds(t *testing.T) {
 		return Comparisons{Text: "é🙂", Values: []int{0, 2}, Count: 7, Exact: 9007199254740993, Fraction: 1.5, Enabled: true, Other: "different"}
 	}
 	value := good()
-	if !value.Check() || value.Validate() != nil || len(value.AppendIssues(nil, 0)) != 0 {
+	if !value.IsValid() || value.Validate() != nil || value.ValidateAll() != nil {
 		t.Fatal("valid comparisons")
 	}
 	for _, tc := range []struct {
@@ -115,14 +98,14 @@ func TestComparisonKinds(t *testing.T) {
 			v := good()
 			tc.change(&v)
 			want := velo.Issue{Path: tc.path, Rule: tc.rule}
-			issues := v.AppendIssues(nil, 0)
-			if v.Check() || v.Validate() != want || len(issues) == 0 || issues[0] != want {
+			issues := v.ValidateAll()
+			if v.IsValid() || v.Validate() != want || len(issues) == 0 || issues[0] != want {
 				t.Fatal("comparison", v.Validate(), issues)
 			}
 		})
 	}
-	value.Count = 8 // Both eq and ne fail; AppendIssues must retain both failures.
-	if got := value.AppendIssues(nil, 0); !reflect.DeepEqual(got, []velo.Issue{{Path: "/count", Rule: "eq"}, {Path: "/count", Rule: "ne"}}) {
+	value.Count = 8 // Both eq and ne fail; ValidateAll must retain both failures.
+	if got := value.ValidateAll(); !reflect.DeepEqual(got, []velo.Issue{{Path: "/count", Rule: "eq"}, {Path: "/count", Rule: "ne"}}) {
 		t.Fatal("all field failures", got)
 	}
 }
@@ -155,13 +138,13 @@ func BenchmarkTextCheck(b *testing.B) {
 		{"invalid-lower", invalidLower, false},
 		{"invalid-upper", invalidUpper, false},
 	} {
-		if got := tc.value.Check(); got != tc.want {
-			b.Fatalf("%s: Check()=%t, want %t", tc.name, got, tc.want)
+		if got := tc.value.IsValid(); got != tc.want {
+			b.Fatalf("%s: IsValid()=%t, want %t", tc.name, got, tc.want)
 		}
 		b.Run(tc.name, func(b *testing.B) {
 			b.ReportAllocs()
 			for b.Loop() {
-				textCheckResult = tc.value.Check()
+				textCheckResult = tc.value.IsValid()
 			}
 		})
 	}
@@ -172,15 +155,12 @@ func FuzzComparisonModes(f *testing.F) {
 	f.Add("\xff", int64(-1), 0.0, false)
 	f.Fuzz(func(t *testing.T, text string, exact int64, fraction float64, enabled bool) {
 		v := Comparisons{Text: text, Values: []int{0, 2}, Count: 7, Exact: exact, Fraction: fraction, Enabled: enabled, Other: "different"}
-		issues := v.AppendIssues(nil, 0)
-		if v.Check() != (len(issues) == 0) || (v.Validate() == nil) != (len(issues) == 0) {
+		issues := v.ValidateAll()
+		if v.IsValid() != (len(issues) == 0) || (v.Validate() == nil) != (len(issues) == 0) {
 			t.Fatal("acceptance", issues)
 		}
 		if len(issues) > 0 && v.Validate() != issues[0] {
 			t.Fatal("first error", issues)
-		}
-		if got := v.AppendIssues(nil, 1); len(got) > 1 || len(issues) > 0 && got[0] != issues[0] {
-			t.Fatal("issue limit", got)
 		}
 	})
 }

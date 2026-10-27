@@ -15,3 +15,14 @@ func (i Issue) Error() string {
 	}
 	return i.Path + ": " + i.Rule
 }
+
+// Validator is the method set that velogen generates for each model. The
+// three methods accept the same values and report the same first issue.
+type Validator interface {
+	// IsValid reports whether every rule passes.
+	IsValid() bool
+	// Validate returns the first failed rule as an Issue, or nil.
+	Validate() error
+	// ValidateAll returns every failed rule in validation order, or nil.
+	ValidateAll() []Issue
+}

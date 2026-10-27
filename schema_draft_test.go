@@ -231,8 +231,8 @@ func assertDraftAllocations(t *testing.T, opts CompileOptions, pairs [][2]string
 		if err != nil {
 			t.Fatal(err)
 		}
-		want := testing.AllocsPerRun(100, func() { plain.CheckJSON(body) })
-		if got := testing.AllocsPerRun(100, func() { s.CheckJSON(body) }); got != want {
+		want := testing.AllocsPerRun(100, func() { plain.IsValid(body) })
+		if got := testing.AllocsPerRun(100, func() { s.IsValid(body) }); got != want {
 			t.Errorf("%s: %v allocations; want %v", pair[1], got, want)
 		}
 	}

@@ -266,7 +266,7 @@ func FuzzKeywordsWithTekuri(f *testing.F) {
 			t.Fatalf("Velo compiled schema %s; Tekuri rejects it: %v", schema, err)
 		}
 		instance, err := decode(body)
-		want := v.CheckJSON(body)
+		want := v.IsValid(body)
 		if err != nil {
 			if want {
 				t.Fatalf("Velo accepted malformed JSON %q", body)

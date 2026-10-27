@@ -37,13 +37,13 @@ func TestCodeChecks(t *testing.T) {
 		})
 	}
 	for n, want := range map[uint64]bool{0: false, 1: false, 248: true, 1248: true, 1<<64 - 1: false} {
-		if got := CountryNumber(n); got != want {
-			t.Errorf("CountryNumber(%d) = %t", n, got)
+		if got := CountryNumericUint(n); got != want {
+			t.Errorf("CountryNumericUint(%d) = %t", n, got)
 		}
 	}
 	for n, want := range map[uint64]bool{8: true, 13: false, 925: true, 931: false, 1008: false} {
-		if got := CurrencyNumber(n); got != want {
-			t.Errorf("CurrencyNumber(%d) = %t", n, got)
+		if got := CurrencyNumericUint(n); got != want {
+			t.Errorf("CurrencyNumericUint(%d) = %t", n, got)
 		}
 	}
 	for _, table := range []string{countryAlpha2, euCountryAlpha2, countryAlpha3, euCountryAlpha3, countryNumbers,

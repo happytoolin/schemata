@@ -21,7 +21,7 @@ func TestEndpointsParity(t *testing.T) {
 		{Host: "1.2.3", Listen: "[::1]:http", Metrics: "10.0.0.1:", Mirror: "[::1]:80", Payload: []byte(" null ")},
 		{Host: "localhost", Listen: "x]:80", Metrics: "[::1]:53", Mirror: "1.2.3.4:80", Socket: "\x00"},
 	} {
-		if got, want := model.AppendIssues(nil, 0), playgroundIssues(nil, &model); !slices.Equal(got, want) {
+		if got, want := model.ValidateAll(), playgroundIssues(nil, &model); !slices.Equal(got, want) {
 			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
 		}
 	}

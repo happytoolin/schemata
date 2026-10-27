@@ -75,7 +75,7 @@ func (MapKey) VeloTag() string { return "lowercase" }
 
 type MapFlag bool
 
-// MapWide is too large for the entry iterator, so AppendIssues sorts the keys
+// MapWide is too large for the entry iterator, so ValidateAll sorts the keys
 // in the generated code.
 type MapWide struct {
 	Name string `json:"name" velo:"required" validate:"required"`

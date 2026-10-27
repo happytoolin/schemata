@@ -209,8 +209,8 @@ var imageSubtypes = []string{
 // numberRules maps each code rule that also applies to integers to its
 // integer helper. go-playground panics for other kinds.
 var numberRules = map[string]string{
-	"iso3166_1_alpha_numeric": "CountryNumber", "iso3166_1_alpha_numeric_eu": "EUCountryNumber",
-	"country_code": "CountryNumber", "eu_country_code": "EUCountryNumber", "iso4217_numeric": "CurrencyNumber",
+	"iso3166_1_alpha_numeric": "CountryNumericUint", "iso3166_1_alpha_numeric_eu": "EUCountryNumericUint",
+	"country_code": "CountryNumericUint", "eu_country_code": "EUCountryNumericUint", "iso4217_numeric": "CurrencyNumericUint",
 }
 
 // spiceDBRules maps each spicedb argument to its helper. go-playground panics

@@ -70,7 +70,7 @@ Each behavior change needs tests at the matching level:
 | A go-playground rule | `benchmarks/validator`: a parity test against the pinned go-playground version, and a fuzz target for input classes that a table cannot cover. |
 | A JSON Schema keyword | `schema_test.go`, plus the JSON Schema Test Suite files in `testdata/json-schema-suite/`. |
 
-Unsupported generation must return an error. Never skip an assertion silently. `Check`, `Validate`, and `AppendIssues` must accept the same values and report the same first issue, so test every result mode.
+Unsupported generation must return an error. Never skip an assertion silently. `IsValid`, `Validate`, and `ValidateAll` must accept the same values and report the same first issue, so test every result mode. `internal/velotest.Modes` checks the three modes of a generated model.
 
 ## Timing
 

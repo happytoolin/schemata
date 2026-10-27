@@ -17,7 +17,7 @@ func BenchmarkAddressCases(b *testing.B) {
 		b.Run(c.Rule+"/"+c.ID, func(b *testing.B) {
 			b.ReportAllocs()
 			for b.Loop() {
-				upstreamBool = c.Model.Check()
+				upstreamBool = c.Model.IsValid()
 			}
 		})
 	}

@@ -32,7 +32,7 @@ For a selected model with only simple scalar or scalar-pointer fields, generated
 
 An input that does not fit that form goes through `encoding/json/v2` with `RejectUnknownMembers(true)`. This includes escaped names or values, bodies over 1 KiB, and models with nested structs or slices. The fallback also determines the error for malformed input. The generated parser uses safe, portable Go. It does not use `unsafe`, runtime reflection, or a runtime dependency.
 
-`DecodeJSON` replaces the receiver only after a successful decode. It preserves the previous value on error. It does not run validation rules; call `Validate`, `ValidateAll`, or `AppendIssues` next. A root JSON `null` becomes a zero-value model. Use standard decoding into a pointer-to-pointer when root-null presence matters.
+`DecodeJSON` replaces the receiver only after a successful decode. It preserves the previous value on error. It does not run validation rules; call `Validate` or `ValidateAll` next. A root JSON `null` becomes a zero-value model. Use standard decoding into a pointer-to-pointer when root-null presence matters.
 
 The fast path makes one stable string copy of a small body. Field strings can share that copy, so the caller may reuse its input buffer after decoding. A retained field string can keep the complete copied body alive. This is bounded by the 1 KiB fast-path limit.
 

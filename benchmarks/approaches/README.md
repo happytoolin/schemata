@@ -38,12 +38,12 @@ python3 scripts/bench-summary.py /tmp/bench-approaches.txt
 ```
 
 The runtime script uses five 200 ms samples per case, one Go execution thread,
-`testing.B.Loop`, and reused issue buffers. Each case rotates through 16 inputs.
+and `testing.B.Loop`. Each case rotates through 16 inputs.
 Mixed cases have 25% invalid input. Invalid cases rotate between first-field,
 last-field, middle-field, and multiple-field failures. The common harness uses
 function calls and a mode switch for all native engines. Its overhead is
-included. `FirstIssue` means `AppendIssues` with limit 1 and a reused buffer;
-it does not measure the `Validate() error` API.
+included. `Check` calls `IsValid`, `FirstIssue` calls `Validate`, and
+`AllIssues` calls `ValidateAll`.
 
 Setup benchmarks measure materialization of typed plans, reflection tag
 compilation, and JSON Schema compilation. Typed plans can instead be declared

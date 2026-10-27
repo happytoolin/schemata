@@ -5,8 +5,8 @@
 //	velogen [flags] [packages]
 //
 // Velogen writes velo.gen.go in each selected package that has a struct with a
-// velo field tag. The file adds Check, Validate, ValidateAll, AppendIssues, and
-// DecodeJSON methods to each tagged struct. With no package pattern, velogen
+// velo field tag. The file adds IsValid, Validate, ValidateAll, and DecodeJSON
+// methods to each tagged struct. With no package pattern, velogen
 // uses the current package. Use ./... for a package tree.
 //
 // The flags are:

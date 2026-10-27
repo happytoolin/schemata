@@ -53,7 +53,7 @@ func TestGeneratedCurrent(t *testing.T) {
 }
 func TestSignupModes(t *testing.T) {
 	v := signup()
-	if !v.Check() || v.Validate() != nil || len(v.AppendIssues(nil, 0)) != 0 {
+	if !v.IsValid() || v.Validate() != nil || v.ValidateAll() != nil {
 		t.Fatal("valid signup rejected")
 	}
 	v.Name = ""
@@ -61,36 +61,21 @@ func TestSignupModes(t *testing.T) {
 	v.Email = "invalid"
 	v.Confirmation = "different"
 	v.Tags = []string{"go", "bad", "go"}
-	issues := v.AppendIssues(nil, 0)
-	if v.Check() || len(issues) < 6 {
+	issues := v.ValidateAll()
+	if v.IsValid() || len(issues) < 6 {
 		t.Fatal("invalid signup accepted", issues)
 	}
 	first, ok := errors.AsType[velo.Issue](v.Validate())
 	if !ok || first != issues[0] {
 		t.Fatal("first error disagrees", issues)
 	}
-	prefix := velo.Issue{Path: "/earlier", Rule: "example"}
-	for _, limit := range []int{-1, 0, 1, 2, 100} {
-		dst := make([]velo.Issue, 1, 40)
-		dst[0] = prefix
-		got := v.AppendIssues(dst, limit)
-		want := len(issues)
-		if limit < 0 {
-			want = 0
-		} else if limit > 0 {
-			want = min(want, limit)
-		}
-		if len(got) != 1+want || got[0] != prefix || !reflect.DeepEqual(got[1:], issues[:want]) {
-			t.Fatalf("limit %d: %#v", limit, got)
-		}
-	}
 	var nilValue *Signup
-	if nilValue.Check() || nilValue.Validate() == nil || len(nilValue.AppendIssues(nil, 0)) != 1 {
+	if nilValue.IsValid() || nilValue.Validate() == nil || len(nilValue.ValidateAll()) != 1 {
 		t.Fatal("nil root mishandled")
 	}
 	v = signup()
 	v.Name = strings.Repeat("é", 20) // 20 runes and 40 bytes.
-	if v.Check() || v.Validate() != (velo.Issue{Path: "/name", Rule: "ascii_alnum"}) || !reflect.DeepEqual(v.ValidateAll(), []velo.Issue{{Path: "/name", Rule: "ascii_alnum"}}) {
+	if v.IsValid() || v.Validate() != (velo.Issue{Path: "/name", Rule: "ascii_alnum"}) || !reflect.DeepEqual(v.ValidateAll(), []velo.Issue{{Path: "/name", Rule: "ascii_alnum"}}) {
 		t.Fatal("ASCII length check disagrees with diagnostics", v.ValidateAll())
 	}
 }
@@ -99,36 +84,36 @@ func TestNestedAndConfig(t *testing.T) {
 	if err := json.Unmarshal(payloadJSON, &p, json.RejectUnknownMembers(true)); err != nil {
 		t.Fatal(err)
 	}
-	if !p.Check() || p.Validate() != nil {
+	if !p.IsValid() || p.Validate() != nil {
 		t.Fatal("valid nested payload failed")
 	}
 	p.Users[1].Address.Country = "XX"
 	p.Callback.URL = "ftp://example.com"
-	issues := p.AppendIssues(nil, 0)
+	issues := p.ValidateAll()
 	if len(issues) != 2 || issues[0].Path != "/users/1/address/country" || issues[1].Path != "/callback/url" {
 		t.Fatal(issues)
 	}
-	if p.Check() || p.Validate() == nil {
+	if p.IsValid() || p.Validate() == nil {
 		t.Fatal("nested violation missed")
 	}
 	p.Callback = nil
 	p.Users[1].Address.Country = "US"
-	if !p.Check() {
+	if !p.IsValid() {
 		t.Fatal("optional pointer failed")
 	}
 	var c Config
 	if err := json.Unmarshal(configJSON, &c, json.RejectUnknownMembers(true)); err != nil {
 		t.Fatal(err)
 	}
-	if !c.Check() || c.Validate() != nil {
+	if !c.IsValid() || c.Validate() != nil {
 		t.Fatal("valid config failed")
 	}
 	c.MaxConnections = 1
 	c.SampleRate = math.NaN()
 	c.Ports[1] = c.Ports[0]
 	c.Servers[0].Address = "bad"
-	issues = c.AppendIssues(nil, 0)
-	if len(issues) < 4 || c.Check() || c.Validate() == nil {
+	issues = c.ValidateAll()
+	if len(issues) < 4 || c.IsValid() || c.Validate() == nil {
 		t.Fatal("config violations missed", issues)
 	}
 }
@@ -137,12 +122,12 @@ func TestJSONBoundary(t *testing.T) {
 	for _, s := range []string{`null`, `[]`, `{"name":"a","name":"b"}`, `{"name":"a","extra":true}`, `{"age":18e0}`, `{} {}`, "{\"name\":\"a\xff\"}"} {
 		var v *Signup
 		err := json.Unmarshal([]byte(s), &v, json.RejectUnknownMembers(true))
-		if err == nil && v.Check() {
+		if err == nil && v.IsValid() {
 			t.Fatalf("accepted invalid request %q", s)
 		}
 	}
 	var v *Signup
-	if err := json.Unmarshal(signupJSON, &v, json.RejectUnknownMembers(true)); err != nil || !v.Check() {
+	if err := json.Unmarshal(signupJSON, &v, json.RejectUnknownMembers(true)); err != nil || !v.IsValid() {
 		t.Fatal("valid request failed", err)
 	}
 }
@@ -152,7 +137,7 @@ func TestParallelRead(t *testing.T) {
 	for range 8 {
 		wg.Go(func() {
 			for range 100 {
-				if !v.Check() || v.Validate() != nil || len(v.AppendIssues(nil, 4)) != 0 {
+				if !v.IsValid() || v.Validate() != nil || v.ValidateAll() != nil {
 					t.Error("parallel validation failed")
 				}
 			}
@@ -165,9 +150,9 @@ func FuzzSignupParity(f *testing.F) {
 	f.Add("", -1, "bad", "x", "y", "bad", "bad")
 	f.Fuzz(func(t *testing.T, name string, age int, email, password, confirmation, role, tag string) {
 		v := Signup{name, age, email, password, confirmation, role, []string{tag}}
-		issues := v.AppendIssues(nil, 0)
+		issues := v.ValidateAll()
 		err := v.Validate()
-		if v.Check() != (len(issues) == 0) || (err == nil) != (len(issues) == 0) {
+		if v.IsValid() != (len(issues) == 0) || (err == nil) != (len(issues) == 0) {
 			t.Fatal("mode disagreement")
 		}
 		if err != nil {
@@ -175,10 +160,6 @@ func FuzzSignupParity(f *testing.F) {
 			if !ok || i != issues[0] {
 				t.Fatal("first error disagreement")
 			}
-		}
-		limited := v.AppendIssues(nil, 1)
-		if len(limited) > 1 {
-			t.Fatal("limit exceeded")
 		}
 	})
 }
@@ -231,27 +212,27 @@ func BenchmarkRequests(b *testing.B) {
 			}
 		}
 		for _, w := range []struct {
-			name         string
-			check        func(int) bool
-			validate     func(int) error
-			appendIssues func([]velo.Issue, int) []velo.Issue
-			decode       func(int) error
+			name        string
+			isValid     func(int) bool
+			validate    func(int) error
+			validateAll func(int) []velo.Issue
+			decode      func(int) error
 		}{
-			{"Signup", func(i int) bool { return users[i].Check() }, func(i int) error { return users[i].Validate() }, func(dst []velo.Issue, i int) []velo.Issue { return users[i].AppendIssues(dst, 16) }, func(i int) error {
+			{"Signup", func(i int) bool { return users[i].IsValid() }, func(i int) error { return users[i].Validate() }, func(i int) []velo.Issue { return users[i].ValidateAll() }, func(i int) error {
 				var x *Signup
 				if err := json.Unmarshal(userRaw[i], &x, json.RejectUnknownMembers(true)); err != nil {
 					return err
 				}
 				return x.Validate()
 			}},
-			{"NestedPayload", func(i int) bool { return payloads[i].Check() }, func(i int) error { return payloads[i].Validate() }, func(dst []velo.Issue, i int) []velo.Issue { return payloads[i].AppendIssues(dst, 16) }, func(i int) error {
+			{"NestedPayload", func(i int) bool { return payloads[i].IsValid() }, func(i int) error { return payloads[i].Validate() }, func(i int) []velo.Issue { return payloads[i].ValidateAll() }, func(i int) error {
 				var x *Payload
 				if err := json.Unmarshal(payloadRaw[i], &x, json.RejectUnknownMembers(true)); err != nil {
 					return err
 				}
 				return x.Validate()
 			}},
-			{"Config", func(i int) bool { return configs[i].Check() }, func(i int) error { return configs[i].Validate() }, func(dst []velo.Issue, i int) []velo.Issue { return configs[i].AppendIssues(dst, 16) }, func(i int) error {
+			{"Config", func(i int) bool { return configs[i].IsValid() }, func(i int) error { return configs[i].Validate() }, func(i int) []velo.Issue { return configs[i].ValidateAll() }, func(i int) error {
 				var x *Config
 				if err := json.Unmarshal(configRaw[i], &x, json.RejectUnknownMembers(true)); err != nil {
 					return err
@@ -261,15 +242,15 @@ func BenchmarkRequests(b *testing.B) {
 		} {
 			for i := range 16 {
 				want := status == "valid" || status == "mixed" && i%4 != 0
-				if w.check(i) != want || (w.validate(i) == nil) != want || (w.decode(i) == nil) != want || (len(w.appendIssues(nil, i)) == 0) != want {
+				if w.isValid(i) != want || (w.validate(i) == nil) != want || (w.decode(i) == nil) != want || (w.validateAll(i) == nil) != want {
 					b.Fatalf("bad benchmark result %s/%s", w.name, status)
 				}
 			}
-			b.Run(w.name+"/"+status+"/Check", func(b *testing.B) {
+			b.Run(w.name+"/"+status+"/IsValid", func(b *testing.B) {
 				b.ReportAllocs()
 				i := 0
 				for b.Loop() {
-					sinkBool = w.check(i & 15)
+					sinkBool = w.isValid(i & 15)
 					i++
 				}
 			})
@@ -281,15 +262,13 @@ func BenchmarkRequests(b *testing.B) {
 					i++
 				}
 			})
-			b.Run(w.name+"/"+status+"/AppendIssues", func(b *testing.B) {
-				dst := make([]velo.Issue, 0, 16)
+			b.Run(w.name+"/"+status+"/ValidateAll", func(b *testing.B) {
 				b.ReportAllocs()
 				i := 0
 				for b.Loop() {
-					dst = w.appendIssues(dst[:0], i&15)
+					sinkIssues = w.validateAll(i & 15)
 					i++
 				}
-				sinkIssues = dst
 			})
 			b.Run(w.name+"/"+status+"/DecodeAndValidate", func(b *testing.B) {
 				b.ReportAllocs()

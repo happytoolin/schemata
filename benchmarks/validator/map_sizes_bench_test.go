@@ -25,9 +25,9 @@ func BenchmarkMapSizes(b *testing.B) {
 					b.ReportAllocs()
 					for b.Loop() {
 						if mode == "Check" {
-							upstreamBool = model.Check()
+							upstreamBool = model.IsValid()
 						} else {
-							dst = model.AppendIssues(dst[:0], 0)
+							dst = model.ValidateAll()
 						}
 					}
 					sinkIssues = dst

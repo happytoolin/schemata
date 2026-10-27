@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/happytoolin/velo"
 	"github.com/happytoolin/velo/benchmarks/validator/upstream"
 	"github.com/happytoolin/velo/examples/rules"
 )
@@ -54,7 +55,7 @@ func FuzzUpstreamTimes(f *testing.F) {
 		if mask&4 != 0 {
 			named.Later = nil
 		}
-		for _, model := range []upstream.Model{comparisons, paths, presence, clock, named} {
+		for _, model := range []velo.Validator{comparisons, paths, presence, clock, named} {
 			c := upstream.Case{Struct: true, Times: true, RequiredStruct: true, Value: model, Model: model}
 			got, peer := verifyModes(t, model), upstreamIssues(nil, c)
 			if !slices.Equal(got, peer) {

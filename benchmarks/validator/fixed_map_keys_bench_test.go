@@ -27,11 +27,11 @@ func BenchmarkFixedMapKeys(b *testing.B) {
 				for b.Loop() {
 					switch mode {
 					case "Check":
-						upstreamBool = model.Check()
+						upstreamBool = model.IsValid()
 					case "Validate":
 						sinkError = model.Validate()
 					case "AllIssues":
-						dst = model.AppendIssues(dst[:0], 0)
+						dst = model.ValidateAll()
 					}
 				}
 				sinkIssues = dst

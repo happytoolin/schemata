@@ -163,7 +163,7 @@ func TestDraft3Documents(t *testing.T) {
 		t.Fatal(err)
 	}
 	assertJSONModes(t, s, []byte(`"{"`), true)
-	if got := s.AppendContentIssues(nil, []byte(`"{"`), 0); !slices.Equal(got, []ContentIssue{{"", Issue{"", "contentMediaType"}}}) {
+	if got := s.ValidateContent([]byte(`"{"`)); !slices.Equal(got, []ContentIssue{{"", "", "contentMediaType"}}) {
 		t.Errorf("content issues %v", got)
 	}
 }

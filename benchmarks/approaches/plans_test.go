@@ -22,7 +22,7 @@ type typedField[T any] struct {
 
 type typedPlan[T any] []typedField[T]
 
-func (p typedPlan[T]) Check(v *T) bool {
+func (p typedPlan[T]) IsValid(v *T) bool {
 	if v == nil {
 		return false
 	}
@@ -35,29 +35,48 @@ func (p typedPlan[T]) Check(v *T) bool {
 	return true
 }
 
-func (p typedPlan[T]) AppendIssues(v *T, dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
+func (p typedPlan[T]) Validate(v *T) error {
 	if v == nil {
-		return append(dst, velo.Issue{Rule: "required"})
+		return velo.Issue{Rule: "required"}
 	}
-	start := len(dst)
 	for _, f := range p {
-		n := f.get(v)
-		if n < f.lower {
-			dst = append(dst, velo.Issue{Path: f.path, Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
+		if issue, ok := boundIssue(f.get(v), f.lower, f.upper, f.isString, f.path); ok {
+			return issue
 		}
-		// -1 denotes invalid UTF-8, which fails both native length rules.
-		if f.isString && n < 0 || n > f.upper {
-			dst = append(dst, velo.Issue{Path: f.path, Rule: "max"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
-		}
+	}
+	return nil
+}
+
+func (p typedPlan[T]) ValidateAll(v *T) []velo.Issue {
+	if v == nil {
+		return []velo.Issue{{Rule: "required"}}
+	}
+	var dst []velo.Issue
+	for _, f := range p {
+		dst = boundIssues(f.get(v), f.lower, f.upper, f.isString, f.path, dst)
+	}
+	return dst
+}
+
+// boundIssue returns the first min or max issue of n. -1 denotes invalid
+// UTF-8, which fails both native length rules.
+func boundIssue(n, lower, upper int, isString bool, path string) (velo.Issue, bool) {
+	if n < lower {
+		return velo.Issue{Path: path, Rule: "min"}, true
+	}
+	if isString && n < 0 || n > upper {
+		return velo.Issue{Path: path, Rule: "max"}, true
+	}
+	return velo.Issue{}, false
+}
+
+// boundIssues appends the min and max issues of n to dst.
+func boundIssues(n, lower, upper int, isString bool, path string, dst []velo.Issue) []velo.Issue {
+	if n < lower {
+		dst = append(dst, velo.Issue{Path: path, Rule: "min"})
+	}
+	if isString && n < 0 || n > upper {
+		dst = append(dst, velo.Issue{Path: path, Rule: "max"})
 	}
 	return dst
 }
@@ -151,19 +170,13 @@ func compileReflect[T any]() (reflectPlan[T], error) {
 	return plan, err
 }
 
-func (p reflectPlan[T]) Check(v *T) bool {
+func (p reflectPlan[T]) IsValid(v *T) bool {
 	if v == nil {
 		return false
 	}
 	value := reflect.ValueOf(v).Elem()
 	for _, f := range p {
-		field := value.FieldByIndex(f.index)
-		var n int
-		if f.isString {
-			n = velo.RuneLength(field.String())
-		} else {
-			n = int(field.Int())
-		}
+		n := f.get(value)
 		if n < f.lower || n > f.upper {
 			return false
 		}
@@ -171,34 +184,36 @@ func (p reflectPlan[T]) Check(v *T) bool {
 	return true
 }
 
-func (p reflectPlan[T]) AppendIssues(v *T, dst []velo.Issue, limit int) []velo.Issue {
-	if limit < 0 {
-		return dst
-	}
+func (p reflectPlan[T]) Validate(v *T) error {
 	if v == nil {
-		return append(dst, velo.Issue{Rule: "required"})
+		return velo.Issue{Rule: "required"}
 	}
-	value, start := reflect.ValueOf(v).Elem(), len(dst)
+	value := reflect.ValueOf(v).Elem()
 	for _, f := range p {
-		field := value.FieldByIndex(f.index)
-		var n int
-		if f.isString {
-			n = velo.RuneLength(field.String())
-		} else {
-			n = int(field.Int())
+		if issue, ok := boundIssue(f.get(value), f.lower, f.upper, f.isString, f.path); ok {
+			return issue
 		}
-		if n < f.lower {
-			dst = append(dst, velo.Issue{Path: f.path, Rule: "min"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
-		}
-		if f.isString && n < 0 || n > f.upper {
-			dst = append(dst, velo.Issue{Path: f.path, Rule: "max"})
-			if limit > 0 && len(dst)-start >= limit {
-				return dst
-			}
-		}
+	}
+	return nil
+}
+
+func (p reflectPlan[T]) ValidateAll(v *T) []velo.Issue {
+	if v == nil {
+		return []velo.Issue{{Rule: "required"}}
+	}
+	value := reflect.ValueOf(v).Elem()
+	var dst []velo.Issue
+	for _, f := range p {
+		dst = boundIssues(f.get(value), f.lower, f.upper, f.isString, f.path, dst)
 	}
 	return dst
+}
+
+// get returns the rune length of a string field or the value of an int field.
+func (f reflectField) get(value reflect.Value) int {
+	field := value.FieldByIndex(f.index)
+	if f.isString {
+		return velo.RuneLength(field.String())
+	}
+	return int(field.Int())
 }

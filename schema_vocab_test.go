@@ -279,8 +279,8 @@ func FuzzSchemasSatisfyMetaSchema(f *testing.F) {
 		if meta == nil {
 			return
 		}
-		if !meta.CheckJSON(schema) {
-			t.Fatalf("Velo compiles %s with dialect %s, but the meta-schema rejects it: %v", schema, c.dialect, meta.ValidateAllJSON(schema))
+		if !meta.IsValid(schema) {
+			t.Fatalf("Velo compiles %s with dialect %s, but the meta-schema rejects it: %v", schema, c.dialect, meta.ValidateAll(schema))
 		}
 	})
 }

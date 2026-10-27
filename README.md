@@ -93,8 +93,8 @@ func main() {
         log.Fatal(err)
     }
 
-    fmt.Println(schema.ValidateJSON([]byte(`{"name":"Ada","age":17}`)))
-    fmt.Println(schema.CheckJSON([]byte(`{"name":"Ada","age":18.0}`)))
+    fmt.Println(schema.Validate([]byte(`{"name":"Ada","age":17}`)))
+    fmt.Println(schema.IsValid([]byte(`{"name":"Ada","age":18.0}`)))
 }
 ```
 
@@ -115,10 +115,9 @@ Velo passes every test of the official JSON Schema Test Suite for drafts 2020-12
 
 | Result | Generated method | Compiled schema |
 |---|---|---|
-| Boolean | `request.Check()` | `schema.CheckJSON(body)` |
-| First issue as an error | `request.Validate()` | `schema.ValidateJSON(body)` |
-| All issues | `request.ValidateAll()` | `schema.ValidateAllJSON(body)` |
-| Up to `n` issues in a reused slice | `request.AppendIssues(dst, n)` | `schema.AppendIssues(dst, body, n)` |
+| Boolean | `request.IsValid()` | `schema.IsValid(body)` |
+| First issue as an error | `request.Validate()` | `schema.Validate(body)` |
+| All issues, or nil | `request.ValidateAll()` | `schema.ValidateAll(body)` |
 
 All result modes accept the same values and report the same first issue. Each issue is a `velo.Issue` with a JSON Pointer `Path` and a `Rule` name:
 

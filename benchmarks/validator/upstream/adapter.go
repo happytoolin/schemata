@@ -3,13 +3,6 @@ package upstream
 
 import "github.com/happytoolin/velo"
 
-type Model interface {
-	Check() bool
-	Validate() error
-	ValidateAll() []velo.Issue
-	AppendIssues([]velo.Issue, int) []velo.Issue
-}
-
 type Case struct {
 	Struct         bool
 	Context        bool
@@ -24,7 +17,7 @@ type Case struct {
 	// WithPrivateFieldValidation.
 	Private bool
 	// StructLevel marks a case with a struct-level function. go-playground
-	// reports the issues of the AppendStructIssues method of the model.
+	// reports the issues of the StructIssues method of the model.
 	StructLevel bool
 	// Valuer marks a case that registers a driver.Valuer type function.
 	// go-playground checks the result of the Value method of a valuer type.
@@ -43,8 +36,8 @@ type Case struct {
 	Value     any
 	Other     any
 	Cross     bool
-	Model     Model
-	NewString func(string) Model
+	Model     velo.Validator
+	NewString func(string) velo.Validator
 	// Contract names a fixed contract class. The case then compares Velo
 	// with go-playground in the configuration that matches the Velo contract.
 	Contract string

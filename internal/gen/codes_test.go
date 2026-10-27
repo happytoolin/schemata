@@ -19,8 +19,8 @@ func TestCodeGeneration(t *testing.T) {
 		"Short string `velo:\"iso3166_2,max=6\"`\n" +
 		"}")
 	requireGenerated(t, src,
-		"velo.CountryAlpha2(v.Country)", "int64(v.Code) >= 0 && velo.CountryNumber(uint64(int64(v.Code)))",
-		"velo.EUCountryNumber(uint64(v.Number))", "velo.EUCountryCode(v.Text)", "velo.CurrencyNumber(uint64(v.Price))",
+		"velo.CountryAlpha2(v.Country)", "int64(v.Code) >= 0 && velo.CountryNumericUint(uint64(int64(v.Code)))",
+		"velo.EUCountryNumericUint(uint64(v.Number))", "velo.EUCountryCode(v.Text)", "velo.CurrencyNumericUint(uint64(v.Price))",
 		"velo.Currency((*v.Currency))", `velo.Postcode("US", v.Zip)`,
 		"v.Home != nil && velo.Postcode(string(v.Home.Country), v.Postcode)", ":= len(v.Short)",
 	)

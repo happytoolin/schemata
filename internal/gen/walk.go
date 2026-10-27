@@ -182,7 +182,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 	length := ""
 	if k == "string" {
 		lengthFunc := "velo.RuneLength"
-		if g.mode == "Check" {
+		if g.mode == "IsValid" {
 			// A separate ASCII-only rule rejects every non-ASCII string.
 			// Check needs only a boolean, so byte length is then equivalent
 			// to rune length for every value that could pass all rules.
@@ -303,7 +303,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 		if pointer != "" && r.name != "required" && r.name != "isdefault" && r.name != "func" && !conditionalRule(r.name) {
 			failure = pointer + " != nil && " + failure
 		}
-		if g.mode == "Check" && integerKind(k) {
+		if g.mode == "IsValid" && integerKind(k) {
 			integerChecks = append(integerChecks, failure)
 		} else {
 			g.fail(failure, path, r.issueRule())
@@ -351,7 +351,7 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 		index := fmt.Sprintf("veloIndex%d", g.serial)
 		g.serial++
 		nextPath := path
-		if g.mode != "Check" {
+		if g.mode != "IsValid" {
 			nextPath = path.indexed(index)
 		}
 		g.line("for %s := range %s {", index, expr)

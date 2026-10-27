@@ -62,20 +62,15 @@ import (
 type Bad struct { N int ` + "`velo:\"unknown\"`" + ` }
 func TestGenerated(t *testing.T) {
     value := Signup{Name: "Ada", Address: Address{City: "London"}}
-    if !value.Check() || value.Validate() != nil || len(value.AppendIssues(nil, 8)) != 0 {
+    if !value.IsValid() || value.Validate() != nil || value.ValidateAll() != nil {
         t.Fatal("valid input rejected")
     }
     value.Name = ""
     value.Address.City = ""
     first := velo.Issue{Path: "/name", Rule: "required"}
-    issues := value.AppendIssues(nil, 8)
-    if value.Check() || value.Validate() != first || len(issues) != 2 || issues[0] != first || issues[1].Path != "/address/city" {
+    issues := value.ValidateAll()
+    if value.IsValid() || value.Validate() != first || len(issues) != 2 || issues[0] != first || issues[1].Path != "/address/city" {
         t.Fatal("invalid input or order", issues)
-    }
-    prefix := velo.Issue{Path: "/existing", Rule: "example"}
-    issues = value.AppendIssues([]velo.Issue{prefix}, 1)
-    if len(issues) != 2 || issues[0] != prefix || issues[1] != first {
-        t.Fatal("issue limit or prefix", issues)
     }
 }
 `,
@@ -155,7 +150,7 @@ func TestDefaultPackageAndExplicitSelection(t *testing.T) {
 func TestDiscoveryFailuresDoNotWrite(t *testing.T) {
 	for _, tc := range []struct{ name, bad, want string }{
 		{"unknown rule", "package bad; type Input struct { N int `velo:\"unknown\"` }", "unknown rule"},
-		{"method conflict", "package bad; type Input struct { N int `velo:\"min=1\"` }; func (*Input) Check() bool { return true }", "already exists"},
+		{"method conflict", "package bad; type Input struct { N int `velo:\"min=1\"` }; func (*Input) IsValid() bool { return true }", "already exists"},
 		{"parse error", "package bad; type Input struct {", "bad.go"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -260,7 +255,7 @@ import (
 func TestImported(t *testing.T) {
     v := Input{Addresses: []*places.Address{{City:"x"}}}
     want := velo.Issue{Path:"/addresses/0/city",Rule:"min"}
-    if v.Check() || v.Validate()!=want || len(v.AppendIssues(nil,0))!=2 { t.Fatal(v.AppendIssues(nil,0)) }
+    if v.IsValid() || v.Validate()!=want || len(v.ValidateAll())!=2 { t.Fatal(v.ValidateAll()) }
 }
 `,
 	})

@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/happytoolin/velo"
+	"github.com/happytoolin/velo/internal/velotest"
 )
 
 func TestConditionalTruthTables(t *testing.T) {
@@ -35,38 +36,38 @@ func TestConditionalTruthTables(t *testing.T) {
 		for _, path := range test.paths {
 			want = append(want, velo.Issue{Path: "/" + path, Rule: path})
 		}
-		assertDurationModes(t, model, want)
+		velotest.Modes(t, model, want)
 	}
 }
 
 func TestConditionalValuesAndPaths(t *testing.T) {
 	for _, text := range []*string{nil, new("nil")} {
-		assertDurationModes(t, &ConditionalNilText{Text: text}, []velo.Issue{{Path: "/value", Rule: "required_if"}})
+		velotest.Modes(t, &ConditionalNilText{Text: text}, []velo.Issue{{Path: "/value", Rule: "required_if"}})
 	}
-	assertDurationModes(t, &ConditionalNilText{Text: new("")}, nil)
+	velotest.Modes(t, &ConditionalNilText{Text: new("")}, nil)
 	for _, flag := range []*bool{nil, new(false)} {
-		assertDurationModes(t, &ConditionalNilFlag{Flag: flag}, []velo.Issue{{Path: "/value", Rule: "required_if"}})
+		velotest.Modes(t, &ConditionalNilFlag{Flag: flag}, []velo.Issue{{Path: "/value", Rule: "required_if"}})
 	}
-	assertDurationModes(t, &ConditionalNilFlag{Flag: new(true)}, nil)
-	assertDurationModes(t, &ConditionalPath{}, []velo.Issue{{Path: "/value", Rule: "required_without"}})
-	assertDurationModes(t, &ConditionalPath{Parent: &ConditionalParent{Text: new("red green"), Pointer: new(0)}}, []velo.Issue{{Path: "/value", Rule: "required_if"}})
-	assertDurationModes(t, &ConditionalPath{Parent: &ConditionalParent{Text: new("other"), Pointer: new(0)}}, nil)
-	assertDurationModes(t, &ConditionalValues{Duration: math.MaxInt64, Fraction: 0.5}, []velo.Issue{
+	velotest.Modes(t, &ConditionalNilFlag{Flag: new(true)}, nil)
+	velotest.Modes(t, &ConditionalPath{}, []velo.Issue{{Path: "/value", Rule: "required_without"}})
+	velotest.Modes(t, &ConditionalPath{Parent: &ConditionalParent{Text: new("red green"), Pointer: new(0)}}, []velo.Issue{{Path: "/value", Rule: "required_if"}})
+	velotest.Modes(t, &ConditionalPath{Parent: &ConditionalParent{Text: new("other"), Pointer: new(0)}}, nil)
+	velotest.Modes(t, &ConditionalValues{Duration: math.MaxInt64, Fraction: 0.5}, []velo.Issue{
 		{Path: "/text", Rule: "required_if"}, {Path: "/empty", Rule: "required_if"}, {Path: "/absent", Rule: "required_if"},
 	})
-	assertDurationModes(t, &ConditionalValues{Duration: math.MaxInt64 - 1, Fraction: 0.5, Items: []int{}, Pointer: new(0)}, nil)
-	assertDurationModes(t, &ConditionalValues{Flag: true, Items: []int{1}, List: []int{}}, nil)
-	assertDurationModes(t, &ConditionalValues{Flag: true, Items: []int{1}}, []velo.Issue{{Path: "/list", Rule: "required_with"}})
-	assertDurationModes(t, &ConditionalStruct{Mode: true}, nil)
-	assertDurationModes(t, &ConditionalStruct{Mode: true, Value: ConditionalStructValue{Pointer: new(0)}}, []velo.Issue{{Path: "/value", Rule: "excluded_if"}})
+	velotest.Modes(t, &ConditionalValues{Duration: math.MaxInt64 - 1, Fraction: 0.5, Items: []int{}, Pointer: new(0)}, nil)
+	velotest.Modes(t, &ConditionalValues{Flag: true, Items: []int{1}, List: []int{}}, nil)
+	velotest.Modes(t, &ConditionalValues{Flag: true, Items: []int{1}}, []velo.Issue{{Path: "/list", Rule: "required_with"}})
+	velotest.Modes(t, &ConditionalStruct{Mode: true}, nil)
+	velotest.Modes(t, &ConditionalStruct{Mode: true, Value: ConditionalStructValue{Pointer: new(0)}}, []velo.Issue{{Path: "/value", Rule: "excluded_if"}})
 }
 
 func TestConditionalTagOrder(t *testing.T) {
-	assertDurationModes(t, &ConditionalOrder{Mode: "active", Values: []string{"", "ok"}}, []velo.Issue{
+	velotest.Modes(t, &ConditionalOrder{Mode: "active", Values: []string{"", "ok"}}, []velo.Issue{
 		{Path: "/before", Rule: "min"}, {Path: "/before", Rule: "required_if"},
 		{Path: "/after", Rule: "required_if"}, {Path: "/after", Rule: "min"},
 		{Path: "/later", Rule: "skip_unless"}, {Path: "/later", Rule: "min"},
 		{Path: "/values/0", Rule: "required_if"},
 	})
-	assertDurationModes(t, &ConditionalOrder{Before: 1, After: 1, Later: "a"}, []velo.Issue{{Path: "/later", Rule: "min"}})
+	velotest.Modes(t, &ConditionalOrder{Before: 1, After: 1, Later: "a"}, []velo.Issue{{Path: "/later", Rule: "min"}})
 }

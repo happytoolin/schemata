@@ -12,18 +12,19 @@ import (
 type ContentIssue struct {
 	// Path is a JSON Pointer to the string in the body.
 	Path string `json:"path"`
-	// Issue is the failure. Rule contentEncoding means that the string does
+	// ContentPath is a JSON Pointer into the decoded content. It is empty for
+	// a failure of the whole string.
+	ContentPath string `json:"contentPath"`
+	// Rule is the failure. Rule contentEncoding means that the string does
 	// not decode, and rule contentMediaType means that the content is not
-	// JSON. Other issues come from contentSchema, and their paths point into
-	// the content. Rule patternLimit means that a pattern match reached its
-	// step limit, so Velo cannot tell which content keywords apply.
-	Issue Issue `json:"issue"`
+	// JSON. Other rules come from contentSchema. Rule patternLimit means that
+	// a pattern match reached its step limit, so Velo cannot tell which
+	// content keywords apply.
+	Rule string `json:"rule"`
 }
 
-// AppendContentIssues checks the string-encoded documents in body, and
-// appends at most limit new content issues, preserving dst. Zero means
-// unlimited; a negative limit returns dst without reading body. Issues come in
-// document order of the strings.
+// ValidateContent checks the string-encoded documents in body and returns
+// their failures in document order of the strings, or nil.
 //
 // It needs CompileOptions.AssertContent, and checks the content keywords of
 // 2019-09 and later. Draft 7 content keywords are assertions instead.
@@ -33,11 +34,11 @@ type ContentIssue struct {
 // anyOf branch or a not schema adds nothing, and a body that fails the schema
 // has no content issues. Velo does not check the string-encoded documents in
 // a content. See docs/json-schema.md.
-func (s *Schema) AppendContentIssues(dst []ContentIssue, body []byte, limit int) []ContentIssue {
-	if limit < 0 || s == nil || s.content == nil || !s.CheckJSON(body) {
-		return dst
+func (s *Schema) ValidateContent(body []byte) []ContentIssue {
+	if s == nil || s.content == nil || !s.IsValid(body) {
+		return nil
 	}
-	w := contentWalk{carries: s.content, r: jsonResult{check: true}, issues: dst, start: len(dst), limit: limit}
+	w := contentWalk{carries: s.content, r: jsonResult{check: true}}
 	w.visit([]*schemaNode{s.root}, bytes.Trim(body, " \t\r\n"), "")
 	return w.issues
 }
@@ -121,26 +122,18 @@ func (n *schemaNode) decodeContent(text string) (content []byte, rule string) {
 	return content, ""
 }
 
-// contentWalk collects the content issues of one body. CheckJSON read all of
+// contentWalk collects the content issues of one body. IsValid read all of
 // the body, so the body is valid JSON, and its reads and probes return no
 // error.
 type contentWalk struct {
 	carries map[*schemaNode]bool // Schema.content.
 	r       jsonResult           // Probes and pattern matches.
 	issues  []ContentIssue
-	start   int
-	limit   int
 	limited map[string]bool // Paths with a patternLimit issue.
 }
 
-func (w *contentWalk) full() bool {
-	return w.limit > 0 && len(w.issues)-w.start >= w.limit
-}
-
 func (w *contentWalk) add(path string, issue Issue) {
-	if !w.full() {
-		w.issues = append(w.issues, ContentIssue{path, issue})
-	}
+	w.issues = append(w.issues, ContentIssue{Path: path, ContentPath: issue.Path, Rule: issue.Rule})
 }
 
 // begin starts the probes and matches that decide which schemas apply.
@@ -178,7 +171,7 @@ func (w *contentWalk) applies(sub *schemaNode, raw []byte, path string) bool {
 // visit adds the content issues of raw, the value at path, for the schemas in
 // set. Raw satisfies each schema in set.
 func (w *contentWalk) visit(set []*schemaNode, raw []byte, path string) {
-	if set = w.expand(set, raw, path); len(set) == 0 || w.full() {
+	if set = w.expand(set, raw, path); len(set) == 0 {
 		return
 	}
 	switch jsontext.Value(raw).Kind() {
@@ -256,7 +249,7 @@ func (w *contentWalk) check(n *schemaNode, text, path string, first int) {
 	if len(w.issues) > first {
 		added = map[Issue]bool{}
 		for _, issue := range w.issues[first:] {
-			added[issue.Issue] = true
+			added[Issue{Path: issue.ContentPath, Rule: issue.Rule}] = true
 		}
 	}
 	add := func(issue Issue) {
@@ -269,15 +262,10 @@ func (w *contentWalk) check(n *schemaNode, text, path string, first int) {
 		add(Issue{Rule: rule})
 		return
 	}
-	if n.content == nil || w.full() {
+	if n.content == nil {
 		return
 	}
-	// Each repeated issue can take the place of a new one.
-	limit := 0
-	if w.limit > 0 {
-		limit = w.limit - (first - w.start)
-	}
-	for _, issue := range (&Schema{root: n.content}).AppendIssues(nil, content, limit) {
+	for _, issue := range (&Schema{root: n.content}).ValidateAll(content) {
 		add(issue)
 	}
 }
@@ -310,9 +298,6 @@ func (w *contentWalk) unevaluated(set []*schemaNode, raw []byte, kind jsontext.K
 func (w *contentWalk) members(set []*schemaNode, raw []byte, path string) {
 	evaluated := w.unevaluated(set, raw, '{', path)
 	_ = eachChild(raw, func(name string, _ int, value []byte) error {
-		if w.full() {
-			return nil
-		}
 		at := pointerChild(path, name)
 		var next []*schemaNode
 		w.begin()
@@ -352,9 +337,6 @@ func (w *contentWalk) members(set []*schemaNode, raw []byte, path string) {
 func (w *contentWalk) items(set []*schemaNode, raw []byte, path string) {
 	evaluated := w.unevaluated(set, raw, '[', path)
 	_ = eachChild(raw, func(_ string, index int, value []byte) error {
-		if w.full() {
-			return nil
-		}
 		at := pointerChild(path, strconv.Itoa(index))
 		var next []*schemaNode
 		for i, n := range set {

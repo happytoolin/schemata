@@ -355,7 +355,7 @@ func TestCapturedStructLevel(t *testing.T) {
 		t.Fatalf("ported calls: %#v %#v", first, second)
 	}
 	source := strings.Join(i.definitions, "\n")
-	if strings.Count(source, "AppendStructIssues") != 2 || !i.imports[veloImport] {
+	if strings.Count(source, "StructIssues()") != 2 || !i.imports[veloImport] {
 		t.Fatalf("ported methods: %s", source)
 	}
 	if r := i.data.Records[2]; r.Imported || r.Reason != structCallbackReason {
