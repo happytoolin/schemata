@@ -3,7 +3,6 @@ package jsonschema
 import (
 	"encoding/json/jsontext"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/happytoolin/velo"
@@ -401,7 +400,7 @@ func (n *schemaNode) walkObject(d *jsontext.Decoder, r *jsonResult, bit uint8) e
 			}
 		}
 	}
-	n.checkBounds(r, "", bit, parseDecimal(strconv.Itoa(count)))
+	n.checkCount(r, "", bit, count)
 	return nil
 }
 
@@ -437,7 +436,7 @@ func (n *schemaNode) walkArray(d *jsontext.Decoder, r *jsonResult, raw []byte, b
 	if _, err := d.ReadToken(); err != nil {
 		return err
 	}
-	n.checkBounds(r, "", bit, parseDecimal(strconv.Itoa(count)))
+	n.checkCount(r, "", bit, count)
 	if n.contains != nil && !r.full() {
 		n.checkContains(r, "", matches)
 	}
@@ -464,7 +463,7 @@ func (n *schemaNode) checkString(r *jsonResult, text string, bit uint8) {
 		r.add("", "format")
 	}
 	if len(n.bounds) > 0 {
-		n.checkBounds(r, "", bit, parseDecimal(strconv.Itoa(velo.RuneLength(text))))
+		n.checkCount(r, "", bit, velo.RuneLength(text))
 	}
 	if n.pattern != nil && !r.full() && !r.match(n.pattern, text) {
 		r.add("", "pattern")
@@ -572,19 +571,33 @@ func (b schemaBound) fails(value decimal) bool {
 	return b.lower && c < 0 || !b.lower && c > 0 || b.exclusive && c == 0
 }
 
+// checkCount checks the bounds of kind against count: a number of runes,
+// items, members, or items that satisfy contains.
+func (n *schemaNode) checkCount(r *jsonResult, path string, kind uint8, count int) {
+	for _, b := range n.bounds {
+		if b.kind == kind && !r.full() && b.failsCount(count) {
+			r.add(path, b.rule)
+		}
+	}
+}
+
+// failsCount reports whether count breaks the count bound b.
+func (b schemaBound) failsCount(count int) bool {
+	return b.lower && int64(count) < b.count || !b.lower && int64(count) > b.count
+}
+
 // checkContains checks matches, the number of items that satisfy contains.
 // Without minContains, the minimum is 1.
 func (n *schemaNode) checkContains(r *jsonResult, path string, matches int) {
-	count := parseDecimal(strconv.Itoa(matches))
 	switch {
 	case matches == 0 && !n.minContain:
 		r.add(path, "contains")
 	case n.oneContains:
 		// In v1, minContains and maxContains change the contains result.
-		if slices.ContainsFunc(n.bounds, func(b schemaBound) bool { return b.kind == containsKind && b.fails(count) }) {
+		if slices.ContainsFunc(n.bounds, func(b schemaBound) bool { return b.kind == containsKind && b.failsCount(matches) }) {
 			r.add(path, "contains")
 		}
 	default:
-		n.checkBounds(r, path, containsKind, count)
+		n.checkCount(r, path, containsKind, matches)
 	}
 }

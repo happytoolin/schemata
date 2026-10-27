@@ -106,6 +106,7 @@ type schemaBound struct {
 	rule      string
 	kind      uint8
 	value     decimal
+	count     int64 // Value of a count bound, at most math.MaxInt64.
 	lower     bool
 	exclusive bool
 	multiple  bool // multipleOf; lower and exclusive do not apply.
