@@ -1,6 +1,7 @@
 package jsonschema
 
 import (
+	"fmt"
 	"strings"
 	"unicode/utf8"
 
@@ -547,3 +548,31 @@ func iprivate(r rune) bool {
 
 // hexDigit reports whether c is an ASCII hexadecimal digit.
 func hexDigit(c byte) bool { return c >= '0' && c <= '9' || c|0x20 >= 'a' && c|0x20 <= 'f' }
+
+// compileFormat reads format. The format-assertion vocabulary requires a
+// compile error for an unknown name.
+func (c *schemaCompiler) compileFormat(s *nodeState, k schemaKeyword) error {
+	name, err := k.text()
+	if err != nil {
+		return err
+	}
+	known := c.draft.formats[name]
+	if !known && (!c.ignore || c.vocab&vocabFormatAssertion != 0) {
+		return k.invalid(fmt.Sprintf("unknown format %q", name))
+	}
+	if !known || !c.assertFormat && c.vocab&vocabFormatAssertion == 0 {
+		return nil
+	}
+	check, own := c.draft.checks[name]
+	if !own {
+		check = schemaFormatChecks[name]
+	}
+	switch {
+	case check != nil:
+		s.n.format = check
+		s.assertions++
+	case !c.ignore:
+		return k.invalid(fmt.Sprintf("format %q has no check", name))
+	}
+	return nil
+}

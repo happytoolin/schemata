@@ -326,131 +326,149 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 	}
 	switch kind {
 	case '{':
-		// Required state belongs to this call. No state is stored in Schema.
-		var small [64]bool
-		seen := small[:min(n.watched, len(small))]
-		if n.watched > len(small) {
-			seen = make([]bool, n.watched)
-		}
-		count := 0
-		for d.PeekKind() != '}' {
-			key, err := d.ReadToken()
-			if err != nil {
-				return false, err
-			}
-			name := key.String()
-			p, exists := n.properties[name]
-			if exists && p.seen >= 0 {
-				seen[p.seen] = true
-			}
-			if n.names == nil && n.patterns == nil {
-				node := p.node
-				if node == nil {
-					if n.closed {
-						r.add("", "additionalProperties")
-					}
-					node = n.additional
-				}
-				err = node.walk(d, r)
-			} else {
-				// The copy keeps name off the heap when no pattern applies.
-				err = n.walkMember(d, r, strings.Clone(name), p.node)
-			}
-			if err != nil {
-				return false, err
-			}
-			count++
-		}
-		if _, err := d.ReadToken(); err != nil {
-			return false, err
-		}
-		for i, name := range n.required {
-			if !seen[i] {
-				if !r.full() {
-					path := ""
-					if !r.check {
-						path = pointerChild("", name)
-					}
-					r.add(path, "required")
-				}
-			}
-		}
-		for _, dep := range n.dependent {
-			if !seen[dep.seen] {
-				continue
-			}
-			for i, target := range dep.targets {
-				if !seen[dep.targetSeen[i]] && !r.full() {
-					path := ""
-					if !r.check {
-						path = pointerChild("", target)
-					}
-					r.add(path, dep.rule)
-				}
-			}
-		}
-		n.checkBounds(r, "", bit, parseDecimal(strconv.Itoa(count)))
+		err = n.walkObject(d, r, bit)
 	case '[':
-		count, matches := 0, 0
-		for d.PeekKind() != ']' {
-			item, closed := n.items, false
-			if count < len(n.prefix) {
-				item = n.prefix[count]
-			} else if n.closedItems {
-				item, closed = nil, true
-			}
-			// Without count bounds, one item that satisfies contains is enough.
-			if n.contains == nil || matches > 0 && !n.minContain && !n.maxContain {
-				err = item.walk(d, r)
-			} else {
-				var passed bool
-				if passed, err = n.walkItem(d, r, item); passed {
-					matches++
-				}
-			}
-			if err != nil {
-				return false, err
-			}
-			if closed {
-				r.add("", "additionalItems")
-			}
-			count++
-		}
-		if _, err := d.ReadToken(); err != nil {
-			return false, err
-		}
-		n.checkBounds(r, "", bit, parseDecimal(strconv.Itoa(count)))
-		if n.contains != nil && !r.full() {
-			n.checkContains(r, "", matches)
-		}
-		if n.unique && !r.full() {
-			unique, err := uniqueItems(raw)
-			if err != nil {
-				return false, err
-			}
-			if !unique {
-				r.add("", "uniqueItems")
-			}
-		}
+		err = n.walkArray(d, r, raw, bit)
 	case '"':
-		if (n.base64 || n.jsonContent) && !n.apart && !r.full() {
-			if _, rule := n.decodeContent(text); rule != "" {
-				r.add("", rule)
-			}
-		}
-		if n.format != nil && !r.full() && !n.format(text) {
-			r.add("", "format")
-		}
-		if len(n.bounds) > 0 {
-			n.checkBounds(r, "", bit, parseDecimal(strconv.Itoa(velo.RuneLength(text))))
-		}
-		if n.pattern != nil && !r.full() && !r.match(n.pattern, text) {
-			r.add("", "pattern")
-		}
+		n.checkString(r, text, bit)
 	case '0':
 		n.checkBounds(r, "", bit, num)
 	}
-	return false, nil
+	return false, err
+}
+
+// walkObject checks the members of the object that d reads next, then the
+// required names, the dependencies, and the member count.
+func (n *schemaNode) walkObject(d *jsontext.Decoder, r *jsonResult, bit uint8) error {
+	// Required state belongs to this call. No state is stored in Schema.
+	var small [64]bool
+	seen := small[:min(n.watched, len(small))]
+	if n.watched > len(small) {
+		seen = make([]bool, n.watched)
+	}
+	count := 0
+	for d.PeekKind() != '}' {
+		key, err := d.ReadToken()
+		if err != nil {
+			return err
+		}
+		name := key.String()
+		p, exists := n.properties[name]
+		if exists && p.seen >= 0 {
+			seen[p.seen] = true
+		}
+		if n.names == nil && n.patterns == nil {
+			node := p.node
+			if node == nil {
+				if n.closed {
+					r.add("", "additionalProperties")
+				}
+				node = n.additional
+			}
+			err = node.walk(d, r)
+		} else {
+			// The copy keeps name off the heap when no pattern applies.
+			err = n.walkMember(d, r, strings.Clone(name), p.node)
+		}
+		if err != nil {
+			return err
+		}
+		count++
+	}
+	if _, err := d.ReadToken(); err != nil {
+		return err
+	}
+	for i, name := range n.required {
+		if !seen[i] && !r.full() {
+			path := ""
+			if !r.check {
+				path = pointerChild("", name)
+			}
+			r.add(path, "required")
+		}
+	}
+	for _, dep := range n.dependent {
+		if !seen[dep.seen] {
+			continue
+		}
+		for i, target := range dep.targets {
+			if !seen[dep.targetSeen[i]] && !r.full() {
+				path := ""
+				if !r.check {
+					path = pointerChild("", target)
+				}
+				r.add(path, dep.rule)
+			}
+		}
+	}
+	n.checkBounds(r, "", bit, parseDecimal(strconv.Itoa(count)))
+	return nil
+}
+
+// walkArray checks the items of the array that d reads next, then the item
+// count, contains, and uniqueItems.
+func (n *schemaNode) walkArray(d *jsontext.Decoder, r *jsonResult, raw []byte, bit uint8) error {
+	count, matches := 0, 0
+	for d.PeekKind() != ']' {
+		var err error
+		item, closed := n.items, false
+		if count < len(n.prefix) {
+			item = n.prefix[count]
+		} else if n.closedItems {
+			item, closed = nil, true
+		}
+		// Without count bounds, one item that satisfies contains is enough.
+		if n.contains == nil || matches > 0 && !n.minContain && !n.maxContain {
+			err = item.walk(d, r)
+		} else {
+			var passed bool
+			if passed, err = n.walkItem(d, r, item); passed {
+				matches++
+			}
+		}
+		if err != nil {
+			return err
+		}
+		if closed {
+			r.add("", "additionalItems")
+		}
+		count++
+	}
+	if _, err := d.ReadToken(); err != nil {
+		return err
+	}
+	n.checkBounds(r, "", bit, parseDecimal(strconv.Itoa(count)))
+	if n.contains != nil && !r.full() {
+		n.checkContains(r, "", matches)
+	}
+	if n.unique && !r.full() {
+		unique, err := uniqueItems(raw)
+		if err != nil {
+			return err
+		}
+		if !unique {
+			r.add("", "uniqueItems")
+		}
+	}
+	return nil
+}
+
+// checkString checks the content, format, length, and pattern of a string.
+func (n *schemaNode) checkString(r *jsonResult, text string, bit uint8) {
+	if (n.base64 || n.jsonContent) && !n.apart && !r.full() {
+		if _, rule := n.decodeContent(text); rule != "" {
+			r.add("", rule)
+		}
+	}
+	if n.format != nil && !r.full() && !n.format(text) {
+		r.add("", "format")
+	}
+	if len(n.bounds) > 0 {
+		n.checkBounds(r, "", bit, parseDecimal(strconv.Itoa(velo.RuneLength(text))))
+	}
+	if n.pattern != nil && !r.full() && !r.match(n.pattern, text) {
+		r.add("", "pattern")
+	}
 }
 
 // walkItem checks the item that d reads next against item, and reports whether

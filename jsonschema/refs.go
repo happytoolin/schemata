@@ -534,3 +534,90 @@ func checkInPlace(nodes []*schemaNode, paths []string) error {
 	}
 	return nil
 }
+
+// compileRef reads $ref, $dynamicRef, or $recursiveRef. resolve finds the
+// target after Compile reads every document.
+func (c *schemaCompiler) compileRef(s *nodeState, k schemaKeyword) error {
+	var ref string
+	if k.value.Kind() != '"' || json.Unmarshal(k.value, &ref) != nil {
+		return k.invalid("expected a string")
+	}
+	if _, ok := s.fields["$ref"]; ok && k.name != "$ref" {
+		return k.invalid(k.name + " with $ref in the same schema is not supported")
+	}
+	// The specification defines $recursiveRef only for "#".
+	if k.name == "$recursiveRef" && ref != "#" {
+		return k.invalid(`expected "#"`)
+	}
+	// In v1, $dynamicRef holds the name of a $dynamicAnchor, not a URI. The
+	// test suite writes the name after "#".
+	if k.name == "$dynamicRef" && c.draft == draftV1 {
+		name := strings.TrimPrefix(ref, "#")
+		if !anchorName(name, c.draft.version) {
+			return k.invalid("expected an anchor name")
+		}
+		c.dynamicRefs[s.path] = schemaRef{text: ref, resource: c.base.String(), fragment: name, named: true}
+		s.hasRef = true
+		return nil
+	}
+	target, err := c.resolveURI(ref)
+	if err != nil {
+		return k.invalid(err.Error())
+	}
+	fragment := target.Fragment
+	target.Fragment, target.RawFragment = "", ""
+	refs := c.refs
+	if k.name != "$ref" {
+		refs = c.dynamicRefs
+	}
+	resource := target.String()
+	if resource == draftV1.uri {
+		resource = metaV1
+	}
+	refs[s.path] = schemaRef{text: ref, resource: resource, fragment: fragment, recursive: k.name == "$recursiveRef"}
+	s.hasRef = true
+	return nil
+}
+
+// compileAnchor reads $anchor, $dynamicAnchor, or $recursiveAnchor.
+func (c *schemaCompiler) compileAnchor(s *nodeState, k schemaKeyword) error {
+	if k.name == "$recursiveAnchor" {
+		if k.value.Kind() != 't' && k.value.Kind() != 'f' {
+			return k.invalid("expected a boolean")
+		}
+		// A $recursiveRef can target only a resource root. The specification
+		// leaves true elsewhere unclear, so Velo rejects it.
+		if _, ok := s.fields["$id"]; k.value.Kind() == 't' && !ok && s.path != c.document {
+			return k.invalid("expected true only at the root of a resource")
+		}
+		if k.value.Kind() == 't' {
+			c.dynamic[c.base.String()+"#"] = s.path
+		}
+		return nil
+	}
+	var name string
+	if k.value.Kind() != '"' || json.Unmarshal(k.value, &name) != nil {
+		return k.invalid("expected a string")
+	}
+	// In v1, a $dynamicAnchor is not a fragment, so only a $dynamicRef finds
+	// it.
+	if k.name == "$dynamicAnchor" && c.draft == draftV1 {
+		if !anchorName(name, c.draft.version) {
+			return k.invalid("expected a name that starts with a letter or underscore")
+		}
+		uri := c.base.String() + "#" + name
+		if _, ok := c.dynamic[uri]; ok {
+			return k.invalid("duplicate dynamic anchor in the same resource")
+		}
+		c.dynamic[uri] = s.path
+		return nil
+	}
+	uri, err := c.anchor(name, s.path, k.path)
+	if err != nil {
+		return err
+	}
+	if k.name == "$dynamicAnchor" {
+		c.dynamic[uri] = s.path
+	}
+	return nil
+}
