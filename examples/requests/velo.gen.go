@@ -80,7 +80,7 @@ func (v *Address) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Address
 		if veloJSONDecodeAddress(body, &decoded) {
 			*v = decoded
@@ -183,7 +183,7 @@ func (v *Callback) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Callback
 		if veloJSONDecodeCallback(body, &decoded) {
 			*v = decoded
@@ -469,7 +469,7 @@ func (v *Config) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Config
 		if veloJSONDecodeConfig(body, &decoded) {
 			*v = decoded
@@ -992,7 +992,7 @@ func (v *Payload) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Payload
 		if veloJSONDecodePayload(body, &decoded) {
 			*v = decoded
@@ -1282,7 +1282,7 @@ func (v *Person) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Person
 		if veloJSONDecodePerson(body, &decoded) {
 			*v = decoded
@@ -1437,7 +1437,7 @@ func (v *Server) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Server
 		if veloJSONDecodeServer(body, &decoded) {
 			*v = decoded
@@ -1685,7 +1685,7 @@ func (v *Signup) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Signup
 		if veloJSONDecodeSignup(body, &decoded) {
 			*v = decoded

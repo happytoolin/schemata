@@ -144,7 +144,7 @@ func (g *generator) emitDecodeJSON(name string, m model) {
 	g.line("func (v *%s) DecodeJSON(body []byte) error {", name)
 	g.line("if v == nil { return velo.Issue{Rule: \"required\"} }")
 	if fast {
-		g.line("if len(body) <= 1024 {")
+		g.line("if len(body) <= 4096 {")
 		g.line("var decoded %s", name)
 		g.line("if veloJSONDecode%s(body, &decoded) { *v = decoded; return nil }", name)
 		g.line("}")

@@ -151,8 +151,11 @@ func TestDecodeJSONReplacesOnlyOnSuccess(t *testing.T) {
 	if value.Alpha != "new" || value.Code != "" {
 		t.Fatal("failed decode changed the model", value)
 	}
-	long := []byte(`{"alpha":"` + strings.Repeat("a", 1025) + `"}`)
-	compareDecodeJSON[rules.Text, *rules.Text](t, long)
+	// The fast path reads bodies of up to 4 KiB.
+	for _, n := range []int{4080, 4097} {
+		long := []byte(`{"alpha":"` + strings.Repeat("a", n) + `"}`)
+		compareDecodeJSON[rules.Text, *rules.Text](t, long)
+	}
 }
 
 func FuzzGeneratedDecodeJSON(f *testing.F) {

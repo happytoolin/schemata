@@ -125,7 +125,7 @@ func (v *Account) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Account
 		if veloJSONDecodeAccount(body, &decoded) {
 			*v = decoded
@@ -568,7 +568,7 @@ func (v *Audit) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Audit
 		if veloJSONDecodeAudit(body, &decoded) {
 			*v = decoded
@@ -740,7 +740,7 @@ func (v *Batch) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Batch
 		if veloJSONDecodeBatch(body, &decoded) {
 			*v = decoded
@@ -1030,7 +1030,7 @@ func (v *Booking) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Booking
 		if veloJSONDecodeBooking(body, &decoded) {
 			*v = decoded
@@ -1400,7 +1400,7 @@ func (v *Bounds) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Bounds
 		if veloJSONDecodeBounds(body, &decoded) {
 			*v = decoded
@@ -2027,7 +2027,7 @@ func (v *Comparisons) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Comparisons
 		if veloJSONDecodeComparisons(body, &decoded) {
 			*v = decoded
@@ -2332,7 +2332,7 @@ func (v *ConditionalNilFlag) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded ConditionalNilFlag
 		if veloJSONDecodeConditionalNilFlag(body, &decoded) {
 			*v = decoded
@@ -2423,7 +2423,7 @@ func (v *ConditionalNilText) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded ConditionalNilText
 		if veloJSONDecodeConditionalNilText(body, &decoded) {
 			*v = decoded
@@ -2586,7 +2586,7 @@ func (v *ConditionalOrder) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded ConditionalOrder
 		if veloJSONDecodeConditionalOrder(body, &decoded) {
 			*v = decoded
@@ -2842,7 +2842,7 @@ func (v *ConditionalPath) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded ConditionalPath
 		if veloJSONDecodeConditionalPath(body, &decoded) {
 			*v = decoded
@@ -3041,7 +3041,7 @@ func (v *ConditionalRules) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded ConditionalRules
 		if veloJSONDecodeConditionalRules(body, &decoded) {
 			*v = decoded
@@ -3626,7 +3626,7 @@ func (v *ConditionalValues) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded ConditionalValues
 		if veloJSONDecodeConditionalValues(body, &decoded) {
 			*v = decoded
@@ -3832,7 +3832,7 @@ func (v *Content) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Content
 		if veloJSONDecodeContent(body, &decoded) {
 			*v = decoded
@@ -4120,7 +4120,7 @@ func (v *Counter) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Counter
 		if veloJSONDecodeCounter(body, &decoded) {
 			*v = decoded
@@ -4211,7 +4211,7 @@ func (v *Crate) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Crate
 		if veloJSONDecodeCrate(body, &decoded) {
 			*v = decoded
@@ -4315,7 +4315,7 @@ func (v *Draft) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Draft
 		if veloJSONDecodeDraft(body, &decoded) {
 			*v = decoded
@@ -4936,7 +4936,7 @@ func (v *Encodings) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Encodings
 		if veloJSONDecodeEncodings(body, &decoded) {
 			*v = decoded
@@ -5401,7 +5401,7 @@ func (v *Entity) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Entity
 		if veloJSONDecodeEntity(body, &decoded) {
 			*v = decoded
@@ -6117,7 +6117,7 @@ func (v *FuncRules) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded FuncRules
 		if veloJSONDecodeFuncRules(body, &decoded) {
 			*v = decoded
@@ -7068,7 +7068,7 @@ func (v *MapChild) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded MapChild
 		if veloJSONDecodeMapChild(body, &decoded) {
 			*v = decoded
@@ -8718,7 +8718,7 @@ func (v *MapWide) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded MapWide
 		if veloJSONDecodeMapWide(body, &decoded) {
 			*v = decoded
@@ -8921,7 +8921,7 @@ func (v *OmissionNested) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded OmissionNested
 		if veloJSONDecodeOmissionNested(body, &decoded) {
 			*v = decoded
@@ -9099,7 +9099,7 @@ func (v *OmissionOrder) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded OmissionOrder
 		if veloJSONDecodeOmissionOrder(body, &decoded) {
 			*v = decoded
@@ -9509,7 +9509,7 @@ func (v *OmitNil) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded OmitNil
 		if veloJSONDecodeOmitNil(body, &decoded) {
 			*v = decoded
@@ -9770,7 +9770,7 @@ func (v *OmitZero) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded OmitZero
 		if veloJSONDecodeOmitZero(body, &decoded) {
 			*v = decoded
@@ -10069,7 +10069,7 @@ func (v *Palette) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Palette
 		if veloJSONDecodePalette(body, &decoded) {
 			*v = decoded
@@ -10388,7 +10388,7 @@ func (v *Profile) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Profile
 		if veloJSONDecodeProfile(body, &decoded) {
 			*v = decoded
@@ -10730,7 +10730,7 @@ func (v *Quota) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Quota
 		if veloJSONDecodeQuota(body, &decoded) {
 			*v = decoded
@@ -10880,7 +10880,7 @@ func (v *Room) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Room
 		if veloJSONDecodeRoom(body, &decoded) {
 			*v = decoded
@@ -11096,7 +11096,7 @@ func (v *Services) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Services
 		if veloJSONDecodeServices(body, &decoded) {
 			*v = decoded
@@ -11536,7 +11536,7 @@ func (v *Text) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Text
 		if veloJSONDecodeText(body, &decoded) {
 			*v = decoded
@@ -12686,7 +12686,7 @@ func (v *Unit) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Unit
 		if veloJSONDecodeUnit(body, &decoded) {
 			*v = decoded
@@ -12839,7 +12839,7 @@ func (v *stamps) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded stamps
 		if veloJSONDecodestamps(body, &decoded) {
 			*v = decoded

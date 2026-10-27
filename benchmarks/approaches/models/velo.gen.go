@@ -160,7 +160,7 @@ func (v *Bounds) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Bounds
 		if veloJSONDecodeBounds(body, &decoded) {
 			*v = decoded
@@ -491,7 +491,7 @@ func (v *Contact) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Contact
 		if veloJSONDecodeContact(body, &decoded) {
 			*v = decoded
@@ -658,7 +658,7 @@ func (v *Nested) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Nested
 		if veloJSONDecodeNested(body, &decoded) {
 			*v = decoded
@@ -912,7 +912,7 @@ func (v *Text) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	if len(body) <= 1024 {
+	if len(body) <= 4096 {
 		var decoded Text
 		if veloJSONDecodeText(body, &decoded) {
 			*v = decoded

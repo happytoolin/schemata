@@ -6,7 +6,7 @@ This report compares the speed of Velo with five other Go JSON Schema libraries 
 
 - **JSON Schema, accept or reject:** the five other libraries took 7.7× to 16.3× the time of Velo, as medians of 15 request cases. No case was below 4.7×.
 - **JSON Schema, all issues:** santhosh-tekuri/jsonschema, xeipuuv/gojsonschema, and kaptinlin/jsonschema took 6.0×, 6.0×, and 14.1× the time of Velo.
-- **Struct validation, complete JSON requests:** go-playground/validator took 4.1× the time of Velo with generated `DecodeJSON`, and 2.4× the time of Velo with `encoding/json/v2`. `Batch` had the smallest difference, 1.8×, because its body is too large for the fast path of `DecodeJSON`.
+- **Struct validation, complete JSON requests:** go-playground/validator took 4.1× the time of Velo with generated `DecodeJSON`, and 2.4× the time of Velo with `encoding/json/v2`. `Batch` had the smallest difference, 1.8×, because its body was too large for the fast path of `DecodeJSON` in this run.
 - **Struct rules:** for the median of 176 rules, go-playground/validator took 7.6× the time of Velo in the run of 26 October 2026. Velo was slower for one rule, `eth_addr_checksum`.
 - **Allocations:** Velo used no allocation for a valid JSON Schema request and up to 7 to collect the issues of an invalid one. The other libraries used 35 to 561. For struct requests, Velo used 1 to 8, and go-playground/validator used 13 to 51.
 
@@ -26,7 +26,7 @@ Velo validates while it parses, so it does not build a tree of the value first. 
 
 ![Struct validation: time per valid JSON request by fixture](../images/validator-speed.svg)
 
-Each request decodes strict JSON into the struct and collects all issues. Both libraries use the same tags and must return the same issues. Velo has two decoders. Generated `DecodeJSON` reads a body of up to 1 KiB with its own scanner, also with nested structs, pointers to structs, and slices. It uses `encoding/json/v2` for a larger body, such as the 1,029-byte `Batch` body. The other Velo row and go-playground/validator use `encoding/json/v2`.
+Each request decodes strict JSON into the struct and collects all issues. Both libraries use the same tags and must return the same issues. Velo has two decoders. In this run, generated `DecodeJSON` read a body of up to 1 KiB with its own scanner, also with nested structs, pointers to structs, and slices. It used `encoding/json/v2` for a larger body, such as the 1,029-byte `Batch` body. The limit is now 4 KiB. The other Velo row and go-playground/validator use `encoding/json/v2`.
 
 For Velo, most of the time of a complete request is decoding. For values that are already decoded, go-playground/validator took 11× to 192× the time of Velo, with a median of 25×. For an invalid value, Velo `ValidateAll` allocates the slice that it returns, and go-playground/validator reuses one slice. See the tables below.
 
