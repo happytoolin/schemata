@@ -22,6 +22,8 @@ Both libraries use the same tagged [models](../../examples/rules/models.go) and 
 
 See the [speed comparison](../../docs/benchmarks/speed.md) for results and limits. Root `go test ./...` does not enter this nested module; run its checks explicitly.
 
+`TestExternalInputs` compares each shared rule with go-playground/validator for about 20,000 string literals from the tests of eleven libraries: validator.js, Joi, Zod, Apache Commons Validator, Hibernate Validator, the Go standard library, govalidator, Python validators, Pydantic, python-email-validator, and the Rust validator crate. `cmd/external-inputs` writes them. See [testdata/external](testdata/external/README.md).
+
 ## Pinned upstream cases and rule matrix
 
 The [upstream matrix](../../docs/benchmarks/upstream-matrix.md) separates core behavior from individual rules. It records support scope, copied and excluded cases, fixed contract differences, absolute times, allocations and per-rule speed ratios. The matrix builder also writes a JSON file with source hashes and sample ranges.
