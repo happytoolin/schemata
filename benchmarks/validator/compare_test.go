@@ -381,7 +381,9 @@ var identifierSeeds = []string{
 	"rgba(0,0,0,0\n5)", "hsl(360,100%,100%)", "hsl(361,0%,0%)", "hsla(120,50%,50%,0.3)", "cmyk(0%, 50% ,100%,10%)",
 	"cmyk( 0%,0%,0%,0%)", "00:00:5e:00:53:01", "00-00-5E-00-53-01", "0000.5e00.5301", "00:00:5e-00:53:01",
 	"00:00:5e:00:53:01:02:03", "00005e005301", "00005e00530102", "00005E0053010203", "79927398713", "7992 7398713", "4111 1111 1111 1111", "411 1111111111111",
+	"411111111117", "4111111111111111110", "41111111112", "41111111111111111115",
 	"0-306-40615-2", "080442957X", "0-3-0-6-406152", "978-0-306-40615-7", "9-7-8-0-3-06406157", "0378-5955", "2434-561X",
+	"0 3 0 6 406152", "9 7 8 0 3 06406157", "9791000000008", "9700000000000",
 	"123-45-6789", "123 45 6789", "123-00-6789", "12-3456789", "CVE-2021-44228", "CVE-1999-0001", "CVE-2020-0a12",
 	"CVE-2020-00\n1", "CVE-2020-0000", "CVE-2020-01234", "* * * * *", "*/5 * * * * *", "*  * * * *", "@daily",
 	"@every 1h30m", "@every 1\u00b5s", "@every 1ms5s", "@every ", "-5 * * * *", "MON * * * * * 2024",
@@ -389,13 +391,16 @@ var identifierSeeds = []string{
 
 // networkSeeds cover the edges of the network, banking, wallet, and SpiceDB rules.
 var networkSeeds = []string{
+	"mongodb://h/" + strings.Repeat("a", 64), "mongodb://h/" + strings.Repeat("a", 65), "https://example.com#%", "1.2.3/0", "<abcde\nx", "CVE-2020-01", "mongodb://h?a=b&=c",
+	"BC1QRP33G0Q5C5TXSP9ARYSRX4K6ZDKFS4NCE4XJ0GDCCCEFVPYSXF3QCCFMV3",
 	"https://example.com", "http://[::1]:80", "https://example.com/", "https://example.com#", "https://example.com:0",
 	"https://example.com?", "http:example.com", "example.com:80", ":80", "[example.com]:80", "localhost:+80", "[::1]:80",
-	"a:b:80", "[a]b:80", "web-1", "abc-", strings.Repeat("a", 64), "mongodb://localhost:27017",
+	"a:b:80", "[a]b:80", "example.com:0", "example.com:1", "example.com:65535", "example.com:65536",
+	"web-1", "abc-", strings.Repeat("a", 64), "mongodb://localhost:27017",
 	"mongodb+srv://user:p@ss@cluster0.example.com/db?retryWrites=true&w=majority", "mongodb://h1:1,h2:2/admin",
 	"mongodb://h?a=1&&1b=2", "mongodb://u:$:/?#[]@h/a-b_c", "mongodb://h/?", "mongodb://h/db1", "mongodb://h?1a=1",
 	"DEUTDEFF", "DEUTDEFF500", "1234DEFF", "deutdeff", "0x" + strings.Repeat("aB", 20), "1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2",
-	"3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy", "1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN3", "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4",
+	"3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy", "1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN3", "14nu3eBbrQ1Y4UAw1MAZ9jEp6z", "11BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2", "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4",
 	"BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4", "bc1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3qccfmv3",
 	"0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed", "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAeD",
 	"bc1pw508d6qejxtdg4y5r3zarvary0c5xw7kw508d6qejxtdg4y5r3zarvary0c5xw7k7grplx", "bc1qW508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4",
@@ -438,8 +443,13 @@ func FuzzLuhnIntegers(f *testing.F) {
 	})
 }
 
+// sharedSeeds returns the seed inputs of the shared rules.
+func sharedSeeds() []string {
+	return append([]string{"", "abc123", "Émilie", "東京Ⅷ", "e\u0301", "+12.5", "True", "\xff", "api-velo.json", "secret<>.exe"}, slices.Concat(formatSeeds, encodingSeeds, identifierSeeds, networkSeeds, codeSeeds, postcodeSeeds, socketSeeds, urnSeeds, fileSeeds, bcp47Seeds)...)
+}
+
 func FuzzSharedChecks(f *testing.F) {
-	for _, s := range append([]string{"", "abc123", "Émilie", "東京Ⅷ", "e\u0301", "+12.5", "True", "\xff", "api-velo.json", "secret<>.exe"}, slices.Concat(formatSeeds, encodingSeeds, identifierSeeds, networkSeeds, codeSeeds, postcodeSeeds, socketSeeds, urnSeeds, fileSeeds, bcp47Seeds)...) {
+	for _, s := range sharedSeeds() {
 		f.Add(s)
 	}
 	f.Fuzz(checkPredicates)

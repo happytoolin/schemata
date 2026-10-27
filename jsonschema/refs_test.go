@@ -65,6 +65,42 @@ func TestReferenceErrors(t *testing.T) {
 
 const referenceFixture = `{"$defs":{"text":{"type":"string","minLength":2},"node":{"type":"object","properties":{"name":{"$ref":"#/$defs/text","maxLength":3},"children":{"type":"array","items":{"$ref":"#/$defs/node","maxProperties":2}}},"required":["name"],"additionalProperties":false}},"$ref":"#/$defs/node","minProperties":1}`
 
+// TestAnchorNames checks anchor names against the $anchor pattern of each
+// meta-schema: ^[A-Za-z][-A-Za-z0-9.:_]*$ before 2020-12, and
+// ^[A-Za-z_][-A-Za-z0-9._]*$ in 2020-12. In v1, a name is an XML NCName.
+func TestAnchorNames(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		version int
+		want    bool
+	}{
+		{"zAZ", 2019, true},
+		{"a-.:_09", 2019, true},
+		{"_a", 2019, false},
+		{"zAZ", 2020, true},
+		{"_a-._09", 2020, true},
+		{"a:", 2020, false},
+		{"", 2020, false},
+		{"é", 2020, false},
+		{"a b", 2020, false},
+		// v1 adds the non-ASCII characters of an NCName.
+		{"é", 2026, true},
+		{"a\u00b7\u0300\u036f\u203f\u2040", 2026, true},
+		{"\u00b7", 2026, false},
+		{"\u0300", 2026, false},
+		{"a\u00d7", 2026, false},
+		{"a\u037e", 2026, false},
+		{"a\u2041", 2026, false},
+		{"a b", 2026, false},
+		{"a\xff", 2026, false},
+		{"", 2026, false},
+	} {
+		if got := anchorName(tc.name, tc.version); got != tc.want {
+			t.Errorf("anchorName(%q, %d) = %v", tc.name, tc.version, got)
+		}
+	}
+}
+
 func TestReferencePathsAndSyntax(t *testing.T) {
 	s := mustCompile(t, referenceFixture)
 	body := []byte(`{"name":"a","children":[{"name":"long","extra":1},{}]}`)

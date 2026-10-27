@@ -95,6 +95,8 @@ func TestSchemaPatternLimit(t *testing.T) {
 		{`{"anyOf":[{"items":{"pattern":"E"}},{"type":"array"}]}`, slows, nil},
 		// Here they need more than patternRunLimit runs.
 		{`{"items":{"pattern":"E"}}`, slows, []velo.Issue{{Path: "/0", Rule: "patternLimit"}}},
+		// Each run fails with maxItems, but the runs stop at the limit.
+		{`{"items":{"pattern":"E"},"maxItems":1}`, slows, []velo.Issue{{Path: "/0", Rule: "patternLimit"}}},
 	} {
 		schema := strings.ReplaceAll(tc.schema, `"E"`, `"`+ecmaCatastrophic+`"`)
 		s := mustCompile(t, schema)

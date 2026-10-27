@@ -7,6 +7,15 @@ import (
 	"testing"
 )
 
+func TestIssueError(t *testing.T) {
+	if got := (Issue{Rule: "required"}).Error(); got != "required" {
+		t.Fatalf("root issue %q", got)
+	}
+	if got := (Issue{Path: "/name", Rule: "required"}).Error(); got != "/name: required" {
+		t.Fatalf("field issue %q", got)
+	}
+}
+
 func TestPointerIndexPair(t *testing.T) {
 	maxInt := int(^uint(0) >> 1)
 	indices := []int{-maxInt - 1, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 99, 100, maxInt}

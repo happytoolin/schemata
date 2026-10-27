@@ -24,6 +24,8 @@ func TestIgnoreUnknown(t *testing.T) {
 		{`{"nullable":true,"type":"string"}`, `null`, []velo.Issue{{Rule: "type"}}},
 		{`{"maxLenght":2}`, `"abc"`, nil},
 		{`{"x-extension":{"not":"a schema"}}`, `1`, nil},
+		// Before v1, a keyword that starts with "$" can be unknown too.
+		{`{"$custom":1,"type":"string"}`, `1`, []velo.Issue{{Rule: "type"}}},
 		// An unknown format name is an annotation.
 		{`{"format":"int32"}`, `"x"`, nil},
 		// A $ref can compile a part of an unknown keyword or of examples.
@@ -54,6 +56,12 @@ func TestIgnoreUnknown(t *testing.T) {
 		t.Fatal(err)
 	}
 	assertJSONModes(t, s, []byte(`"x"`), true)
+	// A $ref can compile a part of a keyword whose vocabulary is off.
+	s, err = CompileOptions{IgnoreUnknown: true, Loader: newTestLoader(dialectDocs).load}.Compile([]byte(`{"$schema":"http://example.com/meta/core","properties":{"a":false},"$ref":"#/properties/a"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertJSONModes(t, s, []byte(`1`), false)
 
 	errorCases := []struct {
 		opts   CompileOptions
@@ -72,6 +80,16 @@ func TestIgnoreUnknown(t *testing.T) {
 		// The pointer must name a part of the value.
 		{opts, `{"x":{},"$ref":"#/x/y"}`, `schema /$ref: target "#/x/y" is not a supported schema location`},
 		{opts, `{"x":[true],"$ref":"#/x/01"}`, `schema /$ref: target "#/x/01" is not a supported schema location`},
+		{opts, `{"x":[true,true],"$ref":"#/x/01"}`, `schema /$ref: target "#/x/01" is not a supported schema location`},
+		{opts, `{"x":[true],"$ref":"#/x/-1"}`, `schema /$ref: target "#/x/-1" is not a supported schema location`},
+		{opts, `{"x":[true],"$ref":"#/x/1"}`, `schema /$ref: target "#/x/1" is not a supported schema location`},
+		{opts, `{"x":1,"$ref":"#/x/a"}`, `schema /$ref: target "#/x/a" is not a supported schema location`},
+		{opts, `{"x":{"~2":{"type":1}},"$ref":"#/x/~2"}`, `schema /$ref: invalid JSON Pointer in "#/x/~2"`},
+		// The pointer of a remote reference names a part of that document.
+		{opts, `{"x":{"a":{"type":1}},"$ref":"http://example.com/missing.json#/x/a"}`, `schema /$ref: load "http://example.com/missing.json": missing test document`},
+		// A part of a known keyword whose value is not a schema compiles only
+		// as the schemas in it.
+		{opts, `{"properties":{"a":true},"$ref":"#/properties"}`, `schema /$ref: target "#/properties" is not a supported schema location`},
 		// The part must be a supported schema.
 		{opts, `{"x":{"a":{"type":1}},"$ref":"#/x/a"}`, "schema /x/a/type: expected a type name or nonempty array"},
 		{opts, `{"x":["text"],"$ref":"#/x/0"}`, "schema /x/0: expected an object or boolean schema"},

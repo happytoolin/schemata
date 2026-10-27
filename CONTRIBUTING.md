@@ -61,6 +61,25 @@ At the end, the script prints a table with one row for each target: the inputs t
 
 `FuzzUpstreamModes` starts with about 4,300 seed inputs. It needs at least 60 seconds before it fuzzes new inputs.
 
+## Mutation testing
+
+`internal/cmd/mutate` checks that the tests detect small changes to the code. It changes one operator at a time, such as `<` to `<=` or `&&` to `||`, and runs the tests against each change. A change that every test run accepts "lives". A lived change marks code that no test checks, or a change that does not alter behavior.
+
+```sh
+# The root package, with the go-playground comparison in benchmarks/validator.
+go run ./internal/cmd/mutate -test .:. -test benchmarks/validator:. \
+  -skip 'TestUpstreamCases/TestUnixDomainSocketExistsValidation' -out /tmp/root.jsonl .
+# The JSON Schema package, with the comparisons in benchmarks/schema.
+go run ./internal/cmd/mutate -test jsonschema:. -test benchmarks/schema:. jsonschema
+# After new tests: run only the changes that lived before.
+go run ./internal/cmd/mutate -test .:. -test benchmarks/validator:. \
+  -skip 'TestUpstreamCases/TestUnixDomainSocketExistsValidation' -lived /tmp/root.jsonl .
+```
+
+The tool gives each change to `go test` through `-overlay`, so the files on disk do not change. It first runs the tests once without a change and stops when they fail, because a failed test would kill every change. In a new checkout, run `go generate ./...` in `benchmarks/validator` first. Changes run in parallel, so skip the upstream socket test: the test process that serves the socket can stop before another one reads it. A whole run of the JSON Schema package took 19 minutes with 6 workers on a 10-core computer.
+
+For each lived change, add a test that fails with the change, or explain in the pull request why no input can show it. Line numbers change with each edit, so the repository keeps no list of these changes. Use an oracle where one exists: go-playground/validator, the standard library, or the specification.
+
 ## Tests
 
 Each behavior change needs tests at the matching level:
