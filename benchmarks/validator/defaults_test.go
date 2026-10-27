@@ -2,25 +2,23 @@ package compare
 
 import (
 	"encoding/hex"
-	"slices"
 	"strings"
 	"testing"
 
 	"github.com/happytoolin/velo"
 	"github.com/happytoolin/velo/examples/rules"
+	"github.com/happytoolin/velo/internal/velotest"
 )
 
 func TestProfileParity(t *testing.T) {
-	for i, model := range []rules.Profile{
+	for _, model := range []rules.Profile{
 		{Zone: "UTC"},
 		{Title: "abc", Keyword: "", Summary: "", Secret: "", Zone: "Europe/Oslo"},
 		{Title: "Velo", Keyword: "velo", Summary: "a token b", Secret: "token", Legacy: " ", Draft: &rules.Draft{}, Zone: ""},
 		{Title: "東京Ⅷ", Keyword: "京", Summary: "x", Secret: "y", Draft: &rules.Draft{Body: "text"}, Zone: "local", Wallet: "0x52908400098527886E0F7030069857D2E4169EE7"},
 		{Zone: "Mars/Base", Wallet: "0x52908400098527886e0F7030069857D2E4169EE7"},
 	} {
-		if got, want := model.ValidateAll(), playgroundIssues(nil, &model); !slices.Equal(got, want) {
-			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
-		}
+		velotest.Modes(t, &model, playgroundIssues(nil, &model))
 	}
 	for _, s := range []string{"", "UTC", "utc", "Local", "LOCAL", "lOcAl", "Europe/Oslo", "America/New_York", "Etc/GMT+5", "../etc/passwd", "/etc/passwd", "Mars/Base", "\x00"} {
 		if got, want := velo.TimeZone(s), validate.Var(s, "timezone") == nil; got != want {

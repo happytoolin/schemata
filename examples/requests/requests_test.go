@@ -2,17 +2,16 @@ package requests
 
 import (
 	json "encoding/json/v2"
-	"errors"
 	"fmt"
 	"math"
 	"os"
-	"reflect"
 	"strings"
 	"sync"
 	"testing"
 
 	"github.com/happytoolin/velo"
 	"github.com/happytoolin/velo/internal/gen"
+	"github.com/happytoolin/velo/internal/velotest"
 )
 
 var signupJSON = []byte(`{"name":"User0001","age":30,"email":"user@example.com","password":"long-password-123","confirmation":"long-password-123","role":"member","tags":["go","api"]}`)
@@ -53,69 +52,52 @@ func TestGeneratedCurrent(t *testing.T) {
 }
 func TestSignupModes(t *testing.T) {
 	v := signup()
-	if !v.IsValid() || v.Validate() != nil || v.ValidateAll() != nil {
-		t.Fatal("valid signup rejected")
-	}
+	velotest.Modes(t, &v, nil)
 	v.Name = ""
 	v.Age = 17
 	v.Email = "invalid"
 	v.Confirmation = "different"
 	v.Tags = []string{"go", "bad", "go"}
 	issues := v.ValidateAll()
-	if v.IsValid() || len(issues) < 6 {
+	if len(issues) < 6 {
 		t.Fatal("invalid signup accepted", issues)
 	}
-	first, ok := errors.AsType[velo.Issue](v.Validate())
-	if !ok || first != issues[0] {
-		t.Fatal("first error disagrees", issues)
-	}
-	var nilValue *Signup
-	if nilValue.IsValid() || nilValue.Validate() == nil || len(nilValue.ValidateAll()) != 1 {
-		t.Fatal("nil root mishandled")
-	}
+	velotest.Modes(t, &v, issues)
+	velotest.Modes(t, (*Signup)(nil), []velo.Issue{{Rule: "required"}})
 	v = signup()
 	v.Name = strings.Repeat("é", 20) // 20 runes and 40 bytes.
-	if v.IsValid() || v.Validate() != (velo.Issue{Path: "/name", Rule: "ascii_alnum"}) || !reflect.DeepEqual(v.ValidateAll(), []velo.Issue{{Path: "/name", Rule: "ascii_alnum"}}) {
-		t.Fatal("ASCII length check disagrees with diagnostics", v.ValidateAll())
-	}
+	velotest.Modes(t, &v, []velo.Issue{{Path: "/name", Rule: "ascii_alnum"}})
 }
 func TestNestedAndConfig(t *testing.T) {
 	var p Payload
 	if err := json.Unmarshal(payloadJSON, &p, json.RejectUnknownMembers(true)); err != nil {
 		t.Fatal(err)
 	}
-	if !p.IsValid() || p.Validate() != nil {
-		t.Fatal("valid nested payload failed")
-	}
+	velotest.Modes(t, &p, nil)
 	p.Users[1].Address.Country = "XX"
 	p.Callback.URL = "ftp://example.com"
 	issues := p.ValidateAll()
 	if len(issues) != 2 || issues[0].Path != "/users/1/address/country" || issues[1].Path != "/callback/url" {
 		t.Fatal(issues)
 	}
-	if p.IsValid() || p.Validate() == nil {
-		t.Fatal("nested violation missed")
-	}
+	velotest.Modes(t, &p, issues)
 	p.Callback = nil
 	p.Users[1].Address.Country = "US"
-	if !p.IsValid() {
-		t.Fatal("optional pointer failed")
-	}
+	velotest.Modes(t, &p, nil)
 	var c Config
 	if err := json.Unmarshal(configJSON, &c, json.RejectUnknownMembers(true)); err != nil {
 		t.Fatal(err)
 	}
-	if !c.IsValid() || c.Validate() != nil {
-		t.Fatal("valid config failed")
-	}
+	velotest.Modes(t, &c, nil)
 	c.MaxConnections = 1
 	c.SampleRate = math.NaN()
 	c.Ports[1] = c.Ports[0]
 	c.Servers[0].Address = "bad"
 	issues = c.ValidateAll()
-	if len(issues) < 4 || c.IsValid() || c.Validate() == nil {
+	if len(issues) < 4 {
 		t.Fatal("config violations missed", issues)
 	}
+	velotest.Modes(t, &c, issues)
 }
 func TestJSONBoundary(t *testing.T) {
 	// A fresh pointer makes root null distinguishable from a zero-valued object.
@@ -150,17 +132,7 @@ func FuzzSignupParity(f *testing.F) {
 	f.Add("", -1, "bad", "x", "y", "bad", "bad")
 	f.Fuzz(func(t *testing.T, name string, age int, email, password, confirmation, role, tag string) {
 		v := Signup{name, age, email, password, confirmation, role, []string{tag}}
-		issues := v.ValidateAll()
-		err := v.Validate()
-		if v.IsValid() != (len(issues) == 0) || (err == nil) != (len(issues) == 0) {
-			t.Fatal("mode disagreement")
-		}
-		if err != nil {
-			i, ok := errors.AsType[velo.Issue](err)
-			if !ok || i != issues[0] {
-				t.Fatal("first error disagreement")
-			}
-		}
+		velotest.Modes(t, &v, v.ValidateAll())
 	})
 }
 func ExampleSignup_Validate() {

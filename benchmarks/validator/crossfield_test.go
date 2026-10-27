@@ -1,17 +1,15 @@
 package compare
 
 import (
-	"slices"
 	"testing"
 
 	"github.com/happytoolin/velo/examples/rules"
+	"github.com/happytoolin/velo/internal/velotest"
 )
 
 func checkQuota(t *testing.T, model rules.Quota) {
 	t.Helper()
-	if got, want := model.ValidateAll(), playgroundIssues(nil, &model); !slices.Equal(got, want) {
-		t.Fatalf("%+v: velo=%v playground=%v", model, got, want)
-	}
+	velotest.Modes(t, &model, playgroundIssues(nil, &model))
 }
 
 func TestQuotaParity(t *testing.T) {

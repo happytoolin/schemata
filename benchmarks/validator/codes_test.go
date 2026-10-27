@@ -16,6 +16,7 @@ import (
 	"github.com/happytoolin/velo"
 	"github.com/happytoolin/velo/benchmarks/validator/internal/upstreampin"
 	"github.com/happytoolin/velo/examples/rules"
+	"github.com/happytoolin/velo/internal/velotest"
 )
 
 // literalKeys returns the keys of each composite literal that a package-level
@@ -149,15 +150,13 @@ func TestCodeParity(t *testing.T) {
 	for _, n := range []int64{math.MaxInt64, math.MinInt64, math.MaxInt64 - 999, -1000 + 4} {
 		checkCodeIntegers(t, n)
 	}
-	for i, model := range []rules.Locations{
+	for _, model := range []rules.Locations{
 		{Country: "NO", Origin: "NO", Currency: "TRY", CurrencyID: 8, Postcode: "0150"},
 		{Country: "US", Origin: "+004", Member: 1752, Region: "us-ca", Currency: "ZWL", CurrencyID: 1008, Zip: "12345 6789", Postcode: "12345-"},
 		{Country: "LC", Origin: "9223372036854775808", Member: 40, Region: "AD-02", Currency: "XCG", CurrencyID: 0, Zip: "12345", Postcode: "123456"},
 		{Country: "GB", Postcode: "GIR 0AAx", Zip: "123456789"},
 	} {
-		if got, want := model.ValidateAll(), playgroundIssues(nil, &model); !slices.Equal(got, want) {
-			t.Fatalf("%d: velo=%v playground=%v", i, got, want)
-		}
+		velotest.Modes(t, &model, playgroundIssues(nil, &model))
 	}
 }
 

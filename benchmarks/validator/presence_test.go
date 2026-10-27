@@ -2,10 +2,10 @@ package compare
 
 import (
 	"math"
-	"slices"
 	"testing"
 
 	"github.com/happytoolin/velo/examples/rules"
+	"github.com/happytoolin/velo/internal/velotest"
 )
 
 func TestGaugeParity(t *testing.T) {
@@ -35,10 +35,5 @@ func FuzzPresence(f *testing.F) {
 
 func checkGauge(t *testing.T, model rules.Gauge) {
 	t.Helper()
-	if got, want := model.ValidateAll(), playgroundIssues(nil, &model); !slices.Equal(got, want) {
-		t.Fatalf("%+v: velo=%v playground=%v", model, got, want)
-	}
-	if got, want := model.IsValid(), validate.Struct(&model) == nil; got != want {
-		t.Fatalf("%+v: Check=%v playground=%v", model, got, want)
-	}
+	velotest.Modes(t, &model, playgroundIssues(nil, &model))
 }
