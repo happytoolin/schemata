@@ -3,6 +3,8 @@ package velo
 import (
 	"strings"
 	"testing"
+
+	"github.com/happytoolin/velo/internal/codetable"
 )
 
 func TestCodeChecks(t *testing.T) {
@@ -50,7 +52,7 @@ func TestCodeChecks(t *testing.T) {
 		euCountryNumbers, subdivisions4, subdivisions5, subdivisions6, currencies, currencyNumbers} {
 		codes := strings.Fields(table)
 		for i, code := range codes {
-			if i > 0 && codes[i-1] >= code || len(code) != len(codes[0]) || !tableCode(table, code) {
+			if i > 0 && codes[i-1] >= code || len(code) != len(codes[0]) || !codetable.Contains(table, code) {
 				t.Fatalf("table order or lookup failed at %q", code)
 			}
 		}

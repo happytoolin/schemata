@@ -121,7 +121,7 @@ func TestBCP47Subtags(t *testing.T) {
 		code := fmt.Sprintf("%03d", n)
 		tags = append(tags, "en-"+code, "en-t-en-"+code)
 	}
-	for _, name := range generatedStrings(t, "bcp47VariantNames") {
+	for _, name := range generatedStrings(t, "variantNames") {
 		tags = append(tags, "en-"+name, "sl-rozaj-"+name, "en-1901-"+name, "en-t-en-1901-"+name, "en-"+name+"-"+name)
 	}
 	for prefix, extlangs := range extlangPrefixes(t) {
@@ -134,11 +134,11 @@ func TestBCP47Subtags(t *testing.T) {
 	}
 }
 
-// extlangPrefixes reads the cases of bcp47ExtlangPrefix in the generated
+// extlangPrefixes reads the cases of extlangPrefix in the generated
 // tables file: the extended languages of each prefix.
 func extlangPrefixes(t *testing.T) map[string][]string {
 	t.Helper()
-	file, err := parser.ParseFile(token.NewFileSet(), filepath.Join("..", "..", "bcp47_tables.go"), nil, 0)
+	file, err := parser.ParseFile(token.NewFileSet(), filepath.Join("..", "..", "internal", "bcp47", "tables.go"), nil, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -151,7 +151,7 @@ func extlangPrefixes(t *testing.T) map[string][]string {
 		return s
 	}
 	for _, decl := range file.Decls {
-		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Name.Name == "bcp47ExtlangPrefix" {
+		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Name.Name == "extlangPrefix" {
 			ast.Inspect(fn, func(n ast.Node) bool {
 				if c, ok := n.(*ast.CaseClause); ok {
 					prefix := unquote(c.Body[0].(*ast.ReturnStmt).Results[0])
@@ -173,7 +173,7 @@ func extlangPrefixes(t *testing.T) map[string][]string {
 // the generated tables file of the Velo runtime.
 func generatedStrings(t *testing.T, name string) []string {
 	t.Helper()
-	file, err := parser.ParseFile(token.NewFileSet(), filepath.Join("..", "..", "bcp47_tables.go"), nil, 0)
+	file, err := parser.ParseFile(token.NewFileSet(), filepath.Join("..", "..", "internal", "bcp47", "tables.go"), nil, 0)
 	if err != nil {
 		t.Fatal(err)
 	}

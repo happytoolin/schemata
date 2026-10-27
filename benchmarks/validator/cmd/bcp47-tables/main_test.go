@@ -14,11 +14,11 @@ func TestTablesCurrent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "bcp47_tables.go"))
+	got, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "internal", "bcp47", "tables.go"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !bytes.Equal(got, want) {
-		t.Fatal("bcp47_tables.go is stale; run go generate ./... in benchmarks/validator")
+		t.Fatal("internal/bcp47/tables.go is stale; run go generate ./... in benchmarks/validator")
 	}
 }

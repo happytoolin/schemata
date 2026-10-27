@@ -7,22 +7,24 @@ import (
 	"strings"
 	"sync/atomic"
 	"time"
+
+	"github.com/happytoolin/velo/internal/codetable"
 )
 
 // The checks in this file match go-playground/validator v10.30.5 and use its
 // code tables. Codes are case-sensitive.
 
 // CountryAlpha2 accepts an ISO 3166-1 alpha-2 country code, such as NO.
-func CountryAlpha2(s string) bool { return len(s) == 2 && tableCode(countryAlpha2, s) }
+func CountryAlpha2(s string) bool { return len(s) == 2 && codetable.Contains(countryAlpha2, s) }
 
 // EUCountryAlpha2 accepts the alpha-2 code of a European Union member.
-func EUCountryAlpha2(s string) bool { return len(s) == 2 && tableCode(euCountryAlpha2, s) }
+func EUCountryAlpha2(s string) bool { return len(s) == 2 && codetable.Contains(euCountryAlpha2, s) }
 
 // CountryAlpha3 accepts an ISO 3166-1 alpha-3 country code, such as NOR.
-func CountryAlpha3(s string) bool { return len(s) == 3 && tableCode(countryAlpha3, s) }
+func CountryAlpha3(s string) bool { return len(s) == 3 && codetable.Contains(countryAlpha3, s) }
 
 // EUCountryAlpha3 accepts the alpha-3 code of a European Union member.
-func EUCountryAlpha3(s string) bool { return len(s) == 3 && tableCode(euCountryAlpha3, s) }
+func EUCountryAlpha3(s string) bool { return len(s) == 3 && codetable.Contains(euCountryAlpha3, s) }
 
 // CountryNumeric accepts decimal text that strconv.Atoi reads, where the value
 // modulo 1000 is an ISO 3166-1 numeric country code. A + sign and leading zeros
@@ -60,17 +62,17 @@ func EUCountryCode(s string) bool {
 func CountrySubdivision(s string) bool {
 	switch len(s) {
 	case 4:
-		return tableCode(subdivisions4, s)
+		return codetable.Contains(subdivisions4, s)
 	case 5:
-		return tableCode(subdivisions5, s)
+		return codetable.Contains(subdivisions5, s)
 	case 6:
-		return tableCode(subdivisions6, s)
+		return codetable.Contains(subdivisions6, s)
 	}
 	return false
 }
 
 // Currency accepts an ISO 4217 currency code, such as EUR.
-func Currency(s string) bool { return len(s) == 3 && tableCode(currencies, s) }
+func Currency(s string) bool { return len(s) == 3 && codetable.Contains(currencies, s) }
 
 // CurrencyNumericUint reports whether n is an ISO 4217 numeric currency code.
 func CurrencyNumericUint(n uint64) bool { return n < 1000 && numberCode(currencyNumbers, n) }
@@ -86,27 +88,11 @@ func TimeZone(s string) bool {
 	return err == nil
 }
 
-// tableCode reports whether s is in table, which holds sorted codes of len(s)
-// bytes, each followed by a space.
-func tableCode(table, s string) bool {
-	w := len(s) + 1
-	i, j := 0, len(table)/w
-	for i < j {
-		h := int(uint(i+j) >> 1)
-		if table[h*w:h*w+w-1] < s {
-			i = h + 1
-		} else {
-			j = h
-		}
-	}
-	return i < len(table)/w && table[i*w:i*w+w-1] == s
-}
-
 // numberCode reports whether n, which is less than 1000, is in a table of
 // three-digit codes.
 func numberCode(table string, n uint64) bool {
 	code := [3]byte{byte('0' + n/100), byte('0' + n/10%10), byte('0' + n%10)}
-	return tableCode(table, string(code[:]))
+	return codetable.Contains(table, string(code[:]))
 }
 
 type postcodePattern struct{ country, pattern string }
