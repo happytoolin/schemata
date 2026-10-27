@@ -17,7 +17,7 @@ func TestAnyGeneration(t *testing.T) {
 		"Need string `velo:\"required_with=Plain\"`\n" +
 		"}")
 	requireGenerated(t, src,
-		"if !(v.Value != nil) {", "if v.Old != nil {", `v.Mode == "strict"`, "v.Old != nil", "if v.Unset != nil {",
+		"if v.Value == nil {", "if v.Old != nil {", `v.Mode == "strict"`, "v.Old != nil", "if v.Unset != nil {",
 		"velo.UniqueAny(v.Items)", "v.Items[veloIndex", "velo.UniqueMapAny(v.Fields)", "!= nil",
 		"v.Pair[veloIndex", "v.Plain != nil",
 	)

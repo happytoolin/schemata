@@ -12,11 +12,12 @@ The generator has these parts:
 |---|---|
 | `internal/gen/source.go` | Read model declarations and resolve imported field types. |
 | `internal/gen/gen.go` | `Generate`: select roots and emit the public methods. The imports follow from the packages that the emitted code uses. |
+| `internal/gen/tidy.go` | Remove the blank reads of loop variables from the emitted code, and the variables that a loop does not read. |
 | `internal/gen/path.go` | Keep literal fields, slice indices, and map key expressions as path parts. Select the paired-index helper for adjacent slice indices. |
 | `internal/gen/walk.go` | Visit fields and slices, handle omission guards, and keep rule order. |
 | `internal/gen/kinds.go` | Classify a field type as a basic type, a model, or a pointer, slice, array, map, or `any` value. |
 | `internal/gen/recursive.go` | Emit one helper function for each recursive type and method, and the calls to it. |
-| `internal/gen/rules.go` | Parse tags and select the rule expression. |
+| `internal/gen/rules.go` | Parse tags and select the rule expression. `negate` builds the failure condition with as few negations as it can. |
 | `internal/gen/alias.go` | Expand go-playground's built-in aliases, such as `iscolor`, in OR groups. |
 | `internal/gen/typetag.go` | Read the `VeloTag` methods of type rules. |
 | `internal/gen/comparison.go` | Parse exact bounds and build literal, sibling, and time instant comparisons. |

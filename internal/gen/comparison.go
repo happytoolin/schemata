@@ -89,7 +89,13 @@ func (c *ruleContext) bound(g *generator, r rule) (string, error) {
 	left, guard := c.expr, ""
 	switch c.kind {
 	case "string":
-		left, guard = c.length, c.length+" >= 0 && "
+		// velo.RuneLength returns -1 for invalid UTF-8, which fails every
+		// length rule. Length bounds are not negative, so only an upper
+		// bound needs a guard.
+		left = c.length
+		if op := comparisonOperator(r.name); op == "<" || op == "<=" {
+			guard = c.length + " >= 0 && "
+		}
 	case kindSlice, kindArray, kindMap:
 		// A length is never negative, so a zero bound decides some rules.
 		// staticcheck reports such a comparison in generated code.

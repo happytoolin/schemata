@@ -26,7 +26,7 @@ func TestRecursiveGeneration(t *testing.T) {
 	requireGenerated(t, []byte("package sample\n"+
 		"type Node struct { Name string `velo:\"required\"`; Next *Node }\n"+
 		"type Input struct { Root *Node `velo:\"required\"` }"),
-		"func (v *Input) IsValid() bool {", "if !(v.Root != nil) {", "if !veloIsValidNode(v.Root.Next) {", `veloValidateNode(v.Root.Next, "/Root"+"/Next")`)
+		"func (v *Input) IsValid() bool {", "if v.Root == nil {", "if !veloIsValidNode(v.Root.Next) {", `veloValidateNode(v.Root.Next, "/Root"+"/Next")`)
 	// A recursive type without rules needs no dive.
 	requireGenerated(t, []byte("package sample\n"+
 		"type Tree struct { Name string; Children []Tree; Next *Tree }\n"+
@@ -42,7 +42,7 @@ func TestPointerCollectionGeneration(t *testing.T) {
 		"Grid *[2]int `velo:\"omitzero,dive,min=1\"`\n" +
 		"}")
 	requireGenerated(t, src,
-		"v.Tags != nil", "v.Tags != nil && !(len((*v.Tags)) >= 1)", "velo.Unique((*v.Tags))", "(*v.Tags)[veloIndex",
+		"v.Tags != nil", "v.Tags != nil && len((*v.Tags)) < 1", "velo.Unique((*v.Tags))", "(*v.Tags)[veloIndex",
 		"if v.Scores != nil {", "range *v.Scores",
 		"if v.Grid != nil && func() bool", "(*v.Grid)[veloIndex",
 	)

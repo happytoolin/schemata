@@ -15,7 +15,7 @@ func TestArrayGeneration(t *testing.T) {
 		"Picks [2]*int `velo:\"unique\"`\n" +
 		"}")
 	requireGenerated(t, src,
-		"len(v.Codes) == 3", "velo.Unique(v.Codes[:])", "velo.Unique(v.Ratios[:])", "velo.UniquePointers(v.Picks[:])", `v.Note != ""`,
+		"len(v.Codes) == 3", "velo.Unique(v.Codes[:])", "velo.Unique(v.Ratios[:])", "velo.UniquePointers(v.Picks[:])", `len(v.Codes) == 3 && v.Note == ""`,
 		"for veloIndex", "v.Codes[veloIndex", "v.Items[veloIndex", "v.Grid[veloIndex",
 	)
 }

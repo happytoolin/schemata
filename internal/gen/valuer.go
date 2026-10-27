@@ -191,8 +191,12 @@ func (g *generator) walkValuer(t ast.Expr, expr string, path pointerPath, rules 
 	// then fails whatever its condition is.
 	if first := rules[0]; first.name != "omitempty" && first.name != "isdefault" {
 		g.fail(err+" != nil || "+value+" == nil", path, first.issueRule())
-		g.line("if %s == nil && %s != nil {", err, value)
-		guards++
+		// IsValid and Validate return after the failure. ValidateAll
+		// continues, so it skips the other rules here.
+		if g.mode == modeValidateAll {
+			g.line("if %s == nil && %s != nil {", err, value)
+			guards++
+		}
 	}
 	for _, r := range rules {
 		switch {

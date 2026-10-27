@@ -348,9 +348,12 @@ func (g *generator) emitRules(v checkedValue, checks *ruleContext, all, rules []
 		if r.name == "isdefault" || (r.name == "required" || r.name == "func") && isStruct || r.name == "func" && v.kind == kindPointer {
 			s.nestedGuards = append(s.nestedGuards, condition)
 		}
-		failure := negate(condition)
-		// A function checks a nil pointer itself.
-		if v.pointer != "" && r.name != "required" && r.name != "isdefault" && r.name != "func" && !conditionalRule(r.name) {
+		// The rules of an integer compare it only with integers. A
+		// conditional rule can compare another field.
+		failure := negateComparisons(condition, integerKind(v.kind) && !conditionalRule(r.name))
+		// A function checks a nil pointer itself. After an omission guard,
+		// the pointer is not nil.
+		if v.pointer != "" && !s.pointerGuarded && r.name != "required" && r.name != "isdefault" && r.name != "func" && !conditionalRule(r.name) {
 			failure = v.pointer + " != nil && " + failure
 		}
 		if g.mode == modeIsValid && integerKind(v.kind) {

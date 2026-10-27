@@ -16,11 +16,11 @@ func TestEnumGeneration(t *testing.T) {
 		"Codes []uint16 `velo:\"dive,oneof=200|404\"`\n" +
 		"}")
 	requireGenerated(t, src,
-		"v.Count == -1 || v.Count == 0 || v.Count == 7", "uint64(v.Level) == 1 || uint64(v.Level) == 255",
-		"if v.Small != nil && (int64((*v.Small)) == -128 || int64((*v.Small)) == 127) {", "v.Big == 18446744073709551615",
+		"v.Count != -1 && v.Count != 0 && v.Count != 7", "uint64(v.Level) != 1 && uint64(v.Level) != 255",
+		"if v.Small != nil && (int64((*v.Small)) == -128 || int64((*v.Small)) == 127) {", "v.Big != 18446744073709551615",
 		`strings.EqualFold(v.Color, "red") || strings.EqualFold(v.Color, "green")`,
 		`if strings.EqualFold(v.Name, "admin") || strings.EqualFold(v.Name, "root") {`,
-		`if v.Kind == "a b" || v.Kind == "c" {`, "uint64(v.Codes[veloIndex", `import "strings"`,
+		`if v.Kind == "a b" || v.Kind == "c" {`, "uint64(v.Codes[veloIndex", "\t\"strings\"\n",
 	)
 }
 

@@ -32,9 +32,9 @@ func TestEmbeddedGeneration(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, expected := range []string{
-		"len(v.Base.ID) > 0", `"/id"`, "if v.Audit != nil {", "len(v.Audit.By) > 0", `"/by"`,
-		"v.note.Note", `"/note"`, "v.Stamp.At", `"/at"`, `"/owner" + "/name"`, "len(v.Tags) >= 1", `"/tags"`,
-		`v.Base.ID != ""`, "v.Copy == v.Base.Kind", "v.Audit != nil) && (v.Audit.By",
+		"len(v.Base.ID) == 0", `"/id"`, "if v.Audit != nil {", "len(v.Audit.By) == 0", `"/by"`,
+		"v.note.Note", `"/note"`, "v.Stamp.At", `"/at"`, `"/owner" + "/name"`, "len(v.Tags) < 1", `"/tags"`,
+		`v.Base.ID != ""`, "v.Copy != v.Base.Kind", `(v.Audit == nil || v.Audit.By == "") && v.Who == ""`,
 	} {
 		if !strings.Contains(string(code), expected) {
 			t.Errorf("missing %s", expected)
@@ -54,7 +54,7 @@ func TestEmbeddedPointerSibling(t *testing.T) {
 		t.Fatal(err)
 	}
 	// A nil embedded pointer fails the comparison, as a nil sibling pointer does.
-	if !strings.Contains(string(code), "!(v.A != nil && v.Y > v.A.X)") {
+	if !strings.Contains(string(code), "v.A == nil || v.Y <= v.A.X") {
 		t.Fatal("missing embedded pointer guard")
 	}
 }

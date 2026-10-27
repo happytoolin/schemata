@@ -19,7 +19,7 @@ func TestUnexportedFields(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, expected := range []string{"v.count != 0", `"/count"`, "v.inner.n >= 1", `"/inner" + "/n"`} {
+	for _, expected := range []string{"v.count == 0", `"/count"`, "v.inner.n < 1", `"/inner" + "/n"`} {
 		if !strings.Contains(string(code), expected) {
 			t.Errorf("missing %s", expected)
 		}

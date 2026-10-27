@@ -43,6 +43,7 @@ func fastJSONModel(m model) bool {
 func (g *generator) emitDecodeJSON(name string, m model) {
 	fast := fastJSONModel(m)
 	ordered := fast && len(m.fields) >= 5
+	g.line("")
 	g.line("// DecodeJSON replaces the model after strict JSON decoding succeeds.")
 	g.line("// It rejects unknown members and leaves the model unchanged on error.")
 	g.line("func (v *%s) DecodeJSON(body []byte) error {", name)
@@ -66,6 +67,7 @@ func (g *generator) emitDecodeJSON(name string, m model) {
 		return
 	}
 	g.fastJSON = true
+	g.line("")
 	g.line("func veloJSONDecode%s(body []byte, dst *%s) bool {", name, name)
 	g.line("p := veloJSONScanner{src: string(body)}")
 	if ordered {
@@ -98,6 +100,7 @@ func (g *generator) emitDecodeJSON(name string, m model) {
 	if !ordered {
 		return
 	}
+	g.line("")
 	g.line("func veloJSONDecodeOrdered%s(p *veloJSONScanner, dst *%s) bool {", name, name)
 	g.line("if !p.take('{') { return false }")
 	for i, f := range m.fields {

@@ -17,10 +17,10 @@ func TestCrossFieldGeneration(t *testing.T) {
 		"Tags map[string]string `velo:\"eqcsfield=Inner.Tags\"`\n" +
 		"}")
 	requireGenerated(t, src,
-		"(v.Inner != nil) && string(v.Text) > v.Inner.Text", "(v.Inner != nil) && v.Count <= v.Inner.Count",
-		"(v.Inner != nil) && int64(v.Small) == int64(v.Inner.Small)",
-		"(v.Inner != nil) && float64(v.Ratio) >= float64(v.Inner.Ratio)", "!(v.Inner != nil) || v.Flag != v.Inner.Flag",
-		"(v.Inner != nil) && len(v.Items) > len(v.Inner.Items)", "(v.Inner != nil) && len(v.Tags) == len(v.Inner.Tags)",
+		"(v.Inner != nil) && string(v.Text) > v.Inner.Text", "v.Inner == nil || v.Count > v.Inner.Count",
+		"v.Inner == nil || int64(v.Small) != int64(v.Inner.Small)",
+		"(v.Inner != nil) && float64(v.Ratio) >= float64(v.Inner.Ratio)", "v.Inner != nil && v.Flag == v.Inner.Flag",
+		"v.Inner == nil || len(v.Items) <= len(v.Inner.Items)", "v.Inner == nil || len(v.Tags) != len(v.Inner.Tags)",
 	)
 }
 
