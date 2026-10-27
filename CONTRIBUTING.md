@@ -45,7 +45,7 @@ sh scripts/check.sh                 # all modules
 sh scripts/check.sh .               # the root module only
 ```
 
-For each module, the script runs `go generate` and `go mod tidy`, and fails if either changes a file. Then it runs `velogen -check`, staticcheck, gofmt, `go vet`, `go test`, and `go test -race`. In the root module, it also checks that the runtime has no dependencies. In `benchmarks/validator`, it also runs the pinned upstream test suite with the capture recorder.
+For each module, the script runs `go generate` and `go mod tidy`, and fails if either changes a file. Then it runs `velogen -check`, staticcheck with all checks, gofmt, `go vet`, `go test`, and `go test -race`. In the root module, it also checks that the runtime has no dependencies. In `benchmarks/validator`, it also runs the pinned upstream test suite with the capture recorder.
 
 ## Fuzzing
 

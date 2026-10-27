@@ -226,8 +226,7 @@ func compileTekuriRun(schema []byte, r complianceRun) (validator, error) {
 			return false, err
 		}
 		err = s.Validate(value)
-		var invalid *tekuri.ValidationError
-		if errors.As(err, &invalid) {
+		if _, ok := errors.AsType[*tekuri.ValidationError](err); ok {
 			return false, nil
 		}
 		return err == nil, err

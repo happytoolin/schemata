@@ -110,8 +110,7 @@ func schemaSource(t reflect.Type) ([]byte, error) {
 	makeNode = func(t reflect.Type) (map[string]any, error) {
 		props := map[string]any{}
 		var required []string
-		for i := range t.NumField() {
-			field := t.Field(i)
+		for field := range t.Fields() {
 			name := field.Tag.Get("json")
 			if field.Type.Kind() == reflect.Struct {
 				node, err := makeNode(field.Type)

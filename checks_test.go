@@ -65,7 +65,7 @@ func TestChecks(t *testing.T) {
 	if !Finite(0) || !Finite(math.MaxFloat64) {
 		t.Fatal("rejected finite")
 	}
-	for n := 0; n < 300; n++ {
+	for n := range 300 {
 		p := make([]int, n)
 		for i := range p {
 			p[i] = i

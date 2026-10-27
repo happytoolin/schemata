@@ -1,6 +1,7 @@
 package upstream
 
 // These supplemental fixtures cover core behavior beyond the imported scalar tables.
+
 type Empty struct {
 	Ignored string `json:"ignored" velo:"-" validate:"-"`
 }
