@@ -105,7 +105,7 @@ func TestECMAPattern(t *testing.T) {
 			if matched, limited := re.Match(s); limited || matched != want {
 				t.Errorf("%s with %q: %v, limited %v; want %v", tc.pattern, s, matched, limited, want)
 			}
-			if matched, limited := prog.match(s, ecmaStepLimit); limited || matched != want {
+			if matched, limited := prog.match(s, stepLimit); limited || matched != want {
 				t.Errorf("program %s with %q: %v, limited %v; want %v", tc.pattern, s, matched, limited, want)
 			}
 		}

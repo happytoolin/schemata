@@ -158,7 +158,7 @@ func scriptExtensions(dir, version string, long map[string]string) ([]scriptExte
 	return merged, nil
 }
 
-// appendRanges appends the encoding that ecmaDecodeRanges reads: for each
+// appendRanges appends the encoding that decodeRanges reads: for each
 // range, the gap after the previous range and the length minus one, as
 // unsigned varints.
 func appendRanges(dst []byte, ranges []codeRange) []byte {
@@ -190,10 +190,10 @@ func writeData(b *bytes.Buffer, data []byte) {
 // binary property, and the script extensions.
 func writeRanges(b *bytes.Buffer, binaryNames []alias, properties map[string][]codeRange, extensions []scriptExtension) (int, error) {
 	size := 0
-	b.WriteString("\n// ecmaBinaryRanges returns the code points of a binary property of ECMA-262\n" +
-		"// table 68, by canonical name, in the encoding that ecmaDecodeRanges reads. It\n" +
+	b.WriteString("\n// binaryRanges returns the code points of a binary property of ECMA-262\n" +
+		"// table 68, by canonical name, in the encoding that decodeRanges reads. It\n" +
 		"// returns \"\" for Any, ASCII, and Assigned, which the runtime derives.\n" +
-		"func ecmaBinaryRanges(name string) string {\n\tswitch name {\n")
+		"func binaryRanges(name string) string {\n\tswitch name {\n")
 	var names []string
 	for _, a := range binaryNames {
 		if !slices.Contains(names, a.canonical) {
@@ -241,8 +241,8 @@ func writeRanges(b *bytes.Buffer, binaryNames []alias, properties map[string][]c
 		}
 	}
 	size += len(data)
-	b.WriteString("\n// ecmaExtensionScripts are the scripts of ecmaScriptExtensions, by long name.\n" +
-		"var ecmaExtensionScripts = [...]string{")
+	b.WriteString("\n// extensionScripts are the scripts of scriptExtensions, by long name.\n" +
+		"var extensionScripts = [...]string{")
 	for i, s := range scripts {
 		if i%6 == 0 {
 			b.WriteString("\n\t")
@@ -251,11 +251,11 @@ func writeRanges(b *bytes.Buffer, binaryNames []alias, properties map[string][]c
 		}
 		fmt.Fprintf(b, "%q,", s)
 	}
-	b.WriteString("\n}\n\n// ecmaScriptExtensions lists the ranges of ScriptExtensions.txt in code point\n" +
+	b.WriteString("\n}\n\n// scriptExtensions lists the ranges of ScriptExtensions.txt in code point\n" +
 		"// order. Each range has the gap after the previous range and the length minus\n" +
-		"// one as unsigned varints, then a count byte and an ecmaExtensionScripts index\n" +
+		"// one as unsigned varints, then a count byte and an extensionScripts index\n" +
 		"// byte for each script. Every other code point has only its Script value.\n" +
-		"const ecmaScriptExtensions = ")
+		"const scriptExtensions = ")
 	writeData(b, data)
 	b.WriteString("\n")
 	return size, nil
