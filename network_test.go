@@ -1,6 +1,9 @@
 package velo
 
 import (
+	"crypto/sha256"
+	"math/big"
+	"math/rand/v2"
 	"strings"
 	"testing"
 )
@@ -49,5 +52,84 @@ func TestNetworkChecks(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestKeccakF1600(t *testing.T) {
+	// The permutation of the zero state, from the Keccak team's
+	// KeccakF-1600-IntermediateValues.txt.
+	want := [25]uint64{
+		0xF1258F7940E1DDE7, 0x84D5CCF933C0478A, 0xD598261EA65AA9EE, 0xBD1547306F80494D, 0x8B284E056253D057,
+		0xFF97A42D7F8E6FD4, 0x90FEE5A0A44647C4, 0x8C5BDA0CD6192E76, 0xAD30A6F71B19059C, 0x30935AB7D08FFC64,
+		0xEB5AA93F2317D635, 0xA9A6E6260D712103, 0x81A57C16DBCF555F, 0x43B831CD0347C826, 0x01F22F1A11A5569F,
+		0x05E5635A21D9AE61, 0x64BEFEF28CC970F2, 0x613670957BC46611, 0xB87C5A554FD00ECB, 0x8C3EE88A1CCF32C8,
+		0x940C7922AE3A2614, 0x1841F924A2C509E4, 0x16F53526E70465C2, 0x75F644E97F30A13B, 0xEAF1FF7B5CECA249,
+	}
+	var a [25]uint64
+	if keccakF1600(&a); a != want {
+		t.Fatalf("keccakF1600(0) = %X", a)
+	}
+}
+
+// base58Reference reports whether s is a BitcoinAddress, with math/big.
+func base58Reference(s string) bool {
+	if len(s) < 26 || len(s) > 35 || s[0] != '1' && s[0] != '3' {
+		return false
+	}
+	n := new(big.Int)
+	for i := range len(s) {
+		d := strings.IndexByte(base58Alphabet, s[i])
+		if d < 0 {
+			return false
+		}
+		n.Mul(n, big.NewInt(58)).Add(n, big.NewInt(int64(d)))
+	}
+	var decoded [25]byte
+	n.Mod(n, new(big.Int).Lsh(big.NewInt(1), 200)).FillBytes(decoded[:])
+	first := sha256.Sum256(decoded[:21])
+	second := sha256.Sum256(first[:])
+	return [4]byte(second[:4]) == [4]byte(decoded[21:])
+}
+
+func TestBitcoinAddressNumbers(t *testing.T) {
+	r := rand.New(rand.NewPCG(1, 2))
+	accepted := [2]int{}
+	for range 20000 {
+		// A number with a valid checksum in its last 25 bytes, and maybe more
+		// bytes above them.
+		var decoded [25]byte
+		for i := range 21 {
+			decoded[i] = byte(r.Uint32())
+		}
+		first := sha256.Sum256(decoded[:21])
+		second := sha256.Sum256(first[:])
+		copy(decoded[21:], second[:4])
+		n := new(big.Int).SetBytes(decoded[:])
+		high := r.IntN(2)
+		n.Add(n, new(big.Int).Lsh(big.NewInt(int64(high)), 200))
+		var digits []byte
+		for n.Sign() > 0 {
+			m := new(big.Int)
+			n.DivMod(n, big.NewInt(58), m)
+			digits = append([]byte{base58Alphabet[m.Int64()]}, digits...)
+		}
+		s := strings.Repeat("1", max(26-len(digits), 0)) + string(digits)
+		if s[0] != '1' && s[0] != '3' && len(s) < 35 {
+			s = "1" + s
+		}
+		if want := base58Reference(s); BitcoinAddress(s) != want {
+			t.Fatalf("BitcoinAddress(%q) = %t", s, !want)
+		} else if want {
+			accepted[high]++
+		}
+		// A changed digit makes the checksum fail in most cases.
+		b := []byte(s)
+		b[1+r.IntN(len(b)-1)] = base58Alphabet[r.IntN(58)]
+		if want := base58Reference(string(b)); BitcoinAddress(string(b)) != want {
+			t.Fatalf("BitcoinAddress(%q) = %t", b, !want)
+		}
+	}
+	if accepted[0] < 5000 || accepted[1] < 5000 {
+		t.Fatalf("valid addresses: %d without and %d with more bytes", accepted[0], accepted[1])
 	}
 }

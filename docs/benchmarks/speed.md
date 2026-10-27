@@ -30,11 +30,11 @@ Each request decodes strict JSON into the struct and collects all issues. Both l
 
 For Velo, most of the time of a complete request is decoding. For values that are already decoded, go-playground/validator took 11× to 192× the time of Velo, with a median of 25×. For an invalid value, Velo `ValidateAll` allocates the slice that it returns, and go-playground/validator reuses one slice. See the tables below.
 
-The rule chart uses the per-rule results of the [upstream matrix](upstream-matrix.md#rule-matrix) of 26 October 2026. Its inputs come from the go-playground test suite. The rule functions of Velo did not change after that run, but the generated code did. The matrix has its own procedure and was not run again.
+The rule chart uses the per-rule results of the [upstream matrix](upstream-matrix.md#rule-matrix) of 26 October 2026. Its inputs come from the go-playground test suite. After that run, the generated code changed, and the rule functions changed only for `eth_addr_checksum` and `btc_addr`. The matrix has its own procedure and was not run again.
 
 ![Struct rules: go-playground time compared with Velo](../images/validator-rule-speed.svg)
 
-The 21 rules under 2× include the rules for network addresses, URLs, time zones, and country and currency codes. `eth_addr_checksum` computes a Keccak-256 hash. Velo uses a compact loop for the hash, and go-playground/validator uses the unrolled code of `golang.org/x/crypto/sha3`.
+The 21 rules under 2× include the rules for network addresses, URLs, time zones, and country and currency codes. `eth_addr_checksum` computes a Keccak-256 hash. In that run, Velo used a compact loop for the hash, and go-playground/validator used the unrolled code of `golang.org/x/crypto/sha3`. Velo now uses unrolled code too.
 
 ## Method
 
