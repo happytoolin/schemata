@@ -81,7 +81,7 @@ func TestFunctionErrors(t *testing.T) {
 		{"duplicate", "func ok(v string) bool { return true }; type Input struct { A string `velo:\"func=ok,func=ok\"` }", "duplicate rule func=ok"},
 		{"any", "func ok(v any) bool { return true }; type Input struct { A any `velo:\"func=ok\"` }", "any supports only presence rules"},
 	} {
-		_, err := generate([]byte("package sample\n"+tc.src), []string{"Input"}, "velo")
+		_, err := generateSource([]byte("package sample\n"+tc.src), []string{"Input"})
 		if err == nil || !strings.Contains(err.Error(), tc.want) {
 			t.Errorf("%s: got %v, want %q", tc.name, err, tc.want)
 		}
@@ -89,7 +89,7 @@ func TestFunctionErrors(t *testing.T) {
 }
 
 func TestFunctionImported(t *testing.T) {
-	loader := func(path string) (map[string][]byte, error) {
+	loader := func(string) (map[string][]byte, error) {
 		return map[string][]byte{"shared.go": []byte("package shared\n" +
 			"type Code string\n" +
 			"func (Code) VeloTag() string { return \"func=known\" }\n" +

@@ -27,7 +27,7 @@ func ValuerPresent(value any, err error) bool {
 		return v != 0
 	case time.Time:
 		// go-playground checks every field of the struct, as == does.
-		return v != (time.Time{})
+		return v != (time.Time{}) //nolint:revive // Equal would ignore the location.
 	case int:
 		return v != 0
 	case int8:

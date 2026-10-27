@@ -66,7 +66,8 @@ func TestKeccakF1600(t *testing.T) {
 		0x940C7922AE3A2614, 0x1841F924A2C509E4, 0x16F53526E70465C2, 0x75F644E97F30A13B, 0xEAF1FF7B5CECA249,
 	}
 	var a [25]uint64
-	if keccakF1600(&a); a != want {
+	keccakF1600(&a)
+	if a != want {
 		t.Fatalf("keccakF1600(0) = %X", a)
 	}
 }

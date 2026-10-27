@@ -74,7 +74,7 @@ func isIdentifier(s string) bool {
 // checkValuers checks that each type of the package that a directive names
 // is declared and has the method Value() (driver.Value, error). The compiler
 // checks the method of an imported type.
-func checkValuers(valuers map[string]bool, declared map[string]bool, methods map[string]method) error {
+func checkValuers(valuers, declared map[string]bool, methods map[string]method) error {
 	for name := range valuers {
 		if strings.Contains(name, ".") {
 			continue
@@ -199,13 +199,13 @@ func (g *generator) walkValuer(t ast.Expr, expr string, path pointerPath, rules 
 		}
 	}
 	for _, r := range rules {
-		switch {
-		case r.name == "omitempty":
+		switch r.name {
+		case "omitempty":
 			g.line("if %s {", present)
 			guards++
-		case r.name == "required":
+		case "required":
 			g.fail("!"+present, path, r.issueRule())
-		case r.name == "isdefault":
+		case "isdefault":
 			g.fail(present, path, r.issueRule())
 		default:
 			condition, err := g.conditionalCondition(r, t, expr, o.model, o.expr)

@@ -138,7 +138,7 @@ func reportStructRules(sl playground.StructLevel) {
 // go-playground checks the result of the Value method, or nil after an
 // error.
 func valuerValue(field reflect.Value) any {
-	if valuer, ok := field.Interface().(driver.Valuer); ok {
+	if valuer, ok := reflect.TypeAssert[driver.Valuer](field); ok {
 		value, err := valuer.Value()
 		if err != nil {
 			return nil
@@ -373,7 +373,7 @@ func TestUpstreamCases(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(path, append(data, '\n'), 0644); err != nil {
+		if err := os.WriteFile(path, append(data, '\n'), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}

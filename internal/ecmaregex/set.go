@@ -33,8 +33,7 @@ func decodeRanges(data string) runeSet {
 
 // uvarint reads the unsigned varint at s[i]. It returns the value and the
 // offset after it.
-func uvarint(s string, i int) (uint64, int) {
-	var v uint64
+func uvarint(s string, i int) (v uint64, end int) {
 	for shift := 0; ; shift += 7 {
 		c := s[i]
 		i++

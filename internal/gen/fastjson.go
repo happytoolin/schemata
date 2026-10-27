@@ -75,8 +75,7 @@ func (g *generator) fastJSONFields(name string, visiting []string) int {
 // fastJSONType returns the decoding of the field type t of model m and the
 // number of fields of its nested models. The number is -1 when the standard
 // decoder must handle the type.
-func (g *generator) fastJSONType(t ast.Expr, m model, visiting []string) (jsonType, int) {
-	var j jsonType
+func (g *generator) fastJSONType(t ast.Expr, m model, visiting []string) (j jsonType, nestedFields int) {
 	if s, ok := t.(*ast.ArrayType); ok {
 		if s.Len != nil {
 			return j, -1

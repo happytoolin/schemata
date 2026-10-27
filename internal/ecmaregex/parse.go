@@ -395,7 +395,7 @@ func (p *parser) groupName() (span, error) {
 // nameRune decodes the group name code point at s[i], which can be a \u
 // escape. It returns a negative next offset at the end of s or for an invalid
 // escape.
-func nameRune(s string, i int) (rune, int) {
+func nameRune(s string, i int) (cp rune, end int) {
 	if i >= len(s) {
 		return 0, -1
 	}
@@ -430,7 +430,7 @@ func hexDigit(c byte) bool { return c >= '0' && c <= '9' || c|0x20 >= 'a' && c|0
 
 // hexValue reads hex digits in s[i:limit]. It returns the value, capped
 // above unicode.MaxRune, and the offset after the last digit.
-func hexValue(s string, i, limit int) (int, int) {
+func hexValue(s string, i, limit int) (value, end int) {
 	v := 0
 	for ; i < limit && i < len(s) && hexDigit(s[i]); i++ {
 		d := int(s[i] - '0')
@@ -642,7 +642,7 @@ func decimalLess(a, b string) bool {
 // number returns the value of a digit string, capped at limit.
 func number(s string, limit int) int {
 	n := 0
-	for i := 0; i < len(s); i++ {
+	for i := range len(s) {
 		n = min(n*10+int(s[i]-'0'), limit)
 	}
 	return n
@@ -745,14 +745,14 @@ func (p *parser) escape(inClass bool) (isSet bool, set string, cp rune, err erro
 
 // unicodeEscape reads \u{...}, \uHHHH, or a surrogate pair of \uHHHH escapes
 // after the u.
-func (p *parser) unicodeEscape() (bool, string, rune, error) {
+func (p *parser) unicodeEscape() (isSet bool, set string, cp rune, err error) {
 	if p.peek(0) == '{' {
 		v, end := hexValue(p.src, p.i+1, len(p.src))
 		if end == p.i+1 || end >= len(p.src) || p.src[end] != '}' || v > unicode.MaxRune {
 			return false, "", 0, syntaxError(`invalid \u{...} escape`)
 		}
 		p.i = end + 1
-		return p.scalar(rune(v))
+		return scalar(rune(v))
 	}
 	v, end := hexValue(p.src, p.i, p.i+4)
 	if end != p.i+4 {
@@ -765,19 +765,19 @@ func (p *parser) unicodeEscape() (bool, string, rune, error) {
 			return false, "", utf16.DecodeRune(rune(v), rune(low)), nil
 		}
 	}
-	return p.scalar(rune(v))
+	return scalar(rune(v))
 }
 
 // scalar returns one code point. A lone surrogate is valid ECMA-262. Instance
 // strings never hold one, and an RE2 surrogate never matches valid UTF-8, so
 // the translation keeps it.
-func (p *parser) scalar(v rune) (bool, string, rune, error) {
+func scalar(v rune) (isSet bool, set string, cp rune, err error) {
 	return false, "", v, nil
 }
 
 // property reads the {...} of \p{...} or \P{...}: a general category, a script
 // or script extension, or a binary property of ECMA-262 table 68.
-func (p *parser) property(negate, inClass bool) (bool, string, rune, error) {
+func (p *parser) property(negate, inClass bool) (isSet bool, set string, cp rune, err error) {
 	if p.peek(0) != '{' {
 		return false, "", 0, syntaxError(`invalid \p escape`)
 	}
@@ -829,18 +829,18 @@ func (p *parser) property(negate, inClass bool) (bool, string, rune, error) {
 		}
 		return true, `\p{` + named + `}`, 0, nil
 	}
-	set := propertySet(body)
+	points := propertySet(body)
 	// RE2 has no way to subtract a set inside a class.
 	if negate && (inClass || fold) {
-		set, negate = set.complement(), false
+		points, negate = points.complement(), false
 	}
-	return true, set.re2(negate, inClass), 0, nil
+	return true, points.re2(negate, inClass), 0, nil
 }
 
 // propertyWord reports whether s is a nonempty word of ASCII letters and
 // _, and also digits when digits is true.
 func propertyWord(s string, digits bool) bool {
-	for i := 0; i < len(s); i++ {
+	for i := range len(s) {
 		c := s[i]
 		if !('a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || c == '_' || digits && '0' <= c && c <= '9') {
 			return false
@@ -921,7 +921,7 @@ func (p *parser) class() error {
 	}
 }
 
-func (p *parser) classAtom() (bool, string, rune, error) {
+func (p *parser) classAtom() (isSet bool, set string, cp rune, err error) {
 	if p.src[p.i] != '\\' {
 		r, size := utf8.DecodeRuneInString(p.src[p.i:])
 		p.i += size

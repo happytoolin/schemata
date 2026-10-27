@@ -9,6 +9,7 @@ package imagetype
 import (
 	"bytes"
 	"encoding/binary"
+	"errors"
 	"io"
 	"math/bits"
 	"os"
@@ -33,7 +34,7 @@ func File(path string) string {
 	defer file.Close()
 	var head [imageHead]byte
 	n, err := io.ReadFull(file, head[:])
-	if err != nil && err != io.EOF && err != io.ErrUnexpectedEOF {
+	if err != nil && !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
 		return ""
 	}
 	return Detect(head[:n])
@@ -694,8 +695,8 @@ func markupValue(s *[]byte) (value []byte, more bool) {
 // at the end of the line.
 func nextLine(b []byte) (line, rest []byte) {
 	line, rest = b, b[len(b):]
-	if i := bytes.IndexByte(b, '\n'); i >= 0 {
-		line, rest = b[:i], b[i+1:]
+	if before, after, ok := bytes.Cut(b, []byte{'\n'}); ok {
+		line, rest = before, after
 	}
 	if len(line) > 0 && line[len(line)-1] == '\r' {
 		line = line[:len(line)-1]
@@ -706,8 +707,8 @@ func nextLine(b []byte) (line, rest []byte) {
 // netpbm matches a PBM, PGM, or PPM header: the magic number on its own line,
 // then, after comment and blank lines, a positive width and height. mimetype
 // reads at most 128 lines.
-func netpbm(b []byte, ascii, binary string) bool {
-	if !hasPrefix(b, ascii) && !hasPrefix(b, binary) {
+func netpbm(b []byte, asciiMagic, binaryMagic string) bool {
+	if !hasPrefix(b, asciiMagic) && !hasPrefix(b, binaryMagic) {
 		return false
 	}
 	b = b[3:]

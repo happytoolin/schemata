@@ -240,7 +240,7 @@ func run(source, output string, check bool) error {
 		if check {
 			return fmt.Errorf("stale upstream import: %s", path)
 		}
-		if err := os.WriteFile(path, file.data, 0644); err != nil {
+		if err := os.WriteFile(path, file.data, 0o644); err != nil {
 			return err
 		}
 	}
@@ -249,7 +249,7 @@ func run(source, output string, check bool) error {
 
 func translate(tag string, cross bool) (string, error) {
 	if tag == "" {
-		return "", fmt.Errorf("tag is not a constant")
+		return "", errors.New("tag is not a constant")
 	}
 	var translated []string
 	for rule := range strings.SplitSeq(tag, ",") {
@@ -258,7 +258,7 @@ func translate(tag string, cross bool) (string, error) {
 		name, _, has := strings.Cut(rule, "=")
 		if cross && slices.Contains([]string{"eqfield", "nefield", "gtfield", "gtefield", "ltfield", "ltefield", "eqcsfield", "necsfield", "gtcsfield", "gtecsfield", "ltcsfield", "ltecsfield", "fieldcontains", "fieldexcludes"}, name) {
 			if has {
-				return "", fmt.Errorf("cross-struct or dynamic sibling rule is not supported")
+				return "", errors.New("cross-struct or dynamic sibling rule is not supported")
 			}
 			translated = append(translated, rule+"=Other")
 			continue
@@ -324,12 +324,12 @@ func oneof(param string) ([]string, error) {
 	for _, v := range oneofParam.FindAllString(param, -1) {
 		v = strings.ReplaceAll(v, "'", "")
 		if v == "" {
-			return nil, fmt.Errorf("oneof alternative cannot be encoded by Velo")
+			return nil, errors.New("oneof alternative cannot be encoded by Velo")
 		}
 		values = append(values, v)
 	}
 	if len(values) == 0 {
-		return nil, fmt.Errorf("oneof has no alternatives")
+		return nil, errors.New("oneof has no alternatives")
 	}
 	return values, nil
 }

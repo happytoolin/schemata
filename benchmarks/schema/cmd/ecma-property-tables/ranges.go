@@ -60,11 +60,11 @@ func readUCD(dir, name, version string) ([]ucdLine, error) {
 		}
 		a, err := strconv.ParseUint(lo, 16, 32)
 		if err != nil {
-			return nil, fmt.Errorf("%s: %q: %v", name, line, err)
+			return nil, fmt.Errorf("%s: %q: %w", name, line, err)
 		}
 		b, err := strconv.ParseUint(hi, 16, 32)
 		if err != nil {
-			return nil, fmt.Errorf("%s: %q: %v", name, line, err)
+			return nil, fmt.Errorf("%s: %q: %w", name, line, err)
 		}
 		lines = append(lines, ucdLine{codeRange{rune(a), rune(b)}, fields[1:]})
 	}

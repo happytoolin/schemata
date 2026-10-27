@@ -66,7 +66,7 @@ func parseBound(k, basic, text string) (numberBound, error) {
 	return b, nil
 }
 
-func (c *ruleContext) bound(g *generator, r rule) (string, error) {
+func (c *ruleContext) bound(r rule) (string, error) {
 	if c.kind == "time.Time" {
 		if r.value != "" || r.name == "min" || r.name == "max" || r.name == "len" {
 			return "", errors.New("time.Time supports only gt/gte/lt/lte without a bound")

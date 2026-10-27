@@ -11,12 +11,12 @@ import (
 // variant, so the local valuer type stays apart from the same upstream type
 // without ValidateValuerType. The reason is not empty when the upstream
 // tests declare no Value method on typ.
-func withValuer(methods map[string]upstreamMethods, typ string) (map[string]upstreamMethods, string) {
+func withValuer(methods map[string]upstreamMethods, typ string) (out map[string]upstreamMethods, reason string) {
 	m := methods[typ]
 	if !strings.Contains(m.source, ") Value() (driver.Value, error)") {
 		return methods, fmt.Sprintf("valuer type %s has no Value method in the upstream tests", typ)
 	}
-	out := maps.Clone(methods)
+	out = maps.Clone(methods)
 	m.variant += "#valuer"
 	out[typ] = m
 	return out, ""

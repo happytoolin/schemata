@@ -11,29 +11,27 @@ import (
 	"testing"
 )
 
-func fixture(t *testing.T, files map[string]string) string {
+func fixture(t *testing.T, files map[string]string) {
 	t.Helper()
 	root, err := filepath.Abs("../..")
 	if err != nil {
 		t.Fatal(err)
 	}
-	dir := t.TempDir()
-	t.Chdir(dir)
+	t.Chdir(t.TempDir())
 	t.Setenv("GOWORK", "off")
 	t.Setenv("GOFLAGS", "")
 	put(t, "go.mod", fmt.Sprintf("module example.com/models\n\ngo 1.27.1\n\nrequire github.com/happytoolin/velo v0.0.0\nreplace github.com/happytoolin/velo => %q\n", filepath.ToSlash(root)))
 	for name, text := range files {
 		put(t, name, text)
 	}
-	return dir
 }
 
 func put(t *testing.T, name, text string) {
 	t.Helper()
-	if err := os.MkdirAll(filepath.Dir(name), 0755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(name), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(name, []byte(text), 0644); err != nil {
+	if err := os.WriteFile(name, []byte(text), 0o644); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -93,7 +91,7 @@ func TestGenerated(t *testing.T) {
 			t.Fatal(err)
 		}
 		after, err := os.Stat(name)
-		if err != nil || !bytes.Equal(before, read(t, name)) || info.ModTime() != after.ModTime() {
+		if err != nil || !bytes.Equal(before, read(t, name)) || !info.ModTime().Equal(after.ModTime()) {
 			t.Fatal("unchanged generation rewrote the output", err)
 		}
 	}
@@ -144,7 +142,6 @@ func TestDefaultPackageAndExplicitSelection(t *testing.T) {
 	if err := run([]string{"-type", "Plain", "-check"}); err != nil {
 		t.Fatal(err)
 	}
-
 }
 
 func TestDiscoveryFailuresDoNotWrite(t *testing.T) {

@@ -12,7 +12,7 @@ import (
 // pairs separated by colons or by hyphens, as four-digit hex groups separated
 // by dots, or as hex digits with no separator.
 func MAC(s string) bool {
-	group, step := 0, 0
+	var group, step int
 	switch {
 	case len(s) < 12:
 		return false

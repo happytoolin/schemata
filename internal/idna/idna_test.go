@@ -3,6 +3,7 @@ package idna
 import (
 	"strings"
 	"testing"
+	"unicode/utf8"
 )
 
 func TestFormatHostname(t *testing.T) {
@@ -248,12 +249,13 @@ func TestIDNAMap(t *testing.T) {
 		{"\U000e0100", ""},
 	} {
 		var buf [32]rune
-		got, ok := mapRune(buf[:0], []rune(tc.r)[0])
+		in, _ := utf8.DecodeRuneInString(tc.r)
+		got, ok := mapRune(buf[:0], in)
 		if !ok || string(got) != tc.want {
 			t.Errorf("map %+q: %+q, %v; want %+q", tc.r, string(got), ok, tc.want)
 		}
 		if n := len([]rune(tc.want)); n > 0 {
-			if _, ok := mapRune(buf[:0:n-1], []rune(tc.r)[0]); ok {
+			if _, ok := mapRune(buf[:0:n-1], in); ok {
 				t.Errorf("map %+q into %d code points: ok", tc.r, n-1)
 			}
 		}

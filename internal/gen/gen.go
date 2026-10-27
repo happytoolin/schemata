@@ -211,7 +211,9 @@ func Generate(c Config) ([]byte, error) {
 		g.emitDecodeJSON(name, models[name])
 	}
 	// A helper can add helpers for other recursive types.
-	for i := 0; i < len(g.helpers); i++ {
+	// A helper can call a helper that is not in the list yet, so the loop
+	// reads the length again after each one.
+	for i := 0; i < len(g.helpers); i++ { //nolint:intrange // emitHelper can add helpers.
 		if err := g.emitHelper(g.helpers[i]); err != nil {
 			return nil, err
 		}
@@ -289,7 +291,7 @@ func issueFields(path, rule string) string {
 func (g *generator) fail(condition string, path pointerPath, keyword string) {
 	expr := ""
 	if g.mode != modeIsValid {
-		expr = g.pathExpression(path)
+		expr = path.goExpr()
 	}
 	g.line("if %s {", condition)
 	switch g.mode {

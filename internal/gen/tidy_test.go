@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"bytes"
 	"go/format"
 	"testing"
 )
@@ -44,7 +45,7 @@ func TestTidyLoops(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", test.name, err)
 		}
-		if wantFormatted, _ := format.Source([]byte(want)); string(got) != string(wantFormatted) {
+		if wantFormatted, _ := format.Source([]byte(want)); !bytes.Equal(got, wantFormatted) {
 			t.Errorf("%s:\n%s\nwant:\n%s", test.name, got, wantFormatted)
 		}
 	}

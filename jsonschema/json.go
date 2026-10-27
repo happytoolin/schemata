@@ -178,7 +178,8 @@ func (n *schemaNode) walkRaw(raw []byte, pointer jsontext.Pointer, r *jsonResult
 				return err
 			}
 			if passed {
-				if count++; count > 1 {
+				count++
+				if count > 1 {
 					break
 				}
 			}
@@ -541,7 +542,8 @@ func (n *schemaNode) walkMember(d *jsontext.Decoder, r *jsonResult, name string,
 	}
 	for i := range n.patterns {
 		if r.match(&n.patterns[i].re, name) {
-			if count++; count == 1 {
+			count++
+			if count == 1 {
 				only = n.patterns[i].node
 			}
 		}

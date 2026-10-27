@@ -41,7 +41,7 @@ func (g *generator) omissionCondition(name string, typ ast.Expr, k, expr, pointe
 	if name == "omitnil" {
 		return "", nil
 	}
-	condition := ""
+	var condition string
 	switch k {
 	case "string":
 		condition = expr + ` != ""`

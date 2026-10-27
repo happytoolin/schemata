@@ -87,9 +87,10 @@ func BenchmarkJSONSchema(b *testing.B) {
 								}
 							} else {
 								var r jsonResult
-								if mode == "IsValid" {
+								switch mode {
+								case "IsValid":
 									r.check, r.limit = true, 1
-								} else if mode == "Validate" {
+								case "Validate":
 									r.limit = 1
 								}
 								evaluateReference(s, body, &r)

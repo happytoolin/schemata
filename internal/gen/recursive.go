@@ -32,9 +32,9 @@ func (g *generator) callHelper(name, expr string, path pointerPath) error {
 	case modeIsValid:
 		g.line("if !%s(%s) { return false }", helperName(h), expr)
 	case modeValidate:
-		g.line("if veloErr := %s(%s, %s); veloErr != nil { return veloErr }", helperName(h), expr, g.pathExpression(path))
+		g.line("if veloErr := %s(%s, %s); veloErr != nil { return veloErr }", helperName(h), expr, path.goExpr())
 	case modeValidateAll:
-		g.line("dst = %s(dst, %s, %s)", helperName(h), expr, g.pathExpression(path))
+		g.line("dst = %s(dst, %s, %s)", helperName(h), expr, path.goExpr())
 	}
 	return nil
 }

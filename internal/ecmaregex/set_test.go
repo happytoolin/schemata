@@ -165,8 +165,9 @@ func TestECMAPropertySetsNode(t *testing.T) {
 	}
 	for _, name := range scripts {
 		sc, scx := `\p{sc=`+name+`}`, `\p{scx=`+name+`}`
-		jobs = append(jobs, job{sc, `[\P{sc=` + name + `}]`, false}, job{sc, `[^` + sc + `]`, true})
-		jobs = append(jobs, job{scx, `[^` + scx + `]`, false}, job{`\P{scx=` + name + `}`, `[^\P{scx=` + name + `}]`, true})
+		jobs = append(jobs,
+			job{sc, `[\P{sc=` + name + `}]`, false}, job{sc, `[^` + sc + `]`, true},
+			job{scx, `[^` + scx + `]`, false}, job{`\P{scx=` + name + `}`, `[^\P{scx=` + name + `}]`, true})
 	}
 	// The translations and the Node runs share the work among the CPUs.
 	workers := runtime.GOMAXPROCS(0)
@@ -277,9 +278,9 @@ func TestECMAOtherSpace(t *testing.T) {
 		sets = append(sets, set)
 	}
 	if !slices.Equal(sets[1], intersect(sets[0].complement(), scalars)) {
-		t.Errorf(`[\S] is not the complement of [\s]`)
+		t.Error(`[\S] is not the complement of [\s]`)
 	}
 	if !slices.Equal(sets[1], sets[2]) {
-		t.Errorf(`[\S] differs from \S`)
+		t.Error(`[\S] differs from \S`)
 	}
 }

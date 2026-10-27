@@ -13,7 +13,7 @@ func TestBuiltinAliases(t *testing.T) {
 		"B string `velo:\"numeric|iscolor\"`\n" +
 		"C string `velo:\"iscolor|numeric\"`\n" +
 		"}"
-	code, err := generate([]byte(src), []string{"Input"}, "velo")
+	code, err := generateSource([]byte(src), []string{"Input"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -27,7 +27,7 @@ func TestBuiltinAliases(t *testing.T) {
 		}
 	}
 	src = "package sample\ntype Input struct { N string `velo:\"numeric|iscolor=1\"` }"
-	if _, err := generate([]byte(src), []string{"Input"}, "velo"); err == nil || !strings.Contains(err.Error(), "iscolor takes no argument") {
+	if _, err := generateSource([]byte(src), []string{"Input"}); err == nil || !strings.Contains(err.Error(), "iscolor takes no argument") {
 		t.Fatalf("argument of a built-in alias: %v", err)
 	}
 }

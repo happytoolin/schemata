@@ -63,7 +63,8 @@ func (p pointerPath) expression() pointerExpression {
 	return x
 }
 
-func (g *generator) pathExpression(p pointerPath) string {
+// goExpr returns the Go expression of the JSON Pointer text of p.
+func (p pointerPath) goExpr() string {
 	x := p.expression()
 	if x.paired && len(x.indices) == 2 {
 		return fmt.Sprintf("velo.PointerIndexPair(%q, %q, %s, %s)", x.prefix+"/", x.suffix, x.indices[0], x.indices[1])

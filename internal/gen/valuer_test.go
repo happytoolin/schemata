@@ -24,7 +24,7 @@ func TestValuers(t *testing.T) {
 		"}"
 	// The directive names sql.NullString, so the generator needs no source
 	// of database/sql.
-	code, err := generate([]byte(src), []string{"Input"}, "velo")
+	code, err := generateSource([]byte(src), []string{"Input"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,7 +73,7 @@ func TestValuerErrors(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			src := "package sample\nimport (\n\"database/sql\"\n\"database/sql/driver\"\n)\nvar _ driver.Value\nvar _ sql.NullString\n" + tc.directives + tc.decls + "type Input struct { " + tc.field + " }"
-			_, err := generate([]byte(src), []string{"Input"}, "velo")
+			_, err := generateSource([]byte(src), []string{"Input"})
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("want %q, got %v", tc.want, err)
 			}

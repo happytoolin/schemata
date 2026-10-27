@@ -24,7 +24,7 @@ func Modes(t testing.TB, v velo.Validator, want []velo.Issue) {
 	switch {
 	case len(want) == 0 && err != nil:
 		t.Fatalf("Validate: got %v; want nil", err)
-	case len(want) > 0 && err != want[0]:
+	case len(want) > 0 && err != want[0]: //nolint:errorlint // Validate must return the issue itself.
 		t.Fatalf("Validate: got %v; want %v", err, want[0])
 	}
 }

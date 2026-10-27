@@ -34,7 +34,7 @@ func TestValidateFnGenerationErrors(t *testing.T) {
 		{"type Child struct{}; func (Child) Both() (bool, error) { return true, nil }; type Input struct { C Child `velo:\"validateFn=Both\"` }", "return one bool or error"},
 		{"type Child struct{ Name string `velo:\"required\"` }; type Input struct { C Child `velo:\"validateFn\"` }", "generated Child.Validate"},
 	} {
-		_, err := generate([]byte("package sample\n"+test.src), []string{"Input", "Child"}, "velo")
+		_, err := generateSource([]byte("package sample\n"+test.src), []string{"Input", "Child"})
 		if err == nil || !strings.Contains(err.Error(), test.err) {
 			t.Errorf("%s: got %v, want %q", test.src, err, test.err)
 		}

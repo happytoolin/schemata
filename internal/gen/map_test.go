@@ -48,19 +48,19 @@ func TestMapGenerationErrors(t *testing.T) {
 		"dive,keys,required,endkeys,future_rule", "min=-1", "unique=Field",
 	} {
 		source := []byte("package fixture; type Input struct { Values map[string]string `velo:\"" + tag + "\"` }")
-		if _, err := generate(source, nil, "velo"); err == nil {
+		if _, err := generateSource(source, nil); err == nil {
 			t.Fatalf("unsupported map assertion accepted: %s", tag)
 		}
 	}
 	for _, field := range []string{
 		"map[float64]string", "map[float32]string", "map[Ratio]string", "map[string]chan int", "map[string]**int", "map[string][2]chan int", "map[string]*[]chan int",
 	} {
-		if _, err := generate([]byte("package fixture; type Ratio float64; type Input struct { Values "+field+" `velo:\"omitempty\"` }"), nil, "velo"); err == nil {
+		if _, err := generateSource([]byte("package fixture; type Ratio float64; type Input struct { Values "+field+" `velo:\"omitempty\"` }"), nil); err == nil {
 			t.Fatalf("unsupported map type accepted: %s", field)
 		}
 	}
 	for _, tag := range []string{"dive,min=1", "dive,omitzero"} {
-		if _, err := generate([]byte("package fixture; type Input struct { Values map[string]any `velo:\""+tag+"\"` }"), nil, "velo"); err == nil {
+		if _, err := generateSource([]byte("package fixture; type Input struct { Values map[string]any `velo:\""+tag+"\"` }"), nil); err == nil {
 			t.Fatalf("dynamic map value validation accepted: %s", tag)
 		}
 	}
@@ -72,7 +72,7 @@ func TestMapStorageAndNestedGeneration(t *testing.T) {
 		"package fixture; type Input struct { Values map[int]map[string][]string `velo:\"dive,dive,keys,required,endkeys,dive,required\"` }",
 		"package fixture; type Input struct { Values map[string]any `velo:\"dive,keys,required,endkeys\"` }",
 	} {
-		if _, err := generate([]byte(source), nil, "velo"); err != nil {
+		if _, err := generateSource([]byte(source), nil); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -89,7 +89,7 @@ func TestMapPathChecks(t *testing.T) {
 			value = "[]string"
 		}
 		source := []byte("package fixture; type Input struct { Values map[string]" + value + " `velo:\"" + tag + "\"` }")
-		code, err := generate(source, nil, "velo")
+		code, err := generateSource(source, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -102,7 +102,7 @@ func TestMapPathChecks(t *testing.T) {
 // The sorted key loop names the key type, and generated code imports no model
 // package. A map that is not visited needs no key name.
 func TestMapImportedKeyType(t *testing.T) {
-	loader := func(path string) (map[string][]byte, error) {
+	loader := func(string) (map[string][]byte, error) {
 		return map[string][]byte{"shared.go": []byte("package shared\ntype Code string\n")}, nil
 	}
 	for _, tc := range []struct{ tag, want string }{

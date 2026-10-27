@@ -214,7 +214,7 @@ func (c change) write() error {
 		temp.Close()
 		return err
 	}
-	if err := temp.Chmod(0644); err != nil {
+	if err := temp.Chmod(0o644); err != nil {
 		temp.Close()
 		return err
 	}

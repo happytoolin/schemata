@@ -24,7 +24,7 @@ func TestEmbeddedGeneration(t *testing.T) {
 		"Copy string `json:\"copy\" velo:\"eqfield=Kind\"`\n" +
 		"Who string `json:\"who\" velo:\"required_without=By\"`\n" +
 		"}")
-	loader := func(path string) (map[string][]byte, error) {
+	loader := func(string) (map[string][]byte, error) {
 		return map[string][]byte{"stamp.go": []byte("package shared; type Stamp struct { At int `json:\"at\" velo:\"min=1\"` }")}, nil
 	}
 	code, err := Generate(Config{Sources: map[string][]byte{"models.go": src}, Types: []string{"Input"}, Runtime: "velo", Loader: loader})
@@ -49,7 +49,7 @@ func TestEmbeddedGeneration(t *testing.T) {
 
 func TestEmbeddedPointerSibling(t *testing.T) {
 	src := []byte("package sample; type A struct { X int `json:\"x\"` }; type Input struct { *A; Y int `json:\"y\" velo:\"gtfield=X\"` }")
-	code, err := generate(src, []string{"Input"}, "velo")
+	code, err := generateSource(src, []string{"Input"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,7 +77,7 @@ func TestEmbeddedGenerationErrors(t *testing.T) {
 		"type Tags []string; type Input struct { Tags `velo:\"-\"`; Name string `velo:\"required\"` }",
 		"type A struct { X string `json:\"a\"` }; type B struct { X string `json:\"b\"` }; type Input struct { A; B; X string `json:\"x\"`; Y string `velo:\"required_with=X\"` }",
 	} {
-		if _, err := generate([]byte("package sample\n"+src), []string{"Input"}, "velo"); err != nil {
+		if _, err := generateSource([]byte("package sample\n"+src), []string{"Input"}); err != nil {
 			t.Errorf("rejected supported embedded model %s: %v", src, err)
 		}
 	}

@@ -14,7 +14,7 @@ import (
 
 type generatedDecoder[T any] interface {
 	*T
-	DecodeJSON([]byte) error
+	DecodeJSON(data []byte) error
 }
 
 func compareDecodeJSON[T any, P generatedDecoder[T]](t *testing.T, body []byte) {

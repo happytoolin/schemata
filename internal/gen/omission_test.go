@@ -13,7 +13,7 @@ func TestOmissionRejectsUnsupportedAssertions(t *testing.T) {
 		"Value *Child `velo:\"omitzero\"`",
 	} {
 		source := []byte("package fixture;type Child struct{Name string};type Input struct{" + field + "}")
-		if _, err := generate(source, nil, "velo"); err == nil {
+		if _, err := generateSource(source, nil); err == nil {
 			t.Fatalf("unsupported omission assertion was skipped: %s", field)
 		}
 	}

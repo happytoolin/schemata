@@ -49,8 +49,8 @@ func FuzzTextChecks(f *testing.F) {
 		{Alphanum, regexp.MustCompile(`^[A-Za-z0-9]+$`)},
 		{AlphaUnicode, regexp.MustCompile(`^\p{L}+$`)},
 		{AlphanumUnicode, regexp.MustCompile(`^[\p{L}\p{N}]+$`)},
-		{ASCII, regexp.MustCompile("^[\x00-\x7f]*$")},
-		{PrintASCII, regexp.MustCompile("^[\x20-\x7e]*$")},
+		{ASCII, regexp.MustCompile(`^[\x00-\x7f]*$`)},
+		{PrintASCII, regexp.MustCompile(`^[\x20-\x7e]*$`)},
 		{Number, regexp.MustCompile(`^[0-9]+$`)},
 		{Numeric, regexp.MustCompile(`^[+-]?[0-9]+(\.[0-9]+)?$`)},
 	}

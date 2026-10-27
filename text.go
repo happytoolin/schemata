@@ -101,7 +101,7 @@ func Number(s string) bool {
 // It checks syntax without converting or limiting numeric magnitude.
 func Numeric(s string) bool {
 	i := 0
-	if len(s) > 0 && (s[0] == '+' || s[0] == '-') {
+	if s != "" && (s[0] == '+' || s[0] == '-') {
 		i++
 	}
 	wholeStart := i
@@ -207,7 +207,7 @@ func ASCIIAlnum(s string) bool {
 // Slug accepts lowercase ASCII letters and digits separated by single hyphens.
 // Empty input and leading, trailing, or repeated hyphens are rejected.
 func Slug(s string) bool {
-	if len(s) == 0 || s[0] == '-' || s[len(s)-1] == '-' {
+	if s == "" || s[0] == '-' || s[len(s)-1] == '-' {
 		return false
 	}
 	dash := false

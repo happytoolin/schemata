@@ -3,6 +3,7 @@ package rules
 import (
 	"fmt"
 	"math"
+	"strconv"
 	"testing"
 	"time"
 
@@ -200,7 +201,7 @@ func TestMapNamedKeys(t *testing.T) {
 	model := &MapNamedKeys{Wide: map[MapKey]MapWide{}, Ports: map[uint16]MapWide{}}
 	var want []velo.Issue
 	for i := range 9 {
-		model.Wide[MapKey(fmt.Sprint(i))] = MapWide{}
+		model.Wide[MapKey(strconv.Itoa(i))] = MapWide{}
 		want = append(want, velo.Issue{Path: fmt.Sprintf("/wide/%d/name", i), Rule: "required"})
 	}
 	for i := range 9 {

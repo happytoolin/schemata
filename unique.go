@@ -1,5 +1,7 @@
 package velo
 
+import "slices"
+
 import "maps"
 
 // Unique reports whether all elements differ, without modifying the slice.
@@ -7,10 +9,8 @@ import "maps"
 func Unique[T comparable](values []T) bool {
 	if len(values) <= 32 {
 		for i, x := range values {
-			for _, y := range values[:i] {
-				if x == y {
-					return false
-				}
+			if slices.Contains(values[:i], x) {
+				return false
 			}
 		}
 		return true

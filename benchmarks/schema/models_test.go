@@ -45,7 +45,7 @@ func compileSchemaModels(tb testing.TB) []schemaModel {
 // the same result and the same first issue.
 func modelResult(m schemamodels.Model, instance []byte) (bool, error) {
 	if err := m.DecodeJSON(fmt.Appendf(nil, `{"v":%s}`, instance)); err != nil {
-		return false, nil
+		return false, nil //nolint:nilerr // The model rejects the instance.
 	}
 	valid, first, all := m.IsValid(), m.Validate(), m.ValidateAll()
 	if valid != (first == nil) || valid != (len(all) == 0) || first != nil && first.Error() != all[0].Error() {
@@ -80,7 +80,7 @@ func TestSchemaModels(t *testing.T) {
 			}
 			compared++
 			schema := m.schema.IsValid(data)
-			if model == test.Valid && model == schema {
+			if model == test.Valid && test.Valid == schema {
 				continue
 			}
 			if _, ok := modelDifferences[key]; ok {

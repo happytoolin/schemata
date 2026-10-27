@@ -1,6 +1,7 @@
 package requests
 
 import (
+	"bytes"
 	json "encoding/json/v2"
 	"fmt"
 	"math"
@@ -47,7 +48,7 @@ func TestGeneratedCurrent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(got) != string(want) {
+	if !bytes.Equal(got, want) {
 		t.Fatal("generated file is stale; run go generate ./...")
 	}
 }

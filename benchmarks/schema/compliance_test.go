@@ -182,7 +182,7 @@ var complianceLibraries = []complianceLibrary{
 const complianceBase = "https://velo.invalid/schema.json"
 
 func compileVeloRun(schema []byte, r complianceRun) (validator, error) {
-	o := jsonschema.CompileOptions{DefaultDialect: r.draft.uri, Loader: r.docs.load, PreviewV1: r.draft.name == "v1"}
+	o := jsonschema.CompileOptions{DefaultDialect: r.draft.uri, Loader: r.docs.raw, PreviewV1: r.draft.name == "v1"}
 	switch r.kind {
 	case "optional":
 		o.AssertContent = true
@@ -237,7 +237,7 @@ func compileKaptinlinRun(schema []byte, r complianceRun) (validator, error) {
 	dialects := map[string]kaptinlin.Dialect{"2020-12": kaptinlin.Draft202012, "2019-09": kaptinlin.Draft201909, "7": kaptinlin.Draft7, "6": kaptinlin.Draft6, "4": kaptinlin.Draft4}
 	load := func(uri string) (io.ReadCloser, error) {
 		uri, _, _ = strings.Cut(uri, "#")
-		raw, err := r.docs.load(uri)
+		raw, err := r.docs.raw(uri)
 		if err != nil {
 			return nil, err
 		}
@@ -267,7 +267,7 @@ func compileGoogleRun(schema []byte, r complianceRun) (validator, error) {
 	load := func(uri *url.URL) (*google.Schema, error) {
 		u := *uri
 		u.Fragment = ""
-		raw, err := r.docs.load(u.String())
+		raw, err := r.docs.raw(u.String())
 		if err != nil {
 			return nil, err
 		}
@@ -304,7 +304,7 @@ func compileXeipuuvRun(schema []byte, r complianceRun) (validator, error) {
 	}, nil
 }
 
-func compileQriRun(schema []byte, r complianceRun) (validator, error) {
+func compileQriRun(schema []byte, _ complianceRun) (validator, error) {
 	qri.ResetSchemaRegistry()
 	s := new(qri.Schema)
 	if err := stdjson.Unmarshal(schema, s); err != nil {
@@ -399,7 +399,8 @@ func readGroups(file string) ([]complianceGroup, error) {
 		return nil, err
 	}
 	var groups []complianceGroup
-	return groups, json.Unmarshal(raw, &groups)
+	err = json.Unmarshal(raw, &groups)
+	return groups, err
 }
 
 // complianceJob is the work of one worker process: one library, draft, and
@@ -442,7 +443,9 @@ func TestComplianceWorker(t *testing.T) {
 		}
 		for j := start; j < len(groups); j++ {
 			fmt.Fprintf(out, "RESULT %d %d =%s\n", i, j, runGroupStable(lib, run, groups[j]))
-			out.Flush()
+			if err := out.Flush(); err != nil {
+				t.Fatal(err)
+			}
 		}
 	}
 }
@@ -462,15 +465,23 @@ func runGroupStable(lib complianceLibrary, run complianceRun, g complianceGroup)
 }
 
 // runGroup compiles the schema of g and validates each test instance.
-func runGroup(lib complianceLibrary, run complianceRun, g complianceGroup) (outcomes string) {
+func runGroup(lib complianceLibrary, run complianceRun, g complianceGroup) string {
 	result := bytes.Repeat([]byte{crashed}, len(g.Tests))
+	setOutcomes(lib, run, g, result)
+	return string(result)
+}
+
+// setOutcomes sets result[i] to the outcome of test i of g. A panic stops it
+// and leaves the outcome of each remaining test as crashed.
+func setOutcomes(lib complianceLibrary, run complianceRun, g complianceGroup, result []byte) {
 	defer func() {
-		recover()
-		outcomes = string(result)
+		_ = recover()
 	}()
 	valid, err := lib.compile(g.Schema, run)
 	if err != nil {
-		result = bytes.Repeat([]byte{rejected}, len(g.Tests))
+		for i := range result {
+			result[i] = rejected
+		}
 		return
 	}
 	for i, test := range g.Tests {
@@ -484,7 +495,6 @@ func runGroup(lib complianceLibrary, run complianceRun, g complianceGroup) (outc
 			result[i] = failed
 		}
 	}
-	return string(result)
 }
 
 // complianceCount counts the outcomes of some tests.
@@ -696,7 +706,7 @@ func runJob(job complianceJob) (complianceResult, error) {
 // It returns the position of the last result, or -1, -1 for none, and the
 // reason when the worker stops early. It stops the worker when one group takes
 // longer than groupTimeout.
-func runWorker(job complianceJob, i, j int, report func(file, group int, outcomes string)) ([2]int, string, error) {
+func runWorker(job complianceJob, i, j int, report func(file, group int, outcomes string)) (last [2]int, reason string, err error) {
 	job.File, job.Group = i, j
 	spec, err := json.Marshal(job)
 	if err != nil {
@@ -722,7 +732,7 @@ func runWorker(job complianceJob, i, j int, report func(file, group int, outcome
 			lines <- scanner.Text()
 		}
 	}()
-	last := [2]int{-1, -1}
+	last = [2]int{-1, -1}
 	timer := time.NewTimer(groupTimeout)
 	defer timer.Stop()
 	for {
@@ -745,10 +755,11 @@ func runWorker(job complianceJob, i, j int, report func(file, group int, outcome
 			last = [2]int{fi, gi}
 			timer.Reset(groupTimeout)
 		case <-timer.C:
-			cmd.Process.Kill()
+			// The worker is stuck, so its exit status does not matter.
+			_ = cmd.Process.Kill()
 			for range lines {
 			}
-			cmd.Wait()
+			_ = cmd.Wait()
 			return last, fmt.Sprintf("no result in %v", groupTimeout), nil
 		}
 	}

@@ -15,7 +15,7 @@ func TestUnexportedFields(t *testing.T) {
 		"skipped child\n" +
 		"ignored int `velo:\"-\"`\n" +
 		"}")
-	code, err := generate(src, []string{"Input"}, "velo")
+	code, err := generateSource(src, []string{"Input"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,7 +33,7 @@ func TestUnexportedFields(t *testing.T) {
 }
 
 func TestUnexportedFieldErrors(t *testing.T) {
-	loader := func(path string) (map[string][]byte, error) {
+	loader := func(string) (map[string][]byte, error) {
 		return map[string][]byte{"a.go": []byte("package shared; type Child struct { n int `velo:\"min=1\"` }")}, nil
 	}
 	for _, tc := range []struct{ name, src, want string }{

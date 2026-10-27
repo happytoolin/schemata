@@ -185,7 +185,7 @@ func TestSchemaPathsOrderAndLimits(t *testing.T) {
 	}
 	// Error paths survive changes to either input buffer and later calls.
 	clear(body)
-	s.Validate([]byte(`{}`))
+	_ = s.Validate([]byte(`{}`))
 	if !slices.Equal(got, want) {
 		t.Fatal("issues retained input")
 	}

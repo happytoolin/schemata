@@ -58,6 +58,7 @@ import (
 	"regexp"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -143,7 +144,7 @@ func main() {
 	// A test that fails without a change would kill every mutant.
 	for _, r := range runs {
 		if output, err := goTest(r, "", *run, *skip, *timeout); err != nil {
-			fatal(fmt.Errorf("the tests of %s fail without a change: %v\n%s", filepath.Join(r.dir, r.pattern), err, output))
+			fatal(fmt.Errorf("the tests of %s fail without a change: %w\n%s", filepath.Join(r.dir, r.pattern), err, output))
 		}
 	}
 	fmt.Fprintf(os.Stderr, "%d mutants in %s\n", len(mutants), dir)
@@ -158,7 +159,7 @@ func main() {
 		wg.Go(func() {
 			for i := range next {
 				m := &mutants[i]
-				m.Status, m.Test = test(m, sources[m.File], filepath.Join(work, fmt.Sprint(w)), runs, *run, *skip, *timeout)
+				m.Status, m.Test = test(m, sources[m.File], filepath.Join(work, strconv.Itoa(w)), runs, *run, *skip, *timeout)
 				mu.Lock()
 				done++
 				if m.Status == "lived" {

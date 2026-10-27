@@ -11,11 +11,11 @@ import (
 
 func TestGenerate(t *testing.T) {
 	src := []byte("package sample\ntype Item struct { Name string `json:\"a~/b\" velo:\"required,min=1,max=32\"` }\ntype Input struct { Items []*Item `json:\"items\" velo:\"required,dive,required\"`; Empty []string `velo:\"dive\"` }")
-	a, err := generate(src, []string{"Input"}, "velo")
+	a, err := generateSource(src, []string{"Input"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := generate(src, []string{"Input"}, "velo")
+	b, err := generateSource(src, []string{"Input"})
 	if err != nil || !bytes.Equal(a, b) {
 		t.Fatal("generation is not deterministic", err)
 	}
@@ -37,7 +37,7 @@ func TestGeneratePointerIndexPairs(t *testing.T) {
 		"Interleaved []Nested `json:\"interleaved\" velo:\"dive\"`; " +
 		"Keys map[string][][]Item `json:\"keys\" velo:\"dive,dive,dive\"`; " +
 		"Deep [][][]string `json:\"deep\" velo:\"dive,dive,dive,required\"` }")
-	code, err := generate(src, []string{"Input"}, "velo")
+	code, err := generateSource(src, []string{"Input"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -61,7 +61,7 @@ func TestGeneratePointerIndexPairs(t *testing.T) {
 
 func TestCheckASCIIOnlyLength(t *testing.T) {
 	src := []byte("package sample; type Input struct { ASCII string `velo:\"max=4,slug\"`; Unicode string `velo:\"max=4,alphaunicode\"` }")
-	code, err := generate(src, []string{"Input"}, "velo")
+	code, err := generateSource(src, []string{"Input"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -102,18 +102,18 @@ func TestRejectUnsupported(t *testing.T) {
 	}
 	requireRejected(t, cases...)
 	for _, names := range [][]string{{""}, {"Missing"}, {"Input", "Input"}} {
-		if _, err := generate([]byte("package sample;type Input struct{}"), names, "velo"); err == nil {
+		if _, err := generateSource([]byte("package sample;type Input struct{}"), names); err == nil {
 			t.Fatal("accepted invalid selected types")
 		}
 	}
-	if _, err := generate([]byte("package sample;type Input struct{ Data map[string]int `velo:\"-\"` }"), []string{"Input"}, "velo"); err != nil {
+	if _, err := generateSource([]byte("package sample;type Input struct{ Data map[string]int `velo:\"-\"` }"), []string{"Input"}); err != nil {
 		t.Fatal("explicit skip failed", err)
 	}
 }
 
 func TestGeneratedDecodeSelection(t *testing.T) {
 	src := []byte("package sample; type Input struct { Name string `json:\"name\" velo:\"required\"`; Age int `json:\"age\"` }")
-	code, err := generate(src, []string{"Input"}, "velo")
+	code, err := generateSource(src, []string{"Input"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -121,7 +121,7 @@ func TestGeneratedDecodeSelection(t *testing.T) {
 		t.Fatal("missing fast and strict fallback decoders")
 	}
 	withOption := []byte("package sample; type Input struct { Age int `json:\"age,string\" velo:\"min=0\"` }")
-	code, err = generate(withOption, []string{"Input"}, "velo")
+	code, err = generateSource(withOption, []string{"Input"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -136,7 +136,7 @@ func TestGeneratedDecodeSelection(t *testing.T) {
 		"func (Input) UnmarshalText([]byte) error { return nil }",
 	} {
 		methods := []byte("package sample; type Input struct { Name string `json:\"name\" velo:\"required\"` }; " + src)
-		code, err = generate(methods, []string{"Input"}, "velo")
+		code, err = generateSource(methods, []string{"Input"})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -145,7 +145,7 @@ func TestGeneratedDecodeSelection(t *testing.T) {
 		}
 	}
 	embedded := []byte("package sample; type Base struct{}; func (*Base) UnmarshalJSON([]byte) error { return nil }; type Input struct { Base `velo:\"-\"`; Name string `json:\"name\" velo:\"required\"` }")
-	code, err = generate(embedded, []string{"Input"}, "velo")
+	code, err = generateSource(embedded, []string{"Input"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -160,7 +160,7 @@ func TestGenerateFiles(t *testing.T) {
 		"address.go": []byte("package sample; type Address struct { City string `json:\"city\" velo:\"required\"` }"),
 		"service.go": []byte("package sample; type service struct { private map[string]any }; type Box[T any] struct { value T }"),
 	}
-	code, err := generateFiles(sources, nil, "velo")
+	code, err := generateFiles(sources, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -172,16 +172,16 @@ func TestGenerateFiles(t *testing.T) {
 	if strings.Contains(string(code), "*service") || strings.Contains(string(code), "*Box") {
 		t.Fatal("selected an unrelated struct")
 	}
-	if strings.Index(string(code), "*Address") > strings.Index(string(code), "*Signup") {
+	if bytes.Index(code, []byte("*Address")) > bytes.Index(code, []byte("*Signup")) {
 		t.Fatal("automatic selection is not sorted by type name")
 	}
 	for range 5 {
-		again, err := generateFiles(sources, nil, "velo")
+		again, err := generateFiles(sources, nil)
 		if err != nil || !bytes.Equal(code, again) {
 			t.Fatal("non-deterministic discovery", err)
 		}
 	}
-	selected, err := generateFiles(sources, []string{"Signup"}, "velo")
+	selected, err := generateFiles(sources, []string{"Signup"})
 	if err != nil || strings.Contains(string(selected), "func (v *Address)") || !strings.Contains(string(selected), "v.Address.City") {
 		t.Fatal("explicit selection did not retain cross-file nested validation", err)
 	}
@@ -199,13 +199,13 @@ func TestDiscoveryErrors(t *testing.T) {
 		{"malformed tag", "package sample; type Input struct { N int `velo:\"min=1` }", "package sample", "malformed velo tag"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			_, err := generateFiles(map[string][]byte{"a.go": []byte(tc.root), "b.go": []byte(tc.other)}, nil, "velo")
+			_, err := generateFiles(map[string][]byte{"a.go": []byte(tc.root), "b.go": []byte(tc.other)}, nil)
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("want %q, got %v", tc.want, err)
 			}
 		})
 	}
-	code, err := generate([]byte("package sample; type service struct { private map[string]any }"), nil, "velo")
+	code, err := generateSource([]byte("package sample; type service struct { private map[string]any }"), nil)
 	if err != nil || code != nil {
 		t.Fatalf("untagged package should produce no code: %s, %v", code, err)
 	}
@@ -233,7 +233,7 @@ func TestRejectExtraRuleMisuse(t *testing.T) {
 		`N int; Other int64 ` + "`velo:\"ltefield=N\"`",
 	} {
 		t.Run(field, func(t *testing.T) {
-			_, err := generate([]byte("package sample; type Input struct {"+field+"}"), nil, "velo")
+			_, err := generateSource([]byte("package sample; type Input struct {"+field+"}"), nil)
 			if err == nil {
 				t.Fatal("unsupported rule accepted")
 			}
@@ -250,17 +250,20 @@ func TestScalarPointerRules(t *testing.T) {
 		`N *string ` + "`velo:\"required=yes\"`",
 		`N *int; Other *int64 ` + "`velo:\"eqfield=N\"`",
 	} {
-		if _, err := generate([]byte("package sample; type Input struct {"+field+"}"), []string{"Input"}, "velo"); err == nil {
+		if _, err := generateSource([]byte("package sample; type Input struct {"+field+"}"), []string{"Input"}); err == nil {
 			t.Fatal("accepted unsupported pointer rule", field)
 		}
 	}
 }
 
-func generate(src []byte, names []string, runtimeImport string) ([]byte, error) {
-	return generateFiles(map[string][]byte{"models.go": src}, names, runtimeImport)
+// generateSource generates the code of names in one source file.
+func generateSource(src []byte, names []string) ([]byte, error) {
+	return generateFiles(map[string][]byte{"models.go": src}, names)
 }
-func generateFiles(sources map[string][]byte, names []string, runtimeImport string) ([]byte, error) {
-	return Generate(Config{Sources: sources, Types: names, Runtime: runtimeImport})
+
+// generateFiles generates the code of names in sources.
+func generateFiles(sources map[string][]byte, names []string) ([]byte, error) {
+	return Generate(Config{Sources: sources, Types: names, Runtime: "velo"})
 }
 
 func TestFieldTypes(t *testing.T) {
@@ -288,7 +291,7 @@ func TestFieldTypes(t *testing.T) {
 		"type Grid [3]Level; type Level uint8; type Input struct { N Grid `velo:\"required,dive,max=9\"` }",
 		"type Key string; type Input struct { K map[Key]int `velo:\"dive,keys,min=1,endkeys\"`; U map[uint8]int `velo:\"dive,keys,max=9,endkeys\"`; L map[uint64][]int `velo:\"dive\"` }",
 	} {
-		code, err := generate([]byte("package sample\n"+src), []string{"Input"}, "velo")
+		code, err := generateSource([]byte("package sample\n"+src), []string{"Input"})
 		if err != nil {
 			t.Errorf("rejected supported field type: %s: %v", src, err)
 		} else if _, err := parser.ParseFile(token.NewFileSet(), "generated.go", code, 0); err != nil {
@@ -361,7 +364,7 @@ func TestZeroLengthBounds(t *testing.T) {
 		"Always []int `velo:\"min=0,gte=0\"`\n" +
 		"Short []int `velo:\"lte=0\"`\n" +
 		"}")
-	code, err := generate(src, []string{"Input"}, "velo")
+	code, err := generateSource(src, []string{"Input"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -390,7 +393,7 @@ func TestStringLengthGuard(t *testing.T) {
 // checks that the generated code contains each fragment.
 func requireGenerated(t *testing.T, src []byte, fragments ...string) string {
 	t.Helper()
-	code, err := generate(src, []string{"Input"}, "velo")
+	code, err := generateSource(src, []string{"Input"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -414,7 +417,7 @@ func requireRejected(t *testing.T, sources ...string) {
 			t.Errorf("invalid test source %s: %v", src, err)
 			continue
 		}
-		if _, err := generate([]byte("package sample\n"+src), []string{"Input"}, "velo"); err == nil {
+		if _, err := generateSource([]byte("package sample\n"+src), []string{"Input"}); err == nil {
 			t.Errorf("accepted %s", src)
 		}
 	}

@@ -21,13 +21,13 @@ import (
 
 // literalKeys returns the keys of each composite literal that a package-level
 // variable holds, and the values of string-to-string literals.
-func literalKeys(t *testing.T, path string) (map[string][]string, map[string]map[string]string) {
+func literalKeys(t *testing.T, path string) (keys map[string][]string, values map[string]map[string]string) {
 	t.Helper()
 	file, err := parser.ParseFile(token.NewFileSet(), path, nil, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
-	keys, values := map[string][]string{}, map[string]map[string]string{}
+	keys, values = map[string][]string{}, map[string]map[string]string{}
 	for _, decl := range file.Decls {
 		gen, ok := decl.(*ast.GenDecl)
 		if !ok {
@@ -95,21 +95,21 @@ func TestCodeTablesMatchUpstream(t *testing.T) {
 		maps.Copy(upstreamValues, values)
 	}
 	local, localValues := literalKeys(t, filepath.Join("..", "..", "codes_tables.go"))
-	for velo, peer := range map[string]string{
+	for table, peer := range map[string]string{
 		"countryAlpha2": "iso3166_1_alpha2", "euCountryAlpha2": "iso3166_1_alpha2_eu",
 		"countryAlpha3": "iso3166_1_alpha3", "euCountryAlpha3": "iso3166_1_alpha3_eu",
 		"countryNumbers": "iso3166_1_alpha_numeric", "euCountryNumbers": "iso3166_1_alpha_numeric_eu",
 		"subdivisions": "iso3166_2", "currencies": "iso4217", "currencyNumbers": "iso4217_numeric",
 		"postcodePatterns": "postCodePatternDict",
 	} {
-		got := local[velo]
-		if velo == "subdivisions" {
+		got := local[table]
+		if table == "subdivisions" {
 			got = slices.Concat(local["subdivisions4"], local["subdivisions5"], local["subdivisions6"])
 		}
 		want := slices.Clone(upstream[peer])
 		slices.Sort(want)
 		if len(want) == 0 || !slices.Equal(slices.Sorted(slices.Values(got)), want) {
-			t.Errorf("%s differs from go-playground %s: %d and %d codes", velo, peer, len(got), len(want))
+			t.Errorf("%s differs from go-playground %s: %d and %d codes", table, peer, len(got), len(want))
 		}
 	}
 	if !maps.Equal(localValues["postcodePatterns"], upstreamValues["postCodePatternDict"]) {

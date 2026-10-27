@@ -81,7 +81,7 @@ func CurrencyNumericUint(n uint64) bool { return n < 1000 && numberCode(currency
 // or UTC. Empty text and Local in any letter case fail. The result depends on
 // the time zone database of the system, and each call can read it.
 func TimeZone(s string) bool {
-	if s == "" || strings.ToLower(s) == "local" {
+	if s == "" || strings.EqualFold(s, "local") {
 		return false
 	}
 	_, err := time.LoadLocation(s)

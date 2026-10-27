@@ -66,7 +66,7 @@ func (g *generator) callStructRules(expr string, path pointerPath) {
 	call := expr + "." + structMethod
 	prefix := `""`
 	if g.mode != modeIsValid {
-		prefix = g.pathExpression(path)
+		prefix = path.goExpr()
 	}
 	issues := fmt.Sprintf("veloStruct%d", g.serial)
 	g.serial++

@@ -23,7 +23,7 @@ func TestTypeTags(t *testing.T) {
 		"Level Level `velo:\"\"`\n" +
 		"Skipped Handle `velo:\"-\"`\n" +
 		"}"
-	code, err := generate([]byte(src), []string{"Input"}, "velo")
+	code, err := generateSource([]byte(src), []string{"Input"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +78,7 @@ func TestTypeTagErrors(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			src := "package sample\n" + tc.decls + "type Input struct { " + tc.fields + " }"
-			_, err := generate([]byte(src), []string{"Input"}, "velo")
+			_, err := generateSource([]byte(src), []string{"Input"})
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("want %q, got %v", tc.want, err)
 			}
@@ -89,7 +89,7 @@ func TestTypeTagErrors(t *testing.T) {
 // TestTypeTagImported checks that a type from another package keeps the
 // rules of its VeloTag method.
 func TestTypeTagImported(t *testing.T) {
-	loader := func(path string) (map[string][]byte, error) {
+	loader := func(string) (map[string][]byte, error) {
 		return map[string][]byte{"a.go": []byte("package shared\ntype Code string\nfunc (Code) VeloTag() string { return \"alpha\" }")}, nil
 	}
 	src := "package sample\nimport \"example.com/shared\"\ntype Input struct { C shared.Code `velo:\"required\"` }"

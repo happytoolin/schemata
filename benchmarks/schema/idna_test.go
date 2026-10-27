@@ -85,7 +85,8 @@ func TestIDNACorpus(t *testing.T) {
 		for _, c := range cases {
 			if got := checkString(t, s, c.input); got != c.results[format] {
 				t.Errorf("%s %+q: %v; Python idna %v", format, c.input, got, c.results[format])
-				if failed++; failed == 20 {
+				failed++
+				if failed == 20 {
 					t.Fatal("too many differences")
 				}
 			}

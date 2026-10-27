@@ -58,11 +58,9 @@ func (f fixture[T]) engines(tb testing.TB) ([]engine[T], reflectPlan[T]) {
 		{"CachedReflect", p.IsValid, p.Validate, p.ValidateAll}}, p
 }
 
-func (f fixture[T]) samples(tb testing.TB, state string) ([16]T, [16][]byte) {
+func (f fixture[T]) samples(tb testing.TB, state string) (values [16]T, bodies [16][]byte) {
 	tb.Helper()
 	_, p := f.engines(tb)
-	var values [16]T
-	var bodies [16][]byte
 	for i := range values {
 		values[i] = f.valid
 		if state == "invalid" || state == "mixed" && i%4 == 0 {
@@ -143,7 +141,7 @@ func schemaSource(t reflect.Type) ([]byte, error) {
 	return json.Marshal(node, json.Deterministic(true))
 }
 
-func (f fixture[T]) schema(tb testing.TB) (*jsonschema.Schema, []byte) {
+func (fixture[T]) schema(tb testing.TB) (schema *jsonschema.Schema, src []byte) {
 	tb.Helper()
 	src, err := schemaSource(reflect.TypeFor[T]())
 	if err != nil {
