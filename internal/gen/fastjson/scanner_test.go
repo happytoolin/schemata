@@ -1,6 +1,9 @@
 package fastjson
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestNumber(t *testing.T) {
 	for src, want := range map[string]string{
@@ -38,17 +41,17 @@ func TestString(t *testing.T) {
 
 func TestObject(t *testing.T) {
 	p := veloJSONScanner{src: " { \"a\" : 1 ,\n\"b\":null, \"c\": true}\t"}
-	if !p.take('{') || !p.field("a") {
+	if more, ok := p.open('{', '}'); !more || !ok || !p.field("a") {
 		t.Fatal("field a")
 	}
 	// Generated code calls null before each value, which skips the space.
 	if p.null() {
 		t.Fatal("null a")
 	}
-	if n, ok := p.number(); !ok || n != "1" || p.separator() != ',' {
+	if n, ok := p.number(); !ok || n != "1" || !next(&p, '}') {
 		t.Fatal("value of a")
 	}
-	if name, ok := p.name(); !ok || name != "b" || !p.null() || p.separator() != ',' {
+	if name, ok := p.name(); !ok || name != "b" || !p.null() || !next(&p, '}') {
 		t.Fatal("member b")
 	}
 	if !p.field("c") {
@@ -57,7 +60,7 @@ func TestObject(t *testing.T) {
 	if p.null() {
 		t.Fatal("null c")
 	}
-	if v, ok := p.boolean(); !ok || !v || p.separator() != '}' || !p.end() {
+	if v, ok := p.boolean(); !ok || !v || next(&p, '}') || !p.end() {
 		t.Fatal("member c")
 	}
 	for _, src := range []string{`{"ab":1}`, `{"a" 1}`, `{a:1}`} {
@@ -69,5 +72,66 @@ func TestObject(t *testing.T) {
 	p = veloJSONScanner{src: "fals"}
 	if _, ok := p.boolean(); ok {
 		t.Error("boolean(fals)")
+	}
+}
+
+// next reports whether another member or element follows, and fails the
+// test if neither a comma nor end follows.
+func next(p *veloJSONScanner, end byte) bool {
+	more, ok := p.next(end)
+	if !ok {
+		panic("no separator at " + p.src[p.pos:])
+	}
+	return more
+}
+
+func TestArray(t *testing.T) {
+	for src, want := range map[string]int{"[]": 0, " [ ] ": 0, "[1]": 1, "[ 1 , 2 ]": 2, "[1,2,3]": 3} {
+		p := veloJSONScanner{src: src}
+		more, ok := p.open('[', ']')
+		n := 0
+		// Generated code calls null before each value, which skips the space.
+		for ok && more && !p.null() {
+			if _, ok = p.number(); !ok {
+				break
+			}
+			n++
+			more, ok = p.next(']')
+		}
+		if !ok || n != want || !p.end() {
+			t.Errorf("%q: %d elements, %t", src, n, ok)
+		}
+	}
+	for _, src := range []string{"[1,]", "[,1]", "[1 2]", "[1}", "{1]", "[1"} {
+		p := veloJSONScanner{src: src}
+		more, ok := p.open('[', ']')
+		for ok && more {
+			p.space()
+			if _, ok = p.number(); ok {
+				more, ok = p.next(']')
+			}
+		}
+		if ok && p.end() {
+			t.Errorf("%q accepted", src)
+		}
+	}
+}
+
+func TestHelpers(t *testing.T) {
+	var p *[2]int
+	veloJSONNew(&p)
+	if p == nil || *p != [2]int{} {
+		t.Fatal("veloJSONNew", p)
+	}
+	var s []string
+	veloJSONEmpty(&s)
+	if s == nil || len(s) != 0 {
+		t.Fatal("veloJSONEmpty", s)
+	}
+	for i := range 5 {
+		*veloJSONAppend(&s) = string(rune('a' + i))
+	}
+	if strings.Join(s, "") != "abcde" {
+		t.Fatal("veloJSONAppend", s)
 	}
 }

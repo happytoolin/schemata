@@ -113,14 +113,12 @@ func (v *Address) DecodeJSON(body []byte) error {
 
 func veloJSONDecodeAddress(body []byte, dst *Address) bool {
 	p := veloJSONScanner{src: string(body)}
-	if !p.take('{') {
+	more, ok := p.open('{', '}')
+	if !ok {
 		return false
 	}
-	if p.take('}') {
-		return p.end()
-	}
 	var seen uint64
-	for {
+	for more {
 		name, ok := p.name()
 		if !ok {
 			return false
@@ -165,15 +163,11 @@ func veloJSONDecodeAddress(body []byte, dst *Address) bool {
 		default:
 			return false
 		}
-		switch p.separator() {
-		case ',':
-			continue
-		case '}':
-			return p.end()
-		default:
+		if more, ok = p.next('}'); !ok {
 			return false
 		}
 	}
+	return p.end()
 }
 
 type veloJSONScanner struct {
@@ -251,17 +245,30 @@ func (p *veloJSONScanner) field(name string) bool {
 	return p.take(':')
 }
 
-func (p *veloJSONScanner) separator() byte {
+// open reads the start of an object or array, which ends with end. more
+// reports whether a member or element follows.
+func (p *veloJSONScanner) open(start, end byte) (more, ok bool) {
+	if !p.take(start) {
+		return false, false
+	}
+	return !p.take(end), true
+}
+
+// next reads the comma after a member or element, or the end of its object
+// or array. more reports whether another member or element follows.
+func (p *veloJSONScanner) next(end byte) (more, ok bool) {
 	p.space()
-	if p.pos >= len(p.src) {
-		return 0
+	if p.pos < len(p.src) {
+		switch p.src[p.pos] {
+		case ',':
+			p.pos++
+			return true, true
+		case end:
+			p.pos++
+			return false, true
+		}
 	}
-	c := p.src[p.pos]
-	if c != ',' && c != '}' {
-		return 0
-	}
-	p.pos++
-	return c
+	return false, false
 }
 
 func (p *veloJSONScanner) null() bool {
@@ -330,4 +337,22 @@ func (p *veloJSONScanner) number() (string, bool) {
 		}
 	}
 	return p.src[start:p.pos], true
+}
+
+// veloJSONNew sets *p to a new zero value.
+func veloJSONNew[T any](p **T) {
+	*p = new(T)
+}
+
+// veloJSONEmpty sets *s to an empty slice. encoding/json/v2 decodes [] to an
+// empty slice, not to nil.
+func veloJSONEmpty[T any](s *[]T) {
+	*s = []T{}
+}
+
+// veloJSONAppend appends a zero element to *s and returns its address.
+func veloJSONAppend[T any](s *[]T) *T {
+	var zero T
+	*s = append(*s, zero)
+	return &(*s)[len(*s)-1]
 }
