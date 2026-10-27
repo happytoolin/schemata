@@ -25,7 +25,7 @@ type Validator interface {
 }
 ```
 
-`DecodeJSON` replaces the model on success and leaves it unchanged on error. It does not run validation rules. For small, flat models, generated code uses a fast path for ordinary JSON field names and scalar values. Other inputs use `encoding/json/v2` with `RejectUnknownMembers(true)`. A model with an `UnmarshalJSON`, `UnmarshalJSONFrom`, or `UnmarshalText` method, or with an embedded field, always uses `encoding/json/v2`, because that decoder calls these methods. The fast path copies up to 1 KiB of input so decoded strings do not depend on the caller's buffer. A stored string can keep that copy alive. Call `Validate` or `ValidateAll` after decoding.
+`DecodeJSON` replaces the model on success and leaves it unchanged on error. It does not run validation rules. For small models, generated code uses a fast path for ordinary JSON field names, scalar values, nested structs, pointers to structs, and slices of scalars or structs. Other inputs use `encoding/json/v2` with `RejectUnknownMembers(true)`. A model with an `UnmarshalJSON`, `UnmarshalJSONFrom`, or `UnmarshalText` method, or with an embedded field, always uses `encoding/json/v2`, because that decoder calls these methods. The fast path copies up to 1 KiB of input so decoded strings do not depend on the caller's buffer. A stored string can keep that copy alive. Call `Validate` or `ValidateAll` after decoding.
 
 ## Compiled schemas
 
