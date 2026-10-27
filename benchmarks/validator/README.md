@@ -20,7 +20,7 @@ Both libraries use the same tagged [models](../../examples/rules/models.go) and 
 
 See the [speed comparison](../../docs/benchmarks/speed.md) for results and limits. Root `go test ./...` does not enter this nested module; run its checks explicitly.
 
-`TestExternalInputs` compares each shared rule with go-playground/validator for about 15,000 string literals from the tests of validator.js, Apache Commons Validator, the Go standard library, govalidator, and Python validators. `cmd/external-inputs` writes them. See [testdata/external](testdata/external/README.md).
+`TestExternalInputs` compares each shared rule with go-playground/validator for about 20,000 string literals from the tests of eleven libraries: validator.js, Joi, Zod, Apache Commons Validator, Hibernate Validator, the Go standard library, govalidator, Python validators, Pydantic, python-email-validator, and the Rust validator crate. `cmd/external-inputs` writes them. See [testdata/external](testdata/external/README.md).
 
 ## Pinned upstream cases and rule matrix
 
