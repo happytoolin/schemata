@@ -13,8 +13,8 @@ import (
 	"unicode"
 )
 
-// ecmaBinaryNames are the canonical names of table 68 of ECMA-262 2025.
-var ecmaBinaryNames = []string{
+// binaryNames are the canonical names of table 68 of ECMA-262 2025.
+var binaryNames = []string{
 	"ASCII", "ASCII_Hex_Digit", "Alphabetic", "Any", "Assigned", "Bidi_Control", "Bidi_Mirrored",
 	"Case_Ignorable", "Cased", "Changes_When_Casefolded", "Changes_When_Casemapped",
 	"Changes_When_Lowercased", "Changes_When_NFKC_Casefolded", "Changes_When_Titlecased",
@@ -28,13 +28,13 @@ var ecmaBinaryNames = []string{
 	"Variation_Selector", "White_Space", "XID_Continue", "XID_Start",
 }
 
-// ecmaScalars is every code point except the surrogates, which no valid
+// scalars is every code point except the surrogates, which no valid
 // string holds.
-var ecmaScalars = ecmaSet{{0, 0xd7ff}, {0xe000, unicode.MaxRune}}
+var scalars = runeSet{{0, 0xd7ff}, {0xe000, unicode.MaxRune}}
 
 // translatedSet returns the code points of a valid string that the
 // translation of a one-code-point pattern matches.
-func translatedSet(pattern string) (ecmaSet, error) {
+func translatedSet(pattern string) (runeSet, error) {
 	re, err := Compile(pattern)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %v", pattern, err)
@@ -47,61 +47,61 @@ func translatedSet(pattern string) (ecmaSet, error) {
 		return nil, fmt.Errorf("%s: %v", pattern, err)
 	}
 	tree = tree.Simplify()
-	var set ecmaSet
+	var set runeSet
 	switch tree.Op {
 	case syntax.OpCharClass:
 		for i := 0; i+1 < len(tree.Rune); i += 2 {
-			set = append(set, ecmaRange{tree.Rune[i], tree.Rune[i+1]})
+			set = append(set, runeRange{tree.Rune[i], tree.Rune[i+1]})
 		}
 	case syntax.OpLiteral:
 		if len(tree.Rune) != 1 {
 			return nil, fmt.Errorf("%s: translation %s is not one code point", pattern, re.re)
 		}
 		c := tree.Rune[0]
-		set = append(set, ecmaRange{c, c})
+		set = append(set, runeRange{c, c})
 		for f := unicode.SimpleFold(c); tree.Flags&syntax.FoldCase != 0 && f != c; f = unicode.SimpleFold(f) {
-			set = append(set, ecmaRange{f, f})
+			set = append(set, runeRange{f, f})
 		}
 	case syntax.OpAnyChar:
-		set = ecmaSet{{0, unicode.MaxRune}}
+		set = runeSet{{0, unicode.MaxRune}}
 	case syntax.OpNoMatch:
 	default:
 		return nil, fmt.Errorf("%s: translation %s is not one class", pattern, re.re)
 	}
-	set = ecmaIntersect(set.normalize(), ecmaScalars)
+	set = intersect(set.normalize(), scalars)
 	// The backtracking program must read the same set.
 	prog, err := compileECMAProgram(pattern)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %v", pattern, err)
 	}
-	if len(prog.sets) != 1 || !slices.Equal(ecmaIntersect(prog.sets[0].ranges(), ecmaScalars), set) {
+	if len(prog.sets) != 1 || !slices.Equal(intersect(prog.sets[0].ranges(), scalars), set) {
 		return nil, fmt.Errorf("%s: the program set is not the translated set", pattern)
 	}
 	return set, nil
 }
 
 // ranges returns the code points of s.
-func (s *ecmaCharSet) ranges() ecmaSet {
-	var set ecmaSet
+func (s *charSet) ranges() runeSet {
+	var set runeSet
 	for c := range rune(0x80) {
 		if s.has(c) {
-			set = append(set, ecmaRange{c, c})
+			set = append(set, runeRange{c, c})
 		}
 	}
 	return append(set, s.more...).normalize()
 }
 
-// ecmaSetCase is a pattern for one code point and a pattern for the other code
+// setCase is a pattern for one code point and a pattern for the other code
 // points, with the flags for Node, and the code points of the first pattern.
-type ecmaSetCase struct {
+type setCase struct {
 	Pattern, Complement, Flags string
 	Inside, Outside            [][2]rune
 }
 
 // newSetCase returns the case for a pattern and its complement. With fold,
 // Velo reads each pattern in a modifier group with i, and Node uses the i flag.
-func newSetCase(pattern, complement string, fold bool) (ecmaSetCase, error) {
-	c := ecmaSetCase{Pattern: pattern, Complement: complement, Flags: "u"}
+func newSetCase(pattern, complement string, fold bool) (setCase, error) {
+	c := setCase{Pattern: pattern, Complement: complement, Flags: "u"}
 	if fold {
 		pattern, complement, c.Flags = "(?i:"+pattern+")", "(?i:"+complement+")", "iu"
 	}
@@ -113,7 +113,7 @@ func newSetCase(pattern, complement string, fold bool) (ecmaSetCase, error) {
 	if err != nil {
 		return c, err
 	}
-	if !slices.Equal(outside, ecmaIntersect(inside.complement(), ecmaScalars)) {
+	if !slices.Equal(outside, intersect(inside.complement(), scalars)) {
 		return c, fmt.Errorf("%s and %s: the translations are not complements", pattern, complement)
 	}
 	for _, r := range inside {
@@ -136,9 +136,9 @@ func TestECMAPropertySetsNode(t *testing.T) {
 		t.Skip("node is not on PATH")
 	}
 	var names []string
-	for _, name := range ecmaBinaryNames {
-		if ecmaBinaryProperty(name) != name {
-			t.Errorf("ecmaBinaryProperty(%q) = %q", name, ecmaBinaryProperty(name))
+	for _, name := range binaryNames {
+		if binaryProperty(name) != name {
+			t.Errorf("binaryProperty(%q) = %q", name, binaryProperty(name))
 		}
 		names = append(names, name)
 	}
@@ -170,7 +170,7 @@ func TestECMAPropertySetsNode(t *testing.T) {
 	}
 	// The translations and the Node runs share the work among the CPUs.
 	workers := runtime.GOMAXPROCS(0)
-	cases := make([]ecmaSetCase, len(jobs))
+	cases := make([]setCase, len(jobs))
 	errs := make([]error, len(jobs))
 	var wg sync.WaitGroup
 	for w := range workers {
@@ -215,7 +215,7 @@ func TestECMAPropertySetsNode(t *testing.T) {
 // pattern does not match in Node, then the first code point that the
 // complement does not match, or -1. It returns -2 for a pattern that Node
 // rejects.
-func nodeSetResults(node string, cases []ecmaSetCase) ([][2]rune, error) {
+func nodeSetResults(node string, cases []setCase) ([][2]rune, error) {
 	input, err := json.Marshal(cases)
 	if err != nil {
 		return nil, err
@@ -265,10 +265,10 @@ console.log(JSON.stringify(out));
 	return results, nil
 }
 
-// TestECMAOtherSpace checks that ecmaOtherSpace, the class body of \S, holds
-// exactly the code points that ecmaSpace does not.
+// TestECMAOtherSpace checks that otherSpace, the class body of \S, holds
+// exactly the code points that space does not.
 func TestECMAOtherSpace(t *testing.T) {
-	var sets []ecmaSet
+	var sets []runeSet
 	for _, pattern := range []string{`[\s]`, `[\S]`, `\S`} {
 		set, err := translatedSet(pattern)
 		if err != nil {
@@ -276,7 +276,7 @@ func TestECMAOtherSpace(t *testing.T) {
 		}
 		sets = append(sets, set)
 	}
-	if !slices.Equal(sets[1], ecmaIntersect(sets[0].complement(), ecmaScalars)) {
+	if !slices.Equal(sets[1], intersect(sets[0].complement(), scalars)) {
 		t.Errorf(`[\S] is not the complement of [\s]`)
 	}
 	if !slices.Equal(sets[1], sets[2]) {

@@ -11,16 +11,16 @@ import (
 	"unicode/utf8"
 )
 
-// ecmaCatastrophic takes exponential time on a run of a without a b.
-const ecmaCatastrophic = `^(?:a+)+(?=b)`
+// catastrophic takes exponential time on a run of a without a b.
+const catastrophic = `^(?:a+)+(?=b)`
 
 func TestECMAEngineLimit(t *testing.T) {
 	for _, tc := range []struct {
 		pattern, input   string
 		matched, limited bool
 	}{
-		{ecmaCatastrophic, strings.Repeat("a", 20) + "b", true, false},
-		{ecmaCatastrophic, strings.Repeat("a", 40) + "!", false, true},
+		{catastrophic, strings.Repeat("a", 20) + "b", true, false},
+		{catastrophic, strings.Repeat("a", 40) + "!", false, true},
 		// A pattern without nested choices takes linear time.
 		{`^(?:(?!ab).)*$`, strings.Repeat("a", 50000), true, false},
 		{`(?<=a)b`, strings.Repeat("a", 100000), false, false},
@@ -28,7 +28,7 @@ func TestECMAEngineLimit(t *testing.T) {
 		{`(?:){99999999999999999999}`, "", false, true},
 		{`(?:){5000}`, "", true, false},
 		// Each start position takes a step.
-		{`(?=b)`, strings.Repeat("a", 2*ecmaStepLimit), false, true},
+		{`(?=b)`, strings.Repeat("a", 2*stepLimit), false, true},
 	} {
 		re, err := Compile(tc.pattern)
 		if err != nil || re.prog == nil {
@@ -51,7 +51,7 @@ func TestECMAEngineDepth(t *testing.T) {
 		{strings.Repeat("(?:", depth) + "a" + strings.Repeat(")", depth), false},
 		{strings.Repeat("(", depth/10) + "a" + strings.Repeat(")?", depth/10), false},
 		// The backtrack state of 100,000 optional capture groups passes
-		// ecmaMemoryLimit.
+		// memoryLimit.
 		{strings.Repeat("(", depth) + "a" + strings.Repeat(")?", depth), true},
 		{strings.Repeat("(?=", depth) + "a" + strings.Repeat(")", depth), false},
 		{strings.Repeat("(?<=", depth) + "(a)" + strings.Repeat(")", depth) + `\1`, false},
@@ -66,8 +66,8 @@ func TestECMAEngineDepth(t *testing.T) {
 	}
 }
 
-// TestECMAEngineMemoryLimit checks that ecmaMemoryLimit stops a match without
-// a step limit, and that ecmaMachine.bytes counts the sizes of a 64-bit
+// TestECMAEngineMemoryLimit checks that memoryLimit stops a match without
+// a step limit, and that machine.bytes counts the sizes of a 64-bit
 // platform.
 func TestECMAEngineMemoryLimit(t *testing.T) {
 	re, err := Compile(`^(?:a|b)*(?=c)`)
@@ -84,12 +84,12 @@ func TestECMAEngineMemoryLimit(t *testing.T) {
 	}
 	if strconv.IntSize == 64 {
 		for _, size := range [][2]uintptr{
-			{reflect.TypeFor[ecmaChoice]().Size(), 40},
-			{reflect.TypeFor[ecmaUndo]().Size(), 16},
+			{reflect.TypeFor[choice]().Size(), 40},
+			{reflect.TypeFor[undoEntry]().Size(), 16},
 			{reflect.TypeFor[int]().Size(), 8},
 		} {
 			if size[0] != size[1] {
-				t.Errorf("a backtrack entry has %d bytes; ecmaMachine.bytes counts %d", size[0], size[1])
+				t.Errorf("a backtrack entry has %d bytes; machine.bytes counts %d", size[0], size[1])
 			}
 		}
 	}
@@ -126,7 +126,7 @@ func FuzzECMAEngine(f *testing.F) {
 	if err != nil {
 		f.Fatal(err)
 	}
-	var corpus ecmaRegexCorpus
+	var corpus regexCorpus
 	if err := json.Unmarshal(raw, &corpus, json.MatchCaseInsensitiveNames(true)); err != nil {
 		f.Fatal(err)
 	}

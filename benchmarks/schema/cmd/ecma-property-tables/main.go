@@ -99,14 +99,14 @@ func generate(dir string) ([]byte, error) {
 
 package ecmaregex
 
-// ecmaUnicodeVersion is the Unicode version of the property value names and
+// unicodeVersion is the Unicode version of the property value names and
 // code point tables. The code point tables hold %d bytes.
-const ecmaUnicodeVersion = %q
+const unicodeVersion = %q
 `, version, size, version)
-	writeSwitch(&b, "ecmaNonbinaryProperty", "returns the canonical name of a non-binary property name or alias of ECMA-262 table 67, or \"\".", nonbinary)
-	writeSwitch(&b, "ecmaBinaryProperty", "returns the canonical name of a binary property name or alias of ECMA-262 table 68, or \"\".", binary)
-	writeSwitch(&b, "ecmaGeneralCategory", "returns the short name of a General_Category value or alias, or \"\".", categories)
-	writeSwitch(&b, "ecmaScript", "returns the long name of a Script value or alias, or \"\". Script_Extensions uses the same values.", scripts)
+	writeSwitch(&b, "nonbinaryProperty", "returns the canonical name of a non-binary property name or alias of ECMA-262 table 67, or \"\".", nonbinary)
+	writeSwitch(&b, "binaryProperty", "returns the canonical name of a binary property name or alias of ECMA-262 table 68, or \"\".", binary)
+	writeSwitch(&b, "generalCategory", "returns the short name of a General_Category value or alias, or \"\".", categories)
+	writeSwitch(&b, "scriptName", "returns the long name of a Script value or alias, or \"\". Script_Extensions uses the same values.", scripts)
 	b.Write(tables.Bytes())
 	return format.Source(b.Bytes())
 }

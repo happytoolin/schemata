@@ -130,7 +130,7 @@ func TestFormatHostnameULabel(t *testing.T) {
 	// An A-label has at most 63 octets.
 	for n := 1; n < 80; n++ {
 		a := "xn--" + punycodeString(t, strings.Repeat("ü", n))
-		if got := Hostname(a); got != (len(a) <= idnaLabelLength) {
+		if got := Hostname(a); got != (len(a) <= labelLength) {
 			t.Errorf("hostname of %d octets: %v", len(a), got)
 		}
 	}
@@ -248,12 +248,12 @@ func TestIDNAMap(t *testing.T) {
 		{"\U000e0100", ""},
 	} {
 		var buf [32]rune
-		got, ok := idnaMap(buf[:0], []rune(tc.r)[0])
+		got, ok := mapRune(buf[:0], []rune(tc.r)[0])
 		if !ok || string(got) != tc.want {
 			t.Errorf("map %+q: %+q, %v; want %+q", tc.r, string(got), ok, tc.want)
 		}
 		if n := len([]rune(tc.want)); n > 0 {
-			if _, ok := idnaMap(buf[:0:n-1], []rune(tc.r)[0]); ok {
+			if _, ok := mapRune(buf[:0:n-1], []rune(tc.r)[0]); ok {
 				t.Errorf("map %+q into %d code points: ok", tc.r, n-1)
 			}
 		}
@@ -283,7 +283,7 @@ func TestIDNANFC(t *testing.T) {
 		{"क\u093c", true}, // U+0958 is excluded from composition.
 		{"เก", true},
 	} {
-		if got := idnaIsNFC([]rune(tc.u)); got != tc.nfc {
+		if got := isNFC([]rune(tc.u)); got != tc.nfc {
 			t.Errorf("NFC %+q: %v; want %v", tc.u, got, tc.nfc)
 		}
 	}

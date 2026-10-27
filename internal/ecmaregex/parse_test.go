@@ -14,9 +14,9 @@ import (
 	"unicode/utf8"
 )
 
-// ecmaRegexCorpus is testdata/ecma-regex-corpus.json, which
+// regexCorpus is testdata/ecma-regex-corpus.json, which
 // scripts/ecma-regex-corpus.mjs writes from the results of Node.
-type ecmaRegexCorpus struct {
+type regexCorpus struct {
 	Versions struct{ Node, V8, Unicode string }
 	Patterns []struct {
 		Pattern string
@@ -28,9 +28,9 @@ type ecmaRegexCorpus struct {
 	}
 }
 
-// ecmaSpecDifferences lists the patterns where ECMA-262 2025 and the corpus
+// specDifferences lists the patterns where ECMA-262 2025 and the corpus
 // Node release disagree, with the result of the specification.
-var ecmaSpecDifferences = map[string]bool{
+var specDifferences = map[string]bool{
 	// V8 caps a count at 2^31-1 before it compares the two counts.
 	"a{99999999999999999999,99999999999999999998}": false,
 	// PropertyValueAliases.txt lists Hrkt as a Script value. V8 rejects it,
@@ -42,11 +42,11 @@ var ecmaSpecDifferences = map[string]bool{
 	`()|(?:x|(?<a>y))(?:z|(?<a>w))`: false,
 }
 
-// ecmaMatchDifferences lists the match results where ECMA-262 2025 and the
+// matchDifferences lists the match results where ECMA-262 2025 and the
 // corpus Node release disagree, with the result of the specification. In a
 // modifier group with i, V8 does not match these literals with the code points
 // of their simple case folding class. The i flag and a class do match them.
-var ecmaMatchDifferences = map[[2]string]bool{
+var matchDifferences = map[[2]string]bool{
 	{`^(?i:\u{212A})$`, "K"}: true,
 	{`^(?i:\u{212A})$`, "k"}: true,
 	{`^(?i:\u017F)$`, "S"}:   true,
@@ -73,14 +73,14 @@ var ecmaMatchDifferences = map[[2]string]bool{
 // each invalid one.
 func checkECMASyntax(t *testing.T, pattern string, valid bool) {
 	t.Helper()
-	if want, ok := ecmaSpecDifferences[pattern]; ok {
+	if want, ok := specDifferences[pattern]; ok {
 		valid = want
 	}
 	if got := Valid(pattern); got != valid {
 		t.Errorf("Valid(%q) = %v; want %v", pattern, got, valid)
 	}
 	_, err := Compile(pattern)
-	var syntax ecmaError
+	var syntax syntaxError
 	if valid && err != nil || !valid && !errors.As(err, &syntax) {
 		t.Errorf("Compile(%q): %v; want a syntax error: %v", pattern, err, !valid)
 	}
@@ -93,12 +93,12 @@ func TestECMARegexCorpus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var corpus ecmaRegexCorpus
+	var corpus regexCorpus
 	if err := json.Unmarshal(raw, &corpus, json.MatchCaseInsensitiveNames(true)); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasPrefix(ecmaUnicodeVersion, corpus.Versions.Unicode+".") {
-		t.Errorf("corpus Unicode %s; property tables %s", corpus.Versions.Unicode, ecmaUnicodeVersion)
+	if !strings.HasPrefix(unicodeVersion, corpus.Versions.Unicode+".") {
+		t.Errorf("corpus Unicode %s; property tables %s", corpus.Versions.Unicode, unicodeVersion)
 	}
 	if len(corpus.Patterns) < 500 {
 		t.Fatalf("corpus has %d patterns", len(corpus.Patterns))
@@ -111,7 +111,7 @@ func TestECMARegexCorpus(t *testing.T) {
 	}
 	for _, e := range corpus.Matches {
 		want := e.Match
-		if spec, ok := ecmaMatchDifferences[[2]string{e.Pattern, e.Input}]; ok {
+		if spec, ok := matchDifferences[[2]string{e.Pattern, e.Input}]; ok {
 			want = spec
 		}
 		re, err := Compile(e.Pattern)
@@ -129,25 +129,25 @@ func TestECMARegexCorpus(t *testing.T) {
 // Unicode version of the unicode package, so that a translated \p{...} has the
 // meaning of its name.
 func TestECMAPropertyTables(t *testing.T) {
-	if ecmaUnicodeVersion != unicode.Version {
-		t.Fatalf("property tables use Unicode %s; package unicode uses %s; update benchmarks/schema/cmd/ecma-property-tables/testdata", ecmaUnicodeVersion, unicode.Version)
+	if unicodeVersion != unicode.Version {
+		t.Fatalf("property tables use Unicode %s; package unicode uses %s; update benchmarks/schema/cmd/ecma-property-tables/testdata", unicodeVersion, unicode.Version)
 	}
 	for name := range unicode.Scripts {
-		if ecmaScript(name) != name {
-			t.Errorf("script %s: ecmaScript returns %q", name, ecmaScript(name))
+		if scriptName(name) != name {
+			t.Errorf("script %s: scriptName returns %q", name, scriptName(name))
 		}
 	}
 	for name := range unicode.Categories {
-		if ecmaGeneralCategory(name) != name {
-			t.Errorf("category %s: ecmaGeneralCategory returns %q", name, ecmaGeneralCategory(name))
+		if generalCategory(name) != name {
+			t.Errorf("category %s: generalCategory returns %q", name, generalCategory(name))
 		}
 	}
 	for _, name := range []string{"Script_Extensions", "scx"} {
-		if ecmaNonbinaryProperty(name) != "Script_Extensions" {
-			t.Errorf("ecmaNonbinaryProperty(%q) = %q", name, ecmaNonbinaryProperty(name))
+		if nonbinaryProperty(name) != "Script_Extensions" {
+			t.Errorf("nonbinaryProperty(%q) = %q", name, nonbinaryProperty(name))
 		}
 	}
-	if ecmaBinaryProperty("space") != "White_Space" || ecmaBinaryProperty("Hyphen") != "" {
+	if binaryProperty("space") != "White_Space" || binaryProperty("Hyphen") != "" {
 		t.Error("binary property table differs from ECMA-262 table 68")
 	}
 }
@@ -224,9 +224,9 @@ func TestECMARegexAllocations(t *testing.T) {
 	}
 }
 
-// ecmaRandomPattern returns a short pattern from the syntax characters, escapes,
+// randomPattern returns a short pattern from the syntax characters, escapes,
 // and group heads of the grammar.
-func ecmaRandomPattern(r *rand.Rand) string {
+func randomPattern(r *rand.Rand) string {
 	parts := []string{
 		"a", "b", "0", "1", "_", "é", "😀", ".", "^", "$", "|", "(", ")", "(?:", "(?=", "(?!", "(?<=",
 		"(?<!", "(?<a>", "(?<b>", "(?<\\u0061>", "(?i:", "(?-m:", "(?i-s:", "(?", "[", "[^", "]", "-",
@@ -252,7 +252,7 @@ func TestECMARegexNode(t *testing.T) {
 	r := rand.New(rand.NewPCG(1, 2))
 	var patterns []string
 	for range 20000 {
-		patterns = append(patterns, ecmaRandomPattern(r))
+		patterns = append(patterns, randomPattern(r))
 	}
 	input, err := json.Marshal(patterns)
 	if err != nil {
@@ -309,7 +309,7 @@ console.log(JSON.stringify(ranges("$\\u200c\\u200d\\p{ID_Continue}")));
 		for _, rg := range append(ranges, [2]rune{utf8.MaxRune + 1, utf8.MaxRune + 1}) {
 			for c := next; c <= min(rg[1], utf8.MaxRune); c++ {
 				inside := c >= rg[0]
-				if utf8.ValidRune(c) && (isPart && ecmaIDPart(c) || !isPart && ecmaIDStart(c)) != inside {
+				if utf8.ValidRune(c) && (isPart && idPart(c) || !isPart && idStart(c)) != inside {
 					t.Errorf("group name code point %U (continue %v): Node %v", c, isPart, inside)
 				}
 			}
@@ -318,10 +318,10 @@ console.log(JSON.stringify(ranges("$\\u200c\\u200d\\p{ID_Continue}")));
 	}
 }
 
-// ecmaRandomMatchPattern returns a pattern that is valid in most cases, with
+// randomMatchPattern returns a pattern that is valid in most cases, with
 // groups that nest at most depth deep. It has no i modifier: see
 // TestECMAMatchNode.
-func ecmaRandomMatchPattern(r *rand.Rand, depth int) string {
+func randomMatchPattern(r *rand.Rand, depth int) string {
 	atoms := []string{
 		"a", "b", "A", "é", "k", "s", "😀", ".", "\\d", "\\D", "\\w", "\\W", "\\s", "\\S", "[ab]", "[^a]",
 		"[a-zA-Z]", "[\\w-]", "[^\\s]", "[\\S\\d]", "[é-ω]", "[]", "[^]", "\\p{L}", "\\P{Ll}", "\\p{Lu}",
@@ -343,10 +343,10 @@ func ecmaRandomMatchPattern(r *rand.Rand, depth int) string {
 				b.WriteString(assertions[r.IntN(len(assertions))])
 				continue
 			case depth > 0 && n < 2:
-				b.WriteString(lookarounds[r.IntN(len(lookarounds))] + ecmaRandomMatchPattern(r, depth-1) + ")")
+				b.WriteString(lookarounds[r.IntN(len(lookarounds))] + randomMatchPattern(r, depth-1) + ")")
 				continue
 			case depth > 0 && n < 4:
-				b.WriteString(groups[r.IntN(len(groups))] + ecmaRandomMatchPattern(r, depth-1) + ")")
+				b.WriteString(groups[r.IntN(len(groups))] + randomMatchPattern(r, depth-1) + ")")
 			default:
 				b.WriteString(atoms[r.IntN(len(atoms))])
 			}
@@ -378,7 +378,7 @@ func TestECMAMatchNode(t *testing.T) {
 	r := rand.New(rand.NewPCG(5, 6))
 	var pairs []pair
 	for range 5000 {
-		pattern, flags := ecmaRandomMatchPattern(r, 2), "uy"
+		pattern, flags := randomMatchPattern(r, 2), "uy"
 		if r.IntN(2) == 0 {
 			flags = "iuy"
 		}
@@ -435,7 +435,7 @@ console.log(out.join(""));
 			pattern = "(?i:" + pattern + ")"
 		}
 		// V8 accepts some duplicate group names that the specification
-		// rejects. See ecmaSpecDifferences.
+		// rejects. See specDifferences.
 		if !Valid(pattern) {
 			skipped++
 			continue
@@ -462,7 +462,7 @@ func FuzzECMARegex(f *testing.F) {
 	if err != nil {
 		f.Fatal(err)
 	}
-	var corpus ecmaRegexCorpus
+	var corpus regexCorpus
 	if err := json.Unmarshal(raw, &corpus, json.MatchCaseInsensitiveNames(true)); err != nil {
 		f.Fatal(err)
 	}
@@ -475,7 +475,7 @@ func FuzzECMARegex(f *testing.F) {
 			t.Fatalf("Valid(%q) is not stable", pattern)
 		}
 		_, err := Compile(pattern)
-		var syntax ecmaError
+		var syntax syntaxError
 		if valid && err != nil || !valid && !errors.As(err, &syntax) {
 			t.Fatalf("pattern %q: Valid %v; Compile %v", pattern, valid, err)
 		}

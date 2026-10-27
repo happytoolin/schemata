@@ -25,7 +25,7 @@ import (
 // a lookaround or a backreference, compiles to a backtracking program.
 func Compile(pattern string) (Pattern, error) {
 	var out strings.Builder
-	p := ecmaParser{src: pattern, out: &out}
+	p := parser{src: pattern, out: &out}
 	if err := p.parse(); err != nil {
 		return Pattern{}, err
 	}
@@ -45,21 +45,21 @@ func Compile(pattern string) (Pattern, error) {
 // checks only the syntax and the early errors, so every construct is valid,
 // including the constructs that RE2 cannot express.
 func Valid(s string) bool {
-	p := ecmaParser{src: s}
+	p := parser{src: s}
 	return p.parse() == nil
 }
 
-// ecmaError is a syntax error. A constant message needs no allocation.
-type ecmaError string
+// syntaxError is a syntax error. A constant message needs no allocation.
+type syntaxError string
 
-func (e ecmaError) Error() string { return string(e) }
+func (e syntaxError) Error() string { return string(e) }
 
-// ecmaSpan is a group name in the source, as byte offsets. The name can hold
+// span is a group name in the source, as byte offsets. The name can hold
 // \u escapes.
-type ecmaSpan struct{ start, end int }
+type span struct{ start, end int }
 
-// ecmaFrame is an open group.
-type ecmaFrame struct {
+// frame is an open group.
+type frame struct {
 	lookaround bool
 	flags      uint8 // The modifier flags inside the group.
 	nameStart  int   // The number of names when the group opened.
@@ -68,15 +68,15 @@ type ecmaFrame struct {
 
 // Modifier flags, in the bit order of "ims".
 const (
-	ecmaIgnoreCase uint8 = 1 << iota
-	ecmaMultiline
-	ecmaDotAll
+	flagIgnoreCase uint8 = 1 << iota
+	flagMultiline
+	flagDotAll
 )
 
-// ecmaParser reads the Pattern grammar of ECMA-262 2025 with the u flag. It
+// parser reads the Pattern grammar of ECMA-262 2025 with the u flag. It
 // reads the source left to right with an explicit group stack, so the work is
 // linear in the pattern length for any nesting depth.
-type ecmaParser struct {
+type parser struct {
 	src string
 	i   int
 	// out receives the RE2 translation. With out nil, the parser checks only
@@ -86,29 +86,29 @@ type ecmaParser struct {
 	unsupported bool
 	// b receives each construct for the backtracking engine. It needs out,
 	// because it reads each character set from its RE2 form.
-	b   *ecmaBuilder
+	b   *builder
 	ref bool // The last escape was a backreference.
 
-	groups  int                  // Capturing groups.
-	backref int                  // The largest decimal escape, such as 2 for \2.
-	frames  ecmaStack[ecmaFrame] // Open groups. The first frame is the pattern.
-	names   ecmaStack[ecmaSpan]  // Group names in source order.
-	refs    ecmaStack[ecmaSpan]  // \k names that no earlier group declares.
+	groups  int                // Capturing groups.
+	backref int                // The largest decimal escape, such as 2 for \2.
+	frames  inlineStack[frame] // Open groups. The first frame is the pattern.
+	names   inlineStack[span]  // Group names in source order.
+	refs    inlineStack[span]  // \k names that no earlier group declares.
 	// byName maps each decoded group name to its last index in names. It is
 	// built only for patterns with many group names.
 	byName map[string]int
 }
 
-// ecmaStack holds its first entries in place, so that a typical pattern
+// inlineStack holds its first entries in place, so that a typical pattern
 // needs no allocation. A slice in the struct must not point into the struct
 // itself, because that moves the parser to the heap.
-type ecmaStack[T any] struct {
+type inlineStack[T any] struct {
 	n     int
 	first [8]T
 	more  []T
 }
 
-func (s *ecmaStack[T]) push(v T) {
+func (s *inlineStack[T]) push(v T) {
 	if s.n < len(s.first) {
 		s.first[s.n] = v
 	} else {
@@ -117,7 +117,7 @@ func (s *ecmaStack[T]) push(v T) {
 	s.n++
 }
 
-func (s *ecmaStack[T]) at(i int) *T {
+func (s *inlineStack[T]) at(i int) *T {
 	if i < len(s.first) {
 		return &s.first[i]
 	}
@@ -127,31 +127,31 @@ func (s *ecmaStack[T]) at(i int) *T {
 // ECMA-262 WhiteSpace and LineTerminator code points, which \s matches, and
 // the other code points as a class body.
 const (
-	ecmaSpace      = `\t\n\x{b}\f\r \x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}`
-	ecmaNotSpace   = "[^" + ecmaSpace + "]"
-	ecmaOtherSpace = `\x{0}-\x{8}\x{e}-\x{1f}\x{21}-\x{9f}\x{a1}-\x{167f}\x{1681}-\x{1fff}\x{200b}-\x{2027}\x{202a}-\x{202e}\x{2030}-\x{205e}\x{2060}-\x{2fff}\x{3001}-\x{fefe}\x{ff00}-\x{10ffff}`
+	space      = `\t\n\x{b}\f\r \x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}`
+	notSpace   = "[^" + space + "]"
+	otherSpace = `\x{0}-\x{8}\x{e}-\x{1f}\x{21}-\x{9f}\x{a1}-\x{167f}\x{1681}-\x{1fff}\x{200b}-\x{2027}\x{202a}-\x{202e}\x{2030}-\x{205e}\x{2060}-\x{2fff}\x{3001}-\x{fefe}\x{ff00}-\x{10ffff}`
 )
 
-func (p *ecmaParser) peek(offset int) rune {
+func (p *parser) peek(offset int) rune {
 	if p.i+offset < len(p.src) {
 		return rune(p.src[p.i+offset])
 	}
 	return -1
 }
 
-func (p *ecmaParser) write(s string) {
+func (p *parser) write(s string) {
 	if p.out != nil {
 		p.out.WriteString(s)
 	}
 }
 
 // flags returns the modifier flags of the innermost group.
-func (p *ecmaParser) flags() uint8 {
+func (p *parser) flags() uint8 {
 	return p.frames.at(p.frames.n - 1).flags
 }
 
-func (p *ecmaParser) parse() error {
-	p.frames.push(ecmaFrame{})
+func (p *parser) parse() error {
+	p.frames.push(frame{})
 	for p.i < len(p.src) {
 		c := p.src[p.i]
 		quantifiable, atom, start := true, true, 0
@@ -174,7 +174,7 @@ func (p *ecmaParser) parse() error {
 			continue
 		case ')':
 			if p.frames.n == 1 {
-				return ecmaError("unmatched )")
+				return syntaxError("unmatched )")
 			}
 			p.i++
 			quantifiable, atom = !p.frames.at(p.frames.n-1).lookaround, false
@@ -185,7 +185,7 @@ func (p *ecmaParser) parse() error {
 			}
 		case '^', '$':
 			// With the m flag, ^ and $ also match at \r, U+2028, and U+2029.
-			if p.flags()&ecmaMultiline != 0 {
+			if p.flags()&flagMultiline != 0 {
 				p.unsupported = true
 			}
 			p.i++
@@ -198,7 +198,7 @@ func (p *ecmaParser) parse() error {
 			if b := p.peek(1); b == 'b' || b == 'B' {
 				// With the i flag, \b also treats U+017F and U+212A as word
 				// characters.
-				if p.flags()&ecmaIgnoreCase != 0 {
+				if p.flags()&flagIgnoreCase != 0 {
 					p.unsupported = true
 				}
 				p.i += 2
@@ -228,43 +228,43 @@ func (p *ecmaParser) parse() error {
 			}
 		case '.':
 			p.i++
-			if p.flags()&ecmaDotAll != 0 {
+			if p.flags()&flagDotAll != 0 {
 				p.write(`[\x{0}-\x{10ffff}]`)
 			} else {
 				p.write(`[^\n\r\x{2028}\x{2029}]`)
 			}
 		case '*', '+', '?', '{':
-			return ecmaError("nothing to repeat")
+			return syntaxError("nothing to repeat")
 		case '}', ']':
-			return ecmaError("lone ] or }")
+			return syntaxError("lone ] or }")
 		default:
 			r, size := utf8.DecodeRuneInString(p.src[p.i:])
 			p.i += size
 			p.literal(r)
 		}
 		if p.b != nil && atom {
-			p.b.atom(p.out.String()[start:], p.flags()&ecmaIgnoreCase != 0)
+			p.b.atom(p.out.String()[start:], p.flags()&flagIgnoreCase != 0)
 		}
 		if err := p.quantifier(quantifiable); err != nil {
 			return err
 		}
 	}
 	if p.frames.n > 1 {
-		return ecmaError("missing )")
+		return syntaxError("missing )")
 	}
 	if p.backref > p.groups {
-		return ecmaError("backreference to a missing group")
+		return syntaxError("backreference to a missing group")
 	}
 	for i := range p.refs.n {
 		if p.lastName(*p.refs.at(i)) < 0 {
-			return ecmaError("backreference to a missing group name")
+			return syntaxError("backreference to a missing group name")
 		}
 	}
 	return nil
 }
 
 // group reads the start of a group after the "(" and opens its frame.
-func (p *ecmaParser) group() error {
+func (p *parser) group() error {
 	p.i++
 	lookaround := false
 	flags := p.flags()
@@ -273,13 +273,13 @@ func (p *ecmaParser) group() error {
 		p.groups++
 		p.write("(?:")
 		if p.b != nil {
-			p.b.open(ecmaCapture, "")
+			p.b.open(nodeCapture, "")
 		}
 	case p.peek(1) == ':':
 		p.i += 2
 		p.write("(?:")
 		if p.b != nil {
-			p.b.open(ecmaGroup, "")
+			p.b.open(nodeGroup, "")
 		}
 	case p.peek(1) == '=' || p.peek(1) == '!':
 		p.i += 2
@@ -308,7 +308,7 @@ func (p *ecmaParser) group() error {
 		// Captures do not change whether a pattern matches.
 		p.write("(?:")
 		if p.b != nil {
-			p.b.open(ecmaCapture, p.nameKey(name))
+			p.b.open(nodeCapture, p.nameKey(name))
 		}
 	default:
 		p.i++
@@ -321,28 +321,28 @@ func (p *ecmaParser) group() error {
 		// Go regexp folds case as ECMA-262 does with the u flag, so only the
 		// i flag needs an RE2 flag.
 		switch {
-		case flags&ecmaIgnoreCase > outer&ecmaIgnoreCase:
+		case flags&flagIgnoreCase > outer&flagIgnoreCase:
 			p.write("(?i:")
-		case flags&ecmaIgnoreCase < outer&ecmaIgnoreCase:
+		case flags&flagIgnoreCase < outer&flagIgnoreCase:
 			p.write("(?-i:")
 		default:
 			p.write("(?:")
 		}
 		if p.b != nil {
-			p.b.open(ecmaGroup, "")
+			p.b.open(nodeGroup, "")
 		}
 	}
 	if p.frames.n > 1000 {
 		p.unsupported = true // Go regexp allows 1000 levels.
 	}
-	p.frames.push(ecmaFrame{lookaround: lookaround, flags: flags, nameStart: p.names.n, altStart: p.names.n})
+	p.frames.push(frame{lookaround: lookaround, flags: flags, nameStart: p.names.n, altStart: p.names.n})
 	return nil
 }
 
 // modifiers reads the flags of a modifier group, such as "i-m:" in "(?i-m:a)",
 // and returns the flags to add and to remove. Each of i, m, and s can occur
 // once. At least one flag is required.
-func (p *ecmaParser) modifiers() (add, remove uint8, err error) {
+func (p *parser) modifiers() (add, remove uint8, err error) {
 	var seen [2]uint8
 	list := 0
 	for {
@@ -351,51 +351,51 @@ func (p *ecmaParser) modifiers() (add, remove uint8, err error) {
 		case 'i', 'm', 's':
 			bit := uint8(1) << strings.IndexByte("ims", byte(c))
 			if (seen[0]|seen[1])&bit != 0 {
-				return 0, 0, ecmaError("repeated modifier")
+				return 0, 0, syntaxError("repeated modifier")
 			}
 			seen[list] |= bit
 		case '-':
 			if list == 1 {
-				return 0, 0, ecmaError("invalid group")
+				return 0, 0, syntaxError("invalid group")
 			}
 			list = 1
 		case ':':
 			if seen[0]|seen[1] == 0 {
-				return 0, 0, ecmaError("invalid group")
+				return 0, 0, syntaxError("invalid group")
 			}
 			p.i++
 			return seen[0], seen[1], nil
 		default:
-			return 0, 0, ecmaError("invalid group")
+			return 0, 0, syntaxError("invalid group")
 		}
 		p.i++
 	}
 }
 
 // groupName reads "<name>" at p.i.
-func (p *ecmaParser) groupName() (ecmaSpan, error) {
+func (p *parser) groupName() (span, error) {
 	if p.peek(0) != '<' {
-		return ecmaSpan{}, ecmaError("invalid group name")
+		return span{}, syntaxError("invalid group name")
 	}
 	p.i++
 	start := p.i
 	for first := true; ; first = false {
 		if p.i < len(p.src) && p.src[p.i] == '>' && !first {
 			p.i++
-			return ecmaSpan{start, p.i - 1}, nil
+			return span{start, p.i - 1}, nil
 		}
-		r, next := ecmaNameRune(p.src, p.i)
-		if next < 0 || !(first && ecmaIDStart(r) || !first && ecmaIDPart(r)) {
-			return ecmaSpan{}, ecmaError("invalid group name")
+		r, next := nameRune(p.src, p.i)
+		if next < 0 || !(first && idStart(r) || !first && idPart(r)) {
+			return span{}, syntaxError("invalid group name")
 		}
 		p.i = next
 	}
 }
 
-// ecmaNameRune decodes the group name code point at s[i], which can be a \u
+// nameRune decodes the group name code point at s[i], which can be a \u
 // escape. It returns a negative next offset at the end of s or for an invalid
 // escape.
-func ecmaNameRune(s string, i int) (rune, int) {
+func nameRune(s string, i int) (rune, int) {
 	if i >= len(s) {
 		return 0, -1
 	}
@@ -407,18 +407,18 @@ func ecmaNameRune(s string, i int) (rune, int) {
 		return 0, -1
 	}
 	if i+2 < len(s) && s[i+2] == '{' {
-		v, end := ecmaHexValue(s, i+3, len(s))
+		v, end := hexValue(s, i+3, len(s))
 		if end == i+3 || end >= len(s) || s[end] != '}' || v > unicode.MaxRune {
 			return 0, -1
 		}
 		return rune(v), end + 1
 	}
-	v, end := ecmaHexValue(s, i+2, i+6)
+	v, end := hexValue(s, i+2, i+6)
 	if end != i+6 {
 		return 0, -1
 	}
 	if utf16.IsSurrogate(rune(v)) && v < 0xdc00 && strings.HasPrefix(s[end:], `\u`) {
-		if low, lowEnd := ecmaHexValue(s, end+2, end+6); lowEnd == end+6 && low >= 0xdc00 && low <= 0xdfff {
+		if low, lowEnd := hexValue(s, end+2, end+6); lowEnd == end+6 && low >= 0xdc00 && low <= 0xdfff {
 			return utf16.DecodeRune(rune(v), rune(low)), lowEnd
 		}
 	}
@@ -428,9 +428,9 @@ func ecmaNameRune(s string, i int) (rune, int) {
 // hexDigit reports whether c is an ASCII hexadecimal digit.
 func hexDigit(c byte) bool { return c >= '0' && c <= '9' || c|0x20 >= 'a' && c|0x20 <= 'f' }
 
-// ecmaHexValue reads hex digits in s[i:limit]. It returns the value, capped
+// hexValue reads hex digits in s[i:limit]. It returns the value, capped
 // above unicode.MaxRune, and the offset after the last digit.
-func ecmaHexValue(s string, i, limit int) (int, int) {
+func hexValue(s string, i, limit int) (int, int) {
 	v := 0
 	for ; i < limit && i < len(s) && hexDigit(s[i]); i++ {
 		d := int(s[i] - '0')
@@ -442,14 +442,14 @@ func ecmaHexValue(s string, i, limit int) (int, int) {
 	return v, i
 }
 
-// ecmaIDStart reports whether r can start a group name: ID_Start, $, or _.
-func ecmaIDStart(r rune) bool {
+// idStart reports whether r can start a group name: ID_Start, $, or _.
+func idStart(r rune) bool {
 	return r == '$' || r == '_' || unicodeIDStart(r)
 }
 
-// ecmaIDPart reports whether r can continue a group name: ID_Continue, $, ZWNJ,
+// idPart reports whether r can continue a group name: ID_Continue, $, ZWNJ,
 // or ZWJ.
-func ecmaIDPart(r rune) bool {
+func idPart(r rune) bool {
 	return r == '$' || r == '\u200c' || r == '\u200d' || unicodeIDStart(r) ||
 		unicode.In(r, unicode.Mn, unicode.Mc, unicode.Nd, unicode.Pc, unicode.Other_ID_Continue) && !unicode.In(r, unicode.Pattern_Syntax, unicode.Pattern_White_Space)
 }
@@ -463,12 +463,12 @@ func unicodeIDStart(r rune) bool {
 // declare adds a group name. Two groups can have the same name only when they
 // are in different alternatives of a disjunction, so that at most one of them
 // can participate in a match.
-func (p *ecmaParser) declare(name ecmaSpan) error {
+func (p *parser) declare(name span) error {
 	// After each accepted name, every earlier group with the same name is
 	// hidden, and it becomes visible again only together with the later
 	// groups. So only the last group with the same name needs a check.
 	if last := p.lastName(name); last >= 0 && p.visible(last) {
-		return ecmaError("duplicate group name")
+		return syntaxError("duplicate group name")
 	}
 	p.names.push(name)
 	// A map key is a copy, so that the source string does not escape.
@@ -486,7 +486,7 @@ func (p *ecmaParser) declare(name ecmaSpan) error {
 
 // visible reports whether the group name at index j is in the current
 // alternative of each group that was open when it was declared.
-func (p *ecmaParser) visible(j int) bool {
+func (p *parser) visible(j int) bool {
 	// Find the last frame that opened at or before name j.
 	low, high := 0, p.frames.n
 	for high-low > 1 {
@@ -501,7 +501,7 @@ func (p *ecmaParser) visible(j int) bool {
 }
 
 // lastName returns the index of the last group with the same name, or -1.
-func (p *ecmaParser) lastName(name ecmaSpan) int {
+func (p *parser) lastName(name span) int {
 	if p.byName != nil {
 		if i, ok := p.byName[p.nameKey(name)]; ok {
 			return i
@@ -509,7 +509,7 @@ func (p *ecmaParser) lastName(name ecmaSpan) int {
 		return -1
 	}
 	for i := p.names.n - 1; i >= 0; i-- {
-		if ecmaNameEqual(p.src, *p.names.at(i), name) {
+		if nameEqual(p.src, *p.names.at(i), name) {
 			return i
 		}
 	}
@@ -517,7 +517,7 @@ func (p *ecmaParser) lastName(name ecmaSpan) int {
 }
 
 // nameKey returns the decoded name.
-func (p *ecmaParser) nameKey(name ecmaSpan) string {
+func (p *parser) nameKey(name span) string {
 	raw := p.src[name.start:name.end]
 	if !strings.Contains(raw, `\`) {
 		return raw
@@ -525,21 +525,21 @@ func (p *ecmaParser) nameKey(name ecmaSpan) string {
 	var b strings.Builder
 	for i := name.start; i < name.end; {
 		var r rune
-		r, i = ecmaNameRune(p.src, i)
+		r, i = nameRune(p.src, i)
 		b.WriteRune(r)
 	}
 	return b.String()
 }
 
-func ecmaNameEqual(s string, a, b ecmaSpan) bool {
+func nameEqual(s string, a, b span) bool {
 	if !strings.Contains(s[a.start:a.end], `\`) && !strings.Contains(s[b.start:b.end], `\`) {
 		return s[a.start:a.end] == s[b.start:b.end]
 	}
 	i, j := a.start, b.start
 	for i < a.end && j < b.end {
 		var x, y rune
-		x, i = ecmaNameRune(s, i)
-		y, j = ecmaNameRune(s, j)
+		x, i = nameRune(s, i)
+		y, j = nameRune(s, j)
 		if x != y {
 			return false
 		}
@@ -548,12 +548,12 @@ func ecmaNameEqual(s string, a, b ecmaSpan) bool {
 }
 
 // quantifier reads an optional quantifier after an atom or assertion.
-func (p *ecmaParser) quantifier(quantifiable bool) error {
+func (p *parser) quantifier(quantifiable bool) error {
 	low, high := 0, -1 // The counts for the backtracking engine.
 	switch p.peek(0) {
 	case '*', '+', '?':
 		if !quantifiable {
-			return ecmaError("nothing to repeat")
+			return syntaxError("nothing to repeat")
 		}
 		p.i++
 		p.write(p.src[p.i-1 : p.i])
@@ -565,26 +565,26 @@ func (p *ecmaParser) quantifier(quantifiable bool) error {
 		}
 	case '{':
 		lowStart := p.i + 1
-		lowEnd := ecmaDigits(p.src, lowStart)
+		lowEnd := skipDigits(p.src, lowStart)
 		highText, hasComma, end := p.src[lowStart:lowEnd], false, lowEnd
 		if end < len(p.src) && p.src[end] == ',' {
 			hasComma = true
-			end = ecmaDigits(p.src, end+1)
+			end = skipDigits(p.src, end+1)
 			highText = p.src[lowEnd+1 : end]
 		}
 		if lowEnd == lowStart || end >= len(p.src) || p.src[end] != '}' {
-			return ecmaError("incomplete quantifier")
+			return syntaxError("incomplete quantifier")
 		}
 		lowText := p.src[lowStart:lowEnd]
-		if highText != "" && ecmaDecimalLess(highText, lowText) {
-			return ecmaError("numbers out of order in {} quantifier")
+		if highText != "" && decimalLess(highText, lowText) {
+			return syntaxError("numbers out of order in {} quantifier")
 		}
 		if !quantifiable {
-			return ecmaError("nothing to repeat")
+			return syntaxError("nothing to repeat")
 		}
 		p.i = end + 1
 		if p.out != nil {
-			n, m := ecmaNumber(lowText, 1001), ecmaNumber(highText, 1001)
+			n, m := number(lowText, 1001), number(highText, 1001)
 			switch {
 			case n > 1000 || m > 1000:
 				p.unsupported = true // Go regexp allows counts up to 1000.
@@ -597,12 +597,12 @@ func (p *ecmaParser) quantifier(quantifiable bool) error {
 			}
 		}
 		// A count above 2^31-1 needs more steps than the limit allows.
-		low = ecmaNumber(lowText, math.MaxInt32)
+		low = number(lowText, math.MaxInt32)
 		switch {
 		case !hasComma:
 			high = low
 		case highText != "":
-			high = ecmaNumber(highText, math.MaxInt32)
+			high = number(highText, math.MaxInt32)
 		}
 	default:
 		return nil
@@ -617,21 +617,21 @@ func (p *ecmaParser) quantifier(quantifiable bool) error {
 		p.b.quantify(low, high, greedy)
 	}
 	if c := p.peek(0); c == '*' || c == '+' || c == '?' || c == '{' {
-		return ecmaError("nothing to repeat")
+		return syntaxError("nothing to repeat")
 	}
 	return nil
 }
 
-// ecmaDigits returns the offset after the ASCII digits at s[i:].
-func ecmaDigits(s string, i int) int {
+// skipDigits returns the offset after the ASCII digits at s[i:].
+func skipDigits(s string, i int) int {
 	for i < len(s) && '0' <= s[i] && s[i] <= '9' {
 		i++
 	}
 	return i
 }
 
-// ecmaDecimalLess compares two digit strings by value.
-func ecmaDecimalLess(a, b string) bool {
+// decimalLess compares two digit strings by value.
+func decimalLess(a, b string) bool {
 	a, b = strings.TrimLeft(a, "0"), strings.TrimLeft(b, "0")
 	if len(a) != len(b) {
 		return len(a) < len(b)
@@ -639,8 +639,8 @@ func ecmaDecimalLess(a, b string) bool {
 	return a < b
 }
 
-// ecmaNumber returns the value of a digit string, capped at limit.
-func ecmaNumber(s string, limit int) int {
+// number returns the value of a digit string, capped at limit.
+func number(s string, limit int) int {
 	n := 0
 	for i := 0; i < len(s); i++ {
 		n = min(n*10+int(s[i]-'0'), limit)
@@ -651,9 +651,9 @@ func ecmaNumber(s string, limit int) int {
 // escape reads an escape after the backslash. It returns a set, or one code
 // point when isSet is false. With out set, set is an RE2 class body inside a
 // class or a complete RE2 expression outside one.
-func (p *ecmaParser) escape(inClass bool) (isSet bool, set string, cp rune, err error) {
+func (p *parser) escape(inClass bool) (isSet bool, set string, cp rune, err error) {
 	if p.i >= len(p.src) {
-		return false, "", 0, ecmaError(`\ at end of pattern`)
+		return false, "", 0, syntaxError(`\ at end of pattern`)
 	}
 	c := p.src[p.i]
 	p.i++
@@ -662,14 +662,14 @@ func (p *ecmaParser) escape(inClass bool) (isSet bool, set string, cp rune, err 
 		return true, p.src[p.i-2 : p.i], 0, nil
 	case 's':
 		if inClass {
-			return true, ecmaSpace, 0, nil
+			return true, space, 0, nil
 		}
-		return true, "[" + ecmaSpace + "]", 0, nil
+		return true, "[" + space + "]", 0, nil
 	case 'S':
 		if inClass {
-			return true, ecmaOtherSpace, 0, nil
+			return true, otherSpace, 0, nil
 		}
-		return true, ecmaNotSpace, 0, nil
+		return true, notSpace, 0, nil
 	case 'f':
 		return false, "", '\f', nil
 	case 'n':
@@ -700,10 +700,10 @@ func (p *ecmaParser) escape(inClass bool) (isSet bool, set string, cp rune, err 
 	case '1', '2', '3', '4', '5', '6', '7', '8', '9':
 		if !inClass {
 			start := p.i - 1
-			p.i = ecmaDigits(p.src, p.i)
+			p.i = skipDigits(p.src, p.i)
 			// A pattern has fewer groups than bytes, so the cap keeps the
 			// comparison with the group count exact.
-			group := ecmaNumber(p.src[start:p.i], len(p.src))
+			group := number(p.src[start:p.i], len(p.src))
 			p.backref = max(p.backref, group)
 			p.unsupported = true // RE2 has no backreferences.
 			p.ref = true
@@ -729,7 +729,7 @@ func (p *ecmaParser) escape(inClass bool) (isSet bool, set string, cp rune, err 
 			return false, "", 0, nil
 		}
 	case 'x':
-		if v, end := ecmaHexValue(p.src, p.i, p.i+2); end == p.i+2 {
+		if v, end := hexValue(p.src, p.i, p.i+2); end == p.i+2 {
 			p.i = end
 			return false, "", rune(v), nil
 		}
@@ -740,27 +740,27 @@ func (p *ecmaParser) escape(inClass bool) (isSet bool, set string, cp rune, err 
 	case '^', '$', '\\', '.', '*', '+', '?', '(', ')', '[', ']', '{', '}', '|', '/':
 		return false, "", rune(c), nil
 	}
-	return false, "", 0, ecmaError("invalid escape")
+	return false, "", 0, syntaxError("invalid escape")
 }
 
 // unicodeEscape reads \u{...}, \uHHHH, or a surrogate pair of \uHHHH escapes
 // after the u.
-func (p *ecmaParser) unicodeEscape() (bool, string, rune, error) {
+func (p *parser) unicodeEscape() (bool, string, rune, error) {
 	if p.peek(0) == '{' {
-		v, end := ecmaHexValue(p.src, p.i+1, len(p.src))
+		v, end := hexValue(p.src, p.i+1, len(p.src))
 		if end == p.i+1 || end >= len(p.src) || p.src[end] != '}' || v > unicode.MaxRune {
-			return false, "", 0, ecmaError(`invalid \u{...} escape`)
+			return false, "", 0, syntaxError(`invalid \u{...} escape`)
 		}
 		p.i = end + 1
 		return p.scalar(rune(v))
 	}
-	v, end := ecmaHexValue(p.src, p.i, p.i+4)
+	v, end := hexValue(p.src, p.i, p.i+4)
 	if end != p.i+4 {
-		return false, "", 0, ecmaError(`invalid \u escape`)
+		return false, "", 0, syntaxError(`invalid \u escape`)
 	}
 	p.i = end
 	if utf16.IsSurrogate(rune(v)) && v < 0xdc00 && strings.HasPrefix(p.src[p.i:], `\u`) {
-		if low, lowEnd := ecmaHexValue(p.src, p.i+2, p.i+6); lowEnd == p.i+6 && low >= 0xdc00 && low <= 0xdfff {
+		if low, lowEnd := hexValue(p.src, p.i+2, p.i+6); lowEnd == p.i+6 && low >= 0xdc00 && low <= 0xdfff {
 			p.i = lowEnd
 			return false, "", utf16.DecodeRune(rune(v), rune(low)), nil
 		}
@@ -771,38 +771,38 @@ func (p *ecmaParser) unicodeEscape() (bool, string, rune, error) {
 // scalar returns one code point. A lone surrogate is valid ECMA-262. Instance
 // strings never hold one, and an RE2 surrogate never matches valid UTF-8, so
 // the translation keeps it.
-func (p *ecmaParser) scalar(v rune) (bool, string, rune, error) {
+func (p *parser) scalar(v rune) (bool, string, rune, error) {
 	return false, "", v, nil
 }
 
 // property reads the {...} of \p{...} or \P{...}: a general category, a script
 // or script extension, or a binary property of ECMA-262 table 68.
-func (p *ecmaParser) property(negate, inClass bool) (bool, string, rune, error) {
+func (p *parser) property(negate, inClass bool) (bool, string, rune, error) {
 	if p.peek(0) != '{' {
-		return false, "", 0, ecmaError(`invalid \p escape`)
+		return false, "", 0, syntaxError(`invalid \p escape`)
 	}
 	start := p.i + 1
 	end := strings.IndexByte(p.src[start:], '}')
 	if end < 0 {
-		return false, "", 0, ecmaError(`invalid \p escape`)
+		return false, "", 0, syntaxError(`invalid \p escape`)
 	}
 	end += start
 	p.i = end + 1
 	body := p.src[start:end]
 	// The name and the value are ASCII words. Only the value can hold digits.
 	name, value, hasValue := strings.Cut(body, "=")
-	if hasValue && !(ecmaPropertyWord(name, false) && ecmaPropertyWord(value, true)) || !hasValue && !ecmaPropertyWord(body, true) {
-		return false, "", 0, ecmaError(`invalid \p escape`)
+	if hasValue && !(propertyWord(name, false) && propertyWord(value, true)) || !hasValue && !propertyWord(body, true) {
+		return false, "", 0, syntaxError(`invalid \p escape`)
 	}
 	// Go regexp knows each general category, and each script with code
 	// points, by name. Named is "-" for another script value.
 	named := ""
 	if hasValue {
-		switch property := ecmaNonbinaryProperty(name); property {
+		switch property := nonbinaryProperty(name); property {
 		case "General_Category":
-			named = ecmaGeneralCategory(value)
+			named = generalCategory(value)
 		case "Script", "Script_Extensions":
-			if script := ecmaScript(value); script == "" {
+			if script := scriptName(value); script == "" {
 				break
 			} else if property == "Script" && unicode.Scripts[script] != nil {
 				named = script
@@ -811,10 +811,10 @@ func (p *ecmaParser) property(negate, inClass bool) (bool, string, rune, error) 
 			}
 		}
 		if named == "" {
-			return false, "", 0, ecmaError(`invalid \p escape`)
+			return false, "", 0, syntaxError(`invalid \p escape`)
 		}
-	} else if named = ecmaGeneralCategory(body); named == "" && ecmaBinaryProperty(body) == "" {
-		return false, "", 0, ecmaError(`invalid \p escape`)
+	} else if named = generalCategory(body); named == "" && binaryProperty(body) == "" {
+		return false, "", 0, syntaxError(`invalid \p escape`)
 	}
 	if p.out == nil {
 		return true, "", 0, nil
@@ -822,14 +822,14 @@ func (p *ecmaParser) property(negate, inClass bool) (bool, string, rune, error) 
 	// With the i flag, ECMA-262 folds the complement of the set. Go regexp
 	// complements the folded set, and it has no fold table for LC. The
 	// translation lists the code points in these cases, and Go folds the list.
-	fold := p.flags()&ecmaIgnoreCase != 0
+	fold := p.flags()&flagIgnoreCase != 0
 	if named != "" && named != "-" && !(fold && (negate || named == "LC")) {
 		if negate {
 			return true, `\P{` + named + `}`, 0, nil
 		}
 		return true, `\p{` + named + `}`, 0, nil
 	}
-	set := ecmaPropertySet(body)
+	set := propertySet(body)
 	// RE2 has no way to subtract a set inside a class.
 	if negate && (inClass || fold) {
 		set, negate = set.complement(), false
@@ -837,9 +837,9 @@ func (p *ecmaParser) property(negate, inClass bool) (bool, string, rune, error) 
 	return true, set.re2(negate, inClass), 0, nil
 }
 
-// ecmaPropertyWord reports whether s is a nonempty word of ASCII letters and
+// propertyWord reports whether s is a nonempty word of ASCII letters and
 // _, and also digits when digits is true.
-func ecmaPropertyWord(s string, digits bool) bool {
+func propertyWord(s string, digits bool) bool {
 	for i := 0; i < len(s); i++ {
 		c := s[i]
 		if !('a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || c == '_' || digits && '0' <= c && c <= '9') {
@@ -849,7 +849,7 @@ func ecmaPropertyWord(s string, digits bool) bool {
 	return s != ""
 }
 
-func (p *ecmaParser) class() error {
+func (p *parser) class() error {
 	p.i++
 	negate := p.peek(0) == '^'
 	if negate {
@@ -871,7 +871,7 @@ func (p *ecmaParser) class() error {
 	opened := false
 	for {
 		if p.i >= len(p.src) {
-			return ecmaError("missing ]")
+			return syntaxError("missing ]")
 		}
 		if p.src[p.i] == ']' {
 			p.i++
@@ -895,7 +895,7 @@ func (p *ecmaParser) class() error {
 				return err
 			}
 			if isSet || highSet || high < low {
-				return ecmaError("invalid class range")
+				return syntaxError("invalid class range")
 			}
 			isRange = true
 		}
@@ -921,7 +921,7 @@ func (p *ecmaParser) class() error {
 	}
 }
 
-func (p *ecmaParser) classAtom() (bool, string, rune, error) {
+func (p *parser) classAtom() (bool, string, rune, error) {
 	if p.src[p.i] != '\\' {
 		r, size := utf8.DecodeRuneInString(p.src[p.i:])
 		p.i += size
@@ -931,7 +931,7 @@ func (p *ecmaParser) classAtom() (bool, string, rune, error) {
 	return p.escape(true)
 }
 
-func (p *ecmaParser) literal(c rune) {
+func (p *parser) literal(c rune) {
 	if p.out == nil {
 		return
 	}

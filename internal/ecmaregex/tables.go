@@ -4,12 +4,12 @@
 
 package ecmaregex
 
-// ecmaUnicodeVersion is the Unicode version of the property value names and
+// unicodeVersion is the Unicode version of the property value names and
 // code point tables. The code point tables hold 26260 bytes.
-const ecmaUnicodeVersion = "17.0.0"
+const unicodeVersion = "17.0.0"
 
-// ecmaNonbinaryProperty returns the canonical name of a non-binary property name or alias of ECMA-262 table 67, or "".
-func ecmaNonbinaryProperty(name string) string {
+// nonbinaryProperty returns the canonical name of a non-binary property name or alias of ECMA-262 table 67, or "".
+func nonbinaryProperty(name string) string {
 	switch name {
 	case "General_Category", "gc":
 		return "General_Category"
@@ -21,8 +21,8 @@ func ecmaNonbinaryProperty(name string) string {
 	return ""
 }
 
-// ecmaBinaryProperty returns the canonical name of a binary property name or alias of ECMA-262 table 68, or "".
-func ecmaBinaryProperty(name string) string {
+// binaryProperty returns the canonical name of a binary property name or alias of ECMA-262 table 68, or "".
+func binaryProperty(name string) string {
 	switch name {
 	case "ASCII":
 		return "ASCII"
@@ -134,8 +134,8 @@ func ecmaBinaryProperty(name string) string {
 	return ""
 }
 
-// ecmaGeneralCategory returns the short name of a General_Category value or alias, or "".
-func ecmaGeneralCategory(name string) string {
+// generalCategory returns the short name of a General_Category value or alias, or "".
+func generalCategory(name string) string {
 	switch name {
 	case "C", "Other":
 		return "C"
@@ -217,8 +217,8 @@ func ecmaGeneralCategory(name string) string {
 	return ""
 }
 
-// ecmaScript returns the long name of a Script value or alias, or "". Script_Extensions uses the same values.
-func ecmaScript(name string) string {
+// scriptName returns the long name of a Script value or alias, or "". Script_Extensions uses the same values.
+func scriptName(name string) string {
 	switch name {
 	case "Adlam", "Adlm":
 		return "Adlam"
@@ -576,10 +576,10 @@ func ecmaScript(name string) string {
 	return ""
 }
 
-// ecmaBinaryRanges returns the code points of a binary property of ECMA-262
-// table 68, by canonical name, in the encoding that ecmaDecodeRanges reads. It
+// binaryRanges returns the code points of a binary property of ECMA-262
+// table 68, by canonical name, in the encoding that decodeRanges reads. It
 // returns "" for Any, ASCII, and Assigned, which the runtime derives.
-func ecmaBinaryRanges(name string) string {
+func binaryRanges(name string) string {
 	switch name {
 	case "ASCII_Hex_Digit":
 		return "0\t\a\x05\x1a\x05"
@@ -1185,8 +1185,8 @@ func ecmaBinaryRanges(name string) string {
 	return ""
 }
 
-// ecmaExtensionScripts are the scripts of ecmaScriptExtensions, by long name.
-var ecmaExtensionScripts = [...]string{
+// extensionScripts are the scripts of scriptExtensions, by long name.
+var extensionScripts = [...]string{
 	"Adlam", "Arabic", "Armenian", "Avestan", "Bengali", "Bopomofo",
 	"Buginese", "Buhid", "Carian", "Caucasian_Albanian", "Chakma", "Cherokee",
 	"Coptic", "Cypriot", "Cypro_Minoan", "Cyrillic", "Devanagari", "Dogra",
@@ -1206,11 +1206,11 @@ var ecmaExtensionScripts = [...]string{
 	"Tulu_Tigalari", "Yezidi", "Yi",
 }
 
-// ecmaScriptExtensions lists the ranges of ScriptExtensions.txt in code point
+// scriptExtensions lists the ranges of ScriptExtensions.txt in code point
 // order. Each range has the gap after the previous range and the length minus
-// one as unsigned varints, then a count byte and an ecmaExtensionScripts index
+// one as unsigned varints, then a count byte and an extensionScripts index
 // byte for each script. Every other code point has only its Script value.
-const ecmaScriptExtensions = "\xb7\x01\x00\x10\x03\b\f\x12\x13\x16\x17\x18\x1a\x1c\x1f,23BL\x84\x04\x00\a\x04\x0f\x10,0Z_\n\x00\x02\x05,\x01\x02\x02\x05,\x01\x00\x02,0\t\x00" +
+const scriptExtensions = "\xb7\x01\x00\x10\x03\b\f\x12\x13\x16\x17\x18\x1a\x1c\x1f,23BL\x84\x04\x00\a\x04\x0f\x10,0Z_\n\x00\x02\x05,\x01\x02\x02\x05,\x01\x00\x02,0\t\x00" +
 	"\x02,Z\x01\x00\x02\x05,&\x00\b\v\f\x0f\x1a,BOT\x00\x00\b\v\x0f\x1a,FOT^\x00\x00\x04\v\x0f,\\\x00\x00\x05\x17,OQZ\x00\x00\v" +
 	"\t\v\f\x0f\x18\x1a,FQ\\^\x00\x00\x06\f\x13\x17\x18(,\x00\x00\x05\x0f\x1a,B\\\x00\x00\t\f\x12#,BQT\\^\x00\x00\v\x02\x0f\x12\x18\x1a" +
 	"#,BQT\\\x00\x00\x02,\\\x00\x00\x03\x12,Q\x00\x00\x04\v\x0f,F\x00\x00\x03\v,T\x00\x00\x02,O\x00\x00\x02\x14,\x01\x00\x02,O\x00\x00\x03" +

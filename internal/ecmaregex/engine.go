@@ -10,23 +10,23 @@ import (
 	"unicode/utf8"
 )
 
-// ecmaStepLimit is the number of steps that one backtracking match can take.
+// stepLimit is the number of steps that one backtracking match can take.
 // Each instruction, each backtrack, each start position, and each code point
 // that a loop or a backreference reads is one step. Time grows at most
 // linearly with the steps. Past the limit, the match stops, and its result is
 // not known. See patternRuns.
-const ecmaStepLimit = 1_000_000
+const stepLimit = 1_000_000
 
-// ecmaMemoryLimit is the number of bytes of backtrack state that one match can
+// memoryLimit is the number of bytes of backtrack state that one match can
 // hold, as the 8 MiB max_mem of RE2. Past the limit, the match stops, as at
-// the step limit. ecmaMachine.bytes counts the sizes on a 64-bit platform, so
+// the step limit. machine.bytes counts the sizes on a 64-bit platform, so
 // that the result is the same on each platform.
-const ecmaMemoryLimit = 8 << 20
+const memoryLimit = 8 << 20
 
-// ecmaCheckSteps is the number of steps between two checks of the memory
+// checkSteps is the number of steps between two checks of the memory
 // limit. A step adds at most 72 bytes of state, so the state passes the limit
 // by about 72 KiB at most.
-const ecmaCheckSteps = 1 << 10
+const checkSteps = 1 << 10
 
 // Pattern is a compiled pattern: a Go regexp when RE2 can express the
 // pattern, and a backtracking program otherwise. The zero value has no
@@ -34,7 +34,7 @@ const ecmaCheckSteps = 1 << 10
 type Pattern struct {
 	source string
 	re     *regexp.Regexp
-	prog   *ecmaProg
+	prog   *program
 }
 
 // Match reports whether s contains a match. Limited reports that the step or
@@ -44,7 +44,7 @@ func (p *Pattern) Match(s string) (matched, limited bool) {
 	if p.re != nil {
 		return p.re.MatchString(s), false
 	}
-	return p.prog.match(s, ecmaStepLimit)
+	return p.prog.match(s, stepLimit)
 }
 
 // Source returns the text of the pattern.
@@ -57,11 +57,11 @@ func (p *Pattern) Backtracking() bool { return p.prog != nil }
 // compileECMAProgram compiles a pattern to a backtracking program, which runs
 // each construct of ECMA-262 2025 with the u flag. It parses the pattern again
 // with the translator, and reads each character set from its RE2 form.
-func compileECMAProgram(pattern string) (*ecmaProg, error) {
+func compileECMAProgram(pattern string) (*program, error) {
 	var out strings.Builder
-	b := &ecmaBuilder{}
-	b.open(ecmaGroup, "")
-	p := ecmaParser{src: pattern, out: &out, b: b}
+	b := &builder{}
+	b.open(nodeGroup, "")
+	p := parser{src: pattern, out: &out, b: b}
 	if err := p.parse(); err != nil {
 		return nil, err
 	}
@@ -74,20 +74,20 @@ func compileECMAProgram(pattern string) (*ecmaProg, error) {
 
 // Node kinds of the syntax tree of a backtracking pattern.
 const (
-	ecmaEmpty   uint8 = iota
-	ecmaChar          // One code point of a set.
-	ecmaAssert        // ^, $, \b, or \B.
-	ecmaBackref       // \1 or \k<name>.
-	ecmaConcat        // The children in sequence.
-	ecmaAlt           // The first child that leads to a match.
-	ecmaGroup         // A group without a capture.
-	ecmaCapture       // A capture group.
-	ecmaLook          // A lookahead or lookbehind.
-	ecmaRepeat        // A quantifier.
+	nodeEmpty   uint8 = iota
+	nodeChar          // One code point of a set.
+	nodeAssert        // ^, $, \b, or \B.
+	nodeBackref       // \1 or \k<name>.
+	nodeConcat        // The children in sequence.
+	nodeAlt           // The first child that leads to a match.
+	nodeGroup         // A group without a capture.
+	nodeCapture       // A capture group.
+	nodeLook          // A lookahead or lookbehind.
+	nodeRepeat        // A quantifier.
 )
 
-// ecmaNode is a node of the syntax tree.
-type ecmaNode struct {
+// syntaxNode is a node of the syntax tree.
+type syntaxNode struct {
 	kind     uint8
 	op       byte  // The assertion: '^', '$', 'b', or 'B'.
 	flags    uint8 // The modifier flags of an assertion or a backreference.
@@ -101,40 +101,40 @@ type ecmaNode struct {
 	children     []int
 }
 
-// ecmaBuilder receives the constructs of a pattern from the parser and builds
+// builder receives the constructs of a pattern from the parser and builds
 // the syntax tree, with an explicit stack of open groups.
-type ecmaBuilder struct {
-	nodes  []ecmaNode
-	sets   []ecmaSet
-	opened []ecmaOpen
+type builder struct {
+	nodes  []syntaxNode
+	sets   []runeSet
+	opened []openGroup
 	groups int      // Capture groups so far.
 	names  []string // The name of each capture group, or "".
-	refs   []ecmaRef
+	refs   []groupRef
 	err    error
 }
 
-// ecmaOpen is a group that the builder has not closed.
-type ecmaOpen struct {
-	kind           uint8 // ecmaGroup, ecmaCapture, or ecmaLook.
+// openGroup is a group that the builder has not closed.
+type openGroup struct {
+	kind           uint8 // nodeGroup, nodeCapture, or nodeLook.
 	group          int
 	negate, behind bool
 	capLo          int
 	alts, terms    []int
 }
 
-// ecmaRef is a backreference to a group number, or to each group with a name.
-type ecmaRef struct {
+// groupRef is a backreference to a group number, or to each group with a name.
+type groupRef struct {
 	group int
 	name  string
 }
 
-func (b *ecmaBuilder) add(n ecmaNode) int {
+func (b *builder) add(n syntaxNode) int {
 	b.nodes = append(b.nodes, n)
 	return len(b.nodes) - 1
 }
 
 // term adds a node without groups to the current alternative.
-func (b *ecmaBuilder) term(n ecmaNode) {
+func (b *builder) term(n syntaxNode) {
 	n.capLo, n.capHi = b.groups, b.groups
 	top := &b.opened[len(b.opened)-1]
 	top.terms = append(top.terms, b.add(n))
@@ -143,30 +143,30 @@ func (b *ecmaBuilder) term(n ecmaNode) {
 // atom adds one code point of the set that re2 holds as RE2 syntax. With
 // fold, the set also holds each code point with the same simple case folding
 // as a code point of re2.
-func (b *ecmaBuilder) atom(re2 string, fold bool) {
-	set, err := ecmaParseSet(re2, fold)
+func (b *builder) atom(re2 string, fold bool) {
+	set, err := parseSet(re2, fold)
 	if err != nil && b.err == nil {
 		b.err = err
 	}
 	b.sets = append(b.sets, set)
-	b.term(ecmaNode{kind: ecmaChar, index: len(b.sets) - 1})
+	b.term(syntaxNode{kind: nodeChar, index: len(b.sets) - 1})
 }
 
-func (b *ecmaBuilder) assert(op byte, flags uint8) {
-	b.term(ecmaNode{kind: ecmaAssert, op: op, flags: flags})
+func (b *builder) assert(op byte, flags uint8) {
+	b.term(syntaxNode{kind: nodeAssert, op: op, flags: flags})
 }
 
 // backref adds a reference to group, or to each group with name when group is
 // 0.
-func (b *ecmaBuilder) backref(group int, name string, flags uint8) {
-	b.refs = append(b.refs, ecmaRef{group, name})
-	b.term(ecmaNode{kind: ecmaBackref, flags: flags, index: len(b.refs) - 1})
+func (b *builder) backref(group int, name string, flags uint8) {
+	b.refs = append(b.refs, groupRef{group, name})
+	b.term(syntaxNode{kind: nodeBackref, flags: flags, index: len(b.refs) - 1})
 }
 
-// open starts a group of kind ecmaGroup or ecmaCapture.
-func (b *ecmaBuilder) open(kind uint8, name string) {
-	o := ecmaOpen{kind: kind, capLo: b.groups}
-	if kind == ecmaCapture {
+// open starts a group of kind nodeGroup or nodeCapture.
+func (b *builder) open(kind uint8, name string) {
+	o := openGroup{kind: kind, capLo: b.groups}
+	if kind == nodeCapture {
 		b.groups++
 		o.group = b.groups
 		b.names = append(b.names, name)
@@ -174,39 +174,39 @@ func (b *ecmaBuilder) open(kind uint8, name string) {
 	b.opened = append(b.opened, o)
 }
 
-func (b *ecmaBuilder) openLook(negate, behind bool) {
-	b.opened = append(b.opened, ecmaOpen{kind: ecmaLook, negate: negate, behind: behind, capLo: b.groups})
+func (b *builder) openLook(negate, behind bool) {
+	b.opened = append(b.opened, openGroup{kind: nodeLook, negate: negate, behind: behind, capLo: b.groups})
 }
 
 // alternate ends the current alternative.
-func (b *ecmaBuilder) alternate() {
+func (b *builder) alternate() {
 	top := &b.opened[len(b.opened)-1]
 	top.alts = append(top.alts, b.sequence(top.terms))
 	top.terms = nil
 }
 
 // sequence returns a node for the terms of an alternative.
-func (b *ecmaBuilder) sequence(terms []int) int {
+func (b *builder) sequence(terms []int) int {
 	switch len(terms) {
 	case 0:
-		return b.add(ecmaNode{kind: ecmaEmpty, capLo: b.groups, capHi: b.groups})
+		return b.add(syntaxNode{kind: nodeEmpty, capLo: b.groups, capHi: b.groups})
 	case 1:
 		return terms[0]
 	}
-	return b.add(ecmaNode{kind: ecmaConcat, children: terms, capLo: b.nodes[terms[0]].capLo, capHi: b.groups})
+	return b.add(syntaxNode{kind: nodeConcat, children: terms, capLo: b.nodes[terms[0]].capLo, capHi: b.groups})
 }
 
 // close ends the innermost group, adds it to the enclosing alternative, and
 // returns its node.
-func (b *ecmaBuilder) close() int {
+func (b *builder) close() int {
 	b.alternate()
 	o := b.opened[len(b.opened)-1]
 	b.opened = b.opened[:len(b.opened)-1]
 	body := o.alts[0]
 	if len(o.alts) > 1 {
-		body = b.add(ecmaNode{kind: ecmaAlt, children: o.alts, capLo: o.capLo, capHi: b.groups})
+		body = b.add(syntaxNode{kind: nodeAlt, children: o.alts, capLo: o.capLo, capHi: b.groups})
 	}
-	i := b.add(ecmaNode{kind: o.kind, index: o.group, negate: o.negate, behind: o.behind, children: []int{body}, capLo: o.capLo, capHi: b.groups})
+	i := b.add(syntaxNode{kind: o.kind, index: o.group, negate: o.negate, behind: o.behind, children: []int{body}, capLo: o.capLo, capHi: b.groups})
 	if len(b.opened) > 0 {
 		top := &b.opened[len(b.opened)-1]
 		top.terms = append(top.terms, i)
@@ -215,17 +215,17 @@ func (b *ecmaBuilder) close() int {
 }
 
 // quantify applies a quantifier to the last term.
-func (b *ecmaBuilder) quantify(min, max int, greedy bool) {
+func (b *builder) quantify(min, max int, greedy bool) {
 	top := &b.opened[len(b.opened)-1]
 	last := top.terms[len(top.terms)-1]
 	n := b.nodes[last]
-	top.terms[len(top.terms)-1] = b.add(ecmaNode{kind: ecmaRepeat, min: min, max: max, greedy: greedy, children: []int{last}, capLo: n.capLo, capHi: n.capHi})
+	top.terms[len(top.terms)-1] = b.add(syntaxNode{kind: nodeRepeat, min: min, max: max, greedy: greedy, children: []int{last}, capLo: n.capLo, capHi: n.capHi})
 }
 
-// ecmaParseSet returns the code points of one RE2 character, class, or
+// parseSet returns the code points of one RE2 character, class, or
 // escape. With fold, Go regexp adds the code points with the same simple case
 // folding, which is the Canonicalize operation of ECMA-262 with the u flag.
-func ecmaParseSet(re2 string, fold bool) (ecmaSet, error) {
+func parseSet(re2 string, fold bool) (runeSet, error) {
 	flags := syntax.Perl
 	if fold {
 		flags |= syntax.FoldCase
@@ -234,23 +234,23 @@ func ecmaParseSet(re2 string, fold bool) (ecmaSet, error) {
 	if err != nil {
 		return nil, err
 	}
-	var set ecmaSet
+	var set runeSet
 	switch re.Op {
 	case syntax.OpCharClass:
 		for i := 0; i+1 < len(re.Rune); i += 2 {
-			set = append(set, ecmaRange{re.Rune[i], re.Rune[i+1]})
+			set = append(set, runeRange{re.Rune[i], re.Rune[i+1]})
 		}
 	case syntax.OpLiteral:
 		for _, c := range re.Rune {
-			set = append(set, ecmaRange{c, c})
+			set = append(set, runeRange{c, c})
 			for f := unicode.SimpleFold(c); re.Flags&syntax.FoldCase != 0 && f != c; f = unicode.SimpleFold(f) {
-				set = append(set, ecmaRange{f, f})
+				set = append(set, runeRange{f, f})
 			}
 		}
 	case syntax.OpAnyChar:
-		set = ecmaSet{{0, unicode.MaxRune}}
+		set = runeSet{{0, unicode.MaxRune}}
 	case syntax.OpAnyCharNotNL:
-		set = ecmaSet{{0, '\n' - 1}, {'\n' + 1, unicode.MaxRune}}
+		set = runeSet{{0, '\n' - 1}, {'\n' + 1, unicode.MaxRune}}
 	case syntax.OpNoMatch:
 	default:
 		return nil, errors.New("pattern: " + re2 + " is not one character")
@@ -260,25 +260,25 @@ func ecmaParseSet(re2 string, fold bool) (ecmaSet, error) {
 
 // Instructions of a backtracking program.
 const (
-	ecmaOpMatch      uint8 = iota
-	ecmaOpChar             // One code point of set a.
-	ecmaOpLoop             // Min to max code points of set a.
-	ecmaOpAssert           // Assertion a.
-	ecmaOpBackref          // Backreference a.
-	ecmaOpSplit            // The next instruction, then instruction a.
-	ecmaOpJump             // Instruction a.
-	ecmaOpOpen             // Start of capture group a.
-	ecmaOpClose            // End of capture group a.
-	ecmaOpLook             // Start of a lookaround that ends before instruction a.
-	ecmaOpLookEnd          // End of the innermost lookaround.
-	ecmaOpRepeatInit       // Sets counter a to 0.
-	ecmaOpRepeat           // Loop test of counter a. The loop ends at instruction b.
-	ecmaOpIteration        // Iteration start. It clears the groups min+1 to max.
-	ecmaOpRepeatEnd        // Iteration end: the empty check, then instruction b.
+	opMatch      uint8 = iota
+	opChar             // One code point of set a.
+	opLoop             // Min to max code points of set a.
+	opAssert           // Assertion a.
+	opBackref          // Backreference a.
+	opSplit            // The next instruction, then instruction a.
+	opJump             // Instruction a.
+	opOpen             // Start of capture group a.
+	opClose            // End of capture group a.
+	opLook             // Start of a lookaround that ends before instruction a.
+	opLookEnd          // End of the innermost lookaround.
+	opRepeatInit       // Sets counter a to 0.
+	opRepeat           // Loop test of counter a. The loop ends at instruction b.
+	opIteration        // Iteration start. It clears the groups min+1 to max.
+	opRepeatEnd        // Iteration end: the empty check, then instruction b.
 )
 
-// ecmaInst is an instruction. Back reads the input right to left.
-type ecmaInst struct {
+// inst is an instruction. Back reads the input right to left.
+type inst struct {
 	op       uint8
 	flags    uint8 // Modifier flags for an assertion or a backreference.
 	back     bool
@@ -288,11 +288,11 @@ type ecmaInst struct {
 	min, max int
 }
 
-// ecmaProg is a compiled backtracking program.
-type ecmaProg struct {
+// program is a compiled backtracking program.
+type program struct {
 	source string // The pattern.
-	insts  []ecmaInst
-	sets   []ecmaCharSet
+	insts  []inst
+	sets   []charSet
 	refs   [][]int // The groups of each backreference.
 	// mem holds two capture slots for each group, one pending start for each
 	// group, and two registers for each loop.
@@ -301,26 +301,26 @@ type ecmaProg struct {
 	anchored bool // Only index 0 can start a match.
 }
 
-// ecmaCharSet is a set of code points with a bitmap for ASCII.
-type ecmaCharSet struct {
+// charSet is a set of code points with a bitmap for ASCII.
+type charSet struct {
 	ascii [2]uint64
-	more  ecmaSet // Code points from U+0080.
+	more  runeSet // Code points from U+0080.
 }
 
-func newECMACharSet(s ecmaSet) ecmaCharSet {
-	var cs ecmaCharSet
+func newECMACharSet(s runeSet) charSet {
+	var cs charSet
 	for _, r := range s {
 		for c := r.lo; c <= r.hi && c < 0x80; c++ {
 			cs.ascii[c>>6] |= 1 << (c & 63)
 		}
 		if r.hi >= 0x80 {
-			cs.more = append(cs.more, ecmaRange{max(r.lo, 0x80), r.hi})
+			cs.more = append(cs.more, runeRange{max(r.lo, 0x80), r.hi})
 		}
 	}
 	return cs
 }
 
-func (s *ecmaCharSet) has(c rune) bool {
+func (s *charSet) has(c rune) bool {
 	if c < 0x80 {
 		return s.ascii[c>>6]&(1<<(c&63)) != 0
 	}
@@ -340,12 +340,12 @@ func (s *ecmaCharSet) has(c rune) bool {
 }
 
 // compile closes the pattern and returns its program.
-func (b *ecmaBuilder) compile() (*ecmaProg, error) {
+func (b *builder) compile() (*program, error) {
 	root := b.close()
 	if b.err != nil {
 		return nil, b.err
 	}
-	p := &ecmaProg{groups: b.groups, mem: 3 * b.groups}
+	p := &program{groups: b.groups, mem: 3 * b.groups}
 	for _, set := range b.sets {
 		p.sets = append(p.sets, newECMACharSet(set))
 	}
@@ -363,21 +363,21 @@ func (b *ecmaBuilder) compile() (*ecmaProg, error) {
 		p.refs = append(p.refs, groups)
 	}
 	b.emit(p, root)
-	p.insts = append(p.insts, ecmaInst{op: ecmaOpMatch})
+	p.insts = append(p.insts, inst{op: opMatch})
 	p.anchored = b.anchored(root)
 	return p, nil
 }
 
 // emit appends the code of node root. It keeps an explicit stack, so the work
 // is linear for any nesting depth.
-func (b *ecmaBuilder) emit(p *ecmaProg, root int) {
+func (b *builder) emit(p *program, root int) {
 	type task struct {
 		node int
 		back bool
 		post func() // Runs after the code of the tasks above it.
 	}
 	stack := []task{{node: root}}
-	add := func(in ecmaInst) int {
+	add := func(in inst) int {
 		p.insts = append(p.insts, in)
 		return len(p.insts) - 1
 	}
@@ -390,13 +390,13 @@ func (b *ecmaBuilder) emit(p *ecmaProg, root int) {
 		}
 		n := b.nodes[t.node]
 		switch n.kind {
-		case ecmaChar:
-			add(ecmaInst{op: ecmaOpChar, back: t.back, a: n.index})
-		case ecmaAssert:
-			add(ecmaInst{op: ecmaOpAssert, a: int(n.op), flags: n.flags})
-		case ecmaBackref:
-			add(ecmaInst{op: ecmaOpBackref, back: t.back, flags: n.flags, a: n.index})
-		case ecmaConcat:
+		case nodeChar:
+			add(inst{op: opChar, back: t.back, a: n.index})
+		case nodeAssert:
+			add(inst{op: opAssert, a: int(n.op), flags: n.flags})
+		case nodeBackref:
+			add(inst{op: opBackref, back: t.back, flags: n.flags, a: n.index})
+		case nodeConcat:
 			// The last task pushed runs first. A lookbehind matches its terms
 			// right to left.
 			for i := range n.children {
@@ -406,7 +406,7 @@ func (b *ecmaBuilder) emit(p *ecmaProg, root int) {
 				}
 				stack = append(stack, task{node: child, back: t.back})
 			}
-		case ecmaAlt:
+		case nodeAlt:
 			// split L1; first; jump end; L1: split L2; second; jump end; ...;
 			// last; end:
 			last := len(n.children) - 1
@@ -424,42 +424,42 @@ func (b *ecmaBuilder) emit(p *ecmaProg, root int) {
 				split := new(int)
 				stack = append(stack,
 					task{post: func() {
-						jumps = append(jumps, add(ecmaInst{op: ecmaOpJump}))
+						jumps = append(jumps, add(inst{op: opJump}))
 						p.insts[*split].a = len(p.insts)
 					}},
 					task{node: n.children[i], back: t.back},
-					task{post: func() { *split = add(ecmaInst{op: ecmaOpSplit}) }})
+					task{post: func() { *split = add(inst{op: opSplit}) }})
 			}
-		case ecmaGroup:
+		case nodeGroup:
 			stack = append(stack, task{node: n.children[0], back: t.back})
-		case ecmaCapture:
-			add(ecmaInst{op: ecmaOpOpen, a: n.index})
+		case nodeCapture:
+			add(inst{op: opOpen, a: n.index})
 			stack = append(stack,
-				task{post: func() { add(ecmaInst{op: ecmaOpClose, a: n.index}) }},
+				task{post: func() { add(inst{op: opClose, a: n.index}) }},
 				task{node: n.children[0], back: t.back})
-		case ecmaLook:
-			look := add(ecmaInst{op: ecmaOpLook, negate: n.negate})
+		case nodeLook:
+			look := add(inst{op: opLook, negate: n.negate})
 			stack = append(stack,
 				task{post: func() {
-					add(ecmaInst{op: ecmaOpLookEnd})
+					add(inst{op: opLookEnd})
 					p.insts[look].a = len(p.insts)
 				}},
 				task{node: n.children[0], back: n.behind})
-		case ecmaRepeat:
+		case nodeRepeat:
 			child := b.nodes[n.children[0]]
 			switch {
 			case n.max == 0:
-			case child.kind == ecmaChar:
-				add(ecmaInst{op: ecmaOpLoop, back: t.back, greedy: n.greedy, a: child.index, min: n.min, max: n.max})
+			case child.kind == nodeChar:
+				add(inst{op: opLoop, back: t.back, greedy: n.greedy, a: child.index, min: n.min, max: n.max})
 			default:
 				reg := p.mem
 				p.mem += 2
-				add(ecmaInst{op: ecmaOpRepeatInit, a: reg})
-				loop := add(ecmaInst{op: ecmaOpRepeat, a: reg, greedy: n.greedy, min: n.min, max: n.max})
-				add(ecmaInst{op: ecmaOpIteration, a: reg, min: n.capLo, max: n.capHi})
+				add(inst{op: opRepeatInit, a: reg})
+				loop := add(inst{op: opRepeat, a: reg, greedy: n.greedy, min: n.min, max: n.max})
+				add(inst{op: opIteration, a: reg, min: n.capLo, max: n.capHi})
 				stack = append(stack,
 					task{post: func() {
-						add(ecmaInst{op: ecmaOpRepeatEnd, a: reg, b: loop, min: n.min})
+						add(inst{op: opRepeatEnd, a: reg, b: loop, min: n.min})
 						p.insts[loop].b = len(p.insts)
 					}},
 					task{node: n.children[0], back: t.back})
@@ -470,18 +470,18 @@ func (b *ecmaBuilder) emit(p *ecmaProg, root int) {
 
 // anchored reports whether each alternative of root starts with ^ without
 // the m flag, so that a match can start only at index 0.
-func (b *ecmaBuilder) anchored(root int) bool {
+func (b *builder) anchored(root int) bool {
 	alts := []int{root}
-	if body := b.nodes[root].children[0]; b.nodes[body].kind == ecmaAlt {
+	if body := b.nodes[root].children[0]; b.nodes[body].kind == nodeAlt {
 		alts = b.nodes[body].children
 	}
 	for _, i := range alts {
 		for {
 			n := b.nodes[i]
-			if n.kind == ecmaAssert && n.op == '^' && n.flags&ecmaMultiline == 0 {
+			if n.kind == nodeAssert && n.op == '^' && n.flags&flagMultiline == 0 {
 				break
 			}
-			if n.kind != ecmaGroup && n.kind != ecmaCapture && n.kind != ecmaConcat {
+			if n.kind != nodeGroup && n.kind != nodeCapture && n.kind != nodeConcat {
 				return false
 			}
 			i = n.children[0]
@@ -492,15 +492,15 @@ func (b *ecmaBuilder) anchored(root int) bool {
 
 // Backtrack entry kinds.
 const (
-	ecmaBranch uint8 = iota // Resume at pc and pos.
-	ecmaMarker              // The start of a lookaround.
-	ecmaGreedy              // A greedy loop that can give back n code points.
-	ecmaLazy                // A lazy loop that can take n more code points, or any number for -1.
+	choiceBranch uint8 = iota // Resume at pc and pos.
+	choiceMarker              // The start of a lookaround.
+	choiceGreedy              // A greedy loop that can give back n code points.
+	choiceLazy                // A lazy loop that can take n more code points, or any number for -1.
 )
 
-// ecmaChoice is a backtrack entry. Trail is the length of the undo log when
+// choice is a backtrack entry. Trail is the length of the undo log when
 // the entry was made.
-type ecmaChoice struct {
+type choice struct {
 	kind   uint8
 	negate bool
 	pc     int
@@ -509,14 +509,14 @@ type ecmaChoice struct {
 	n      int
 }
 
-// ecmaUndo restores a memory slot.
-type ecmaUndo struct{ slot, old int }
+// undoEntry restores a memory slot.
+type undoEntry struct{ slot, old int }
 
-// ecmaMachine holds the state of one match. A pool keeps the slices. Each
+// machine holds the state of one match. A pool keeps the slices. Each
 // entry of mem, up to its capacity, is -1 between matches.
-type ecmaMachine struct {
-	stack []ecmaChoice
-	trail []ecmaUndo
+type machine struct {
+	stack []choice
+	trail []undoEntry
 	looks []int // The backtrack index of each open lookaround.
 	mem   []int
 	steps int
@@ -524,35 +524,35 @@ type ecmaMachine struct {
 	check int // The step count after which over runs.
 }
 
-var ecmaMachines = sync.Pool{New: func() any { return new(ecmaMachine) }}
+var machines = sync.Pool{New: func() any { return new(machine) }}
 
-// ecmaKeep is the largest slice capacity that the pool keeps.
-const ecmaKeep = 1 << 12
+// keep is the largest slice capacity that the pool keeps.
+const keep = 1 << 12
 
 // bytes returns the size of the backtrack state: 40 bytes for each backtrack
 // entry, 16 for each undo entry, and 8 for each open lookaround.
-func (m *ecmaMachine) bytes() int {
+func (m *machine) bytes() int {
 	return 40*len(m.stack) + 16*len(m.trail) + 8*len(m.looks)
 }
 
 // over reports whether the match is past the step or memory limit. The run
 // calls it only after check steps, so that each step compares one number.
-func (m *ecmaMachine) over() bool {
-	if m.steps > m.limit || m.bytes() > ecmaMemoryLimit {
+func (m *machine) over() bool {
+	if m.steps > m.limit || m.bytes() > memoryLimit {
 		return true
 	}
-	m.check = min(m.steps+ecmaCheckSteps, m.limit)
+	m.check = min(m.steps+checkSteps, m.limit)
 	return false
 }
 
 // set writes a memory slot, and logs the old value for a backtrack.
-func (m *ecmaMachine) set(slot, v int) {
-	m.trail = append(m.trail, ecmaUndo{slot, m.mem[slot]})
+func (m *machine) set(slot, v int) {
+	m.trail = append(m.trail, undoEntry{slot, m.mem[slot]})
 	m.mem[slot] = v
 }
 
 // undo restores the slots that changed after the undo log had length n.
-func (m *ecmaMachine) undo(n int) {
+func (m *machine) undo(n int) {
 	for i := len(m.trail) - 1; i >= n; i-- {
 		m.mem[m.trail[i].slot] = m.trail[i].old
 	}
@@ -561,8 +561,8 @@ func (m *ecmaMachine) undo(n int) {
 
 // match reports whether s contains a match, as RegExp.prototype.test does.
 // It tries each code point index in turn, and all tries share the step limit.
-func (p *ecmaProg) match(s string, limit int) (matched, limited bool) {
-	m := ecmaMachines.Get().(*ecmaMachine)
+func (p *program) match(s string, limit int) (matched, limited bool) {
+	m := machines.Get().(*machine)
 	if cap(m.mem) < p.mem {
 		m.mem = make([]int, p.mem)
 		for i := range m.mem {
@@ -570,7 +570,7 @@ func (p *ecmaProg) match(s string, limit int) (matched, limited bool) {
 		}
 	}
 	m.mem = m.mem[:p.mem]
-	m.steps, m.limit, m.check = 0, limit, min(ecmaCheckSteps, limit)
+	m.steps, m.limit, m.check = 0, limit, min(checkSteps, limit)
 	for start := 0; ; {
 		matched, limited = p.run(m, s, start)
 		m.undo(0)
@@ -581,16 +581,16 @@ func (p *ecmaProg) match(s string, limit int) (matched, limited bool) {
 		_, size := utf8.DecodeRuneInString(s[start:])
 		start += size
 	}
-	if cap(m.stack) > ecmaKeep || cap(m.trail) > ecmaKeep || cap(m.looks) > ecmaKeep {
+	if cap(m.stack) > keep || cap(m.trail) > keep || cap(m.looks) > keep {
 		m.stack, m.trail, m.looks = nil, nil, nil
 	}
-	ecmaMachines.Put(m)
+	machines.Put(m)
 	return matched, limited
 }
 
-// ecmaNext returns the code point after pos, or before pos when back is true,
+// next returns the code point after pos, or before pos when back is true,
 // and its length. The length is 0 at the end of s.
-func ecmaNext(s string, pos int, back bool) (rune, int) {
+func next(s string, pos int, back bool) (rune, int) {
 	if back {
 		if pos == 0 {
 			return 0, 0
@@ -610,7 +610,7 @@ func ecmaNext(s string, pos int, back bool) (rune, int) {
 }
 
 // run tries a match that starts at pos.
-func (p *ecmaProg) run(m *ecmaMachine, s string, pos int) (matched, limited bool) {
+func (p *program) run(m *machine, s string, pos int) (matched, limited bool) {
 	pc := 0
 	for {
 		if m.steps++; m.steps > m.check && m.over() {
@@ -619,10 +619,10 @@ func (p *ecmaProg) run(m *ecmaMachine, s string, pos int) (matched, limited bool
 		in := &p.insts[pc]
 		ok := true
 		switch in.op {
-		case ecmaOpMatch:
+		case opMatch:
 			return true, false
-		case ecmaOpChar:
-			c, size := ecmaNext(s, pos, in.back)
+		case opChar:
+			c, size := next(s, pos, in.back)
 			if size == 0 || !p.sets[in.a].has(c) {
 				ok = false
 				break
@@ -633,14 +633,14 @@ func (p *ecmaProg) run(m *ecmaMachine, s string, pos int) (matched, limited bool
 				pos += size
 			}
 			pc++
-		case ecmaOpLoop:
+		case opLoop:
 			set, count, end := &p.sets[in.a], 0, pos
 			want := in.max
 			if !in.greedy {
 				want = in.min
 			}
 			for want < 0 || count < want {
-				c, size := ecmaNext(s, end, in.back)
+				c, size := next(s, end, in.back)
 				if size == 0 || !set.has(c) {
 					break
 				}
@@ -658,20 +658,20 @@ func (p *ecmaProg) run(m *ecmaMachine, s string, pos int) (matched, limited bool
 			}
 			switch {
 			case in.greedy && count > in.min:
-				m.stack = append(m.stack, ecmaChoice{kind: ecmaGreedy, pc: pc, pos: end, trail: len(m.trail), n: count - in.min})
+				m.stack = append(m.stack, choice{kind: choiceGreedy, pc: pc, pos: end, trail: len(m.trail), n: count - in.min})
 			case !in.greedy && in.max != in.min:
 				more := -1
 				if in.max >= 0 {
 					more = in.max - in.min
 				}
-				m.stack = append(m.stack, ecmaChoice{kind: ecmaLazy, pc: pc, pos: end, trail: len(m.trail), n: more})
+				m.stack = append(m.stack, choice{kind: choiceLazy, pc: pc, pos: end, trail: len(m.trail), n: more})
 			}
 			pos = end
 			pc++
-		case ecmaOpAssert:
-			ok = ecmaAssertAt(s, pos, byte(in.a), in.flags)
+		case opAssert:
+			ok = assertAt(s, pos, byte(in.a), in.flags)
 			pc++
-		case ecmaOpBackref:
+		case opBackref:
 			end, cost, found := p.backref(m, s, pos, in)
 			m.steps += cost
 			if !found {
@@ -680,24 +680,24 @@ func (p *ecmaProg) run(m *ecmaMachine, s string, pos int) (matched, limited bool
 			}
 			pos = end
 			pc++
-		case ecmaOpSplit:
-			m.stack = append(m.stack, ecmaChoice{kind: ecmaBranch, pc: in.a, pos: pos, trail: len(m.trail)})
+		case opSplit:
+			m.stack = append(m.stack, choice{kind: choiceBranch, pc: in.a, pos: pos, trail: len(m.trail)})
 			pc++
-		case ecmaOpJump:
+		case opJump:
 			pc = in.a
-		case ecmaOpOpen:
+		case opOpen:
 			m.set(2*p.groups+in.a-1, pos)
 			pc++
-		case ecmaOpClose:
+		case opClose:
 			start := m.mem[2*p.groups+in.a-1]
 			m.set(2*in.a-2, min(start, pos))
 			m.set(2*in.a-1, max(start, pos))
 			pc++
-		case ecmaOpLook:
+		case opLook:
 			m.looks = append(m.looks, len(m.stack))
-			m.stack = append(m.stack, ecmaChoice{kind: ecmaMarker, negate: in.negate, pc: in.a, pos: pos, trail: len(m.trail)})
+			m.stack = append(m.stack, choice{kind: choiceMarker, negate: in.negate, pc: in.a, pos: pos, trail: len(m.trail)})
 			pc++
-		case ecmaOpLookEnd:
+		case opLookEnd:
 			// The lookaround matched. Its backtrack entries go, so a later
 			// failure does not try another way to match it.
 			i := m.looks[len(m.looks)-1]
@@ -712,10 +712,10 @@ func (p *ecmaProg) run(m *ecmaMachine, s string, pos int) (matched, limited bool
 			}
 			pos = marker.pos
 			pc++
-		case ecmaOpRepeatInit:
+		case opRepeatInit:
 			m.set(in.a, 0)
 			pc++
-		case ecmaOpRepeat:
+		case opRepeat:
 			count := m.mem[in.a]
 			switch {
 			case in.max >= 0 && count >= in.max:
@@ -723,13 +723,13 @@ func (p *ecmaProg) run(m *ecmaMachine, s string, pos int) (matched, limited bool
 			case count < in.min:
 				pc++
 			case in.greedy:
-				m.stack = append(m.stack, ecmaChoice{kind: ecmaBranch, pc: in.b, pos: pos, trail: len(m.trail)})
+				m.stack = append(m.stack, choice{kind: choiceBranch, pc: in.b, pos: pos, trail: len(m.trail)})
 				pc++
 			default:
-				m.stack = append(m.stack, ecmaChoice{kind: ecmaBranch, pc: pc + 1, pos: pos, trail: len(m.trail)})
+				m.stack = append(m.stack, choice{kind: choiceBranch, pc: pc + 1, pos: pos, trail: len(m.trail)})
 				pc = in.b
 			}
-		case ecmaOpIteration:
+		case opIteration:
 			// Each iteration starts with the groups inside it undefined. Before
 			// the first iteration, only an enclosing loop can have set them,
 			// and its own iteration has cleared them.
@@ -744,7 +744,7 @@ func (p *ecmaProg) run(m *ecmaMachine, s string, pos int) (matched, limited bool
 				m.steps += in.max - in.min
 			}
 			pc++
-		case ecmaOpRepeatEnd:
+		case opRepeatEnd:
 			// After the required iterations, an iteration that matches the
 			// empty string fails.
 			count := m.mem[in.a]
@@ -769,28 +769,28 @@ func (p *ecmaProg) run(m *ecmaMachine, s string, pos int) (matched, limited bool
 			m.stack = m.stack[:len(m.stack)-1]
 			m.undo(f.trail)
 			switch f.kind {
-			case ecmaBranch:
+			case choiceBranch:
 				pc, pos, resumed = f.pc, f.pos, true
-			case ecmaMarker:
+			case choiceMarker:
 				// The lookaround did not match.
 				m.looks = m.looks[:len(m.looks)-1]
 				if f.negate {
 					pc, pos, resumed = f.pc, f.pos, true
 				}
-			case ecmaGreedy:
+			case choiceGreedy:
 				loop := &p.insts[f.pc]
-				_, size := ecmaNext(s, f.pos, !loop.back)
+				_, size := next(s, f.pos, !loop.back)
 				end := f.pos - size
 				if loop.back {
 					end = f.pos + size
 				}
 				if f.n > 1 {
-					m.stack = append(m.stack, ecmaChoice{kind: ecmaGreedy, pc: f.pc, pos: end, trail: len(m.trail), n: f.n - 1})
+					m.stack = append(m.stack, choice{kind: choiceGreedy, pc: f.pc, pos: end, trail: len(m.trail), n: f.n - 1})
 				}
 				pc, pos, resumed = f.pc+1, end, true
-			case ecmaLazy:
+			case choiceLazy:
 				loop := &p.insts[f.pc]
-				c, size := ecmaNext(s, f.pos, loop.back)
+				c, size := next(s, f.pos, loop.back)
 				if size == 0 || !p.sets[loop.a].has(c) {
 					break
 				}
@@ -803,7 +803,7 @@ func (p *ecmaProg) run(m *ecmaMachine, s string, pos int) (matched, limited bool
 					if more > 0 {
 						more--
 					}
-					m.stack = append(m.stack, ecmaChoice{kind: ecmaLazy, pc: f.pc, pos: end, trail: len(m.trail), n: more})
+					m.stack = append(m.stack, choice{kind: choiceLazy, pc: f.pc, pos: end, trail: len(m.trail), n: more})
 				}
 				pc, pos, resumed = f.pc+1, end, true
 			}
@@ -814,7 +814,7 @@ func (p *ecmaProg) run(m *ecmaMachine, s string, pos int) (matched, limited bool
 // backref matches the text of the defined group of a backreference at pos. A
 // reference to a group without a match matches the empty string. Cost is the
 // number of code points that it reads.
-func (p *ecmaProg) backref(m *ecmaMachine, s string, pos int, in *ecmaInst) (end, cost int, found bool) {
+func (p *program) backref(m *machine, s string, pos int, in *inst) (end, cost int, found bool) {
 	lo, hi := -1, -1
 	for _, g := range p.refs[in.a] {
 		if m.mem[2*g-2] >= 0 {
@@ -825,21 +825,21 @@ func (p *ecmaProg) backref(m *ecmaMachine, s string, pos int, in *ecmaInst) (end
 	if lo < 0 {
 		return pos, 0, true
 	}
-	text, fold := s[lo:hi], in.flags&ecmaIgnoreCase != 0
+	text, fold := s[lo:hi], in.flags&flagIgnoreCase != 0
 	end = pos
 	for len(text) > 0 {
 		var c rune
 		var size int
 		if in.back {
-			c, size = ecmaNext(text, len(text), true)
+			c, size = next(text, len(text), true)
 			text = text[:len(text)-size]
 		} else {
-			c, size = ecmaNext(text, 0, false)
+			c, size = next(text, 0, false)
 			text = text[size:]
 		}
-		d, dsize := ecmaNext(s, end, in.back)
+		d, dsize := next(s, end, in.back)
 		cost++
-		if dsize == 0 || c != d && !(fold && ecmaFoldEqual(c, d)) {
+		if dsize == 0 || c != d && !(fold && foldEqual(c, d)) {
 			return pos, cost, false
 		}
 		if in.back {
@@ -851,8 +851,8 @@ func (p *ecmaProg) backref(m *ecmaMachine, s string, pos int, in *ecmaInst) (end
 	return end, cost, true
 }
 
-// ecmaFoldEqual reports whether a and b have the same simple case folding.
-func ecmaFoldEqual(a, b rune) bool {
+// foldEqual reports whether a and b have the same simple case folding.
+func foldEqual(a, b rune) bool {
 	for f := unicode.SimpleFold(a); f != a; f = unicode.SimpleFold(f) {
 		if f == b {
 			return true
@@ -861,30 +861,30 @@ func ecmaFoldEqual(a, b rune) bool {
 	return false
 }
 
-// ecmaAssertAt reports whether the assertion op holds at pos.
-func ecmaAssertAt(s string, pos int, op byte, flags uint8) bool {
+// assertAt reports whether the assertion op holds at pos.
+func assertAt(s string, pos int, op byte, flags uint8) bool {
 	switch op {
 	case '^':
-		c, size := ecmaNext(s, pos, true)
-		return size == 0 || flags&ecmaMultiline != 0 && ecmaLineTerminator(c)
+		c, size := next(s, pos, true)
+		return size == 0 || flags&flagMultiline != 0 && lineTerminator(c)
 	case '$':
-		c, size := ecmaNext(s, pos, false)
-		return size == 0 || flags&ecmaMultiline != 0 && ecmaLineTerminator(c)
+		c, size := next(s, pos, false)
+		return size == 0 || flags&flagMultiline != 0 && lineTerminator(c)
 	}
-	fold := flags&ecmaIgnoreCase != 0
-	before, size := ecmaNext(s, pos, true)
-	after, size2 := ecmaNext(s, pos, false)
-	boundary := (size > 0 && ecmaWordChar(before, fold)) != (size2 > 0 && ecmaWordChar(after, fold))
+	fold := flags&flagIgnoreCase != 0
+	before, size := next(s, pos, true)
+	after, size2 := next(s, pos, false)
+	boundary := (size > 0 && wordChar(before, fold)) != (size2 > 0 && wordChar(after, fold))
 	return boundary == (op == 'b')
 }
 
-func ecmaLineTerminator(c rune) bool {
+func lineTerminator(c rune) bool {
 	return c == '\n' || c == '\r' || c == 0x2028 || c == 0x2029
 }
 
-// ecmaWordChar reports whether c is in WordCharacters of ECMA-262. With the i
+// wordChar reports whether c is in WordCharacters of ECMA-262. With the i
 // and u flags, the set also holds ſ and the Kelvin sign, which fold to s and k.
-func ecmaWordChar(c rune, fold bool) bool {
+func wordChar(c rune, fold bool) bool {
 	return c < utf8.RuneSelf && (c == '_' || '0' <= c && c <= '9' || 'a' <= c|0x20 && c|0x20 <= 'z') ||
 		fold && (c == 0x17f || c == 0x212a)
 }

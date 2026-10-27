@@ -7,33 +7,33 @@ import (
 	"unicode"
 )
 
-// ecmaRange is an inclusive range of code points.
-type ecmaRange struct{ lo, hi rune }
+// runeRange is an inclusive range of code points.
+type runeRange struct{ lo, hi rune }
 
-// ecmaSet is a set of code points: sorted ranges that neither overlap nor
+// runeSet is a set of code points: sorted ranges that neither overlap nor
 // touch.
-type ecmaSet []ecmaRange
+type runeSet []runeRange
 
-// ecmaDecodeRanges reads a range list of tables.go: for each
+// decodeRanges reads a range list of tables.go: for each
 // range, the gap after the previous range and the length minus one, as
 // unsigned varints.
-func ecmaDecodeRanges(data string) ecmaSet {
-	var s ecmaSet
+func decodeRanges(data string) runeSet {
+	var s runeSet
 	next := rune(0)
 	for i := 0; i < len(data); {
 		var gap, length uint64
-		gap, i = ecmaUvarint(data, i)
-		length, i = ecmaUvarint(data, i)
+		gap, i = uvarint(data, i)
+		length, i = uvarint(data, i)
 		lo := next + rune(gap)
 		next = lo + rune(length) + 1
-		s = append(s, ecmaRange{lo, next - 1})
+		s = append(s, runeRange{lo, next - 1})
 	}
 	return s
 }
 
-// ecmaUvarint reads the unsigned varint at s[i]. It returns the value and the
+// uvarint reads the unsigned varint at s[i]. It returns the value and the
 // offset after it.
-func ecmaUvarint(s string, i int) (uint64, int) {
+func uvarint(s string, i int) (uint64, int) {
 	var v uint64
 	for shift := 0; ; shift += 7 {
 		c := s[i]
@@ -45,16 +45,16 @@ func ecmaUvarint(s string, i int) (uint64, int) {
 	}
 }
 
-// ecmaTableSet returns the code points of t.
-func ecmaTableSet(t *unicode.RangeTable) ecmaSet {
-	var s ecmaSet
+// tableSet returns the code points of t.
+func tableSet(t *unicode.RangeTable) runeSet {
+	var s runeSet
 	add := func(lo, hi, stride uint32) {
 		if stride == 1 {
-			s = append(s, ecmaRange{rune(lo), rune(hi)})
+			s = append(s, runeRange{rune(lo), rune(hi)})
 			return
 		}
 		for c := lo; c <= hi; c += stride {
-			s = append(s, ecmaRange{rune(c), rune(c)})
+			s = append(s, runeRange{rune(c), rune(c)})
 		}
 	}
 	for _, r := range t.R16 {
@@ -68,8 +68,8 @@ func ecmaTableSet(t *unicode.RangeTable) ecmaSet {
 
 // normalize sorts s and merges the ranges that overlap or touch. It reuses
 // the storage of s.
-func (s ecmaSet) normalize() ecmaSet {
-	slices.SortFunc(s, func(a, b ecmaRange) int { return int(a.lo - b.lo) })
+func (s runeSet) normalize() runeSet {
+	slices.SortFunc(s, func(a, b runeRange) int { return int(a.lo - b.lo) })
 	out := s[:0]
 	for _, r := range s {
 		if n := len(out); n > 0 && r.lo <= out[n-1].hi+1 {
@@ -82,17 +82,17 @@ func (s ecmaSet) normalize() ecmaSet {
 }
 
 // complement returns the code points that are not in s.
-func (s ecmaSet) complement() ecmaSet {
-	var out ecmaSet
+func (s runeSet) complement() runeSet {
+	var out runeSet
 	next := rune(0)
 	for _, r := range s {
 		if r.lo > next {
-			out = append(out, ecmaRange{next, r.lo - 1})
+			out = append(out, runeRange{next, r.lo - 1})
 		}
 		next = r.hi + 1
 	}
 	if next <= unicode.MaxRune {
-		out = append(out, ecmaRange{next, unicode.MaxRune})
+		out = append(out, runeRange{next, unicode.MaxRune})
 	}
 	return out
 }
@@ -100,7 +100,7 @@ func (s ecmaSet) complement() ecmaSet {
 // re2 returns s as RE2 syntax: a class body inside a class, or else a class
 // that matches s, or its complement when negate is true. An empty class body
 // has no code points.
-func (s ecmaSet) re2(negate, inClass bool) string {
+func (s runeSet) re2(negate, inClass bool) string {
 	var b strings.Builder
 	for _, r := range s {
 		if r.lo == r.hi {
@@ -123,86 +123,86 @@ func (s ecmaSet) re2(negate, inClass bool) string {
 	return "[" + body + "]"
 }
 
-// ecmaPropertySet returns the code points of \p{body}. The parser accepted
+// propertySet returns the code points of \p{body}. The parser accepted
 // body.
-func ecmaPropertySet(body string) ecmaSet {
+func propertySet(body string) runeSet {
 	if name, value, ok := strings.Cut(body, "="); ok {
-		switch ecmaNonbinaryProperty(name) {
+		switch nonbinaryProperty(name) {
 		case "General_Category":
-			return ecmaTableSet(unicode.Categories[ecmaGeneralCategory(value)])
+			return tableSet(unicode.Categories[generalCategory(value)])
 		case "Script":
-			return ecmaScriptSet(ecmaScript(value), false)
+			return scriptSet(scriptName(value), false)
 		}
-		return ecmaScriptSet(ecmaScript(value), true)
+		return scriptSet(scriptName(value), true)
 	}
-	if category := ecmaGeneralCategory(body); category != "" {
-		return ecmaTableSet(unicode.Categories[category])
+	if category := generalCategory(body); category != "" {
+		return tableSet(unicode.Categories[category])
 	}
-	switch name := ecmaBinaryProperty(body); name {
+	switch name := binaryProperty(body); name {
 	case "Any":
-		return ecmaSet{{0, unicode.MaxRune}}
+		return runeSet{{0, unicode.MaxRune}}
 	case "ASCII":
-		return ecmaSet{{0, 0x7f}}
+		return runeSet{{0, 0x7f}}
 	case "Assigned":
-		return ecmaTableSet(unicode.Categories["Cn"]).complement()
+		return tableSet(unicode.Categories["Cn"]).complement()
 	default:
-		return ecmaDecodeRanges(ecmaBinaryRanges(name))
+		return decodeRanges(binaryRanges(name))
 	}
 }
 
-// ecmaScriptSet returns the code points with the Script value name, or with
+// scriptSet returns the code points with the Script value name, or with
 // name in Script_Extensions when extensions is true. No code point has the
 // value Katakana_Or_Hiragana. Unknown is the code points that no script has.
-func ecmaScriptSet(name string, extensions bool) ecmaSet {
-	var s ecmaSet
+func scriptSet(name string, extensions bool) runeSet {
+	var s runeSet
 	switch name {
 	case "Katakana_Or_Hiragana":
 	case "Unknown":
 		for _, t := range unicode.Scripts {
-			s = append(s, ecmaTableSet(t)...)
+			s = append(s, tableSet(t)...)
 		}
 		s = s.normalize().complement()
 	default:
-		s = ecmaTableSet(unicode.Scripts[name])
+		s = tableSet(unicode.Scripts[name])
 	}
 	if !extensions {
 		return s
 	}
 	// A code point in ScriptExtensions.txt has the scripts of its range there,
 	// instead of its Script value.
-	var listed, with ecmaSet
+	var listed, with runeSet
 	next := rune(0)
-	for i := 0; i < len(ecmaScriptExtensions); {
+	for i := 0; i < len(scriptExtensions); {
 		var gap, length uint64
-		gap, i = ecmaUvarint(ecmaScriptExtensions, i)
-		length, i = ecmaUvarint(ecmaScriptExtensions, i)
-		r := ecmaRange{next + rune(gap), next + rune(gap+length)}
+		gap, i = uvarint(scriptExtensions, i)
+		length, i = uvarint(scriptExtensions, i)
+		r := runeRange{next + rune(gap), next + rune(gap+length)}
 		next = r.hi + 1
-		count := int(ecmaScriptExtensions[i])
+		count := int(scriptExtensions[i])
 		i++
 		listed = append(listed, r)
 		for range count {
-			if ecmaExtensionScripts[ecmaScriptExtensions[i]] == name {
+			if extensionScripts[scriptExtensions[i]] == name {
 				with = append(with, r)
 			}
 			i++
 		}
 	}
-	return ecmaIntersect(s, listed.complement()).union(with)
+	return intersect(s, listed.complement()).union(with)
 }
 
 // union returns the code points in s or t.
-func (s ecmaSet) union(t ecmaSet) ecmaSet {
+func (s runeSet) union(t runeSet) runeSet {
 	return append(slices.Clone(s), t...).normalize()
 }
 
-// ecmaIntersect returns the code points in both s and t.
-func ecmaIntersect(s, t ecmaSet) ecmaSet {
-	var out ecmaSet
+// intersect returns the code points in both s and t.
+func intersect(s, t runeSet) runeSet {
+	var out runeSet
 	for i, j := 0, 0; i < len(s) && j < len(t); {
 		lo, hi := max(s[i].lo, t[j].lo), min(s[i].hi, t[j].hi)
 		if lo <= hi {
-			out = append(out, ecmaRange{lo, hi})
+			out = append(out, runeRange{lo, hi})
 		}
 		if s[i].hi < t[j].hi {
 			i++

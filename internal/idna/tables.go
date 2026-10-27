@@ -3,67 +3,67 @@
 
 package idna
 
-// Fields of an idnaProperties value. The class is idnaInvalid for a
+// Fields of an properties value. The class is invalid for a
 // DISALLOWED or UNASSIGNED code point; then the other fields are zero.
 const (
-	idnaClassMask   = 0x3
-	idnaBidiShift   = 2
-	idnaBidiMask    = 0xf
-	idnaJoinShift   = 6
-	idnaJoinMask    = 0x7
-	idnaMark        = 1 << 9 // General_Category M.
-	idnaScriptShift = 10
-	idnaScriptMask  = 0x7
-	idnaVirama      = 1 << 13 // Canonical_Combining_Class Virama.
+	classMask   = 0x3
+	bidiShift   = 2
+	bidiMask    = 0xf
+	joinShift   = 6
+	joinMask    = 0x7
+	mark        = 1 << 9 // General_Category M.
+	scriptShift = 10
+	scriptMask  = 0x7
+	virama      = 1 << 13 // Canonical_Combining_Class Virama.
 )
 
 // Derived property classes of RFC 5892.
 const (
-	idnaInvalid = iota
-	idnaPValid
-	idnaContextJ
-	idnaContextO
+	invalid = iota
+	pValid
+	contextJ
+	contextO
 )
 
-// Bidi classes of RFC 5893. idnaBidiOther stands for every other class.
+// Bidi classes of RFC 5893. bidiOther stands for every other class.
 const (
-	idnaBidiL = iota
-	idnaBidiR
-	idnaBidiAL
-	idnaBidiAN
-	idnaBidiEN
-	idnaBidiES
-	idnaBidiCS
-	idnaBidiET
-	idnaBidiON
-	idnaBidiBN
-	idnaBidiNSM
-	idnaBidiOther
+	bidiL = iota
+	bidiR
+	bidiAL
+	bidiAN
+	bidiEN
+	bidiES
+	bidiCS
+	bidiET
+	bidiON
+	bidiBN
+	bidiNSM
+	bidiOther
 )
 
-// Joining types of RFC 5892 Appendix A.1. idnaJoinU also stands for C.
+// Joining types of RFC 5892 Appendix A.1. joinU also stands for C.
 const (
-	idnaJoinU = iota
-	idnaJoinL
-	idnaJoinR
-	idnaJoinD
-	idnaJoinT
+	joinU = iota
+	joinL
+	joinR
+	joinD
+	joinT
 )
 
 // Scripts that RFC 5892 Appendix A reads.
 const (
-	idnaScriptOther = iota
-	idnaScriptGreek
-	idnaScriptHebrew
-	idnaScriptHiragana
-	idnaScriptKatakana
-	idnaScriptHan
+	scriptOther = iota
+	scriptGreek
+	scriptHebrew
+	scriptHiragana
+	scriptKatakana
+	scriptHan
 )
 
-// idnaProperties holds ranges of code points with the same properties, in
+// properties holds ranges of code points with the same properties, in
 // code point order. Each range has 5 bytes: its first code point (3 bytes)
 // and its value (2 bytes), both big-endian.
-const idnaProperties = "" +
+const properties = "" +
 	"\x00\x00\x00\x00\x00\x00\x00\x2d\x00\x15\x00\x00\x2e\x00\x00" +
 	"\x00\x00\x30\x00\x11\x00\x00\x3a\x00\x00\x00\x00\x61\x00\x01" +
 	"\x00\x00\x7b\x00\x00\x00\x00\xb7\x00\x23\x00\x00\xb8\x00\x00" +
@@ -1115,11 +1115,11 @@ const idnaProperties = "" +
 	"\x03\x34\x7a\x00\x00" +
 	""
 
-// idnaCombiningClasses holds ranges of code points with the same canonical
+// combiningClasses holds ranges of code points with the same canonical
 // combining class. Each range has 4 bytes: its first code point (3 bytes,
 // big-endian) and the class. The ranges are exact for each code point
 // that the UTS 46 mapping keeps.
-const idnaCombiningClasses = "" +
+const combiningClasses = "" +
 	"\x00\x00\x00\x00\x00\x03\x00\xe6\x00\x03\x15\xe8\x00\x03\x16\xdc" +
 	"\x00\x03\x1a\xe8\x00\x03\x1b\xd8\x00\x03\x1c\xdc\x00\x03\x21\xca" +
 	"\x00\x03\x23\xdc\x00\x03\x27\xca\x00\x03\x29\xdc\x00\x03\x34\x01" +
@@ -1272,12 +1272,12 @@ const idnaCombiningClasses = "" +
 	"\x01\xe9\x44\xe6\x01\xe9\x4a\x07\x01\xe9\x4b\x00" +
 	""
 
-// idnaCompositions holds the canonical decomposition of each composite
+// compositions holds the canonical decomposition of each composite
 // that the UTS 46 mapping keeps, in composite order. Each entry has 9
 // bytes: the composite, the first, and the second code point, 3 bytes
 // each, big-endian. Each such decomposition has two code points, and each
 // composite is a primary composite.
-const idnaCompositions = "" +
+const compositions = "" +
 	"\x00\x00\xe0\x00\x00\x61\x00\x03\x00" +
 	"\x00\x00\xe1\x00\x00\x61\x00\x03\x01" +
 	"\x00\x00\xe2\x00\x00\x61\x00\x03\x02" +
@@ -1823,9 +1823,9 @@ const idnaCompositions = "" +
 	"\x01\x6d\x6a\x01\x6d\x69\x01\x6d\x67" +
 	""
 
-// idnaCompositionOrder holds the index of each idnaCompositions entry (2
+// compositionOrder holds the index of each compositions entry (2
 // bytes, big-endian) in the order of its first and second code points.
-const idnaCompositionOrder = "" +
+const compositionOrder = "" +
 	"\x01\xaa\x01\xa7\x01\xab\x00\x00\x00\x01\x00\x02\x00\x03\x00\x1b" +
 	"\x00\x1c\x00\x77\x00\x04\x01\x20\x00\x05\x00\x52\x00\x68\x00\x69" +
 	"\x01\x1f\x00\xd0\x00\x1d\x00\xd1\x00\xd2\x00\xd3\x00\x1e\x00\x1f" +
@@ -1896,27 +1896,27 @@ const idnaCompositionOrder = "" +
 	"\x02\x19\x02\x1b\x02\x1a\x02\x17\x02\x1d\x02\x1c\x02\x1e" +
 	""
 
-// idnaMaxDecomposition is the most code points in the full canonical
+// maxDecomposition is the most code points in the full canonical
 // decomposition of a code point that the UTS 46 mapping keeps.
-const idnaMaxDecomposition = 3
+const maxDecomposition = 3
 
-// Kinds of an idnaMappings value, in its top 3 bits. For Delta and Delta2,
+// Kinds of an mappings value, in its top 3 bits. For Delta and Delta2,
 // the low 21 bits hold a signed delta. For Sequence, they hold the offset
-// (15 bits) and length (6 bits) of the UTF-8 target in idnaMappingTargets.
+// (15 bits) and length (6 bits) of the UTF-8 target in mappingTargets.
 const (
-	idnaMapKeep = iota
-	idnaMapIgnore
-	idnaMapDelta
-	idnaMapDelta2
-	idnaMapSequence
+	mapKeep = iota
+	mapIgnore
+	mapDelta
+	mapDelta2
+	mapSequence
 )
 
-// idnaMappings holds ranges of code points with the same nontransitional
+// mappings holds ranges of code points with the same nontransitional
 // UTS 46 mapping, in code point order. Each range has 6 bytes: its first
 // code point and its value, 3 bytes each, big-endian. A Delta2 range maps
 // only the code points at an even distance from its start, and keeps the
 // others.
-const idnaMappings = "" +
+const mappings = "" +
 	"\x00\x00\x00\x00\x00\x00\x00\x00\x41\x40\x00\x20" +
 	"\x00\x00\x5b\x00\x00\x00\x00\x00\xa0\x5f\xff\x80" +
 	"\x00\x00\xa1\x00\x00\x00\x00\x00\xa8\x80\x00\x03" +
@@ -3981,8 +3981,8 @@ const idnaMappings = "" +
 	"\x0e\x01\x00\x20\x00\x00\x0e\x01\xf0\x00\x00\x00" +
 	""
 
-// idnaMappingTargets holds the UTF-8 targets of the Sequence mappings.
-const idnaMappingTargets = "" +
+// mappingTargets holds the UTF-8 targets of the Sequence mappings.
+const mappingTargets = "" +
 	"\x20\xcc\x88\x20\xcc\x84\x20\xcc\x81\x20\xcc\xa7\x31\xe2\x81\x84" +
 	"\x34\x31\xe2\x81\x84\x32\x33\xe2\x81\x84\x34\x69\xcc\x87\x69\x6a" +
 	"\x6c\xc2\xb7\xca\xbc\x6e\x64\xc5\xbe\x6c\x6a\x6e\x6a\x64\x7a\x20" +
