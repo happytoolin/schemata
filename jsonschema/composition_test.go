@@ -23,6 +23,10 @@ func TestSchemaComposition(t *testing.T) {
 		{`{"not":{"type":"null"}}`, `1`, nil},
 		{`{"not":false}`, `1`, nil},
 		{`{"not":true}`, `1`, []velo.Issue{{Rule: "not"}}},
+		// A failed type stops the other rules of the schema, also for a
+		// number that is not an integer.
+		{`{"type":"string","allOf":[{"minimum":5}]}`, `1`, []velo.Issue{{Rule: "type"}}},
+		{`{"type":"integer","allOf":[{"minimum":5}]}`, `1.5`, []velo.Issue{{Rule: "type"}}},
 		{`{"properties":{"x":{"anyOf":[{"type":"string"}],"allOf":[{"maxLength":1}]}}}`, `{"x":"ab"}`, []velo.Issue{{Path: "/x", Rule: "maxLength"}}},
 		{`{"properties":{"x":{"anyOf":[{"type":"string"}],"allOf":[{"maxLength":1}]}}}`, `{"x":1}`, []velo.Issue{{Path: "/x", Rule: "anyOf"}}},
 		{`{"items":{"not":{"const":2}}}`, `[1,2,[2]]`, []velo.Issue{{Path: "/1", Rule: "not"}}},

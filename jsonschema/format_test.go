@@ -8,8 +8,10 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/happytoolin/velo"
@@ -36,6 +38,12 @@ func TestSchemaFormatChecks(t *testing.T) {
 		{"time", "23:59:60-00:00", true},
 		{"time", "24:00:00Z", false},
 		{"time", "12:00:00+24:00", false},
+		{"time", "12:00:00.9Z", true},
+		{"time", "12:00:00.0Z", true},
+		{"time", "12:00:00+01:59", true},
+		{"time", "12:00x00Z", false},
+		{"time", "0::00:00Z", false},
+		{"time", "12:", false},
 		{"date", "2020-02-29", true},
 		{"date", "2021-02-29", false},
 		{"duration", "P1Y2M3DT4H5M6S", true},
@@ -60,6 +68,19 @@ func TestSchemaFormatChecks(t *testing.T) {
 		{"email", "a@[ipv6:::ffff:1.2.3.4]", true},
 		// RFC 5321 allows at most 6 groups next to "::".
 		{"email", "a@[IPv6:1:2:3:4:5:6::7]", false},
+		{"email", "a@[IPv6:1:2:3:4:5::6]", true},
+		{"email", "zAZ09@example.com", true},
+		{"email", "!#$%&'*+-/=?^_`{|}~@example.com", true},
+		{"email", "a@zAZ09", true},
+		{"email", `"a\ b"@example.com`, true},
+		{"email", `"a\~"@example.com`, true},
+		{"email", `"a~"@example.com`, true},
+		{"email", `"a`, false},
+		{"email", `"a\`, false},
+		{"email", `"a"`, false},
+		{"email", "a@[1.2.3.a]", false},
+		{"email", "a@[1.2..3]", false},
+		{"email", "a@[1.2.3.0001]", false},
 		{"email", "a@[x:y]", false},
 		{"email", "a..b@example.com", false},
 		{"email", ".a@example.com", false},
@@ -87,6 +108,8 @@ func TestSchemaFormatChecks(t *testing.T) {
 		{"idn-email", "user@cafe\u0301.com", true},
 		{"idn-email", "\u0085@example.com", true},
 		{"idn-email", "a@[IPv6:::1]", true},
+		{"idn-email", "π@example.com", true},
+		{"idn-email", `"π"@example.com`, true},
 		{"idn-email", "user＠example.com", false},
 		{"idn-email", "δοκιμή@example.com.", false},
 		{"idn-email", "a@ab--cd", false},
@@ -106,6 +129,8 @@ func TestSchemaFormatChecks(t *testing.T) {
 		{"ipv6", "1:::2", false},
 		{"uri", "urn:isbn:0451450523", true},
 		{"uri", "a:", true},
+		{"uri", "zZ:x", true},
+		{"uri", "A09+.-:x", true},
 		{"uri", "http://[::1]:80/", true},
 		{"uri", "http://[v1.fe:x]/", true},
 		{"uri", "http://[v1.%41]/", false},
@@ -115,6 +140,10 @@ func TestSchemaFormatChecks(t *testing.T) {
 		{"uri", "//a/b", false},
 		{"uri-reference", "//a/b", true},
 		{"uri-reference", "#frag", true},
+		{"uri-reference", "//@a", true},
+		{"uri-reference", "//:80", true},
+		{"uri-reference", ":a", false},
+		{"uri-reference", "//[]", false},
 		{"uri-reference", "", true},
 		{"uri-reference", "1a:b", false},
 		{"uri-reference", "a#b#c", false},
@@ -130,6 +159,10 @@ func TestSchemaFormatChecks(t *testing.T) {
 		{"uri-template", "{var:30}{a.b}{.a}", true},
 		{"uri-template", "it's", true},
 		{"uri-template", "%25", true},
+		{"uri-template", "{zAZ09}", true},
+		{"uri-template", "{a[}", false},
+		{"uri-template", "%2x", false},
+		{"uri-template", "\u0080", false},
 		{"uri-template", "{var:0}", false},
 		{"uri-template", "{var:10000}", false},
 		{"uri-template", "{a..b}", false},
@@ -145,6 +178,7 @@ func TestSchemaFormatChecks(t *testing.T) {
 		{"json-pointer", "a", false},
 		{"relative-json-pointer", "0", true},
 		{"relative-json-pointer", "1/a", true},
+		{"relative-json-pointer", "9", true},
 		{"relative-json-pointer", "0#", true},
 		{"relative-json-pointer", "01", false},
 		{"relative-json-pointer", "#", false},
@@ -166,6 +200,55 @@ func TestSchemaFormatChecks(t *testing.T) {
 	}
 }
 
+// TestCharacterRanges checks each character class at the ends of its ranges
+// and at the ends of each Unicode plane. The ranges come from RFC 3987,
+// section 2.2, and from the NameStartChar rule of XML 1.0, fifth edition,
+// without ASCII.
+func TestCharacterRanges(t *testing.T) {
+	var planes [][2]rune
+	for plane := rune(1); plane <= 13; plane++ {
+		planes = append(planes, [2]rune{plane << 16, plane<<16 | 0xFFFD})
+	}
+	for _, tc := range []struct {
+		name   string
+		check  func(rune) bool
+		ranges [][2]rune
+	}{
+		{"ucschar", ucschar, append([][2]rune{{0xA0, 0xD7FF}, {0xF900, 0xFDCF}, {0xFDF0, 0xFFEF}, {0xE1000, 0xEFFFD}}, planes...)},
+		{"iprivate", iprivate, [][2]rune{{0xE000, 0xF8FF}, {0xF0000, 0xFFFFD}, {0x100000, 0x10FFFD}}},
+		{"ncNameStart", ncNameStart, [][2]rune{
+			{0xC0, 0xD6}, {0xD8, 0xF6}, {0xF8, 0x2FF}, {0x370, 0x37D}, {0x37F, 0x1FFF}, {0x200C, 0x200D},
+			{0x2070, 0x218F}, {0x2C00, 0x2FEF}, {0x3001, 0xD7FF}, {0xF900, 0xFDCF}, {0xFDF0, 0xFFFD}, {0x10000, 0xEFFFF},
+		}},
+	} {
+		in := func(r rune) bool {
+			return slices.ContainsFunc(tc.ranges, func(x [2]rune) bool { return x[0] <= r && r <= x[1] })
+		}
+		var runes []rune
+		for _, x := range tc.ranges {
+			runes = append(runes, x[0]-1, x[0], x[1], x[1]+1)
+		}
+		for plane := rune(0); plane <= 16; plane++ {
+			runes = append(runes, plane<<16, plane<<16|0xFFFD, plane<<16|0xFFFE, plane<<16|0xFFFF)
+		}
+		for _, r := range runes {
+			if r >= utf8.RuneSelf && tc.check(r) != in(r) {
+				t.Errorf("%s(%U) = %v", tc.name, r, !in(r))
+			}
+		}
+	}
+	for c := range 256 {
+		_, err := strconv.ParseUint(string(rune(c)), 16, 8)
+		if hexDigit(byte(c)) != (err == nil) {
+			t.Errorf("hexDigit(%#x) = %v", c, err != nil)
+		}
+		alnum := c < utf8.RuneSelf && (unicode.IsLetter(rune(c)) || unicode.IsDigit(rune(c)))
+		if asciiAlnum(byte(c)) != alnum {
+			t.Errorf("asciiAlnum(%#x) = %v", c, !alnum)
+		}
+	}
+}
+
 func TestSchemaFormatRules(t *testing.T) {
 	for _, tc := range []struct {
 		schema, body string
@@ -179,6 +262,9 @@ func TestSchemaFormatRules(t *testing.T) {
 		{`{"items":{"format":"uuid"}}`, `["x","2eb8aa08-aa98-11ea-b4aa-73b441d16380","y"]`, []velo.Issue{{Path: "/0", Rule: "format"}, {Path: "/2", Rule: "format"}}},
 		{`{"not":{"format":"ipv4"}}`, `"192.0.2.1"`, []velo.Issue{{Rule: "not"}}},
 		{`{"anyOf":[{"format":"ipv4"},{"format":"ipv6"}]}`, `"::1"`, nil},
+		// An asserted format is a sibling of $ref, as other assertions are.
+		{`{"$ref":"#/$defs/s","format":"email","$defs":{"s":{"type":"string"}}}`, `"x"`, []velo.Issue{{Rule: "format"}}},
+		{`{"$ref":"#/$defs/s","format":"email","$defs":{"s":{"type":"string"}}}`, `1`, []velo.Issue{{Rule: "type"}}},
 	} {
 		s, err := assertFormat.Compile([]byte(tc.schema))
 		if err != nil {

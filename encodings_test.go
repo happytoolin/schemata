@@ -16,7 +16,7 @@ func TestEncodingChecks(t *testing.T) {
 		{"base64url", Base64URL, []string{"dmVsbw==", "-_-_", "ab-="}, []string{"", "+/+/", "dmVsbw", "a==="}},
 		{"base64rawurl", Base64RawURL, []string{"ab", "abc", "abcd", "abcdef", "-_"}, []string{"", "a", "abcde", "ab==", "+/"}},
 		{"base32", Base32, []string{"MZXW6===", "MZXW6YQ=", "MZXW6YTB", "MY======", "MZXQ====", "MZXW6YTBOI======"}, []string{"", "MZXW6", "mzxw6===", "M=======", "MZX=====", "MZXW6Y==", "========", "MZXW6YT1"}},
-		{"html", HTML, []string{"<b>", "</p>", "x <a href=1> y", "<a\r>", "<<b>", "<é<b>", "<a\n<b>"}, []string{"", "<>", "< b>", "<1>", "<a", "<a\n>", "</>", "a>b"}},
+		{"html", HTML, []string{"<b>", "</p>", "x <a href=1> y", "<a\r>", "<<b>", "<é<b>", "<a\n<b>"}, []string{"", "<>", "< b>", "<1>", "<a", "<a\n>", "</>", "a>b", "<abcde\nx"}},
 		{"html_encoded", HTMLEncoded, []string{"&lt", "a &amp; b", "&#41", "&#x2F;", "&quot", "&#Ab"}, []string{"", "&", "&l", "&#4", "&#x4", "&#X41", "&#zz"}},
 		{"url_encoded", URLEncoded, []string{"", "a%20b", "%2f%2F", "plain text", "é"}, []string{"%", "%2", "%zz", "a%2"}},
 		{"datauri", DataURI, []string{"data:,velo", "data:text/plain;base64,dmVsbw==", "data:x,abcd"}, []string{"", "data:x,a,bc", "data:", "data:,", "data:text/plain,vel", "Data:,velo", "x data:,velo"}},

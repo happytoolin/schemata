@@ -54,4 +54,15 @@ func TestSchemaIdentifiers(t *testing.T) {
 			t.Errorf("schema %s: error %v; want %q", tc.schema, err, tc.err)
 		}
 	}
+	// From 2019-09, the meta-schema allows no fragment in $id, as the pattern
+	// ^[^#]*#?$ says. Before, $id can be only a fragment, which names an anchor.
+	for _, tc := range []struct{ schema, err string }{
+		{`{"$schema":"https://json-schema.org/draft/2019-09/schema","$id":"#foo"}`, "schema /$id: expected no fragment"},
+		{`{"$schema":"https://json-schema.org/draft/2019-09/schema","$id":"http://e.com/a#frag"}`, "schema /$id: expected no fragment"},
+		{`{"$schema":"http://json-schema.org/draft-07/schema#","$id":"http://e.com/a#frag"}`, "schema /$id: expected no fragment, or only a fragment"},
+	} {
+		if _, err := Compile([]byte(tc.schema)); err == nil || err.Error() != tc.err {
+			t.Errorf("schema %s: error %v; want %s", tc.schema, err, tc.err)
+		}
+	}
 }

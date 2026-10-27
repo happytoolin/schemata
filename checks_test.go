@@ -26,12 +26,12 @@ func TestChecks(t *testing.T) {
 		{"hexadecimal", Hexadecimal, []string{"0", "ff0044", "0xff0044", "0XFF", "0x0"}, []string{"", "0x", "0X", "0xg", "xff", "0x0x"}},
 		{"iscolor", Color, []string{"#fff", "rgb(0,0,0)", "rgba(0,0,0,0.5)", "hsl(0,0%,0%)", "hsla(0,0%,0%,1)", "cmyk(0%,0%,0%,0%)"}, []string{"", "fff", "rgb(256,0,0)", "cmyk(0%,0%,0%)"}},
 		{"datetime=layout", func(s string) bool { return DateTimeLayout(s, "2006-01-02 15:04") }, []string{"2026-10-24 09:30"}, []string{"", "2026-10-24T09:30", "2026-10-24 25:00"}},
-		{"slug", Slug, []string{"a", "go-validator-2"}, []string{"", "-a", "a-", "a--b", "A", "a_b"}},
+		{"slug", Slug, []string{"a", "go-validator-2", "z-9"}, []string{"", "-a", "a-", "a--b", "A", "a_b"}},
 		{"uuid4", UUID4, []string{"550e8400-e29b-41d4-a716-446655440000", "550e8400-e29b-41d4-b716-446655440000"}, []string{"550E8400-E29B-41D4-A716-446655440000", "550e8400-e29b-11d4-a716-446655440000", "550e8400-e29b-41d4-c716-446655440000"}},
 		{"uuid4_rfc4122", UUID4RFC4122, []string{"550e8400-e29b-41d4-a716-446655440000", "550E8400-E29B-41D4-B716-446655440000"}, []string{"550e8400-e29b-11d4-a716-446655440000", "550e8400-e29b-41d4-c716-446655440000", "{550e8400-e29b-41d4-a716-446655440000}"}},
 		{"email", Email, []string{"a@example.com", "a@localhost", "用户@example.com"}, []string{"Name <a@example.com>", "a..b@example.com", "a@", "a b@example.com"}},
 		{"url", HTTPURL, []string{"https://example.com/a?q=b#c", "http://localhost:8080", "https://[2001:db8::1]/"}, []string{"/relative", "ftp://example.com", "https://", "https://user@example.com", "https://example.com/%xx"}},
-		{"ipv4", IPv4, []string{"0.0.0.0", "255.255.255.255", "192.0.2.1"}, []string{"01.2.3.4", "256.1.1.1", "::ffff:192.0.2.1"}},
+		{"ipv4", IPv4, []string{"0.0.0.0", "255.255.255.255", "192.0.2.1"}, []string{"01.2.3.4", "256.1.1.1", "::ffff:192.0.2.1", "1.18446744073709551617.1.1"}},
 		{"ipv6", IPv6, []string{"::1", "2001:db8::1"}, []string{"2001:::1", "::ffff:192.0.2.1", "fe80::1%en0"}},
 		{"date", Date, []string{"2000-02-29", "0000-02-29", "9999-12-31"}, []string{"1900-02-29", "2025-02-29", "2026-1-02", "2026-04-31"}},
 		{"datetime", DateTime, []string{"2026-09-23T12:34:56Z", "2026-09-23T12:34:56.123+05:30"}, []string{"2026-09-23T24:00:00Z", "invalid"}},
@@ -106,6 +106,16 @@ func TestChecks(t *testing.T) {
 				if Date(s) != (err == nil) {
 					t.Fatal(s)
 				}
+			}
+		}
+	}
+	for i := range 10 {
+		p := []byte("2024-02-29")
+		for v := range 256 {
+			p[i] = byte(v)
+			_, err := time.Parse(time.DateOnly, string(p))
+			if Date(string(p)) != (err == nil) {
+				t.Fatalf("Date(%q)", p)
 			}
 		}
 	}
@@ -191,8 +201,8 @@ func TestEmailSyntaxParity(t *testing.T) {
 
 func TestHTTPURLParity(t *testing.T) {
 	for _, scheme := range []string{"http://", "https://", "HTTP://", "httpſ://", "httPſ://", "ftp://"} {
-		for _, host := range []string{"a", "localhost", "example.com", "A0.b2", "192.0.2.1", "a..b", ".a", "a.", "a-b", "a_b", "例子.广告", "a\xff", "a:80", "a:", "a:00000", "a:-1", "a:80:80", "user@a", "[::1]", "[::1]:80", "a%25", ""} {
-			for _, path := range []string{"", "/", "/hook", "/a-b_0.~", "/a/b", "/a?x=1", "?q=%xx", "/a#fragment", "#%xx", "#\n", "/%xx", "/a\n", "/a b\\c", "/a?q=%2F#b", "?a#b?c", "#a#b"} {
+		for _, host := range []string{"a", "localhost", "example.com", "A0.b2", "192.0.2.1", "a..b", ".a", "a.", "a-b", "a_b", "例子.广告", "a\xff", "a:80", "a:", "a:00000", "a:-1", "a:-", "a:.", "a:80:80", "user@a", "[::1]", "[::1]:80", "a%25", ""} {
+			for _, path := range []string{"", "/", "/hook", "/a-b_0.~", "/a/b", "/a?x=1", "?q=%xx", "/a#fragment", "#%xx", "#\n", "/%xx", "/a\n", "/a b\\c", "/a?q=%2F#b", "?a#b?c", "#a#b", "#%", "?\n", "?\x7f", "?\x7f#a"} {
 				s := scheme + host + path
 				u, err := url.Parse(s)
 				want := err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != "" && u.User == nil
@@ -280,7 +290,7 @@ func TestAddressByteParity(t *testing.T) {
 }
 
 func FuzzRuneLengthParity(f *testing.F) {
-	for _, s := range []string{"", "User0001", "東京チーム", "🙂界a", "abc\xffdef", strings.Repeat("a", 64), strings.Repeat("a", 65), strings.Repeat("界", 256)} {
+	for _, s := range []string{"", "User0001", "東京チーム", "🙂界a", "abc\xffdef", "a\x80", "\x7f\x80", strings.Repeat("a", 64), strings.Repeat("a", 65), strings.Repeat("界", 256)} {
 		f.Add(s)
 	}
 	f.Fuzz(func(t *testing.T, s string) {
@@ -310,7 +320,8 @@ func TestIPv4Parity(t *testing.T) {
 			}
 		}
 	}
-	for _, s := range []string{"192.0.2.1", "0.0.0.0", "255.255.255.255", "::ffff:192.0.2.1", "1.2.3.4:80", "1.2.3.4%zone", "1.2.3.4\n", "1.2.3.\xff"} {
+	for _, s := range []string{"192.0.2.1", "0.0.0.0", "255.255.255.255", "::ffff:192.0.2.1", "1.2.3.4:80", "1.2.3.4%zone", "1.2.3.4\n", "1.2.3.\xff",
+		"1", "1.2", "1.2.3", "1x2.3.4", "1.2x3.4", "1.2.3x4", "1.2.3.4.5", "1.18446744073709551617.1.1"} {
 		addr, err := netip.ParseAddr(s)
 		want := err == nil && addr.Is4()
 		if got := IPv4(s); got != want {

@@ -35,11 +35,12 @@ func runUpstream(m *testing.M) int {
 			defer listener.Close()
 		}
 	}
+	// The images stay after the run, because a parallel test process, such
+	// as a mutation test run, can still read them. Git ignores testdata/tmp.
 	if err := writeUpstreamImages(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}
-	defer os.RemoveAll("testdata/tmp")
 	return m.Run()
 }
 
@@ -54,7 +55,15 @@ func listenUpstreamSocket() (net.Listener, error) {
 	if err := os.Remove(upstreamSocket); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return nil, err
 	}
-	return net.Listen("unix", upstreamSocket)
+	listener, err := net.Listen("unix", upstreamSocket)
+	if err != nil {
+		// A parallel test process, such as a mutation test run, can create
+		// the socket after the first dial. Then that process serves it.
+		if info, statErr := os.Stat(upstreamSocket); statErr == nil && info.Mode().Type() == fs.ModeSocket {
+			return nil, nil
+		}
+	}
+	return listener, err
 }
 
 // writeUpstreamImages writes the images that the upstream image and mimetype

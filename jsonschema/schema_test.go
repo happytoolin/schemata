@@ -253,6 +253,46 @@ func TestSchemaDepthAndManyRequired(t *testing.T) {
 	assertJSONModes(t, s, []byte("{"+strings.Join(members[:79], ",")+"}"), false)
 }
 
+// TestSchemaNestingLimit checks the limit of 256 nested schemas through each
+// keyword that holds a schema: 256 levels compile, and 257 do not.
+func TestSchemaNestingLimit(t *testing.T) {
+	nest := func(wrap string, levels int) []byte {
+		schema := "{}"
+		for range levels {
+			schema = fmt.Sprintf(wrap, schema)
+		}
+		return []byte(schema)
+	}
+	for _, tc := range []struct{ dialect, wrap string }{
+		{"", `{"properties":{"a":%s}}`},
+		{"", `{"patternProperties":{"a":%s}}`},
+		{"", `{"additionalProperties":%s}`},
+		{"", `{"allOf":[%s]}`},
+		{"", `{"dependencies":{"a":%s}}`},
+		{"", `{"contentSchema":%s}`},
+		{draft3URI, `{"extends":%s}`},
+		{draft3URI, `{"extends":[%s]}`},
+		{draft3URI, `{"type":[%s]}`},
+	} {
+		opts := CompileOptions{DefaultDialect: tc.dialect}
+		if _, err := opts.Compile(nest(tc.wrap, 256)); err != nil {
+			t.Errorf("%s: 256 levels: %v", tc.wrap, err)
+		}
+		if _, err := opts.Compile(nest(tc.wrap, 257)); err == nil || !strings.Contains(err.Error(), "schema nesting exceeds 256") {
+			t.Errorf("%s: 257 levels: error %v", tc.wrap, err)
+		}
+	}
+	// A $ref compiles a part of an unknown keyword one level below the schema
+	// that has the keyword.
+	ignore := CompileOptions{IgnoreUnknown: true}
+	if _, err := ignore.Compile([]byte(`{"x":` + string(nest(`{"not":%s}`, 255)) + `,"$ref":"#/x"}`)); err != nil {
+		t.Errorf("255 levels in an unknown keyword: %v", err)
+	}
+	if _, err := ignore.Compile([]byte(`{"x":` + string(nest(`{"not":%s}`, 256)) + `,"$ref":"#/x"}`)); err == nil || !strings.Contains(err.Error(), "schema nesting exceeds 256") {
+		t.Errorf("256 levels in an unknown keyword: error %v", err)
+	}
+}
+
 func FuzzJSONSchema(f *testing.F) {
 	for _, s := range []string{`null`, `{"a":[1.0,2],"b":"😀"}`, `{"a":[0.1],"b":""}`, `{"a":0,"a":1}`, `{"a":[1],"tail":"\ud800"}`} {
 		f.Add([]byte(s))

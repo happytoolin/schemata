@@ -34,6 +34,11 @@ func TestDecimalMultipleOf(t *testing.T) {
 		{"7", "1e-999999999999999999999", true},
 		{"7e9223372036854775807", "7e9223372036854775806", true},
 		{"7e-9223372036854775807", "1e-9223372036854775807", true},
+		// Exponents next to 2^62, where the sum of the exponents leaves int64.
+		{"0.123e-4611686018427387904", "1e4611686018427387902", false},
+		{"0.123e-4611686018427387903", "1e4611686018427387903", false},
+		{"1e4611686018427387903", "0.25e-4611686018427387903", true},
+		{"1e4611686018427387902", "0.25e-4611686018427387904", true},
 	} {
 		if got := parseDecimal(tc.value).multipleOf(parseDecimal(tc.divisor)); got != tc.want {
 			t.Errorf("%s multipleOf %s = %v; want %v", tc.value, tc.divisor, got, tc.want)
@@ -57,6 +62,11 @@ func TestSchemaMultipleAndUnique(t *testing.T) {
 		{`{"uniqueItems":true}`, `["a","a"]`, []velo.Issue{{Rule: "uniqueItems"}}},
 		{`{"uniqueItems":true}`, `{"a":1,"b":1}`, nil},
 		{`{"uniqueItems":false}`, `[1,1]`, nil},
+		// Items with the same digits in sequence stay different.
+		{`{"uniqueItems":true}`, `[[1,23000],[100000000000,30000]]`, nil},
+		{`{"uniqueItems":true}`, `[[[1],2],[[1,2]]]`, nil},
+		{`{"uniqueItems":true}`, `[100000,1e18446744073709551621]`, nil},
+		{`{"enum":[[1,23000]]}`, `[100000000000,30000]`, []velo.Issue{{Rule: "enum"}}},
 		// Item issues come first, then array bounds, then uniqueItems.
 		{`{"items":{"type":"integer"},"maxItems":1,"uniqueItems":true}`, `["x","x"]`, []velo.Issue{{Path: "/0", Rule: "type"}, {Path: "/1", Rule: "type"}, {Rule: "maxItems"}, {Rule: "uniqueItems"}}},
 		{`{"properties":{"a":{"uniqueItems":true,"items":{"multipleOf":3}}}}`, `{"a":[[1],[1],3,4]}`, []velo.Issue{{Path: "/a/3", Rule: "multipleOf"}, {Path: "/a", Rule: "uniqueItems"}}},
@@ -70,6 +80,26 @@ func TestSchemaMultipleAndUnique(t *testing.T) {
 		evaluateReference(s, []byte(tc.body), &r)
 		if !slices.Equal(got, r.issues) {
 			t.Errorf("schema %s body %s: reference %v; streaming %v", tc.schema, tc.body, r.issues, got)
+		}
+	}
+}
+
+// TestDecimalExponent checks the exponent of parseDecimal next to the int64
+// limits, where the exponent and the digit shift add up to more than int64
+// holds. A decimal is 0.digits * 10^exponent.
+func TestDecimalExponent(t *testing.T) {
+	for _, tc := range []struct{ value, digits, exponent string }{
+		{"0.1e99999999999999999999", "1", "99999999999999999999"},
+		{"-0.01e-99999999999999999999", "1", "-100000000000000000000"},
+		{"1e9223372036854775806", "1", "9223372036854775807"},
+		{"1e9223372036854775807", "1", "9223372036854775808"},
+		{"0.1e-9223372036854775808", "1", "-9223372036854775808"},
+		{"0.01e-9223372036854775808", "1", "-9223372036854775809"},
+	} {
+		n := parseDecimal(tc.value)
+		want, _ := new(big.Int).SetString(tc.exponent, 10)
+		if got := n.bigExponent(); n.digits != tc.digits || got.Cmp(want) != 0 {
+			t.Errorf("%s: digits %s exponent %v; want %s and %s", tc.value, n.digits, got, tc.digits, tc.exponent)
 		}
 	}
 }

@@ -151,6 +151,8 @@ func TestSchemaContentIssues(t *testing.T) {
 		{`{"properties":{"a":true},"unevaluatedProperties":{"contentMediaType":"application/json"}}`, `{"a":"{","b":"{"}`, []c{{"/b", "", "contentMediaType"}}},
 		{`{"anyOf":[{"properties":{"a":true}}],"unevaluatedProperties":{"contentEncoding":"base64"}}`, `{"a":"!","b":"!"}`, []c{{"/b", "", "contentEncoding"}}},
 		{`{"prefixItems":[true],"unevaluatedItems":{"contentEncoding":"base64"}}`, `["!","!"]`, []c{{"/1", "", "contentEncoding"}}},
+		// then without if never applies.
+		{`{"then":{"contentEncoding":"base64"}}`, `"!"`, nil},
 		// propertyNames applies to names, which have no instance location.
 		{`{"propertyNames":{"contentMediaType":"application/json"}}`, `{"{":1}`, nil},
 		// A body that fails the schema has no content issues.
@@ -171,6 +173,8 @@ func TestSchemaContentIssues(t *testing.T) {
 		{`{"anyOf":[{"pattern":"` + ecmaCatastrophic + `","contentMediaType":"application/json"},{"type":"string"}]}`, quote(slow), []c{{"", "", "patternLimit"}}},
 		{`{"anyOf":[{"pattern":"` + ecmaCatastrophic + `"},{"contentMediaType":"application/json"}]}`, quote(slow), []c{{"", "", "contentMediaType"}}},
 		{`{"if":{"pattern":"` + ecmaCatastrophic + `"},"then":{"contentMediaType":"application/json"}}`, quote(slow), []c{{"", "", "patternLimit"}}},
+		{`{"if":{"pattern":"` + ecmaCatastrophic + `"},"else":{"contentMediaType":"application/json"}}`, quote(slow), []c{{"", "", "patternLimit"}}},
+		{`{"patternProperties":{"` + ecmaCatastrophic + `":true},"unevaluatedProperties":{"contentEncoding":"base64"}}`, `{"` + slow + `":"!"}`, []c{{"", "", "patternLimit"}}},
 		{`{"items":{"contains":{"pattern":"` + ecmaCatastrophic + `","contentEncoding":"base64"},"minContains":0}}`, `[[` + quote(slow) + `,"b"]]`, []c{{"/0/0", "", "patternLimit"}}},
 		{`{"patternProperties":{"` + ecmaCatastrophic + `":{"contentEncoding":"base64"}}}`, `{"` + slow + `":"!","b":"!"}`, []c{{"/" + slow, "", "patternLimit"}}},
 		{`{"patternProperties":{"` + ecmaCatastrophic + `":true},"properties":{"b":{"contentEncoding":"base64"}}}`, `{"` + slow + `":"!","b":"!"}`, []c{{"/b", "", "contentEncoding"}}},

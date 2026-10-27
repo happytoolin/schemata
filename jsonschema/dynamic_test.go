@@ -30,6 +30,9 @@ func TestSchemaDynamicReferences(t *testing.T) {
 		{`{"$dynamicRef":"#/$defs/a","$defs":{"a":{"type":"integer"}}}`, `"x"`, []velo.Issue{{Rule: "type"}}},
 		{`{"$id":"http://e.com/r","$dynamicAnchor":"a","type":"object","$ref":"o","$defs":{"o":{"$id":"o","properties":{"x":{"$dynamicRef":"#a"}},"$defs":{"t":{"$anchor":"a","type":"null"}}}}}`, `{"x":{}}`, []velo.Issue{{Path: "/x", Rule: "type"}}},
 		{`{"$ref":"#a","$defs":{"x":{"$dynamicAnchor":"a","type":"null"}}}`, `1`, []velo.Issue{{Rule: "type"}}},
+		// The anchor is only in the resource of the target, so the initial
+		// target applies.
+		{`{"$id":"http://e.com/root","$dynamicRef":"t#x","$defs":{"t":{"$id":"t","$dynamicAnchor":"x","type":"integer"}}}`, `"a"`, []velo.Issue{{Rule: "type"}}},
 	} {
 		s := mustCompile(t, tc.schema)
 		got := assertJSONModes(t, s, []byte(tc.body), tc.want == nil)
@@ -51,5 +54,28 @@ func TestSchemaDynamicReferences(t *testing.T) {
 		if _, err := Compile([]byte(tc.schema)); err == nil || !strings.Contains(err.Error(), tc.err) {
 			t.Errorf("schema %s: error %v; want %q", tc.schema, err, tc.err)
 		}
+	}
+	// A $dynamicRef without a fragment does not rebind, also when its target
+	// has the $recursiveAnchor of 2019-09.
+	l := newTestLoader(map[string]string{
+		"http://e.com/inner": `{"$schema":"https://json-schema.org/draft/2020-12/schema","$dynamicRef":"r"}`,
+		"http://e.com/r":     `{"$schema":"https://json-schema.org/draft/2019-09/schema","$recursiveAnchor":true,"type":"integer"}`,
+	})
+	s := l.compile(t, `{"$schema":"https://json-schema.org/draft/2019-09/schema","$id":"http://e.com/outer","$recursiveAnchor":true,"type":"object","properties":{"x":{"$ref":"inner"}}}`)
+	assertJSONModes(t, s, []byte(`{"x":1}`), true)
+	assertJSONModes(t, s, []byte(`{"x":{}}`), false)
+}
+
+// TestDynamicCopyLimit checks the limit of 65,536 schema copies: the root and
+// 65,535 allOf entries compile, and one more entry does not.
+func TestDynamicCopyLimit(t *testing.T) {
+	schema := func(entries int) []byte {
+		return []byte(`{"$id":"http://e.com/r","$dynamicAnchor":"a","$defs":{"d":{"$dynamicRef":"#a"}},"allOf":[` + strings.Repeat("true,", entries-1) + `true]}`)
+	}
+	if _, err := Compile(schema(maxDynamicSchemas - 1)); err != nil {
+		t.Error(err)
+	}
+	if _, err := Compile(schema(maxDynamicSchemas)); err == nil || !strings.Contains(err.Error(), "need more than 65536 schema copies") {
+		t.Errorf("error %v", err)
 	}
 }

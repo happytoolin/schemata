@@ -28,6 +28,8 @@ func TestSchemaUnevaluatedRules(t *testing.T) {
 		{ifThen, `{"a":1,"b":1,"c":1}`, []velo.Issue{{Path: "/c", Rule: "unevaluatedProperties"}}},
 		{ifThen, `{"a":2,"c":1}`, []velo.Issue{{Path: "/a", Rule: "unevaluatedProperties"}}},
 		{`{"dependentSchemas":{"a":{"properties":{"b":true}}},"unevaluatedProperties":false}`, `{"a":1,"b":1}`, []velo.Issue{{Path: "/a", Rule: "unevaluatedProperties"}}},
+		// contains and allOf both evaluate items.
+		{`{"contains":{"type":"string"},"allOf":[{"prefixItems":[true]}],"unevaluatedItems":false}`, `[1,"a",2]`, []velo.Issue{{Path: "/2", Rule: "unevaluatedItems"}}},
 		{`{"dependentSchemas":{"a":{"properties":{"b":true}}},"unevaluatedProperties":false}`, `{"b":1}`, []velo.Issue{{Path: "/b", Rule: "unevaluatedProperties"}}},
 		{`{"if":true,"dependentSchemas":{"a":{"properties":{"b":true}}},"unevaluatedProperties":false}`, `{"a":1,"b":1}`, []velo.Issue{{Path: "/a", Rule: "unevaluatedProperties"}}},
 		{`{"allOf":[{"unevaluatedProperties":true}],"unevaluatedProperties":false}`, `{"a":1}`, nil},

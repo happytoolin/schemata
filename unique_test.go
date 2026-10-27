@@ -77,6 +77,36 @@ func TestMapPointerUniquenessSizes(t *testing.T) {
 	}
 }
 
+func TestUniqueBySizes(t *testing.T) {
+	// Missing keys equal each other and differ from every present key.
+	for _, size := range []int{0, 1, 2, 32, 33, 64} {
+		keys := make([]int, size)
+		present := make([]bool, size)
+		for i := range size {
+			keys[i], present[i] = i, true
+		}
+		unique := func() bool { return UniqueBy(size, func(i int) (int, bool) { return keys[i], present[i] }) }
+		if !unique() {
+			t.Fatalf("distinct keys at size %d", size)
+		}
+		if size < 2 {
+			continue
+		}
+		keys[size-1] = 0
+		if unique() {
+			t.Fatalf("duplicate keys at size %d", size)
+		}
+		present[size-1] = false
+		if !unique() {
+			t.Fatalf("one missing key at size %d", size)
+		}
+		present[0] = false
+		if unique() {
+			t.Fatalf("two missing keys at size %d", size)
+		}
+	}
+}
+
 func TestAnyUniqueness(t *testing.T) {
 	for _, values := range [][]any{nil, {}, {nil}, {"a", "b"}, {1, "1"}, {1, int64(1)}, {math.NaN(), math.NaN()}, {new(1), new(1)}} {
 		if !UniqueAny(values) {

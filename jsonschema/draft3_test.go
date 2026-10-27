@@ -178,7 +178,7 @@ func TestDraft3Formats(t *testing.T) {
 	}{
 		{"color", []string{"red", "RED", "Fuchsia", "orange", "ButtonFace", "#c89", "#CC8899", "rgb(255,0,0)", "rgb( 100% , 0% , 50.5% )", "rgb(-1,+300,0)", "RGB(1,2,3)", "rgb(.5%,0%,0%)"},
 			[]string{"", "puce", "transparent", "#cc88", "#cc889", "#gg0000", "rgb(1,2)", "rgb(1,2,3,4)", "rgb(1%,2,3)", "rgb(1.5,2,3)", "rgb(1.%,2%,3%)", "rgb(,2,3)", "rgb (1,2,3)", "rgb(1,2,3", "blacK", "re d"}},
-		{"time", []string{"08:30:06", "23:59:60", "00:00:00"}, []string{"8:30:06", "24:00:00", "08:60:00", "08:30:61", "08:30:06Z", "08:30", "08:30:06.5", "8:30 AM"}},
+		{"time", []string{"08:30:06", "23:59:60", "00:00:00"}, []string{"8:30:06", "24:00:00", "08:60:00", "08:30:61", "08:30:06Z", "08:30", "08:30:06.5", "8:30 AM", "08:30-06"}},
 		{"host-name", []string{"www.example.com", "a"}, []string{"-a", "a_b", ""}},
 		{"ip-address", []string{"192.168.0.1"}, []string{"192.168.0", "::1"}},
 		{"utc-millisec", []string{"", "not a number"}, nil},
