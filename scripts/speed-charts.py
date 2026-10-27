@@ -227,8 +227,8 @@ def validator_chart(meta, rows):
     body = [
         text(24, 40, "Struct validation: time per valid JSON request", "t1", 20, 600),
         text(24, 64, "Strict JSON decoding into the struct, then all issues. Lower is better. Velo is blue.", "t2", 13),
-        text(24, 82, "Both libraries use the same tags and return the same issues. Batch and Checkout have nested", "t2", 13),
-        text(24, 100, "structs, so DecodeJSON uses encoding/json/v2 for them.", "t2", 13),
+        text(24, 82, "Both libraries use the same tags and return the same issues. The Batch body is over 1 KiB,", "t2", 13),
+        text(24, 100, "so DecodeJSON uses encoding/json/v2 for it.", "t2", 13),
     ]
     y = 136
     for bench, workload, description in VALIDATOR_WORKLOADS:

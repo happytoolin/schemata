@@ -146,7 +146,7 @@ In these comparisons, each request decodes strict JSON and validates it. Lower i
 
 ![Struct validation: time per valid JSON request by fixture](docs/images/validator-speed.svg)
 
-These are medians of five 200 ms samples on Apple M4, Go 1.27.1, with `GOMAXPROCS=1`, measured on 26 October 2026. They are synthetic workloads, not a general speed guarantee. The other libraries support features that Velo does not. See the [speed comparison](docs/benchmarks/speed.md) for every case, the method, and the limits.
+These are medians of five or ten 200 ms samples on Apple M4, Go 1.27.1, with `GOMAXPROCS=1`, measured on 27 October 2026. They are synthetic workloads, not a general speed guarantee. The other libraries support features that Velo does not. See the [speed comparison](docs/benchmarks/speed.md) for every case, the method, and the limits.
 
 ## Examples
 

@@ -4,10 +4,10 @@ Velo's benchmarks separate validation of decoded values from complete decode-and
 
 ## Results
 
-The [speed comparison](speed.md) of 26 October 2026 measures complete requests: strict JSON decoding and validation. The libraries return the same results for each request.
+The [speed comparison](speed.md) of 27 October 2026 measures complete requests: strict JSON decoding and validation. The libraries return the same results for each request.
 
-- **JSON Schema:** to accept or reject a request, the five other libraries took 3.5× to 7.7× the time of Velo, as medians of 15 cases. To collect all issues, three other libraries took 2.9× to 7.3× the time of Velo.
-- **Struct validation:** go-playground/validator v10.30.5 took 4.2× the time of Velo with generated `DecodeJSON`, and 2.5× the time of Velo with `encoding/json/v2`. Nested structs had the smallest difference, 1.8×.
+- **JSON Schema:** to accept or reject a request, the five other libraries took 7.7× to 16.3× the time of Velo, as medians of 15 cases. To collect all issues, three other libraries took 6.0× to 14.1× the time of Velo.
+- **Struct validation:** go-playground/validator v10.30.5 took 4.1× the time of Velo with generated `DecodeJSON`, and 2.4× the time of Velo with `encoding/json/v2`. `Batch`, with a body over 1 KiB, had the smallest difference, 1.8×.
 - **Struct rules:** for the median of 176 rules of the [upstream matrix](upstream-matrix.md#rule-matrix), go-playground/validator took 7.6× the time of Velo.
 
 ![JSON Schema: time per request compared with Velo](../images/json-schema-speed.svg)
@@ -22,7 +22,7 @@ The reports keep the method names of their run. Before 27 October 2026, `Check` 
 
 | Report | Coverage |
 |---|---|
-| [Speed comparison](speed.md) | Velo, five other JSON Schema libraries, and go-playground/validator on 26 October 2026, with charts. |
+| [Speed comparison](speed.md) | Velo, five other JSON Schema libraries, and go-playground/validator on 27 October 2026, with charts. |
 | [Request comparison](requests.md) | Native and schema request measurements from 26 September 2026. |
 | [Generated JSON decoding](generated-decode.md) | Complete native request speed, allocation cost, and strict decode checks. |
 | [Upstream rule matrix](upstream-matrix.md) | Pinned go-playground input cases, core checks, support gaps, and per-rule speed and allocations. |
