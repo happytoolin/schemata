@@ -27,7 +27,7 @@ func TestEmbeddedGeneration(t *testing.T) {
 	loader := func(path string) (map[string][]byte, error) {
 		return map[string][]byte{"stamp.go": []byte("package shared; type Stamp struct { At int `json:\"at\" velo:\"min=1\"` }")}, nil
 	}
-	code, err := GeneratePackage(map[string][]byte{"models.go": src}, []string{"Input"}, "velo", loader)
+	code, err := Generate(Config{Sources: map[string][]byte{"models.go": src}, Types: []string{"Input"}, Runtime: "velo", Loader: loader})
 	if err != nil {
 		t.Fatal(err)
 	}

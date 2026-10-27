@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"errors"
 	"fmt"
 	"go/ast"
 	"slices"
@@ -16,7 +17,7 @@ func (g *generator) mapTypes(t *ast.MapType, stack []string) error {
 }
 
 func (g *generator) mapValueType(t ast.Expr, stack []string) error {
-	if scalarKind(kind(t)) || kind(t) == "any" {
+	if scalarKind(kind(t)) || kind(t) == kindAny {
 		return nil
 	}
 	switch t := t.(type) {
@@ -61,11 +62,11 @@ func mapUnique(t *ast.MapType, expr string) (string, error) {
 	value, fn := t.Value, "UniqueMapValues"
 	if pointer, ok := value.(*ast.StarExpr); ok {
 		value, fn = pointer.X, "UniqueMapPointers"
-	} else if kind(value) == "any" {
+	} else if kind(value) == kindAny {
 		return "velo.UniqueMapAny(" + expr + ")", nil
 	}
 	if !scalarKind(kind(value)) || kind(value) == "time.Time" {
-		return "", fmt.Errorf("unique requires scalar, scalar-pointer, or any map values")
+		return "", errors.New("unique requires scalar, scalar-pointer, or any map values")
 	}
 	return "velo." + fn + "(" + expr + ")", nil
 }
@@ -75,20 +76,20 @@ func mapRules(after []rule) (keys, values []rule, keyOnly bool, err error) {
 		return nil, after, false, nil
 	}
 	if after[0].value != "" {
-		return nil, nil, false, fmt.Errorf("keys takes no argument")
+		return nil, nil, false, errors.New("keys takes no argument")
 	}
 	for i, r := range after[1:] {
 		if r.name == "endkeys" {
 			if r.value != "" {
-				return nil, nil, false, fmt.Errorf("endkeys takes no argument")
+				return nil, nil, false, errors.New("endkeys takes no argument")
 			}
 			return after[1 : i+1], after[i+2:], i+2 == len(after), nil
 		}
 	}
-	return nil, nil, false, fmt.Errorf("keys requires endkeys")
+	return nil, nil, false, errors.New("keys requires endkeys")
 }
 
-func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after []rule, dived bool, parent model, parentExpr string, stack []string) error {
+func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after []rule, dived bool, o owner) error {
 	if !dived {
 		// Map values are visited only after dive, as in go-playground. The
 		// rules of a type have no go-playground form, so they fail instead
@@ -112,11 +113,11 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 	cache := fmt.Sprintf("veloPath%d", g.serial)
 	g.serial++
 	valueKind := kind(t.Value)
-	skipValue := keyOnly && (scalarKind(valueKind) || collectionKind(valueKind) || valueKind == "any") && !g.typeRulesInside(t.Value)
-	entries := g.mode != "IsValid" && !skipValue && g.smallMapValue(t.Value)
-	if g.mode == "IsValid" && !skipValue {
+	skipValue := keyOnly && (scalarKind(valueKind) || collectionKind(valueKind) || valueKind == kindAny) && !g.typeRulesInside(t.Value)
+	entries := g.mode != modeIsValid && !skipValue && g.smallMapValue(t.Value)
+	if g.mode == modeIsValid && !skipValue {
 		g.line("for %s, %s := range %s {", key, value, expr)
-	} else if g.mode == "IsValid" {
+	} else if g.mode == modeIsValid {
 		g.line("for %s := range %s {", key, expr)
 	} else if entries {
 		iterator := "OrderedMapEntries"
@@ -130,39 +131,36 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 	}
 	g.line("_ = %s", key)
 	nextPath := path
-	if g.mode != "IsValid" {
+	if g.mode != modeIsValid {
 		part := key
 		switch kind(t.Key) {
 		case "string":
 			part = "velo.EscapePointerToken(" + g.converted(t.Key, key) + ")"
 		case "bool":
-			g.needsIndex = true
 			part = "strconv.FormatBool(" + g.converted(t.Key, key) + ")"
 		case "uint64":
-			g.needsIndex = true
 			part = "strconv.FormatUint(uint64(" + key + "), 10)"
 		default:
-			g.needsIndex = true
 			part = "strconv.FormatInt(int64(" + key + "), 10)"
 		}
 		nextPath = path.keyed(part)
-		if g.mode == "ValidateAll" && hasChecksBeforeDive(keys) && hasChecksBeforeDive(values) {
+		if g.mode == modeValidateAll && hasChecksBeforeDive(keys) && hasChecksBeforeDive(values) {
 			nextPath.cache = cache
 			g.line("var %s string", nextPath.cache)
 		}
 	}
-	if err := g.walk(t.Key, key, nextPath, keys, parent, parentExpr, stack); err != nil {
+	if err := g.walk(t.Key, key, nextPath, keys, o); err != nil {
 		return err
 	}
 	if skipValue {
 		g.line("}")
 		return nil
 	}
-	if g.mode != "IsValid" && !entries {
+	if g.mode != modeIsValid && !entries {
 		g.line("%s := %s[%s]", value, expr, key)
 	}
 	g.line("_ = %s", value)
-	if err := g.walk(t.Value, value, nextPath, values, parent, parentExpr, stack); err != nil {
+	if err := g.walk(t.Value, value, nextPath, values, o); err != nil {
 		return err
 	}
 	g.line("}")
@@ -174,11 +172,11 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 func (g *generator) smallMapValue(t ast.Expr) bool {
 	units := func(t ast.Expr) int {
 		switch kind(t) {
-		case "int", "int64", "uint64", "float64", "bool", "time.Duration", "map", "pointer":
+		case "int", "int64", "uint64", "float64", "bool", "time.Duration", kindMap, kindPointer:
 			return 1
-		case "string", "any":
+		case "string", kindAny:
 			return 2
-		case "slice":
+		case kindSlice:
 			return 3
 		}
 		return 0
@@ -209,10 +207,6 @@ func (g *generator) smallMapValue(t ast.Expr) bool {
 }
 
 func (g *generator) mapKeys(t *ast.MapType, keyType, expr string) string {
-	g.needsMapOrder = true
-	if keyType == "time.Duration" {
-		g.needsTime = true
-	}
 	buffer := fmt.Sprintf("veloKeyBuffer%d", g.serial)
 	keys := fmt.Sprintf("veloKeys%d", g.serial)
 	count := fmt.Sprintf("veloKeyCount%d", g.serial)

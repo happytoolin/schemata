@@ -160,11 +160,11 @@ func valuerPresence(expr string) string {
 // of its Value method, as with go-playground's ValidateValuerType. Only the
 // rules that check presence are supported, because the other rules depend on
 // the dynamic type of the result.
-func (g *generator) walkValuer(t ast.Expr, expr string, path pointerPath, rules []rule, parent model, parentExpr string, stack []string) error {
+func (g *generator) walkValuer(t ast.Expr, expr string, path pointerPath, rules []rule, o owner) error {
 	// go-playground checks the Value result in place of the struct, so the
 	// rules of the type would never run.
 	name := t.(*ast.Ident).Name
-	if g.checked(ast.NewIdent(name), stack) {
+	if g.checked(ast.NewIdent(name), o.stack) {
 		return fmt.Errorf("valuer %s cannot have rules of its own, because Velo checks only its Value result", name)
 	}
 	for _, r := range rules {
@@ -204,7 +204,7 @@ func (g *generator) walkValuer(t ast.Expr, expr string, path pointerPath, rules 
 		case r.name == "isdefault":
 			g.fail(present, path, r.issueRule())
 		default:
-			condition, err := g.conditionalCondition(r, t, expr, parent, parentExpr)
+			condition, err := g.conditionalCondition(r, t, expr, o.model, o.expr)
 			if err != nil {
 				return err
 			}

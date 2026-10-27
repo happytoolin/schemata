@@ -103,7 +103,7 @@ func TestFunctionImported(t *testing.T) {
 		{"C shared.Code `velo:\"-\"`; D string `velo:\"func=local\"`", "func=local needs function local"},
 	} {
 		src := "package sample\nimport \"example.com/shared\"\ntype Input struct { " + tc.field + " }\n"
-		_, err := GeneratePackage(map[string][]byte{"models.go": []byte(src)}, []string{"Input"}, "velo", loader)
+		_, err := Generate(Config{Sources: map[string][]byte{"models.go": []byte(src)}, Types: []string{"Input"}, Runtime: "velo", Loader: loader})
 		if err == nil || !strings.Contains(err.Error(), tc.want) {
 			t.Errorf("%s: got %v, want %q", tc.field, err, tc.want)
 		}

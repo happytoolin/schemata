@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"errors"
 	"fmt"
 	"go/ast"
 	"go/parser"
@@ -264,7 +265,6 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		if v, size := utf8.DecodeRuneInString(r.value); strings.HasSuffix(r.name, "rune") && (v == utf8.RuneError || size != len(r.value)) {
 			return "", fmt.Errorf("%s requires one valid character", r.name)
 		}
-		g.needsStrings = true
 		condition := "strings." + matcher.function + "(" + c.expr + ", " + strconv.Quote(r.value) + ")"
 		if matcher.negate {
 			condition = "!" + condition
@@ -274,12 +274,12 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 	switch r.name {
 	case "required":
 		if r.value != "" {
-			return "", fmt.Errorf("required takes no argument")
+			return "", errors.New("required takes no argument")
 		}
 		if c.pointer != "" {
 			return g.conditionalPresence(c.typ, c.valueExpr, nil)
 		}
-		if c.kind == "string" || c.kind == "slice" {
+		if c.kind == "string" || c.kind == kindSlice {
 			return "len(" + c.valueExpr + ") > 0", nil
 		}
 		// A value struct is present when one of its fields is present, as
@@ -304,7 +304,7 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		return c.crossField(g, r)
 	case "port":
 		if !integerKind(c.kind) || c.kind == "time.Duration" || r.value != "" {
-			return "", fmt.Errorf("port requires an integer and no argument")
+			return "", errors.New("port requires an integer and no argument")
 		}
 		return c.expr + " >= 1 && " + c.expr + " <= 65535", nil
 	case "latitude", "longitude":
@@ -326,7 +326,7 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 	case "spicedb":
 		function, ok := spiceDBRules[r.value]
 		if c.kind != "string" || !ok {
-			return "", fmt.Errorf("spicedb requires a string and no argument, id, permission, or type")
+			return "", errors.New("spicedb requires a string and no argument, id, permission, or type")
 		}
 		return "velo." + function + "(" + c.expr + ")", nil
 	case "luhn_checksum":
@@ -334,7 +334,7 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 			break
 		}
 		if r.value != "" || !integerKind(c.kind) || c.kind == "time.Duration" {
-			return "", fmt.Errorf("luhn_checksum requires a string or integer and no argument")
+			return "", errors.New("luhn_checksum requires a string or integer and no argument")
 		}
 		// go-playground formats a negative integer with a sign, which fails.
 		if c.kind == "uint64" {
@@ -347,7 +347,7 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		}
 		if r.value != "" || !integerKind(c.kind) || c.kind == "time.Duration" {
 			if r.name == "iso4217_numeric" {
-				return "", fmt.Errorf("iso4217_numeric requires an integer and no argument")
+				return "", errors.New("iso4217_numeric requires an integer and no argument")
 			}
 			return "", fmt.Errorf("%s requires a string or integer and no argument", r.name)
 		}
@@ -358,7 +358,7 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		return c.expr + " >= 0 && velo." + numberRules[r.name] + "(uint64(" + c.expr + "))", nil
 	case "postcode_iso3166_alpha2":
 		if c.kind != "string" || !velo.PostcodeCountry(r.value) {
-			return "", fmt.Errorf("postcode_iso3166_alpha2 requires a string and a country with a postcode pattern")
+			return "", errors.New("postcode_iso3166_alpha2 requires a string and a country with a postcode pattern")
 		}
 		return "velo.Postcode(" + strconv.Quote(r.value) + ", " + c.expr + ")", nil
 	case "postcode_iso3166_alpha2_field":
@@ -367,7 +367,7 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		return c.fieldText(g, r)
 	case "isdefault":
 		if r.value != "" {
-			return "", fmt.Errorf("isdefault takes no argument")
+			return "", errors.New("isdefault takes no argument")
 		}
 		// A value is default when the conditional rules see it as absent.
 		present, err := g.conditionalPresence(c.typ, c.valueExpr, nil)
@@ -380,7 +380,7 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 			break
 		}
 		if r.value != "" || !g.byteSlice(c.typ) {
-			return "", fmt.Errorf("json requires a string or byte slice and no argument")
+			return "", errors.New("json requires a string or byte slice and no argument")
 		}
 		return "velo.JSONBytes(" + c.expr + ")", nil
 	case "boolean":
@@ -399,7 +399,7 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		// detects could never match.
 		subtype, ok := strings.CutPrefix(r.value, "image/")
 		if c.kind != "string" || !ok || subtype != "*" && !slices.Contains(imageSubtypes, subtype) {
-			return "", fmt.Errorf("mimetype requires a string and image/* or a detected image type, such as image/png")
+			return "", errors.New("mimetype requires a string and image/* or a detected image type, such as image/png")
 		}
 		if subtype == "*" {
 			return "velo.FileImageType(" + c.expr + `) != ""`, nil
@@ -412,7 +412,7 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		}
 	case "finite":
 		if c.kind != "float64" || r.value != "" {
-			return "", fmt.Errorf("finite requires float64 and no argument")
+			return "", errors.New("finite requires float64 and no argument")
 		}
 		return "velo.Finite(" + c.expr + ")", nil
 	}
@@ -446,14 +446,14 @@ func (g *generator) byteSlice(t ast.Expr) bool {
 // the field path can name nested fields.
 func (c *ruleContext) postcodeField(g *generator, r rule) (string, error) {
 	if c.kind != "string" || r.value == "" || c.parentExpr == "" {
-		return "", fmt.Errorf("postcode_iso3166_alpha2_field requires a string and a country field")
+		return "", errors.New("postcode_iso3166_alpha2_field requires a string and a country field")
 	}
 	typ, country, guard, err := g.conditionalField(c.parent, c.parentExpr, r.value)
 	if err != nil {
 		return "", err
 	}
 	if kind(typ) != "string" {
-		return "", fmt.Errorf("postcode_iso3166_alpha2_field needs a string country field")
+		return "", errors.New("postcode_iso3166_alpha2_field needs a string country field")
 	}
 	if guard != "" {
 		guard += " && "
@@ -475,7 +475,6 @@ func (c *ruleContext) fieldText(g *generator, r rule) (string, error) {
 	if kind(typ) != "string" {
 		return "", fmt.Errorf("%s needs a string field", r.name)
 	}
-	g.needsStrings = true
 	contains := "strings.Contains(" + c.expr + ", " + g.converted(typ, other) + ")"
 	switch {
 	case r.name == "fieldexcludes" && guard != "":
@@ -504,9 +503,8 @@ func (c *ruleContext) enum(g *generator, r rule) (string, error) {
 		v = argumentEscapes.Replace(v)
 		switch {
 		case v == "":
-			return "", fmt.Errorf("empty enum alternative")
+			return "", errors.New("empty enum alternative")
 		case fold:
-			g.needsStrings = true
 			parts = append(parts, "strings.EqualFold("+c.expr+", "+strconv.Quote(v)+")")
 		case c.kind == "string":
 			parts = append(parts, c.expr+" == "+strconv.Quote(v))

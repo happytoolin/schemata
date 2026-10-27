@@ -2,6 +2,7 @@ package gen
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -11,6 +12,8 @@ type pointerPart struct {
 	index         bool
 }
 
+// pointerPath is the JSON Pointer of a checked value. Each method returns a
+// new path and never changes the parts of p, so sibling paths stay apart.
 type pointerPath struct {
 	parts []pointerPart
 	cache string
@@ -18,15 +21,15 @@ type pointerPath struct {
 
 func (p pointerPath) field(name string) pointerPath {
 	token := strings.ReplaceAll(strings.ReplaceAll(name, "~", "~0"), "/", "~1")
-	return pointerPath{parts: append(p.parts, pointerPart{literal: "/" + token})}
+	return pointerPath{parts: append(slices.Clip(p.parts), pointerPart{literal: "/" + token})}
 }
 
 func (p pointerPath) indexed(expr string) pointerPath {
-	return pointerPath{parts: append(p.parts, pointerPart{expr: expr, index: true})}
+	return pointerPath{parts: append(slices.Clip(p.parts), pointerPart{expr: expr, index: true})}
 }
 
 func (p pointerPath) keyed(expr string) pointerPath {
-	return pointerPath{parts: append(p.parts, pointerPart{literal: "/"}, pointerPart{expr: expr})}
+	return pointerPath{parts: append(slices.Clip(p.parts), pointerPart{literal: "/"}, pointerPart{expr: expr})}
 }
 
 type pointerExpression struct {
@@ -64,9 +67,6 @@ func (g *generator) pathExpression(p pointerPath) string {
 	x := p.expression()
 	if x.paired && len(x.indices) == 2 {
 		return fmt.Sprintf("velo.PointerIndexPair(%q, %q, %s, %s)", x.prefix+"/", x.suffix, x.indices[0], x.indices[1])
-	}
-	if len(x.indices) > 0 {
-		g.needsIndex = true
 	}
 	if len(x.terms) == 0 {
 		return `""`

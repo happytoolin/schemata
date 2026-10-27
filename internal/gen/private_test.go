@@ -42,7 +42,7 @@ func TestUnexportedFieldErrors(t *testing.T) {
 		{"sibling", "package sample; type Input struct { N int `velo:\"eqfield=n\"`; n int `velo:\"min=1\"` }", "unexported"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			_, err := GeneratePackage(map[string][]byte{"models.go": []byte(tc.src)}, []string{"Input"}, "velo", loader)
+			_, err := Generate(Config{Sources: map[string][]byte{"models.go": []byte(tc.src)}, Types: []string{"Input"}, Runtime: "velo", Loader: loader})
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("want %q, got %v", tc.want, err)
 			}

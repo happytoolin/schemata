@@ -236,7 +236,7 @@ func generate(src []byte, names []string, runtimeImport string) ([]byte, error) 
 	return generateFiles(map[string][]byte{"models.go": src}, names, runtimeImport)
 }
 func generateFiles(sources map[string][]byte, names []string, runtimeImport string) ([]byte, error) {
-	return GeneratePackage(sources, names, runtimeImport, nil)
+	return Generate(Config{Sources: sources, Types: names, Runtime: runtimeImport})
 }
 
 func TestFieldTypes(t *testing.T) {
@@ -276,12 +276,12 @@ func TestFieldTypes(t *testing.T) {
 		"type Admin User; type User struct { Name string `velo:\"min=1\"` }\n" +
 		"type Input struct { Role shared.Role `velo:\"oneof=admin\"`; Level shared.Level `velo:\"max=300\"`; Admin Admin; Tags shared.Tags `velo:\"dive,min=2\"` }")
 	shared := map[string][]byte{"shared.go": []byte("package shared\ntype Role Name; type Name string; type Level uint8; type Tags []Name")}
-	code, err := GeneratePackage(map[string][]byte{"models.go": src}, []string{"Input"}, "velo", func(path string) (map[string][]byte, error) {
+	code, err := Generate(Config{Sources: map[string][]byte{"models.go": src}, Types: []string{"Input"}, Runtime: "velo", Loader: func(path string) (map[string][]byte, error) {
 		if path != "example.com/shared" {
 			t.Fatalf("unexpected import %s", path)
 		}
 		return shared, nil
-	})
+	}})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -467,6 +467,6 @@ func (i *importer) checkModel(name string, b *captureBuilder, definition string)
 	}
 	maps.Copy(valuers, b.valuers)
 	source := header + valuerDirectives(valuers) + strings.Join(i.definitions, "\n") + strings.Join(b.definitions, "\n") + definition
-	_, err := gen.GeneratePackage(map[string][]byte{"models.go": []byte(source)}, []string{name}, "github.com/happytoolin/velo", nil)
+	_, err := gen.Generate(gen.Config{Sources: map[string][]byte{"models.go": []byte(source)}, Types: []string{name}, Runtime: "github.com/happytoolin/velo"})
 	return err
 }

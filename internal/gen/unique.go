@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"errors"
 	"fmt"
 	"go/ast"
 	"strings"
@@ -16,9 +17,9 @@ func (c *ruleContext) unique(g *generator, r rule) (string, error) {
 		collection = p.X
 	}
 	switch {
-	case c.kind == "map" && r.value == "":
+	case c.kind == kindMap && r.value == "":
 		return mapUnique(collection.(*ast.MapType), c.expr)
-	case c.kind != "slice" && c.kind != "array":
+	case c.kind != kindSlice && c.kind != kindArray:
 		return c.uniqueSibling(g, r)
 	}
 	element, pointer := collection.(*ast.ArrayType).Elt, false
@@ -29,19 +30,19 @@ func (c *ruleContext) unique(g *generator, r rule) (string, error) {
 		return c.uniqueField(g, r, element, pointer)
 	}
 	values := c.expr
-	if c.kind == "array" {
+	if c.kind == kindArray {
 		values += "[:]"
 	}
 	ek := kind(element)
 	_, model := g.models[ek]
 	switch {
-	case ek == "any" && !pointer:
+	case ek == kindAny && !pointer:
 		return "velo.UniqueAny(" + values + ")", nil
 	case model && !g.comparable(element):
 		// go-playground panics when it hashes such an element.
-		return "", fmt.Errorf("unique needs struct elements that Go can compare")
+		return "", errors.New("unique needs struct elements that Go can compare")
 	case !model && ek != "string" && !integerKind(ek) && ek != "float64" && ek != "bool":
-		return "", fmt.Errorf("unique supports slices or arrays of strings, numbers, bools, any values, or structs, or pointers to them")
+		return "", errors.New("unique supports slices or arrays of strings, numbers, bools, any values, or structs, or pointers to them")
 	case pointer:
 		return "velo.UniquePointers(" + values + ")", nil
 	}
@@ -82,9 +83,6 @@ func (c *ruleContext) uniqueField(g *generator, r rule, element ast.Expr, pointe
 	if !ok || !scalarKind(kind(typ)) {
 		return "", fmt.Errorf("unique=%s needs a scalar or scalar-pointer field", r.value)
 	}
-	if strings.HasPrefix(id.Name, "time.") {
-		g.needsTime = true
-	}
 	key = g.converted(typ, key)
 	if len(guards) == 0 {
 		return fmt.Sprintf("velo.UniqueBy(len(%s), func(%s int) (%s, bool) { return %s, true })", c.expr, index, id.Name, key), nil
@@ -102,7 +100,7 @@ func (c *ruleContext) uniqueSibling(g *generator, r rule) (string, error) {
 		this = p.X
 	}
 	if r.value == "" || strings.Contains(r.value, ".") || !scalarKind(c.kind) || c.parentExpr == "" {
-		return "", fmt.Errorf("unique requires a slice, array, or map, or a sibling field name on a scalar")
+		return "", errors.New("unique requires a slice, array, or map, or a sibling field name on a scalar")
 	}
 	found, ok, err := g.member(c.parent, r.value, func(m model) []field { return m.contextFields })
 	if err != nil {

@@ -93,7 +93,7 @@ func TestTypeTagImported(t *testing.T) {
 		return map[string][]byte{"a.go": []byte("package shared\ntype Code string\nfunc (Code) VeloTag() string { return \"alpha\" }")}, nil
 	}
 	src := "package sample\nimport \"example.com/shared\"\ntype Input struct { C shared.Code `velo:\"required\"` }"
-	code, err := GeneratePackage(map[string][]byte{"models.go": []byte(src)}, []string{"Input"}, "velo", loader)
+	code, err := Generate(Config{Sources: map[string][]byte{"models.go": []byte(src)}, Types: []string{"Input"}, Runtime: "velo", Loader: loader})
 	if err != nil {
 		t.Fatal(err)
 	}

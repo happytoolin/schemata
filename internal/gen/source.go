@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"errors"
 	"fmt"
 	"go/ast"
 	"go/parser"
@@ -189,10 +190,6 @@ func (g *generator) loadPackage(path string) (*sourcePackage, error) {
 	return pkg, nil
 }
 
-func scalarKind(k string) bool {
-	return k == "string" || integerKind(k) || k == "float64" || k == "bool" || k == "time.Time"
-}
-
 // convertedTypes maps sized basic types to the type that checks compare.
 // The conversion keeps bounds outside the field range valid Go.
 var convertedTypes = map[string]string{
@@ -309,7 +306,7 @@ func (g *generator) qualify(t ast.Expr, m model) (ast.Expr, error) {
 	case *ast.SelectorExpr:
 		alias, ok := t.X.(*ast.Ident)
 		if !ok {
-			return nil, fmt.Errorf("unsupported qualified type")
+			return nil, errors.New("unsupported qualified type")
 		}
 		if t.Sel.Name == "Duration" || t.Sel.Name == "Time" {
 			for _, imp := range m.imports {
@@ -456,7 +453,7 @@ func embeddedName(t ast.Expr) (string, error) {
 		name = t.Sel.Name
 	default:
 		// Go allows only a type name or a generic instance here.
-		return "", fmt.Errorf("embedded generic types are not supported")
+		return "", errors.New("embedded generic types are not supported")
 	}
 	if pointer && !ast.IsExported(name) {
 		return "", fmt.Errorf("embedded pointer to unexported type %s is not supported", name)
