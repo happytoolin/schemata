@@ -2,63 +2,141 @@ package gen
 
 import (
 	_ "embed"
+	"fmt"
 	"go/ast"
+	"slices"
 	"strconv"
 	"strings"
 )
 
-// fastJSONKind limits the specialized decoder to plain scalar fields. The
-// standard decoder handles every other supported model and JSON tag option.
-func fastJSONKind(t ast.Expr) (name string, pointer, ok bool) {
-	if p, isPointer := t.(*ast.StarExpr); isPointer {
-		t, pointer = p.X, true
-	}
-	id, ok := t.(*ast.Ident)
-	if !ok || !scalarKind(id.Name) {
-		return "", false, false
-	}
-	return id.Name, pointer, true
+// jsonType is a field type that the fast JSON scanner decodes: a scalar, a
+// struct, a pointer to either, or a slice of either.
+type jsonType struct {
+	// scalar is the kind of a scalar, or empty.
+	scalar string
+	// model is the models key of a struct, or empty.
+	model   string
+	pointer bool
+	// elem is the element type of a slice, or nil.
+	elem *jsonType
 }
 
 // jsonMethods are the methods that encoding/json/v2 calls to decode a value.
 var jsonMethods = []string{"UnmarshalJSON", "UnmarshalJSONFrom", "UnmarshalText"}
 
-// fastJSONModel reports whether the scanner can decode model name exactly as
-// encoding/json/v2 does.
-func (g *generator) fastJSONModel(name string, m model) bool {
-	if len(m.fields) == 0 || len(m.fields) > 64 {
-		return false
+// fastJSONLimit bounds the fields of a model and its nested models, because
+// the generated code expands each nested model in place.
+const fastJSONLimit = 256
+
+// fastJSONFields returns the number of fields that the scanner decodes for the
+// model with models key name, including its nested models. It returns -1 when
+// the scanner cannot decode the model exactly as encoding/json/v2 does.
+// visiting holds the enclosing models.
+func (g *generator) fastJSONFields(name string, visiting []string) int {
+	m, ok := g.models[name]
+	if !ok || m.err != nil || len(m.fields) == 0 || len(m.fields) > 64 || slices.Contains(visiting, name) {
+		return -1
 	}
 	for _, method := range jsonMethods {
 		if _, ok := g.methods[name+"."+method]; ok {
-			return false
+			return -1
 		}
 	}
 	// An embedded field can promote a JSON method, even when the model
 	// skips its checks.
 	for _, f := range m.contextFields {
 		if f.embedded {
-			return false
+			return -1
 		}
 	}
+	visiting = append(visiting, name)
+	total := 0
 	for _, f := range m.fields {
 		if !f.fastJSON || f.unexported {
-			return false
+			return -1
 		}
 		for _, c := range f.jsonName {
 			if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_' || c == '-') {
-				return false
+				return -1
 			}
 		}
-		if _, _, ok := fastJSONKind(f.typ); !ok {
-			return false
+		_, n := g.fastJSONType(f.typ, m, visiting)
+		if n < 0 {
+			return -1
+		}
+		total += 1 + n
+		if total > fastJSONLimit {
+			return -1
 		}
 	}
-	return true
+	return total
+}
+
+// fastJSONType returns the decoding of the field type t of model m and the
+// number of fields of its nested models. The number is -1 when the standard
+// decoder must handle the type.
+func (g *generator) fastJSONType(t ast.Expr, m model, visiting []string) (jsonType, int) {
+	var j jsonType
+	if s, ok := t.(*ast.ArrayType); ok {
+		if s.Len != nil {
+			return j, -1
+		}
+		elem, n := g.fastJSONType(s.Elt, m, visiting)
+		if elem.pointer || elem.elem != nil {
+			return j, -1
+		}
+		return jsonType{elem: &elem}, n
+	}
+	if p, ok := t.(*ast.StarExpr); ok {
+		t, j.pointer = p.X, true
+	}
+	switch t := t.(type) {
+	case *ast.Ident:
+		switch t.Name {
+		case "string", "bool", "int", "int64", "uint64", "float64":
+			j.scalar = t.Name
+			return j, 0
+		}
+		j.model = m.scope + t.Name
+	case *ast.SelectorExpr:
+		j.model = g.importedModel(t, m)
+	}
+	if j.model == "" {
+		return j, -1
+	}
+	return j, g.fastJSONFields(j.model, visiting)
+}
+
+// importedModel returns the models key of the imported struct t of model m,
+// or empty.
+func (g *generator) importedModel(t *ast.SelectorExpr, m model) string {
+	alias, ok := t.X.(*ast.Ident)
+	if !ok {
+		return ""
+	}
+	for _, imp := range m.imports {
+		if imp.Name != nil && imp.Name.Name != alias.Name {
+			continue
+		}
+		path, err := strconv.Unquote(imp.Path.Value)
+		// The time types have JSON methods.
+		if err != nil || path == "time" {
+			continue
+		}
+		pkg, err := g.loadPackage(path)
+		if err != nil {
+			return ""
+		}
+		if imp.Name == nil && pkg.name != alias.Name {
+			continue
+		}
+		return path + "." + t.Sel.Name
+	}
+	return ""
 }
 
 func (g *generator) emitDecodeJSON(name string, m model) {
-	fast := g.fastJSONModel(name, m)
+	fast := g.fastJSONFields(name, nil) >= 0
 	ordered := fast && len(m.fields) >= 5
 	g.line("")
 	g.line("// DecodeJSON replaces the model after strict JSON decoding succeeds.")
@@ -92,27 +170,8 @@ func (g *generator) emitDecodeJSON(name string, m model) {
 		g.line("p.pos = 0")
 		g.line("*dst = %s{}", name)
 	}
-	g.line("if !p.take('{') { return false }")
-	g.line("if p.take('}') { return p.end() }")
-	g.line("var seen uint64")
-	g.line("for {")
-	g.line("name, ok := p.name()")
-	g.line("if !ok { return false }")
-	g.line("switch name {")
-	for i, f := range m.fields {
-		g.line("case %s:", strconv.Quote(f.jsonName))
-		g.line("if seen & (uint64(1) << %d) != 0 { return false }", i)
-		g.line("seen |= uint64(1) << %d", i)
-		g.emitFastJSONValue(f)
-	}
-	g.line("default: return false")
-	g.line("}")
-	g.line("switch p.separator() {")
-	g.line("case ',': continue")
-	g.line("case '}': return p.end()")
-	g.line("default: return false")
-	g.line("}")
-	g.line("}")
+	g.emitFastJSONObject(name, "dst", 0)
+	g.line("return p.end()")
 	g.line("}")
 	if !ordered {
 		return
@@ -125,15 +184,77 @@ func (g *generator) emitDecodeJSON(name string, m model) {
 			g.line("if !p.take(',') { return false }")
 		}
 		g.line("if !p.field(%s) { return false }", strconv.Quote(f.jsonName))
-		g.emitFastJSONValue(f)
+		t, _ := g.fastJSONType(f.typ, m, nil)
+		g.emitFastJSONValue(t, "dst."+f.name, 0)
 	}
 	g.line("return p.take('}') && p.end()")
 	g.line("}")
 }
 
-func (g *generator) emitFastJSONValue(f field) {
-	kind, pointer, _ := fastJSONKind(f.typ)
+// emitFastJSONObject emits the code that decodes an object into the struct
+// dst of model name. Members can come in any order. depth numbers the
+// variables of nested objects and arrays.
+func (g *generator) emitFastJSONObject(name, dst string, depth int) {
+	m := g.models[name]
+	more, seen := numbered("more", depth), numbered("seen", depth)
+	g.line("%s, ok := p.open('{', '}')", more)
+	g.line("if !ok { return false }")
+	g.line("var %s uint64", seen)
+	g.line("for %s {", more)
+	g.line("name, ok := p.name()")
+	g.line("if !ok { return false }")
+	g.line("switch name {")
+	for i, f := range m.fields {
+		g.line("case %s:", strconv.Quote(f.jsonName))
+		g.line("if %s & (uint64(1) << %d) != 0 { return false }", seen, i)
+		g.line("%s |= uint64(1) << %d", seen, i)
+		t, _ := g.fastJSONType(f.typ, m, nil)
+		g.emitFastJSONValue(t, dst+"."+f.name, depth)
+	}
+	g.line("default: return false")
+	g.line("}")
+	g.line("if %s, ok = p.next('}'); !ok { return false }", more)
+	g.line("}")
+}
+
+// emitFastJSONValue emits the code that decodes one JSON value into dst. A
+// JSON null leaves the zero value.
+func (g *generator) emitFastJSONValue(t jsonType, dst string, depth int) {
 	g.line("if !p.null() {")
+	switch {
+	case t.elem != nil:
+		depth++
+		more, item := numbered("more", depth), numbered("item", depth)
+		g.line("%s, ok := p.open('[', ']')", more)
+		g.line("if !ok { return false }")
+		g.line("if !%s { veloJSONEmpty(&%s) }", more, dst)
+		g.line("for %s {", more)
+		g.line("%s := veloJSONAppend(&%s)", item, dst)
+		if t.elem.model != "" {
+			g.emitFastJSONValue(*t.elem, item, depth)
+		} else {
+			g.emitFastJSONValue(*t.elem, "*"+item, depth)
+		}
+		g.line("if %s, ok = p.next(']'); !ok { return false }", more)
+		g.line("}")
+	case t.model != "":
+		if t.pointer {
+			g.line("veloJSONNew(&%s)", dst)
+		}
+		g.emitFastJSONObject(t.model, dst, depth+1)
+	default:
+		g.emitFastJSONScalar(t.scalar)
+		if t.pointer {
+			g.line("%s = new(value)", dst)
+		} else {
+			g.line("%s = value", dst)
+		}
+	}
+	g.line("}")
+}
+
+// emitFastJSONScalar emits the code that reads a scalar of kind into value.
+func (g *generator) emitFastJSONScalar(kind string) {
 	switch kind {
 	case "string":
 		g.line("value, ok := p.string()")
@@ -160,16 +281,18 @@ func (g *generator) emitFastJSONValue(f field) {
 			g.line("if err != nil { return false }")
 		}
 	}
-	if pointer {
-		g.line("dst.%s = new(value)", f.name)
-	} else {
-		g.line("dst.%s = value", f.name)
+}
+
+// numbered returns name for the root object and name with depth otherwise.
+func numbered(name string, depth int) string {
+	if depth == 0 {
+		return name
 	}
-	g.line("}")
+	return fmt.Sprint(name, depth)
 }
 
 // scannerFile is the source of the fast JSON scanner. The generator emits the
-// code after scannerMarker once per package with at least one fast scalar model.
+// code after scannerMarker once per package with at least one fast model.
 //
 //go:embed fastjson/scanner.go
 var scannerFile string

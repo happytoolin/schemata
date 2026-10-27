@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/happytoolin/velo/examples/consumer"
+	"github.com/happytoolin/velo/examples/requests"
 	"github.com/happytoolin/velo/examples/rules"
 )
 
@@ -88,6 +89,52 @@ func TestDecodeJSONStrictParity(t *testing.T) {
 			compareDecodeJSON[consumer.Checkout, *consumer.Checkout](t, []byte(w.Valid))
 		}
 	}
+	for _, body := range nestedBodies {
+		t.Run("checkout/"+body, func(t *testing.T) {
+			compareDecodeJSON[consumer.Checkout, *consumer.Checkout](t, []byte(body))
+		})
+	}
+	for _, body := range []string{
+		`{"tags":["go","api"]}`, `{"tags":[]}`, `{"tags":null}`, `{"tags":[null]}`,
+		`{"tags":["a",]}`, `{"tags":[,"a"]}`, `{"tags":["a" "b"]}`, `{"tags":"a"}`,
+		`{"tags":[1]}`, `{"tags":["a\\b"]}`, `{"tags":[]} []`, `{"tags":[],"tags":[]}`,
+	} {
+		t.Run("signup/"+body, func(t *testing.T) {
+			compareDecodeJSON[requests.Signup, *requests.Signup](t, []byte(body))
+		})
+	}
+	for _, body := range []string{
+		`{"ports":[1,2],"servers":[{"address":"a","weight":1}]}`, `{"ports":[1.5]}`,
+		`{"ports":[9223372036854775808]}`, `{"ports":[-0]}`, `{"servers":[{"weight":1,"weight":2}]}`,
+		`{"servers":[{"Weight":1}]}`, `{"servers":[[]]}`, `{"servers":[{}],"ports":[]}`,
+	} {
+		t.Run("config/"+body, func(t *testing.T) {
+			compareDecodeJSON[requests.Config, *requests.Config](t, []byte(body))
+		})
+	}
+	for _, body := range []string{
+		`{"users":[{"name":"a","address":{"city":"b","country":"GB"}}],"callback":{"url":"u"}}`,
+		`{"users":[{"address":{}}]}`, `{"users":[{"address":{"city":1}}]}`,
+		`{"callback":{"url":"u","url":"v"}}`, `{"callback":{"extra":1}}`, `{"callback":[]}`,
+	} {
+		t.Run("payload/"+body, func(t *testing.T) {
+			compareDecodeJSON[requests.Payload, *requests.Payload](t, []byte(body))
+		})
+	}
+}
+
+// nestedBodies are unusual nested Checkout bodies for the parity test and the
+// fuzz seeds.
+var nestedBodies = []string{
+	`{"items":[]}`, `{"items":null}`, `{"items":[null]}`, `{"items":[{}]}`,
+	`{"items":[{"sku":"a","sku":"b"}]}`, `{"items":[{"sku":"a","x":1}]}`,
+	`{"items":[{"quantity":1.5}]}`, `{"items":[{"price":9223372036854775807}]}`,
+	`{"items":[1]}`, `{"items":{}}`, `{"items":[{"sku":"a"},]}`, `{"items":[{}],"items":[]}`,
+	`{"shipping":{}}`, `{"shipping":null}`, `{"shipping":[]}`, `{"billing":null}`,
+	`{"billing":{"street":"a\\nb"}}`, `{"billing":{"Street":"x"}}`,
+	`{"billing":{"street":"x"},"billing":{"city":"y"}}`,
+	` { "items" : [ { "sku" : "a" } , { } ] , "shipping" : { "city" : "b" } } `,
+	`{"discount":null,"confirmed":false,"shipping":{"street":"é"}}`,
 }
 
 func TestDecodeJSONReplacesOnlyOnSuccess(t *testing.T) {
@@ -117,14 +164,25 @@ func FuzzGeneratedDecodeJSON(f *testing.F) {
 			}
 		}
 	}
+	for _, w := range corpus(f) {
+		if w.Name == "Batch" {
+			f.Add(w.Name, []byte(w.Valid))
+		}
+	}
 	for _, w := range consumerCorpus(f) {
-		if w.Name == "Patch" {
+		if w.Name == "Patch" || w.Name == "Checkout" {
 			f.Add(w.Name, []byte(w.Valid))
 			for _, body := range w.Invalid {
 				f.Add(w.Name, []byte(body))
 			}
 		}
 	}
+	for _, body := range nestedBodies {
+		f.Add("Checkout", []byte(body))
+	}
+	f.Add("Signup", []byte(`{"name":"User0001","age":30,"tags":["go",null]}`))
+	f.Add("Payload", []byte(`{"users":[{"name":"a","address":{"city":"b"}},null],"callback":{"url":"u"}}`))
+	f.Add("Config", []byte(`{"ports":[8080,8081],"servers":[{"address":"192.0.2.1","weight":50}]}`))
 	f.Fuzz(func(t *testing.T, model string, body []byte) {
 		if len(body) > 2048 {
 			t.Skip()
@@ -136,6 +194,16 @@ func FuzzGeneratedDecodeJSON(f *testing.F) {
 			compareDecodeJSON[rules.Bounds, *rules.Bounds](t, body)
 		case "Patch":
 			compareDecodeJSON[consumer.Patch, *consumer.Patch](t, body)
+		case "Batch":
+			compareDecodeJSON[rules.Batch, *rules.Batch](t, body)
+		case "Checkout":
+			compareDecodeJSON[consumer.Checkout, *consumer.Checkout](t, body)
+		case "Signup":
+			compareDecodeJSON[requests.Signup, *requests.Signup](t, body)
+		case "Payload":
+			compareDecodeJSON[requests.Payload, *requests.Payload](t, body)
+		case "Config":
+			compareDecodeJSON[requests.Config, *requests.Config](t, body)
 		}
 	})
 }

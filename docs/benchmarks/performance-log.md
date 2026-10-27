@@ -36,6 +36,7 @@ These changes landed before the stacked PRs. Each row compares the code before a
 | #10 | Stop small map iteration after the known entry count. | Nested diagnostics 1.115× faster. |
 | #11 | Write single-digit index bytes directly into the path buffer. | Interface diagnostics: 135.7 → 120.4 ns. Array diagnostics: 84.82 → 74.92 ns. |
 | #12 | Size the key slice to the map length and stop after that count. Skip setup for empty maps. | `TestKeys`: 136.0 → 128.4 ns. Empty key-only maps: 6.495 → 2.612 ns. |
+| #119 | Generated `DecodeJSON` reads nested structs, pointers to structs, and slices of scalars or structs with its own scanner. Before, one such field sent the model to `encoding/json/v2`. | Paired runs on 27 October 2026, `bee45a5` against the change, 500 ms samples, two runs. Valid `GeneratedDecodeAndValidate`: `Signup` 519.1 → 238.0 ns, `NestedPayload` 848.0 → 444.3 ns, `Config` 797.4 → 391.5 ns. Valid `Checkout` `GeneratedDecodeAllIssues`: 1,218 → 862.5 ns. Both runs confirm all 12 gains. Bytes rise because of the body copy: `Checkout` 272 → 848 B, 6 → 7 allocations. The `Config` `IsValid` rows are 2.5–3.6% slower; the function has the same instructions at a different 64-byte offset. `Batch` does not change, because its 1,029-byte body is over the 1 KiB limit. |
 
 ## Removed in the cleanup
 

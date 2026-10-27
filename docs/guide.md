@@ -80,7 +80,7 @@ ValidateAll() []velo.Issue
 DecodeJSON(body []byte) error
 ```
 
-`DecodeJSON` reads strict JSON into the model. It rejects unknown members, duplicate names, and invalid UTF-8. It replaces the model on success and leaves it unchanged on error. Call a validation method after it. For small, flat models, it can avoid the standard decoder's struct field lookup. It may use more memory because one decoded string can keep a copy of the whole small input alive. See the [measured cost](benchmarks/generated-decode.md).
+`DecodeJSON` reads strict JSON into the model. It rejects unknown members, duplicate names, and invalid UTF-8. It replaces the model on success and leaves it unchanged on error. Call a validation method after it. For small models, including nested structs and slices, it can avoid the standard decoder's struct field lookup. It may use more memory because one decoded string can keep a copy of the whole small input alive. See the [measured cost](benchmarks/generated-decode.md).
 
 Models and their nested types can use different files in the same package. The directive selects structs with `velo` tags automatically. Put the directive in only one file per package. Regenerate after changing fields or tags. Unsupported field types and tags in selected or nested models stop generation. Do not edit `velo.gen.go` by hand. The [request examples](../examples/requests) split models across `models.go`, `people.go`, and `config.go`.
 

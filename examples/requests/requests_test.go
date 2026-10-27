@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
@@ -99,6 +100,37 @@ func TestNestedAndConfig(t *testing.T) {
 	}
 	velotest.Modes(t, &c, issues)
 }
+
+// TestFastDecode checks that the generated scanner, not the standard
+// decoder, accepts nested objects, arrays, and null values.
+func TestFastDecode(t *testing.T) {
+	check := func(name string, body []byte, decode func([]byte) (any, bool), want any) {
+		t.Helper()
+		got, ok := decode(body)
+		if !ok {
+			t.Fatalf("%s: scanner rejected %s", name, body)
+		}
+		if err := json.Unmarshal(body, want, json.RejectUnknownMembers(true)); err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s: scanner %#v, standard %#v", name, got, want)
+		}
+	}
+	signupDecode := func(b []byte) (any, bool) { var v Signup; return &v, veloJSONDecodeSignup(b, &v) }
+	payloadDecode := func(b []byte) (any, bool) { var v Payload; return &v, veloJSONDecodePayload(b, &v) }
+	configDecode := func(b []byte) (any, bool) { var v Config; return &v, veloJSONDecodeConfig(b, &v) }
+	for _, body := range []string{string(signupJSON), `{"tags":[]}`, `{"tags":null}`, `{"tags":["go",null]}`, `{"role":"x","tags":[ "a" , "b" ]}`} {
+		check("Signup", []byte(body), signupDecode, new(Signup))
+	}
+	for _, body := range []string{string(payloadJSON), `{"users":[null,{}],"callback":{}}`, `{"users":[{"address":null}],"callback":null}`, `{"users":[]}`} {
+		check("Payload", []byte(body), payloadDecode, new(Payload))
+	}
+	for _, body := range []string{string(configJSON), `{"ports":[],"servers":[]}`, `{"ports":[null,-1],"servers":[{"weight":null}]}`} {
+		check("Config", []byte(body), configDecode, new(Config))
+	}
+}
+
 func TestJSONBoundary(t *testing.T) {
 	// A fresh pointer makes root null distinguishable from a zero-valued object.
 	for _, s := range []string{`null`, `[]`, `{"name":"a","name":"b"}`, `{"name":"a","extra":true}`, `{"age":18e0}`, `{} {}`, "{\"name\":\"a\xff\"}"} {
@@ -189,10 +221,17 @@ func BenchmarkRequests(b *testing.B) {
 			validate    func(int) error
 			validateAll func(int) []velo.Issue
 			decode      func(int) error
+			generated   func(int) error
 		}{
 			{"Signup", func(i int) bool { return users[i].IsValid() }, func(i int) error { return users[i].Validate() }, func(i int) []velo.Issue { return users[i].ValidateAll() }, func(i int) error {
 				var x *Signup
 				if err := json.Unmarshal(userRaw[i], &x, json.RejectUnknownMembers(true)); err != nil {
+					return err
+				}
+				return x.Validate()
+			}, func(i int) error {
+				var x Signup
+				if err := x.DecodeJSON(userRaw[i]); err != nil {
 					return err
 				}
 				return x.Validate()
@@ -203,6 +242,12 @@ func BenchmarkRequests(b *testing.B) {
 					return err
 				}
 				return x.Validate()
+			}, func(i int) error {
+				var x Payload
+				if err := x.DecodeJSON(payloadRaw[i]); err != nil {
+					return err
+				}
+				return x.Validate()
 			}},
 			{"Config", func(i int) bool { return configs[i].IsValid() }, func(i int) error { return configs[i].Validate() }, func(i int) []velo.Issue { return configs[i].ValidateAll() }, func(i int) error {
 				var x *Config
@@ -210,11 +255,17 @@ func BenchmarkRequests(b *testing.B) {
 					return err
 				}
 				return x.Validate()
+			}, func(i int) error {
+				var x Config
+				if err := x.DecodeJSON(configRaw[i]); err != nil {
+					return err
+				}
+				return x.Validate()
 			}},
 		} {
 			for i := range 16 {
 				want := status == "valid" || status == "mixed" && i%4 != 0
-				if w.isValid(i) != want || (w.validate(i) == nil) != want || (w.decode(i) == nil) != want || (w.validateAll(i) == nil) != want {
+				if w.isValid(i) != want || (w.validate(i) == nil) != want || (w.decode(i) == nil) != want || (w.generated(i) == nil) != want || (w.validateAll(i) == nil) != want {
 					b.Fatalf("bad benchmark result %s/%s", w.name, status)
 				}
 			}
@@ -247,6 +298,14 @@ func BenchmarkRequests(b *testing.B) {
 				i := 0
 				for b.Loop() {
 					sinkErr = w.decode(i & 15)
+					i++
+				}
+			})
+			b.Run(w.name+"/"+status+"/GeneratedDecodeAndValidate", func(b *testing.B) {
+				b.ReportAllocs()
+				i := 0
+				for b.Loop() {
+					sinkErr = w.generated(i & 15)
 					i++
 				}
 			})

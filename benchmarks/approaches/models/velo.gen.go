@@ -185,14 +185,12 @@ func veloJSONDecodeBounds(body []byte, dst *Bounds) bool {
 	}
 	p.pos = 0
 	*dst = Bounds{}
-	if !p.take('{') {
+	more, ok := p.open('{', '}')
+	if !ok {
 		return false
 	}
-	if p.take('}') {
-		return p.end()
-	}
 	var seen uint64
-	for {
+	for more {
 		name, ok := p.name()
 		if !ok {
 			return false
@@ -337,15 +335,11 @@ func veloJSONDecodeBounds(body []byte, dst *Bounds) bool {
 		default:
 			return false
 		}
-		switch p.separator() {
-		case ',':
-			continue
-		case '}':
-			return p.end()
-		default:
+		if more, ok = p.next('}'); !ok {
 			return false
 		}
 	}
+	return p.end()
 }
 
 func veloJSONDecodeOrderedBounds(p *veloJSONScanner, dst *Bounds) bool {
@@ -581,14 +575,12 @@ func (v *Contact) DecodeJSON(body []byte) error {
 
 func veloJSONDecodeContact(body []byte, dst *Contact) bool {
 	p := veloJSONScanner{src: string(body)}
-	if !p.take('{') {
+	more, ok := p.open('{', '}')
+	if !ok {
 		return false
 	}
-	if p.take('}') {
-		return p.end()
-	}
 	var seen uint64
-	for {
+	for more {
 		name, ok := p.name()
 		if !ok {
 			return false
@@ -626,15 +618,11 @@ func veloJSONDecodeContact(body []byte, dst *Contact) bool {
 		default:
 			return false
 		}
-		switch p.separator() {
-		case ',':
-			continue
-		case '}':
-			return p.end()
-		default:
+		if more, ok = p.next('}'); !ok {
 			return false
 		}
 	}
+	return p.end()
 }
 
 // IsValid reports whether every rule passes.
@@ -740,6 +728,13 @@ func (v *Nested) DecodeJSON(body []byte) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
+	if len(body) <= 1024 {
+		var decoded Nested
+		if veloJSONDecodeNested(body, &decoded) {
+			*v = decoded
+			return nil
+		}
+	}
 	previous := *v
 	*v = Nested{}
 	if err := veloJSON.Unmarshal(body, v, veloJSON.RejectUnknownMembers(true)); err != nil {
@@ -747,6 +742,137 @@ func (v *Nested) DecodeJSON(body []byte) error {
 		return err
 	}
 	return nil
+}
+
+func veloJSONDecodeNested(body []byte, dst *Nested) bool {
+	p := veloJSONScanner{src: string(body)}
+	more, ok := p.open('{', '}')
+	if !ok {
+		return false
+	}
+	var seen uint64
+	for more {
+		name, ok := p.name()
+		if !ok {
+			return false
+		}
+		switch name {
+		case "shipping":
+			if seen&(uint64(1)<<0) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 0
+			if !p.null() {
+				more1, ok := p.open('{', '}')
+				if !ok {
+					return false
+				}
+				var seen1 uint64
+				for more1 {
+					name, ok := p.name()
+					if !ok {
+						return false
+					}
+					switch name {
+					case "name":
+						if seen1&(uint64(1)<<0) != 0 {
+							return false
+						}
+						seen1 |= uint64(1) << 0
+						if !p.null() {
+							value, ok := p.string()
+							if !ok {
+								return false
+							}
+							dst.Shipping.Name = value
+						}
+					case "count":
+						if seen1&(uint64(1)<<1) != 0 {
+							return false
+						}
+						seen1 |= uint64(1) << 1
+						if !p.null() {
+							raw, ok := p.number()
+							if !ok {
+								return false
+							}
+							parsed, err := strconv.ParseInt(raw, 10, 0)
+							if err != nil {
+								return false
+							}
+							value := int(parsed)
+							dst.Shipping.Count = value
+						}
+					default:
+						return false
+					}
+					if more1, ok = p.next('}'); !ok {
+						return false
+					}
+				}
+			}
+		case "billing":
+			if seen&(uint64(1)<<1) != 0 {
+				return false
+			}
+			seen |= uint64(1) << 1
+			if !p.null() {
+				more1, ok := p.open('{', '}')
+				if !ok {
+					return false
+				}
+				var seen1 uint64
+				for more1 {
+					name, ok := p.name()
+					if !ok {
+						return false
+					}
+					switch name {
+					case "name":
+						if seen1&(uint64(1)<<0) != 0 {
+							return false
+						}
+						seen1 |= uint64(1) << 0
+						if !p.null() {
+							value, ok := p.string()
+							if !ok {
+								return false
+							}
+							dst.Billing.Name = value
+						}
+					case "count":
+						if seen1&(uint64(1)<<1) != 0 {
+							return false
+						}
+						seen1 |= uint64(1) << 1
+						if !p.null() {
+							raw, ok := p.number()
+							if !ok {
+								return false
+							}
+							parsed, err := strconv.ParseInt(raw, 10, 0)
+							if err != nil {
+								return false
+							}
+							value := int(parsed)
+							dst.Billing.Count = value
+						}
+					default:
+						return false
+					}
+					if more1, ok = p.next('}'); !ok {
+						return false
+					}
+				}
+			}
+		default:
+			return false
+		}
+		if more, ok = p.next('}'); !ok {
+			return false
+		}
+	}
+	return p.end()
 }
 
 // IsValid reports whether every rule passes.
@@ -882,14 +1008,12 @@ func (v *Text) DecodeJSON(body []byte) error {
 
 func veloJSONDecodeText(body []byte, dst *Text) bool {
 	p := veloJSONScanner{src: string(body)}
-	if !p.take('{') {
+	more, ok := p.open('{', '}')
+	if !ok {
 		return false
 	}
-	if p.take('}') {
-		return p.end()
-	}
 	var seen uint64
-	for {
+	for more {
 		name, ok := p.name()
 		if !ok {
 			return false
@@ -946,15 +1070,11 @@ func veloJSONDecodeText(body []byte, dst *Text) bool {
 		default:
 			return false
 		}
-		switch p.separator() {
-		case ',':
-			continue
-		case '}':
-			return p.end()
-		default:
+		if more, ok = p.next('}'); !ok {
 			return false
 		}
 	}
+	return p.end()
 }
 
 type veloJSONScanner struct {
@@ -1032,17 +1152,30 @@ func (p *veloJSONScanner) field(name string) bool {
 	return p.take(':')
 }
 
-func (p *veloJSONScanner) separator() byte {
+// open reads the start of an object or array, which ends with end. more
+// reports whether a member or element follows.
+func (p *veloJSONScanner) open(start, end byte) (more, ok bool) {
+	if !p.take(start) {
+		return false, false
+	}
+	return !p.take(end), true
+}
+
+// next reads the comma after a member or element, or the end of its object
+// or array. more reports whether another member or element follows.
+func (p *veloJSONScanner) next(end byte) (more, ok bool) {
 	p.space()
-	if p.pos >= len(p.src) {
-		return 0
+	if p.pos < len(p.src) {
+		switch p.src[p.pos] {
+		case ',':
+			p.pos++
+			return true, true
+		case end:
+			p.pos++
+			return false, true
+		}
 	}
-	c := p.src[p.pos]
-	if c != ',' && c != '}' {
-		return 0
-	}
-	p.pos++
-	return c
+	return false, false
 }
 
 func (p *veloJSONScanner) null() bool {
@@ -1111,4 +1244,22 @@ func (p *veloJSONScanner) number() (string, bool) {
 		}
 	}
 	return p.src[start:p.pos], true
+}
+
+// veloJSONNew sets *p to a new zero value.
+func veloJSONNew[T any](p **T) {
+	*p = new(T)
+}
+
+// veloJSONEmpty sets *s to an empty slice. encoding/json/v2 decodes [] to an
+// empty slice, not to nil.
+func veloJSONEmpty[T any](s *[]T) {
+	*s = []T{}
+}
+
+// veloJSONAppend appends a zero element to *s and returns its address.
+func veloJSONAppend[T any](s *[]T) *T {
+	var zero T
+	*s = append(*s, zero)
+	return &(*s)[len(*s)-1]
 }

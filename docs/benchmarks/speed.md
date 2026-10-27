@@ -26,7 +26,7 @@ Velo validates while it parses, so it does not build a tree of the value first. 
 
 ![Struct validation: time per valid JSON request by fixture](../images/validator-speed.svg)
 
-Each request decodes strict JSON into the struct and collects all issues. Both libraries use the same tags and must return the same issues. Velo has two decoders. Generated `DecodeJSON` reads flat structs directly and uses `encoding/json/v2` for nested structs. The other Velo row and go-playground/validator use `encoding/json/v2`.
+Each request decodes strict JSON into the struct and collects all issues. Both libraries use the same tags and must return the same issues. Velo has two decoders. Generated `DecodeJSON` reads flat structs directly and uses `encoding/json/v2` for nested structs. The other Velo row and go-playground/validator use `encoding/json/v2`. These results predate the nested `DecodeJSON` path; the [performance log](performance-log.md) records its effect.
 
 For Velo, most of the time of a complete request is decoding. For values that are already decoded, go-playground/validator took 14× to 192× the time of Velo, with a median of 42×. See the tables below.
 
