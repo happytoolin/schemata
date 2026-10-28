@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/happytoolin/velo"
 	"github.com/happytoolin/velo/internal/ecmaregex"
@@ -272,7 +273,7 @@ func referenceUnique(elements []referenceValue) bool {
 // walkReferenceString checks the length and pattern of the string v.
 func walkReferenceString(n *schemaNode, v referenceValue, r *jsonResult, path string, bit uint8) {
 	if len(n.bounds) > 0 {
-		n.checkBounds(r, path, bit, parseDecimal(strconv.Itoa(velo.RuneLength(v.text))))
+		n.checkBounds(r, path, bit, parseDecimal(strconv.Itoa(utf8.RuneCountInString(v.text))))
 	}
 	if n.pattern != nil && !patternMatches(n.pattern, v.text) {
 		r.add(path, "pattern")

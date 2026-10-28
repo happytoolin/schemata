@@ -43,10 +43,10 @@ NATIVE = {
 # them, as benchmarkCaptured does.
 UNTIMED_RULES = {"file", "filepath", "dir", "dirpath", "uds_exists", "image", "mimetype"}
 SCOPES = {
-    "required": "Supported scalars, times, slices, maps, pointers and ordinary value structs. Times use Go's zero value. Maps must be non-nil; empty maps pass. Empty-slice policy differs. A value struct needs one present field, as with WithRequiredStructEnabled.",
+    "required": "Supported scalars, times, slices, maps, pointers and ordinary value structs. Times use Go's zero value. Slices and maps must be non-nil; empty ones pass. A value struct needs one present field, as with WithRequiredStructEnabled.",
     "min": "Numeric, exact duration, or rune/slice/map length bounds. No time.Time.",
     "max": "Numeric, exact duration, or rune/slice/map length bounds. No time.Time.",
-    "len": "Numeric equality or rune/slice/map length. Invalid UTF-8 fails.",
+    "len": "Numeric equality or rune/slice/map length. Each invalid UTF-8 byte counts as one rune.",
     "gt": "Numeric or rune/slice/map length comparison; time.Time without a bound compares with current UTC wall time.",
     "gte": "Numeric or rune/slice/map length comparison; time.Time without a bound compares with current UTC wall time.",
     "lt": "Numeric or rune/slice/map length comparison; time.Time without a bound compares with current UTC wall time.",
@@ -132,7 +132,7 @@ SCOPES.update({name: "Strings and non-nil string pointers, with one literal char
 SCOPES.update({name: "Strings and non-nil string pointers, with a literal argument. Compares with strings.EqualFold, as go-playground does."
                for name in ["eq_ignore_case", "ne_ignore_case"]})
 SCOPES["validateFn"] = ("Values of a declared named type and pointers to them. Calls a method without arguments that returns bool "
-                        "or error; the error text is not kept. A nil pointer skips the call. A generated method name fails generation.")
+                        "or error; the error text is not kept. A nil pointer fails the rule when it is first. A generated method name fails generation.")
 SCOPES.update({name: "Strings and non-nil string pointers. Calls os.Stat, as go-playground does; a differential fuzz test compares them."
                for name in ["file", "filepath", "dir", "dirpath", "uds_exists"]})
 SCOPES["image"] = ("Strings and non-nil string pointers. Reads the file and detects the image type as mimetype v1.4.15 does; "
@@ -745,7 +745,7 @@ def main():
         text.append(f"| {reason} | {count} |")
     text += [
         "",
-        "Local core tests also fix the empty-slice and invalid UTF-8 length differences. "
+        "Local core tests also check empty slices and invalid UTF-8 lengths. "
         "They require Velo to report both failures for a field with failing len and alpha rules; the peer reports the first.",
         "", "## Runtime statement coverage", "",
         f"The existing root tests cover **{cov['baseline_percent']:.2f}%** of runtime statements. "

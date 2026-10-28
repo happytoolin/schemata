@@ -72,11 +72,13 @@ func TestComparisonKinds(t *testing.T) {
 	}
 	value := good()
 	velotest.Modes(t, &value, nil)
+	velotest.Modes(t, &Comparisons{Text: "\xff\xff", Values: value.Values, Count: 7, Exact: value.Exact, Fraction: 1.5, Enabled: true, Other: "different"}, nil)
 	for _, tc := range []struct {
 		name, path, rule string
 		change           func(*Comparisons)
 	}{
-		{"UTF-8", "/text", "len", func(v *Comparisons) { v.Text = "\xff\xff" }},
+		// As in go-playground, each byte of invalid UTF-8 counts as one rune.
+		{"invalid UTF-8", "/text", "len", func(v *Comparisons) { v.Text = "\xff\xff\xff" }},
 		{"slice length", "/values", "len", func(v *Comparisons) { v.Values = nil }},
 		{"slice element", "/values/1", "gte", func(v *Comparisons) { v.Values[1] = -1 }},
 		{"int", "/count", "eq", func(v *Comparisons) { v.Count = 8 }},

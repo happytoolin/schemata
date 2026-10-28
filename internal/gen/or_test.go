@@ -19,7 +19,7 @@ func TestOrGeneration(t *testing.T) {
 		"(velo.HexColor(v.Code)) || (veloLength", `Rule: "hexcolor|len=4"`,
 		"(v.Level != 1 && v.Level < 5) || (v.Level != 1 && v.Level >= 7)", `Rule: "eq=1|lt=7"`,
 		"v.Range < 5 && v.Range > 3",
-		"v.Name != nil && !((velo.Email((*v.Name))) || (velo.UUID((*v.Name))))",
+		"if v.Name == nil {", "if !((velo.Email((*v.Name))) || (velo.UUID((*v.Name)))) {",
 		`(veloKey`, `Rule: "eq=a|eq=b"`, `if strings.ContainsAny(v.Text, ",|") {`, `v.Pick != "a|b" && v.Pick != "c"`,
 	)
 }

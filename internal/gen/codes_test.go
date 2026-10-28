@@ -22,7 +22,7 @@ func TestCodeGeneration(t *testing.T) {
 		"velo.CountryAlpha2(v.Country)", "int64(v.Code) >= 0 && velo.CountryNumericUint(uint64(int64(v.Code)))",
 		"velo.EUCountryNumericUint(uint64(v.Number))", "velo.EUCountryCode(v.Text)", "velo.CurrencyNumericUint(uint64(v.Price))",
 		"velo.Currency((*v.Currency))", `velo.Postcode("US", v.Zip)`,
-		"v.Home != nil && velo.Postcode(string(v.Home.Country), v.Postcode)", ":= velo.RuneLength(v.Short)",
+		"v.Home != nil && velo.Postcode(string(v.Home.Country), v.Postcode)", ":= utf8.RuneCountInString(v.Short)",
 	)
 }
 

@@ -17,7 +17,7 @@ type Low struct { N int64 ` + "`velo:\"min=-9223372036854775808,max=-92233720368
 type High struct { N int64 ` + "`velo:\"min=9223372036854775800,max=9223372036854775807\"`" + ` }
 type Full struct { N int64 ` + "`velo:\"min=-9223372036854775808,max=9223372036854775807\"`" + ` }
 type Exact struct { N int ` + "`velo:\"min=3,max=3\"`" + ` }
-type Optional struct { N *int ` + "`velo:\"min=1,max=1000\"`" + ` }
+type Optional struct { N *int ` + "`velo:\"omitnil,min=1,max=1000\"`" + ` }
 type Required struct { N *int ` + "`velo:\"min=1,required,max=1000\"`" + ` }
 type Compared struct { A *int; B *int ` + "`velo:\"min=1,gtefield=A,max=1000\"`" + ` }
 type Conflicting struct { N int ` + "`velo:\"gt=10,lt=5\"`" + ` }
@@ -66,13 +66,13 @@ func TestBounds(t *testing.T) {
     }
     assert(t,(*Bounds)(nil),[]velo.Issue{{Rule:"required"}})
     assert(t,&Optional{},nil)
-    assert(t,&Required{},[]velo.Issue{{Path:"/N",Rule:"required"}})
-    assert(t,&Compared{},nil)
+    assert(t,&Required{},[]velo.Issue{{Path:"/N",Rule:"min"}})
+    assert(t,&Compared{},[]velo.Issue{{Path:"/B",Rule:"min"}})
     assert(t,&Compared{B:new(2)},[]velo.Issue{{Path:"/B",Rule:"gtefield"}})
     assert(t,&Compared{A:new(3),B:new(2)},[]velo.Issue{{Path:"/B",Rule:"gtefield"}})
     assert(t,&Compared{A:new(3),B:new(3)},nil)
     assert(t,&Conflicting{7},[]velo.Issue{{Path:"/N",Rule:"gt"},{Path:"/N",Rule:"lt"}})
-    assert(t,&Collection{[]*int{nil,new(0),new(1001),new(5)}},[]velo.Issue{{Path:"/Values/0",Rule:"required"},{Path:"/Values/1",Rule:"min"},{Path:"/Values/2",Rule:"max"}})
+    assert(t,&Collection{[]*int{nil,new(0),new(1001),new(5)}},[]velo.Issue{{Path:"/Values/0",Rule:"min"},{Path:"/Values/1",Rule:"min"},{Path:"/Values/2",Rule:"max"}})
 }
 `,
 	})

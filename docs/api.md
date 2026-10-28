@@ -191,7 +191,6 @@ The remaining helpers have these signatures:
 
 | Function | Behavior |
 |---|---|
-| `velo.RuneLength(s string) int` | Counts Unicode code points. Returns `-1` for invalid UTF-8. Does not normalize text or count grapheme clusters. |
 | `velo.EscapePointerToken(token string) string` | Escapes one JSON Pointer token. Replaces `~` with `~0` and `/` with `~1`. Preserves all other bytes. |
 | `velo.PointerIndexPair(prefix, suffix string, first, second int) string` | Formats `first/second` in decimal between prefix and suffix. The escaped prefix includes the separator before first. The escaped suffix follows second. |
 | `velo.ImageType(data []byte) string` | Returns the image MIME type, such as `image/png`, that gabriel-vasile/mimetype v1.4.15 detects in the first 4096 bytes of `data`, or empty text for a type that is not an image. It names the 35 image types of mimetype. mimetype tests about 110 formats in a fixed order, and a format that comes first hides an image signature. `ImageType` tests the same formats in the same order. A differential fuzz test compares it with mimetype. |

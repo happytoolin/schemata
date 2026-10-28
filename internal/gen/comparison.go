@@ -83,16 +83,10 @@ func (c *ruleContext) bound(r rule) (string, error) {
 	if r.name == "max" {
 		c.upper = new(b)
 	}
-	left, guard := c.expr, ""
+	left := c.expr
 	switch c.kind {
 	case "string":
-		// velo.RuneLength returns -1 for invalid UTF-8, which fails every
-		// length rule. Length bounds are not negative, so only an upper
-		// bound needs a guard.
 		left = c.length
-		if op := comparisonOperator(r.name); op == "<" || op == "<=" {
-			guard = c.length + " >= 0 && "
-		}
 	case kindSlice, kindArray, kindMap:
 		// A length is never negative, so a zero bound decides some rules.
 		// staticcheck reports such a comparison in generated code.
@@ -105,7 +99,7 @@ func (c *ruleContext) bound(r rule) (string, error) {
 		// An array length is a constant, so the compiler folds this check.
 		left = "len(" + left + ")"
 	}
-	return guard + left + " " + comparisonOperator(r.name) + " " + b.literal, nil
+	return left + " " + comparisonOperator(r.name) + " " + b.literal, nil
 }
 
 // timeBound compares a time with the current time. A time rule takes no

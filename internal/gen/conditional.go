@@ -182,7 +182,9 @@ func (g *generator) conditionalPresence(typ ast.Expr, expr string, stack []strin
 		return expr + " != 0", nil
 	case "time.Time":
 		return expr + " != (time.Time{})", nil
-	case kindSlice, kindMap, kindPointer, kindAny:
+	case kindPointer:
+		return pointerPresence(typ.(*ast.StarExpr), expr), nil
+	case kindSlice, kindMap, kindAny:
 		return expr + " != nil", nil
 	case kindArray:
 		// An array is present when any element is present. The loop also
@@ -222,6 +224,15 @@ func (g *generator) conditionalPresence(typ ast.Expr, expr string, stack []strin
 		return "false", nil
 	}
 	return strings.Join(parts, " || "), nil
+}
+
+// pointerPresence returns the presence of the pointer expr. go-playground
+// reads the value of a pointer, so a pointer to a nil slice or map is absent.
+func pointerPresence(p *ast.StarExpr, expr string) string {
+	if k := kind(p.X); k == kindSlice || k == kindMap {
+		return expr + " != nil && *" + expr + " != nil"
+	}
+	return expr + " != nil"
 }
 
 func (g *generator) conditionalValue(typ ast.Expr, expr, text string) (string, error) {

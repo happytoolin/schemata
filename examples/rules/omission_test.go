@@ -12,12 +12,13 @@ func TestOmissionControls(t *testing.T) {
 	velotest.Modes(t, &OmitEmpty{}, nil)
 	velotest.Modes(t, &OmitZero{}, nil)
 	velotest.Modes(t, &OmitNil{}, []velo.Issue{{Path: "/number", Rule: "min"}})
+	// required accepts an empty non-nil slice, as in go-playground.
 	velotest.Modes(t, &OmitEmpty{Pointer: new(0), Values: []int{}, Nested: &OmissionNested{}}, []velo.Issue{
-		{Path: "/pointer", Rule: "min"}, {Path: "/values", Rule: "required"}, {Path: "/nested/name", Rule: "required"},
+		{Path: "/pointer", Rule: "min"}, {Path: "/nested/name", Rule: "required"},
 	})
 	velotest.Modes(t, &OmitZero{Pointer: new(0), Values: []int{}}, nil)
 	velotest.Modes(t, &OmitNil{Number: 2, Pointer: new(0), Values: []int{}, Nested: &OmissionNested{}}, []velo.Issue{
-		{Path: "/pointer", Rule: "min"}, {Path: "/values", Rule: "required"}, {Path: "/nested/name", Rule: "required"},
+		{Path: "/pointer", Rule: "min"}, {Path: "/nested/name", Rule: "required"},
 	})
 	velotest.Modes(t, &OmitEmpty{Text: "a", Number: 1, Duration: 1, Pointer: new(1), Values: []int{1, 2}}, []velo.Issue{
 		{Path: "/text", Rule: "min"}, {Path: "/number", Rule: "min"}, {Path: "/duration", Rule: "min"},

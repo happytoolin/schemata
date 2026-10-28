@@ -1,6 +1,8 @@
 package approaches
 
 import (
+	"unicode/utf8"
+
 	"github.com/happytoolin/velo"
 	"github.com/happytoolin/velo/benchmarks/approaches/models"
 )
@@ -178,19 +180,19 @@ func manualTextIsValid(v *models.Text) bool {
 	if v == nil {
 		return false
 	}
-	n0 := velo.RuneLength(v.Name)
+	n0 := utf8.RuneCountInString(v.Name)
 	if n0 < 3 || n0 > 32 {
 		return false
 	}
-	n1 := velo.RuneLength(v.City)
+	n1 := utf8.RuneCountInString(v.City)
 	if n1 < 3 || n1 > 32 {
 		return false
 	}
-	n2 := velo.RuneLength(v.Team)
+	n2 := utf8.RuneCountInString(v.Team)
 	if n2 < 3 || n2 > 32 {
 		return false
 	}
-	n3 := velo.RuneLength(v.Note)
+	n3 := utf8.RuneCountInString(v.Note)
 	if n3 < 3 || n3 > 32 {
 		return false
 	}
@@ -201,32 +203,32 @@ func manualTextValidate(v *models.Text) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	n0 := velo.RuneLength(v.Name)
+	n0 := utf8.RuneCountInString(v.Name)
 	if n0 < 3 {
 		return velo.Issue{Path: "/name", Rule: "min"}
 	}
-	if n0 < 0 || n0 > 32 {
+	if n0 > 32 {
 		return velo.Issue{Path: "/name", Rule: "max"}
 	}
-	n1 := velo.RuneLength(v.City)
+	n1 := utf8.RuneCountInString(v.City)
 	if n1 < 3 {
 		return velo.Issue{Path: "/city", Rule: "min"}
 	}
-	if n1 < 0 || n1 > 32 {
+	if n1 > 32 {
 		return velo.Issue{Path: "/city", Rule: "max"}
 	}
-	n2 := velo.RuneLength(v.Team)
+	n2 := utf8.RuneCountInString(v.Team)
 	if n2 < 3 {
 		return velo.Issue{Path: "/team", Rule: "min"}
 	}
-	if n2 < 0 || n2 > 32 {
+	if n2 > 32 {
 		return velo.Issue{Path: "/team", Rule: "max"}
 	}
-	n3 := velo.RuneLength(v.Note)
+	n3 := utf8.RuneCountInString(v.Note)
 	if n3 < 3 {
 		return velo.Issue{Path: "/note", Rule: "min"}
 	}
-	if n3 < 0 || n3 > 32 {
+	if n3 > 32 {
 		return velo.Issue{Path: "/note", Rule: "max"}
 	}
 	return nil
@@ -237,32 +239,32 @@ func manualTextValidateAll(v *models.Text) []velo.Issue {
 		return []velo.Issue{{Rule: "required"}}
 	}
 	var dst []velo.Issue
-	n0 := velo.RuneLength(v.Name)
+	n0 := utf8.RuneCountInString(v.Name)
 	if n0 < 3 {
 		dst = append(dst, velo.Issue{Path: "/name", Rule: "min"})
 	}
-	if n0 < 0 || n0 > 32 {
+	if n0 > 32 {
 		dst = append(dst, velo.Issue{Path: "/name", Rule: "max"})
 	}
-	n1 := velo.RuneLength(v.City)
+	n1 := utf8.RuneCountInString(v.City)
 	if n1 < 3 {
 		dst = append(dst, velo.Issue{Path: "/city", Rule: "min"})
 	}
-	if n1 < 0 || n1 > 32 {
+	if n1 > 32 {
 		dst = append(dst, velo.Issue{Path: "/city", Rule: "max"})
 	}
-	n2 := velo.RuneLength(v.Team)
+	n2 := utf8.RuneCountInString(v.Team)
 	if n2 < 3 {
 		dst = append(dst, velo.Issue{Path: "/team", Rule: "min"})
 	}
-	if n2 < 0 || n2 > 32 {
+	if n2 > 32 {
 		dst = append(dst, velo.Issue{Path: "/team", Rule: "max"})
 	}
-	n3 := velo.RuneLength(v.Note)
+	n3 := utf8.RuneCountInString(v.Note)
 	if n3 < 3 {
 		dst = append(dst, velo.Issue{Path: "/note", Rule: "min"})
 	}
-	if n3 < 0 || n3 > 32 {
+	if n3 > 32 {
 		dst = append(dst, velo.Issue{Path: "/note", Rule: "max"})
 	}
 	return dst
@@ -272,7 +274,7 @@ func manualNestedIsValid(v *models.Nested) bool {
 	if v == nil {
 		return false
 	}
-	n0 := velo.RuneLength(v.Shipping.Name)
+	n0 := utf8.RuneCountInString(v.Shipping.Name)
 	if n0 < 3 || n0 > 32 {
 		return false
 	}
@@ -280,7 +282,7 @@ func manualNestedIsValid(v *models.Nested) bool {
 	if n1 < 1 || n1 > 1000 {
 		return false
 	}
-	n2 := velo.RuneLength(v.Billing.Name)
+	n2 := utf8.RuneCountInString(v.Billing.Name)
 	if n2 < 3 || n2 > 32 {
 		return false
 	}
@@ -295,11 +297,11 @@ func manualNestedValidate(v *models.Nested) error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	n0 := velo.RuneLength(v.Shipping.Name)
+	n0 := utf8.RuneCountInString(v.Shipping.Name)
 	if n0 < 3 {
 		return velo.Issue{Path: "/shipping/name", Rule: "min"}
 	}
-	if n0 < 0 || n0 > 32 {
+	if n0 > 32 {
 		return velo.Issue{Path: "/shipping/name", Rule: "max"}
 	}
 	n1 := v.Shipping.Count
@@ -309,11 +311,11 @@ func manualNestedValidate(v *models.Nested) error {
 	if n1 > 1000 {
 		return velo.Issue{Path: "/shipping/count", Rule: "max"}
 	}
-	n2 := velo.RuneLength(v.Billing.Name)
+	n2 := utf8.RuneCountInString(v.Billing.Name)
 	if n2 < 3 {
 		return velo.Issue{Path: "/billing/name", Rule: "min"}
 	}
-	if n2 < 0 || n2 > 32 {
+	if n2 > 32 {
 		return velo.Issue{Path: "/billing/name", Rule: "max"}
 	}
 	n3 := v.Billing.Count
@@ -331,11 +333,11 @@ func manualNestedValidateAll(v *models.Nested) []velo.Issue {
 		return []velo.Issue{{Rule: "required"}}
 	}
 	var dst []velo.Issue
-	n0 := velo.RuneLength(v.Shipping.Name)
+	n0 := utf8.RuneCountInString(v.Shipping.Name)
 	if n0 < 3 {
 		dst = append(dst, velo.Issue{Path: "/shipping/name", Rule: "min"})
 	}
-	if n0 < 0 || n0 > 32 {
+	if n0 > 32 {
 		dst = append(dst, velo.Issue{Path: "/shipping/name", Rule: "max"})
 	}
 	n1 := v.Shipping.Count
@@ -345,11 +347,11 @@ func manualNestedValidateAll(v *models.Nested) []velo.Issue {
 	if n1 > 1000 {
 		dst = append(dst, velo.Issue{Path: "/shipping/count", Rule: "max"})
 	}
-	n2 := velo.RuneLength(v.Billing.Name)
+	n2 := utf8.RuneCountInString(v.Billing.Name)
 	if n2 < 3 {
 		dst = append(dst, velo.Issue{Path: "/billing/name", Rule: "min"})
 	}
-	if n2 < 0 || n2 > 32 {
+	if n2 > 32 {
 		dst = append(dst, velo.Issue{Path: "/billing/name", Rule: "max"})
 	}
 	n3 := v.Billing.Count

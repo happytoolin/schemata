@@ -11,7 +11,7 @@ type Checkout struct {
 	Shipping  *shared.Address `json:"shipping" velo:"required" validate:"required"`
 	Billing   shared.Address  `json:"billing"`
 	Items     []Line          `json:"items" velo:"min=1,max=100,dive" validate:"min=1,max=100,dive"`
-	Discount  *int            `json:"discount" velo:"min=0,max=100" validate:"omitnil,min=0,max=100"`
+	Discount  *int            `json:"discount" velo:"omitnil,min=0,max=100" validate:"omitnil,min=0,max=100"`
 	Confirmed *bool           `json:"confirmed" velo:"required" validate:"required"`
 }
 
@@ -23,14 +23,15 @@ type Line struct {
 
 // Patch permits omitted or null fields. Supplied values must satisfy their rules.
 type Patch struct {
-	Name    *string  `json:"name" velo:"min=2,max=80" validate:"omitnil,min=2,max=80"`
-	Age     *int     `json:"age" velo:"min=0,max=130" validate:"omitnil,min=0,max=130"`
-	Budget  *int64   `json:"budget" velo:"min=0,max=1000000000" validate:"omitnil,min=0,max=1000000000"`
-	Ratio   *float64 `json:"ratio" velo:"finite,min=0,max=1" validate:"omitnil,min=0,max=1"`
+	Name    *string  `json:"name" velo:"omitnil,min=2,max=80" validate:"omitnil,min=2,max=80"`
+	Age     *int     `json:"age" velo:"omitnil,min=0,max=130" validate:"omitnil,min=0,max=130"`
+	Budget  *int64   `json:"budget" velo:"omitnil,min=0,max=1000000000" validate:"omitnil,min=0,max=1000000000"`
+	Ratio   *float64 `json:"ratio" velo:"omitnil,finite,min=0,max=1" validate:"omitnil,min=0,max=1"`
 	Enabled *bool    `json:"enabled" velo:""`
 }
 
-// Window exercises sibling comparisons between scalar pointers and values.
+// Window exercises sibling comparisons between scalar pointers and values. A
+// nil pointer fails its first rule.
 type Window struct {
 	Start *int      `json:"start" velo:"required"`
 	End   *int      `json:"end" velo:"min=0,required,gtefield=Start"`

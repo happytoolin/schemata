@@ -5,6 +5,7 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/happytoolin/velo"
 	"github.com/happytoolin/velo/benchmarks/approaches/models"
@@ -40,7 +41,7 @@ func (p typedPlan[T]) Validate(v *T) error {
 		return velo.Issue{Rule: "required"}
 	}
 	for _, f := range p {
-		if issue, ok := boundIssue(f.get(v), f.lower, f.upper, f.isString, f.path); ok {
+		if issue, ok := boundIssue(f.get(v), f.lower, f.upper, f.path); ok {
 			return issue
 		}
 	}
@@ -53,29 +54,28 @@ func (p typedPlan[T]) ValidateAll(v *T) []velo.Issue {
 	}
 	var dst []velo.Issue
 	for _, f := range p {
-		dst = boundIssues(f.get(v), f.lower, f.upper, f.isString, f.path, dst)
+		dst = boundIssues(f.get(v), f.lower, f.upper, f.path, dst)
 	}
 	return dst
 }
 
-// boundIssue returns the first min or max issue of n. -1 denotes invalid
-// UTF-8, which fails both native length rules.
-func boundIssue(n, lower, upper int, isString bool, path string) (velo.Issue, bool) {
+// boundIssue returns the first min or max issue of n.
+func boundIssue(n, lower, upper int, path string) (velo.Issue, bool) {
 	if n < lower {
 		return velo.Issue{Path: path, Rule: "min"}, true
 	}
-	if isString && n < 0 || n > upper {
+	if n > upper {
 		return velo.Issue{Path: path, Rule: "max"}, true
 	}
 	return velo.Issue{}, false
 }
 
 // boundIssues appends the min and max issues of n to dst.
-func boundIssues(n, lower, upper int, isString bool, path string, dst []velo.Issue) []velo.Issue {
+func boundIssues(n, lower, upper int, path string, dst []velo.Issue) []velo.Issue {
 	if n < lower {
 		dst = append(dst, velo.Issue{Path: path, Rule: "min"})
 	}
-	if isString && n < 0 || n > upper {
+	if n > upper {
 		dst = append(dst, velo.Issue{Path: path, Rule: "max"})
 	}
 	return dst
@@ -96,18 +96,18 @@ func boundsPlan() typedPlan[models.Bounds] {
 
 func textPlan() typedPlan[models.Text] {
 	return typedPlan[models.Text]{
-		{func(v *models.Text) int { return velo.RuneLength(v.Name) }, "/name", 3, 32, true},
-		{func(v *models.Text) int { return velo.RuneLength(v.City) }, "/city", 3, 32, true},
-		{func(v *models.Text) int { return velo.RuneLength(v.Team) }, "/team", 3, 32, true},
-		{func(v *models.Text) int { return velo.RuneLength(v.Note) }, "/note", 3, 32, true},
+		{func(v *models.Text) int { return utf8.RuneCountInString(v.Name) }, "/name", 3, 32, true},
+		{func(v *models.Text) int { return utf8.RuneCountInString(v.City) }, "/city", 3, 32, true},
+		{func(v *models.Text) int { return utf8.RuneCountInString(v.Team) }, "/team", 3, 32, true},
+		{func(v *models.Text) int { return utf8.RuneCountInString(v.Note) }, "/note", 3, 32, true},
 	}
 }
 
 func nestedPlan() typedPlan[models.Nested] {
 	return typedPlan[models.Nested]{
-		{func(v *models.Nested) int { return velo.RuneLength(v.Shipping.Name) }, "/shipping/name", 3, 32, true},
+		{func(v *models.Nested) int { return utf8.RuneCountInString(v.Shipping.Name) }, "/shipping/name", 3, 32, true},
 		{func(v *models.Nested) int { return v.Shipping.Count }, "/shipping/count", 1, 1000, false},
-		{func(v *models.Nested) int { return velo.RuneLength(v.Billing.Name) }, "/billing/name", 3, 32, true},
+		{func(v *models.Nested) int { return utf8.RuneCountInString(v.Billing.Name) }, "/billing/name", 3, 32, true},
 		{func(v *models.Nested) int { return v.Billing.Count }, "/billing/count", 1, 1000, false},
 	}
 }
@@ -203,7 +203,7 @@ func (p reflectPlan[T]) Validate(v *T) error {
 	}
 	value := reflect.ValueOf(v).Elem()
 	for _, f := range p {
-		if issue, ok := boundIssue(f.get(value), f.lower, f.upper, f.isString, f.path); ok {
+		if issue, ok := boundIssue(f.get(value), f.lower, f.upper, f.path); ok {
 			return issue
 		}
 	}
@@ -217,7 +217,7 @@ func (p reflectPlan[T]) ValidateAll(v *T) []velo.Issue {
 	value := reflect.ValueOf(v).Elem()
 	var dst []velo.Issue
 	for _, f := range p {
-		dst = boundIssues(f.get(value), f.lower, f.upper, f.isString, f.path, dst)
+		dst = boundIssues(f.get(value), f.lower, f.upper, f.path, dst)
 	}
 	return dst
 }
@@ -226,7 +226,7 @@ func (p reflectPlan[T]) ValidateAll(v *T) []velo.Issue {
 func (f reflectField) get(value reflect.Value) int {
 	field := value.FieldByIndex(f.index)
 	if f.isString {
-		return velo.RuneLength(field.String())
+		return utf8.RuneCountInString(field.String())
 	}
 	return int(field.Int())
 }

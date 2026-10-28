@@ -208,7 +208,8 @@ func (f fixture[T]) test(t *testing.T) {
 }
 
 // testBounds checks each engine with each field at and next to its bounds. For
-// a string field, a negative length stands for invalid UTF-8.
+// a string field, a negative length stands for invalid UTF-8, which counts as
+// one rune per byte.
 func (f fixture[T]) testBounds(t *testing.T, es []engine[T], p reflectPlan[T]) {
 	t.Helper()
 	for _, field := range p {

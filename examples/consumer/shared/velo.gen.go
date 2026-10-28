@@ -4,6 +4,7 @@ package shared
 
 import (
 	veloJSON "encoding/json/v2"
+	"unicode/utf8"
 
 	velo "github.com/happytoolin/velo"
 )
@@ -13,21 +14,21 @@ func (v *Address) IsValid() bool {
 	if v == nil {
 		return false
 	}
-	veloLength0 := velo.RuneLength(v.Street)
+	veloLength0 := utf8.RuneCountInString(v.Street)
 	if veloLength0 < 1 {
 		return false
 	}
-	if veloLength0 < 0 || veloLength0 > 120 {
+	if veloLength0 > 120 {
 		return false
 	}
-	veloLength1 := velo.RuneLength(v.City)
+	veloLength1 := utf8.RuneCountInString(v.City)
 	if veloLength1 < 1 {
 		return false
 	}
-	if veloLength1 < 0 || veloLength1 > 80 {
+	if veloLength1 > 80 {
 		return false
 	}
-	veloLength2 := velo.RuneLength(v.Country)
+	veloLength2 := utf8.RuneCountInString(v.Country)
 	if veloLength2 != 2 {
 		return false
 	}
@@ -39,21 +40,21 @@ func (v *Address) Validate() error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	veloLength0 := velo.RuneLength(v.Street)
+	veloLength0 := utf8.RuneCountInString(v.Street)
 	if veloLength0 < 1 {
 		return velo.Issue{Path: "/street", Rule: "min"}
 	}
-	if veloLength0 < 0 || veloLength0 > 120 {
+	if veloLength0 > 120 {
 		return velo.Issue{Path: "/street", Rule: "max"}
 	}
-	veloLength1 := velo.RuneLength(v.City)
+	veloLength1 := utf8.RuneCountInString(v.City)
 	if veloLength1 < 1 {
 		return velo.Issue{Path: "/city", Rule: "min"}
 	}
-	if veloLength1 < 0 || veloLength1 > 80 {
+	if veloLength1 > 80 {
 		return velo.Issue{Path: "/city", Rule: "max"}
 	}
-	veloLength2 := velo.RuneLength(v.Country)
+	veloLength2 := utf8.RuneCountInString(v.Country)
 	if veloLength2 != 2 {
 		return velo.Issue{Path: "/country", Rule: "len"}
 	}
@@ -66,21 +67,21 @@ func (v *Address) ValidateAll() []velo.Issue {
 		return []velo.Issue{{Rule: "required"}}
 	}
 	var dst []velo.Issue
-	veloLength0 := velo.RuneLength(v.Street)
+	veloLength0 := utf8.RuneCountInString(v.Street)
 	if veloLength0 < 1 {
 		dst = append(dst, velo.Issue{Path: "/street", Rule: "min"})
 	}
-	if veloLength0 < 0 || veloLength0 > 120 {
+	if veloLength0 > 120 {
 		dst = append(dst, velo.Issue{Path: "/street", Rule: "max"})
 	}
-	veloLength1 := velo.RuneLength(v.City)
+	veloLength1 := utf8.RuneCountInString(v.City)
 	if veloLength1 < 1 {
 		dst = append(dst, velo.Issue{Path: "/city", Rule: "min"})
 	}
-	if veloLength1 < 0 || veloLength1 > 80 {
+	if veloLength1 > 80 {
 		dst = append(dst, velo.Issue{Path: "/city", Rule: "max"})
 	}
-	veloLength2 := velo.RuneLength(v.Country)
+	veloLength2 := utf8.RuneCountInString(v.Country)
 	if veloLength2 != 2 {
 		dst = append(dst, velo.Issue{Path: "/country", Rule: "len"})
 	}

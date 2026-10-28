@@ -588,18 +588,21 @@ func (w *writer) typ(n *Node) string {
 }
 
 // rules returns the velo tag of a position. Elements and map values are
-// required, because the model reads null as a nil pointer.
+// required, because the model reads null as a nil pointer. The rules of an
+// optional member follow omitnil, because a nil pointer fails its first rule.
 func rules(n *Node, required bool) string {
-	var list []string
-	if required {
-		list = append(list, "required")
-	}
-	list = append(list, n.Rules...)
+	list := slices.Clone(n.Rules)
 	switch {
 	case n.Kind == Array && n.Items.Kind != Any:
 		list = append(list, "dive", rules(n.Items, true))
 	case n.Kind == Map && n.Values.Kind != Any:
 		list = append(list, "dive", rules(n.Values, true))
+	}
+	switch {
+	case required:
+		list = slices.Insert(list, 0, "required")
+	case len(list) > 0:
+		list = slices.Insert(list, 0, "omitnil")
 	}
 	return strings.Join(list, ",")
 }

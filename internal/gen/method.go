@@ -17,8 +17,8 @@ var generatedMethods = []string{"IsValid", "Validate", "ValidateAll", "DecodeJSO
 
 // validateFn calls a method of the value without arguments, as go-playground
 // does. A bool result passes when true, and an error result passes when nil.
-// The error text is not kept. A nil pointer skips the call, as it skips other
-// value rules and nested checks.
+// The error text is not kept. A nil pointer fails as the first rule and skips
+// the call as a later rule.
 func (c *ruleContext) validateFn(g *generator, r rule) (string, error) {
 	name := cmp.Or(r.value, "Validate")
 	typ, receiver, pointer := c.typ, c.valueExpr, false
@@ -63,7 +63,8 @@ func (c *ruleContext) validateFn(g *generator, r rule) (string, error) {
 
 // function calls the package function of a func rule with the value. The
 // function takes the value type, and then also gets a nil pointer, or the
-// type that a pointer points to, and then a nil pointer skips the call.
+// type that a pointer points to, and then a nil pointer fails as the first
+// rule and skips the call as a later rule.
 func (c *ruleContext) function(g *generator, r rule) (string, error) {
 	name := r.value
 	if !token.IsIdentifier(name) {
@@ -98,6 +99,22 @@ func (c *ruleContext) function(g *generator, r rule) (string, error) {
 		return name + "(" + c.valueExpr + ")", nil
 	}
 	return c.valueExpr + " == nil || " + name + "(*" + c.valueExpr + ")", nil
+}
+
+// checksNil reports whether rule r checks a nil pointer itself. go-playground
+// runs the omission rules, required, isdefault, and the conditional rules for
+// nil, and a function registered with callValidationEvenIfNull, as a func
+// rule of the pointer type.
+func (c *ruleContext) checksNil(g *generator, r rule) bool {
+	if omissionRule(r.name) || conditionalRule(r.name) || r.name == "required" || r.name == "isdefault" {
+		return true
+	}
+	if r.name != "func" {
+		return false
+	}
+	f, ok := g.funcs[r.value]
+	value, err := g.typeText(c.typ)
+	return ok && err == nil && len(f.params) == 1 && parameterText(f.params[0], f.imports) == value
 }
 
 // typeText returns the Go form of a value type of the walk, with the names of
