@@ -304,22 +304,19 @@ var stringRules = map[string]string{
 	"iso3166_1_alpha3": "CountryAlpha3", "iso3166_1_alpha3_eu": "EUCountryAlpha3",
 	"iso3166_1_alpha_numeric": "CountryNumeric", "iso3166_1_alpha_numeric_eu": "EUCountryNumeric",
 	"country_code": "CountryCode", "eu_country_code": "EUCountryCode", "iso3166_2": "CountrySubdivision",
-	"iso4217": "Currency", "eth_addr_checksum": "EthereumAddressChecksum", "timezone": "TimeZone",
-	"bcp47_language_tag": "BCP47LanguageTag", "bcp47_strict_language_tag": "BCP47StrictLanguageTag",
+	"iso4217": "Currency", "timezone": "TimeZone",
 	"ip_addr": "IPAddr", "ip4_addr": "IP4Addr", "ip6_addr": "IP6Addr", "tcp_addr": "TCPAddr",
 	"tcp4_addr": "TCP4Addr", "tcp6_addr": "TCP6Addr", "udp_addr": "UDPAddr", "udp4_addr": "UDP4Addr",
-	"udp6_addr": "UDP6Addr", "unix_addr": "UnixAddr", "urn_rfc2141": "URNRFC2141", "urn_rfc8141": "URNRFC8141",
+	"udp6_addr": "UDP6Addr", "unix_addr": "UnixAddr",
 	"file": "File", "filepath": "FilePath", "dir": "Dir", "dirpath": "DirPath", "uds_exists": "UnixSocketExists",
-	"image": "Image",
 }
 
-// imageSubtypes are the image types that gabriel-vasile/mimetype v1.4.15
-// detects. velo.FileImageType names the same types.
-var imageSubtypes = []string{
-	"apng", "avif", "bmp", "bpg", "gif", "heic", "heic-sequence", "heif", "heif-sequence", "jp2", "jpeg", "jpm", "jpx",
-	"jxl", "jxr", "jxs", "png", "svg+xml", "tiff", "vnd.adobe.photoshop", "vnd.djvu", "vnd.dwg", "vnd.dxf",
-	"vnd.radiance", "webp", "x-gimp-gbr", "x-gimp-pat", "x-icns", "x-icon", "x-portable-arbitrarymap",
-	"x-portable-bitmap", "x-portable-graymap", "x-portable-pixmap", "x-xcf", "x-xpixmap",
+// extRules maps each string rule that needs a library outside the standard
+// library to its function in the ext module of the runtime.
+var extRules = map[string]string{
+	"bcp47_language_tag": "BCP47LanguageTag", "bcp47_strict_language_tag": "BCP47StrictLanguageTag",
+	"eth_addr_checksum": "EthereumAddressChecksum", "image": "Image",
+	"urn_rfc2141": "URNRFC2141", "urn_rfc8141": "URNRFC8141",
 }
 
 // numberRules maps each code rule that also applies to integers to its
@@ -574,31 +571,32 @@ func (c *ruleContext) stringCondition(r rule) (string, error) {
 		return "velo.DateTimeLayout(" + c.expr + ", " + strconv.Quote(r.value) + ")", nil
 	}
 	function, ok := stringRules[r.name]
+	extFunction, ext := extRules[r.name]
 	size, digest := digestLengths[r.name]
-	if !ok && !digest {
+	if !ok && !ext && !digest {
 		return "", fmt.Errorf("unknown rule %q", r.name)
 	}
 	if c.kind != "string" || r.value != "" {
 		return "", fmt.Errorf("%s requires a string and no argument", r.name)
 	}
-	if digest {
+	switch {
+	case digest:
 		return "velo.LowerHex(" + c.expr + ", " + strconv.Itoa(size) + ")", nil
+	case ext:
+		return "veloext." + extFunction + "(" + c.expr + ")", nil
 	}
 	return "velo." + function + "(" + c.expr + ")", nil
 }
 
 // mimeType checks the type that mimetype detects in the file at the path in
-// a string. go-playground compares the detected type. Velo detects only
-// image types, and a type that mimetype never detects could never match.
+// a string. go-playground fails every value for an argument without a type
+// and a subtype, so generation rejects it.
 func (c *ruleContext) mimeType(r rule) (string, error) {
-	subtype, ok := strings.CutPrefix(r.value, "image/")
-	if c.kind != "string" || !ok || subtype != "*" && !slices.Contains(imageSubtypes, subtype) {
-		return "", errors.New("mimetype requires a string and image/* or a detected image type, such as image/png")
+	typ, subtype, ok := strings.Cut(strings.TrimSpace(r.value), "/")
+	if c.kind != "string" || !ok || typ == "" || subtype == "" {
+		return "", errors.New("mimetype requires a string and a type/subtype or type/* argument, such as image/png")
 	}
-	if subtype == "*" {
-		return "velo.FileImageType(" + c.expr + `) != ""`, nil
-	}
-	return "velo.FileImageType(" + c.expr + ") == " + strconv.Quote(r.value), nil
+	return "veloext.MIMEType(" + c.expr + ", " + strconv.Quote(r.value) + ")", nil
 }
 
 // byteSlice reports whether go-playground converts a value of type t to

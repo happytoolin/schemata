@@ -99,7 +99,7 @@ SCOPES.update({name: "Strings and non-nil string pointers. Same acceptance as go
                             "html_encoded", "url_encoded", "datauri", "multibyte", "jwt", "md4", "md5", "sha256", "sha384",
                             "sha512", "ripemd128", "ripemd160", "tiger128", "tiger160", "tiger192", "mongodb",
                             "alphaspace", "alphanumspace", "hexcolor", "rgb", "rgba", "hsl", "hsla", "cmyk", "iscolor", "mac",
-                            "credit_card", "isbn", "isbn10", "isbn13", "issn", "ssn", "ein", "cve", "urn_rfc2141", "urn_rfc8141",
+                            "credit_card", "isbn", "isbn10", "isbn13", "issn", "ssn", "ein", "cve",
                             "cron", "origin",
                             "hostname_port", "dns_rfc1035_label", "mongodb_connection_string", "bic", "bic_iso_9362_2014",
                             "eth_addr", "btc_addr", "btc_addr_bech32"]})
@@ -110,11 +110,13 @@ SCOPES.update({name: "Strings and non-nil string pointers. Same code table as go
                             "iso3166_2", "iso4217"]})
 SCOPES.update({name: "Strings, non-nil string pointers and integers. Same code table as go-playground; negative integers fail."
                for name in ["iso3166_1_alpha_numeric", "iso3166_1_alpha_numeric_eu", "country_code", "eu_country_code"]})
-SCOPES["eth_addr_checksum"] = "Strings and non-nil string pointers. Same acceptance as go-playground; a differential fuzz test compares them."
+SCOPES["eth_addr_checksum"] = "Strings and non-nil string pointers. The ext module ports go-playground's code with the Keccak-256 of x/crypto."
+SCOPES.update({name: "Strings and non-nil string pointers. The ext module calls go-urn, as go-playground does."
+               for name in ["urn_rfc2141", "urn_rfc8141"]})
 SCOPES.update({name: "Strings and non-nil string pointers. Calls the same net functions as go-playground; a differential fuzz test compares them."
                for name in ["ip_addr", "ip4_addr", "ip6_addr", "tcp_addr", "tcp4_addr", "tcp6_addr", "udp_addr", "udp4_addr",
                             "udp6_addr", "unix_addr"]})
-SCOPES.update({name: "Strings and non-nil string pointers. Same acceptance as go-playground; tables come from x/text and the go-playground IANA copy, and a differential fuzz test compares them."
+SCOPES.update({name: "Strings and non-nil string pointers. The ext module ports go-playground's code with x/text and the go-playground IANA copy."
                for name in ["bcp47_language_tag", "bcp47_strict_language_tag"]})
 SCOPES["json"] = "Strings, non-nil string pointers and byte slices. Same acceptance as go-playground; a differential fuzz test compares them."
 SCOPES["boolean"] = "Strings, non-nil string pointers and bools. Same acceptance as go-playground; every bool passes."
@@ -135,10 +137,9 @@ SCOPES["validateFn"] = ("Values of a declared named type and pointers to them. C
                         "or error; the error text is not kept. A nil pointer fails the rule when it is first. A generated method name fails generation.")
 SCOPES.update({name: "Strings and non-nil string pointers. Calls os.Stat, as go-playground does; a differential fuzz test compares them."
                for name in ["file", "filepath", "dir", "dirpath", "uds_exists"]})
-SCOPES["image"] = ("Strings and non-nil string pointers. Reads the file and detects the image type as mimetype v1.4.15 does; "
-                   "a differential fuzz test compares the detection.")
-SCOPES["mimetype"] = ("Strings and non-nil string pointers, with image/* or one of the 35 image types that mimetype v1.4.15 "
-                      "detects. Other arguments fail generation, because Velo detects only image types.")
+SCOPES["image"] = "Strings and non-nil string pointers. The ext module detects the file type with mimetype, as go-playground does."
+SCOPES["mimetype"] = ("Strings and non-nil string pointers, with a type/subtype or type/* argument. The ext module detects the file "
+                      "type with mimetype, as go-playground does. An argument without a subtype fails generation.")
 SCOPES["excluded_without"] += " One sibling field only."
 SCOPES["skip_unless"] += " Same presence check as required_if; later rules still run."
 SCOPES.update({name: "Scalars, times, slices, arrays and maps through a typed ordinary struct/pointer path to a field of the same basic type. Collections compare lengths. Nil paths fail; necsfield passes. No bool ordering, dynamic paths or missing fields."

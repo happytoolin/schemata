@@ -25,7 +25,6 @@ func TestNetworkChecks(t *testing.T) {
 		{"eth_addr", EthereumAddress, []string{eth, strings.ToLower(eth)}, []string{"", "0X" + eth[2:], eth[:41], eth + "0", "0x" + strings.Repeat("g", 40)}},
 		{"btc_addr", BitcoinAddress, []string{"1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2", "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy", "11BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2"}, []string{"", "1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN3", "2BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2", "1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN0"}},
 		{"btc_addr_bech32", BitcoinBech32Address, []string{"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4", "BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4", "bc1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3qccfmv3", "BC1QRP33G0Q5C5TXSP9ARYSRX4K6ZDKFS4NCE4XJ0GDCCCEFVPYSXF3QCCFMV3"}, []string{"", "bc1qW508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4", "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t5", "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx", "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t"}},
-		{"eth_addr_checksum", EthereumAddressChecksum, []string{"0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed", "0x52908400098527886E0F7030069857D2E4169EE7", "0x27b1fdb04752bbc536007a920d24acb045561c26", "0x000000000000000000000000000000000000dEaD", "0x" + strings.Repeat("0", 40)}, []string{"", "0x5aaeb6053f3e94c9b9a09f33669435e7ef1beaed", "0x5AAEB6053F3E94C9B9A09F33669435E7EF1BEAED", "0x000000000000000000000000000000000000dead", "0X5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed", "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAe"}},
 		{"ip_addr", IPAddr, []string{"1.2.3.4", "::1", "::ffff:1.2.3.4"}, []string{"", "1.2.3", "fe80::1%en0", "localhost", "1.2.3.4:80"}},
 		{"ip4_addr", IP4Addr, []string{"1.2.3.4", "0.0.0.0", "::ffff:1.2.3.4"}, []string{"", "::1", "01.2.3.4", "1.2.3.4 "}},
 		{"ip6_addr", IP6Addr, []string{"::1", "2001:db8::1"}, []string{"", "1.2.3.4", "::ffff:1.2.3.4", "fe80::1%en0", "[::1]"}},
@@ -52,23 +51,6 @@ func TestNetworkChecks(t *testing.T) {
 				}
 			}
 		})
-	}
-}
-
-func TestKeccakF1600(t *testing.T) {
-	// The permutation of the zero state, from the Keccak team's
-	// KeccakF-1600-IntermediateValues.txt.
-	want := [25]uint64{
-		0xF1258F7940E1DDE7, 0x84D5CCF933C0478A, 0xD598261EA65AA9EE, 0xBD1547306F80494D, 0x8B284E056253D057,
-		0xFF97A42D7F8E6FD4, 0x90FEE5A0A44647C4, 0x8C5BDA0CD6192E76, 0xAD30A6F71B19059C, 0x30935AB7D08FFC64,
-		0xEB5AA93F2317D635, 0xA9A6E6260D712103, 0x81A57C16DBCF555F, 0x43B831CD0347C826, 0x01F22F1A11A5569F,
-		0x05E5635A21D9AE61, 0x64BEFEF28CC970F2, 0x613670957BC46611, 0xB87C5A554FD00ECB, 0x8C3EE88A1CCF32C8,
-		0x940C7922AE3A2614, 0x1841F924A2C509E4, 0x16F53526E70465C2, 0x75F644E97F30A13B, 0xEAF1FF7B5CECA249,
-	}
-	var a [25]uint64
-	keccakF1600(&a)
-	if a != want {
-		t.Fatalf("keccakF1600(0) = %X", a)
 	}
 }
 

@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        module: ['.', benchmarks/validator, benchmarks/schema, benchmarks/approaches]
+        module: ['.', ext, benchmarks/validator, benchmarks/schema, benchmarks/approaches]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -27,6 +27,7 @@ jobs:
           go-version-file: ${{ matrix.module }}/go.mod
           cache-dependency-path: |
             go.mod
+            ext/go.sum
             benchmarks/*/go.mod
             benchmarks/*/go.sum
       - run: sh scripts/check.sh ${{ matrix.module }}
@@ -48,6 +49,7 @@ jobs:
           go-version-file: ${{ matrix.module }}/go.mod
           cache-dependency-path: |
             go.mod
+            ext/go.sum
             benchmarks/*/go.mod
             benchmarks/*/go.sum
       - run: sh scripts/fuzz.sh ${{ matrix.module }}

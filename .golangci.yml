@@ -179,7 +179,7 @@ linters:
     # the runs of the other modules.
     warn-unused: false
     rules:
-      - path: &generated (^|/)velo\.gen\.go$|^internal/(bcp47|ecmaregex|idna)/tables\.go$|^benchmarks/validator/upstream/(cases|models|rejections)\.go$
+      - path: &generated (^|/)velo\.gen\.go$|^internal/(ecmaregex|idna)/tables\.go$|^benchmarks/validator/upstream/(cases|models|rejections)\.go$
         linters: [dupword, funlen, gocognit, gocritic, gocyclo, maintidx, modernize, nestif, nolintlint, unconvert, whitespace]
       # Generated code names each embedded field in a selector, and compares
       # time.Time values with == as go-playground does.
@@ -191,6 +191,11 @@ linters:
       - path: *generated
         linters: [govet]
         text: "^nilness:"
+      # ext/language_codes.go copies the tables of go-playground with their
+      # names.
+      - path: ^ext/language_codes\.go$
+        linters: [revive, staticcheck]
+        text: "var-naming|ST1003"
       # Examples and benchmark fixtures are model types for tests. Their
       # exported names need no doc comments.
       - path: ^(examples|benchmarks)/

@@ -7,6 +7,7 @@ import (
 
 	"github.com/happytoolin/velo"
 	"github.com/happytoolin/velo/examples/rules"
+	"github.com/happytoolin/velo/ext"
 	"github.com/happytoolin/velo/internal/velotest"
 )
 
@@ -50,7 +51,7 @@ func FuzzEthereumChecksum(f *testing.F) {
 			}
 		}
 		s := string(text)
-		if got, want := velo.EthereumAddressChecksum(s), validate.Var(s, "eth_addr_checksum") == nil; got != want {
+		if got, want := ext.EthereumAddressChecksum(s), validate.Var(s, "eth_addr_checksum") == nil; got != want {
 			t.Fatalf("eth_addr_checksum(%q): velo=%t playground=%t", s, got, want)
 		}
 	})

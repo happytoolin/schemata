@@ -222,7 +222,7 @@ func contractReason(err error) string {
 		{"unsupported field type complex", "JSON has no complex numbers, so Velo rejects complex fields"},
 		{"any supports only presence rules", "go-playground reads the dynamic type of an any value with reflection; Velo supports only presence rules on any"},
 		{"a rule cannot refer to unexported field", "go-playground cannot read every unexported field; Velo rejects a rule that refers to one"},
-		{"mimetype requires a string and image/*", "go-playground fails every file when the argument has no subtype; Velo accepts only image types that mimetype detects"},
+		{"mimetype requires a string and a type/subtype", "go-playground fails every file when the argument has no subtype; Velo rejects the argument"},
 		{"validateFn needs", "go-playground fails every value when the method is missing or does not return bool or error; Velo rejects the method"},
 		{"elements require dive", "go-playground checks no element without dive; Velo requires dive when an element holds a struct with rules"},
 		{"unsupported map key type", "JSON object keys are text; Velo rejects map keys that are not scalars"},
