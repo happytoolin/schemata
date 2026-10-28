@@ -27,8 +27,11 @@ for module in $modules; do
   while read -r package target; do
     echo "==> $target ($fuzztime)"
     # A short minimization time keeps a slow target from pausing every worker.
-    { go test -run '^$' -fuzz "^$target\$" -fuzztime "$fuzztime" -fuzzminimizetime 5s "$package" 2>&1
-      echo $? > "$work/status"; } | tee "$work/out"
+    # With set -e, a failed command outside "||" would end the group before it
+    # writes the status.
+    { status=0
+      go test -run '^$' -fuzz "^$target\$" -fuzztime "$fuzztime" -fuzzminimizetime 5s "$package" 2>&1 || status=$?
+      echo "$status" > "$work/status"; } | tee "$work/out"
     if [ "$(cat "$work/status")" != 0 ]; then
       failed="$failed $target"
     fi
