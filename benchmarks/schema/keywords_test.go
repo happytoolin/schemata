@@ -222,6 +222,21 @@ func hasString(value any, s string) bool {
 	return false
 }
 
+// hasKey reports whether value has an object member named key at any depth.
+func hasKey(value any, key string) bool {
+	switch v := value.(type) {
+	case map[string]any:
+		for name, child := range v {
+			if name == key || hasKey(child, key) {
+				return true
+			}
+		}
+	case []any:
+		return slices.ContainsFunc(v, func(child any) bool { return hasKey(child, key) })
+	}
+	return false
+}
+
 // FuzzKeywordsWithTekuri changes both the schema and the instance. Each schema
 // that Velo compiles must also compile with Tekuri, and both libraries must give
 // the same acceptance. The seeds are the official suite tests of each draft.
@@ -276,6 +291,12 @@ func tekuriReference(t *testing.T, docs suiteDocuments, draft suiteDraft, schema
 	// Draft 4 defines an integer without a fraction or exponent part.
 	// Tekuri accepts 1.0 as an integer, and skips that suite file.
 	if !boundedNumbers(value) || tekuriAssertsFormat(value, draft.version < 2019) || draft.version < 6 && hasString(value, "integer") {
+		t.Skip()
+	}
+	// Tekuri follows $recursiveRef from 2019-09 on, also in 2020-12, where no
+	// vocabulary defines it. Velo ignores it there, as the specification says
+	// for unknown keywords.
+	if draft.version == 2020 && hasKey(value, "$recursiveRef") {
 		t.Skip()
 	}
 	reference, err := compileTekuri(value, docs, draft.tekuri)

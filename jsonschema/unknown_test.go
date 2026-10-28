@@ -40,6 +40,11 @@ func TestIgnoreUnknown(t *testing.T) {
 		{`{"$id":"http://example.com/root.json","x":{"a":{"$ref":"other.json"}},"$ref":"#/x/a"}`, `"a"`, []velo.Issue{{Rule: "type"}}},
 		// The part of a detached value can refer to another part.
 		{`{"x":{"a":{"$ref":"#/y/b"}},"y":{"b":{"type":"null"}},"$ref":"#/x/a"}`, `1`, []velo.Issue{{Rule: "type"}}},
+		// The 2020-12 meta-schema allows these values of the 2019-09 keywords,
+		// which add no assertion.
+		{`{"$recursiveAnchor":"a","items":{"$recursiveRef":"#/$defs/x"}}`, `[1]`, nil},
+		// A custom meta-schema decides about them itself.
+		{`{"$schema":"http://example.com/assert","$recursiveAnchor":[]}`, `1`, nil},
 	}
 	for _, tc := range cases {
 		s, err := opts.Compile([]byte(tc.schema))
@@ -93,6 +98,13 @@ func TestIgnoreUnknown(t *testing.T) {
 		// The part must be a supported schema.
 		{opts, `{"x":{"a":{"type":1}},"$ref":"#/x/a"}`, "schema /x/a/type: expected a type name or nonempty array"},
 		{opts, `{"x":["text"],"$ref":"#/x/0"}`, "schema /x/0: expected an object or boolean schema"},
+		// The 2020-12 meta-schema gives the 2019-09 keywords an anchor name
+		// and a URI reference.
+		{opts, `{"$recursiveAnchor":[]}`, "schema /$recursiveAnchor: expected a string"},
+		{opts, `{"items":{"$recursiveAnchor":true}}`, "schema /items/$recursiveAnchor: expected a string"},
+		{opts, `{"$recursiveAnchor":"1a"}`, "schema /$recursiveAnchor: expected a name that starts with a letter or underscore"},
+		{opts, `{"$recursiveRef":1}`, "schema /$recursiveRef: expected a string"},
+		{opts, `{"$recursiveRef":"a b"}`, "schema /$recursiveRef: expected a URI reference"},
 	}
 	for _, tc := range errorCases {
 		if _, err := tc.opts.Compile([]byte(tc.schema)); err == nil || err.Error() != tc.want {

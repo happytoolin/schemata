@@ -158,7 +158,9 @@ type CompileOptions struct {
 	// IgnoreUnknown makes Compile ignore unknown keywords and unknown format
 	// names, as the specification says. By default, they cause a compile
 	// error, which catches misspellings. An ignored keyword adds no assertion,
-	// and Velo does not check its value. A $ref with a JSON Pointer into the
+	// and Velo does not check its value. The exceptions are $recursiveAnchor
+	// and $recursiveRef in a 2020-12 document: its meta-schema requires an
+	// anchor name and a URI reference. A $ref with a JSON Pointer into the
 	// value of an ignored keyword, or of a keyword such as examples whose
 	// value is not a schema, compiles that part as a schema. A format-assertion
 	// meta-schema still makes an unknown format name a compile error. See
