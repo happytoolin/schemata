@@ -20,49 +20,74 @@ const valuerDirective = "//velo:valuer "
 func readValuers(file *ast.File, valuers map[string]bool) error {
 	for _, group := range file.Comments {
 		for _, c := range group.List {
-			text, ok := strings.CutPrefix(c.Text, valuerDirective)
-			if !ok {
-				switch {
-				case strings.HasPrefix(c.Text, strings.TrimSpace(valuerDirective)):
-					return fmt.Errorf("malformed valuer directive %q", c.Text)
-				case strings.HasPrefix(c.Text, "//velo:"):
-					// The valuer directive is the only one. Another directive
-					// would change no rule.
-					return fmt.Errorf("unknown directive %q", c.Text)
-				}
-				continue
+			if err := readValuer(c.Text, file.Imports, valuers); err != nil {
+				return err
 			}
-			name := strings.TrimSpace(text)
-			pkg, typ, qualified := strings.Cut(name, ".")
-			if !qualified {
-				typ = name
-			}
-			if !ast.IsExported(typ) && qualified || !isIdentifier(typ) || qualified && !isIdentifier(pkg) {
-				return fmt.Errorf("valuer directive needs a type name or an imported type: %q", c.Text)
-			}
-			if qualified {
-				importPath := ""
-				for _, imp := range file.Imports {
-					p, err := strconv.Unquote(imp.Path.Value)
-					if err != nil {
-						return err
-					}
-					if imp.Name != nil && imp.Name.Name == pkg || imp.Name == nil && path.Base(p) == pkg {
-						importPath = p
-					}
-				}
-				if importPath == "" {
-					return fmt.Errorf("valuer directive %q: unknown import %s", c.Text, pkg)
-				}
-				name = importPath + "." + typ
-			}
-			if valuers[name] {
-				return fmt.Errorf("duplicate valuer directive for %s", name)
-			}
-			valuers[name] = true
 		}
 	}
 	return nil
+}
+
+// readValuer adds the type that the valuer directive comment names. It
+// ignores a comment that is not a directive.
+func readValuer(comment string, imports []*ast.ImportSpec, valuers map[string]bool) error {
+	text, ok := strings.CutPrefix(comment, valuerDirective)
+	if !ok {
+		return checkDirective(comment)
+	}
+	name := strings.TrimSpace(text)
+	pkg, typ, qualified := strings.Cut(name, ".")
+	if !qualified {
+		typ = name
+	}
+	if !ast.IsExported(typ) && qualified || !isIdentifier(typ) || qualified && !isIdentifier(pkg) {
+		return fmt.Errorf("valuer directive needs a type name or an imported type: %q", comment)
+	}
+	if qualified {
+		importPath, err := packagePath(pkg, imports)
+		if err != nil {
+			return err
+		}
+		if importPath == "" {
+			return fmt.Errorf("valuer directive %q: unknown import %s", comment, pkg)
+		}
+		name = importPath + "." + typ
+	}
+	if valuers[name] {
+		return fmt.Errorf("duplicate valuer directive for %s", name)
+	}
+	valuers[name] = true
+	return nil
+}
+
+// checkDirective rejects a comment that is a malformed valuer directive or
+// another Velo directive.
+func checkDirective(comment string) error {
+	switch {
+	case strings.HasPrefix(comment, strings.TrimSpace(valuerDirective)):
+		return fmt.Errorf("malformed valuer directive %q", comment)
+	case strings.HasPrefix(comment, "//velo:"):
+		// The valuer directive is the only one. Another directive would
+		// change no rule.
+		return fmt.Errorf("unknown directive %q", comment)
+	}
+	return nil
+}
+
+// packagePath returns the path of the last import with the package name
+// pkg, or empty text.
+func packagePath(pkg string, imports []*ast.ImportSpec) (string, error) {
+	importPath := ""
+	for _, imp := range imports {
+		p, err := strconv.Unquote(imp.Path.Value)
+		if err != nil {
+			return "", err
+		}
+		if imp.Name != nil && imp.Name.Name == pkg || imp.Name == nil && path.Base(p) == pkg {
+			importPath = p
+		}
+	}
+	return importPath, nil
 }
 
 func isIdentifier(s string) bool {
@@ -168,7 +193,7 @@ func (g *generator) walkValuer(t ast.Expr, expr string, path pointerPath, rules 
 		return fmt.Errorf("valuer %s cannot have rules of its own, because Velo checks only its Value result", name)
 	}
 	for _, r := range rules {
-		if !(r.value == "" && (r.name == "omitempty" || r.name == "required" || r.name == "isdefault")) && !(conditionalRule(r.name) && len(r.alternatives) == 0) {
+		if !valuerRule(r) {
 			return fmt.Errorf("%s cannot check a valuer; a valuer supports required, isdefault, omitempty, and the conditional rules", r.name)
 		}
 	}
@@ -216,4 +241,11 @@ func (g *generator) walkValuer(t ast.Expr, expr string, path pointerPath, rules 
 		}
 	}
 	return nil
+}
+
+// valuerRule reports whether a valuer supports the rule r: required,
+// isdefault, or omitempty without an argument, or a conditional rule that is
+// not an OR group.
+func valuerRule(r rule) bool {
+	return r.value == "" && (r.name == "omitempty" || r.name == "required" || r.name == "isdefault") || conditionalRule(r.name) && len(r.alternatives) == 0
 }

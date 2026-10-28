@@ -23,72 +23,86 @@ func tidyLoops(decls []byte) []byte {
 		// format.Source reports the error.
 		return decls
 	}
-	offset := func(p token.Pos) int { return fset.Position(p).Offset }
-	type edit struct {
-		start, end int
-		text       string
-	}
-	var edits []edit
-	// removeLine removes the line that holds s.
-	removeLine := func(s ast.Stmt) {
-		start := bytes.LastIndexByte(src[:offset(s.Pos())], '\n') + 1
-		end := offset(s.End())
-		if i := bytes.IndexByte(src[end:], '\n'); i >= 0 {
-			end += i + 1
-		}
-		edits = append(edits, edit{start, end, ""})
-	}
+	t := loopTidier{src: src, fset: fset}
 	ast.Inspect(file, func(n ast.Node) bool {
-		loop, ok := n.(*ast.RangeStmt)
-		if !ok || loop.Tok != token.DEFINE {
-			return true
+		if loop, ok := n.(*ast.RangeStmt); ok && loop.Tok == token.DEFINE {
+			t.tidy(loop)
 		}
-		removed := map[ast.Stmt]bool{}
-		blank := map[string]bool{}
-		for _, s := range loop.Body.List {
-			if name := blankRead(s); name != "" {
-				removed[s] = true
-				blank[name] = true
-			}
-		}
-		if len(removed) == 0 {
-			return true
-		}
-		used := func(name string) bool { return readsName(loop.Body.List, removed, name) }
-		// A value that the body does not read needs no definition. Removing
-		// the definition can leave the key unread, so this runs first.
-		for _, s := range loop.Body.List {
-			if a, ok := s.(*ast.AssignStmt); ok && a.Tok == token.DEFINE && len(a.Lhs) == 1 {
-				if id, ok := a.Lhs[0].(*ast.Ident); ok && blank[id.Name] && !used(id.Name) {
-					removed[s] = true
-				}
-			}
-		}
-		for s := range removed {
-			removeLine(s)
-		}
-		key, value := rangeName(loop.Key), rangeName(loop.Value)
-		if blank[key] && !used(key) {
-			key = "_"
-		}
-		if blank[value] && !used(value) {
-			value = ""
-		}
-		vars := ""
-		switch {
-		case value != "":
-			vars = key + ", " + value + " := "
-		case key != "_":
-			vars = key + " := "
-		}
-		edits = append(edits, edit{offset(loop.Key.Pos()), offset(loop.X.Pos()), vars + "range "})
 		return true
 	})
-	slices.SortFunc(edits, func(a, b edit) int { return b.start - a.start })
-	for _, e := range edits {
+	slices.SortFunc(t.edits, func(a, b edit) int { return b.start - a.start })
+	for _, e := range t.edits {
 		src = slices.Concat(src[:e.start], []byte(e.text), src[e.end:])
 	}
 	return src[len(header):]
+}
+
+// edit replaces the bytes from start to end with text.
+type edit struct {
+	start, end int
+	text       string
+}
+
+// loopTidier collects the edits that tidyLoops makes to the source src.
+type loopTidier struct {
+	src   []byte
+	fset  *token.FileSet
+	edits []edit
+}
+
+// offset returns the byte offset of p in the source.
+func (t *loopTidier) offset(p token.Pos) int { return t.fset.Position(p).Offset }
+
+// removeLine removes the line that holds s.
+func (t *loopTidier) removeLine(s ast.Stmt) {
+	start := bytes.LastIndexByte(t.src[:t.offset(s.Pos())], '\n') + 1
+	end := t.offset(s.End())
+	if i := bytes.IndexByte(t.src[end:], '\n'); i >= 0 {
+		end += i + 1
+	}
+	t.edits = append(t.edits, edit{start, end, ""})
+}
+
+// tidy removes the blank reads in the body of loop, and the variables that
+// the loop then does not read.
+func (t *loopTidier) tidy(loop *ast.RangeStmt) {
+	removed := map[ast.Stmt]bool{}
+	blank := map[string]bool{}
+	for _, s := range loop.Body.List {
+		if name := blankRead(s); name != "" {
+			removed[s] = true
+			blank[name] = true
+		}
+	}
+	if len(removed) == 0 {
+		return
+	}
+	used := func(name string) bool { return readsName(loop.Body.List, removed, name) }
+	// A value that the body does not read needs no definition. Removing
+	// the definition can leave the key unread, so this runs first.
+	for _, s := range loop.Body.List {
+		if name := definedName(s); blank[name] && !used(name) {
+			removed[s] = true
+		}
+	}
+	for s := range removed {
+		t.removeLine(s)
+	}
+	key, value := rangeName(loop.Key), rangeName(loop.Value)
+	if blank[key] && !used(key) {
+		key = "_"
+	}
+	if blank[value] && !used(value) {
+		value = ""
+	}
+	vars := ""
+	switch {
+	case value != "":
+		vars = key + ", " + value + " := "
+	case key != "_":
+		vars = key + " := "
+	}
+	t.edits = append(t.edits, edit{t.offset(loop.Key.Pos()), t.offset(loop.X.Pos()), vars + "range "})
 }
 
 // readsName reports whether the statements, except the removed ones, read
@@ -128,6 +142,18 @@ func blankRead(s ast.Stmt) string {
 		return ""
 	}
 	if id, ok := a.Rhs[0].(*ast.Ident); ok {
+		return id.Name
+	}
+	return ""
+}
+
+// definedName returns x for the statement `x := y`, or empty text.
+func definedName(s ast.Stmt) string {
+	a, ok := s.(*ast.AssignStmt)
+	if !ok || a.Tok != token.DEFINE || len(a.Lhs) != 1 {
+		return ""
+	}
+	if id, ok := a.Lhs[0].(*ast.Ident); ok {
 		return id.Name
 	}
 	return ""

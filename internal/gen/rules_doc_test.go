@@ -47,20 +47,46 @@ func TestRulesDocumented(t *testing.T) {
 		t.Fatal(err)
 	}
 	doc := string(raw)
-	code := regexp.MustCompile("`([^`]+)`")
+	mentioned := mentionedNames(doc)
+	known := 0
+	for name := range generatorStrings(t) {
+		if knownRule(name) {
+			known++
+			if !mentioned[name] {
+				t.Errorf("docs/rules.md does not name rule %s", name)
+			}
+		}
+	}
+	if known < 150 {
+		t.Fatalf("found only %d rules in the generator", known)
+	}
+	checkTableRules(t, doc)
+}
+
+// inlineCode matches inline code in Markdown.
+var inlineCode = regexp.MustCompile("`([^`]+)`")
+
+// mentionedNames returns the names in the inline code of doc. The name of
+// a rule with an argument, such as min=1, is the text before "=".
+func mentionedNames(doc string) map[string]bool {
 	mentioned := map[string]bool{}
 	// Inline code never spans lines, and a fence line holds no rule.
 	for line := range strings.Lines(doc) {
 		if strings.HasPrefix(line, "```") {
 			continue
 		}
-		for _, m := range code.FindAllStringSubmatch(line, -1) {
+		for _, m := range inlineCode.FindAllStringSubmatch(line, -1) {
 			name, _, _ := strings.Cut(m[1], "=")
 			mentioned[name] = true
 		}
 	}
+	return mentioned
+}
 
-	// The generator's rule names are among its string literals.
+// generatorStrings returns the string literals of the generator that can be
+// rule names. The generator's rule names are among its string literals.
+func generatorStrings(t *testing.T) map[string]bool {
+	t.Helper()
 	files, err := filepath.Glob("*.go")
 	if err != nil {
 		t.Fatal(err)
@@ -84,21 +110,14 @@ func TestRulesDocumented(t *testing.T) {
 			return true
 		})
 	}
-	known := 0
-	for name := range candidates {
-		if knownRule(name) {
-			known++
-			if !mentioned[name] {
-				t.Errorf("docs/rules.md does not name rule %s", name)
-			}
-		}
-	}
-	if known < 150 {
-		t.Fatalf("found only %d rules in the generator", known)
-	}
+	return candidates
+}
 
-	// Each table row lists rules in its first cell, except the format table,
-	// which lists them in its second cell.
+// checkTableRules checks that the generator has each rule in the tables of
+// doc. Each table row lists rules in its first cell, except the format
+// table, which lists them in its second cell.
+func checkTableRules(t *testing.T, doc string) {
+	t.Helper()
 	for line := range strings.Lines(doc) {
 		cells := strings.Split(strings.ReplaceAll(line, `\|`, " "), "|")
 		if len(cells) < 4 || !strings.HasPrefix(line, "| ") || strings.HasPrefix(line, "|---") {
@@ -108,7 +127,7 @@ func TestRulesDocumented(t *testing.T) {
 		if !strings.Contains(cell, "`") {
 			cell = cells[2]
 		}
-		for _, m := range code.FindAllStringSubmatch(cell, -1) {
+		for _, m := range inlineCode.FindAllStringSubmatch(cell, -1) {
 			name, _, _ := strings.Cut(m[1], "=")
 			if name != "-" && !knownRule(name) {
 				t.Errorf("docs/rules.md lists rule %s, which the generator does not have", name)

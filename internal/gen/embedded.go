@@ -70,35 +70,13 @@ func (g *generator) member(m model, name string, fields func(model) []field) (me
 		var found, next []member
 		var keys []string
 		for _, at := range level {
-			for _, f := range fields(at.owner) {
-				if f.name == name {
-					found = append(found, member{field: f, owner: at.owner, selector: at.selector + "." + name, pointers: at.pointers})
-				}
+			found = append(found, at.declared(name, fields)...)
+			embedded, embeddedKeys, err := g.embeddedMembers(at, visited)
+			if err != nil {
+				return member{}, false, err
 			}
-			for _, f := range at.owner.contextFields {
-				if !f.embedded {
-					continue
-				}
-				typ, err := g.qualify(f.typ, at.owner)
-				if err != nil {
-					return member{}, false, err
-				}
-				// A type at a shallower depth already hides these fields.
-				key, embedded, ok := g.embeddedModel(typ)
-				if !ok || visited[key] {
-					continue
-				}
-				if embedded.err != nil {
-					return member{}, false, embedded.err
-				}
-				selector := at.selector + "." + f.name
-				pointers := at.pointers
-				if _, ok := typ.(*ast.StarExpr); ok {
-					pointers = append(slices.Clip(pointers), selector)
-				}
-				next = append(next, member{owner: embedded, selector: selector, pointers: pointers})
-				keys = append(keys, key)
-			}
+			next = append(next, embedded...)
+			keys = append(keys, embeddedKeys...)
 		}
 		switch len(found) {
 		case 0:
@@ -117,4 +95,46 @@ func (g *generator) member(m model, name string, fields func(model) []field) (me
 		}
 	}
 	return member{}, false, nil
+}
+
+// declared returns the fields named name that the struct at m declares.
+// fields chooses the candidates.
+func (m member) declared(name string, fields func(model) []field) []member {
+	var found []member
+	for _, f := range fields(m.owner) {
+		if f.name == name {
+			found = append(found, member{field: f, owner: m.owner, selector: m.selector + "." + name, pointers: m.pointers})
+		}
+	}
+	return found
+}
+
+// embeddedMembers returns the embedded structs of the struct at m, which are
+// the next depth of the search, and their models keys. It skips a struct in
+// visited, because a type at a shallower depth already hides its fields.
+func (g *generator) embeddedMembers(m member, visited map[string]bool) (next []member, keys []string, err error) {
+	for _, f := range m.owner.contextFields {
+		if !f.embedded {
+			continue
+		}
+		typ, err := g.qualify(f.typ, m.owner)
+		if err != nil {
+			return nil, nil, err
+		}
+		key, embedded, ok := g.embeddedModel(typ)
+		if !ok || visited[key] {
+			continue
+		}
+		if embedded.err != nil {
+			return nil, nil, embedded.err
+		}
+		selector := m.selector + "." + f.name
+		pointers := m.pointers
+		if _, ok := typ.(*ast.StarExpr); ok {
+			pointers = append(slices.Clip(pointers), selector)
+		}
+		next = append(next, member{owner: embedded, selector: selector, pointers: pointers})
+		keys = append(keys, key)
+	}
+	return next, keys, nil
 }

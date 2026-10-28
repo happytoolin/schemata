@@ -30,7 +30,7 @@ func negateComparisons(expr string, integers bool) string {
 	if err != nil {
 		return "!(" + expr + ")"
 	}
-	n := negation(expr, parsed.Pos(), parsed, integers)
+	n := negator{src: expr, base: parsed.Pos(), integers: integers}.negation(parsed)
 	if n.op != token.ILLEGAL {
 		return "(" + n.text + ")"
 	}
@@ -46,9 +46,23 @@ type negated struct {
 	added int
 }
 
-// negation negates e, which is a part of src. src starts at position base.
-func negation(src string, base token.Pos, e ast.Expr, integers bool) negated {
-	text := func(e ast.Expr) string { return src[e.Pos()-base : e.End()-base] }
+// negator negates parts of the expression src, which starts at position
+// base. If integers is true, each ordered comparison in src compares
+// integers.
+type negator struct {
+	src      string
+	base     token.Pos
+	integers bool
+}
+
+// text returns the source text of e.
+func (n negator) text(e ast.Expr) string { return n.src[e.Pos()-n.base : e.End()-n.base] }
+
+// not negates e with the ! operator.
+func (n negator) not(e ast.Expr) negated { return negated{text: "!(" + n.text(e) + ")", added: 1} }
+
+// negation negates e.
+func (n negator) negation(e ast.Expr) negated {
 	e = ast.Unparen(e)
 	switch e := e.(type) {
 	case *ast.Ident:
@@ -60,7 +74,7 @@ func negation(src string, base token.Pos, e ast.Expr, integers bool) negated {
 		}
 		return negated{text: "!" + e.Name, added: 1}
 	case *ast.CallExpr, *ast.SelectorExpr, *ast.IndexExpr:
-		return negated{text: "!" + text(e), added: 1}
+		return negated{text: "!" + n.text(e), added: 1}
 	case *ast.UnaryExpr:
 		if e.Op == token.NOT {
 			x := ast.Unparen(e.X)
@@ -68,45 +82,63 @@ func negation(src string, base token.Pos, e ast.Expr, integers bool) negated {
 			if b, ok := x.(*ast.BinaryExpr); ok && (b.Op == token.LAND || b.Op == token.LOR) {
 				op = b.Op
 			}
-			return negated{text: text(x), op: op, added: -1}
+			return negated{text: n.text(x), op: op, added: -1}
 		}
 	case *ast.BinaryExpr:
-		switch e.Op {
-		case token.EQL:
-			return negated{text: text(e.X) + " != " + text(e.Y)}
-		case token.NEQ:
-			return negated{text: text(e.X) + " == " + text(e.Y)}
-		case token.LSS, token.GTR, token.LEQ, token.GEQ:
-			if !integers && !integerOperand(e.X) && !integerOperand(e.Y) {
-				break
-			}
-			op := map[token.Token]token.Token{token.LSS: token.GEQ, token.GEQ: token.LSS, token.GTR: token.LEQ, token.LEQ: token.GTR}[e.Op]
-			// A length is never negative.
-			if call, ok := e.X.(*ast.CallExpr); ok && isIdent(call.Fun, "len") && op == token.LEQ && text(e.Y) == "0" {
-				op = token.EQL
-			}
-			return negated{text: text(e.X) + " " + op.String() + " " + text(e.Y)}
-		case token.LAND, token.LOR:
-			// De Morgan's laws apply when they remove negations.
-			op := token.LAND
-			if e.Op == token.LAND {
-				op = token.LOR
-			}
-			x, y := negation(src, base, e.X, integers), negation(src, base, e.Y, integers)
-			if x.added+y.added > 0 {
-				break
-			}
-			operand := func(n negated) string {
-				// && binds tighter than ||.
-				if n.op == token.LOR && op == token.LAND {
-					return "(" + n.text + ")"
-				}
-				return n.text
-			}
-			return negated{text: operand(x) + " " + op.String() + " " + operand(y), op: op, added: x.added + y.added}
-		}
+		return n.binary(e)
 	}
-	return negated{text: "!(" + text(e) + ")", added: 1}
+	return n.not(e)
+}
+
+// binary negates a comparison or a logical expression.
+func (n negator) binary(e *ast.BinaryExpr) negated {
+	switch e.Op {
+	case token.EQL:
+		return negated{text: n.text(e.X) + " != " + n.text(e.Y)}
+	case token.NEQ:
+		return negated{text: n.text(e.X) + " == " + n.text(e.Y)}
+	case token.LSS, token.GTR, token.LEQ, token.GEQ:
+		return n.ordered(e)
+	case token.LAND, token.LOR:
+		return n.logical(e)
+	}
+	return n.not(e)
+}
+
+// ordered inverts an ordered comparison of integers. Other ordered
+// comparisons keep the negation.
+func (n negator) ordered(e *ast.BinaryExpr) negated {
+	if !n.integers && !integerOperand(e.X) && !integerOperand(e.Y) {
+		return n.not(e)
+	}
+	op := map[token.Token]token.Token{token.LSS: token.GEQ, token.GEQ: token.LSS, token.GTR: token.LEQ, token.LEQ: token.GTR}[e.Op]
+	// A length is never negative.
+	if call, ok := e.X.(*ast.CallExpr); ok && isIdent(call.Fun, "len") && op == token.LEQ && n.text(e.Y) == "0" {
+		op = token.EQL
+	}
+	return negated{text: n.text(e.X) + " " + op.String() + " " + n.text(e.Y)}
+}
+
+// logical negates && or || with De Morgan's laws when they remove negations.
+func (n negator) logical(e *ast.BinaryExpr) negated {
+	op := token.LAND
+	if e.Op == token.LAND {
+		op = token.LOR
+	}
+	x, y := n.negation(e.X), n.negation(e.Y)
+	if x.added+y.added > 0 {
+		return n.not(e)
+	}
+	return negated{text: operand(x, op) + " " + op.String() + " " + operand(y, op), op: op, added: x.added + y.added}
+}
+
+// operand returns the text of n as an operand of the logical operator op.
+func operand(n negated, op token.Token) string {
+	// && binds tighter than ||.
+	if n.op == token.LOR && op == token.LAND {
+		return "(" + n.text + ")"
+	}
+	return n.text
 }
 
 // integerOperand reports whether e is an integer in generated code: a length,
@@ -321,10 +353,15 @@ var digestLengths = map[string]int{
 // asciiRule reports whether a rule rejects every string with a non-ASCII byte.
 func asciiRule(name string) bool { return stringRules[name].ascii || digestLengths[name] > 0 }
 
-var stringMatchers = map[string]struct {
+// stringMatcher is a rule that calls a function of package strings with the
+// value and the argument. negate reports whether the rule passes when the
+// function returns false.
+type stringMatcher struct {
 	function string
 	negate   bool
-}{
+}
+
+var stringMatchers = map[string]stringMatcher{
 	"contains": {"Contains", false}, "containsany": {"ContainsAny", false},
 	"excludes": {"Contains", true}, "excludesall": {"ContainsAny", true},
 	"startswith": {"HasPrefix", false}, "endswith": {"HasSuffix", false},
@@ -334,43 +371,24 @@ var stringMatchers = map[string]struct {
 	"eq_ignore_case": {"EqualFold", false}, "ne_ignore_case": {"EqualFold", true},
 }
 
+// condition returns the Go condition that passes when the value satisfies r.
 func (c *ruleContext) condition(g *generator, r rule) (string, error) {
-	if len(r.alternatives) > 0 {
+	switch {
+	case len(r.alternatives) > 0:
 		return c.anyOf(g, r)
-	}
-	if conditionalRule(r.name) {
+	case conditionalRule(r.name):
 		return g.conditionalCondition(r, c.typ, c.valueExpr, c.parent, c.parentExpr)
-	}
-	if lengthRule(r.name) {
+	case lengthRule(r.name):
 		return c.bound(r)
 	}
 	if matcher, ok := stringMatchers[r.name]; ok {
-		if c.kind != "string" || r.value == "" {
-			return "", fmt.Errorf("%s requires a string and a nonempty argument", r.name)
-		}
-		if v, size := utf8.DecodeRuneInString(r.value); strings.HasSuffix(r.name, "rune") && (v == utf8.RuneError || size != len(r.value)) {
-			return "", fmt.Errorf("%s requires one valid character", r.name)
-		}
-		condition := "strings." + matcher.function + "(" + c.expr + ", " + strconv.Quote(r.value) + ")"
-		if matcher.negate {
-			condition = "!" + condition
-		}
-		return condition, nil
+		return c.match(r, matcher)
 	}
 	switch r.name {
 	case "required":
-		if r.value != "" {
-			return "", errors.New("required takes no argument")
-		}
-		if c.pointer != "" {
-			return g.conditionalPresence(c.typ, c.valueExpr, nil)
-		}
-		if c.kind == "string" || c.kind == kindSlice {
-			return "len(" + c.valueExpr + ") > 0", nil
-		}
-		// A value struct is present when one of its fields is present, as
-		// go-playground checks it with WithRequiredStructEnabled.
-		return g.conditionalPresence(c.typ, c.valueExpr, nil)
+		return c.required(g, r)
+	case "isdefault":
+		return c.isDefault(g, r)
 	case "eq", "ne":
 		if r.value == "" {
 			return "", fmt.Errorf("%s needs a value", r.name)
@@ -388,87 +406,82 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		return c.sibling(g, r)
 	case "eqcsfield", "necsfield", "gtecsfield", "gtcsfield", "ltecsfield", "ltcsfield":
 		return c.crossField(g, r)
-	case "port":
-		if !integerKind(c.kind) || c.kind == "time.Duration" || r.value != "" {
-			return "", errors.New("port requires an integer and no argument")
-		}
-		return c.expr + " >= 1 && " + c.expr + " <= 65535", nil
-	case "latitude", "longitude":
-		if c.kind == "string" {
-			break
-		}
-		if r.value != "" || c.kind != "float64" && (!integerKind(c.kind) || c.kind == "time.Duration") {
-			return "", fmt.Errorf("%s requires a string or number and no argument", r.name)
-		}
-		limit := "90"
-		if r.name == "longitude" {
-			limit = "180"
-		}
-		// NaN fails both comparisons. Unsigned values cannot be negative.
-		if c.kind == "uint64" {
-			return c.expr + " <= " + limit, nil
-		}
-		return c.expr + " >= -" + limit + " && " + c.expr + " <= " + limit, nil
-	case "spicedb":
-		function, ok := spiceDBRules[r.value]
-		if c.kind != "string" || !ok {
-			return "", errors.New("spicedb requires a string and no argument, id, permission, or type")
-		}
-		return "velo." + function + "(" + c.expr + ")", nil
-	case "luhn_checksum":
-		if c.kind == "string" {
-			break
-		}
-		if r.value != "" || !integerKind(c.kind) || c.kind == "time.Duration" {
-			return "", errors.New("luhn_checksum requires a string or integer and no argument")
-		}
-		// go-playground formats a negative integer with a sign, which fails.
-		if c.kind == "uint64" {
-			return "velo.LuhnChecksumUint(" + c.expr + ")", nil
-		}
-		return c.expr + " >= 0 && velo.LuhnChecksumUint(uint64(" + c.expr + "))", nil
-	case "iso3166_1_alpha_numeric", "iso3166_1_alpha_numeric_eu", "country_code", "eu_country_code", "iso4217_numeric":
-		if c.kind == "string" && r.name != "iso4217_numeric" {
-			break
-		}
-		if r.value != "" || !integerKind(c.kind) || c.kind == "time.Duration" {
-			if r.name == "iso4217_numeric" {
-				return "", errors.New("iso4217_numeric requires an integer and no argument")
-			}
-			return "", fmt.Errorf("%s requires a string or integer and no argument", r.name)
-		}
-		// A negative value has a negative remainder, which is never a code.
-		if c.kind == "uint64" {
-			return "velo." + numberRules[r.name] + "(" + c.expr + ")", nil
-		}
-		return c.expr + " >= 0 && velo." + numberRules[r.name] + "(uint64(" + c.expr + "))", nil
-	case "postcode_iso3166_alpha2":
-		if c.kind != "string" || !velo.PostcodeCountry(r.value) {
-			return "", errors.New("postcode_iso3166_alpha2 requires a string and a country with a postcode pattern")
-		}
-		return "velo.Postcode(" + strconv.Quote(r.value) + ", " + c.expr + ")", nil
 	case "postcode_iso3166_alpha2_field":
 		return c.postcodeField(g, r)
 	case "fieldcontains", "fieldexcludes":
 		return c.fieldText(g, r)
-	case "isdefault":
-		if r.value != "" {
-			return "", errors.New("isdefault takes no argument")
+	}
+	return c.valueCondition(g, r)
+}
+
+// match calls a function of package strings with the value and the argument.
+func (c *ruleContext) match(r rule, matcher stringMatcher) (string, error) {
+	if c.kind != "string" || r.value == "" {
+		return "", fmt.Errorf("%s requires a string and a nonempty argument", r.name)
+	}
+	if v, size := utf8.DecodeRuneInString(r.value); strings.HasSuffix(r.name, "rune") && (v == utf8.RuneError || size != len(r.value)) {
+		return "", fmt.Errorf("%s requires one valid character", r.name)
+	}
+	condition := "strings." + matcher.function + "(" + c.expr + ", " + strconv.Quote(r.value) + ")"
+	if matcher.negate {
+		condition = "!" + condition
+	}
+	return condition, nil
+}
+
+// required checks that the value is present.
+func (c *ruleContext) required(g *generator, r rule) (string, error) {
+	if r.value != "" {
+		return "", errors.New("required takes no argument")
+	}
+	if c.pointer != "" {
+		return g.conditionalPresence(c.typ, c.valueExpr, nil)
+	}
+	if c.kind == "string" || c.kind == kindSlice {
+		return "len(" + c.valueExpr + ") > 0", nil
+	}
+	// A value struct is present when one of its fields is present, as
+	// go-playground checks it with WithRequiredStructEnabled.
+	return g.conditionalPresence(c.typ, c.valueExpr, nil)
+}
+
+// isDefault checks that the value is default: the conditional rules see it
+// as absent.
+func (c *ruleContext) isDefault(g *generator, r rule) (string, error) {
+	if r.value != "" {
+		return "", errors.New("isdefault takes no argument")
+	}
+	present, err := g.conditionalPresence(c.typ, c.valueExpr, nil)
+	if err != nil {
+		return "", err
+	}
+	return negate(present), nil
+}
+
+// valueCondition returns the condition of a rule that checks only the value.
+// A rule that also applies to strings uses the string form for a string.
+func (c *ruleContext) valueCondition(g *generator, r rule) (string, error) {
+	switch r.name {
+	case "port":
+		return c.port(r)
+	case "finite":
+		return c.finite(r)
+	case "latitude", "longitude":
+		if c.kind != "string" {
+			return c.coordinate(r)
 		}
-		// A value is default when the conditional rules see it as absent.
-		present, err := g.conditionalPresence(c.typ, c.valueExpr, nil)
-		if err != nil {
-			return "", err
+	case "luhn_checksum":
+		if c.kind != "string" {
+			return c.luhnChecksum(r)
 		}
-		return negate(present), nil
+	case "iso3166_1_alpha_numeric", "iso3166_1_alpha_numeric_eu", "country_code", "eu_country_code", "iso4217_numeric":
+		if c.kind != "string" || r.name == "iso4217_numeric" {
+			return c.numericCode(r)
+		}
 	case "json":
-		if c.kind == "string" {
-			break
+		if c.kind != "string" {
+			return c.jsonBytes(g, r)
 		}
-		if r.value != "" || !g.byteSlice(c.typ) {
-			return "", errors.New("json requires a string or byte slice and no argument")
-		}
-		return "velo.JSONBytes(" + c.expr + ")", nil
 	case "boolean":
 		// go-playground accepts every bool.
 		if c.kind == "bool" && r.value == "" {
@@ -479,28 +492,98 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		if (integerKind(c.kind) || c.kind == "float64") && r.value == "" {
 			return "true", nil
 		}
+	}
+	return c.stringCondition(r)
+}
+
+// port checks that an integer is a port number.
+func (c *ruleContext) port(r rule) (string, error) {
+	if !integerKind(c.kind) || c.kind == "time.Duration" || r.value != "" {
+		return "", errors.New("port requires an integer and no argument")
+	}
+	return c.expr + " >= 1 && " + c.expr + " <= 65535", nil
+}
+
+// finite checks that a float is neither NaN nor an infinity.
+func (c *ruleContext) finite(r rule) (string, error) {
+	if c.kind != "float64" || r.value != "" {
+		return "", errors.New("finite requires float64 and no argument")
+	}
+	return "velo.Finite(" + c.expr + ")", nil
+}
+
+// coordinate checks that a number is a latitude or a longitude.
+func (c *ruleContext) coordinate(r rule) (string, error) {
+	if r.value != "" || c.kind != "float64" && (!integerKind(c.kind) || c.kind == "time.Duration") {
+		return "", fmt.Errorf("%s requires a string or number and no argument", r.name)
+	}
+	limit := "90"
+	if r.name == "longitude" {
+		limit = "180"
+	}
+	// NaN fails both comparisons. Unsigned values cannot be negative.
+	if c.kind == "uint64" {
+		return c.expr + " <= " + limit, nil
+	}
+	return c.expr + " >= -" + limit + " && " + c.expr + " <= " + limit, nil
+}
+
+// luhnChecksum checks the Luhn checksum of the decimal digits of an integer.
+func (c *ruleContext) luhnChecksum(r rule) (string, error) {
+	if r.value != "" || !integerKind(c.kind) || c.kind == "time.Duration" {
+		return "", errors.New("luhn_checksum requires a string or integer and no argument")
+	}
+	// go-playground formats a negative integer with a sign, which fails.
+	if c.kind == "uint64" {
+		return "velo.LuhnChecksumUint(" + c.expr + ")", nil
+	}
+	return c.expr + " >= 0 && velo.LuhnChecksumUint(uint64(" + c.expr + "))", nil
+}
+
+// numericCode checks that an integer is a numeric country or currency code.
+func (c *ruleContext) numericCode(r rule) (string, error) {
+	if r.value != "" || !integerKind(c.kind) || c.kind == "time.Duration" {
+		if r.name == "iso4217_numeric" {
+			return "", errors.New("iso4217_numeric requires an integer and no argument")
+		}
+		return "", fmt.Errorf("%s requires a string or integer and no argument", r.name)
+	}
+	// A negative value has a negative remainder, which is never a code.
+	if c.kind == "uint64" {
+		return "velo." + numberRules[r.name] + "(" + c.expr + ")", nil
+	}
+	return c.expr + " >= 0 && velo." + numberRules[r.name] + "(uint64(" + c.expr + "))", nil
+}
+
+// jsonBytes checks that a byte slice holds valid JSON.
+func (c *ruleContext) jsonBytes(g *generator, r rule) (string, error) {
+	if r.value != "" || !g.byteSlice(c.typ) {
+		return "", errors.New("json requires a string or byte slice and no argument")
+	}
+	return "velo.JSONBytes(" + c.expr + ")", nil
+}
+
+// stringCondition returns the condition of a rule that checks only strings.
+func (c *ruleContext) stringCondition(r rule) (string, error) {
+	switch r.name {
+	case "spicedb":
+		function, ok := spiceDBRules[r.value]
+		if c.kind != "string" || !ok {
+			return "", errors.New("spicedb requires a string and no argument, id, permission, or type")
+		}
+		return "velo." + function + "(" + c.expr + ")", nil
+	case "postcode_iso3166_alpha2":
+		if c.kind != "string" || !velo.PostcodeCountry(r.value) {
+			return "", errors.New("postcode_iso3166_alpha2 requires a string and a country with a postcode pattern")
+		}
+		return "velo.Postcode(" + strconv.Quote(r.value) + ", " + c.expr + ")", nil
 	case "mimetype":
-		// go-playground compares the type that mimetype detects in the file.
-		// Velo detects only image types, and a type that mimetype never
-		// detects could never match.
-		subtype, ok := strings.CutPrefix(r.value, "image/")
-		if c.kind != "string" || !ok || subtype != "*" && !slices.Contains(imageSubtypes, subtype) {
-			return "", errors.New("mimetype requires a string and image/* or a detected image type, such as image/png")
-		}
-		if subtype == "*" {
-			return "velo.FileImageType(" + c.expr + `) != ""`, nil
-		}
-		return "velo.FileImageType(" + c.expr + ") == " + strconv.Quote(r.value), nil
+		return c.mimeType(r)
 	case "datetime":
 		// Without an argument, datetime keeps Velo's RFC 3339 contract.
 		if c.kind == "string" && r.value != "" {
 			return "velo.DateTimeLayout(" + c.expr + ", " + strconv.Quote(r.value) + ")", nil
 		}
-	case "finite":
-		if c.kind != "float64" || r.value != "" {
-			return "", errors.New("finite requires float64 and no argument")
-		}
-		return "velo.Finite(" + c.expr + ")", nil
 	}
 	predicate, ok := stringRules[r.name]
 	size, digest := digestLengths[r.name]
@@ -514,6 +597,20 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		return "velo.LowerHex(" + c.expr + ", " + strconv.Itoa(size) + ")", nil
 	}
 	return "velo." + predicate.function + "(" + c.expr + ")", nil
+}
+
+// mimeType checks the type that mimetype detects in the file at the path in
+// a string. go-playground compares the detected type. Velo detects only
+// image types, and a type that mimetype never detects could never match.
+func (c *ruleContext) mimeType(r rule) (string, error) {
+	subtype, ok := strings.CutPrefix(r.value, "image/")
+	if c.kind != "string" || !ok || subtype != "*" && !slices.Contains(imageSubtypes, subtype) {
+		return "", errors.New("mimetype requires a string and image/* or a detected image type, such as image/png")
+	}
+	if subtype == "*" {
+		return "velo.FileImageType(" + c.expr + `) != ""`, nil
+	}
+	return "velo.FileImageType(" + c.expr + ") == " + strconv.Quote(r.value), nil
 }
 
 // byteSlice reports whether go-playground converts a value of type t to

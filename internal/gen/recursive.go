@@ -68,14 +68,7 @@ func (g *generator) emitHelper(h helper) error {
 	if err := g.walkStruct(h.name, "v", true, path, nil); err != nil {
 		return err
 	}
-	switch h.mode {
-	case modeIsValid:
-		g.line("return true")
-	case modeValidate:
-		g.line("return nil")
-	case modeValidateAll:
-		g.line("return dst")
-	}
+	g.returnPassed()
 	g.line("}")
 	return nil
 }

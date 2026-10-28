@@ -33,29 +33,33 @@ func (g *generator) mapValueType(t ast.Expr, stack []string) error {
 			return g.mapValueType(t.X, stack)
 		}
 	case *ast.Ident:
-		m, ok := g.models[t.Name]
-		if !ok {
-			break
+		if m, ok := g.models[t.Name]; ok {
+			return g.mapStructValue(t.Name, m, stack)
 		}
-		if m.err != nil {
-			return m.err
-		}
-		// The first visit of a recursive type checks its fields.
-		if slices.Contains(stack, t.Name) {
-			return nil
-		}
-		for _, f := range m.fields {
-			typ, err := g.qualify(f.typ, m)
-			if err != nil {
-				return err
-			}
-			if err := g.mapValueType(typ, append(stack, t.Name)); err != nil {
-				return err
-			}
-		}
-		return nil
 	}
 	return fmt.Errorf("unsupported map value type %s", kind(t))
+}
+
+// mapStructValue checks the field types of the struct name, which is a map
+// value or is inside one.
+func (g *generator) mapStructValue(name string, m model, stack []string) error {
+	if m.err != nil {
+		return m.err
+	}
+	// The first visit of a recursive type checks its fields.
+	if slices.Contains(stack, name) {
+		return nil
+	}
+	for _, f := range m.fields {
+		typ, err := g.qualify(f.typ, m)
+		if err != nil {
+			return err
+		}
+		if err := g.mapValueType(typ, append(stack, name)); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func mapUnique(t *ast.MapType, expr string) (string, error) {
@@ -112,8 +116,7 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 	value := fmt.Sprintf("veloValue%d", g.serial)
 	cache := fmt.Sprintf("veloPath%d", g.serial)
 	g.serial++
-	valueKind := kind(t.Value)
-	skipValue := keyOnly && (scalarKind(valueKind) || collectionKind(valueKind) || valueKind == kindAny) && !g.typeRulesInside(t.Value)
+	skipValue := keyOnly && g.uncheckedMapValue(t.Value)
 	entries := g.mode != modeIsValid && !skipValue && g.smallMapValue(t.Value)
 	switch {
 	case g.mode == modeIsValid && !skipValue:
@@ -131,25 +134,7 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 		g.line("for _, %s := range %s {", key, ordered)
 	}
 	g.line("_ = %s", key)
-	nextPath := path
-	if g.mode != modeIsValid {
-		var part string
-		switch kind(t.Key) {
-		case "string":
-			part = "velo.EscapePointerToken(" + g.converted(t.Key, key) + ")"
-		case "bool":
-			part = "strconv.FormatBool(" + g.converted(t.Key, key) + ")"
-		case "uint64":
-			part = "strconv.FormatUint(uint64(" + key + "), 10)"
-		default:
-			part = "strconv.FormatInt(int64(" + key + "), 10)"
-		}
-		nextPath = path.keyed(part)
-		if g.mode == modeValidateAll && hasChecksBeforeDive(keys) && hasChecksBeforeDive(values) {
-			nextPath.cache = cache
-			g.line("var %s string", nextPath.cache)
-		}
-	}
+	nextPath := g.entryPath(t, path, key, cache, keys, values)
 	if err := g.walk(t.Key, key, nextPath, keys, o); err != nil {
 		return err
 	}
@@ -166,6 +151,40 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 	}
 	g.line("}")
 	return nil
+}
+
+// uncheckedMapValue reports whether a map value of type t has no checks
+// without value rules: a scalar, a collection, or an any value, without the
+// rules of a type.
+func (g *generator) uncheckedMapValue(t ast.Expr) bool {
+	k := kind(t)
+	return (scalarKind(k) || collectionKind(k) || k == kindAny) && !g.typeRulesInside(t)
+}
+
+// entryPath returns the path of the entry of the map t with the key variable
+// key. In ValidateAll, the variable cache keeps the path when both the keys
+// and the values have checks.
+func (g *generator) entryPath(t *ast.MapType, path pointerPath, key, cache string, keys, values []rule) pointerPath {
+	if g.mode == modeIsValid {
+		return path
+	}
+	var part string
+	switch kind(t.Key) {
+	case "string":
+		part = "velo.EscapePointerToken(" + g.converted(t.Key, key) + ")"
+	case "bool":
+		part = "strconv.FormatBool(" + g.converted(t.Key, key) + ")"
+	case "uint64":
+		part = "strconv.FormatUint(uint64(" + key + "), 10)"
+	default:
+		part = "strconv.FormatInt(int64(" + key + "), 10)"
+	}
+	path = path.keyed(part)
+	if g.mode == modeValidateAll && hasChecksBeforeDive(keys) && hasChecksBeforeDive(values) {
+		path.cache = cache
+		g.line("var %s string", path.cache)
+	}
+	return path
 }
 
 // smallMapValue allows at most four eight-byte units, including ignored fields.

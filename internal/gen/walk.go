@@ -32,23 +32,7 @@ func (g *generator) walkStruct(name, expr string, pointer bool, path pointerPath
 	}
 	stack = append(stack, name)
 	for _, f := range m.fields {
-		if f.unexported && m.scope != "" {
-			return fmt.Errorf("%s.%s: generated code cannot read an unexported field of an imported type", name, f.name)
-		}
-		rules, err := parseRules(f.tag)
-		if err != nil {
-			return fmt.Errorf("%s.%s: %w", name, f.name, err)
-		}
-		typ, err := g.qualify(f.typ, m)
-		if err != nil {
-			return fmt.Errorf("%s.%s: %w", name, f.name, err)
-		}
-		// The members of an inline embedded struct share the parent path.
-		fieldPath := path
-		if !f.inline {
-			fieldPath = path.field(f.jsonName)
-		}
-		if err := g.walk(typ, expr+"."+f.name, fieldPath, rules, owner{m, expr, stack}); err != nil {
+		if err := g.walkField(f, owner{m, expr, stack}, path); err != nil {
 			return fmt.Errorf("%s.%s: %w", name, f.name, err)
 		}
 	}
@@ -57,6 +41,26 @@ func (g *generator) walkStruct(name, expr string, pointer bool, path pointerPath
 		g.callStructRules(expr, path)
 	}
 	return err
+}
+
+// walkField checks the field f of the struct o at path.
+func (g *generator) walkField(f field, o owner, path pointerPath) error {
+	if f.unexported && o.model.scope != "" {
+		return errors.New("generated code cannot read an unexported field of an imported type")
+	}
+	rules, err := parseRules(f.tag)
+	if err != nil {
+		return err
+	}
+	typ, err := g.qualify(f.typ, o.model)
+	if err != nil {
+		return err
+	}
+	// The members of an inline embedded struct share the parent path.
+	if !f.inline {
+		path = path.field(f.jsonName)
+	}
+	return g.walk(typ, o.expr+"."+f.name, path, rules, o)
 }
 
 // checked reports whether a value of type t holds a struct with rules, so
@@ -147,12 +151,8 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 		return err
 	}
 	if v.kind == kindAny {
-		// Other rules depend on the dynamic type, which only reflection can
-		// read. go-playground also visits a struct inside the value.
-		for _, r := range rules {
-			if !presenceRule(r) {
-				return fmt.Errorf("%s needs a concrete type; any supports only presence rules", r.name)
-			}
+		if err := checkAnyRules(rules); err != nil {
+			return err
 		}
 	}
 	before, after, dived, err := splitDive(rules, v.kind)
@@ -179,6 +179,18 @@ func (g *generator) walk(t ast.Expr, expr string, path pointerPath, rules []rule
 		state.guards++
 	}
 	return g.walkInside(v, path, after, dived, o)
+}
+
+// checkAnyRules rejects each rule of an any value that is not a presence
+// rule. The other rules depend on the dynamic type, which only reflection
+// can read. go-playground also visits a struct inside the value.
+func checkAnyRules(rules []rule) error {
+	for _, r := range rules {
+		if !presenceRule(r) {
+			return fmt.Errorf("%s needs a concrete type; any supports only presence rules", r.name)
+		}
+	}
+	return nil
 }
 
 // checkedValue resolves the kind and the expressions of the value at expr.
@@ -264,109 +276,150 @@ type ruleState struct {
 	done bool
 }
 
+// ruleEmitter emits the checks of the rules of one value before dive.
+type ruleEmitter struct {
+	g      *generator
+	v      checkedValue
+	checks *ruleContext
+	path   pointerPath
+	state  ruleState
+	// integerChecks are the failure conditions of an integer that IsValid
+	// joins into one check.
+	integerChecks []string
+}
+
 // emitRules emits the checks of rules before dive. all holds every rule of
 // the value.
 func (g *generator) emitRules(v checkedValue, checks *ruleContext, all, rules []rule, path pointerPath) (ruleState, error) {
-	var s ruleState
-	var integerChecks []string
-	flushIntegerChecks := func() {
-		if len(integerChecks) > 0 {
-			g.fail(strings.Join(integerChecks, " || "), path, "")
-			integerChecks = nil
-		}
-	}
+	e := ruleEmitter{g: g, v: v, checks: checks, path: path}
 	for i, r := range rules {
-		if r.name == "structonly" || r.name == "nostructlevel" {
-			s.done = true
-			// go-playground checks no later rule and no nested field after
-			// these tags. structonly still checks the struct-level rules.
-			name := v.kind
-			if p, ok := v.typ.(*ast.StarExpr); ok {
-				name = kind(p.X)
-			}
-			if _, ok := g.models[name]; !ok || r.value != "" || i != len(all)-1 {
-				return s, fmt.Errorf("%s must be the last rule of a struct or struct pointer and takes no argument", r.name)
-			}
-			// go-playground checks only the first rule of a nil pointer. An
-			// earlier rule already checks it or skips it.
-			if v.kind == kindPointer && i == 0 {
-				g.fail(v.expr+" == nil", path, r.issueRule())
-			}
-			structRules, err := g.structRules(name)
-			if err != nil || !structRules || r.name == "nostructlevel" {
-				return s, err
-			}
-			if len(s.nestedGuards) > 0 {
-				g.line("if %s {", strings.Join(s.nestedGuards, " && "))
-				s.guards++
-			}
-			if v.kind == kindPointer && !s.pointerGuarded {
-				g.line("if %s != nil {", v.expr)
-				s.guards++
-			}
-			g.callStructRules(v.expr, path)
-			return s, nil
+		var err error
+		switch {
+		case r.name == "structonly" || r.name == "nostructlevel":
+			err = e.structOnly(r, i, len(all))
+			return e.state, err
+		case omissionRule(r.name):
+			err = e.omission(r)
+		default:
+			err = e.rule(r)
 		}
-		if omissionRule(r.name) {
-			if r.value != "" {
-				return s, fmt.Errorf("%s takes no argument", r.name)
-			}
-			condition, err := g.omissionCondition(r.name, v.scalarType, v.kind, v.expr, v.pointer)
-			if err != nil {
-				return s, err
-			}
-			flushIntegerChecks()
-			if condition != "" {
-				g.line("if %s {", condition)
-				s.guards++
-			}
-			// Every omission condition of a pointer tests it for nil.
-			s.pointerGuarded = s.pointerGuarded || v.pointer != "" || v.kind == kindPointer
-			continue
-		}
-		condition, err := checks.condition(g, r)
 		if err != nil {
-			if r.typeTag != "" {
-				err = fmt.Errorf("%s.%s: %w", r.typeTag, typeTagMethod, err)
-			}
-			return s, err
-		}
-		if condition == "true" {
-			continue
-		}
-
-		_, isStruct := g.models[v.kind]
-		if r.name == "func" && (isStruct || v.kind == kindPointer) {
-			// A failed function also skips the fields of a struct value or
-			// pointer, as a failed registered rule does in go-playground.
-			// The result is kept, so the function runs once.
-			result := fmt.Sprintf("veloFunc%d", g.serial)
-			g.serial++
-			g.line("%s := %s", result, condition)
-			condition = result
-		}
-		if r.name == "isdefault" || (r.name == "required" || r.name == "func") && isStruct || r.name == "func" && v.kind == kindPointer {
-			s.nestedGuards = append(s.nestedGuards, condition)
-		}
-		// The rules of an integer compare it only with integers. A
-		// conditional rule can compare another field.
-		failure := negateComparisons(condition, integerKind(v.kind) && !conditionalRule(r.name))
-		// A function checks a nil pointer itself. After an omission guard,
-		// the pointer is not nil.
-		if v.pointer != "" && !s.pointerGuarded && r.name != "required" && r.name != "isdefault" && r.name != "func" && !conditionalRule(r.name) {
-			failure = v.pointer + " != nil && " + failure
-		}
-		if g.mode == modeIsValid && integerKind(v.kind) {
-			integerChecks = append(integerChecks, failure)
-		} else {
-			g.fail(failure, path, r.issueRule())
+			return e.state, err
 		}
 	}
 	if checks.inconsistentBounds() {
-		return s, errors.New("min exceeds max")
+		return e.state, errors.New("min exceeds max")
 	}
-	flushIntegerChecks()
-	return s, nil
+	e.flushIntegerChecks()
+	return e.state, nil
+}
+
+// flushIntegerChecks emits the joined integer checks.
+func (e *ruleEmitter) flushIntegerChecks() {
+	if len(e.integerChecks) > 0 {
+		e.g.fail(strings.Join(e.integerChecks, " || "), e.path, "")
+		e.integerChecks = nil
+	}
+}
+
+// structOnly emits the checks of structonly or nostructlevel, the rule i of
+// count rules. go-playground checks no later rule and no nested field after
+// these tags. structonly still checks the struct-level rules.
+func (e *ruleEmitter) structOnly(r rule, i, count int) error {
+	e.state.done = true
+	name := e.v.kind
+	if p, ok := e.v.typ.(*ast.StarExpr); ok {
+		name = kind(p.X)
+	}
+	if _, ok := e.g.models[name]; !ok || r.value != "" || i != count-1 {
+		return fmt.Errorf("%s must be the last rule of a struct or struct pointer and takes no argument", r.name)
+	}
+	// go-playground checks only the first rule of a nil pointer. An
+	// earlier rule already checks it or skips it.
+	if e.v.kind == kindPointer && i == 0 {
+		e.g.fail(e.v.expr+" == nil", e.path, r.issueRule())
+	}
+	structRules, err := e.g.structRules(name)
+	if err != nil || !structRules || r.name == "nostructlevel" {
+		return err
+	}
+	if len(e.state.nestedGuards) > 0 {
+		e.g.line("if %s {", strings.Join(e.state.nestedGuards, " && "))
+		e.state.guards++
+	}
+	if e.v.kind == kindPointer && !e.state.pointerGuarded {
+		e.g.line("if %s != nil {", e.v.expr)
+		e.state.guards++
+	}
+	e.g.callStructRules(e.v.expr, e.path)
+	return nil
+}
+
+// omission emits the guard of an omission rule, which skips the later checks.
+func (e *ruleEmitter) omission(r rule) error {
+	if r.value != "" {
+		return fmt.Errorf("%s takes no argument", r.name)
+	}
+	condition, err := e.g.omissionCondition(r.name, e.v.scalarType, e.v.kind, e.v.expr, e.v.pointer)
+	if err != nil {
+		return err
+	}
+	e.flushIntegerChecks()
+	if condition != "" {
+		e.g.line("if %s {", condition)
+		e.state.guards++
+	}
+	// Every omission condition of a pointer tests it for nil.
+	e.state.pointerGuarded = e.state.pointerGuarded || e.v.pointer != "" || e.v.kind == kindPointer
+	return nil
+}
+
+// rule emits the check of a rule that is not an omission rule.
+func (e *ruleEmitter) rule(r rule) error {
+	condition, err := e.checks.condition(e.g, r)
+	if err != nil {
+		if r.typeTag != "" {
+			err = fmt.Errorf("%s.%s: %w", r.typeTag, typeTagMethod, err)
+		}
+		return err
+	}
+	if condition == "true" {
+		return nil
+	}
+	condition = e.guardNested(r, condition)
+	// The rules of an integer compare it only with integers. A
+	// conditional rule can compare another field.
+	failure := negateComparisons(condition, integerKind(e.v.kind) && !conditionalRule(r.name))
+	// A function checks a nil pointer itself. After an omission guard,
+	// the pointer is not nil.
+	if e.v.pointer != "" && !e.state.pointerGuarded && r.name != "required" && r.name != "isdefault" && r.name != "func" && !conditionalRule(r.name) {
+		failure = e.v.pointer + " != nil && " + failure
+	}
+	if e.g.mode == modeIsValid && integerKind(e.v.kind) {
+		e.integerChecks = append(e.integerChecks, failure)
+		return nil
+	}
+	e.g.fail(failure, e.path, r.issueRule())
+	return nil
+}
+
+// guardNested keeps the condition of a rule that the nested values need, and
+// returns the condition to check.
+func (e *ruleEmitter) guardNested(r rule, condition string) string {
+	_, isStruct := e.g.models[e.v.kind]
+	if r.name == "func" && (isStruct || e.v.kind == kindPointer) {
+		// A failed function also skips the fields of a struct value or
+		// pointer, as a failed registered rule does in go-playground.
+		// The result is kept, so the function runs once.
+		result := fmt.Sprintf("veloFunc%d", e.g.serial)
+		e.g.serial++
+		e.g.line("%s := %s", result, condition)
+		condition = result
+	}
+	if r.name == "isdefault" || (r.name == "required" || r.name == "func") && isStruct || r.name == "func" && e.v.kind == kindPointer {
+		e.state.nestedGuards = append(e.state.nestedGuards, condition)
+	}
+	return condition
 }
 
 // walkInside visits the elements, entries, or fields of a value.
@@ -389,27 +442,7 @@ func (g *generator) walkInside(v checkedValue, path pointerPath, after []rule, d
 		}
 		g.line("}")
 	case *ast.ArrayType:
-		if !dived {
-			// go-playground checks no element without dive. Velo requires dive
-			// when an element holds a struct with rules, so they are not
-			// skipped silently.
-			if g.checked(t.Elt, nil) {
-				return fmt.Errorf("nested %s elements require dive", v.kind)
-			}
-			return nil
-		}
-		index := fmt.Sprintf("veloIndex%d", g.serial)
-		g.serial++
-		nextPath := path
-		if g.mode != modeIsValid {
-			nextPath = path.indexed(index)
-		}
-		g.line("for %s := range %s {", index, v.expr)
-		g.line("_ = %s", index)
-		if err := g.walk(t.Elt, v.expr+"["+index+"]", nextPath, after, o); err != nil {
-			return err
-		}
-		g.line("}")
+		return g.walkArray(t, v, path, after, dived, o)
 	case *ast.MapType:
 		return g.walkMap(t, v.expr, path, after, dived, o)
 	case *ast.Ident:
@@ -417,6 +450,32 @@ func (g *generator) walkInside(v checkedValue, path pointerPath, after []rule, d
 			return g.walkStruct(t.Name, v.expr, false, path, o.stack)
 		}
 	}
+	return nil
+}
+
+// walkArray visits the elements of a slice or an array after dive.
+func (g *generator) walkArray(t *ast.ArrayType, v checkedValue, path pointerPath, after []rule, dived bool, o owner) error {
+	if !dived {
+		// go-playground checks no element without dive. Velo requires dive
+		// when an element holds a struct with rules, so they are not
+		// skipped silently.
+		if g.checked(t.Elt, nil) {
+			return fmt.Errorf("nested %s elements require dive", v.kind)
+		}
+		return nil
+	}
+	index := fmt.Sprintf("veloIndex%d", g.serial)
+	g.serial++
+	nextPath := path
+	if g.mode != modeIsValid {
+		nextPath = path.indexed(index)
+	}
+	g.line("for %s := range %s {", index, v.expr)
+	g.line("_ = %s", index)
+	if err := g.walk(t.Elt, v.expr+"["+index+"]", nextPath, after, o); err != nil {
+		return err
+	}
+	g.line("}")
 	return nil
 }
 

@@ -34,31 +34,14 @@ const fastJSONLimit = 256
 // visiting holds the enclosing models.
 func (g *generator) fastJSONFields(name string, visiting []string) int {
 	m, ok := g.models[name]
-	if !ok || m.err != nil || len(m.fields) == 0 || len(m.fields) > 64 || slices.Contains(visiting, name) {
+	if !ok || !g.fastJSONModel(name, m, visiting) {
 		return -1
-	}
-	for _, method := range jsonMethods {
-		if _, ok := g.methods[name+"."+method]; ok {
-			return -1
-		}
-	}
-	// An embedded field can promote a JSON method, even when the model
-	// skips its checks.
-	for _, f := range m.contextFields {
-		if f.embedded {
-			return -1
-		}
 	}
 	visiting = append(visiting, name)
 	total := 0
 	for _, f := range m.fields {
-		if !f.fastJSON || f.unexported {
+		if !f.fastJSON || f.unexported || !plainJSONName(f.jsonName) {
 			return -1
-		}
-		for _, c := range f.jsonName {
-			if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_' || c == '-') {
-				return -1
-			}
 		}
 		_, n := g.fastJSONType(f.typ, m, visiting)
 		if n < 0 {
@@ -70,6 +53,38 @@ func (g *generator) fastJSONFields(name string, visiting []string) int {
 		}
 	}
 	return total
+}
+
+// fastJSONModel reports whether the scanner can decode the model m with
+// models key name, apart from the types of its fields.
+func (g *generator) fastJSONModel(name string, m model, visiting []string) bool {
+	if m.err != nil || len(m.fields) == 0 || len(m.fields) > 64 || slices.Contains(visiting, name) {
+		return false
+	}
+	for _, method := range jsonMethods {
+		if _, ok := g.methods[name+"."+method]; ok {
+			return false
+		}
+	}
+	// An embedded field can promote a JSON method, even when the model
+	// skips its checks.
+	for _, f := range m.contextFields {
+		if f.embedded {
+			return false
+		}
+	}
+	return true
+}
+
+// plainJSONName reports whether a JSON name holds only ASCII letters and
+// digits, '_', and '-'.
+func plainJSONName(name string) bool {
+	for _, c := range name {
+		if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_' || c == '-') {
+			return false
+		}
+	}
+	return true
 }
 
 // fastJSONType returns the decoding of the field type t of model m and the

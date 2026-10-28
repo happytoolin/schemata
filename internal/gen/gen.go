@@ -130,85 +130,29 @@ func Generate(c Config) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	models, methods, tagged, packageName := pkg.models, pkg.methods, pkg.tagged, pkg.name
 	names := c.Types
 	if names == nil {
-		slices.Sort(tagged)
-		names = tagged
+		slices.Sort(pkg.tagged)
+		names = pkg.tagged
 	}
 	if len(names) == 0 {
 		return nil, nil
 	}
-	g := generator{models: models, named: pkg.named, conversions: map[*ast.Ident]string{}, namedScalars: map[*ast.Ident]bool{},
-		typeNames: map[ast.Expr]string{}, methods: maps.Clone(methods), funcs: pkg.funcs, selected: map[string]bool{}, loader: c.Loader, packages: map[string]*sourcePackage{},
+	g := generator{models: pkg.models, named: pkg.named, conversions: map[*ast.Ident]string{}, namedScalars: map[*ast.Ident]bool{},
+		typeNames: map[ast.Expr]string{}, methods: maps.Clone(pkg.methods), funcs: pkg.funcs, selected: map[string]bool{}, loader: c.Loader, packages: map[string]*sourcePackage{},
 		runtimeImport: c.Runtime, valuers: map[*ast.Ident]bool{}}
 	for _, name := range names {
 		g.selected[name] = true
 	}
 	selected := map[string]bool{}
 	for _, name := range names {
-		g.durationJSON = false
 		if selected[name] {
 			return nil, fmt.Errorf("duplicate selected type %s", name)
 		}
 		selected[name] = true
-		if _, ok := models[name]; !ok {
-			return nil, fmt.Errorf("%s: struct not found in input package", name)
+		if err := g.emitModel(name, pkg.methods); err != nil {
+			return nil, err
 		}
-		// Go rejects a field and a method with the same name.
-		for _, f := range models[name].contextFields {
-			if slices.Contains(generatedMethods, f.name) {
-				return nil, fmt.Errorf("%s.%s: field has the name of a generated method", name, f.name)
-			}
-		}
-		for _, mode := range modes {
-			if _, ok := methods[name+"."+mode.String()]; ok {
-				return nil, fmt.Errorf("%s.%s already exists", name, mode)
-			}
-			g.mode = mode
-			g.serial = 0
-			g.line("")
-			switch mode {
-			case modeIsValid:
-				g.line("// IsValid reports whether every rule passes.")
-				g.line("func (v *%s) IsValid() bool {", name)
-			case modeValidate:
-				g.line("// Validate returns the first failed rule, or nil.")
-				g.line("func (v *%s) Validate() error {", name)
-			case modeValidateAll:
-				g.line("// ValidateAll returns every failed rule in validation order, or nil.")
-				g.line("func (v *%s) ValidateAll() []velo.Issue {", name)
-			}
-			g.fail("v == nil", pointerPath{}, "required")
-			body := g.out.Len()
-			if mode == modeValidateAll {
-				g.line("var dst []velo.Issue")
-			}
-			if err := g.walkStruct(name, "v", true, pointerPath{}, nil); err != nil {
-				return nil, err
-			}
-			// A recursive model has a helper with the same checks, so the
-			// method calls it.
-			if h := (helper{mode, name}); slices.Contains(g.helpers, h) {
-				g.out.Truncate(body)
-				g.returnHelper(h)
-				g.line("}")
-				continue
-			}
-			switch mode {
-			case modeIsValid:
-				g.line("return true")
-			case modeValidate:
-				g.line("return nil")
-			case modeValidateAll:
-				g.line("return dst")
-			}
-			g.line("}")
-		}
-		if _, ok := methods[name+".DecodeJSON"]; ok {
-			return nil, fmt.Errorf("%s.DecodeJSON already exists", name)
-		}
-		g.emitDecodeJSON(name, models[name])
 	}
 	// A helper can add helpers for other recursive types.
 	// A helper can call a helper that is not in the list yet, so the loop
@@ -218,6 +162,88 @@ func Generate(c Config) ([]byte, error) {
 			return nil, err
 		}
 	}
+	return g.file(pkg.name, c.Runtime)
+}
+
+// emitModel emits the validation methods and the DecodeJSON method of the
+// selected model name. declared holds the methods that the package declares.
+func (g *generator) emitModel(name string, declared map[string]method) error {
+	g.durationJSON = false
+	if _, ok := g.models[name]; !ok {
+		return fmt.Errorf("%s: struct not found in input package", name)
+	}
+	// Go rejects a field and a method with the same name.
+	for _, f := range g.models[name].contextFields {
+		if slices.Contains(generatedMethods, f.name) {
+			return fmt.Errorf("%s.%s: field has the name of a generated method", name, f.name)
+		}
+	}
+	for _, mode := range modes {
+		if _, ok := declared[name+"."+mode.String()]; ok {
+			return fmt.Errorf("%s.%s already exists", name, mode)
+		}
+		if err := g.emitMethod(name, mode); err != nil {
+			return err
+		}
+	}
+	if _, ok := declared[name+".DecodeJSON"]; ok {
+		return fmt.Errorf("%s.DecodeJSON already exists", name)
+	}
+	g.emitDecodeJSON(name, g.models[name])
+	return nil
+}
+
+// emitMethod emits the validation method of mode for the model name.
+func (g *generator) emitMethod(name string, mode mode) error {
+	g.mode = mode
+	g.serial = 0
+	g.line("")
+	switch mode {
+	case modeIsValid:
+		g.line("// IsValid reports whether every rule passes.")
+		g.line("func (v *%s) IsValid() bool {", name)
+	case modeValidate:
+		g.line("// Validate returns the first failed rule, or nil.")
+		g.line("func (v *%s) Validate() error {", name)
+	case modeValidateAll:
+		g.line("// ValidateAll returns every failed rule in validation order, or nil.")
+		g.line("func (v *%s) ValidateAll() []velo.Issue {", name)
+	}
+	g.fail("v == nil", pointerPath{}, "required")
+	body := g.out.Len()
+	if mode == modeValidateAll {
+		g.line("var dst []velo.Issue")
+	}
+	if err := g.walkStruct(name, "v", true, pointerPath{}, nil); err != nil {
+		return err
+	}
+	// A recursive model has a helper with the same checks, so the method
+	// calls it.
+	if h := (helper{mode, name}); slices.Contains(g.helpers, h) {
+		g.out.Truncate(body)
+		g.returnHelper(h)
+	} else {
+		g.returnPassed()
+	}
+	g.line("}")
+	return nil
+}
+
+// returnPassed emits the return statement of a method or helper whose
+// checks all ran.
+func (g *generator) returnPassed() {
+	switch g.mode {
+	case modeIsValid:
+		g.line("return true")
+	case modeValidate:
+		g.line("return nil")
+	case modeValidateAll:
+		g.line("return dst")
+	}
+}
+
+// file returns the formatted source file of the emitted declarations.
+func (g *generator) file(packageName, runtime string) ([]byte, error) {
 	decls := tidyLoops(g.out.Bytes())
 	if g.fastJSON {
 		decls = append(decls, fastJSONSource...)
@@ -234,7 +260,7 @@ func Generate(c Config) ([]byte, error) {
 			fmt.Fprintf(&out, "\t%s %q\n", p.name, p.path)
 		}
 	}
-	fmt.Fprintf(&out, "\n\tvelo %q\n)\n", c.Runtime)
+	fmt.Fprintf(&out, "\n\tvelo %q\n)\n", runtime)
 	out.Write(decls)
 	result, err := format.Source(out.Bytes())
 	if err != nil {

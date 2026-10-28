@@ -180,7 +180,7 @@ linters:
     warn-unused: false
     rules:
       - path: &generated (^|/)velo\.gen\.go$|^internal/(bcp47|ecmaregex|idna)/tables\.go$|^benchmarks/validator/upstream/(cases|models|rejections)\.go$
-        linters: [dupword, funlen, gocognit, gocritic, gocyclo, maintidx, modernize, nestif, unconvert, whitespace]
+        linters: [dupword, funlen, gocognit, gocritic, gocyclo, maintidx, modernize, nestif, nolintlint, unconvert, whitespace]
       # Generated code names each embedded field in a selector, and compares
       # time.Time values with == as go-playground does.
       - path: *generated
@@ -215,8 +215,6 @@ linters:
         linters: [errorlint]
       # Temporary: the code in these paths has functions above the complexity
       # limits. Each refactor pull request removes the rule for its path.
-      - path: ^(cmd|examples|internal/gen)/
-        linters: [funlen, gocognit, gocyclo, maintidx, nestif]
       - path: ^internal/ecmaregex/
         linters: [funlen, gocognit, gocyclo, maintidx, nestif]
       - path: ^internal/ecmaregex/

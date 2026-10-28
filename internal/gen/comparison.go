@@ -68,10 +68,7 @@ func parseBound(k, basic, text string) (numberBound, error) {
 
 func (c *ruleContext) bound(r rule) (string, error) {
 	if c.kind == "time.Time" {
-		if r.value != "" || r.name == "min" || r.name == "max" || r.name == "len" {
-			return "", errors.New("time.Time supports only gt/gte/lt/lte without a bound")
-		}
-		return timeComparison(r.name, c.expr, "time.Now().UTC()"), nil
+		return c.timeBound(r)
 	}
 	if c.kind != "string" && !collectionKind(c.kind) && !integerKind(c.kind) && c.kind != "float64" {
 		return "", fmt.Errorf("%s not supported on %s", r.name, c.kind)
@@ -111,8 +108,18 @@ func (c *ruleContext) bound(r rule) (string, error) {
 	return guard + left + " " + comparisonOperator(r.name) + " " + b.literal, nil
 }
 
+// timeBound compares a time with the current time. A time rule takes no
+// bound.
+func (c *ruleContext) timeBound(r rule) (string, error) {
+	if r.value != "" || r.name == "min" || r.name == "max" || r.name == "len" {
+		return "", errors.New("time.Time supports only gt/gte/lt/lte without a bound")
+	}
+	return timeComparison(r.name, c.expr, "time.Now().UTC()"), nil
+}
+
 func (c *ruleContext) equality(r rule) (string, error) {
-	left, right := c.expr, ""
+	left := c.expr
+	var right string
 	switch c.kind {
 	case "string":
 		right = strconv.Quote(r.value)
