@@ -97,29 +97,16 @@ func legacy(s string) bool {
 
 // strictASCII reports whether the ASCII tag s passes go-playground's strict
 // rule. Letter case does not matter.
+//
+//nolint:gocognit,gocyclo // Calls for the extlang, region, and variant steps made the strict tag check 5% slower in paired benchmarks.
 func strictASCII(s string) bool {
-	if len(s) <= 11 {
-		var b [11]byte
-		for i := range len(s) {
-			b[i] = lowerByte(s[i])
-		}
-		if irregularTag(string(b[:len(s)])) {
-			return true
-		}
+	if len(s) <= 11 && irregularFolded(s) {
+		return true
 	}
 	t := subtagScanner{s: s}
 	t.next()
 	if len(t.tok) == 1 {
-		// The private use tag x-[a-z0-9]{1,8}.
-		if lowerByte(t.tok[0]) != 'x' {
-			return false
-		}
-		t.next()
-		if t.tok == "" {
-			return false
-		}
-		t.next()
-		return t.tok == "" && !t.bad
+		return t.privateUseTag()
 	}
 	if !canonicalLanguage(t.tok) {
 		return false
@@ -156,34 +143,23 @@ func strictASCII(s string) bool {
 		}
 		t.next()
 	}
-	if len(t.tok) == 1 && lowerByte(t.tok[0]) != 'x' {
-		start, end := t.start, len(s)
-		for len(t.tok) == 1 && lowerByte(t.tok[0]) != 'x' {
-			t.next()
-			if len(t.tok) < 2 {
-				return false
-			}
-			for len(t.tok) >= 2 {
-				t.next()
-			}
-		}
-		if t.tok != "" {
-			end = t.start - 1
-		}
-		if t.bad || !parseExtension(s[start:end]) {
-			return false
-		}
+	if len(t.tok) == 1 && lowerByte(t.tok[0]) != 'x' && !t.extensions() {
+		return false
 	}
-	if len(t.tok) == 1 {
-		t.next()
-		if t.tok == "" {
-			return false
-		}
-		for t.tok != "" {
-			t.next()
-		}
+	if len(t.tok) == 1 && !t.privateUse() {
+		return false
 	}
 	return t.tok == "" && !t.bad
+}
+
+// irregularFolded reports whether go-playground's strict pattern accepts s,
+// which has at most 11 bytes, as a grandfathered tag in any letter case.
+func irregularFolded(s string) bool {
+	var b [11]byte
+	for i := range len(s) {
+		b[i] = lowerByte(s[i])
+	}
+	return irregularTag(string(b[:len(s)]))
 }
 
 // parseExtension reports whether golang.org/x/text/language.ParseExtension
@@ -233,6 +209,53 @@ func (t *subtagScanner) next() {
 		return
 	}
 	t.tok = tok
+}
+
+// privateUseTag reads the private use tag x-[a-z0-9]{1,8} from its first
+// subtag, the current one.
+func (t *subtagScanner) privateUseTag() bool {
+	if lowerByte(t.tok[0]) != 'x' {
+		return false
+	}
+	t.next()
+	if t.tok == "" {
+		return false
+	}
+	t.next()
+	return t.tok == "" && !t.bad
+}
+
+// extensions reads the extensions from the current singleton up to the
+// private use singleton x or the end. x/text must accept them as one
+// extension.
+func (t *subtagScanner) extensions() bool {
+	start, end := t.start, len(t.s)
+	for len(t.tok) == 1 && lowerByte(t.tok[0]) != 'x' {
+		t.next()
+		if len(t.tok) < 2 {
+			return false
+		}
+		for len(t.tok) >= 2 {
+			t.next()
+		}
+	}
+	if t.tok != "" {
+		end = t.start - 1
+	}
+	return !t.bad && parseExtension(t.s[start:end])
+}
+
+// privateUse reads the private use singleton x and the one or more subtags
+// after it.
+func (t *subtagScanner) privateUse() bool {
+	t.next()
+	if t.tok == "" {
+		return false
+	}
+	for t.tok != "" {
+		t.next()
+	}
+	return true
 }
 
 // tagParser follows the scanner and parser of
@@ -435,20 +458,27 @@ func (p *tagParser) variants(end int) int {
 		end = p.end
 	}
 	if !sorted {
-		p.resize(start, end, size)
-		at := p.start
-		for order, name := range variantNames[:] {
-			if seen[order/64]&(1<<(order%64)) != 0 {
-				if at > p.start {
-					p.b[at] = '-'
-					at++
-				}
-				at += copy(p.b[at:], name)
-			}
-		}
-		end = p.end
+		end = p.sortVariants(start, end, size, seen)
 	}
 	return end
+}
+
+// sortVariants replaces the variants in b[start:end] with the size bytes of
+// the variants in seen, in x/text order, and returns their end.
+func (p *tagParser) sortVariants(start, end, size int, seen [2]uint64) int {
+	p.resize(start, end, size)
+	at := p.start
+	for order, name := range variantNames[:] {
+		if seen[order/64]&(1<<(order%64)) == 0 {
+			continue
+		}
+		if at > p.start {
+			p.b[at] = '-'
+			at++
+		}
+		at += copy(p.b[at:], name)
+	}
+	return p.end
 }
 
 // extensions reads extensions from the singleton in the current token. x/text

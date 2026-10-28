@@ -213,10 +213,6 @@ linters:
       # messages.
       - path: _test\.go$
         linters: [errorlint]
-      # Temporary: the code in these paths has functions above the complexity
-      # limits. Each refactor pull request removes the rule for its path.
-      - path: ^([^/]+\.go|internal/(bcp47|cmd|idna|imagetype)/.*)$
-        linters: [funlen, gocognit, gocyclo, maintidx, nestif]
 
 issues:
   max-issues-per-linter: 0

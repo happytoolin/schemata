@@ -200,17 +200,22 @@ func CVE(s string) bool {
 	if id[0] != '0' {
 		return len(id) >= 4 && digits(id)
 	}
+	return cveZeroSequence(id[1:])
+}
+
+// cveZeroSequence reports whether s, the CVE sequence after a leading 0, is
+// two ASCII digits and one character that is not 0, in any order.
+func cveZeroSequence(s string) bool {
 	var r [3]rune
-	id = id[1:]
 	for i := range r {
 		var size int
-		if r[i], size = utf8.DecodeRuneInString(id); size == 0 {
+		if r[i], size = utf8.DecodeRuneInString(s); size == 0 {
 			return false
 		}
-		id = id[size:]
+		s = s[size:]
 	}
 	digit := func(r rune) bool { return r >= '0' && r <= '9' }
-	return id == "" && (r[0] != '0' && digit(r[1]) && digit(r[2]) ||
+	return s == "" && (r[0] != '0' && digit(r[1]) && digit(r[2]) ||
 		digit(r[0]) && r[1] != '0' && digit(r[2]) || digit(r[0]) && digit(r[1]) && r[2] != '0')
 }
 
@@ -316,8 +321,7 @@ func URNRFC2141(s string) bool {
 // ("#") can follow it.
 func URNRFC8141(s string) bool {
 	nid, nss, ok := urnParts(s)
-	if !ok || len(nid) < 2 || nid[len(nid)-1] == '-' || nss == "" || nss[0] == '/' || nss[0] == '?' || nss[0] == '#' ||
-		len(nid) > 4 && strings.EqualFold(nid[:4], "urn-") && (letter(nid[4]) || nid[4] == '0') {
+	if !ok || !urn8141NID(nid) || nss == "" || nss[0] == '/' || nss[0] == '?' || nss[0] == '#' {
 		return false
 	}
 	state := int8(0)
@@ -349,6 +353,17 @@ func URNRFC8141(s string) bool {
 		}
 	}
 	return urn8141Final>>state&1 != 0
+}
+
+// urn8141NID reports whether the namespace identifier nid, which urnParts
+// accepts, also passes RFC 8141: it has 2 or more characters, does not end
+// with a hyphen, and does not start with "urn-" in any case followed by a
+// letter or 0.
+func urn8141NID(nid string) bool {
+	if len(nid) < 2 || nid[len(nid)-1] == '-' {
+		return false
+	}
+	return len(nid) <= 4 || !strings.EqualFold(nid[:4], "urn-") || !letter(nid[4]) && nid[4] != '0'
 }
 
 // urn8141 is go-urn's RFC 8141 state machine after the first character of

@@ -19,22 +19,9 @@ const (
 // code points become lower-case. It returns false for an invalid string, a
 // decoded surrogate, or when dst is too small.
 func punycodeDecode[S ~string | ~[]byte](dst []rune, s S) ([]rune, bool) {
-	out := dst[:0]
-	// The basic code points are before the last delimiter. A delimiter at
-	// the start is part of the extended code points.
-	b := len(s) - 1
-	for b >= 0 && s[b] != '-' {
-		b--
-	}
-	rest := s
-	if b > 0 {
-		for i := range b {
-			if s[i] >= utf8.RuneSelf || len(out) == cap(out) {
-				return nil, false
-			}
-			out = append(out, rune(asciiLower(s[i])))
-		}
-		rest = s[b+1:]
+	out, rest, ok := punyDecodeBasic(dst[:0], s)
+	if !ok {
+		return nil, false
 	}
 	n, i, bias := punyInitialN, 0, punyInitialBias
 	for pos := 0; pos < len(rest); {
@@ -62,7 +49,9 @@ func punycodeDecode[S ~string | ~[]byte](dst []rune, s S) ([]rune, bool) {
 		bias = punyAdapt(i-old, count, old == 0)
 		n += i / count
 		i %= count
-		if n > utf8.MaxRune || 0xD800 <= n && n <= 0xDFFF || len(out) == cap(out) {
+		// n is at least punyInitialN, and at most utf8.MaxRune plus
+		// punyMaxDelta, so it fits a rune.
+		if !utf8.ValidRune(rune(n)) || len(out) == cap(out) {
 			return nil, false
 		}
 		out = append(out, 0)
@@ -73,21 +62,39 @@ func punycodeDecode[S ~string | ~[]byte](dst []rune, s S) ([]rune, bool) {
 	return out, true
 }
 
+// punyDecodeBasic appends the basic code points of the Punycode string s to
+// dst in lower case, and returns the extended code points after them. The
+// basic code points are before the last delimiter. A delimiter at the start
+// is part of the extended code points.
+func punyDecodeBasic[S ~string | ~[]byte](dst []rune, s S) (out []rune, rest S, ok bool) {
+	b := len(s) - 1
+	for b >= 0 && s[b] != '-' {
+		b--
+	}
+	if b <= 0 {
+		return dst, s, true
+	}
+	out = dst
+	for i := range b {
+		if s[i] >= utf8.RuneSelf || len(out) == cap(out) {
+			return nil, s, false
+		}
+		out = append(out, rune(asciiLower(s[i])))
+	}
+	return out, s[b+1:], true
+}
+
 // punycodeEncode writes the Punycode form of src to dst, as RFC 3492 section
 // 6.3 describes, with lower-case digits. It returns the length, or false when
 // dst is too small.
+//
+//nolint:gocognit // A helper call for each delta made Encode 5% slower in paired benchmarks.
 func punycodeEncode(dst []byte, src []rune) (int, bool) {
-	out := 0
-	for _, r := range src {
-		if r < utf8.RuneSelf {
-			if out == len(dst) {
-				return 0, false
-			}
-			dst[out] = byte(r)
-			out++
-		}
+	basic, ok := punyEncodeBasic(dst, src)
+	if !ok {
+		return 0, false
 	}
-	basic := out
+	out := basic
 	if basic > 0 {
 		if out == len(dst) {
 			return 0, false
@@ -97,12 +104,7 @@ func punycodeEncode(dst []byte, src []rune) (int, bool) {
 	}
 	n, delta, bias := punyInitialN, 0, punyInitialBias
 	for h := basic; h < len(src); {
-		m := int(utf8.MaxRune) + 1
-		for _, r := range src {
-			if int(r) >= n {
-				m = min(m, int(r))
-			}
-		}
+		m := punyNextCodePoint(src, n)
 		if (m-n)*(h+1) > punyMaxDelta-delta {
 			return 0, false
 		}
@@ -115,6 +117,7 @@ func punycodeEncode(dst []byte, src []rune) (int, bool) {
 			if int(r) != n {
 				continue
 			}
+			// Write delta as a generalized variable-length integer.
 			q := delta
 			for k := punyBase; ; k += punyBase {
 				t := min(max(k-bias, punyTMin), punyTMax)
@@ -141,6 +144,34 @@ func punycodeEncode(dst []byte, src []rune) (int, bool) {
 		n++
 	}
 	return out, true
+}
+
+// punyEncodeBasic copies the basic code points of src to the start of dst
+// and returns their number. It returns false when dst is too small.
+func punyEncodeBasic(dst []byte, src []rune) (int, bool) {
+	out := 0
+	for _, r := range src {
+		if r < utf8.RuneSelf {
+			if out == len(dst) {
+				return 0, false
+			}
+			dst[out] = byte(r)
+			out++
+		}
+	}
+	return out, true
+}
+
+// punyNextCodePoint returns the smallest code point in src that is at least
+// n, or utf8.MaxRune+1 when there is none.
+func punyNextCodePoint(src []rune, n int) int {
+	m := int(utf8.MaxRune) + 1
+	for _, r := range src {
+		if int(r) >= n {
+			m = min(m, int(r))
+		}
+	}
+	return m
 }
 
 // punyAdapt is the bias adaptation function of RFC 3492 section 6.1.

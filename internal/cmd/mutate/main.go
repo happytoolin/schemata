@@ -94,14 +94,21 @@ type mutant struct {
 	text   string
 }
 
+// options holds the go test settings of each test run.
+type options struct {
+	run, skip string
+	timeout   time.Duration
+}
+
 func main() {
 	var runs tests
+	var opts options
 	flag.Var(&runs, "test", "module:pattern to test (repeatable)")
 	files := flag.String("files", "", "only change files whose base name matches")
-	run := flag.String("run", "", "go test -run pattern")
-	skip := flag.String("skip", "", "go test -skip pattern")
+	flag.StringVar(&opts.run, "run", "", "go test -run pattern")
+	flag.StringVar(&opts.skip, "skip", "", "go test -skip pattern")
 	workers := flag.Int("workers", max(1, runtime.NumCPU()/2), "mutants at a time")
-	timeout := flag.Duration("timeout", 2*time.Minute, "time limit of one test run")
+	flag.DurationVar(&opts.timeout, "timeout", 2*time.Minute, "time limit of one test run")
 	out := flag.String("out", "", "JSON lines output file")
 	lived := flag.String("lived", "", "run only the mutants that lived in this -out file")
 	flag.Parse()
@@ -115,26 +122,12 @@ func main() {
 	if err != nil {
 		fatal(err)
 	}
-	if len(runs) == 0 {
-		runs = tests{{dir, "."}}
-	}
-	for i := range runs {
-		if runs[i].dir, err = realPath(runs[i].dir); err != nil {
-			fatal(err)
-		}
-	}
-	var filter *regexp.Regexp
-	if *files != "" {
-		filter = regexp.MustCompile(*files)
-	}
-	mutants, sources, err := find(dir, filter)
-	if err != nil {
+	if runs, err = resolveRuns(runs, dir); err != nil {
 		fatal(err)
 	}
-	if *lived != "" {
-		if mutants, err = onlyLived(mutants, *lived); err != nil {
-			fatal(err)
-		}
+	mutants, sources, err := selectMutants(dir, *files, *lived)
+	if err != nil {
+		fatal(err)
 	}
 	work, err := os.MkdirTemp("", "mutate-")
 	if err != nil {
@@ -143,23 +136,64 @@ func main() {
 	defer os.RemoveAll(work)
 	// A test that fails without a change would kill every mutant.
 	for _, r := range runs {
-		if output, err := goTest(r, "", *run, *skip, *timeout); err != nil {
+		if output, err := goTest(r, "", opts); err != nil {
 			fatal(fmt.Errorf("the tests of %s fail without a change: %w\n%s", filepath.Join(r.dir, r.pattern), err, output))
 		}
 	}
 	fmt.Fprintf(os.Stderr, "%d mutants in %s\n", len(mutants), dir)
+	testAll(mutants, sources, work, runs, opts, *workers)
+	report(mutants, dir, *out)
+}
 
+// resolveRuns returns the test runs without symbolic links in their
+// directories. With no runs, it returns one run of the package in dir.
+func resolveRuns(runs tests, dir string) (tests, error) {
+	if len(runs) == 0 {
+		runs = tests{{dir, "."}}
+	}
+	for i := range runs {
+		var err error
+		if runs[i].dir, err = realPath(runs[i].dir); err != nil {
+			return nil, err
+		}
+	}
+	return runs, nil
+}
+
+// selectMutants returns the mutants of the files in dir whose base name
+// matches the files pattern, and the source of each file. When lived is not
+// empty, it keeps only the mutants that lived in that -out file.
+func selectMutants(dir, files, lived string) ([]mutant, map[string][]byte, error) {
+	var filter *regexp.Regexp
+	if files != "" {
+		filter = regexp.MustCompile(files)
+	}
+	mutants, sources, err := find(dir, filter)
+	if err != nil {
+		return nil, nil, err
+	}
+	if lived != "" {
+		if mutants, err = onlyLived(mutants, lived); err != nil {
+			return nil, nil, err
+		}
+	}
+	return mutants, sources, nil
+}
+
+// testAll tests the mutants with the given number of workers and records
+// the status of each one. It reports each mutant that lives as it finishes.
+func testAll(mutants []mutant, sources map[string][]byte, work string, runs tests, opts options, workers int) {
 	var (
 		wg   sync.WaitGroup
 		mu   sync.Mutex
 		done int
 		next = make(chan int)
 	)
-	for w := range *workers {
+	for w := range workers {
 		wg.Go(func() {
 			for i := range next {
 				m := &mutants[i]
-				m.Status, m.Test = test(m, sources[m.File], filepath.Join(work, strconv.Itoa(w)), runs, *run, *skip, *timeout)
+				m.Status, m.Test = test(m, sources[m.File], filepath.Join(work, strconv.Itoa(w)), runs, opts)
 				mu.Lock()
 				done++
 				if m.Status == "lived" {
@@ -174,7 +208,11 @@ func main() {
 	}
 	close(next)
 	wg.Wait()
+}
 
+// report writes one JSON line for each mutant to the file out, when out is
+// not empty. It then prints the mutants that lived and the counts.
+func report(mutants []mutant, dir, out string) {
 	counts := map[string]int{}
 	var lines bytes.Buffer
 	for _, m := range mutants {
@@ -185,8 +223,8 @@ func main() {
 		}
 		lines.Write(append(b, '\n'))
 	}
-	if *out != "" {
-		if err := os.WriteFile(*out, lines.Bytes(), 0o644); err != nil {
+	if out != "" {
+		if err := os.WriteFile(out, lines.Bytes(), 0o644); err != nil {
 			fatal(err)
 		}
 	}
@@ -226,50 +264,69 @@ func find(dir string, filter *regexp.Regexp) ([]mutant, map[string][]byte, error
 			continue
 		}
 		sources[name] = src
-		add := func(pos token.Pos, length int, text, change string) {
-			p := fset.Position(pos)
-			line := src[p.Offset-p.Column+1:]
-			if i := bytes.IndexByte(line, '\n'); i >= 0 {
-				line = line[:i]
-			}
-			mutants = append(mutants, mutant{File: name, Line: p.Line, Column: p.Column, Change: change,
-				Source: strings.TrimSpace(string(line)), offset: p.Offset, length: length, text: text})
-		}
-		swaps := map[token.Token][]token.Token{
-			token.LSS: {token.LEQ, token.GEQ}, token.LEQ: {token.LSS, token.GTR},
-			token.GTR: {token.GEQ, token.LEQ}, token.GEQ: {token.GTR, token.LSS},
-			token.EQL: {token.NEQ}, token.NEQ: {token.EQL},
-			token.LAND: {token.LOR}, token.LOR: {token.LAND},
-			token.ADD: {token.SUB}, token.SUB: {token.ADD},
-		}
-		ast.Inspect(file, func(n ast.Node) bool {
-			switch n := n.(type) {
-			case *ast.BinaryExpr:
-				for _, to := range swaps[n.Op] {
-					add(n.OpPos, len(n.Op.String()), to.String(), n.Op.String()+" → "+to.String())
-				}
-			case *ast.UnaryExpr:
-				if n.Op == token.NOT {
-					add(n.OpPos, 1, "", "remove !")
-				}
-			case *ast.IncDecStmt:
-				to := map[token.Token]token.Token{token.INC: token.DEC, token.DEC: token.INC}[n.Tok]
-				add(n.TokPos, 2, to.String(), n.Tok.String()+" → "+to.String())
-			case *ast.ReturnStmt:
-				for _, r := range n.Results {
-					if id, ok := r.(*ast.Ident); ok && (id.Name == "true" || id.Name == "false") {
-						to := map[string]string{"true": "false", "false": "true"}[id.Name]
-						add(id.Pos(), len(id.Name), to, "return "+id.Name+" → "+to)
-					}
-				}
-			}
-			return true
-		})
+		mutants = append(mutants, fileMutants(fset, file, name, src)...)
 	}
 	slices.SortFunc(mutants, func(a, b mutant) int {
 		return strings.Compare(fmt.Sprintf("%s:%08d", a.File, a.offset), fmt.Sprintf("%s:%08d", b.File, b.offset))
 	})
 	return mutants, sources, nil
+}
+
+// swaps holds the operators that each binary operator changes to.
+var swaps = map[token.Token][]token.Token{
+	token.LSS: {token.LEQ, token.GEQ}, token.LEQ: {token.LSS, token.GTR},
+	token.GTR: {token.GEQ, token.LEQ}, token.GEQ: {token.GTR, token.LSS},
+	token.EQL: {token.NEQ}, token.NEQ: {token.EQL},
+	token.LAND: {token.LOR}, token.LOR: {token.LAND},
+	token.ADD: {token.SUB}, token.SUB: {token.ADD},
+}
+
+// fileMutants returns the mutants of file, which fset parsed from the file
+// name with the source src.
+func fileMutants(fset *token.FileSet, file *ast.File, name string, src []byte) []mutant {
+	var mutants []mutant
+	add := func(pos token.Pos, length int, text, change string) {
+		p := fset.Position(pos)
+		line := src[p.Offset-p.Column+1:]
+		if i := bytes.IndexByte(line, '\n'); i >= 0 {
+			line = line[:i]
+		}
+		mutants = append(mutants, mutant{File: name, Line: p.Line, Column: p.Column, Change: change,
+			Source: strings.TrimSpace(string(line)), offset: p.Offset, length: length, text: text})
+	}
+	ast.Inspect(file, func(n ast.Node) bool {
+		switch n := n.(type) {
+		case *ast.BinaryExpr:
+			for _, to := range swaps[n.Op] {
+				add(n.OpPos, len(n.Op.String()), to.String(), n.Op.String()+" → "+to.String())
+			}
+		case *ast.UnaryExpr:
+			if n.Op == token.NOT {
+				add(n.OpPos, 1, "", "remove !")
+			}
+		case *ast.IncDecStmt:
+			to := map[token.Token]token.Token{token.INC: token.DEC, token.DEC: token.INC}[n.Tok]
+			add(n.TokPos, 2, to.String(), n.Tok.String()+" → "+to.String())
+		case *ast.ReturnStmt:
+			for _, id := range boolResults(n) {
+				to := map[string]string{"true": "false", "false": "true"}[id.Name]
+				add(id.Pos(), len(id.Name), to, "return "+id.Name+" → "+to)
+			}
+		}
+		return true
+	})
+	return mutants
+}
+
+// boolResults returns the results of n that are the identifier true or false.
+func boolResults(n *ast.ReturnStmt) []*ast.Ident {
+	var ids []*ast.Ident
+	for _, r := range n.Results {
+		if id, ok := r.(*ast.Ident); ok && (id.Name == "true" || id.Name == "false") {
+			ids = append(ids, id)
+		}
+	}
+	return ids
 }
 
 // onlyLived returns the mutants that have the status "lived" in the JSON lines
@@ -298,7 +355,7 @@ func onlyLived(mutants []mutant, name string) ([]mutant, error) {
 
 // test runs the test runs against m and returns its status, and the first
 // failed test of a killed mutant.
-func test(m *mutant, src []byte, work string, runs tests, run, skip string, timeout time.Duration) (status, failed string) {
+func test(m *mutant, src []byte, work string, runs tests, opts options) (status, failed string) {
 	if err := os.MkdirAll(work, 0o755); err != nil {
 		fatal(err)
 	}
@@ -316,7 +373,7 @@ func test(m *mutant, src []byte, work string, runs tests, run, skip string, time
 		fatal(err)
 	}
 	for i, r := range runs {
-		output, err := goTest(r, overlay, run, skip, timeout)
+		output, err := goTest(r, overlay, opts)
 		if err == nil {
 			continue
 		}
@@ -330,18 +387,18 @@ func test(m *mutant, src []byte, work string, runs tests, run, skip string, time
 }
 
 // goTest runs go test for r, with the overlay file when it is not empty.
-func goTest(r testRun, overlay, run, skip string, timeout time.Duration) ([]byte, error) {
-	args := []string{"test", "-count=1", "-failfast", "-timeout=" + timeout.String()}
+func goTest(r testRun, overlay string, opts options) ([]byte, error) {
+	args := []string{"test", "-count=1", "-failfast", "-timeout=" + opts.timeout.String()}
 	if overlay != "" {
 		args = append(args, "-overlay="+overlay)
 	}
-	if run != "" {
-		args = append(args, "-run="+run)
+	if opts.run != "" {
+		args = append(args, "-run="+opts.run)
 	}
-	if skip != "" {
-		args = append(args, "-skip="+skip)
+	if opts.skip != "" {
+		args = append(args, "-skip="+opts.skip)
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), timeout+30*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), opts.timeout+30*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "go", append(args, r.pattern)...)
 	cmd.Dir = r.dir
