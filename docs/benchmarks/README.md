@@ -6,9 +6,9 @@ Velo's benchmarks separate validation of decoded values from complete decode-and
 
 The [speed comparison](speed.md) of 27 October 2026 measures complete requests: strict JSON decoding and validation. The libraries return the same results for each request.
 
-- **JSON Schema:** to accept or reject a request, the five other libraries took 7.7× to 16.3× the time of Velo, as medians of 15 cases. To collect all issues, three other libraries took 6.0× to 14.1× the time of Velo.
-- **Struct validation:** go-playground/validator v10.30.5 took 4.1× the time of Velo with generated `DecodeJSON`, and 2.4× the time of Velo with `encoding/json/v2`. `Batch`, with a body over 1 KiB, had the smallest difference, 1.8×.
-- **Struct rules:** for the median of 176 rules of the [upstream matrix](upstream-matrix.md#rule-matrix), go-playground/validator took 7.6× the time of Velo.
+- **JSON Schema:** to accept or reject a request, the five other libraries took 8.0× to 17.1× the time of Velo, as medians of 15 cases. To collect all issues, three other libraries took 6.3× to 14.6× the time of Velo.
+- **Struct validation:** go-playground/validator v10.30.5 took 5.0× the time of Velo with generated `DecodeJSON`, and 2.4× the time of Velo with `encoding/json/v2`. `Batch` had the smallest difference, 2.8×.
+- **Struct rules:** for the median of 176 rules of the [upstream matrix](upstream-matrix.md#rule-matrix), go-playground/validator took 8.3× the time of Velo.
 
 ![JSON Schema: time per request compared with Velo](../images/json-schema-speed.svg)
 
