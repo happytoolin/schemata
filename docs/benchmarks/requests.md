@@ -2,7 +2,7 @@
 
 The [speed comparison](speed.md) of 26 October 2026 has newer results and adds three JSON Schema libraries.
 
-This report records the standard native JSON decoder path from the earlier run. The later [generated native JSON decoder report](generated-decode.md) measures an explicit `DecodeJSON` API and reaches a 4.29× median peer/Velo time ratio across the 15 native cases. The JSON Schema results below are separate.
+This report records the standard native JSON decoder path from the earlier run. The JSON Schema results below are separate.
 
 ## Summary
 

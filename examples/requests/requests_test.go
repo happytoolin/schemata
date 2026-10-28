@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"math"
 	"os"
-	"reflect"
 	"strings"
 	"sync"
 	"testing"
@@ -100,36 +99,6 @@ func TestNestedAndConfig(t *testing.T) {
 		t.Fatal("config violations missed", issues)
 	}
 	velotest.Modes(t, &c, issues)
-}
-
-// TestFastDecode checks that the generated scanner, not the standard
-// decoder, accepts nested objects, arrays, and null values.
-func TestFastDecode(t *testing.T) {
-	check := func(name string, body []byte, decode func([]byte) (any, bool), want any) {
-		t.Helper()
-		got, ok := decode(body)
-		if !ok {
-			t.Fatalf("%s: scanner rejected %s", name, body)
-		}
-		if err := json.Unmarshal(body, want, json.RejectUnknownMembers(true)); err != nil {
-			t.Fatal(err)
-		}
-		if !reflect.DeepEqual(got, want) {
-			t.Fatalf("%s: scanner %#v, standard %#v", name, got, want)
-		}
-	}
-	signupDecode := func(b []byte) (any, bool) { var v Signup; return &v, veloJSONDecodeSignup(b, &v) }
-	payloadDecode := func(b []byte) (any, bool) { var v Payload; return &v, veloJSONDecodePayload(b, &v) }
-	configDecode := func(b []byte) (any, bool) { var v Config; return &v, veloJSONDecodeConfig(b, &v) }
-	for _, body := range []string{string(signupJSON), `{"tags":[]}`, `{"tags":null}`, `{"tags":["go",null]}`, `{"role":"x","tags":[ "a" , "b" ]}`} {
-		check("Signup", []byte(body), signupDecode, new(Signup))
-	}
-	for _, body := range []string{string(payloadJSON), `{"users":[null,{}],"callback":{}}`, `{"users":[{"address":null}],"callback":null}`, `{"users":[]}`} {
-		check("Payload", []byte(body), payloadDecode, new(Payload))
-	}
-	for _, body := range []string{string(configJSON), `{"ports":[],"servers":[]}`, `{"ports":[null,-1],"servers":[{"weight":null}]}`} {
-		check("Config", []byte(body), configDecode, new(Config))
-	}
 }
 
 func TestJSONBoundary(t *testing.T) {

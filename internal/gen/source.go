@@ -503,7 +503,7 @@ func (r *modelReader) readField(f *ast.Field) error {
 // readJSONField adds a field that JSON decodes. f holds the Go name, the
 // velo tag, the type, and whether the field is embedded.
 func (r *modelReader) readJSONField(f field, tag reflect.StructTag) error {
-	jn, plain, err := jsonName(tag)
+	jn, err := jsonName(tag)
 	if err != nil {
 		return fmt.Errorf("%s.%s: %w", r.name, f.name, err)
 	}
@@ -526,7 +526,7 @@ func (r *modelReader) readJSONField(f field, tag reflect.StructTag) error {
 		return fmt.Errorf("%s: duplicate JSON field name %q", r.name, jn)
 	}
 	r.paths[jn] = true
-	f.jsonName, f.fastJSON = jn, plain
+	f.jsonName = jn
 	r.model.fields = append(r.model.fields, f)
 	return nil
 }
@@ -556,20 +556,19 @@ func fieldTag(f *ast.Field) (reflect.StructTag, error) {
 	return reflect.StructTag(raw), nil
 }
 
-// jsonName returns the name in the json tag of a field. plain reports whether
-// the tag has no options. jsonName rejects the options and names that Velo
-// does not support.
-func jsonName(tag reflect.StructTag) (name string, plain bool, err error) {
+// jsonName returns the name in the json tag of a field. It rejects the
+// options and names that Velo does not support.
+func jsonName(tag reflect.StructTag) (string, error) {
 	parts := strings.Split(tag.Get("json"), ",")
 	for _, option := range parts[1:] {
 		if option == "inline" || option == "unknown" {
-			return "", false, errors.New("JSON inline/unknown fields are not supported")
+			return "", errors.New("JSON inline/unknown fields are not supported")
 		}
 	}
 	if strings.HasPrefix(parts[0], "'") {
-		return "", false, errors.New("quoted JSON field names are not supported")
+		return "", errors.New("quoted JSON field names are not supported")
 	}
-	return parts[0], len(parts) == 1, nil
+	return parts[0], nil
 }
 
 // embeddedName returns the Go field name of an embedded type. Generated code

@@ -111,46 +111,14 @@ func TestRejectUnsupported(t *testing.T) {
 	}
 }
 
-func TestGeneratedDecodeSelection(t *testing.T) {
+func TestGeneratedDecode(t *testing.T) {
 	src := []byte("package sample; type Input struct { Name string `json:\"name\" velo:\"required\"`; Age int `json:\"age\"` }")
 	code, err := generateSource(src, []string{"Input"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(code), "func veloJSONDecodeInput(") || !strings.Contains(string(code), "veloJSON.Unmarshal(body, v") {
-		t.Fatal("missing fast and strict fallback decoders")
-	}
-	withOption := []byte("package sample; type Input struct { Age int `json:\"age,string\" velo:\"min=0\"` }")
-	code, err = generateSource(withOption, []string{"Input"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if strings.Contains(string(code), "func veloJSONDecodeInput(") || !strings.Contains(string(code), "veloJSON.Unmarshal(body, v") {
-		t.Fatal("JSON tag option must use the standard decoder")
-	}
-	// encoding/json/v2 calls these methods, and an embedded field can
-	// promote them.
-	for _, src := range []string{
-		"func (*Input) UnmarshalJSON([]byte) error { return nil }",
-		"func (*Input) UnmarshalJSONFrom(*jsontext.Decoder) error { return nil }",
-		"func (Input) UnmarshalText([]byte) error { return nil }",
-	} {
-		methods := []byte("package sample; type Input struct { Name string `json:\"name\" velo:\"required\"` }; " + src)
-		code, err = generateSource(methods, []string{"Input"})
-		if err != nil {
-			t.Fatal(err)
-		}
-		if strings.Contains(string(code), "func veloJSONDecodeInput(") {
-			t.Fatalf("%s: a JSON method must use the standard decoder", src)
-		}
-	}
-	embedded := []byte("package sample; type Base struct{}; func (*Base) UnmarshalJSON([]byte) error { return nil }; type Input struct { Base `velo:\"-\"`; Name string `json:\"name\" velo:\"required\"` }")
-	code, err = generateSource(embedded, []string{"Input"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if strings.Contains(string(code), "func veloJSONDecodeInput(") {
-		t.Fatal("an embedded field must use the standard decoder")
+	if !strings.Contains(string(code), "veloJSON.Unmarshal(body, &decoded, veloJSON.RejectUnknownMembers(true))") {
+		t.Fatal("DecodeJSON must use encoding/json/v2 and reject unknown members")
 	}
 }
 
