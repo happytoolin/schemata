@@ -135,40 +135,7 @@ func TestECMAPropertySetsNode(t *testing.T) {
 	if err != nil {
 		t.Skip("node is not on PATH")
 	}
-	var names []string
-	for _, name := range binaryNames {
-		if binaryProperty(name) != name {
-			t.Errorf("binaryProperty(%q) = %q", name, binaryProperty(name))
-		}
-		names = append(names, name)
-	}
-	names = append(names, "LC")
-	for name := range unicode.Categories {
-		names = append(names, "gc="+name)
-	}
-	scripts := []string{"Unknown"}
-	for name := range unicode.Scripts {
-		scripts = append(scripts, name)
-	}
-	slices.Sort(names)
-	slices.Sort(scripts)
-	type job struct {
-		pattern, complement string
-		fold                bool
-	}
-	var jobs []job
-	// Under i, [^A] matches the code points that do not fold to a code point
-	// of A, which is the complement of A under i.
-	for _, name := range names {
-		p, n := `\p{`+name+`}`, `\P{`+name+`}`
-		jobs = append(jobs, job{p, n, false}, job{n, p, false}, job{p, `[^` + p + `]`, true}, job{n, `[^` + n + `]`, true})
-	}
-	for _, name := range scripts {
-		sc, scx := `\p{sc=`+name+`}`, `\p{scx=`+name+`}`
-		jobs = append(jobs,
-			job{sc, `[\P{sc=` + name + `}]`, false}, job{sc, `[^` + sc + `]`, true},
-			job{scx, `[^` + scx + `]`, false}, job{`\P{scx=` + name + `}`, `[^\P{scx=` + name + `}]`, true})
-	}
+	jobs := propertySetJobs(t)
 	// The translations and the Node runs share the work among the CPUs.
 	workers := runtime.GOMAXPROCS(0)
 	cases := make([]setCase, len(jobs))
@@ -210,6 +177,49 @@ func TestECMAPropertySetsNode(t *testing.T) {
 		}
 	}
 	t.Logf("%d property sets", len(cases))
+}
+
+// setJob holds the arguments of newSetCase.
+type setJob struct {
+	pattern, complement string
+	fold                bool
+}
+
+// propertySetJobs returns the jobs of TestECMAPropertySetsNode: each property
+// escape, alone, negated, and in a modifier group with i.
+func propertySetJobs(t *testing.T) []setJob {
+	t.Helper()
+	var names []string
+	for _, name := range binaryNames {
+		if binaryProperty(name) != name {
+			t.Errorf("binaryProperty(%q) = %q", name, binaryProperty(name))
+		}
+		names = append(names, name)
+	}
+	names = append(names, "LC")
+	for name := range unicode.Categories {
+		names = append(names, "gc="+name)
+	}
+	scripts := []string{"Unknown"}
+	for name := range unicode.Scripts {
+		scripts = append(scripts, name)
+	}
+	slices.Sort(names)
+	slices.Sort(scripts)
+	var jobs []setJob
+	// Under i, [^A] matches the code points that do not fold to a code point
+	// of A, which is the complement of A under i.
+	for _, name := range names {
+		p, n := `\p{`+name+`}`, `\P{`+name+`}`
+		jobs = append(jobs, setJob{p, n, false}, setJob{n, p, false}, setJob{p, `[^` + p + `]`, true}, setJob{n, `[^` + n + `]`, true})
+	}
+	for _, name := range scripts {
+		sc, scx := `\p{sc=`+name+`}`, `\p{scx=`+name+`}`
+		jobs = append(jobs,
+			setJob{sc, `[\P{sc=` + name + `}]`, false}, setJob{sc, `[^` + sc + `]`, true},
+			setJob{scx, `[^` + scx + `]`, false}, setJob{`\P{scx=` + name + `}`, `[^\P{scx=` + name + `}]`, true})
+	}
+	return jobs
 }
 
 // nodeSetResults returns, for each case, the first code point that the

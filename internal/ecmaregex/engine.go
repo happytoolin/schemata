@@ -368,19 +368,24 @@ func (b *builder) compile() (*program, error) {
 	return p, nil
 }
 
+// emitTask is a node that emit must append, or an action that runs after the
+// code of the tasks above it on the stack.
+type emitTask struct {
+	node int
+	back bool
+	post func()
+}
+
+// add appends an instruction and returns its index.
+func (p *program) add(in inst) int {
+	p.insts = append(p.insts, in)
+	return len(p.insts) - 1
+}
+
 // emit appends the code of node root. It keeps an explicit stack, so the work
 // is linear for any nesting depth.
 func (b *builder) emit(p *program, root int) {
-	type task struct {
-		node int
-		back bool
-		post func() // Runs after the code of the tasks above it.
-	}
-	stack := []task{{node: root}}
-	add := func(in inst) int {
-		p.insts = append(p.insts, in)
-		return len(p.insts) - 1
-	}
+	stack := []emitTask{{node: root}}
 	for len(stack) > 0 {
 		t := stack[len(stack)-1]
 		stack = stack[:len(stack)-1]
@@ -391,81 +396,90 @@ func (b *builder) emit(p *program, root int) {
 		n := b.nodes[t.node]
 		switch n.kind {
 		case nodeChar:
-			add(inst{op: opChar, back: t.back, a: n.index})
+			p.add(inst{op: opChar, back: t.back, a: n.index})
 		case nodeAssert:
-			add(inst{op: opAssert, a: int(n.op), flags: n.flags})
+			p.add(inst{op: opAssert, a: int(n.op), flags: n.flags})
 		case nodeBackref:
-			add(inst{op: opBackref, back: t.back, flags: n.flags, a: n.index})
+			p.add(inst{op: opBackref, back: t.back, flags: n.flags, a: n.index})
 		case nodeConcat:
-			// The last task pushed runs first. A lookbehind matches its terms
-			// right to left.
-			for i := range n.children {
-				child := n.children[len(n.children)-1-i]
-				if t.back {
-					child = n.children[i]
-				}
-				stack = append(stack, task{node: child, back: t.back})
-			}
+			stack = pushConcat(stack, n.children, t.back)
 		case nodeAlt:
-			// split L1; first; jump end; L1: split L2; second; jump end; ...;
-			// last; end:
-			last := len(n.children) - 1
-			var jumps []int
-			stack = append(stack, task{post: func() {
-				for _, j := range jumps {
-					p.insts[j].a = len(p.insts)
-				}
-			}})
-			for i := last; i >= 0; i-- {
-				if i == last {
-					stack = append(stack, task{node: n.children[i], back: t.back})
-					continue
-				}
-				split := new(int)
-				stack = append(stack,
-					task{post: func() {
-						jumps = append(jumps, add(inst{op: opJump}))
-						p.insts[*split].a = len(p.insts)
-					}},
-					task{node: n.children[i], back: t.back},
-					task{post: func() { *split = add(inst{op: opSplit}) }})
-			}
+			stack = p.pushAlt(stack, n.children, t.back)
 		case nodeGroup:
-			stack = append(stack, task{node: n.children[0], back: t.back})
+			stack = append(stack, emitTask{node: n.children[0], back: t.back})
 		case nodeCapture:
-			add(inst{op: opOpen, a: n.index})
+			p.add(inst{op: opOpen, a: n.index})
 			stack = append(stack,
-				task{post: func() { add(inst{op: opClose, a: n.index}) }},
-				task{node: n.children[0], back: t.back})
+				emitTask{post: func() { p.add(inst{op: opClose, a: n.index}) }},
+				emitTask{node: n.children[0], back: t.back})
 		case nodeLook:
-			look := add(inst{op: opLook, negate: n.negate})
+			look := p.add(inst{op: opLook, negate: n.negate})
 			stack = append(stack,
-				task{post: func() {
-					add(inst{op: opLookEnd})
+				emitTask{post: func() {
+					p.add(inst{op: opLookEnd})
 					p.insts[look].a = len(p.insts)
 				}},
-				task{node: n.children[0], back: n.behind})
+				emitTask{node: n.children[0], back: n.behind})
 		case nodeRepeat:
 			child := b.nodes[n.children[0]]
 			switch {
 			case n.max == 0:
 			case child.kind == nodeChar:
-				add(inst{op: opLoop, back: t.back, greedy: n.greedy, a: child.index, min: n.min, max: n.max})
+				p.add(inst{op: opLoop, back: t.back, greedy: n.greedy, a: child.index, min: n.min, max: n.max})
 			default:
 				reg := p.mem
 				p.mem += 2
-				add(inst{op: opRepeatInit, a: reg})
-				loop := add(inst{op: opRepeat, a: reg, greedy: n.greedy, min: n.min, max: n.max})
-				add(inst{op: opIteration, a: reg, min: n.capLo, max: n.capHi})
+				p.add(inst{op: opRepeatInit, a: reg})
+				loop := p.add(inst{op: opRepeat, a: reg, greedy: n.greedy, min: n.min, max: n.max})
+				p.add(inst{op: opIteration, a: reg, min: n.capLo, max: n.capHi})
 				stack = append(stack,
-					task{post: func() {
-						add(inst{op: opRepeatEnd, a: reg, b: loop, min: n.min})
+					emitTask{post: func() {
+						p.add(inst{op: opRepeatEnd, a: reg, b: loop, min: n.min})
 						p.insts[loop].b = len(p.insts)
 					}},
-					task{node: n.children[0], back: t.back})
+					emitTask{node: n.children[0], back: t.back})
 			}
 		}
 	}
+}
+
+// pushConcat pushes the terms of a concatenation. The last task pushed runs
+// first. A lookbehind matches its terms right to left.
+func pushConcat(stack []emitTask, terms []int, back bool) []emitTask {
+	for i := range terms {
+		child := terms[len(terms)-1-i]
+		if back {
+			child = terms[i]
+		}
+		stack = append(stack, emitTask{node: child, back: back})
+	}
+	return stack
+}
+
+// pushAlt pushes the alternatives of a disjunction, for this code:
+//
+//	split L1; first; jump end; L1: split L2; second; jump end; ...; last; end:
+func (p *program) pushAlt(stack []emitTask, alts []int, back bool) []emitTask {
+	last := len(alts) - 1
+	var jumps []int
+	stack = append(stack,
+		emitTask{post: func() {
+			for _, j := range jumps {
+				p.insts[j].a = len(p.insts)
+			}
+		}},
+		emitTask{node: alts[last], back: back})
+	for i := last - 1; i >= 0; i-- {
+		split := new(int)
+		stack = append(stack,
+			emitTask{post: func() {
+				jumps = append(jumps, p.add(inst{op: opJump}))
+				p.insts[*split].a = len(p.insts)
+			}},
+			emitTask{node: alts[i], back: back},
+			emitTask{post: func() { *split = p.add(inst{op: opSplit}) }})
+	}
+	return stack
 }
 
 // anchored reports whether each alternative of root starts with ^ without
@@ -610,6 +624,8 @@ func next(s string, pos int, back bool) (r rune, size int) {
 }
 
 // run tries a match that starts at pos.
+//
+//nolint:funlen,gocognit,gocyclo,maintidx,revive // A split of this dispatch loop made matching up to 17% slower in paired benchmarks.
 func (p *program) run(m *machine, s string, pos int) (matched, limited bool) {
 	pc := 0
 	for {

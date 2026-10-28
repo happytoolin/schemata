@@ -5,6 +5,7 @@ import (
 	"bytes"
 	json "encoding/json/v2"
 	"errors"
+	"fmt"
 	"math/rand/v2"
 	"os"
 	"os/exec"
@@ -68,6 +69,20 @@ var matchDifferences = map[[2]string]bool{
 	{`(?i:\p{L}é)|\p{L}\Sé`, "\U0001F600sÉ"}: true,
 }
 
+// readRegexCorpus reads testdata/ecma-regex-corpus.json.
+func readRegexCorpus(tb testing.TB) regexCorpus {
+	tb.Helper()
+	raw, err := os.ReadFile("testdata/ecma-regex-corpus.json")
+	if err != nil {
+		tb.Fatal(err)
+	}
+	var corpus regexCorpus
+	if err := json.Unmarshal(raw, &corpus, json.MatchCaseInsensitiveNames(true)); err != nil {
+		tb.Fatal(err)
+	}
+	return corpus
+}
+
 // checkECMASyntax compares the parser with the expected validity of pattern.
 // Compile must compile each valid pattern, and report a syntax error for
 // each invalid one.
@@ -89,14 +104,7 @@ func checkECMASyntax(t *testing.T, pattern string, valid bool) {
 // TestECMARegexCorpus checks each pattern of the corpus against the result of
 // new RegExp(pattern, "u") in Node.
 func TestECMARegexCorpus(t *testing.T) {
-	raw, err := os.ReadFile("testdata/ecma-regex-corpus.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var corpus regexCorpus
-	if err := json.Unmarshal(raw, &corpus, json.MatchCaseInsensitiveNames(true)); err != nil {
-		t.Fatal(err)
-	}
+	corpus := readRegexCorpus(t)
 	if !strings.HasPrefix(unicodeVersion, corpus.Versions.Unicode+".") {
 		t.Errorf("corpus Unicode %s; property tables %s", corpus.Versions.Unicode, unicodeVersion)
 	}
@@ -301,20 +309,27 @@ console.log(JSON.stringify(ranges("$\\u200c\\u200d\\p{ID_Continue}")));
 		checkECMASyntax(t, pattern, lines[0][i] == '1')
 	}
 	for i, isPart := range []bool{false, true} {
-		var ranges [][2]rune
-		if err := json.Unmarshal([]byte(lines[1+i]), &ranges); err != nil {
-			t.Fatal(err)
-		}
-		next := rune(0)
-		for _, rg := range append(ranges, [2]rune{utf8.MaxRune + 1, utf8.MaxRune + 1}) {
-			for c := next; c <= min(rg[1], utf8.MaxRune); c++ {
-				inside := c >= rg[0]
-				if utf8.ValidRune(c) && (isPart && idPart(c) || !isPart && idStart(c)) != inside {
-					t.Errorf("group name code point %U (continue %v): Node %v", c, isPart, inside)
-				}
+		checkNameRanges(t, lines[1+i], isPart)
+	}
+}
+
+// checkNameRanges compares idStart, or idPart when isPart is true, with the
+// code point ranges that Node prints as JSON.
+func checkNameRanges(t *testing.T, line string, isPart bool) {
+	t.Helper()
+	var ranges [][2]rune
+	if err := json.Unmarshal([]byte(line), &ranges); err != nil {
+		t.Fatal(err)
+	}
+	next := rune(0)
+	for _, rg := range append(ranges, [2]rune{utf8.MaxRune + 1, utf8.MaxRune + 1}) {
+		for c := next; c <= min(rg[1], utf8.MaxRune); c++ {
+			inside := c >= rg[0]
+			if utf8.ValidRune(c) && (isPart && idPart(c) || !isPart && idStart(c)) != inside {
+				t.Errorf("group name code point %U (continue %v): Node %v", c, isPart, inside)
 			}
-			next = rg[1] + 1
 		}
+		next = rg[1] + 1
 	}
 }
 
@@ -370,58 +385,10 @@ func TestECMAMatchNode(t *testing.T) {
 	if err != nil {
 		t.Skip("node is not on PATH")
 	}
-	alphabet := []string{
-		"a", "b", "A", "B", "é", "É", "k", "K", "\u212a", "s", "S", "\u017f", "0", "1", "_", "-", " ", "\n", "\r",
-		"\u2028", "😀", "Ω", "ω", "σ", "ς",
-	}
-	type pair struct{ Pattern, Flags, Input string }
-	r := rand.New(rand.NewPCG(5, 6))
-	var pairs []pair
-	for range 5000 {
-		pattern, flags := randomMatchPattern(r, 2), "uy"
-		if r.IntN(2) == 0 {
-			flags = "iuy"
-		}
-		for range 6 {
-			var b strings.Builder
-			for range r.IntN(7) {
-				b.WriteString(alphabet[r.IntN(len(alphabet))])
-			}
-			pairs = append(pairs, pair{pattern, flags, b.String()})
-		}
-	}
-	input, err := json.Marshal(pairs)
+	pairs := randomMatchPairs()
+	results, err := nodeMatchResults(node, pairs)
 	if err != nil {
 		t.Fatal(err)
-	}
-	// For each pair, Node prints 1 for a match, 0 for no match, and - for an
-	// invalid pattern. RegExp.prototype.test tries each code point index in
-	// turn. V8 also tries the index between the two halves of a surrogate
-	// pair, so the script uses the sticky flag at each code point index.
-	const script = `
-const pairs = JSON.parse(require("fs").readFileSync(0, "utf8"));
-const out = [];
-for (const { Pattern, Flags, Input: s } of pairs) {
-  let re;
-  try { re = new RegExp(Pattern, Flags); } catch { out.push("-"); continue; }
-  let match = false;
-  for (let i = 0; !match && i <= s.length; i += s.codePointAt(i) > 0xffff ? 2 : 1) {
-    re.lastIndex = i;
-    match = re.test(s);
-  }
-  out.push(match ? "1" : "0");
-}
-console.log(out.join(""));
-`
-	cmd := exec.Command(node, "-e", script)
-	cmd.Stdin = bytes.NewReader(input)
-	out, err := cmd.Output()
-	if err != nil {
-		t.Fatal(err)
-	}
-	results := strings.TrimSpace(string(out))
-	if len(results) != len(pairs) {
-		t.Fatalf("node returned %d results for %d pairs", len(results), len(pairs))
 	}
 	checked, skipped := 0, 0
 	var re Pattern
@@ -455,18 +422,77 @@ console.log(out.join(""));
 	t.Logf("%d pairs checked; %d pairs with a pattern that only V8 accepts", checked, skipped)
 }
 
+// matchPair is a pattern, the flags for Node, and an input.
+type matchPair struct{ Pattern, Flags, Input string }
+
+// randomMatchPairs returns 6 random inputs for each of 5000 random patterns.
+// Half of the patterns have the i flag.
+func randomMatchPairs() []matchPair {
+	alphabet := []string{
+		"a", "b", "A", "B", "é", "É", "k", "K", "\u212a", "s", "S", "\u017f", "0", "1", "_", "-", " ", "\n", "\r",
+		"\u2028", "😀", "Ω", "ω", "σ", "ς",
+	}
+	r := rand.New(rand.NewPCG(5, 6))
+	var pairs []matchPair
+	for range 5000 {
+		pattern, flags := randomMatchPattern(r, 2), "uy"
+		if r.IntN(2) == 0 {
+			flags = "iuy"
+		}
+		for range 6 {
+			var b strings.Builder
+			for range r.IntN(7) {
+				b.WriteString(alphabet[r.IntN(len(alphabet))])
+			}
+			pairs = append(pairs, matchPair{pattern, flags, b.String()})
+		}
+	}
+	return pairs
+}
+
+// nodeMatchResults runs the pairs in Node, and returns one result byte for
+// each pair.
+func nodeMatchResults(node string, pairs []matchPair) (string, error) {
+	input, err := json.Marshal(pairs)
+	if err != nil {
+		return "", err
+	}
+	// For each pair, Node prints 1 for a match, 0 for no match, and - for an
+	// invalid pattern. RegExp.prototype.test tries each code point index in
+	// turn. V8 also tries the index between the two halves of a surrogate
+	// pair, so the script uses the sticky flag at each code point index.
+	const script = `
+const pairs = JSON.parse(require("fs").readFileSync(0, "utf8"));
+const out = [];
+for (const { Pattern, Flags, Input: s } of pairs) {
+  let re;
+  try { re = new RegExp(Pattern, Flags); } catch { out.push("-"); continue; }
+  let match = false;
+  for (let i = 0; !match && i <= s.length; i += s.codePointAt(i) > 0xffff ? 2 : 1) {
+    re.lastIndex = i;
+    match = re.test(s);
+  }
+  out.push(match ? "1" : "0");
+}
+console.log(out.join(""));
+`
+	cmd := exec.Command(node, "-e", script)
+	cmd.Stdin = bytes.NewReader(input)
+	out, err := cmd.Output()
+	if err != nil {
+		return "", err
+	}
+	results := strings.TrimSpace(string(out))
+	if len(results) != len(pairs) {
+		return "", fmt.Errorf("node returned %d results for %d pairs", len(results), len(pairs))
+	}
+	return results, nil
+}
+
 // FuzzECMARegex checks that the parser does not panic, and that Compile
 // compiles each pattern that the syntax check accepts.
 func FuzzECMARegex(f *testing.F) {
-	raw, err := os.ReadFile("testdata/ecma-regex-corpus.json")
-	if err != nil {
-		f.Fatal(err)
-	}
-	var corpus regexCorpus
-	if err := json.Unmarshal(raw, &corpus, json.MatchCaseInsensitiveNames(true)); err != nil {
-		f.Fatal(err)
-	}
-	for _, e := range corpus.Patterns {
+	for _, e := range readRegexCorpus(f).Patterns {
 		f.Add(e.Pattern)
 	}
 	f.Fuzz(func(t *testing.T, pattern string) {

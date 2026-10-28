@@ -1,9 +1,7 @@
 package ecmaregex
 
 import (
-	"encoding/json/v2"
 	"math"
-	"os"
 	"reflect"
 	"strconv"
 	"strings"
@@ -122,47 +120,42 @@ func TestECMAEngineAllocations(t *testing.T) {
 // with a larger step limit. For a pattern that RE2 runs, the program must
 // agree with RE2 on a valid string.
 func FuzzECMAEngine(f *testing.F) {
-	raw, err := os.ReadFile("testdata/ecma-regex-corpus.json")
-	if err != nil {
-		f.Fatal(err)
-	}
-	var corpus regexCorpus
-	if err := json.Unmarshal(raw, &corpus, json.MatchCaseInsensitiveNames(true)); err != nil {
-		f.Fatal(err)
-	}
-	for _, e := range corpus.Matches {
+	for _, e := range readRegexCorpus(f).Matches {
 		if len(e.Pattern)+len(e.Input) < 1000 {
 			f.Add(e.Pattern, e.Input)
 		}
 	}
-	f.Fuzz(func(t *testing.T, pattern, input string) {
-		prog, err := compileECMAProgram(pattern)
-		if valid := Valid(pattern); valid != (err == nil) {
-			t.Fatalf("pattern %q: Valid %v; compileECMAProgram %v", pattern, valid, err)
+	f.Fuzz(checkECMAEngine)
+}
+
+// checkECMAEngine is the fuzz function of FuzzECMAEngine.
+func checkECMAEngine(t *testing.T, pattern, input string) {
+	prog, err := compileECMAProgram(pattern)
+	if valid := Valid(pattern); valid != (err == nil) {
+		t.Fatalf("pattern %q: Valid %v; compileECMAProgram %v", pattern, valid, err)
+	}
+	if err != nil {
+		return
+	}
+	const limit = 20000
+	matched, limited := prog.match(input, limit)
+	if again, againLimited := prog.match(input, limit); again != matched || againLimited != limited {
+		t.Fatalf("pattern %q, input %q: %v, limited %v; then %v, limited %v", pattern, input, matched, limited, again, againLimited)
+	}
+	if limited {
+		if _, limited := prog.match(input, limit/2); !limited {
+			t.Fatalf("pattern %q, input %q: a smaller limit does not stop the match", pattern, input)
 		}
-		if err != nil {
-			return
-		}
-		const limit = 20000
-		matched, limited := prog.match(input, limit)
-		if again, againLimited := prog.match(input, limit); again != matched || againLimited != limited {
-			t.Fatalf("pattern %q, input %q: %v, limited %v; then %v, limited %v", pattern, input, matched, limited, again, againLimited)
-		}
-		if limited {
-			if _, limited := prog.match(input, limit/2); !limited {
-				t.Fatalf("pattern %q, input %q: a smaller limit does not stop the match", pattern, input)
-			}
-			return
-		}
-		if again, limited := prog.match(input, 2*limit); again != matched || limited {
-			t.Fatalf("pattern %q, input %q: %v; with a larger limit %v, limited %v", pattern, input, matched, again, limited)
-		}
-		re, err := Compile(pattern)
-		if err != nil {
-			t.Fatalf("pattern %q: %v", pattern, err)
-		}
-		if re.re != nil && utf8.ValidString(input) && re.re.MatchString(input) != matched {
-			t.Fatalf("pattern %q, input %q: program %v; RE2 %v", pattern, input, matched, !matched)
-		}
-	})
+		return
+	}
+	if again, limited := prog.match(input, 2*limit); again != matched || limited {
+		t.Fatalf("pattern %q, input %q: %v; with a larger limit %v, limited %v", pattern, input, matched, again, limited)
+	}
+	re, err := Compile(pattern)
+	if err != nil {
+		t.Fatalf("pattern %q: %v", pattern, err)
+	}
+	if re.re != nil && utf8.ValidString(input) && re.re.MatchString(input) != matched {
+		t.Fatalf("pattern %q, input %q: program %v; RE2 %v", pattern, input, matched, !matched)
+	}
 }
