@@ -6,6 +6,7 @@ package idna
 import (
 	"slices"
 	"strings"
+	"unicode/utf8"
 )
 
 const (
@@ -95,10 +96,16 @@ func IDNHostname(s string) bool {
 
 // mappedLabel checks a label after the UTS 46 mapping and adds it to d.
 func (d *domain) mappedLabel(mapped []rune) bool {
-	var scratch, nfc [labelBuffer]rune
-	var classes [labelBuffer]uint8
-	u, ok := toNFC(nfc[:0], scratch[:0], classes[:], mapped)
-	if !ok || len(u) == 0 {
+	u := mapped
+	if !belowCombining(mapped) {
+		var scratch, nfc [labelBuffer]rune
+		var classes [labelBuffer]uint8
+		var ok bool
+		if u, ok = toNFC(nfc[:0], scratch[:0], classes[:], mapped); !ok {
+			return false
+		}
+	}
+	if len(u) == 0 {
 		return false
 	}
 	if slices.ContainsFunc(u, func(r rune) bool { return r >= 0x80 }) {
@@ -131,7 +138,20 @@ func (d *domain) mappedLabel(mapped []rune) bool {
 // mapRune appends the nontransitional UTS 46 mapping of r to dst. It returns
 // false when dst is full.
 func mapRune(dst []rune, r rune) ([]rune, bool) {
-	i := rangeIndex(mappings, 6, r) * 6
+	if r >= utf8.RuneSelf {
+		return mapTable(dst, r)
+	}
+	// The mapping keeps each ASCII code point and lowers the letters, so
+	// ASCII needs no table search. TestIDNAMapASCII checks this.
+	if len(dst) == cap(dst) {
+		return dst, false
+	}
+	return append(dst, rune(asciiLower(byte(r)))), true
+}
+
+// mapTable is mapRune with a search of the mappings table.
+func mapTable(dst []rune, r rune) ([]rune, bool) {
+	i := rangeIndex(mappings, mappingsBlocks, 6, r) * 6
 	v := codePoint(mappings, i+3)
 	switch v >> 21 {
 	case mapIgnore:
@@ -322,10 +342,25 @@ func bidiRule(props []uint16) (ok, rtl bool) {
 // isNFC reports whether the U-label u, with only valid code points, is
 // in NFC.
 func isNFC(u []rune) bool {
+	if belowCombining(u) {
+		return true
+	}
 	var decomposed, composed [maxDecomposition * uLabelRunes]rune
 	var classes [len(decomposed)]uint8
 	nfc, ok := toNFC(composed[:0], decomposed[:0], classes[:], u)
 	return ok && slices.Equal(nfc, u)
+}
+
+// combiningStart is U+0300, the first combining mark. Each code point below
+// it that the UTS 46 mapping keeps is a starter that NFC keeps, and no two of
+// them compose. So a sequence of them is in NFC, and toNFC can skip it.
+// TestIDNANFCBelowCombining checks this.
+const combiningStart = 0x300
+
+// belowCombining reports whether each code point of u is below
+// combiningStart.
+func belowCombining(u []rune) bool {
+	return !slices.ContainsFunc(u, func(r rune) bool { return r >= combiningStart })
 }
 
 // toNFC appends the NFC form of src to dst, as UAX #15 describes. scratch
@@ -391,7 +426,7 @@ func decompose(dst []rune, r rune) ([]rune, bool) {
 	if s := r - hangulS; 0 <= s && s < hangulSCount {
 		return decomposeHangul(dst, s)
 	}
-	i := rangeIndex(compositions, 9, r) * 9
+	i := rangeIndex(compositions, compositionsBlocks, 9, r) * 9
 	if codePoint(compositions, i) == r {
 		dst, ok := decompose(dst, codePoint(compositions, i+3))
 		if !ok {
@@ -462,7 +497,7 @@ func compositionIndex(k int) int {
 
 // propertiesOf returns the properties value of r.
 func propertiesOf(r rune) uint16 {
-	i := rangeIndex(properties, 5, r) * 5
+	i := rangeIndex(properties, propertiesBlocks, 5, r) * 5
 	return uint16(properties[i+3])<<8 | uint16(properties[i+4])
 }
 
@@ -473,14 +508,18 @@ func script(p uint16) uint16    { return p >> scriptShift & scriptMask }
 // combiningClass returns the canonical combining class of r, a code point
 // that the UTS 46 mapping keeps.
 func combiningClass(r rune) uint8 {
-	return combiningClasses[rangeIndex(combiningClasses, 4, r)*4+3]
+	return combiningClasses[rangeIndex(combiningClasses, combiningClassesBlocks, 4, r)*4+3]
 }
 
 // rangeIndex returns the index of the last entry of table whose code point is
 // at most r, or 0. Each entry has size bytes and starts with a 3-byte
-// big-endian code point, in increasing order.
-func rangeIndex(table string, size int, r rune) int {
-	lo, hi := 0, len(table)/size
+// big-endian code point, in increasing order. blocks is the block index of
+// table, so the search covers only the entries of the block of r.
+func rangeIndex(table, blocks string, size int, r rune) int {
+	lo, hi := blockEntry(blocks, blockCount), len(table)/size
+	if b := int(uint(r) >> blockShift); b < blockCount {
+		lo, hi = blockEntry(blocks, b), blockEntry(blocks, b+1)+1
+	}
 	for hi-lo > 1 {
 		mid := int(uint(lo+hi) >> 1)
 		if codePoint(table, mid*size) <= r {
@@ -490,6 +529,11 @@ func rangeIndex(table string, size int, r rune) int {
 		}
 	}
 	return lo
+}
+
+// blockEntry returns entry b of the block index blocks.
+func blockEntry(blocks string, b int) int {
+	return int(blocks[2*b])<<8 | int(blocks[2*b+1])
 }
 
 func codePoint(table string, i int) rune {

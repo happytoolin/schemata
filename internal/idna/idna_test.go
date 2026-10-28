@@ -1,6 +1,7 @@
 package idna
 
 import (
+	"slices"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -257,6 +258,71 @@ func TestIDNAMap(t *testing.T) {
 		if n := len([]rune(tc.want)); n > 0 {
 			if _, ok := mapRune(buf[:0:n-1], in); ok {
 				t.Errorf("map %+q into %d code points: ok", tc.r, n-1)
+			}
+		}
+	}
+}
+
+// TestRangeIndexBlocks checks that the block index of each range table gives
+// the same entry as a search of the whole table, for each code point.
+func TestRangeIndexBlocks(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		table, blocks string
+		size          int
+	}{
+		{"properties", properties, propertiesBlocks, 5},
+		{"combiningClasses", combiningClasses, combiningClassesBlocks, 4},
+		{"compositions", compositions, compositionsBlocks, 9},
+		{"mappings", mappings, mappingsBlocks, 6},
+	} {
+		for r := range rune(utf8.MaxRune + 1) {
+			lo, hi := 0, len(tc.table)/tc.size
+			for hi-lo > 1 {
+				if mid := (lo + hi) / 2; codePoint(tc.table, mid*tc.size) <= r {
+					lo = mid
+				} else {
+					hi = mid
+				}
+			}
+			if got := rangeIndex(tc.table, tc.blocks, tc.size, r); got != lo {
+				t.Fatalf("%s %#x: entry %d; want %d", tc.name, r, got, lo)
+			}
+		}
+	}
+}
+
+// TestIDNAMapASCII checks that mapRune maps ASCII as the mappings table does.
+func TestIDNAMapASCII(t *testing.T) {
+	for r := range rune(utf8.RuneSelf) {
+		var a, b [4]rune
+		got, gotOK := mapRune(a[:0], r)
+		want, wantOK := mapTable(b[:0], r)
+		if gotOK != wantOK || !slices.Equal(got, want) {
+			t.Errorf("map %#x: %+q, %v; want %+q, %v", r, string(got), gotOK, string(want), wantOK)
+		}
+	}
+}
+
+// TestIDNANFCBelowCombining checks that each pair of code points below
+// combiningStart that the mapping keeps is in NFC, so belowCombining may skip
+// toNFC.
+func TestIDNANFCBelowCombining(t *testing.T) {
+	var kept []rune
+	for r := range rune(combiningStart) {
+		var buf [4]rune
+		if m, ok := mapRune(buf[:0], r); ok && len(m) == 1 && m[0] == r {
+			kept = append(kept, r)
+		}
+	}
+	var scratch, nfc [2 * maxDecomposition]rune
+	var classes [len(scratch)]uint8
+	for _, a := range kept {
+		for _, b := range kept {
+			pair := []rune{a, b}
+			u, ok := toNFC(nfc[:0], scratch[:0], classes[:], pair)
+			if !ok || !slices.Equal(u, pair) {
+				t.Fatalf("NFC %+q: %+q, %v", string(pair), string(u), ok)
 			}
 		}
 	}
