@@ -2321,7 +2321,7 @@ func (v *Encodings) IsValid() bool {
 			return false
 		}
 	}
-	veloLength0 := len(v.Name)
+	veloLength0 := velo.RuneLength(v.Name)
 	if !velo.AlphaSpace(v.Name) {
 		return false
 	}
@@ -2857,7 +2857,8 @@ func (v *FieldTypes) Validate() error {
 			return velo.Issue{Path: "/roles" + "/" + strconv.Itoa(veloIndex1), Rule: "oneof"}
 		}
 	}
-	for veloKey2, veloValue2 := range velo.OrderedMapEntries(v.Scores) {
+	for _, veloKey2 := range slices.Sorted(maps.Keys(v.Scores)) {
+		veloValue2 := v.Scores[veloKey2]
 		if int64(veloValue2) < -1000 {
 			return velo.Issue{Path: "/scores" + "/" + velo.EscapePointerToken(veloKey2), Rule: "gte"}
 		}
@@ -2942,7 +2943,8 @@ func (v *FieldTypes) ValidateAll() []velo.Issue {
 			dst = append(dst, velo.Issue{Path: "/roles" + "/" + strconv.Itoa(veloIndex1), Rule: "oneof"})
 		}
 	}
-	for veloKey2, veloValue2 := range velo.OrderedMapEntries(v.Scores) {
+	for _, veloKey2 := range slices.Sorted(maps.Keys(v.Scores)) {
+		veloValue2 := v.Scores[veloKey2]
 		if int64(veloValue2) < -1000 {
 			dst = append(dst, velo.Issue{Path: "/scores" + "/" + velo.EscapePointerToken(veloKey2), Rule: "gte"})
 		}
@@ -3958,11 +3960,12 @@ func (v *MapEntries) Validate() error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	for veloKey0, veloValue0 := range velo.OrderedMapEntries(v.Values) {
+	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Values)) {
 		veloLength1 := velo.RuneLength(veloKey0)
 		if veloLength1 < 1 {
 			return velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey0), Rule: "min"}
 		}
+		veloValue0 := v.Values[veloKey0]
 		if len(veloValue0) == 0 {
 			return velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey0), Rule: "required"}
 		}
@@ -3979,7 +3982,7 @@ func (v *MapEntries) ValidateAll() []velo.Issue {
 		return []velo.Issue{{Rule: "required"}}
 	}
 	var dst []velo.Issue
-	for veloKey0, veloValue0 := range velo.OrderedMapEntries(v.Values) {
+	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Values)) {
 		var veloPath0 string
 		veloLength1 := velo.RuneLength(veloKey0)
 		if veloLength1 < 1 {
@@ -3988,6 +3991,7 @@ func (v *MapEntries) ValidateAll() []velo.Issue {
 			}
 			dst = append(dst, velo.Issue{Path: veloPath0, Rule: "min"})
 		}
+		veloValue0 := v.Values[veloKey0]
 		if len(veloValue0) == 0 {
 			if veloPath0 == "" {
 				veloPath0 = "/values" + "/" + velo.EscapePointerToken(veloKey0)
@@ -4069,11 +4073,12 @@ func (v *MapEntryRules) Validate() error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	for veloKey0, veloValue0 := range velo.OrderedMapEntries(v.Scalars) {
+	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Scalars)) {
 		veloLength1 := velo.RuneLength(veloKey0)
 		if veloLength1 < 0 || veloLength1 > 1 {
 			return velo.Issue{Path: "/scalars" + "/" + velo.EscapePointerToken(veloKey0), Rule: "max"}
 		}
+		veloValue0 := v.Scalars[veloKey0]
 		veloLength2 := velo.RuneLength(veloValue0)
 		if veloLength2 < 2 {
 			return velo.Issue{Path: "/scalars" + "/" + velo.EscapePointerToken(veloKey0), Rule: "min"}
@@ -4082,11 +4087,12 @@ func (v *MapEntryRules) Validate() error {
 			return velo.Issue{Path: "/scalars" + "/" + velo.EscapePointerToken(veloKey0), Rule: "max"}
 		}
 	}
-	for veloKey3, veloValue3 := range velo.OrderedMapEntries(v.Pointers) {
+	for _, veloKey3 := range slices.Sorted(maps.Keys(v.Pointers)) {
 		veloLength4 := velo.RuneLength(veloKey3)
 		if veloLength4 < 0 || veloLength4 > 1 {
 			return velo.Issue{Path: "/pointers" + "/" + velo.EscapePointerToken(veloKey3), Rule: "max"}
 		}
+		veloValue3 := v.Pointers[veloKey3]
 		if veloValue3 == nil {
 			return velo.Issue{Path: "/pointers" + "/" + velo.EscapePointerToken(veloKey3), Rule: "required"}
 		}
@@ -4096,11 +4102,12 @@ func (v *MapEntryRules) Validate() error {
 			}
 		}
 	}
-	for veloKey5, veloValue5 := range velo.OrderedMapEntries(v.Slices) {
+	for _, veloKey5 := range slices.Sorted(maps.Keys(v.Slices)) {
 		veloLength6 := velo.RuneLength(veloKey5)
 		if veloLength6 < 0 || veloLength6 > 1 {
 			return velo.Issue{Path: "/slices" + "/" + velo.EscapePointerToken(veloKey5), Rule: "max"}
 		}
+		veloValue5 := v.Slices[veloKey5]
 		if len(veloValue5) < 1 {
 			return velo.Issue{Path: "/slices" + "/" + velo.EscapePointerToken(veloKey5), Rule: "min"}
 		}
@@ -4119,7 +4126,7 @@ func (v *MapEntryRules) ValidateAll() []velo.Issue {
 		return []velo.Issue{{Rule: "required"}}
 	}
 	var dst []velo.Issue
-	for veloKey0, veloValue0 := range velo.OrderedMapEntries(v.Scalars) {
+	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Scalars)) {
 		var veloPath0 string
 		veloLength1 := velo.RuneLength(veloKey0)
 		if veloLength1 < 0 || veloLength1 > 1 {
@@ -4128,6 +4135,7 @@ func (v *MapEntryRules) ValidateAll() []velo.Issue {
 			}
 			dst = append(dst, velo.Issue{Path: veloPath0, Rule: "max"})
 		}
+		veloValue0 := v.Scalars[veloKey0]
 		veloLength2 := velo.RuneLength(veloValue0)
 		if veloLength2 < 2 {
 			if veloPath0 == "" {
@@ -4142,7 +4150,7 @@ func (v *MapEntryRules) ValidateAll() []velo.Issue {
 			dst = append(dst, velo.Issue{Path: veloPath0, Rule: "max"})
 		}
 	}
-	for veloKey3, veloValue3 := range velo.OrderedMapEntries(v.Pointers) {
+	for _, veloKey3 := range slices.Sorted(maps.Keys(v.Pointers)) {
 		var veloPath3 string
 		veloLength4 := velo.RuneLength(veloKey3)
 		if veloLength4 < 0 || veloLength4 > 1 {
@@ -4151,6 +4159,7 @@ func (v *MapEntryRules) ValidateAll() []velo.Issue {
 			}
 			dst = append(dst, velo.Issue{Path: veloPath3, Rule: "max"})
 		}
+		veloValue3 := v.Pointers[veloKey3]
 		if veloValue3 == nil {
 			if veloPath3 == "" {
 				veloPath3 = "/pointers" + "/" + velo.EscapePointerToken(veloKey3)
@@ -4163,7 +4172,7 @@ func (v *MapEntryRules) ValidateAll() []velo.Issue {
 			}
 		}
 	}
-	for veloKey5, veloValue5 := range velo.OrderedMapEntries(v.Slices) {
+	for _, veloKey5 := range slices.Sorted(maps.Keys(v.Slices)) {
 		var veloPath5 string
 		veloLength6 := velo.RuneLength(veloKey5)
 		if veloLength6 < 0 || veloLength6 > 1 {
@@ -4172,6 +4181,7 @@ func (v *MapEntryRules) ValidateAll() []velo.Issue {
 			}
 			dst = append(dst, velo.Issue{Path: veloPath5, Rule: "max"})
 		}
+		veloValue5 := v.Slices[veloKey5]
 		if len(veloValue5) < 1 {
 			if veloPath5 == "" {
 				veloPath5 = "/slices" + "/" + velo.EscapePointerToken(veloKey5)
@@ -4237,103 +4247,28 @@ func (v *MapFixedKeyOnly) Validate() error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	veloKeyCount1 := len(v.Slices)
-	var veloKeys1 []string
-	if veloKeyCount1 > 0 {
-		var veloKeyBuffer1 [8]string
-		veloKeys1 = veloKeyBuffer1[:min(veloKeyCount1, len(veloKeyBuffer1))]
-		if veloKeyCount1 > len(veloKeyBuffer1) {
-			veloKeys1 = make([]string, veloKeyCount1)
-		}
-		veloKeyIndex1 := 0
-		for key := range maps.Keys(v.Slices) {
-			veloKeys1[veloKeyIndex1] = key
-			veloKeyIndex1++
-			if veloKeyIndex1 == veloKeyCount1 {
-				break
-			}
-		}
-		if len(veloKeys1) == 2 {
-			if veloKeys1[1] < veloKeys1[0] {
-				veloKeys1[0], veloKeys1[1] = veloKeys1[1], veloKeys1[0]
-			}
-		} else if len(veloKeys1) > 2 {
-			slices.Sort(veloKeys1)
-		}
-	}
-	for _, veloKey0 := range veloKeys1 {
+	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Slices)) {
 		if veloKey0 != "x" {
 			return velo.Issue{Path: "/slices" + "/" + velo.EscapePointerToken(veloKey0), Rule: "eq"}
 		}
 	}
-	veloKeyCount3 := len(v.Maps)
-	var veloKeys3 []bool
-	if veloKeyCount3 > 0 {
-		var veloKeyBuffer3 [8]bool
-		veloKeys3 = veloKeyBuffer3[:min(veloKeyCount3, len(veloKeyBuffer3))]
-		if veloKeyCount3 > len(veloKeyBuffer3) {
-			veloKeys3 = make([]bool, veloKeyCount3)
-		}
-		veloKeyIndex3 := 0
-		for key := range maps.Keys(v.Maps) {
-			veloKeys3[veloKeyIndex3] = key
-			veloKeyIndex3++
-			if veloKeyIndex3 == veloKeyCount3 {
-				break
-			}
-		}
-		if len(veloKeys3) > 1 {
-			slices.SortFunc(veloKeys3, func(a, b bool) int {
-				if a == b {
-					return 0
-				}
-				if !a {
-					return -1
-				}
-				return 1
-			})
+	for veloKey1 := range velo.BoolMapEntries(v.Maps) {
+		if veloKey1 != false {
+			return velo.Issue{Path: "/maps" + "/" + strconv.FormatBool(veloKey1), Rule: "eq"}
 		}
 	}
-	for _, veloKey2 := range veloKeys3 {
-		if veloKey2 != false {
-			return velo.Issue{Path: "/maps" + "/" + strconv.FormatBool(veloKey2), Rule: "eq"}
+	for _, veloKey2 := range slices.Sorted(maps.Keys(v.Any)) {
+		if veloKey2 != 1000000000 {
+			return velo.Issue{Path: "/any" + "/" + strconv.FormatInt(int64(veloKey2), 10), Rule: "eq"}
 		}
 	}
-	veloKeyCount5 := len(v.Any)
-	var veloKeys5 []time.Duration
-	if veloKeyCount5 > 0 {
-		var veloKeyBuffer5 [8]time.Duration
-		veloKeys5 = veloKeyBuffer5[:min(veloKeyCount5, len(veloKeyBuffer5))]
-		if veloKeyCount5 > len(veloKeyBuffer5) {
-			veloKeys5 = make([]time.Duration, veloKeyCount5)
+	for _, veloKey3 := range slices.Sorted(maps.Keys(v.Child)) {
+		if veloKey3 != "k" {
+			return velo.Issue{Path: "/child" + "/" + velo.EscapePointerToken(veloKey3), Rule: "eq"}
 		}
-		veloKeyIndex5 := 0
-		for key := range maps.Keys(v.Any) {
-			veloKeys5[veloKeyIndex5] = key
-			veloKeyIndex5++
-			if veloKeyIndex5 == veloKeyCount5 {
-				break
-			}
-		}
-		if len(veloKeys5) == 2 {
-			if veloKeys5[1] < veloKeys5[0] {
-				veloKeys5[0], veloKeys5[1] = veloKeys5[1], veloKeys5[0]
-			}
-		} else if len(veloKeys5) > 2 {
-			slices.Sort(veloKeys5)
-		}
-	}
-	for _, veloKey4 := range veloKeys5 {
-		if veloKey4 != 1000000000 {
-			return velo.Issue{Path: "/any" + "/" + strconv.FormatInt(int64(veloKey4), 10), Rule: "eq"}
-		}
-	}
-	for veloKey6, veloValue6 := range velo.OrderedMapEntries(v.Child) {
-		if veloKey6 != "k" {
-			return velo.Issue{Path: "/child" + "/" + velo.EscapePointerToken(veloKey6), Rule: "eq"}
-		}
-		if len(veloValue6.Name) == 0 {
-			return velo.Issue{Path: "/child" + "/" + velo.EscapePointerToken(veloKey6) + "/name", Rule: "required"}
+		veloValue3 := v.Child[veloKey3]
+		if len(veloValue3.Name) == 0 {
+			return velo.Issue{Path: "/child" + "/" + velo.EscapePointerToken(veloKey3) + "/name", Rule: "required"}
 		}
 	}
 	return nil
@@ -4345,103 +4280,28 @@ func (v *MapFixedKeyOnly) ValidateAll() []velo.Issue {
 		return []velo.Issue{{Rule: "required"}}
 	}
 	var dst []velo.Issue
-	veloKeyCount1 := len(v.Slices)
-	var veloKeys1 []string
-	if veloKeyCount1 > 0 {
-		var veloKeyBuffer1 [8]string
-		veloKeys1 = veloKeyBuffer1[:min(veloKeyCount1, len(veloKeyBuffer1))]
-		if veloKeyCount1 > len(veloKeyBuffer1) {
-			veloKeys1 = make([]string, veloKeyCount1)
-		}
-		veloKeyIndex1 := 0
-		for key := range maps.Keys(v.Slices) {
-			veloKeys1[veloKeyIndex1] = key
-			veloKeyIndex1++
-			if veloKeyIndex1 == veloKeyCount1 {
-				break
-			}
-		}
-		if len(veloKeys1) == 2 {
-			if veloKeys1[1] < veloKeys1[0] {
-				veloKeys1[0], veloKeys1[1] = veloKeys1[1], veloKeys1[0]
-			}
-		} else if len(veloKeys1) > 2 {
-			slices.Sort(veloKeys1)
-		}
-	}
-	for _, veloKey0 := range veloKeys1 {
+	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Slices)) {
 		if veloKey0 != "x" {
 			dst = append(dst, velo.Issue{Path: "/slices" + "/" + velo.EscapePointerToken(veloKey0), Rule: "eq"})
 		}
 	}
-	veloKeyCount3 := len(v.Maps)
-	var veloKeys3 []bool
-	if veloKeyCount3 > 0 {
-		var veloKeyBuffer3 [8]bool
-		veloKeys3 = veloKeyBuffer3[:min(veloKeyCount3, len(veloKeyBuffer3))]
-		if veloKeyCount3 > len(veloKeyBuffer3) {
-			veloKeys3 = make([]bool, veloKeyCount3)
-		}
-		veloKeyIndex3 := 0
-		for key := range maps.Keys(v.Maps) {
-			veloKeys3[veloKeyIndex3] = key
-			veloKeyIndex3++
-			if veloKeyIndex3 == veloKeyCount3 {
-				break
-			}
-		}
-		if len(veloKeys3) > 1 {
-			slices.SortFunc(veloKeys3, func(a, b bool) int {
-				if a == b {
-					return 0
-				}
-				if !a {
-					return -1
-				}
-				return 1
-			})
+	for veloKey1 := range velo.BoolMapEntries(v.Maps) {
+		if veloKey1 != false {
+			dst = append(dst, velo.Issue{Path: "/maps" + "/" + strconv.FormatBool(veloKey1), Rule: "eq"})
 		}
 	}
-	for _, veloKey2 := range veloKeys3 {
-		if veloKey2 != false {
-			dst = append(dst, velo.Issue{Path: "/maps" + "/" + strconv.FormatBool(veloKey2), Rule: "eq"})
+	for _, veloKey2 := range slices.Sorted(maps.Keys(v.Any)) {
+		if veloKey2 != 1000000000 {
+			dst = append(dst, velo.Issue{Path: "/any" + "/" + strconv.FormatInt(int64(veloKey2), 10), Rule: "eq"})
 		}
 	}
-	veloKeyCount5 := len(v.Any)
-	var veloKeys5 []time.Duration
-	if veloKeyCount5 > 0 {
-		var veloKeyBuffer5 [8]time.Duration
-		veloKeys5 = veloKeyBuffer5[:min(veloKeyCount5, len(veloKeyBuffer5))]
-		if veloKeyCount5 > len(veloKeyBuffer5) {
-			veloKeys5 = make([]time.Duration, veloKeyCount5)
+	for _, veloKey3 := range slices.Sorted(maps.Keys(v.Child)) {
+		if veloKey3 != "k" {
+			dst = append(dst, velo.Issue{Path: "/child" + "/" + velo.EscapePointerToken(veloKey3), Rule: "eq"})
 		}
-		veloKeyIndex5 := 0
-		for key := range maps.Keys(v.Any) {
-			veloKeys5[veloKeyIndex5] = key
-			veloKeyIndex5++
-			if veloKeyIndex5 == veloKeyCount5 {
-				break
-			}
-		}
-		if len(veloKeys5) == 2 {
-			if veloKeys5[1] < veloKeys5[0] {
-				veloKeys5[0], veloKeys5[1] = veloKeys5[1], veloKeys5[0]
-			}
-		} else if len(veloKeys5) > 2 {
-			slices.Sort(veloKeys5)
-		}
-	}
-	for _, veloKey4 := range veloKeys5 {
-		if veloKey4 != 1000000000 {
-			dst = append(dst, velo.Issue{Path: "/any" + "/" + strconv.FormatInt(int64(veloKey4), 10), Rule: "eq"})
-		}
-	}
-	for veloKey6, veloValue6 := range velo.OrderedMapEntries(v.Child) {
-		if veloKey6 != "k" {
-			dst = append(dst, velo.Issue{Path: "/child" + "/" + velo.EscapePointerToken(veloKey6), Rule: "eq"})
-		}
-		if len(veloValue6.Name) == 0 {
-			dst = append(dst, velo.Issue{Path: "/child" + "/" + velo.EscapePointerToken(veloKey6) + "/name", Rule: "required"})
+		veloValue3 := v.Child[veloKey3]
+		if len(veloValue3.Name) == 0 {
+			dst = append(dst, velo.Issue{Path: "/child" + "/" + velo.EscapePointerToken(veloKey3) + "/name", Rule: "required"})
 		}
 	}
 	return dst
@@ -4532,34 +4392,38 @@ func (v *MapFixedKeys) Validate() error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	for veloKey0, veloValue0 := range velo.OrderedMapEntries(v.Text) {
+	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Text)) {
 		if veloKey0 != "a/~" {
 			return velo.Issue{Path: "/text" + "/" + velo.EscapePointerToken(veloKey0), Rule: "eq"}
 		}
+		veloValue0 := v.Text[veloKey0]
 		if veloValue0 != "ok" {
 			return velo.Issue{Path: "/text" + "/" + velo.EscapePointerToken(veloKey0), Rule: "eq"}
 		}
 	}
-	for veloKey1, veloValue1 := range velo.OrderedMapEntries(v.Integer) {
+	for _, veloKey1 := range slices.Sorted(maps.Keys(v.Integer)) {
 		if veloKey1 != -1 {
 			return velo.Issue{Path: "/integer" + "/" + strconv.FormatInt(int64(veloKey1), 10), Rule: "eq"}
 		}
+		veloValue1 := v.Integer[veloKey1]
 		if veloValue1 != 1 {
 			return velo.Issue{Path: "/integer" + "/" + strconv.FormatInt(int64(veloKey1), 10), Rule: "eq"}
 		}
 	}
-	for veloKey2, veloValue2 := range velo.OrderedMapEntries(v.Long) {
+	for _, veloKey2 := range slices.Sorted(maps.Keys(v.Long)) {
 		if veloKey2 != -1 {
 			return velo.Issue{Path: "/long" + "/" + strconv.FormatInt(int64(veloKey2), 10), Rule: "eq"}
 		}
+		veloValue2 := v.Long[veloKey2]
 		if veloValue2 != 1 {
 			return velo.Issue{Path: "/long" + "/" + strconv.FormatInt(int64(veloKey2), 10), Rule: "eq"}
 		}
 	}
-	for veloKey3, veloValue3 := range velo.OrderedMapEntries(v.Duration) {
+	for _, veloKey3 := range slices.Sorted(maps.Keys(v.Duration)) {
 		if veloKey3 != 1000000000 {
 			return velo.Issue{Path: "/duration" + "/" + strconv.FormatInt(int64(veloKey3), 10), Rule: "eq"}
 		}
+		veloValue3 := v.Duration[veloKey3]
 		if veloValue3 != 1 {
 			return velo.Issue{Path: "/duration" + "/" + strconv.FormatInt(int64(veloKey3), 10), Rule: "eq"}
 		}
@@ -4572,45 +4436,22 @@ func (v *MapFixedKeys) Validate() error {
 			return velo.Issue{Path: "/boolean" + "/" + strconv.FormatBool(veloKey4), Rule: "eq"}
 		}
 	}
-	veloKeyCount6 := len(v.KeyOnly)
-	var veloKeys6 []string
-	if veloKeyCount6 > 0 {
-		var veloKeyBuffer6 [8]string
-		veloKeys6 = veloKeyBuffer6[:min(veloKeyCount6, len(veloKeyBuffer6))]
-		if veloKeyCount6 > len(veloKeyBuffer6) {
-			veloKeys6 = make([]string, veloKeyCount6)
-		}
-		veloKeyIndex6 := 0
-		for key := range maps.Keys(v.KeyOnly) {
-			veloKeys6[veloKeyIndex6] = key
-			veloKeyIndex6++
-			if veloKeyIndex6 == veloKeyCount6 {
-				break
-			}
-		}
-		if len(veloKeys6) == 2 {
-			if veloKeys6[1] < veloKeys6[0] {
-				veloKeys6[0], veloKeys6[1] = veloKeys6[1], veloKeys6[0]
-			}
-		} else if len(veloKeys6) > 2 {
-			slices.Sort(veloKeys6)
-		}
-	}
-	for _, veloKey5 := range veloKeys6 {
+	for _, veloKey5 := range slices.Sorted(maps.Keys(v.KeyOnly)) {
 		if veloKey5 != "x" {
 			return velo.Issue{Path: "/key_only" + "/" + velo.EscapePointerToken(veloKey5), Rule: "eq"}
 		}
 	}
-	for veloKey7, veloValue7 := range velo.OrderedMapEntries(v.Nested) {
-		if veloKey7 != "k" {
-			return velo.Issue{Path: "/nested" + "/" + velo.EscapePointerToken(veloKey7), Rule: "eq"}
+	for _, veloKey6 := range slices.Sorted(maps.Keys(v.Nested)) {
+		if veloKey6 != "k" {
+			return velo.Issue{Path: "/nested" + "/" + velo.EscapePointerToken(veloKey6), Rule: "eq"}
 		}
-		if veloValue7 == nil {
-			return velo.Issue{Path: "/nested" + "/" + velo.EscapePointerToken(veloKey7), Rule: "required"}
+		veloValue6 := v.Nested[veloKey6]
+		if veloValue6 == nil {
+			return velo.Issue{Path: "/nested" + "/" + velo.EscapePointerToken(veloKey6), Rule: "required"}
 		}
-		if veloValue7 != nil {
-			if len(veloValue7.Name) == 0 {
-				return velo.Issue{Path: "/nested" + "/" + velo.EscapePointerToken(veloKey7) + "/name", Rule: "required"}
+		if veloValue6 != nil {
+			if len(veloValue6.Name) == 0 {
+				return velo.Issue{Path: "/nested" + "/" + velo.EscapePointerToken(veloKey6) + "/name", Rule: "required"}
 			}
 		}
 	}
@@ -4623,7 +4464,7 @@ func (v *MapFixedKeys) ValidateAll() []velo.Issue {
 		return []velo.Issue{{Rule: "required"}}
 	}
 	var dst []velo.Issue
-	for veloKey0, veloValue0 := range velo.OrderedMapEntries(v.Text) {
+	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Text)) {
 		var veloPath0 string
 		if veloKey0 != "a/~" {
 			if veloPath0 == "" {
@@ -4631,6 +4472,7 @@ func (v *MapFixedKeys) ValidateAll() []velo.Issue {
 			}
 			dst = append(dst, velo.Issue{Path: veloPath0, Rule: "eq"})
 		}
+		veloValue0 := v.Text[veloKey0]
 		if veloValue0 != "ok" {
 			if veloPath0 == "" {
 				veloPath0 = "/text" + "/" + velo.EscapePointerToken(veloKey0)
@@ -4638,7 +4480,7 @@ func (v *MapFixedKeys) ValidateAll() []velo.Issue {
 			dst = append(dst, velo.Issue{Path: veloPath0, Rule: "eq"})
 		}
 	}
-	for veloKey1, veloValue1 := range velo.OrderedMapEntries(v.Integer) {
+	for _, veloKey1 := range slices.Sorted(maps.Keys(v.Integer)) {
 		var veloPath1 string
 		if veloKey1 != -1 {
 			if veloPath1 == "" {
@@ -4646,6 +4488,7 @@ func (v *MapFixedKeys) ValidateAll() []velo.Issue {
 			}
 			dst = append(dst, velo.Issue{Path: veloPath1, Rule: "eq"})
 		}
+		veloValue1 := v.Integer[veloKey1]
 		if veloValue1 != 1 {
 			if veloPath1 == "" {
 				veloPath1 = "/integer" + "/" + strconv.FormatInt(int64(veloKey1), 10)
@@ -4653,7 +4496,7 @@ func (v *MapFixedKeys) ValidateAll() []velo.Issue {
 			dst = append(dst, velo.Issue{Path: veloPath1, Rule: "eq"})
 		}
 	}
-	for veloKey2, veloValue2 := range velo.OrderedMapEntries(v.Long) {
+	for _, veloKey2 := range slices.Sorted(maps.Keys(v.Long)) {
 		var veloPath2 string
 		if veloKey2 != -1 {
 			if veloPath2 == "" {
@@ -4661,6 +4504,7 @@ func (v *MapFixedKeys) ValidateAll() []velo.Issue {
 			}
 			dst = append(dst, velo.Issue{Path: veloPath2, Rule: "eq"})
 		}
+		veloValue2 := v.Long[veloKey2]
 		if veloValue2 != 1 {
 			if veloPath2 == "" {
 				veloPath2 = "/long" + "/" + strconv.FormatInt(int64(veloKey2), 10)
@@ -4668,7 +4512,7 @@ func (v *MapFixedKeys) ValidateAll() []velo.Issue {
 			dst = append(dst, velo.Issue{Path: veloPath2, Rule: "eq"})
 		}
 	}
-	for veloKey3, veloValue3 := range velo.OrderedMapEntries(v.Duration) {
+	for _, veloKey3 := range slices.Sorted(maps.Keys(v.Duration)) {
 		var veloPath3 string
 		if veloKey3 != 1000000000 {
 			if veloPath3 == "" {
@@ -4676,6 +4520,7 @@ func (v *MapFixedKeys) ValidateAll() []velo.Issue {
 			}
 			dst = append(dst, velo.Issue{Path: veloPath3, Rule: "eq"})
 		}
+		veloValue3 := v.Duration[veloKey3]
 		if veloValue3 != 1 {
 			if veloPath3 == "" {
 				veloPath3 = "/duration" + "/" + strconv.FormatInt(int64(veloKey3), 10)
@@ -4698,52 +4543,29 @@ func (v *MapFixedKeys) ValidateAll() []velo.Issue {
 			dst = append(dst, velo.Issue{Path: veloPath4, Rule: "eq"})
 		}
 	}
-	veloKeyCount6 := len(v.KeyOnly)
-	var veloKeys6 []string
-	if veloKeyCount6 > 0 {
-		var veloKeyBuffer6 [8]string
-		veloKeys6 = veloKeyBuffer6[:min(veloKeyCount6, len(veloKeyBuffer6))]
-		if veloKeyCount6 > len(veloKeyBuffer6) {
-			veloKeys6 = make([]string, veloKeyCount6)
-		}
-		veloKeyIndex6 := 0
-		for key := range maps.Keys(v.KeyOnly) {
-			veloKeys6[veloKeyIndex6] = key
-			veloKeyIndex6++
-			if veloKeyIndex6 == veloKeyCount6 {
-				break
-			}
-		}
-		if len(veloKeys6) == 2 {
-			if veloKeys6[1] < veloKeys6[0] {
-				veloKeys6[0], veloKeys6[1] = veloKeys6[1], veloKeys6[0]
-			}
-		} else if len(veloKeys6) > 2 {
-			slices.Sort(veloKeys6)
-		}
-	}
-	for _, veloKey5 := range veloKeys6 {
+	for _, veloKey5 := range slices.Sorted(maps.Keys(v.KeyOnly)) {
 		if veloKey5 != "x" {
 			dst = append(dst, velo.Issue{Path: "/key_only" + "/" + velo.EscapePointerToken(veloKey5), Rule: "eq"})
 		}
 	}
-	for veloKey7, veloValue7 := range velo.OrderedMapEntries(v.Nested) {
-		var veloPath7 string
-		if veloKey7 != "k" {
-			if veloPath7 == "" {
-				veloPath7 = "/nested" + "/" + velo.EscapePointerToken(veloKey7)
+	for _, veloKey6 := range slices.Sorted(maps.Keys(v.Nested)) {
+		var veloPath6 string
+		if veloKey6 != "k" {
+			if veloPath6 == "" {
+				veloPath6 = "/nested" + "/" + velo.EscapePointerToken(veloKey6)
 			}
-			dst = append(dst, velo.Issue{Path: veloPath7, Rule: "eq"})
+			dst = append(dst, velo.Issue{Path: veloPath6, Rule: "eq"})
 		}
-		if veloValue7 == nil {
-			if veloPath7 == "" {
-				veloPath7 = "/nested" + "/" + velo.EscapePointerToken(veloKey7)
+		veloValue6 := v.Nested[veloKey6]
+		if veloValue6 == nil {
+			if veloPath6 == "" {
+				veloPath6 = "/nested" + "/" + velo.EscapePointerToken(veloKey6)
 			}
-			dst = append(dst, velo.Issue{Path: veloPath7, Rule: "required"})
+			dst = append(dst, velo.Issue{Path: veloPath6, Rule: "required"})
 		}
-		if veloValue7 != nil {
-			if len(veloValue7.Name) == 0 {
-				dst = append(dst, velo.Issue{Path: "/nested" + "/" + velo.EscapePointerToken(veloKey7) + "/name", Rule: "required"})
+		if veloValue6 != nil {
+			if len(veloValue6.Name) == 0 {
+				dst = append(dst, velo.Issue{Path: "/nested" + "/" + velo.EscapePointerToken(veloKey6) + "/name", Rule: "required"})
 			}
 		}
 	}
@@ -4828,7 +4650,7 @@ func (v *MapNamedKeys) Validate() error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	for veloKey0, veloValue0 := range velo.OrderedMapEntries(v.Names) {
+	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Names)) {
 		veloLength1 := velo.RuneLength(string(veloKey0))
 		if veloLength1 != 2 {
 			return velo.Issue{Path: "/names" + "/" + velo.EscapePointerToken(string(veloKey0)), Rule: "len"}
@@ -4836,35 +4658,12 @@ func (v *MapNamedKeys) Validate() error {
 		if !velo.Lowercase(string(veloKey0)) {
 			return velo.Issue{Path: "/names" + "/" + velo.EscapePointerToken(string(veloKey0)), Rule: "lowercase"}
 		}
+		veloValue0 := v.Names[veloKey0]
 		if len(veloValue0) == 0 {
 			return velo.Issue{Path: "/names" + "/" + velo.EscapePointerToken(string(veloKey0)), Rule: "required"}
 		}
 	}
-	veloKeyCount3 := len(v.Wide)
-	var veloKeys3 []MapKey
-	if veloKeyCount3 > 0 {
-		var veloKeyBuffer3 [8]MapKey
-		veloKeys3 = veloKeyBuffer3[:min(veloKeyCount3, len(veloKeyBuffer3))]
-		if veloKeyCount3 > len(veloKeyBuffer3) {
-			veloKeys3 = make([]MapKey, veloKeyCount3)
-		}
-		veloKeyIndex3 := 0
-		for key := range maps.Keys(v.Wide) {
-			veloKeys3[veloKeyIndex3] = key
-			veloKeyIndex3++
-			if veloKeyIndex3 == veloKeyCount3 {
-				break
-			}
-		}
-		if len(veloKeys3) == 2 {
-			if veloKeys3[1] < veloKeys3[0] {
-				veloKeys3[0], veloKeys3[1] = veloKeys3[1], veloKeys3[0]
-			}
-		} else if len(veloKeys3) > 2 {
-			slices.Sort(veloKeys3)
-		}
-	}
-	for _, veloKey2 := range veloKeys3 {
+	for _, veloKey2 := range slices.Sorted(maps.Keys(v.Wide)) {
 		if !velo.Lowercase(string(veloKey2)) {
 			return velo.Issue{Path: "/wide" + "/" + velo.EscapePointerToken(string(veloKey2)), Rule: "lowercase"}
 		}
@@ -4873,89 +4672,38 @@ func (v *MapNamedKeys) Validate() error {
 			return velo.Issue{Path: "/wide" + "/" + velo.EscapePointerToken(string(veloKey2)) + "/name", Rule: "required"}
 		}
 	}
-	for veloKey4, veloValue4 := range velo.OrderedMapEntries(v.Small) {
-		if int64(veloKey4) < 0 {
-			return velo.Issue{Path: "/small" + "/" + strconv.FormatInt(int64(veloKey4), 10), Rule: "min"}
+	for _, veloKey3 := range slices.Sorted(maps.Keys(v.Small)) {
+		if int64(veloKey3) < 0 {
+			return velo.Issue{Path: "/small" + "/" + strconv.FormatInt(int64(veloKey3), 10), Rule: "min"}
 		}
-		if veloValue4 < 1 {
-			return velo.Issue{Path: "/small" + "/" + strconv.FormatInt(int64(veloKey4), 10), Rule: "min"}
-		}
-	}
-	for veloKey5, veloValue5 := range velo.OrderedMapEntries(v.Unsigned) {
-		if len(veloValue5) == 0 {
-			return velo.Issue{Path: "/unsigned" + "/" + strconv.FormatUint(uint64(veloKey5), 10), Rule: "required"}
+		veloValue3 := v.Small[veloKey3]
+		if veloValue3 < 1 {
+			return velo.Issue{Path: "/small" + "/" + strconv.FormatInt(int64(veloKey3), 10), Rule: "min"}
 		}
 	}
-	veloKeyCount7 := len(v.Ports)
-	var veloKeys7 []uint16
-	if veloKeyCount7 > 0 {
-		var veloKeyBuffer7 [8]uint16
-		veloKeys7 = veloKeyBuffer7[:min(veloKeyCount7, len(veloKeyBuffer7))]
-		if veloKeyCount7 > len(veloKeyBuffer7) {
-			veloKeys7 = make([]uint16, veloKeyCount7)
-		}
-		veloKeyIndex7 := 0
-		for key := range maps.Keys(v.Ports) {
-			veloKeys7[veloKeyIndex7] = key
-			veloKeyIndex7++
-			if veloKeyIndex7 == veloKeyCount7 {
-				break
-			}
-		}
-		if len(veloKeys7) == 2 {
-			if veloKeys7[1] < veloKeys7[0] {
-				veloKeys7[0], veloKeys7[1] = veloKeys7[1], veloKeys7[0]
-			}
-		} else if len(veloKeys7) > 2 {
-			slices.Sort(veloKeys7)
+	for _, veloKey4 := range slices.Sorted(maps.Keys(v.Unsigned)) {
+		veloValue4 := v.Unsigned[veloKey4]
+		if len(veloValue4) == 0 {
+			return velo.Issue{Path: "/unsigned" + "/" + strconv.FormatUint(uint64(veloKey4), 10), Rule: "required"}
 		}
 	}
-	for _, veloKey6 := range veloKeys7 {
-		if uint64(veloKey6) < 80 {
-			return velo.Issue{Path: "/ports" + "/" + strconv.FormatUint(uint64(veloKey6), 10), Rule: "min"}
+	for _, veloKey5 := range slices.Sorted(maps.Keys(v.Ports)) {
+		if uint64(veloKey5) < 80 {
+			return velo.Issue{Path: "/ports" + "/" + strconv.FormatUint(uint64(veloKey5), 10), Rule: "min"}
 		}
-		veloValue6 := v.Ports[veloKey6]
-		if len(veloValue6.Name) == 0 {
-			return velo.Issue{Path: "/ports" + "/" + strconv.FormatUint(uint64(veloKey6), 10) + "/name", Rule: "required"}
-		}
-	}
-	for veloKey8, veloValue8 := range velo.BoolMapEntries(v.Flags) {
-		if veloValue8 < 1 {
-			return velo.Issue{Path: "/flags" + "/" + strconv.FormatBool(bool(veloKey8)), Rule: "min"}
+		veloValue5 := v.Ports[veloKey5]
+		if len(veloValue5.Name) == 0 {
+			return velo.Issue{Path: "/ports" + "/" + strconv.FormatUint(uint64(veloKey5), 10) + "/name", Rule: "required"}
 		}
 	}
-	veloKeyCount10 := len(v.Switches)
-	var veloKeys10 []MapFlag
-	if veloKeyCount10 > 0 {
-		var veloKeyBuffer10 [8]MapFlag
-		veloKeys10 = veloKeyBuffer10[:min(veloKeyCount10, len(veloKeyBuffer10))]
-		if veloKeyCount10 > len(veloKeyBuffer10) {
-			veloKeys10 = make([]MapFlag, veloKeyCount10)
-		}
-		veloKeyIndex10 := 0
-		for key := range maps.Keys(v.Switches) {
-			veloKeys10[veloKeyIndex10] = key
-			veloKeyIndex10++
-			if veloKeyIndex10 == veloKeyCount10 {
-				break
-			}
-		}
-		if len(veloKeys10) > 1 {
-			slices.SortFunc(veloKeys10, func(a, b MapFlag) int {
-				if a == b {
-					return 0
-				}
-				if !a {
-					return -1
-				}
-				return 1
-			})
+	for veloKey6, veloValue6 := range velo.BoolMapEntries(v.Flags) {
+		if veloValue6 < 1 {
+			return velo.Issue{Path: "/flags" + "/" + strconv.FormatBool(bool(veloKey6)), Rule: "min"}
 		}
 	}
-	for _, veloKey9 := range veloKeys10 {
-		veloValue9 := v.Switches[veloKey9]
-		if len(veloValue9.Name) == 0 {
-			return velo.Issue{Path: "/switches" + "/" + strconv.FormatBool(bool(veloKey9)) + "/name", Rule: "required"}
+	for veloKey7, veloValue7 := range velo.BoolMapEntries(v.Switches) {
+		if len(veloValue7.Name) == 0 {
+			return velo.Issue{Path: "/switches" + "/" + strconv.FormatBool(bool(veloKey7)) + "/name", Rule: "required"}
 		}
 	}
 	return nil
@@ -4967,7 +4715,7 @@ func (v *MapNamedKeys) ValidateAll() []velo.Issue {
 		return []velo.Issue{{Rule: "required"}}
 	}
 	var dst []velo.Issue
-	for veloKey0, veloValue0 := range velo.OrderedMapEntries(v.Names) {
+	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Names)) {
 		var veloPath0 string
 		veloLength1 := velo.RuneLength(string(veloKey0))
 		if veloLength1 != 2 {
@@ -4982,6 +4730,7 @@ func (v *MapNamedKeys) ValidateAll() []velo.Issue {
 			}
 			dst = append(dst, velo.Issue{Path: veloPath0, Rule: "lowercase"})
 		}
+		veloValue0 := v.Names[veloKey0]
 		if len(veloValue0) == 0 {
 			if veloPath0 == "" {
 				veloPath0 = "/names" + "/" + velo.EscapePointerToken(string(veloKey0))
@@ -4989,31 +4738,7 @@ func (v *MapNamedKeys) ValidateAll() []velo.Issue {
 			dst = append(dst, velo.Issue{Path: veloPath0, Rule: "required"})
 		}
 	}
-	veloKeyCount3 := len(v.Wide)
-	var veloKeys3 []MapKey
-	if veloKeyCount3 > 0 {
-		var veloKeyBuffer3 [8]MapKey
-		veloKeys3 = veloKeyBuffer3[:min(veloKeyCount3, len(veloKeyBuffer3))]
-		if veloKeyCount3 > len(veloKeyBuffer3) {
-			veloKeys3 = make([]MapKey, veloKeyCount3)
-		}
-		veloKeyIndex3 := 0
-		for key := range maps.Keys(v.Wide) {
-			veloKeys3[veloKeyIndex3] = key
-			veloKeyIndex3++
-			if veloKeyIndex3 == veloKeyCount3 {
-				break
-			}
-		}
-		if len(veloKeys3) == 2 {
-			if veloKeys3[1] < veloKeys3[0] {
-				veloKeys3[0], veloKeys3[1] = veloKeys3[1], veloKeys3[0]
-			}
-		} else if len(veloKeys3) > 2 {
-			slices.Sort(veloKeys3)
-		}
-	}
-	for _, veloKey2 := range veloKeys3 {
+	for _, veloKey2 := range slices.Sorted(maps.Keys(v.Wide)) {
 		if !velo.Lowercase(string(veloKey2)) {
 			dst = append(dst, velo.Issue{Path: "/wide" + "/" + velo.EscapePointerToken(string(veloKey2)), Rule: "lowercase"})
 		}
@@ -5022,96 +4747,45 @@ func (v *MapNamedKeys) ValidateAll() []velo.Issue {
 			dst = append(dst, velo.Issue{Path: "/wide" + "/" + velo.EscapePointerToken(string(veloKey2)) + "/name", Rule: "required"})
 		}
 	}
-	for veloKey4, veloValue4 := range velo.OrderedMapEntries(v.Small) {
-		var veloPath4 string
-		if int64(veloKey4) < 0 {
-			if veloPath4 == "" {
-				veloPath4 = "/small" + "/" + strconv.FormatInt(int64(veloKey4), 10)
+	for _, veloKey3 := range slices.Sorted(maps.Keys(v.Small)) {
+		var veloPath3 string
+		if int64(veloKey3) < 0 {
+			if veloPath3 == "" {
+				veloPath3 = "/small" + "/" + strconv.FormatInt(int64(veloKey3), 10)
 			}
-			dst = append(dst, velo.Issue{Path: veloPath4, Rule: "min"})
+			dst = append(dst, velo.Issue{Path: veloPath3, Rule: "min"})
 		}
-		if veloValue4 < 1 {
-			if veloPath4 == "" {
-				veloPath4 = "/small" + "/" + strconv.FormatInt(int64(veloKey4), 10)
+		veloValue3 := v.Small[veloKey3]
+		if veloValue3 < 1 {
+			if veloPath3 == "" {
+				veloPath3 = "/small" + "/" + strconv.FormatInt(int64(veloKey3), 10)
 			}
-			dst = append(dst, velo.Issue{Path: veloPath4, Rule: "min"})
+			dst = append(dst, velo.Issue{Path: veloPath3, Rule: "min"})
 		}
 	}
-	for veloKey5, veloValue5 := range velo.OrderedMapEntries(v.Unsigned) {
-		if len(veloValue5) == 0 {
-			dst = append(dst, velo.Issue{Path: "/unsigned" + "/" + strconv.FormatUint(uint64(veloKey5), 10), Rule: "required"})
+	for _, veloKey4 := range slices.Sorted(maps.Keys(v.Unsigned)) {
+		veloValue4 := v.Unsigned[veloKey4]
+		if len(veloValue4) == 0 {
+			dst = append(dst, velo.Issue{Path: "/unsigned" + "/" + strconv.FormatUint(uint64(veloKey4), 10), Rule: "required"})
 		}
 	}
-	veloKeyCount7 := len(v.Ports)
-	var veloKeys7 []uint16
-	if veloKeyCount7 > 0 {
-		var veloKeyBuffer7 [8]uint16
-		veloKeys7 = veloKeyBuffer7[:min(veloKeyCount7, len(veloKeyBuffer7))]
-		if veloKeyCount7 > len(veloKeyBuffer7) {
-			veloKeys7 = make([]uint16, veloKeyCount7)
+	for _, veloKey5 := range slices.Sorted(maps.Keys(v.Ports)) {
+		if uint64(veloKey5) < 80 {
+			dst = append(dst, velo.Issue{Path: "/ports" + "/" + strconv.FormatUint(uint64(veloKey5), 10), Rule: "min"})
 		}
-		veloKeyIndex7 := 0
-		for key := range maps.Keys(v.Ports) {
-			veloKeys7[veloKeyIndex7] = key
-			veloKeyIndex7++
-			if veloKeyIndex7 == veloKeyCount7 {
-				break
-			}
-		}
-		if len(veloKeys7) == 2 {
-			if veloKeys7[1] < veloKeys7[0] {
-				veloKeys7[0], veloKeys7[1] = veloKeys7[1], veloKeys7[0]
-			}
-		} else if len(veloKeys7) > 2 {
-			slices.Sort(veloKeys7)
+		veloValue5 := v.Ports[veloKey5]
+		if len(veloValue5.Name) == 0 {
+			dst = append(dst, velo.Issue{Path: "/ports" + "/" + strconv.FormatUint(uint64(veloKey5), 10) + "/name", Rule: "required"})
 		}
 	}
-	for _, veloKey6 := range veloKeys7 {
-		if uint64(veloKey6) < 80 {
-			dst = append(dst, velo.Issue{Path: "/ports" + "/" + strconv.FormatUint(uint64(veloKey6), 10), Rule: "min"})
-		}
-		veloValue6 := v.Ports[veloKey6]
-		if len(veloValue6.Name) == 0 {
-			dst = append(dst, velo.Issue{Path: "/ports" + "/" + strconv.FormatUint(uint64(veloKey6), 10) + "/name", Rule: "required"})
+	for veloKey6, veloValue6 := range velo.BoolMapEntries(v.Flags) {
+		if veloValue6 < 1 {
+			dst = append(dst, velo.Issue{Path: "/flags" + "/" + strconv.FormatBool(bool(veloKey6)), Rule: "min"})
 		}
 	}
-	for veloKey8, veloValue8 := range velo.BoolMapEntries(v.Flags) {
-		if veloValue8 < 1 {
-			dst = append(dst, velo.Issue{Path: "/flags" + "/" + strconv.FormatBool(bool(veloKey8)), Rule: "min"})
-		}
-	}
-	veloKeyCount10 := len(v.Switches)
-	var veloKeys10 []MapFlag
-	if veloKeyCount10 > 0 {
-		var veloKeyBuffer10 [8]MapFlag
-		veloKeys10 = veloKeyBuffer10[:min(veloKeyCount10, len(veloKeyBuffer10))]
-		if veloKeyCount10 > len(veloKeyBuffer10) {
-			veloKeys10 = make([]MapFlag, veloKeyCount10)
-		}
-		veloKeyIndex10 := 0
-		for key := range maps.Keys(v.Switches) {
-			veloKeys10[veloKeyIndex10] = key
-			veloKeyIndex10++
-			if veloKeyIndex10 == veloKeyCount10 {
-				break
-			}
-		}
-		if len(veloKeys10) > 1 {
-			slices.SortFunc(veloKeys10, func(a, b MapFlag) int {
-				if a == b {
-					return 0
-				}
-				if !a {
-					return -1
-				}
-				return 1
-			})
-		}
-	}
-	for _, veloKey9 := range veloKeys10 {
-		veloValue9 := v.Switches[veloKey9]
-		if len(veloValue9.Name) == 0 {
-			dst = append(dst, velo.Issue{Path: "/switches" + "/" + strconv.FormatBool(bool(veloKey9)) + "/name", Rule: "required"})
+	for veloKey7, veloValue7 := range velo.BoolMapEntries(v.Switches) {
+		if len(veloValue7.Name) == 0 {
+			dst = append(dst, velo.Issue{Path: "/switches" + "/" + strconv.FormatBool(bool(veloKey7)) + "/name", Rule: "required"})
 		}
 	}
 	return dst
@@ -5158,8 +4832,10 @@ func (v *MapNestedValues) Validate() error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	for veloKey0, veloValue0 := range velo.OrderedMapEntries(v.Values) {
-		for veloKey1, veloValue1 := range velo.OrderedMapEntries(veloValue0) {
+	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Values)) {
+		veloValue0 := v.Values[veloKey0]
+		for _, veloKey1 := range slices.Sorted(maps.Keys(veloValue0)) {
+			veloValue1 := veloValue0[veloKey1]
 			for veloIndex2 := range veloValue1 {
 				if veloValue1[veloIndex2] == nil {
 					return velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey0) + "/" + strconv.FormatInt(int64(veloKey1), 10) + "/" + strconv.Itoa(veloIndex2), Rule: "required"}
@@ -5181,8 +4857,10 @@ func (v *MapNestedValues) ValidateAll() []velo.Issue {
 		return []velo.Issue{{Rule: "required"}}
 	}
 	var dst []velo.Issue
-	for veloKey0, veloValue0 := range velo.OrderedMapEntries(v.Values) {
-		for veloKey1, veloValue1 := range velo.OrderedMapEntries(veloValue0) {
+	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Values)) {
+		veloValue0 := v.Values[veloKey0]
+		for _, veloKey1 := range slices.Sorted(maps.Keys(veloValue0)) {
+			veloValue1 := veloValue0[veloKey1]
 			for veloIndex2 := range veloValue1 {
 				if veloValue1[veloIndex2] == nil {
 					dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey0) + "/" + strconv.FormatInt(int64(veloKey1), 10) + "/" + strconv.Itoa(veloIndex2), Rule: "required"})
@@ -5320,11 +4998,12 @@ func (v *MapStructValues) Validate() error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	for veloKey0, veloValue0 := range velo.OrderedMapEntries(v.Values) {
+	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Values)) {
 		veloLength1 := velo.RuneLength(veloKey0)
 		if veloLength1 < 0 || veloLength1 > 3 {
 			return velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey0), Rule: "max"}
 		}
+		veloValue0 := v.Values[veloKey0]
 		if veloValue0 != nil {
 			if len(veloValue0.Name) == 0 {
 				return velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey0) + "/name", Rule: "required"}
@@ -5340,11 +5019,12 @@ func (v *MapStructValues) ValidateAll() []velo.Issue {
 		return []velo.Issue{{Rule: "required"}}
 	}
 	var dst []velo.Issue
-	for veloKey0, veloValue0 := range velo.OrderedMapEntries(v.Values) {
+	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Values)) {
 		veloLength1 := velo.RuneLength(veloKey0)
 		if veloLength1 < 0 || veloLength1 > 3 {
 			dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey0), Rule: "max"})
 		}
+		veloValue0 := v.Values[veloKey0]
 		if veloValue0 != nil {
 			if len(veloValue0.Name) == 0 {
 				dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey0) + "/name", Rule: "required"})
@@ -7503,7 +7183,8 @@ func (v *TimeTraversal) Validate() error {
 			return velo.Issue{Path: "/list" + "/" + strconv.Itoa(veloIndex0), Rule: "required"}
 		}
 	}
-	for veloKey1, veloValue1 := range velo.OrderedMapEntries(v.Values) {
+	for _, veloKey1 := range slices.Sorted(maps.Keys(v.Values)) {
+		veloValue1 := v.Values[veloKey1]
 		if veloValue1 == nil {
 			return velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey1), Rule: "required"}
 		}
@@ -7522,7 +7203,8 @@ func (v *TimeTraversal) ValidateAll() []velo.Issue {
 			dst = append(dst, velo.Issue{Path: "/list" + "/" + strconv.Itoa(veloIndex0), Rule: "required"})
 		}
 	}
-	for veloKey1, veloValue1 := range velo.OrderedMapEntries(v.Values) {
+	for _, veloKey1 := range slices.Sorted(maps.Keys(v.Values)) {
+		veloValue1 := v.Values[veloKey1]
 		if veloValue1 == nil {
 			dst = append(dst, velo.Issue{Path: "/values" + "/" + velo.EscapePointerToken(veloKey1), Rule: "required"})
 		}
@@ -7549,7 +7231,7 @@ func (v *TypeRules) IsValid() bool {
 	if v == nil {
 		return false
 	}
-	veloLength0 := len(string(v.Owner))
+	veloLength0 := velo.RuneLength(string(v.Owner))
 	if len(v.Owner) == 0 {
 		return false
 	}
@@ -7564,7 +7246,7 @@ func (v *TypeRules) IsValid() bool {
 	}
 	var veloLength1 int
 	if v.Backup != nil {
-		veloLength1 = len(string((*v.Backup)))
+		veloLength1 = velo.RuneLength(string((*v.Backup)))
 	}
 	if v.Backup != nil {
 		if veloLength1 < 3 {
@@ -7581,7 +7263,7 @@ func (v *TypeRules) IsValid() bool {
 		return false
 	}
 	for veloIndex2 := range v.Members {
-		veloLength3 := len(string(v.Members[veloIndex2]))
+		veloLength3 := velo.RuneLength(string(v.Members[veloIndex2]))
 		if veloLength3 < 3 {
 			return false
 		}

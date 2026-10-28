@@ -1,43 +1,9 @@
 package gen
 
 import (
-	"go/parser"
 	"strings"
 	"testing"
 )
-
-func TestSmallMapValueLayouts(t *testing.T) {
-	pkg, err := readPackage(map[string][]byte{"models.go": []byte(`package fixture
-type Small struct { Code string }
-type Boundary struct { A int64; B int64; C int64; D int64 }
-type Large struct { A int64; B int64; C int64; D int64; E int64 }
-type Ignored struct { Code string; Padding [4096]byte ` + "`velo:\"-\"`" + ` }
-type Nested struct { Child Small }
-type SlicePointer struct { Values []string; Next *Large }
-type SliceString struct { Values []string; Name string }
-`)})
-	if err != nil {
-		t.Fatal(err)
-	}
-	g := generator{models: pkg.models}
-	for _, test := range []struct {
-		typeName string
-		small    bool
-	}{
-		{"Small", true}, {"Boundary", true}, {"Large", false}, {"Ignored", false},
-		{"Nested", false}, {"SlicePointer", true}, {"SliceString", false},
-		{"string", true}, {"float64", true}, {"any", true}, {"*Large", true},
-		{"[]Large", true}, {"map[string]Large", true}, {"[2]string", false}, {"Unknown", false},
-	} {
-		typ, err := parser.ParseExpr(test.typeName)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if got := g.smallMapValue(typ); got != test.small {
-			t.Errorf("%s: small %t, want %t", test.typeName, got, test.small)
-		}
-	}
-}
 
 func TestMapGenerationErrors(t *testing.T) {
 	for _, tag := range []string{
@@ -99,15 +65,15 @@ func TestMapPathChecks(t *testing.T) {
 	}
 }
 
-// The sorted key loop names the key type, and generated code imports no model
-// package. A map that is not visited needs no key name.
+// The sorted key loop does not name the key type, so a map with an imported
+// key type can be visited.
 func TestMapImportedKeyType(t *testing.T) {
 	loader := func(string) (map[string][]byte, error) {
 		return map[string][]byte{"shared.go": []byte("package shared\ntype Code string\n")}, nil
 	}
 	for _, tc := range []struct{ tag, want string }{
 		{"min=1", ""},
-		{"dive", "map key: generated code cannot name type example.com/shared.Code of an imported package"},
+		{"dive", ""},
 	} {
 		src := "package sample\nimport \"example.com/shared\"\ntype Input struct { M map[shared.Code]string `velo:\"" + tc.tag + "\"` }\n"
 		_, err := Generate(Config{Sources: map[string][]byte{"models.go": []byte(src)}, Types: []string{"Input"}, Runtime: "velo", Loader: loader})

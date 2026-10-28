@@ -32,11 +32,9 @@ The generator has these parts:
 | `internal/gen/valuer.go` | Read `//velo:valuer` directives and emit the `Value` calls. |
 | `internal/gen/decode.go` | Emit `DecodeJSON`, which calls `encoding/json/v2`. |
 
-Rule tables share comparison operators and string predicate metadata. The same string metadata selects the ASCII length shortcut in `IsValid`. Presence checks share the typed conditional presence code. `walk.go` owns traversal. Rule expression code does not open loops or choose a result mode.
+Rule tables share comparison operators and string predicate names. Presence checks share the typed conditional presence code. `walk.go` owns traversal. Rule expression code does not open loops or choose a result mode.
 
-The generator emits a separate traversal for `IsValid`, `Validate`, and `ValidateAll`. This keeps the boolean path free of diagnostic paths and map sorting. `Validate` returns at the first failure. `ValidateAll` appends each failure to a local slice, which stays nil for a valid value. The generator shares the rule logic for all modes. Tests require the same acceptance and first issue. Diagnostic map traversal sorts keys from an eight-entry stack buffer. Larger maps use an exact-capacity slice.
-
-Maps with small values use `OrderedMapEntries` or `BoolMapEntries` from `map_entries.go`. These iterators sort up to three entries without a key slice and stop after the known count. Larger maps use the generated key loop.
+The generator emits a separate traversal for `IsValid`, `Validate`, and `ValidateAll`. This keeps the boolean path free of diagnostic paths and map sorting. `Validate` returns at the first failure. `ValidateAll` appends each failure to a local slice, which stays nil for a valid value. The generator shares the rule logic for all modes. Tests require the same acceptance and first issue. Diagnostic map traversal visits the keys of `slices.Sorted(maps.Keys(m))`. A map with `bool` keys uses `BoolMapEntries` from `map_entries.go`, which visits `false` before `true`.
 
 When key and value rules can both report errors at one map entry, `ValidateAll` creates the entry path at the first failure and reuses it. The path variable belongs to one loop iteration. A child field or index clears that reuse, because it has a different path. Valid entries do not construct paths.
 
@@ -65,7 +63,7 @@ The root package holds the exported checks that generated code calls. Each file 
 | `path.go` | JSON Pointer tokens and paths. |
 | `keccak.go` | Keccak-256 for Ethereum address checksums. |
 
-`path.go` escapes JSON Pointer tokens for generated string map paths and JSON Schema object paths. Plain tokens return directly. Escaped tokens share the standard-library replacement paths. Parent paths are concatenated by the caller. `PointerIndexPair` formats adjacent slice indices. Paths of up to 16 bytes with single-digit pairs use a stack buffer. Longer fragments retain concatenation with the three-byte index fragment. Other indices use `strconv.Itoa`.
+`path.go` escapes JSON Pointer tokens for generated string map paths and JSON Schema object paths with a `strings.Replacer`. Parent paths are concatenated by the caller. `PointerIndexPair` formats adjacent slice indices with `strconv.Itoa`.
 
 `address.go` checks email and HTTP URL inputs. Its fast paths accept unchanged mail dot-atoms and plain URL authorities. Invalid mail dot-atoms fail directly. The Go parsers handle IP domain literals, bracketed URL hosts, and path or fragment escapes. Query escapes keep the `net/url.Parse` policy.
 

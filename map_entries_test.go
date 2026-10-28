@@ -1,12 +1,9 @@
 package velo
 
 import (
-	"fmt"
 	"iter"
-	"maps"
 	"slices"
 	"testing"
-	"time"
 )
 
 func verifyMapEntries[K comparable, V comparable](t *testing.T, entries iter.Seq2[K, V], keys []K, values map[K]V) {
@@ -32,30 +29,6 @@ func verifyMapEntries[K comparable, V comparable](t *testing.T, entries iter.Seq
 	}
 }
 
-func TestOrderedMapEntries(t *testing.T) {
-	for _, size := range []int{0, 1, 2, 3, 8, 9, 64, 1024} {
-		values := make(map[string]int, size)
-		for i := range size {
-			values[fmt.Sprintf("%04d/~", size-i-1)] = i
-		}
-		verifyMapEntries(t, OrderedMapEntries(values), slices.Sorted(maps.Keys(values)), values)
-	}
-	verifyMapEntries(t, OrderedMapEntries(map[string]int(nil)), nil, nil)
-	integers := map[int]string{-1: "negative", 0: "zero"}
-	verifyMapEntries(t, OrderedMapEntries(integers), []int{-1, 0}, integers)
-	durations := map[time.Duration]string{-time.Hour: "negative", time.Hour: "positive"}
-	verifyMapEntries(t, OrderedMapEntries(durations), []time.Duration{-time.Hour, time.Hour}, durations)
-	type key int64
-	named := map[key]*int{2: new(3), -1: nil}
-	verifyMapEntries(t, OrderedMapEntries(named), []key{-1, 2}, named)
-	type boundary struct {
-		code          string
-		first, second int64
-	}
-	values := map[string]boundary{"c": {"three", 3, 4}, "a": {"one", 1, 2}, "b": {"two", 2, 3}}
-	verifyMapEntries(t, OrderedMapEntries(values), []string{"a", "b", "c"}, values)
-}
-
 func TestBoolMapEntries(t *testing.T) {
 	for _, values := range []map[bool]int{nil, {}, {false: 1}, {true: 2}, {false: 1, true: 2}} {
 		var keys []bool
@@ -66,17 +39,4 @@ func TestBoolMapEntries(t *testing.T) {
 		}
 		verifyMapEntries(t, BoolMapEntries(values), keys, values)
 	}
-}
-
-func FuzzOrderedMapEntries(f *testing.F) {
-	for _, seed := range []string{"", "a", "ab", "ba", "a/~b", "\xff\x00", "0123456789"} {
-		f.Add(seed)
-	}
-	f.Fuzz(func(t *testing.T, text string) {
-		values := make(map[string]int)
-		for i := range len(text) {
-			values[text[i:i+1]] = i
-		}
-		verifyMapEntries(t, OrderedMapEntries(values), slices.Sorted(maps.Keys(values)), values)
-	})
 }

@@ -235,25 +235,14 @@ func (g *generator) emitLength(v checkedValue, rules []rule) string {
 	if v.kind != "string" {
 		return ""
 	}
-	lengthFunc := "velo.RuneLength"
-	if g.mode == modeIsValid {
-		// A separate ASCII-only rule rejects every non-ASCII string.
-		// IsValid needs only a boolean, so byte length is then equivalent
-		// to rune length for every value that could pass all rules.
-		for _, r := range rules {
-			if asciiRule(r.name) {
-				lengthFunc = "len"
-			}
-		}
-	}
 	for _, r := range rules {
 		if lengthRule(r.name) || slices.ContainsFunc(r.alternatives, func(a rule) bool { return lengthRule(a.name) }) {
 			length := fmt.Sprintf("veloLength%d", g.serial)
 			g.serial++
 			if v.pointer != "" {
-				g.line("var %s int; if %s != nil { %s = %s(%s) }", length, v.pointer, length, lengthFunc, v.expr)
+				g.line("var %s int; if %s != nil { %s = velo.RuneLength(%s) }", length, v.pointer, length, v.expr)
 			} else {
-				g.line("%s := %s(%s)", length, lengthFunc, v.expr)
+				g.line("%s := velo.RuneLength(%s)", length, v.expr)
 			}
 			return length
 		}

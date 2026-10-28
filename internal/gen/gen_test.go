@@ -59,21 +59,6 @@ func TestGeneratePointerIndexPairs(t *testing.T) {
 	}
 }
 
-func TestCheckASCIIOnlyLength(t *testing.T) {
-	src := []byte("package sample; type Input struct { ASCII string `velo:\"max=4,slug\"`; Unicode string `velo:\"max=4,alphaunicode\"` }")
-	code, err := generateSource(src, []string{"Input"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, after, ok := strings.Cut(string(code), "func (v *Input) IsValid() bool {")
-	if !ok {
-		t.Fatal("missing Check")
-	}
-	check, _, ok := strings.Cut(after, "func (v *Input) Validate() error {")
-	if !ok || !strings.Contains(check, "len(v.ASCII)") || !strings.Contains(check, "velo.RuneLength(v.Unicode)") || strings.Contains(check, "velo.RuneLength(v.ASCII)") {
-		t.Fatal("incorrect length checks", check)
-	}
-}
 func TestRejectUnsupported(t *testing.T) {
 	cases := []string{
 		`type Input struct { N int64 ` + "`" + `velo:"min=9007199254740993,max=9007199254740992"` + "`" + ` }`,

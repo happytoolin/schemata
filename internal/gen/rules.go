@@ -279,49 +279,38 @@ func hasChecksBeforeDive(rules []rule) bool {
 	return false
 }
 
-var stringRules = map[string]struct {
-	function string
-	ascii    bool
-}{
-	"ascii_alnum": {"ASCIIAlnum", true}, "hex": {"Hex", true}, "hexadecimal": {"Hexadecimal", true}, "slug": {"Slug", true},
-	"email": {"Email", false}, "http_url": {"HTTPURL", false}, "ipv4": {"IPv4", true}, "ipv6": {"IPv6", false},
-	"date": {"Date", false}, "datetime": {"DateTime", false}, "alpha": {"Alpha", true}, "alphanum": {"Alphanum", true},
-	"alphaunicode": {"AlphaUnicode", false}, "alphanumunicode": {"AlphanumUnicode", false}, "ascii": {"ASCII", true},
-	"printascii": {"PrintASCII", true}, "number": {"Number", true}, "numeric": {"Numeric", true}, "boolean": {"Boolean", true},
-	"lowercase": {"Lowercase", false}, "uppercase": {"Uppercase", false},
-	"url": {"URL", false}, "https_url": {"HTTPSURL", false}, "uri": {"URI", false}, "json": {"JSON", false},
-	"uuid": {"UUID", true}, "uuid_rfc4122": {"UUID", true}, "uuid3": {"UUID3", true}, "uuid5": {"UUID5", true},
-	"uuid4": {"UUID4", true}, "uuid3_rfc4122": {"UUID3RFC4122", true}, "uuid4_rfc4122": {"UUID4RFC4122", true},
-	"uuid5_rfc4122": {"UUID5RFC4122", true}, "ulid": {"ULID", false},
-	"e164": {"E164", true}, "semver": {"Semver", true}, "hostname": {"Hostname", true},
-	"hostname_rfc1123": {"HostnameRFC1123", true}, "fqdn": {"FQDN", true}, "ip": {"IP", true}, "cidr": {"CIDR", true},
-	"cidrv4": {"CIDRv4", true}, "cidrv6": {"CIDRv6", true}, "latitude": {"Latitude", true}, "longitude": {"Longitude", true},
-	"base64": {"Base64", true}, "base64url": {"Base64URL", true}, "base64rawurl": {"Base64RawURL", true},
-	"base32": {"Base32", true}, "html": {"HTML", false}, "html_encoded": {"HTMLEncoded", false},
-	"url_encoded": {"URLEncoded", false}, "datauri": {"DataURI", false}, "multibyte": {"Multibyte", false},
-	"jwt": {"JWT", true}, "alphaspace": {"AlphaSpace", true}, "alphanumspace": {"AlphanumSpace", true},
-	"hexcolor": {"HexColor", true}, "rgb": {"RGB", true}, "rgba": {"RGBA", false}, "hsl": {"HSL", true},
-	"hsla": {"HSLA", false}, "iscolor": {"Color", false}, "cmyk": {"CMYK", true}, "mac": {"MAC", true}, "luhn_checksum": {"LuhnChecksum", true},
-	"credit_card": {"CreditCard", true}, "isbn": {"ISBN", true}, "isbn10": {"ISBN10", true}, "isbn13": {"ISBN13", true},
-	"issn": {"ISSN", true}, "ssn": {"SSN", true}, "ein": {"EIN", true}, "cve": {"CVE", false}, "cron": {"Cron", false},
-	"origin": {"Origin", false}, "hostname_port": {"HostnamePort", true}, "dns_rfc1035_label": {"DNSRFC1035Label", true},
-	"mongodb_connection_string": {"MongoDBConnectionString", true}, "bic": {"BIC", true},
-	"bic_iso_9362_2014": {"BIC2014", true}, "eth_addr": {"EthereumAddress", true}, "btc_addr": {"BitcoinAddress", true},
-	"btc_addr_bech32": {"BitcoinBech32Address", true}, "iso3166_1_alpha2": {"CountryAlpha2", true},
-	"iso3166_1_alpha2_eu": {"EUCountryAlpha2", true}, "iso3166_1_alpha3": {"CountryAlpha3", true},
-	"iso3166_1_alpha3_eu": {"EUCountryAlpha3", true}, "iso3166_1_alpha_numeric": {"CountryNumeric", true},
-	"iso3166_1_alpha_numeric_eu": {"EUCountryNumeric", true}, "country_code": {"CountryCode", true},
-	"eu_country_code": {"EUCountryCode", true}, "iso3166_2": {"CountrySubdivision", true}, "iso4217": {"Currency", true},
-	"eth_addr_checksum": {"EthereumAddressChecksum", true}, "timezone": {"TimeZone", false},
-	"bcp47_language_tag": {"BCP47LanguageTag", false}, "bcp47_strict_language_tag": {"BCP47StrictLanguageTag", false},
-	"ip_addr": {"IPAddr", true}, "ip4_addr": {"IP4Addr", true}, "ip6_addr": {"IP6Addr", true},
-	// A port can be a service name from the system database, so these rules
-	// do not promise ASCII text.
-	"tcp_addr": {"TCPAddr", false}, "tcp4_addr": {"TCP4Addr", false}, "tcp6_addr": {"TCP6Addr", false},
-	"udp_addr": {"UDPAddr", false}, "udp4_addr": {"UDP4Addr", false}, "udp6_addr": {"UDP6Addr", false},
-	"unix_addr": {"UnixAddr", false}, "urn_rfc2141": {"URNRFC2141", true}, "urn_rfc8141": {"URNRFC8141", true},
-	"file": {"File", false}, "filepath": {"FilePath", false}, "dir": {"Dir", false}, "dirpath": {"DirPath", false},
-	"uds_exists": {"UnixSocketExists", false}, "image": {"Image", false},
+var stringRules = map[string]string{
+	"ascii_alnum": "ASCIIAlnum", "hex": "Hex", "hexadecimal": "Hexadecimal", "slug": "Slug", "email": "Email",
+	"http_url": "HTTPURL", "ipv4": "IPv4", "ipv6": "IPv6", "date": "Date", "datetime": "DateTime",
+	"alpha": "Alpha", "alphanum": "Alphanum", "alphaunicode": "AlphaUnicode",
+	"alphanumunicode": "AlphanumUnicode", "ascii": "ASCII", "printascii": "PrintASCII", "number": "Number",
+	"numeric": "Numeric", "boolean": "Boolean", "lowercase": "Lowercase", "uppercase": "Uppercase", "url": "URL",
+	"https_url": "HTTPSURL", "uri": "URI", "json": "JSON", "uuid": "UUID", "uuid_rfc4122": "UUID",
+	"uuid3": "UUID3", "uuid5": "UUID5", "uuid4": "UUID4", "uuid3_rfc4122": "UUID3RFC4122",
+	"uuid4_rfc4122": "UUID4RFC4122", "uuid5_rfc4122": "UUID5RFC4122", "ulid": "ULID", "e164": "E164",
+	"semver": "Semver", "hostname": "Hostname", "hostname_rfc1123": "HostnameRFC1123", "fqdn": "FQDN",
+	"ip": "IP", "cidr": "CIDR", "cidrv4": "CIDRv4", "cidrv6": "CIDRv6", "latitude": "Latitude",
+	"longitude": "Longitude", "base64": "Base64", "base64url": "Base64URL", "base64rawurl": "Base64RawURL",
+	"base32": "Base32", "html": "HTML", "html_encoded": "HTMLEncoded", "url_encoded": "URLEncoded",
+	"datauri": "DataURI", "multibyte": "Multibyte", "jwt": "JWT", "alphaspace": "AlphaSpace",
+	"alphanumspace": "AlphanumSpace", "hexcolor": "HexColor", "rgb": "RGB", "rgba": "RGBA", "hsl": "HSL",
+	"hsla": "HSLA", "iscolor": "Color", "cmyk": "CMYK", "mac": "MAC", "luhn_checksum": "LuhnChecksum",
+	"credit_card": "CreditCard", "isbn": "ISBN", "isbn10": "ISBN10", "isbn13": "ISBN13", "issn": "ISSN",
+	"ssn": "SSN", "ein": "EIN", "cve": "CVE", "cron": "Cron", "origin": "Origin",
+	"hostname_port": "HostnamePort", "dns_rfc1035_label": "DNSRFC1035Label",
+	"mongodb_connection_string": "MongoDBConnectionString", "bic": "BIC", "bic_iso_9362_2014": "BIC2014",
+	"eth_addr": "EthereumAddress", "btc_addr": "BitcoinAddress", "btc_addr_bech32": "BitcoinBech32Address",
+	"iso3166_1_alpha2": "CountryAlpha2", "iso3166_1_alpha2_eu": "EUCountryAlpha2",
+	"iso3166_1_alpha3": "CountryAlpha3", "iso3166_1_alpha3_eu": "EUCountryAlpha3",
+	"iso3166_1_alpha_numeric": "CountryNumeric", "iso3166_1_alpha_numeric_eu": "EUCountryNumeric",
+	"country_code": "CountryCode", "eu_country_code": "EUCountryCode", "iso3166_2": "CountrySubdivision",
+	"iso4217": "Currency", "eth_addr_checksum": "EthereumAddressChecksum", "timezone": "TimeZone",
+	"bcp47_language_tag": "BCP47LanguageTag", "bcp47_strict_language_tag": "BCP47StrictLanguageTag",
+	"ip_addr": "IPAddr", "ip4_addr": "IP4Addr", "ip6_addr": "IP6Addr", "tcp_addr": "TCPAddr",
+	"tcp4_addr": "TCP4Addr", "tcp6_addr": "TCP6Addr", "udp_addr": "UDPAddr", "udp4_addr": "UDP4Addr",
+	"udp6_addr": "UDP6Addr", "unix_addr": "UnixAddr", "urn_rfc2141": "URNRFC2141", "urn_rfc8141": "URNRFC8141",
+	"file": "File", "filepath": "FilePath", "dir": "Dir", "dirpath": "DirPath", "uds_exists": "UnixSocketExists",
+	"image": "Image",
 }
 
 // imageSubtypes are the image types that gabriel-vasile/mimetype v1.4.15
@@ -349,9 +338,6 @@ var digestLengths = map[string]int{
 	"md4": 32, "md5": 32, "ripemd128": 32, "tiger128": 32, "ripemd160": 40, "tiger160": 40,
 	"tiger192": 48, "sha256": 64, "sha384": 96, "sha512": 128, "mongodb": 24,
 }
-
-// asciiRule reports whether a rule rejects every string with a non-ASCII byte.
-func asciiRule(name string) bool { return stringRules[name].ascii || digestLengths[name] > 0 }
 
 // stringMatcher is a rule that calls a function of package strings with the
 // value and the argument. negate reports whether the rule passes when the
@@ -585,7 +571,7 @@ func (c *ruleContext) stringCondition(r rule) (string, error) {
 			return "velo.DateTimeLayout(" + c.expr + ", " + strconv.Quote(r.value) + ")", nil
 		}
 	}
-	predicate, ok := stringRules[r.name]
+	function, ok := stringRules[r.name]
 	size, digest := digestLengths[r.name]
 	if !ok && !digest {
 		return "", fmt.Errorf("unknown rule %q", r.name)
@@ -596,7 +582,7 @@ func (c *ruleContext) stringCondition(r rule) (string, error) {
 	if digest {
 		return "velo.LowerHex(" + c.expr + ", " + strconv.Itoa(size) + ")", nil
 	}
-	return "velo." + predicate.function + "(" + c.expr + ")", nil
+	return "velo." + function + "(" + c.expr + ")", nil
 }
 
 // mimeType checks the type that mimetype detects in the file at the path in
