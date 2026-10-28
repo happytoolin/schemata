@@ -23,10 +23,9 @@ The reports keep the method names of their run. Before 27 October 2026, `Check` 
 | Report | Coverage |
 |---|---|
 | [Speed comparison](speed.md) | Velo, five other JSON Schema libraries, and go-playground/validator on 28 October 2026, with charts. |
-| [Request comparison](requests.md) | Native and schema request measurements from 26 September 2026. |
 | [Upstream rule matrix](upstream-matrix.md) | Pinned go-playground input cases, core checks, support gaps, and per-rule speed and allocations. |
 | [JSON Schema compliance](json-schema-compliance.md) | The official JSON Schema Test Suite results of Velo and five other Go libraries. |
-| [Consumer and schema comparison](consumer-validation.md) | Request fixtures, go-playground, Tekuri v6.0.3, and GoJSONSchema v1.2.0. |
+| [Consumer fixtures](consumer-validation.md) | The checkout and partial-update fixtures, their checked behavior, and format assertion results. |
 | [Generation and runtime approaches](validation-approaches.md) | Generated checks and alternative implementations, including preparation costs. |
 | [Performance log](performance-log.md) | Kept, removed, and rejected speed changes, with measured gains and costs. |
 

@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  schedule:
+    # The nightly run fuzzes each target for 10 minutes.
+    - cron: '23 1 * * *'
 
 permissions:
   contents: read
@@ -38,9 +41,9 @@ jobs:
       matrix:
         module: ['.', benchmarks/validator, benchmarks/schema, benchmarks/approaches]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: ${{ github.event_name == 'schedule' && 330 || 15 }}
     env:
-      FUZZTIME: 10s
+      FUZZTIME: ${{ github.event_name == 'schedule' && '10m' || '10s' }}
       GOMAXPROCS: '2'
     steps:
       - uses: actions/checkout@v7

@@ -80,6 +80,14 @@ At the end, the script prints a table with one row for each target: the inputs t
 
 `FuzzUpstreamModes` starts with about 4,300 seed inputs. It needs at least 60 seconds before it fuzzes new inputs.
 
+Ten seconds for each target finds only shallow bugs. The CI workflow fuzzes each target for 10 minutes each night. Run the same budget before a release, and after a change to a rule, a parser, or the generator:
+
+```sh
+FUZZTIME=10m sh scripts/fuzz.sh
+```
+
+The targets in `benchmarks/validator` and `benchmarks/schema` compare Velo with go-playground/validator and with the other JSON Schema libraries, so they need the longest runs.
+
 ## Mutation testing
 
 `internal/cmd/mutate` checks that the tests detect small changes to the code. It changes one operator at a time, such as `<` to `<=` or `&&` to `||`, and runs the tests against each change. A change that every test run accepts "lives". A lived change marks code that no test checks, or a change that does not alter behavior.
