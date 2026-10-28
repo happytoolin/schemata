@@ -5,7 +5,6 @@ import (
 	json "encoding/json/v2"
 	"fmt"
 	"net/netip"
-	"os"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -362,28 +361,7 @@ func TestSchemaFormatAllocations(t *testing.T) {
 // standard library parsers. The string tests of the optional format suite are
 // the seeds.
 func FuzzFormatChecks(f *testing.F) {
-	files, err := filepath.Glob(suiteDir + "/optional/format/*.json")
-	if err != nil {
-		f.Fatal(err)
-	}
-	for _, file := range files {
-		raw, err := os.ReadFile(file)
-		if err != nil {
-			f.Fatal(err)
-		}
-		var groups []suiteGroup
-		if err := json.Unmarshal(raw, &groups, json.MatchCaseInsensitiveNames(true)); err != nil {
-			f.Fatal(err)
-		}
-		for _, group := range groups {
-			for _, test := range group.Tests {
-				var value string
-				if test.Data.Kind() == '"' && json.Unmarshal(test.Data, &value) == nil {
-					f.Add(value)
-				}
-			}
-		}
-	}
+	addStringSeeds(f, suiteDir+"/optional/format/*.json")
 	f.Fuzz(func(t *testing.T, s string) {
 		if !utf8.ValidString(s) {
 			// A JSON string is valid UTF-8.
@@ -393,65 +371,13 @@ func FuzzFormatChecks(f *testing.F) {
 		for name, check := range schemaFormatChecks {
 			is[name] = check(s)
 		}
-		for _, edge := range [][2]string{
-			{"uri", "uri-reference"},
-			{"uri", "iri"},
-			{"iri", "iri-reference"},
-			{"uri-reference", "iri-reference"},
-			{"iri-reference", "uri-template"},
-			{"date-time", "date"},
-		} {
-			value := s
-			if edge == [2]string{"date-time", "date"} && len(s) > 10 {
-				value = s[:10]
-			}
-			if is[edge[0]] && !schemaFormatChecks[edge[1]](value) {
-				t.Fatalf("%q is %s, but %q is not %s", s, edge[0], value, edge[1])
-			}
-		}
+		checkFormatEdges(t, s, is)
 		ascii := true
 		for i := range len(s) {
 			ascii = ascii && s[i] < utf8.RuneSelf
 		}
-		if ascii {
-			// T and Z can be lowercase.
-			for _, other := range []string{strings.ToUpper(s), strings.ToLower(s)} {
-				if is["date-time"] != formatDateTime(other) || is["time"] != formatTime(other) {
-					t.Fatalf("date-time or time %q differs from %q", s, other)
-				}
-			}
-		}
-		if is["email"] && !ascii {
-			t.Fatalf("email %q has a non-ASCII character", s)
-		}
-		if is["hostname"] && (!ascii || !is["uri-reference"]) {
-			t.Fatalf("hostname %q is not an ASCII URI reference", s)
-		}
-		if ascii && (is["hostname"] != idna.Hostname(strings.ToUpper(s)) || is["hostname"] != idna.Hostname(strings.ToLower(s))) {
-			t.Fatalf("hostname %q differs from its upper-case or lower-case form", s)
-		}
-		// idn-hostname differs from hostname only in non-ASCII names and in
-		// labels with "--" in the third and fourth positions that do not
-		// start with "xn--".
-		rldh := false
-		for label := range strings.SplitSeq(s, ".") {
-			rldh = rldh || len(label) >= 4 && label[2:4] == "--" && !strings.EqualFold(label[:2], "xn")
-		}
-		if ascii && !rldh && is["hostname"] != is["idn-hostname"] {
-			t.Fatalf("%q: hostname %v, idn-hostname %v", s, is["hostname"], is["idn-hostname"])
-		}
-		if ascii && is["idn-hostname"] && !is["hostname"] {
-			t.Fatalf("%q is idn-hostname, but not hostname", s)
-		}
-		if ascii && is["idn-email"] && !is["email"] {
-			t.Fatalf("%q is idn-email, but not email", s)
-		}
-		// The domain of an idn-email is an idn-hostname.
-		if local, domain, ok := strings.Cut(s, "@"); ok && !strings.HasPrefix(s, `"`) && !strings.HasPrefix(domain, "[") && formatIDNEmail(local+"@a") {
-			if is["idn-email"] != idna.IDNHostname(domain) {
-				t.Fatalf("idn-email %q: %v; idn-hostname %q: %v", s, is["idn-email"], domain, !is["idn-email"])
-			}
-		}
+		checkASCIIFormats(t, s, is, ascii)
+		checkIDNFormats(t, s, is, ascii)
 		addr, err := netip.ParseAddr(s)
 		if want := err == nil && addr.Is6() && addr.Zone() == ""; is["ipv6"] != want {
 			t.Fatalf("ipv6 %q: %v; netip %v", s, is["ipv6"], want)
@@ -468,6 +394,99 @@ func FuzzFormatChecks(f *testing.F) {
 		_ = formatEmail(s)
 		_ = formatDuration(s)
 	})
+}
+
+// addStringSeeds adds the data of each string test in the suite files that
+// pattern matches as a seed.
+func addStringSeeds(f *testing.F, pattern string) {
+	f.Helper()
+	files, err := filepath.Glob(pattern)
+	if err != nil {
+		f.Fatal(err)
+	}
+	for _, file := range files {
+		for _, group := range readSuiteGroups(f, file) {
+			for _, test := range group.Tests {
+				var value string
+				if test.Data.Kind() == '"' && json.Unmarshal(test.Data, &value) == nil {
+					f.Add(value)
+				}
+			}
+		}
+	}
+}
+
+// checkFormatEdges checks that s, with the format results is, also has each
+// format that a format of s implies. A date-time starts with a date.
+func checkFormatEdges(t *testing.T, s string, is map[string]bool) {
+	t.Helper()
+	for _, edge := range [][2]string{
+		{"uri", "uri-reference"},
+		{"uri", "iri"},
+		{"iri", "iri-reference"},
+		{"uri-reference", "iri-reference"},
+		{"iri-reference", "uri-template"},
+		{"date-time", "date"},
+	} {
+		value := s
+		if edge == [2]string{"date-time", "date"} && len(s) > 10 {
+			value = s[:10]
+		}
+		if is[edge[0]] && !schemaFormatChecks[edge[1]](value) {
+			t.Fatalf("%q is %s, but %q is not %s", s, edge[0], value, edge[1])
+		}
+	}
+}
+
+// checkASCIIFormats checks the formats that need ASCII or ignore ASCII case,
+// with the format results is of s. Ascii reports whether s is ASCII.
+func checkASCIIFormats(t *testing.T, s string, is map[string]bool, ascii bool) {
+	t.Helper()
+	if ascii {
+		// T and Z can be lowercase.
+		for _, other := range []string{strings.ToUpper(s), strings.ToLower(s)} {
+			if is["date-time"] != formatDateTime(other) || is["time"] != formatTime(other) {
+				t.Fatalf("date-time or time %q differs from %q", s, other)
+			}
+		}
+	}
+	if is["email"] && !ascii {
+		t.Fatalf("email %q has a non-ASCII character", s)
+	}
+	if is["hostname"] && (!ascii || !is["uri-reference"]) {
+		t.Fatalf("hostname %q is not an ASCII URI reference", s)
+	}
+	if ascii && (is["hostname"] != idna.Hostname(strings.ToUpper(s)) || is["hostname"] != idna.Hostname(strings.ToLower(s))) {
+		t.Fatalf("hostname %q differs from its upper-case or lower-case form", s)
+	}
+}
+
+// checkIDNFormats compares idn-hostname with hostname and idn-email with email,
+// with the format results is of s. Ascii reports whether s is ASCII.
+func checkIDNFormats(t *testing.T, s string, is map[string]bool, ascii bool) {
+	t.Helper()
+	// idn-hostname differs from hostname only in non-ASCII names and in
+	// labels with "--" in the third and fourth positions that do not start
+	// with "xn--".
+	rldh := false
+	for label := range strings.SplitSeq(s, ".") {
+		rldh = rldh || len(label) >= 4 && label[2:4] == "--" && !strings.EqualFold(label[:2], "xn")
+	}
+	if ascii && !rldh && is["hostname"] != is["idn-hostname"] {
+		t.Fatalf("%q: hostname %v, idn-hostname %v", s, is["hostname"], is["idn-hostname"])
+	}
+	if ascii && is["idn-hostname"] && !is["hostname"] {
+		t.Fatalf("%q is idn-hostname, but not hostname", s)
+	}
+	if ascii && is["idn-email"] && !is["email"] {
+		t.Fatalf("%q is idn-email, but not email", s)
+	}
+	// The domain of an idn-email is an idn-hostname.
+	if local, domain, ok := strings.Cut(s, "@"); ok && !strings.HasPrefix(s, `"`) && !strings.HasPrefix(domain, "[") && formatIDNEmail(local+"@a") {
+		if is["idn-email"] != idna.IDNHostname(domain) {
+			t.Fatalf("idn-email %q: %v; idn-hostname %q: %v", s, is["idn-email"], domain, !is["idn-email"])
+		}
+	}
 }
 
 func ExampleCompileOptions_Compile() {

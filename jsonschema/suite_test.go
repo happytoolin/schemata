@@ -98,6 +98,21 @@ type suiteGroup struct {
 	}
 }
 
+// readSuiteGroups reads the test groups of a suite file. The file has
+// lowercase member names, so they match the fields without regard to case.
+func readSuiteGroups(t testing.TB, file string) []suiteGroup {
+	t.Helper()
+	raw, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var groups []suiteGroup
+	if err := json.Unmarshal(raw, &groups, json.MatchCaseInsensitiveNames(true)); err != nil {
+		t.Fatal(err)
+	}
+	return groups
+}
+
 type suiteCount struct{ tests, passed, rejected int }
 
 // TestJSONSchemaSuite runs every required draft 2020-12 file of the official
@@ -146,40 +161,7 @@ func (run suiteRun) run(t *testing.T) {
 		if strings.HasSuffix(file, "unsupported.json") {
 			continue
 		}
-		raw, err := os.ReadFile(file)
-		if err != nil {
-			t.Fatal(err)
-		}
-		var groups []suiteGroup
-		if err := json.Unmarshal(raw, &groups, json.MatchCaseInsensitiveNames(true)); err != nil {
-			t.Fatal(err)
-		}
-		c := suiteCount{}
-		for _, group := range groups {
-			name := filepath.Base(file) + "/" + group.Description
-			c.tests += len(group.Tests)
-			s, err := run.compile(group.Schema)
-			if err != nil {
-				rejected[name] = err.Error()
-				c.rejected += len(group.Tests)
-				continue
-			}
-			for _, test := range group.Tests {
-				if t.Run(name+"/"+test.Description, func(t *testing.T) {
-					issues := assertJSONModes(t, s, test.Data, test.Valid)
-					if referenceCovers(s) {
-						r := jsonResult{}
-						evaluateReference(s, test.Data, &r)
-						if !slices.Equal(issues, r.issues) {
-							t.Fatalf("reference issues %v; streaming %v", r.issues, issues)
-						}
-					}
-				}) {
-					c.passed++
-				}
-			}
-		}
-		counts = append(counts, c)
+		counts = append(counts, run.runFile(t, file, rejected))
 		names = append(names, filepath.Base(file))
 	}
 	table := suiteTable(run.header, names, counts)
@@ -214,19 +196,39 @@ func (run suiteRun) run(t *testing.T) {
 	}
 }
 
+// runFile runs each test of the suite file as a subtest, and returns the
+// counts of the file. It adds the compile error of each rejected group to
+// rejected.
+func (run suiteRun) runFile(t *testing.T, file string, rejected map[string]string) suiteCount {
+	c := suiteCount{}
+	for _, group := range readSuiteGroups(t, file) {
+		name := filepath.Base(file) + "/" + group.Description
+		c.tests += len(group.Tests)
+		s, err := run.compile(group.Schema)
+		if err != nil {
+			rejected[name] = err.Error()
+			c.rejected += len(group.Tests)
+			continue
+		}
+		for _, test := range group.Tests {
+			if t.Run(name+"/"+test.Description, func(t *testing.T) {
+				issues := assertJSONModes(t, s, test.Data, test.Valid)
+				if referenceCovers(s) {
+					assertReference(t, s, test.Data, issues)
+				}
+			}) {
+				c.passed++
+			}
+		}
+	}
+	return c
+}
+
 // TestJSONSchemaRegexSuite runs the optional regex files of the suite. Every
 // group compiles, and every test passes.
 func TestJSONSchemaRegexSuite(t *testing.T) {
 	for _, file := range []string{"ecmascript-regex.json", "non-bmp-regex.json"} {
-		raw, err := os.ReadFile(suiteDir + "/optional/" + file)
-		if err != nil {
-			t.Fatal(err)
-		}
-		var groups []suiteGroup
-		if err := json.Unmarshal(raw, &groups, json.MatchCaseInsensitiveNames(true)); err != nil {
-			t.Fatal(err)
-		}
-		for _, group := range groups {
+		for _, group := range readSuiteGroups(t, suiteDir+"/optional/"+file) {
 			s, err := Compile(group.Schema)
 			if err != nil {
 				t.Errorf("%s/%s: %v", file, group.Description, err)
@@ -287,32 +289,42 @@ func (run suiteRun) write(t *testing.T, rejected map[string]string, table string
 // keyword that s uses. The reference runs only RE2 patterns, which have no
 // step limit.
 func referenceCovers(s *Schema) bool {
-	seen := map[*schemaNode]bool{}
-	var covers func(n *schemaNode) bool
-	covers = func(n *schemaNode) bool {
-		if n == nil || seen[n] {
-			return true
-		}
-		seen[n] = true
-		if n.containers || n.format != nil || (n.base64 || n.jsonContent) && !n.apart || n.pattern != nil && n.pattern.Backtracking() || n.unevalObj != nil || n.unevalArr != nil || n.typeSchemas != nil || n.disallow != nil || len(n.inPlace(nil)) > 0 && !n.refOnly && n.ref == nil {
+	return referenceCoversNode(s.root, map[*schemaNode]bool{})
+}
+
+// referenceCoversNode reports whether the reference implements every keyword
+// of n and of the schemas below it. Seen holds the schemas that an earlier
+// call checks.
+func referenceCoversNode(n *schemaNode, seen map[*schemaNode]bool) bool {
+	if n == nil || seen[n] {
+		return true
+	}
+	seen[n] = true
+	if referenceLacks(n) {
+		return false
+	}
+	for _, p := range n.properties {
+		if !referenceCoversNode(p.node, seen) {
 			return false
 		}
-		for _, p := range n.properties {
-			if !covers(p.node) {
-				return false
-			}
-		}
-		for _, p := range n.patterns {
-			if p.re.Backtracking() || !covers(p.node) {
-				return false
-			}
-		}
-		for _, item := range n.prefix {
-			if !covers(item) {
-				return false
-			}
-		}
-		return covers(n.ref) && covers(n.items) && covers(n.names) && covers(n.contains) && covers(n.additional)
 	}
-	return covers(s.root)
+	for _, p := range n.patterns {
+		if p.re.Backtracking() || !referenceCoversNode(p.node, seen) {
+			return false
+		}
+	}
+	for _, item := range n.prefix {
+		if !referenceCoversNode(item, seen) {
+			return false
+		}
+	}
+	return referenceCoversNode(n.ref, seen) && referenceCoversNode(n.items, seen) && referenceCoversNode(n.names, seen) &&
+		referenceCoversNode(n.contains, seen) && referenceCoversNode(n.additional, seen)
+}
+
+// referenceLacks reports whether n itself has a keyword that the reference
+// does not implement.
+func referenceLacks(n *schemaNode) bool {
+	return n.containers || n.format != nil || (n.base64 || n.jsonContent) && !n.apart || n.pattern != nil && n.pattern.Backtracking() ||
+		n.unevalObj != nil || n.unevalArr != nil || n.typeSchemas != nil || n.disallow != nil || len(n.inPlace(nil)) > 0 && !n.refOnly && n.ref == nil
 }

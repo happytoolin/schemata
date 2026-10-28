@@ -75,14 +75,7 @@ func TestDraft3(t *testing.T) {
 			if schema != tc.schema {
 				opts = CompileOptions{}
 			}
-			s, err := opts.Compile([]byte(schema))
-			if err != nil {
-				t.Errorf("%s: %v", schema, err)
-				continue
-			}
-			if got := assertJSONModes(t, s, []byte(tc.body), tc.want == nil); !slices.Equal(got, tc.want) {
-				t.Errorf("%s with %s: %v; want %v", schema, tc.body, got, tc.want)
-			}
+			assertSchemaIssues(t, opts, schema, tc.body, tc.want)
 		}
 	}
 

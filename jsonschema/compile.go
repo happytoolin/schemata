@@ -119,46 +119,70 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 	// still reference targets.
 	_, oldRef := fields["$ref"]
 	oldRef = oldRef && c.draft.version < 2019
-	idKey := c.draft.idKeyword()
-	if value, ok := fields[idKey]; ok && oldRef {
-		var id string
-		if value.Kind() != '"' || json.Unmarshal(value, &id) != nil {
-			return nil, fmt.Errorf("schema %s/%s: expected a string", path, idKey)
-		}
-		if !uriReference(id) {
-			return nil, fmt.Errorf("schema %s/%s: expected a URI reference", path, idKey)
-		}
-	}
 	// $id sets the base URI for every other keyword of this schema, so it is
 	// read next.
-	if value, ok := fields[idKey]; ok && !oldRef {
-		base, err := c.identify(value, path)
-		if err != nil {
-			return nil, err
-		}
+	base, err := c.readID(fields, path, oldRef)
+	if err != nil {
+		return nil, err
+	}
+	if base != nil {
 		defer func(outer *url.URL) { c.base = outer }(c.base)
 		c.base = base
 		c.resourceOf[n] = base.String()
 	}
 	s := &nodeState{n: n, fields: fields, path: path, depth: depth}
-	// Sorted keys make compile failures stable. docs/json-schema.md documents
-	// the runtime order.
-	for _, key := range slices.Sorted(maps.Keys(fields)) {
-		k := schemaKeyword{name: key, value: fields[key], path: pointerChild(path, key)}
+	if err := c.compileKeywords(s); err != nil {
+		return nil, err
+	}
+	if oldRef {
+		*n = schemaNode{refOnly: true}
+		return n, nil
+	}
+	s.finish()
+	return n, nil
+}
+
+// readID reads the $id of the schema at path, or id before draft 6, and returns
+// the base URI that it sets, or nil. With oldRef, $id sets no base URI, but it
+// must still be a URI reference.
+func (c *schemaCompiler) readID(fields map[string]jsontext.Value, path string, oldRef bool) (*url.URL, error) {
+	idKey := c.draft.idKeyword()
+	value, ok := fields[idKey]
+	switch {
+	case !ok:
+		return nil, nil
+	case !oldRef:
+		return c.identify(value, path)
+	}
+	var id string
+	if value.Kind() != '"' || json.Unmarshal(value, &id) != nil {
+		return nil, fmt.Errorf("schema %s/%s: expected a string", path, idKey)
+	}
+	if !uriReference(id) {
+		return nil, fmt.Errorf("schema %s/%s: expected a URI reference", path, idKey)
+	}
+	return nil, nil
+}
+
+// compileKeywords compiles each keyword of the schema of s. Sorted keys make
+// compile failures stable. docs/json-schema.md documents the runtime order.
+func (c *schemaCompiler) compileKeywords(s *nodeState) error {
+	for _, key := range slices.Sorted(maps.Keys(s.fields)) {
+		k := schemaKeyword{name: key, value: s.fields[key], path: pointerChild(s.path, key)}
 		// The dialect can leave out the vocabulary of a keyword. The keyword
 		// is then unknown, and the specification says to ignore it.
 		vocab, known := c.draft.keywords[key]
 		// In v1, a keyword that starts with "x-" is an annotation, and the
 		// specification reserves each keyword that starts with "$".
 		if !known && c.draft == draftV1 && strings.HasPrefix(key, "x-") {
-			c.detach(k.path, k.value, depth)
+			c.detach(k.path, k.value, s.depth)
 			continue
 		}
 		if !known && (!c.ignore || c.draft == draftV1 && strings.HasPrefix(key, "$")) {
-			return nil, k.invalid("unsupported keyword")
+			return k.invalid("unsupported keyword")
 		}
 		if !known || vocab&c.vocab == 0 || schemaValueKeywords[key] {
-			c.detach(k.path, k.value, depth)
+			c.detach(k.path, k.value, s.depth)
 		}
 		if !known || vocab&c.vocab == 0 {
 			continue
@@ -167,13 +191,29 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 			s.assertions++
 		}
 		if err := c.compileKeyword(s, k); err != nil {
-			return nil, err
+			return err
 		}
 	}
-	if oldRef {
-		*n = schemaNode{refOnly: true}
-		return n, nil
-	}
+	return nil
+}
+
+// nodeState is the state of compileNode for one schema object.
+type nodeState struct {
+	n          *schemaNode
+	fields     map[string]jsontext.Value // The keywords of the schema.
+	path       string                    // JSON Pointer of the schema.
+	depth      int
+	assertions int  // Keywords that are not in schemaPassive.
+	hasRef     bool // The schema has $ref, $dynamicRef, or $recursiveRef.
+	// dependents are the dependentRequired and dependencies arrays. They get
+	// their presence indexes after the required names.
+	dependents []schemaDependent
+}
+
+// finish sets the walk flags of the schema of s, and gives the required names
+// and the names in s.dependents their indexes in the presence list.
+func (s *nodeState) finish() {
+	n := s.n
 	n.refOnly = s.hasRef && s.assertions == 0
 	n.replay = s.hasRef && s.assertions > 0 || len(n.allOf)+len(n.anyOf)+len(n.oneOf) > 0 || n.not != nil || n.typeSchemas != nil || n.disallow != nil ||
 		n.ifNode != nil && (n.thenNode != nil || n.elseNode != nil) || len(n.dependents) > 0 || n.unevalObj != nil || n.unevalArr != nil
@@ -189,20 +229,6 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 		}
 		n.dependent = append(n.dependent, dep)
 	}
-	return n, nil
-}
-
-// nodeState is the state of compileNode for one schema object.
-type nodeState struct {
-	n          *schemaNode
-	fields     map[string]jsontext.Value // The keywords of the schema.
-	path       string                    // JSON Pointer of the schema.
-	depth      int
-	assertions int  // Keywords that are not in schemaPassive.
-	hasRef     bool // The schema has $ref, $dynamicRef, or $recursiveRef.
-	// dependents are the dependentRequired and dependencies arrays. They get
-	// their presence indexes after the required names.
-	dependents []schemaDependent
 }
 
 // schemaKeyword is one keyword of a schema object.
@@ -256,8 +282,12 @@ func (c *schemaCompiler) compileKeyword(s *nodeState, k schemaKeyword) error {
 		return c.compileValues(s, k)
 	case "pattern":
 		return compilePattern(s, k)
-	case "multipleOf", "divisibleBy", "uniqueItems", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum",
-		"minLength", "maxLength", "minItems", "maxItems", "minProperties", "maxProperties", "minContains", "maxContains":
+	case "uniqueItems":
+		return compileUniqueItems(s, k)
+	case "multipleOf", "divisibleBy":
+		return compileMultipleOf(s, k)
+	case "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength", "minItems", "maxItems",
+		"minProperties", "maxProperties", "minContains", "maxContains":
 		return c.compileBound(s, k)
 	}
 	return k.invalid("unsupported keyword")

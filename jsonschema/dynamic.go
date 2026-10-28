@@ -145,6 +145,13 @@ func (b *dynamicBinder) bind(n *schemaNode, scope []*schemaNode) *schemaNode {
 	} else if ok && b.named[n] && b.missing == nil {
 		b.missing = n
 	}
+	b.bindChildren(m, n, scope)
+	return m
+}
+
+// bindChildren sets each subschema of m, the new copy of n, to its copy for
+// the bindings in scope.
+func (b *dynamicBinder) bindChildren(m, n *schemaNode, scope []*schemaNode) {
 	for _, child := range []**schemaNode{&m.ref, &m.not, &m.disallow, &m.names, &m.ifNode, &m.thenNode, &m.elseNode, &m.additional, &m.unevalObj, &m.unevalArr, &m.items, &m.contains, &m.content} {
 		*child = b.bind(*child, scope)
 	}
@@ -169,7 +176,6 @@ func (b *dynamicBinder) bind(n *schemaNode, scope []*schemaNode) *schemaNode {
 	for i := range m.dependents {
 		m.dependents[i].node = b.bind(m.dependents[i].node, scope)
 	}
-	return m
 }
 
 func (b *dynamicBinder) key(scope []*schemaNode) string {

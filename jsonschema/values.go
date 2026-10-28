@@ -71,34 +71,7 @@ func appendCanonical(dst []byte, d *jsontext.Decoder) ([]byte, error) {
 	}
 	switch t.Kind() {
 	case '{':
-		type member struct{ name, value string }
-		var members []member
-		for d.PeekKind() != '}' {
-			t, err := d.ReadToken()
-			if err != nil {
-				return dst, err
-			}
-			name := t.String() // The next read voids t.
-			value, err := appendCanonical(nil, d)
-			if err != nil {
-				return dst, err
-			}
-			members = append(members, member{name, string(value)})
-		}
-		if _, err := d.ReadToken(); err != nil {
-			return dst, err
-		}
-		slices.SortFunc(members, func(a, b member) int { return strings.Compare(a.name, b.name) })
-		dst = append(dst, '{')
-		for i, m := range members {
-			if i > 0 {
-				dst = append(dst, ',')
-			}
-			dst, _ = jsontext.AppendQuote(dst, m.name)
-			dst = append(dst, ':')
-			dst = append(dst, m.value...)
-		}
-		return append(dst, '}'), nil
+		return appendCanonicalObject(dst, d)
 	case '[':
 		dst = append(dst, '[')
 		for i := 0; d.PeekKind() != ']'; i++ {
@@ -122,6 +95,39 @@ func appendCanonical(dst []byte, d *jsontext.Decoder) ([]byte, error) {
 		return append(dst, 'z'), nil
 	}
 	return append(dst, byte(t.Kind())), nil // 't' or 'f'
+}
+
+// appendCanonicalObject appends the rest of the object whose '{' d read last,
+// with the members sorted by name.
+func appendCanonicalObject(dst []byte, d *jsontext.Decoder) ([]byte, error) {
+	type member struct{ name, value string }
+	var members []member
+	for d.PeekKind() != '}' {
+		t, err := d.ReadToken()
+		if err != nil {
+			return dst, err
+		}
+		name := t.String() // The next read voids t.
+		value, err := appendCanonical(nil, d)
+		if err != nil {
+			return dst, err
+		}
+		members = append(members, member{name, string(value)})
+	}
+	if _, err := d.ReadToken(); err != nil {
+		return dst, err
+	}
+	slices.SortFunc(members, func(a, b member) int { return strings.Compare(a.name, b.name) })
+	dst = append(dst, '{')
+	for i, m := range members {
+		if i > 0 {
+			dst = append(dst, ',')
+		}
+		dst, _ = jsontext.AppendQuote(dst, m.name)
+		dst = append(dst, ':')
+		dst = append(dst, m.value...)
+	}
+	return append(dst, '}'), nil
 }
 
 // appendCanonical appends sign, digits, and exponent. Zero has one form.

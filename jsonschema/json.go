@@ -104,92 +104,138 @@ func (n *schemaNode) walkRaw(raw []byte, pointer jsontext.Pointer, r *jsonResult
 	if stop || err != nil {
 		return err
 	}
+	if err := n.applySubschemas(raw, r); err != nil {
+		return err
+	}
+	if err := n.probeSubschemas(raw, r); err != nil {
+		return err
+	}
+	if (n.unevalObj != nil || n.unevalArr != nil) && !r.full() {
+		return n.walkUnevaluated(raw, r)
+	}
+	return nil
+}
+
+// applySubschemas applies to raw the allOf schemas, the then or else schema
+// that the if schema selects, and the dependentSchemas schema of each present
+// name. These schemas add their own issues. Raw is the value at r.prefix, and
+// r.decoder is nil.
+func (n *schemaNode) applySubschemas(raw []byte, r *jsonResult) error {
 	for _, sub := range n.allOf {
 		if err := r.apply(sub, raw); err != nil {
 			return err
 		}
 	}
 	if n.ifNode != nil && !r.full() {
-		passed, err := r.probe(n.ifNode, raw)
-		if err != nil {
+		if err := n.applyIf(raw, r); err != nil {
 			return err
-		}
-		branch := n.elseNode
-		if passed {
-			branch = n.thenNode
-		}
-		if branch != nil {
-			if err := r.apply(branch, raw); err != nil {
-				return err
-			}
 		}
 	}
 	if len(n.dependents) > 0 && jsontext.Value(raw).Kind() == '{' {
-		for _, dep := range n.dependents {
-			if r.full() {
-				break
-			}
-			present, err := hasMember(raw, dep.name)
-			if err == nil && present {
-				err = r.apply(dep.node, raw)
-			}
-			if err != nil {
-				return err
-			}
-		}
+		return n.applyDependents(raw, r)
 	}
-	if len(n.anyOf) > 0 && !r.full() {
-		passed := false
-		for _, sub := range n.anyOf {
-			if passed, err = r.probe(sub, raw); passed || err != nil {
-				break
-			}
+	return nil
+}
+
+// applyIf applies the then schema of n to raw when raw satisfies the if
+// schema, and the else schema otherwise.
+func (n *schemaNode) applyIf(raw []byte, r *jsonResult) error {
+	passed, err := r.probe(n.ifNode, raw)
+	if err != nil {
+		return err
+	}
+	branch := n.elseNode
+	if passed {
+		branch = n.thenNode
+	}
+	if branch == nil {
+		return nil
+	}
+	return r.apply(branch, raw)
+}
+
+// applyDependents applies to the object raw the dependentSchemas schema of
+// each name that it has.
+func (n *schemaNode) applyDependents(raw []byte, r *jsonResult) error {
+	for _, dep := range n.dependents {
+		if r.full() {
+			break
+		}
+		present, err := hasMember(raw, dep.name)
+		if err == nil && present {
+			err = r.apply(dep.node, raw)
 		}
 		if err != nil {
 			return err
 		}
-		if !passed {
-			r.add("", "anyOf")
+	}
+	return nil
+}
+
+// probeSubschemas checks raw against anyOf, not, the draft 3 disallow, and
+// oneOf. These keywords only probe their schemas, and add their own rule.
+func (n *schemaNode) probeSubschemas(raw []byte, r *jsonResult) error {
+	if len(n.anyOf) > 0 && !r.full() {
+		if err := n.probeAnyOf(raw, r); err != nil {
+			return err
 		}
 	}
 	if n.not != nil && !r.full() {
-		passed, err := r.probe(n.not, raw)
-		if err != nil {
+		if err := r.forbid(n.not, raw, "not"); err != nil {
 			return err
-		}
-		if passed {
-			r.add("", "not")
 		}
 	}
 	if n.disallow != nil && !r.full() {
-		passed, err := r.probe(n.disallow, raw)
+		if err := r.forbid(n.disallow, raw, "disallow"); err != nil {
+			return err
+		}
+	}
+	if len(n.oneOf) > 0 && !r.full() {
+		return n.probeOneOf(raw, r)
+	}
+	return nil
+}
+
+// probeAnyOf adds anyOf when raw satisfies no anyOf schema of n.
+func (n *schemaNode) probeAnyOf(raw []byte, r *jsonResult) error {
+	for _, sub := range n.anyOf {
+		if passed, err := r.probe(sub, raw); passed || err != nil {
+			return err
+		}
+	}
+	r.add("", "anyOf")
+	return nil
+}
+
+// forbid adds rule when raw satisfies n, as not and disallow require.
+func (r *jsonResult) forbid(n *schemaNode, raw []byte, rule string) error {
+	passed, err := r.probe(n, raw)
+	if err != nil {
+		return err
+	}
+	if passed {
+		r.add("", rule)
+	}
+	return nil
+}
+
+// probeOneOf adds oneOf unless raw satisfies exactly one oneOf schema of n.
+func (n *schemaNode) probeOneOf(raw []byte, r *jsonResult) error {
+	count := 0
+	for _, sub := range n.oneOf {
+		passed, err := r.probe(sub, raw)
 		if err != nil {
 			return err
 		}
 		if passed {
-			r.add("", "disallow")
+			count++
+		}
+		if count > 1 {
+			break
 		}
 	}
-	if len(n.oneOf) > 0 && !r.full() {
-		count := 0
-		for _, sub := range n.oneOf {
-			passed, err := r.probe(sub, raw)
-			if err != nil {
-				return err
-			}
-			if passed {
-				count++
-				if count > 1 {
-					break
-				}
-			}
-		}
-		if count != 1 {
-			r.add("", "oneOf")
-		}
-	}
-	if (n.unevalObj != nil || n.unevalArr != nil) && !r.full() {
-		return n.walkUnevaluated(raw, r)
+	if count != 1 {
+		r.add("", "oneOf")
 	}
 	return nil
 }
@@ -274,13 +320,9 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 	kind := d.PeekKind()
 	bit := kindType(kind)
 	if n.reject {
-		if err := d.SkipValue(); err != nil {
-			return true, err
-		}
-		r.add("", "false")
-		return true, nil
+		return r.skip(d, "false")
 	}
-	typeFailed := n.types != 0 && n.types&bit == 0 && !(bit == numberType && n.types&integerType != 0)
+	typeFailed := n.typeFails(bit)
 	if n.typeSchemas != nil {
 		// Raw is set, because the type schemas read the value again.
 		matched, err := n.typeMatch(r, raw)
@@ -290,11 +332,7 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 		typeFailed = !matched
 	}
 	if typeFailed {
-		if err := d.SkipValue(); err != nil {
-			return true, err
-		}
-		r.add("", "type")
-		return true, nil
+		return r.skip(d, "type")
 	}
 	var value jsontext.Value
 	if kind == '{' || kind == '[' {
@@ -315,23 +353,14 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 	if kind == '0' {
 		number := string(text)
 		num = parseDecimal(number)
-		if n.typeSchemas == nil && n.types&integerType != 0 && n.types&numberType == 0 && !n.isInteger(number, num) {
+		if n.integerOnly() && !n.isInteger(number, num) {
 			r.add("", "type")
 			return true, nil
 		}
 	}
 	if len(n.values) > 0 {
-		var canonical []byte
-		if n.containers && (kind == '{' || kind == '[') {
-			if canonical, err = canonicalValue(raw); err != nil {
-				return true, err
-			}
-		}
-		for i := range n.values {
-			v := &n.values[i]
-			if canonical != nil && !v.matchContainer(canonical) || canonical == nil && !v.matchScalar(kind, text, num) {
-				r.add("", v.rule)
-			}
+		if err := n.checkValues(r, kind, text, num, raw); err != nil {
+			return true, err
 		}
 	}
 	switch kind {
@@ -345,6 +374,48 @@ func (n *schemaNode) walkLocal(d *jsontext.Decoder, r *jsonResult, raw []byte) (
 		n.checkBounds(r, "", bit, num)
 	}
 	return false, err
+}
+
+// skip skips the value that d reads next and adds rule. It reports a stop, as
+// walkLocal does.
+func (r *jsonResult) skip(d *jsontext.Decoder, rule string) (bool, error) {
+	if err := d.SkipValue(); err != nil {
+		return true, err
+	}
+	r.add("", rule)
+	return true, nil
+}
+
+// typeFails reports whether a value of the type bit fails the type names of n.
+// Here a number passes integer, because walkLocal checks it after reading the
+// number.
+func (n *schemaNode) typeFails(bit uint8) bool {
+	return n.types != 0 && n.types&bit == 0 && !(bit == numberType && n.types&integerType != 0)
+}
+
+// integerOnly reports whether the type names of n allow integers and no other
+// numbers. Draft 3 type schemas check numbers in typeMatch instead.
+func (n *schemaNode) integerOnly() bool {
+	return n.typeSchemas == nil && n.types&integerType != 0 && n.types&numberType == 0
+}
+
+// checkValues checks const and enum. Kind, text, and num describe the value,
+// as in walkLocal. Raw holds an object or array when n has container values.
+func (n *schemaNode) checkValues(r *jsonResult, kind jsontext.Kind, text []byte, num decimal, raw []byte) error {
+	var canonical []byte
+	if n.containers && (kind == '{' || kind == '[') {
+		var err error
+		if canonical, err = canonicalValue(raw); err != nil {
+			return err
+		}
+	}
+	for i := range n.values {
+		v := &n.values[i]
+		if canonical != nil && !v.matchContainer(canonical) || canonical == nil && !v.matchScalar(kind, text, num) {
+			r.add("", v.rule)
+		}
+	}
+	return nil
 }
 
 // walkObject checks the members of the object that d reads next, then the
@@ -371,31 +442,34 @@ func (n *schemaNode) walkObject(d *jsontext.Decoder, r *jsonResult, bit uint8) e
 		if exists && p.seen >= 0 {
 			seen[p.seen] = true
 		}
-		if n.names == nil && n.patterns == nil {
-			node := p.node
-			if node == nil {
-				if n.closed {
-					r.add("", "additionalProperties")
-				}
-				node = n.additional
-			}
-			err = node.walk(d, r)
-		} else {
+		switch {
+		case n.names != nil || n.patterns != nil:
 			// The copy keeps name off the heap when no pattern applies.
 			err = n.walkMember(d, r, strings.Clone(name), p.node)
+		case p.node != nil:
+			err = p.node.walk(d, r)
+		default:
+			if n.closed {
+				r.add("", "additionalProperties")
+			}
+			err = n.additional.walk(d, r)
 		}
 		if err != nil {
 			return err
 		}
 		count++
 	}
+	n.checkRequired(r, seen)
+	n.checkCount(r, "", bit, count)
+	return nil
+}
+
+// checkRequired adds an issue for each required name and each dependentRequired
+// target that the object lacks. Seen holds the presence of each watched name.
+func (n *schemaNode) checkRequired(r *jsonResult, seen []bool) {
 	for i, name := range n.required {
 		if !seen[i] && !r.full() {
-			path := ""
-			if !r.check {
-				path = pointerChild("", name)
-			}
-			r.add(path, "required")
+			r.addMember(name, "required")
 		}
 	}
 	for _, dep := range n.dependent {
@@ -404,16 +478,20 @@ func (n *schemaNode) walkObject(d *jsontext.Decoder, r *jsonResult, bit uint8) e
 		}
 		for i, target := range dep.targets {
 			if !seen[dep.targetSeen[i]] && !r.full() {
-				path := ""
-				if !r.check {
-					path = pointerChild("", target)
-				}
-				r.add(path, dep.rule)
+				r.addMember(target, dep.rule)
 			}
 		}
 	}
-	n.checkCount(r, "", bit, count)
-	return nil
+}
+
+// addMember adds rule at the member name of the value that r reads. A check
+// adds no issues, so it skips the path.
+func (r *jsonResult) addMember(name, rule string) {
+	path := ""
+	if !r.check {
+		path = pointerChild("", name)
+	}
+	r.add(path, rule)
 }
 
 // walkArray checks the items of the array that d reads next, then the item
@@ -422,12 +500,7 @@ func (n *schemaNode) walkArray(d *jsontext.Decoder, r *jsonResult, raw []byte, b
 	count, matches := 0, 0
 	for d.PeekKind() != ']' {
 		var err error
-		item, closed := n.items, false
-		if count < len(n.prefix) {
-			item = n.prefix[count]
-		} else if n.closedItems {
-			item, closed = nil, true
-		}
+		item, closed := n.itemSchema(count)
 		// Without count bounds, one item that satisfies contains is enough.
 		if n.contains == nil || matches > 0 && !n.minContain && !n.maxContain {
 			err = item.walk(d, r)
@@ -453,13 +526,32 @@ func (n *schemaNode) walkArray(d *jsontext.Decoder, r *jsonResult, raw []byte, b
 		n.checkContains(r, "", matches)
 	}
 	if n.unique && !r.full() {
-		unique, err := uniqueItems(raw)
-		if err != nil {
-			return err
-		}
-		if !unique {
-			r.add("", "uniqueItems")
-		}
+		return r.checkUnique(raw)
+	}
+	return nil
+}
+
+// itemSchema returns the schema of the array item at index. Closed reports an
+// item that additionalItems false forbids. Its schema is then nil, so the walk
+// only skips the item.
+func (n *schemaNode) itemSchema(index int) (item *schemaNode, closed bool) {
+	switch {
+	case index < len(n.prefix):
+		return n.prefix[index], false
+	case n.closedItems:
+		return nil, true
+	}
+	return n.items, false
+}
+
+// checkUnique adds uniqueItems when the array raw has two equal items.
+func (r *jsonResult) checkUnique(raw []byte) error {
+	unique, err := uniqueItems(raw)
+	if err != nil {
+		return err
+	}
+	if !unique {
+		r.add("", "uniqueItems")
 	}
 	return nil
 }
@@ -524,16 +616,8 @@ func (n *schemaNode) walkItem(d *jsontext.Decoder, r *jsonResult, item *schemaNo
 // properties entry p and the matching patternProperties entries.
 func (n *schemaNode) walkMember(d *jsontext.Decoder, r *jsonResult, name string, p *schemaNode) error {
 	if n.names != nil && !r.full() {
-		quoted, err := jsontext.AppendQuote(nil, name)
-		if err != nil {
+		if err := r.checkName(n.names, name); err != nil {
 			return err
-		}
-		passed, err := r.probe(n.names, quoted)
-		if err != nil {
-			return err
-		}
-		if !passed {
-			r.add("", "propertyNames")
 		}
 	}
 	only, count := p, 0
@@ -557,7 +641,30 @@ func (n *schemaNode) walkMember(d *jsontext.Decoder, r *jsonResult, name string,
 	if count < 2 || r.full() {
 		return only.walk(d, r)
 	}
-	// Each schema has its own state, so the value is read again for each one.
+	return n.walkMatches(d, r, name, p)
+}
+
+// checkName adds propertyNames when the member name fails names, the
+// propertyNames schema.
+func (r *jsonResult) checkName(names *schemaNode, name string) error {
+	quoted, err := jsontext.AppendQuote(nil, name)
+	if err != nil {
+		return err
+	}
+	passed, err := r.probe(names, quoted)
+	if err != nil {
+		return err
+	}
+	if !passed {
+		r.add("", "propertyNames")
+	}
+	return nil
+}
+
+// walkMatches checks the member value that d reads next against p and each
+// patternProperties schema whose pattern matches name. Each schema has its own
+// state, so the value is read again for each one.
+func (n *schemaNode) walkMatches(d *jsontext.Decoder, r *jsonResult, name string, p *schemaNode) error {
 	raw, err := d.ReadValue()
 	if err != nil {
 		return err

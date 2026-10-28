@@ -4,7 +4,6 @@ import (
 	"encoding/json/jsontext"
 	json "encoding/json/v2"
 	"maps"
-	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -205,15 +204,7 @@ func TestEmbeddedMetaSchemas(t *testing.T) {
 // TestJSONSchemaFormatAssertionSuite runs the optional format-assertion file
 // of the suite. Every group compiles, and every test passes.
 func TestJSONSchemaFormatAssertionSuite(t *testing.T) {
-	raw, err := os.ReadFile(suiteDir + "/optional/format-assertion.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var groups []suiteGroup
-	if err := json.Unmarshal(raw, &groups, json.MatchCaseInsensitiveNames(true)); err != nil {
-		t.Fatal(err)
-	}
-	for _, group := range groups {
+	for _, group := range readSuiteGroups(t, suiteDir+"/optional/format-assertion.json") {
 		s, err := CompileOptions{Loader: suiteLoader}.Compile(group.Schema)
 		if err != nil {
 			t.Errorf("%s: %v", group.Description, err)
@@ -223,6 +214,24 @@ func TestJSONSchemaFormatAssertionSuite(t *testing.T) {
 			t.Run(group.Description+"/"+test.Description, func(t *testing.T) {
 				assertJSONModes(t, s, test.Data, test.Valid)
 			})
+		}
+	}
+}
+
+// addSuiteSchemas adds the schema of each group in the suite files of dir as a
+// seed, with draft.
+func addSuiteSchemas(f *testing.F, draft uint8, dir string) {
+	f.Helper()
+	files, err := filepath.Glob(dir + "/*.json")
+	if err != nil {
+		f.Fatal(err)
+	}
+	for _, file := range files {
+		if strings.HasSuffix(file, "unsupported.json") {
+			continue
+		}
+		for _, group := range readSuiteGroups(f, file) {
+			f.Add(draft, []byte(group.Schema))
 		}
 	}
 }
@@ -241,26 +250,7 @@ func FuzzSchemasSatisfyMetaSchema(f *testing.F) {
 	}
 	metas := map[string]*Schema{}
 	for i, dir := range dirs {
-		files, err := filepath.Glob(dir + "/*.json")
-		if err != nil {
-			f.Fatal(err)
-		}
-		for _, file := range files {
-			if strings.HasSuffix(file, "unsupported.json") {
-				continue
-			}
-			raw, err := os.ReadFile(file)
-			if err != nil {
-				f.Fatal(err)
-			}
-			var groups []suiteGroup
-			if err := json.Unmarshal(raw, &groups, json.MatchCaseInsensitiveNames(true)); err != nil {
-				f.Fatal(err)
-			}
-			for _, group := range groups {
-				f.Add(uint8(i), []byte(group.Schema))
-			}
-		}
+		addSuiteSchemas(f, uint8(i), dir)
 		metas[dialects[i]] = mustCompile(f, `{"$ref":"`+dialects[i]+`"}`)
 	}
 	f.Fuzz(func(t *testing.T, draft uint8, schema []byte) {

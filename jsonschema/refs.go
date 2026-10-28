@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -118,42 +119,52 @@ func (c *schemaCompiler) compileDetached() (bool, error) {
 	compiled := false
 	for _, refs := range []map[string]schemaRef{c.refs, c.dynamicRefs} {
 		for _, path := range slices.Sorted(maps.Keys(refs)) {
-			ref := refs[path]
-			resource, ok := c.resources[ref.resource]
-			if !ok || !strings.HasPrefix(ref.fragment, "/") || !jsontext.Pointer(ref.fragment).IsValid() {
-				continue
-			}
-			target := resource + ref.fragment
-			if c.nodes[target] != nil {
-				continue
-			}
-			// The nearest detached value at or above the target holds it.
-			at := target
-			for {
-				if _, ok := c.detached[at]; ok || len(at) <= len(resource) {
-					break
-				}
-				at = at[:strings.LastIndexByte(at, '/')]
-			}
-			d, ok := c.detached[at]
-			if !ok {
-				continue
-			}
-			raw, ok := pointerValue(d.raw, jsontext.Pointer(target[len(at):]))
-			if !ok {
-				continue
-			}
-			base, document, dialect, draft, vocab := c.base, c.document, c.dialect, c.draft, c.vocab
-			c.base, c.document, c.dialect, c.draft, c.vocab = d.base, d.document, d.dialect, d.draft, d.vocab
-			_, err := c.compileNode(raw, target, d.depth+1)
-			c.base, c.document, c.dialect, c.draft, c.vocab = base, document, dialect, draft, vocab
+			done, err := c.compileDetachedPart(refs[path])
 			if err != nil {
 				return false, err
 			}
-			compiled = true
+			compiled = compiled || done
 		}
 	}
 	return compiled, nil
+}
+
+// compileDetachedPart compiles the part of a detached value that the JSON
+// Pointer fragment of ref names, unless that part is already a schema. It
+// reports whether it compiled the part.
+func (c *schemaCompiler) compileDetachedPart(ref schemaRef) (bool, error) {
+	resource, ok := c.resources[ref.resource]
+	if !ok || !strings.HasPrefix(ref.fragment, "/") || !jsontext.Pointer(ref.fragment).IsValid() {
+		return false, nil
+	}
+	target := resource + ref.fragment
+	if c.nodes[target] != nil {
+		return false, nil
+	}
+	// The nearest detached value at or above the target holds it.
+	at := target
+	for {
+		if _, ok := c.detached[at]; ok || len(at) <= len(resource) {
+			break
+		}
+		at = at[:strings.LastIndexByte(at, '/')]
+	}
+	d, ok := c.detached[at]
+	if !ok {
+		return false, nil
+	}
+	raw, ok := pointerValue(d.raw, jsontext.Pointer(target[len(at):]))
+	if !ok {
+		return false, nil
+	}
+	base, document, dialect, draft, vocab := c.base, c.document, c.dialect, c.draft, c.vocab
+	c.base, c.document, c.dialect, c.draft, c.vocab = d.base, d.document, d.dialect, d.draft, d.vocab
+	_, err := c.compileNode(raw, target, d.depth+1)
+	c.base, c.document, c.dialect, c.draft, c.vocab = base, document, dialect, draft, vocab
+	if err != nil {
+		return false, err
+	}
+	return true, nil
 }
 
 // pointerValue returns the part of raw that pointer names.
@@ -277,12 +288,7 @@ func uriText(s string, iri bool) (scheme, ok bool) {
 	// A colon before the first slash ends a scheme. A relative reference
 	// cannot have a colon in its first segment.
 	if i := strings.IndexAny(rest, ":/"); i >= 0 && rest[i] == ':' {
-		for j, c := range rest[:i] {
-			if !('a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || j > 0 && ('0' <= c && c <= '9' || c == '+' || c == '-' || c == '.')) {
-				return false, false
-			}
-		}
-		if i == 0 {
+		if !uriScheme(rest[:i]) {
 			return false, false
 		}
 		rest, scheme = rest[i+1:], true
@@ -292,27 +298,47 @@ func uriText(s string, iri bool) (scheme, ok bool) {
 		if i := strings.IndexByte(authority, '/'); i >= 0 {
 			authority, rest = authority[:i], authority[i:]
 		}
-		if i := strings.LastIndexByte(authority, '@'); i >= 0 {
-			if !uriChars(authority[:i], ":", wide) {
-				return false, false
-			}
-			authority = authority[i+1:]
-		}
-		host, port := authority, ""
-		if strings.HasPrefix(host, "[") {
-			end := strings.IndexByte(host, ']')
-			if end < 0 || !ipLiteral(host[1:end]) {
-				return false, false
-			}
-			host, port = "", host[end+1:]
-		} else if i := strings.LastIndexByte(host, ':'); i >= 0 {
-			host, port = host[:i], host[i:]
-		}
-		if !uriChars(host, "", wide) || port != "" && strings.Trim(port[1:], "0123456789") != "" || port != "" && port[0] != ':' {
+		if !uriAuthority(authority, wide) {
 			return false, false
 		}
 	}
 	return scheme, uriChars(rest, "/:@", wide)
+}
+
+// uriScheme checks an RFC 3986 scheme: a letter, then letters, digits, "+",
+// "-", and ".".
+func uriScheme(s string) bool {
+	for i, c := range s {
+		if !('a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || i > 0 && ('0' <= c && c <= '9' || c == '+' || c == '-' || c == '.')) {
+			return false
+		}
+	}
+	return s != ""
+}
+
+// uriAuthority checks an RFC 3986 authority: an optional userinfo and "@", a
+// host, and an optional ":" and port. Wide is as for uriChars.
+func uriAuthority(authority string, wide func(rune) bool) bool {
+	if i := strings.LastIndexByte(authority, '@'); i >= 0 {
+		if !uriChars(authority[:i], ":", wide) {
+			return false
+		}
+		authority = authority[i+1:]
+	}
+	host, port := authority, ""
+	if strings.HasPrefix(host, "[") {
+		end := strings.IndexByte(host, ']')
+		if end < 0 || !ipLiteral(host[1:end]) {
+			return false
+		}
+		host, port = "", host[end+1:]
+	} else if i := strings.LastIndexByte(host, ':'); i >= 0 {
+		host, port = host[:i], host[i:]
+	}
+	if !uriChars(host, "", wide) || port != "" && strings.Trim(port[1:], "0123456789") != "" || port != "" && port[0] != ':' {
+		return false
+	}
+	return true
 }
 
 // ipLiteral checks the text between the brackets of an RFC 3986 IP-literal: an
@@ -353,23 +379,51 @@ func uriChars(s, extra string, wide func(rune) bool) bool {
 // name starts with a letter, and later characters can also be colons. In v1, a
 // name is an XML NCName, so it can also have non-ASCII letters.
 func anchorName(name string, version int) bool {
-	old := version < 2020
 	for i, r := range name {
-		if version > 2020 && r >= utf8.RuneSelf && (ncNameStart(r) || i > 0 && (r == 0xB7 || 0x300 <= r && r <= 0x36F || 0x203F <= r && r <= 0x2040)) {
+		if version > 2020 && r >= utf8.RuneSelf && ncNameRune(r, i) {
 			continue
 		}
-		if !('a' <= r && r <= 'z' || 'A' <= r && r <= 'Z' || r == '_' && (i > 0 || !old) || i > 0 && (r == '-' || r == '.' || '0' <= r && r <= '9' || r == ':' && old)) {
+		if !anchorRune(r, i, version < 2020) {
 			return false
 		}
 	}
 	return name != "" && utf8.ValidString(name)
 }
 
+// anchorRune reports whether r can be at index i of an anchor name. Old
+// selects the rule before 2020-12.
+func anchorRune(r rune, i int, old bool) bool {
+	return 'a' <= r && r <= 'z' || 'A' <= r && r <= 'Z' || r == '_' && (i > 0 || !old) || i > 0 && (r == '-' || r == '.' || '0' <= r && r <= '9' || r == ':' && old)
+}
+
+// ncNameRune reports whether the non-ASCII r can be at index i of an XML
+// NCName.
+func ncNameRune(r rune, i int) bool {
+	return ncNameStart(r) || i > 0 && (r == 0xB7 || 0x300 <= r && r <= 0x36F || 0x203F <= r && r <= 0x2040)
+}
+
 // ncNameStart reports whether the non-ASCII r can start an XML NCName.
-func ncNameStart(r rune) bool {
-	return 0xC0 <= r && r <= 0xD6 || 0xD8 <= r && r <= 0xF6 || 0xF8 <= r && r <= 0x2FF || 0x370 <= r && r <= 0x37D ||
-		0x37F <= r && r <= 0x1FFF || 0x200C <= r && r <= 0x200D || 0x2070 <= r && r <= 0x218F || 0x2C00 <= r && r <= 0x2FEF ||
-		0x3001 <= r && r <= 0xD7FF || 0xF900 <= r && r <= 0xFDCF || 0xFDF0 <= r && r <= 0xFFFD || 0x10000 <= r && r <= 0xEFFFF
+func ncNameStart(r rune) bool { return unicode.Is(ncNameStartRanges, r) }
+
+// ncNameStartRanges has the non-ASCII characters that can start an XML NCName.
+var ncNameStartRanges = &unicode.RangeTable{
+	R16: []unicode.Range16{
+		{Lo: 0xC0, Hi: 0xD6, Stride: 1},
+		{Lo: 0xD8, Hi: 0xF6, Stride: 1},
+		{Lo: 0xF8, Hi: 0x2FF, Stride: 1},
+		{Lo: 0x370, Hi: 0x37D, Stride: 1},
+		{Lo: 0x37F, Hi: 0x1FFF, Stride: 1},
+		{Lo: 0x200C, Hi: 0x200D, Stride: 1},
+		{Lo: 0x2070, Hi: 0x218F, Stride: 1},
+		{Lo: 0x2C00, Hi: 0x2FEF, Stride: 1},
+		{Lo: 0x3001, Hi: 0xD7FF, Stride: 1},
+		{Lo: 0xF900, Hi: 0xFDCF, Stride: 1},
+		{Lo: 0xFDF0, Hi: 0xFFFD, Stride: 1},
+	},
+	R32: []unicode.Range32{
+		{Lo: 0x10000, Hi: 0xEFFFF, Stride: 1},
+	},
+	LatinOffset: 2,
 }
 
 // loadRemote compiles the remote document of each reference to a URI that no
@@ -381,16 +435,7 @@ func ncNameStart(r rune) bool {
 func (c *schemaCompiler) loadRemote() error {
 	tried := map[string]bool{}
 	for {
-		var missing []string
-		for _, refs := range []map[string]schemaRef{c.refs, c.dynamicRefs} {
-			for _, path := range slices.Sorted(maps.Keys(refs)) {
-				uri := refs[path].resource
-				if _, ok := c.resources[uri]; !ok && !tried[uri] {
-					tried[uri] = true
-					missing = append(missing, uri)
-				}
-			}
-		}
+		missing := c.missingResources(tried)
 		if len(missing) == 0 {
 			return nil
 		}
@@ -407,6 +452,23 @@ func (c *schemaCompiler) loadRemote() error {
 			}
 		}
 	}
+}
+
+// missingResources returns the resource URI of each reference, in path order,
+// that no compiled resource defines and that tried does not hold. It adds the
+// URIs to tried.
+func (c *schemaCompiler) missingResources(tried map[string]bool) []string {
+	var missing []string
+	for _, refs := range []map[string]schemaRef{c.refs, c.dynamicRefs} {
+		for _, path := range slices.Sorted(maps.Keys(refs)) {
+			uri := refs[path].resource
+			if _, ok := c.resources[uri]; !ok && !tried[uri] {
+				tried[uri] = true
+				missing = append(missing, uri)
+			}
+		}
+	}
+	return missing
 }
 
 // compileDocument compiles a remote document. Its paths start with the URI
@@ -443,30 +505,11 @@ func (c *schemaCompiler) resolve() error {
 			if ref.recursive {
 				where = path + "/$recursiveRef"
 			}
-			resource, ok := c.resources[ref.resource]
-			if !ok {
-				_, err := c.documents.get(ref.resource)
-				if errors.Is(err, errNoLoader) {
-					return fmt.Errorf("schema %s: remote reference %q needs CompileOptions.Loader", where, ref.text)
-				}
-				return fmt.Errorf("schema %s: load %q: %w", where, ref.resource, err)
+			target, err := c.refTarget(ref, where)
+			if err != nil {
+				return err
 			}
-			target := resource
-			switch {
-			case strings.HasPrefix(ref.fragment, "/"):
-				if !jsontext.Pointer(ref.fragment).IsValid() {
-					return fmt.Errorf("schema %s: invalid JSON Pointer in %q", where, ref.text)
-				}
-				target += ref.fragment
-			case ref.fragment != "":
-				if target, ok = c.anchors[ref.resource+"#"+ref.fragment]; !ok {
-					return fmt.Errorf("schema %s: anchor in %q not found", where, ref.text)
-				}
-			}
-			if c.nodes[target] == nil {
-				return fmt.Errorf("schema %s: target %q is not a supported schema location", where, ref.text)
-			}
-			c.nodes[path].ref = c.nodes[target]
+			c.nodes[path].ref = target
 		}
 	}
 	paths := slices.Sorted(maps.Keys(c.nodes))
@@ -475,6 +518,35 @@ func (c *schemaCompiler) resolve() error {
 		nodes[i] = c.nodes[path]
 	}
 	return checkInPlace(nodes, paths)
+}
+
+// refTarget returns the schema that ref targets. Where is the path of the
+// reference keyword, for errors.
+func (c *schemaCompiler) refTarget(ref schemaRef, where string) (*schemaNode, error) {
+	resource, ok := c.resources[ref.resource]
+	if !ok {
+		_, err := c.documents.get(ref.resource)
+		if errors.Is(err, errNoLoader) {
+			return nil, fmt.Errorf("schema %s: remote reference %q needs CompileOptions.Loader", where, ref.text)
+		}
+		return nil, fmt.Errorf("schema %s: load %q: %w", where, ref.resource, err)
+	}
+	target := resource
+	switch {
+	case strings.HasPrefix(ref.fragment, "/"):
+		if !jsontext.Pointer(ref.fragment).IsValid() {
+			return nil, fmt.Errorf("schema %s: invalid JSON Pointer in %q", where, ref.text)
+		}
+		target += ref.fragment
+	case ref.fragment != "":
+		if target, ok = c.anchors[ref.resource+"#"+ref.fragment]; !ok {
+			return nil, fmt.Errorf("schema %s: anchor in %q not found", where, ref.text)
+		}
+	}
+	if c.nodes[target] == nil {
+		return nil, fmt.Errorf("schema %s: target %q is not a supported schema location", where, ref.text)
+	}
+	return c.nodes[target], nil
 }
 
 // inPlace appends the schemas that n applies to its own value.

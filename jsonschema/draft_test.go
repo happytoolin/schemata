@@ -21,27 +21,8 @@ var draft2019Options = CompileOptions{DefaultDialect: draft2019URI}
 func TestDraft2019Keywords(t *testing.T) {
 	want := map[string]schemaVocab{}
 	for _, name := range []string{"core", "applicator", "validation", "meta-data", "format", "content"} {
-		uri := "https://json-schema.org/draft/2019-09/meta/" + name
-		raw, ok := metaSchemaFile(uri)
-		if !ok {
-			t.Fatalf("no embedded %s", uri)
-		}
-		var meta struct {
-			Vocabulary map[string]bool           `json:"$vocabulary"`
-			Properties map[string]jsontext.Value `json:"properties"`
-		}
-		if err := json.Unmarshal(raw, &meta); err != nil {
-			t.Fatal(err)
-		}
-		vocabularies := slices.Collect(maps.Keys(meta.Vocabulary))
-		if len(vocabularies) != 1 || vocabularies[0] != "https://json-schema.org/draft/2019-09/vocab/"+name {
-			t.Fatalf("%s: $vocabulary %v", name, vocabularies)
-		}
-		vocab := draft2019.vocabularies[vocabularies[0]]
-		if vocab == 0 {
-			t.Errorf("%s: unknown vocabulary", name)
-		}
-		for keyword := range meta.Properties {
+		vocab, properties := draft2019Vocabulary(t, name)
+		for keyword := range properties {
 			want[keyword] = vocab
 		}
 	}
@@ -71,6 +52,33 @@ func TestDraft2019Keywords(t *testing.T) {
 	}
 	s := mustCompile(t, string(raw))
 	assertJSONModes(t, s, raw, true)
+}
+
+// draft2019Vocabulary returns the vocabulary of the embedded 2019-09
+// vocabulary meta-schema of name, and the "properties" of that meta-schema.
+func draft2019Vocabulary(t *testing.T, name string) (vocab schemaVocab, properties map[string]jsontext.Value) {
+	t.Helper()
+	uri := "https://json-schema.org/draft/2019-09/meta/" + name
+	raw, ok := metaSchemaFile(uri)
+	if !ok {
+		t.Fatalf("no embedded %s", uri)
+	}
+	var meta struct {
+		Vocabulary map[string]bool           `json:"$vocabulary"`
+		Properties map[string]jsontext.Value `json:"properties"`
+	}
+	if err := json.Unmarshal(raw, &meta); err != nil {
+		t.Fatal(err)
+	}
+	vocabularies := slices.Collect(maps.Keys(meta.Vocabulary))
+	if len(vocabularies) != 1 || vocabularies[0] != "https://json-schema.org/draft/2019-09/vocab/"+name {
+		t.Fatalf("%s: $vocabulary %v", name, vocabularies)
+	}
+	vocab = draft2019.vocabularies[vocabularies[0]]
+	if vocab == 0 {
+		t.Errorf("%s: unknown vocabulary", name)
+	}
+	return vocab, meta.Properties
 }
 
 func TestDraft2019(t *testing.T) {
@@ -118,14 +126,7 @@ func TestDraft2019(t *testing.T) {
 			if schema != tc.schema {
 				opts = CompileOptions{}
 			}
-			s, err := opts.Compile([]byte(schema))
-			if err != nil {
-				t.Errorf("%s: %v", schema, err)
-				continue
-			}
-			if got := assertJSONModes(t, s, []byte(tc.body), tc.want == nil); !slices.Equal(got, tc.want) {
-				t.Errorf("%s with %s: %v; want %v", schema, tc.body, got, tc.want)
-			}
+			assertSchemaIssues(t, opts, schema, tc.body, tc.want)
 		}
 	}
 
@@ -249,6 +250,20 @@ var draft7Options = CompileOptions{DefaultDialect: draft7URI}
 // the embedded draft 7 meta-schema.
 func TestDraft7Keywords(t *testing.T) { assertDraftKeywords(t, draft7) }
 
+// assertSchemaIssues compiles schema with opts and checks that body gives the
+// issues want in each result mode.
+func assertSchemaIssues(t *testing.T, opts CompileOptions, schema, body string, want []velo.Issue) {
+	t.Helper()
+	s, err := opts.Compile([]byte(schema))
+	if err != nil {
+		t.Errorf("%s: %v", schema, err)
+		return
+	}
+	if got := assertJSONModes(t, s, []byte(body), want == nil); !slices.Equal(got, want) {
+		t.Errorf("%s with %s: %v; want %v", schema, body, got, want)
+	}
+}
+
 // assertDraftKeywords checks the keywords of a draft without vocabularies
 // against the "properties" of its embedded meta-schema and the extra names.
 // The meta-schema must satisfy itself.
@@ -316,14 +331,7 @@ func TestDraft7(t *testing.T) {
 			if schema != tc.schema {
 				opts = CompileOptions{}
 			}
-			s, err := opts.Compile([]byte(schema))
-			if err != nil {
-				t.Errorf("%s: %v", schema, err)
-				continue
-			}
-			if got := assertJSONModes(t, s, []byte(tc.body), tc.want == nil); !slices.Equal(got, tc.want) {
-				t.Errorf("%s with %s: %v; want %v", schema, tc.body, got, tc.want)
-			}
+			assertSchemaIssues(t, opts, schema, tc.body, tc.want)
 		}
 	}
 
@@ -508,14 +516,7 @@ func TestDraft4(t *testing.T) {
 			if schema != tc.schema {
 				opts = CompileOptions{}
 			}
-			s, err := opts.Compile([]byte(schema))
-			if err != nil {
-				t.Errorf("%s: %v", schema, err)
-				continue
-			}
-			if got := assertJSONModes(t, s, []byte(tc.body), tc.want == nil); !slices.Equal(got, tc.want) {
-				t.Errorf("%s with %s: %v; want %v", schema, tc.body, got, tc.want)
-			}
+			assertSchemaIssues(t, opts, schema, tc.body, tc.want)
 		}
 	}
 

@@ -334,18 +334,7 @@ func FuzzJSONSchema(f *testing.F) {
 		validJSON := jsontext.Value(body).IsValid()
 		assertJSONModes(t, anySchema, body, validJSON)
 		for _, s := range schemas {
-			issues := s.ValidateAll(body)
-			assertJSONModes(t, s, body, len(issues) == 0)
-			if len(body) < 10000 && referenceCovers(s) {
-				r := jsonResult{}
-				evaluateReference(s, body, &r)
-				if !slices.Equal(issues, r.issues) {
-					t.Fatalf("reference issues %v; streaming %v", r.issues, issues)
-				}
-			}
-			if !validJSON && (len(issues) != 1 || issues[0].Rule != "json") {
-				t.Fatal("invalid JSON accepted or misreported", issues)
-			}
+			assertFuzzBody(t, s, body, validJSON)
 		}
 		// From 2019-09, the content keywords never change the instance
 		// result, and only a valid body has content issues.
@@ -358,6 +347,20 @@ func FuzzJSONSchema(f *testing.F) {
 	})
 }
 
+// assertFuzzBody checks body with s in each result mode and, when it covers s,
+// with the tree reference. Invalid JSON gives one json issue.
+func assertFuzzBody(t *testing.T, s *Schema, body []byte, validJSON bool) {
+	t.Helper()
+	issues := s.ValidateAll(body)
+	assertJSONModes(t, s, body, len(issues) == 0)
+	if len(body) < 10000 && referenceCovers(s) {
+		assertReference(t, s, body, issues)
+	}
+	if !validJSON && (len(issues) != 1 || issues[0].Rule != "json") {
+		t.Fatal("invalid JSON accepted or misreported", issues)
+	}
+}
+
 func FuzzDecimal(f *testing.F) {
 	for _, pair := range [][2]string{{"1", "1.00"}, {"9007199254740993", "9007199254740992"}, {"-0", "0"}, {"0.123", "0.1230001"}, {"1e100", "9e99"}, {"1e-100", "0.0001"}, {"0.0075", "0.0001"}, {"1e30", "0.123456789"}, {"-1234567890123456789012", "123456789012345678901e1"}, {"12.50", "120"}, {"0.05", "5e-2"}, {"10", "1e1"}, {"9223372036854775808", "9223372036854775807"}} {
 		f.Add(pair[0], pair[1])
@@ -365,16 +368,8 @@ func FuzzDecimal(f *testing.F) {
 	f.Fuzz(func(t *testing.T, a, b string) {
 		// Bound the independent big.Rat oracle's exponent expansion. The
 		// production decimal comparison itself does not expand exponents.
-		for _, s := range []string{a, b} {
-			if len(s) > 100 || !jsontext.Value(s).IsValid() || jsontext.Value(s).Kind() != '0' {
-				return
-			}
-			if i := strings.IndexAny(s, "eE"); i >= 0 {
-				exp, err := strconv.Atoi(strings.TrimSpace(s[i+1:]))
-				if err != nil || exp < -1000 || exp > 1000 {
-					return
-				}
-			}
+		if !smallNumber(a) || !smallNumber(b) {
+			return
 		}
 		x, _ := new(big.Rat).SetString(strings.TrimSpace(a))
 		y, _ := new(big.Rat).SetString(strings.TrimSpace(b))
@@ -395,6 +390,20 @@ func FuzzDecimal(f *testing.F) {
 			}
 		}
 	})
+}
+
+// smallNumber reports whether s is a JSON number of at most 100 bytes with an
+// exponent from -1000 to 1000.
+func smallNumber(s string) bool {
+	if len(s) > 100 || !jsontext.Value(s).IsValid() || jsontext.Value(s).Kind() != '0' {
+		return false
+	}
+	i := strings.IndexAny(s, "eE")
+	if i < 0 {
+		return true
+	}
+	exp, err := strconv.Atoi(strings.TrimSpace(s[i+1:]))
+	return err == nil && exp >= -1000 && exp <= 1000
 }
 
 func FuzzCompile(f *testing.F) {
@@ -437,21 +446,29 @@ func FuzzCompile(f *testing.F) {
 		if err == nil && ignoreErr != nil {
 			t.Fatalf("Compile: no error; with IgnoreUnknown: %v", ignoreErr)
 		}
-		for _, body := range []string{`null`, `0`, `true`, `"x"`, `""`, `"2020-01-01"`, `"e30="`, `"{\"x\":[1]}"`, `{}`, `[]`, `{"x":1}`, `{"x":1,"y":[]}`} {
-			for _, s := range []*Schema{s, asserted, ignored, previewed, v1Schema} {
-				if s != nil {
-					issues := s.ValidateAll([]byte(body))
-					assertJSONModes(t, s, []byte(body), len(issues) == 0)
-				}
-			}
-			if s != nil && !slices.Equal(s.ValidateAll([]byte(body)), ignored.ValidateAll([]byte(body))) {
-				t.Fatalf("body %s: IgnoreUnknown changes the issues", body)
-			}
-			if s != nil && !slices.Equal(s.ValidateAll([]byte(body)), previewed.ValidateAll([]byte(body))) {
-				t.Fatalf("body %s: PreviewV1 changes the issues", body)
+		assertCompiledBodies(t, s, asserted, ignored, previewed, v1Schema)
+	})
+}
+
+// assertCompiledBodies checks each fuzz body with each compiled schema in each
+// result mode. A nil schema failed to compile. When Compile gives s, ignored
+// and previewed, which IgnoreUnknown and PreviewV1 give, have the same issues.
+func assertCompiledBodies(t *testing.T, s, asserted, ignored, previewed, v1Schema *Schema) {
+	t.Helper()
+	for _, body := range []string{`null`, `0`, `true`, `"x"`, `""`, `"2020-01-01"`, `"e30="`, `"{\"x\":[1]}"`, `{}`, `[]`, `{"x":1}`, `{"x":1,"y":[]}`} {
+		for _, compiled := range []*Schema{s, asserted, ignored, previewed, v1Schema} {
+			if compiled != nil {
+				issues := compiled.ValidateAll([]byte(body))
+				assertJSONModes(t, compiled, []byte(body), len(issues) == 0)
 			}
 		}
-	})
+		if s != nil && !slices.Equal(s.ValidateAll([]byte(body)), ignored.ValidateAll([]byte(body))) {
+			t.Fatalf("body %s: IgnoreUnknown changes the issues", body)
+		}
+		if s != nil && !slices.Equal(s.ValidateAll([]byte(body)), previewed.ValidateAll([]byte(body))) {
+			t.Fatalf("body %s: PreviewV1 changes the issues", body)
+		}
+	}
 }
 
 func ExampleCompile() {
