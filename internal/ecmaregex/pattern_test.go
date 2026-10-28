@@ -90,31 +90,7 @@ func TestECMAPattern(t *testing.T) {
 		{`^(?i:\w\b)$`, []string{"\u212a", "k"}, []string{"!"}},
 		{strings.Repeat("(", 1001) + "a" + strings.Repeat(")", 1001), []string{"a"}, []string{"b"}},
 	} {
-		re, err := Compile(tc.pattern)
-		if err != nil {
-			t.Errorf("%s: %v", tc.pattern, err)
-			continue
-		}
-		// The backtracking program must agree with the RE2 translation.
-		prog, err := compileECMAProgram(tc.pattern)
-		if err != nil {
-			t.Errorf("%s: %v", tc.pattern, err)
-			continue
-		}
-		check := func(s string, want bool) {
-			if matched, limited := re.Match(s); limited || matched != want {
-				t.Errorf("%s with %q: %v, limited %v; want %v", tc.pattern, s, matched, limited, want)
-			}
-			if matched, limited := prog.match(s, stepLimit); limited || matched != want {
-				t.Errorf("program %s with %q: %v, limited %v; want %v", tc.pattern, s, matched, limited, want)
-			}
-		}
-		for _, s := range tc.match {
-			check(s, true)
-		}
-		for _, s := range tc.other {
-			check(s, false)
-		}
+		checkECMAPattern(t, tc.pattern, tc.match, tc.other)
 	}
 	// Not valid ECMA-262 with the u flag.
 	for _, pattern := range []string{`(`, `)`, `[`, `a{`, `{1}`, `a**`, `\a`, `\-`, `\u12`, `\u{110000}`, `\c1`, `[b-a]`, `[\d-z]`, `(?<1>a)`, `(?<n>a)(?<n>b)`, `\p{Foo}`, `\p{Script=Foo}`, `\p`, `^*`, `(?i)a`, `(?=a)*`, `\2(a)`} {
@@ -135,6 +111,41 @@ func TestECMAPattern(t *testing.T) {
 	}
 }
 
+// checkECMAPattern checks that pattern matches each string of match and no
+// string of other. The backtracking program must agree with the RE2
+// translation.
+func checkECMAPattern(t *testing.T, pattern string, match, other []string) {
+	t.Helper()
+	re, err := Compile(pattern)
+	if err != nil {
+		t.Errorf("%s: %v", pattern, err)
+		return
+	}
+	prog, err := compileECMAProgram(pattern)
+	if err != nil {
+		t.Errorf("%s: %v", pattern, err)
+		return
+	}
+	for _, s := range match {
+		checkPatternMatch(t, &re, prog, s, true)
+	}
+	for _, s := range other {
+		checkPatternMatch(t, &re, prog, s, false)
+	}
+}
+
+// checkPatternMatch checks the result of re and of its backtracking program
+// prog with s.
+func checkPatternMatch(t *testing.T, re *Pattern, prog *program, s string, want bool) {
+	t.Helper()
+	if matched, limited := re.Match(s); limited || matched != want {
+		t.Errorf("%s with %q: %v, limited %v; want %v", re.Source(), s, matched, limited, want)
+	}
+	if matched, limited := prog.match(s, stepLimit); limited || matched != want {
+		t.Errorf("program %s with %q: %v, limited %v; want %v", re.Source(), s, matched, limited, want)
+	}
+}
+
 var leadingZero = regexp.MustCompile(`[{,]0[0-9]`)
 
 // FuzzECMAPattern compares the translation with Go regexp on the subset where
@@ -150,22 +161,7 @@ func FuzzECMAPattern(f *testing.F) {
 			return
 		}
 		matched, limited := re.Match(input)
-		if limited {
-			return
-		}
-		for i := 0; i < len(pattern); i++ {
-			c := pattern[i]
-			switch {
-			case c == '\\' && i+1 < len(pattern) && strings.IndexByte("dDwW", pattern[i+1]) >= 0:
-				i++
-			case 'a' <= c && c <= 'z', 'A' <= c && c <= 'Z', '0' <= c && c <= '9', strings.IndexByte(" _-,^$|()*+?{}[]", c) >= 0:
-			default:
-				return
-			}
-		}
-		// An empty class is valid only in ECMA-262. Go reads a count with a
-		// leading zero, such as {01}, as literal text.
-		if strings.Contains(pattern, "[]") || strings.Contains(pattern, "[^]") || leadingZero.MatchString(pattern) {
+		if limited || !sharedSyntax(pattern) {
 			return
 		}
 		shared, err := regexp.Compile(pattern)
@@ -179,4 +175,22 @@ func FuzzECMAPattern(f *testing.F) {
 			t.Fatalf("pattern %q, input %q: translation %v; Go regexp %v", pattern, input, matched, !matched)
 		}
 	})
+}
+
+// sharedSyntax reports whether pattern has only the syntax that FuzzECMAPattern
+// compares with Go regexp.
+func sharedSyntax(pattern string) bool {
+	for i := 0; i < len(pattern); i++ {
+		c := pattern[i]
+		switch {
+		case c == '\\' && i+1 < len(pattern) && strings.IndexByte("dDwW", pattern[i+1]) >= 0:
+			i++
+		case 'a' <= c && c <= 'z', 'A' <= c && c <= 'Z', '0' <= c && c <= '9', strings.IndexByte(" _-,^$|()*+?{}[]", c) >= 0:
+		default:
+			return false
+		}
+	}
+	// An empty class is valid only in ECMA-262. Go reads a count with a
+	// leading zero, such as {01}, as literal text.
+	return !strings.Contains(pattern, "[]") && !strings.Contains(pattern, "[^]") && !leadingZero.MatchString(pattern)
 }

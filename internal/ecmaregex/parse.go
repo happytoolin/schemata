@@ -150,102 +150,21 @@ func (p *parser) flags() uint8 {
 	return p.frames.at(p.frames.n - 1).flags
 }
 
+// parse reads the whole pattern. Then it checks for a group without its ")"
+// and for a backreference to a missing group.
 func (p *parser) parse() error {
 	p.frames.push(frame{})
 	for p.i < len(p.src) {
-		c := p.src[p.i]
-		quantifiable, atom, start := true, true, 0
-		if p.b != nil {
-			start = p.out.Len()
-		}
-		switch c {
+		var err error
+		switch p.src[p.i] {
 		case '|':
-			p.i++
-			p.frames.at(p.frames.n - 1).altStart = p.names.n
-			p.write("|")
-			if p.b != nil {
-				p.b.alternate()
-			}
-			continue
+			p.alternative()
 		case '(':
-			if err := p.group(); err != nil {
-				return err
-			}
-			continue
-		case ')':
-			if p.frames.n == 1 {
-				return syntaxError("unmatched )")
-			}
-			p.i++
-			quantifiable, atom = !p.frames.at(p.frames.n-1).lookaround, false
-			p.frames.n--
-			p.write(")")
-			if p.b != nil {
-				p.b.close()
-			}
-		case '^', '$':
-			// With the m flag, ^ and $ also match at \r, U+2028, and U+2029.
-			if p.flags()&flagMultiline != 0 {
-				p.unsupported = true
-			}
-			p.i++
-			p.write(p.src[p.i-1 : p.i])
-			quantifiable, atom = false, false
-			if p.b != nil {
-				p.b.assert(c, p.flags())
-			}
-		case '\\':
-			if b := p.peek(1); b == 'b' || b == 'B' {
-				// With the i flag, \b also treats U+017F and U+212A as word
-				// characters.
-				if p.flags()&flagIgnoreCase != 0 {
-					p.unsupported = true
-				}
-				p.i += 2
-				p.write(p.src[p.i-2 : p.i])
-				quantifiable, atom = false, false
-				if p.b != nil {
-					p.b.assert(byte(b), p.flags())
-				}
-				break
-			}
-			p.i++
-			isSet, set, cp, err := p.escape(false)
-			if err != nil {
-				return err
-			}
-			switch {
-			case p.ref:
-				p.ref, atom = false, false
-			case isSet:
-				p.write(set)
-			default:
-				p.literal(cp)
-			}
-		case '[':
-			if err := p.class(); err != nil {
-				return err
-			}
-		case '.':
-			p.i++
-			if p.flags()&flagDotAll != 0 {
-				p.write(`[\x{0}-\x{10ffff}]`)
-			} else {
-				p.write(`[^\n\r\x{2028}\x{2029}]`)
-			}
-		case '*', '+', '?', '{':
-			return syntaxError("nothing to repeat")
-		case '}', ']':
-			return syntaxError("lone ] or }")
+			err = p.group()
 		default:
-			r, size := utf8.DecodeRuneInString(p.src[p.i:])
-			p.i += size
-			p.literal(r)
+			err = p.term()
 		}
-		if p.b != nil && atom {
-			p.b.atom(p.out.String()[start:], p.flags()&flagIgnoreCase != 0)
-		}
-		if err := p.quantifier(quantifiable); err != nil {
+		if err != nil {
 			return err
 		}
 	}
@@ -261,6 +180,129 @@ func (p *parser) parse() error {
 		}
 	}
 	return nil
+}
+
+// alternative reads a "|", which starts the next alternative of the innermost
+// group.
+func (p *parser) alternative() {
+	p.i++
+	p.frames.at(p.frames.n - 1).altStart = p.names.n
+	p.write("|")
+	if p.b != nil {
+		p.b.alternate()
+	}
+}
+
+// term reads an atom or an assertion, and then its quantifier. For a group,
+// term reads the ")" that ends it.
+func (p *parser) term() error {
+	c := p.src[p.i]
+	quantifiable, atom, start := true, true, 0
+	if p.b != nil {
+		start = p.out.Len()
+	}
+	var err error
+	switch c {
+	case ')':
+		quantifiable, err = p.closeGroup()
+		atom = false
+	case '^', '$':
+		p.anchor(c)
+		quantifiable, atom = false, false
+	case '\\':
+		quantifiable, atom, err = p.atomEscape()
+	case '[':
+		err = p.class()
+	case '.':
+		p.i++
+		if p.flags()&flagDotAll != 0 {
+			p.write(`[\x{0}-\x{10ffff}]`)
+		} else {
+			p.write(`[^\n\r\x{2028}\x{2029}]`)
+		}
+	case '*', '+', '?', '{':
+		return syntaxError("nothing to repeat")
+	case '}', ']':
+		return syntaxError("lone ] or }")
+	default:
+		r, size := utf8.DecodeRuneInString(p.src[p.i:])
+		p.i += size
+		p.literal(r)
+	}
+	if err != nil {
+		return err
+	}
+	if p.b != nil && atom {
+		p.b.atom(p.out.String()[start:], p.flags()&flagIgnoreCase != 0)
+	}
+	return p.quantifier(quantifiable)
+}
+
+// closeGroup reads a ")" and closes the innermost group. Quantifiable is
+// false for a lookaround.
+func (p *parser) closeGroup() (quantifiable bool, err error) {
+	if p.frames.n == 1 {
+		return false, syntaxError("unmatched )")
+	}
+	p.i++
+	quantifiable = !p.frames.at(p.frames.n - 1).lookaround
+	p.frames.n--
+	p.write(")")
+	if p.b != nil {
+		p.b.close()
+	}
+	return quantifiable, nil
+}
+
+// anchor reads the assertion ^ or $.
+func (p *parser) anchor(c byte) {
+	// With the m flag, ^ and $ also match at \r, U+2028, and U+2029.
+	if p.flags()&flagMultiline != 0 {
+		p.unsupported = true
+	}
+	p.i++
+	p.write(p.src[p.i-1 : p.i])
+	if p.b != nil {
+		p.b.assert(c, p.flags())
+	}
+}
+
+// atomEscape reads an escape outside a class: the assertion \b or \B, a
+// backreference, a set, or one code point. Atom is false for an assertion and
+// for a backreference.
+func (p *parser) atomEscape() (quantifiable, atom bool, err error) {
+	if b := p.peek(1); b == 'b' || b == 'B' {
+		p.wordBoundary(byte(b))
+		return false, false, nil
+	}
+	p.i++
+	isSet, set, cp, err := p.escape(false)
+	if err != nil {
+		return false, false, err
+	}
+	switch {
+	case p.ref:
+		p.ref = false
+		return true, false, nil
+	case isSet:
+		p.write(set)
+	default:
+		p.literal(cp)
+	}
+	return true, true, nil
+}
+
+// wordBoundary reads the assertion \b or \B.
+func (p *parser) wordBoundary(op byte) {
+	// With the i flag, \b also treats U+017F and U+212A as word characters.
+	if p.flags()&flagIgnoreCase != 0 {
+		p.unsupported = true
+	}
+	p.i += 2
+	p.write(p.src[p.i-2 : p.i])
+	if p.b != nil {
+		p.b.assert(op, p.flags())
+	}
 }
 
 // group reads the start of a group after the "(" and opens its frame.
@@ -296,40 +338,13 @@ func (p *parser) group() error {
 			p.b.openLook(p.src[p.i-1] == '!', true)
 		}
 	case p.peek(1) == '<':
-		p.i++
-		name, err := p.groupName()
-		if err != nil {
+		if err := p.namedGroup(); err != nil {
 			return err
-		}
-		if err := p.declare(name); err != nil {
-			return err
-		}
-		p.groups++
-		// Captures do not change whether a pattern matches.
-		p.write("(?:")
-		if p.b != nil {
-			p.b.open(nodeCapture, p.nameKey(name))
 		}
 	default:
-		p.i++
-		add, remove, err := p.modifiers()
-		if err != nil {
+		var err error
+		if flags, err = p.modifierGroup(flags); err != nil {
 			return err
-		}
-		outer := flags
-		flags = (flags | add) &^ remove
-		// Go regexp folds case as ECMA-262 does with the u flag, so only the
-		// i flag needs an RE2 flag.
-		switch {
-		case flags&flagIgnoreCase > outer&flagIgnoreCase:
-			p.write("(?i:")
-		case flags&flagIgnoreCase < outer&flagIgnoreCase:
-			p.write("(?-i:")
-		default:
-			p.write("(?:")
-		}
-		if p.b != nil {
-			p.b.open(nodeGroup, "")
 		}
 	}
 	if p.frames.n > 1000 {
@@ -337,6 +352,51 @@ func (p *parser) group() error {
 	}
 	p.frames.push(frame{lookaround: lookaround, flags: flags, nameStart: p.names.n, altStart: p.names.n})
 	return nil
+}
+
+// namedGroup reads the "<name>" of a capture group after the "(?", and
+// declares the name.
+func (p *parser) namedGroup() error {
+	p.i++
+	name, err := p.groupName()
+	if err != nil {
+		return err
+	}
+	if err := p.declare(name); err != nil {
+		return err
+	}
+	p.groups++
+	// Captures do not change whether a pattern matches.
+	p.write("(?:")
+	if p.b != nil {
+		p.b.open(nodeCapture, p.nameKey(name))
+	}
+	return nil
+}
+
+// modifierGroup reads the flags of a modifier group after the "(?", and
+// returns the flags inside the group. Outer is the flags outside it.
+func (p *parser) modifierGroup(outer uint8) (uint8, error) {
+	p.i++
+	add, remove, err := p.modifiers()
+	if err != nil {
+		return 0, err
+	}
+	flags := (outer | add) &^ remove
+	// Go regexp folds case as ECMA-262 does with the u flag, so only the
+	// i flag needs an RE2 flag.
+	switch {
+	case flags&flagIgnoreCase > outer&flagIgnoreCase:
+		p.write("(?i:")
+	case flags&flagIgnoreCase < outer&flagIgnoreCase:
+		p.write("(?-i:")
+	default:
+		p.write("(?:")
+	}
+	if p.b != nil {
+		p.b.open(nodeGroup, "")
+	}
+	return flags, nil
 }
 
 // modifiers reads the flags of a modifier group, such as "i-m:" in "(?i-m:a)",
@@ -564,45 +624,9 @@ func (p *parser) quantifier(quantifiable bool) error {
 			high = 1
 		}
 	case '{':
-		lowStart := p.i + 1
-		lowEnd := skipDigits(p.src, lowStart)
-		highText, hasComma, end := p.src[lowStart:lowEnd], false, lowEnd
-		if end < len(p.src) && p.src[end] == ',' {
-			hasComma = true
-			end = skipDigits(p.src, end+1)
-			highText = p.src[lowEnd+1 : end]
-		}
-		if lowEnd == lowStart || end >= len(p.src) || p.src[end] != '}' {
-			return syntaxError("incomplete quantifier")
-		}
-		lowText := p.src[lowStart:lowEnd]
-		if highText != "" && decimalLess(highText, lowText) {
-			return syntaxError("numbers out of order in {} quantifier")
-		}
-		if !quantifiable {
-			return syntaxError("nothing to repeat")
-		}
-		p.i = end + 1
-		if p.out != nil {
-			n, m := number(lowText, 1001), number(highText, 1001)
-			switch {
-			case n > 1000 || m > 1000:
-				p.unsupported = true // Go regexp allows counts up to 1000.
-			case !hasComma:
-				fmt.Fprintf(p.out, "{%d}", n)
-			case highText == "":
-				fmt.Fprintf(p.out, "{%d,}", n)
-			default:
-				fmt.Fprintf(p.out, "{%d,%d}", n, m)
-			}
-		}
-		// A count above 2^31-1 needs more steps than the limit allows.
-		low = number(lowText, math.MaxInt32)
-		switch {
-		case !hasComma:
-			high = low
-		case highText != "":
-			high = number(highText, math.MaxInt32)
+		var err error
+		if low, high, err = p.counts(quantifiable); err != nil {
+			return err
 		}
 	default:
 		return nil
@@ -620,6 +644,58 @@ func (p *parser) quantifier(quantifiable bool) error {
 		return syntaxError("nothing to repeat")
 	}
 	return nil
+}
+
+// counts reads a {n}, {n,}, or {n,m} quantifier, and returns its counts for
+// the backtracking engine. High is -1 when the count has no limit.
+func (p *parser) counts(quantifiable bool) (low, high int, err error) {
+	lowStart := p.i + 1
+	lowEnd := skipDigits(p.src, lowStart)
+	highText, hasComma, end := p.src[lowStart:lowEnd], false, lowEnd
+	if end < len(p.src) && p.src[end] == ',' {
+		hasComma = true
+		end = skipDigits(p.src, end+1)
+		highText = p.src[lowEnd+1 : end]
+	}
+	if lowEnd == lowStart || end >= len(p.src) || p.src[end] != '}' {
+		return 0, 0, syntaxError("incomplete quantifier")
+	}
+	lowText := p.src[lowStart:lowEnd]
+	if highText != "" && decimalLess(highText, lowText) {
+		return 0, 0, syntaxError("numbers out of order in {} quantifier")
+	}
+	if !quantifiable {
+		return 0, 0, syntaxError("nothing to repeat")
+	}
+	p.i = end + 1
+	p.writeCounts(lowText, highText, hasComma)
+	// A count above 2^31-1 needs more steps than the limit allows.
+	low, high = number(lowText, math.MaxInt32), -1
+	switch {
+	case !hasComma:
+		high = low
+	case highText != "":
+		high = number(highText, math.MaxInt32)
+	}
+	return low, high, nil
+}
+
+// writeCounts writes the RE2 form of a {n}, {n,}, or {n,m} quantifier.
+func (p *parser) writeCounts(lowText, highText string, hasComma bool) {
+	if p.out == nil {
+		return
+	}
+	n, m := number(lowText, 1001), number(highText, 1001)
+	switch {
+	case n > 1000 || m > 1000:
+		p.unsupported = true // Go regexp allows counts up to 1000.
+	case !hasComma:
+		fmt.Fprintf(p.out, "{%d}", n)
+	case highText == "":
+		fmt.Fprintf(p.out, "{%d,}", n)
+	default:
+		fmt.Fprintf(p.out, "{%d,%d}", n, m)
+	}
 }
 
 // skipDigits returns the offset after the ASCII digits at s[i:].
@@ -670,16 +746,10 @@ func (p *parser) escape(inClass bool) (isSet bool, set string, cp rune, err erro
 			return true, otherSpace, 0, nil
 		}
 		return true, notSpace, 0, nil
-	case 'f':
-		return false, "", '\f', nil
-	case 'n':
-		return false, "", '\n', nil
-	case 'r':
-		return false, "", '\r', nil
-	case 't':
-		return false, "", '\t', nil
-	case 'v':
-		return false, "", '\v', nil
+	case 'p', 'P':
+		return p.property(c == 'P', inClass)
+	case 'u':
+		return p.unicodeEscape()
 	case 'b':
 		if inClass {
 			return false, "", '\b', nil
@@ -688,59 +758,89 @@ func (p *parser) escape(inClass bool) (isSet bool, set string, cp rune, err erro
 		if inClass {
 			return false, "", '-', nil
 		}
-	case 'c':
-		if l := p.peek(0); l >= 'a' && l <= 'z' || l >= 'A' && l <= 'Z' {
-			p.i++
-			return false, "", l % 32, nil
-		}
-	case '0':
-		if d := p.peek(0); d < '0' || d > '9' {
-			return false, "", 0, nil
-		}
 	case '1', '2', '3', '4', '5', '6', '7', '8', '9':
 		if !inClass {
-			start := p.i - 1
-			p.i = skipDigits(p.src, p.i)
-			// A pattern has fewer groups than bytes, so the cap keeps the
-			// comparison with the group count exact.
-			group := number(p.src[start:p.i], len(p.src))
-			p.backref = max(p.backref, group)
-			p.unsupported = true // RE2 has no backreferences.
-			p.ref = true
-			if p.b != nil {
-				p.b.backref(group, "", p.flags())
-			}
+			p.decimalBackref()
 			return false, "", 0, nil
 		}
 	case 'k':
 		if !inClass {
-			name, err := p.groupName()
-			if err != nil {
-				return false, "", 0, err
-			}
-			if p.lastName(name) < 0 {
-				p.refs.push(name)
-			}
-			p.unsupported = true // RE2 has no backreferences.
-			p.ref = true
-			if p.b != nil {
-				p.b.backref(0, p.nameKey(name), p.flags())
-			}
-			return false, "", 0, nil
+			return false, "", 0, p.namedBackref()
+		}
+	default:
+		if cp, ok := p.characterEscape(c); ok {
+			return false, "", cp, nil
+		}
+	}
+	return false, "", 0, syntaxError("invalid escape")
+}
+
+// characterEscape reads the rest of an escape for one code point after the
+// first character c: a control escape such as \n, \c, \0, \x, or a syntax
+// character. Ok is false for another escape.
+func (p *parser) characterEscape(c byte) (cp rune, ok bool) {
+	switch c {
+	case 'f':
+		return '\f', true
+	case 'n':
+		return '\n', true
+	case 'r':
+		return '\r', true
+	case 't':
+		return '\t', true
+	case 'v':
+		return '\v', true
+	case 'c':
+		if l := p.peek(0); l >= 'a' && l <= 'z' || l >= 'A' && l <= 'Z' {
+			p.i++
+			return l % 32, true
+		}
+	case '0':
+		if d := p.peek(0); d < '0' || d > '9' {
+			return 0, true
 		}
 	case 'x':
 		if v, end := hexValue(p.src, p.i, p.i+2); end == p.i+2 {
 			p.i = end
-			return false, "", rune(v), nil
+			return rune(v), true
 		}
-	case 'u':
-		return p.unicodeEscape()
-	case 'p', 'P':
-		return p.property(c == 'P', inClass)
 	case '^', '$', '\\', '.', '*', '+', '?', '(', ')', '[', ']', '{', '}', '|', '/':
-		return false, "", rune(c), nil
+		return rune(c), true
 	}
-	return false, "", 0, syntaxError("invalid escape")
+	return 0, false
+}
+
+// decimalBackref reads a backreference such as \12 after its first digit.
+func (p *parser) decimalBackref() {
+	start := p.i - 1
+	p.i = skipDigits(p.src, p.i)
+	// A pattern has fewer groups than bytes, so the cap keeps the
+	// comparison with the group count exact.
+	group := number(p.src[start:p.i], len(p.src))
+	p.backref = max(p.backref, group)
+	p.unsupported = true // RE2 has no backreferences.
+	p.ref = true
+	if p.b != nil {
+		p.b.backref(group, "", p.flags())
+	}
+}
+
+// namedBackref reads the "<name>" of a \k<name> backreference. A name that no
+// earlier group declares must be the name of a later group.
+func (p *parser) namedBackref() error {
+	name, err := p.groupName()
+	if err != nil {
+		return err
+	}
+	if p.lastName(name) < 0 {
+		p.refs.push(name)
+	}
+	p.unsupported = true // RE2 has no backreferences.
+	p.ref = true
+	if p.b != nil {
+		p.b.backref(0, p.nameKey(name), p.flags())
+	}
+	return nil
 }
 
 // unicodeEscape reads \u{...}, \uHHHH, or a surrogate pair of \uHHHH escapes
@@ -789,31 +889,8 @@ func (p *parser) property(negate, inClass bool) (isSet bool, set string, cp rune
 	end += start
 	p.i = end + 1
 	body := p.src[start:end]
-	// The name and the value are ASCII words. Only the value can hold digits.
-	name, value, hasValue := strings.Cut(body, "=")
-	if hasValue && !(propertyWord(name, false) && propertyWord(value, true)) || !hasValue && !propertyWord(body, true) {
-		return false, "", 0, syntaxError(`invalid \p escape`)
-	}
-	// Go regexp knows each general category, and each script with code
-	// points, by name. Named is "-" for another script value.
-	named := ""
-	if hasValue {
-		switch property := nonbinaryProperty(name); property {
-		case "General_Category":
-			named = generalCategory(value)
-		case "Script", "Script_Extensions":
-			if script := scriptName(value); script == "" {
-				break
-			} else if property == "Script" && unicode.Scripts[script] != nil {
-				named = script
-			} else {
-				named = "-"
-			}
-		}
-		if named == "" {
-			return false, "", 0, syntaxError(`invalid \p escape`)
-		}
-	} else if named = generalCategory(body); named == "" && binaryProperty(body) == "" {
+	named, ok := propertyName(body)
+	if !ok {
 		return false, "", 0, syntaxError(`invalid \p escape`)
 	}
 	if p.out == nil {
@@ -837,6 +914,46 @@ func (p *parser) property(negate, inClass bool) (isSet bool, set string, cp rune
 	return true, points.re2(negate, inClass), 0, nil
 }
 
+// propertyName checks the body of a \p{...} escape. Go regexp knows each
+// general category, and each script with code points, by name. Named is that
+// name, "-" for another script value, or "" for a binary property. Ok is
+// false for a body that is not valid.
+func propertyName(body string) (named string, ok bool) {
+	// The name and the value are ASCII words. Only the value can hold digits.
+	name, value, hasValue := strings.Cut(body, "=")
+	if !hasValue {
+		if !propertyWord(body, true) {
+			return "", false
+		}
+		named = generalCategory(body)
+		return named, named != "" || binaryProperty(body) != ""
+	}
+	if !propertyWord(name, false) || !propertyWord(value, true) {
+		return "", false
+	}
+	switch property := nonbinaryProperty(name); property {
+	case "General_Category":
+		named = generalCategory(value)
+	case "Script", "Script_Extensions":
+		named = scriptProperty(property, value)
+	}
+	return named, named != ""
+}
+
+// scriptProperty returns the Go regexp name of a Script value, "-" for a
+// Script_Extensions value or a script that Go regexp does not know, or ""
+// for a value that is not a script.
+func scriptProperty(property, value string) string {
+	script := scriptName(value)
+	switch {
+	case script == "":
+		return ""
+	case property == "Script" && unicode.Scripts[script] != nil:
+		return script
+	}
+	return "-"
+}
+
 // propertyWord reports whether s is a nonempty word of ASCII letters and
 // _, and also digits when digits is true.
 func propertyWord(s string, digits bool) bool {
@@ -849,66 +966,35 @@ func propertyWord(s string, digits bool) bool {
 	return s != ""
 }
 
+// class reads a character class after the "[".
 func (p *parser) class() error {
 	p.i++
 	negate := p.peek(0) == '^'
-	if negate {
-		p.i++
-	}
 	// An empty class matches nothing, and an empty negated class matches any
 	// code point.
-	empty := `[^\x{0}-\x{10ffff}]`
+	open, empty := "[", `[^\x{0}-\x{10ffff}]`
 	if negate {
-		empty = `[\x{0}-\x{10ffff}]`
-	}
-	if p.peek(0) == ']' {
 		p.i++
-		p.write(empty)
-		return nil
+		open, empty = "[^", `[\x{0}-\x{10ffff}]`
 	}
 	// The class opens before its first item, because an item can have no code
 	// points, as in [\P{Any}].
 	opened := false
-	for {
-		if p.i >= len(p.src) {
-			return syntaxError("missing ]")
-		}
-		if p.src[p.i] == ']' {
-			p.i++
-			if opened {
-				p.write("]")
-			} else {
-				p.write(empty)
-			}
-			return nil
-		}
+	for p.i < len(p.src) && p.src[p.i] != ']' {
 		isSet, set, low, err := p.classAtom()
 		if err != nil {
 			return err
 		}
-		isRange, high := false, low
-		if p.peek(0) == '-' && p.peek(1) != ']' && p.peek(1) != -1 {
-			p.i++
-			var highSet bool
-			highSet, _, high, err = p.classAtom()
-			if err != nil {
-				return err
-			}
-			if isSet || highSet || high < low {
-				return syntaxError("invalid class range")
-			}
-			isRange = true
+		high, isRange, err := p.rangeEnd(isSet, low)
+		if err != nil {
+			return err
 		}
 		if p.out == nil || isSet && set == "" {
 			continue
 		}
 		if !opened {
 			opened = true
-			if negate {
-				p.write("[^")
-			} else {
-				p.write("[")
-			}
+			p.write(open)
 		}
 		switch {
 		case isSet:
@@ -919,6 +1005,34 @@ func (p *parser) class() error {
 			fmt.Fprintf(p.out, `\x{%x}`, low)
 		}
 	}
+	if p.i >= len(p.src) {
+		return syntaxError("missing ]")
+	}
+	p.i++
+	if opened {
+		p.write("]")
+	} else {
+		p.write(empty)
+	}
+	return nil
+}
+
+// rangeEnd reads the "-" and the upper end of a class range after its lower
+// end, when a range follows. Both ends must be code points in order. Without
+// a range, high is low.
+func (p *parser) rangeEnd(lowIsSet bool, low rune) (high rune, isRange bool, err error) {
+	if p.peek(0) != '-' || p.peek(1) == ']' || p.peek(1) == -1 {
+		return low, false, nil
+	}
+	p.i++
+	highIsSet, _, high, err := p.classAtom()
+	if err != nil {
+		return 0, false, err
+	}
+	if lowIsSet || highIsSet || high < low {
+		return 0, false, syntaxError("invalid class range")
+	}
+	return high, true, nil
 }
 
 func (p *parser) classAtom() (isSet bool, set string, cp rune, err error) {
