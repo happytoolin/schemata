@@ -17,31 +17,31 @@
 <rect x="64.0" y="268" width="253.0" height="290" rx="16" class="na"/>
 <rect x="88.0" y="296" width="28" height="4" rx="2" class="accent"/>
 <text x="88.0" y="332" class="t2" font-size="17" font-weight="600" text-anchor="start">JSON Schema</text>
-<text x="88.0" y="416" class="t1" font-size="72" font-weight="700" text-anchor="start">8–17×</text>
+<text x="88.0" y="416" class="t1" font-size="52" font-weight="700" text-anchor="start">7.6–17×</text>
 <text x="88.0" y="464" class="t1" font-size="19" font-weight="600" text-anchor="start">faster than five other</text>
 <text x="88.0" y="490" class="t1" font-size="19" font-weight="600" text-anchor="start">JSON Schema libraries</text>
 <text x="88.0" y="530" class="t3" font-size="15" font-weight="400" text-anchor="start">Median time per request</text>
 <rect x="337.0" y="268" width="253.0" height="290" rx="16" class="na"/>
 <rect x="361.0" y="296" width="28" height="4" rx="2" class="accent"/>
 <text x="361.0" y="332" class="t2" font-size="17" font-weight="600" text-anchor="start">Struct validation</text>
-<text x="361.0" y="416" class="t1" font-size="72" font-weight="700" text-anchor="start">5×</text>
+<text x="361.0" y="416" class="t1" font-size="52" font-weight="700" text-anchor="start">1.9×</text>
 <text x="361.0" y="464" class="t1" font-size="19" font-weight="600" text-anchor="start">faster than</text>
 <text x="361.0" y="490" class="t1" font-size="19" font-weight="600" text-anchor="start">go-playground/validator</text>
 <text x="361.0" y="530" class="t3" font-size="15" font-weight="400" text-anchor="start">JSON decoding included</text>
 <rect x="610.0" y="268" width="253.0" height="290" rx="16" class="na"/>
 <rect x="634.0" y="296" width="28" height="4" rx="2" class="accent"/>
 <text x="634.0" y="332" class="t2" font-size="17" font-weight="600" text-anchor="start">Validation rules</text>
-<text x="634.0" y="416" class="t1" font-size="72" font-weight="700" text-anchor="start">8.6×</text>
+<text x="634.0" y="416" class="t1" font-size="52" font-weight="700" text-anchor="start">1.9×</text>
 <text x="634.0" y="464" class="t1" font-size="19" font-weight="600" text-anchor="start">faster on the median</text>
-<text x="634.0" y="490" class="t1" font-size="19" font-weight="600" text-anchor="start">of 176 shared rules</text>
+<text x="634.0" y="490" class="t1" font-size="19" font-weight="600" text-anchor="start">of 171 matching rules</text>
 <text x="634.0" y="530" class="t3" font-size="15" font-weight="400" text-anchor="start">Compared with go-playground</text>
 <rect x="883.0" y="268" width="253.0" height="290" rx="16" class="na"/>
 <rect x="907.0" y="296" width="28" height="4" rx="2" class="accent"/>
 <text x="907.0" y="332" class="t2" font-size="17" font-weight="600" text-anchor="start">Memory</text>
-<text x="907.0" y="416" class="t1" font-size="72" font-weight="700" text-anchor="start">0</text>
+<text x="907.0" y="416" class="t1" font-size="52" font-weight="700" text-anchor="start">0–9</text>
 <text x="907.0" y="464" class="t1" font-size="19" font-weight="600" text-anchor="start">allocations for a valid</text>
 <text x="907.0" y="490" class="t1" font-size="19" font-weight="600" text-anchor="start">JSON Schema request</text>
-<text x="907.0" y="530" class="t3" font-size="15" font-weight="400" text-anchor="start">Other libraries: 36 to 524</text>
+<text x="907.0" y="530" class="t3" font-size="15" font-weight="400" text-anchor="start">Other libraries: 36 to 788</text>
 <text x="64" y="606" class="t3" font-size="16" font-weight="400" text-anchor="start">Each library gets the same requests and must give the same result.</text>
 <text x="64" y="634" class="t3" font-size="16" font-weight="400" text-anchor="start">Apple M4 · Go 1.27.1 · one CPU core · 28 October 2026</text>
 <text x="1136" y="634" class="t2" font-size="16" font-weight="600" text-anchor="end">github.com/happytoolin/velo</text>

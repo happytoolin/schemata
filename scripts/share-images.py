@@ -46,16 +46,20 @@ def overview_card(theme, schema_meta, schema, struct, rules):
         for w, _, _ in charts.schema_workloads(schema, "BenchmarkSchemaAcceptance")
         for e, _, _ in charts.SCHEMA_LIBS[1:]
     ]
-    velo = max(charts.schema_row(schema, "BenchmarkSchemaAcceptance", w, "valid", "Velo")["allocs"] for w, _, _ in charts.schema_workloads(schema, "BenchmarkSchemaAcceptance"))
+    velo = [charts.schema_row(schema, "BenchmarkSchemaAcceptance", w, "valid", "Velo")["allocs"] for w, _, _ in charts.schema_workloads(schema, "BenchmarkSchemaAcceptance")]
+    allocs = f"{min(velo):.0f}" if min(velo) == max(velo) else f"{min(velo):.0f}–{max(velo):.0f}"
     hero = charts.hero
     tiles = [
         ("JSON Schema", f"{hero(min(medians))}–{hero(max(medians))}×", ["faster than five other", "JSON Schema libraries"], "Median time per request"),
         ("Struct validation", f"{hero(statistics.median(charts.struct_ratios(struct)))}×", ["faster than", "go-playground/validator"], "JSON decoding included"),
         ("Validation rules", f"{hero(statistics.median(r for _, r in rules))}×", ["faster on the median", f"of {len(rules)} matching rules"], "Compared with go-playground"),
-        ("Memory", f"{velo:.0f}", ["allocations for a valid", "JSON Schema request"], f"Other libraries: {min(others):.0f} to {max(others):.0f}"),
+        ("Memory", allocs, ["allocations for a valid", "JSON Schema request"], f"Other libraries: {min(others):.0f} to {max(others):.0f}"),
     ]
     gap = 20
     width = (RIGHT - PAD - gap * (len(tiles) - 1)) / len(tiles)
+    # A bold character is about 0.56 em wide. All tiles use the size that fits
+    # the longest value in the tile, without the padding on each side.
+    size = min(72, int((width - 48) / (0.56 * max(len(value) for _, value, _, _ in tiles))))
     body = []
     for i, (kicker, value, lines, detail) in enumerate(tiles):
         x, y = PAD + i * (width + gap), 268
@@ -63,7 +67,7 @@ def overview_card(theme, schema_meta, schema, struct, rules):
         body.append(f'<rect x="{x:.1f}" y="{y}" width="{width:.1f}" height="290" rx="16" class="na"/>')
         body.append(f'<rect x="{inner}" y="{y + 28}" width="28" height="4" rx="2" class="accent"/>')
         body.append(text(inner, y + 64, kicker, "t2", 17, 600))
-        body.append(text(inner, y + 148, value, "t1", 72, 700))
+        body.append(text(inner, y + 148, value, "t1", size, 700))
         body += [text(inner, y + 196 + 26 * j, line, "t1", 19, 600) for j, line in enumerate(lines)]
         body.append(text(inner, y + 262, detail, "t3", 15))
     notes = ["Each library gets the same requests and must give the same result.", charts.machine(schema_meta)]

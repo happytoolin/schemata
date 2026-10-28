@@ -1,6 +1,6 @@
 # Performance log
 
-This log records the speed work from 25 September to 13 October 2026, the cleanups on 21 October 2026, and the cost of API changes. It replaces the separate plan, trial, and speed reports for each change. The raw samples, coverage profiles, and check logs stay in the commits of PRs #2 to #22 and in commit `3c651bc` of PR #23.
+This log records the speed work from 25 September to 13 October 2026, the cleanups on 21 and 28 October 2026, and the cost of API changes. It replaces the separate plan, trial, and speed reports for each change. The raw samples, coverage profiles, and check logs stay in the commits of PRs #2 to #22 and in commit `3c651bc` of PR #23.
 
 ## Method
 
@@ -9,6 +9,8 @@ Each paired run compares two precompiled test binaries from `benchmarks/validato
 Most targets are captured go-playground/validator fixtures, such as `TestKeys` and `TestThreeLevelNestedStructs`. These fixtures exercise single rules and tag shapes. They are not complete requests. The request workloads are in [the speed comparison](speed.md) and [the consumer comparison](consumer-validation.md).
 
 ## Kept changes
+
+All or part of the changes of #1, #2, #3, #6, #9, #10, #11, #12, #119, #124, #125, #127, #128, and #142 were removed on 28 October 2026. See [Removed for quality](#removed-for-quality).
 
 ### September 2026
 
@@ -89,6 +91,28 @@ The request models `Text`, `Bounds`, `Batch`, `Checkout`, and `Patch` have byte-
 The upstream matrix reuses its issue slices and repeats the same inputs. Its `AllIssues` rows for maps and nested slices therefore show these costs. Restore #13 first if exact single-key maps become a real workload. It is the smallest of the removed changes.
 
 The upstream matrix of 21 October ran under the same load. Peer times rose about 2× compared with the run of 13 October. The upstream matrices of 24 and 25 October replaced it. The [upstream matrix](upstream-matrix.md) of 26 October replaces them. Its core times are within 8% of the run of 25 October, and the median changed by about 1%, so the same caution applies. Use its peer/Velo ratios. Run `scripts/bench-upstream.sh` again on a quiet machine before you quote its absolute times.
+
+## Removed for quality
+
+On 28 October 2026, Velo replaced its own code with standard or upstream code where the two give the same result. The goal is correctness and code that is easy to check, not speed. These changes remove all or part of the speed work of #1, #2, #3, #6, #9, #10, #11, #12, #119, #124, #125, #127, #128, and #142:
+
+- Generated `DecodeJSON` calls `encoding/json/v2` with `RejectUnknownMembers`. The scanner of #119, #124, #127, and #128 is gone.
+- The rules that go-playground/validator checks with a regular expression use the same expression. Other rules use a port of its code.
+- `eth_addr_checksum` uses `golang.org/x/crypto/sha3` in the `ext` module. The unrolled Keccak code of #125 and #142 is gone. `btc_addr` uses a port of the go-playground Base58 check in place of the 32-bit limbs of #125.
+- `Email` and `HTTPURL` use the checks of go-playground/validator in place of the fast paths of #2.
+- Generated map loops use `slices.Sorted(maps.Keys(m))`, and map uniqueness uses `maps.Values`. The small-map code and stack arrays of #1, #2, #9, #10, and #12 are gone.
+- JSON Pointer paths use `strings.Replacer` and `strconv.Itoa`. The fast paths and stack buffers of #3, #6, and #11 are gone.
+- `Date` uses `time.Parse`.
+- JSON Schema fails a value when a backtracking match reaches its limit. Before, the check ran again for each outcome of the unfinished match (#93).
+
+Paired runs on 28 October 2026 compare `de38741` with the changes (`c19887d`). They ran from 18:01 to 18:17 UTC, between the runs of the [speed comparison](speed.md), with 500 ms samples. The map, path, and date changes were not measured alone; the request rows include them. The later commits of the change set change tests and scripts, add one compile check to JSON Schema, and remove one unused field.
+
+| Area | Measured result |
+|---|---|
+| Struct requests, `DecodeJSON` and `ValidateAll` | 1.52× to 4.06× the time of the removed scanner, with a median of 2.33×. All 15 rows are slower, and the ranges separate. Valid `Text` 407.6 → 1,656 ns, valid `Checkout` 622.3 → 1,278 ns, and valid `Patch` 161.1 → 487.2 ns with 3 → 7 allocations. Against `encoding/json/v2` with the old rules, the rows outside `Text` are from 1% faster to 9% slower, and each row uses one more allocation. |
+| Struct validation of decoded values, `ValidateAll` | Median 0.97×. The `Text` rules now run the go-playground regular expressions: valid `Text` 89.4 → 809.8 ns, invalid 124.3 → 839.5 ns. The other fixtures are 0.85× to 1.10×, with valid `Batch` 102.0 → 112.6 ns. go-playground/validator, as a control, is 0.97× to 1.01×. |
+| Struct rules, upstream matrix | Against the matrix of `de38741`, the median ratio of go-playground time to Velo time fell from 8.6× over 176 rules to 1.93× over 171 rules. `email` 15.90× → 1.10×, `numeric` 15.14× → 1.93×, `eth_addr_checksum` 2.16× → 1.12×, and `btc_addr` 10.82× → 1.07×, all as `AllIssues` on valid input. The email rule had three difference cases before, and it now has none. |
+| JSON Schema requests, `BenchmarkJSONSchema` | 72 rows, median 1.007×, from 0.99× to 1.03×. No range separates. The streaming rows have the same allocations. |
 
 ## Safety costs
 
