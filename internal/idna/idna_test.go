@@ -264,30 +264,25 @@ func TestIDNAMap(t *testing.T) {
 	}
 }
 
-// TestRangeIndexBlocks checks that the block index of each range table gives
-// the same entry as a search of the whole table, for each code point.
-func TestRangeIndexBlocks(t *testing.T) {
+// TestRangeIndex checks for each code point that rangeIndex gives the last
+// entry of each range table that starts at or before it.
+func TestRangeIndex(t *testing.T) {
 	for _, tc := range []struct {
-		name          string
-		table, blocks string
-		size          int
+		name  string
+		table string
+		size  int
 	}{
-		{"properties", properties, propertiesBlocks, 5},
-		{"combiningClasses", combiningClasses, combiningClassesBlocks, 4},
-		{"compositions", compositions, compositionsBlocks, 9},
-		{"mappings", mappings, mappingsBlocks, 6},
+		{"properties", properties, 5},
+		{"combiningClasses", combiningClasses, 4},
+		{"compositions", compositions, 9},
+		{"mappings", mappings, 6},
 	} {
+		n := len(tc.table) / tc.size
 		for r := range rune(utf8.MaxRune + 1) {
-			lo, hi := 0, len(tc.table)/tc.size
-			for hi-lo > 1 {
-				if mid := (lo + hi) / 2; codePoint(tc.table, mid*tc.size) <= r {
-					lo = mid
-				} else {
-					hi = mid
-				}
-			}
-			if got := rangeIndex(tc.table, tc.blocks, tc.size, r); got != lo {
-				t.Fatalf("%s %#x: entry %d; want %d", tc.name, r, got, lo)
+			i := rangeIndex(tc.table, tc.size, r)
+			start := codePoint(tc.table, i*tc.size)
+			if start > r && i > 0 || i+1 < n && codePoint(tc.table, (i+1)*tc.size) <= r {
+				t.Fatalf("%s %#x: entry %d", tc.name, r, i)
 			}
 		}
 	}
