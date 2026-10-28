@@ -37,16 +37,7 @@ func TestMapValueCopyModes(t *testing.T) {
 	for _, size := range []int{0, 1, 2, 3, 8, 9, 64} {
 		for _, invalid := range []bool{false, true} {
 			for _, input := range mapValueModels(size, invalid) {
-				var want []velo.Issue
-				for i := range size {
-					path := fmt.Sprintf("/values/%04d", i)
-					if input.name == "large_key_rule" {
-						want = append(want, velo.Issue{Path: path, Rule: "max"})
-					}
-					if invalid {
-						want = append(want, velo.Issue{Path: path + "/code", Rule: "len"})
-					}
-				}
+				want := mapValueIssues(input.name, size, invalid)
 				if got := verifyModes(t, input.model); !slices.Equal(got, want) {
 					t.Fatalf("%s size %d invalid %t: %v, want %v", input.name, size, invalid, got, want)
 				}
@@ -55,28 +46,48 @@ func TestMapValueCopyModes(t *testing.T) {
 	}
 }
 
+// mapValueIssues returns the issues of the model name from mapValueModels.
+func mapValueIssues(name string, size int, invalid bool) []velo.Issue {
+	var want []velo.Issue
+	for i := range size {
+		path := fmt.Sprintf("/values/%04d", i)
+		if name == "large_key_rule" {
+			want = append(want, velo.Issue{Path: path, Rule: "max"})
+		}
+		if invalid {
+			want = append(want, velo.Issue{Path: path + "/code", Rule: "len"})
+		}
+	}
+	return want
+}
+
 func BenchmarkMapValueCopies(b *testing.B) {
 	for _, size := range []int{0, 1, 2, 3, 8, 9, 64} {
 		for _, invalid := range []bool{false, true} {
-			for _, input := range mapValueModels(size, invalid) {
-				for _, mode := range []string{"Check", "Validate", "AllIssues"} {
-					b.Run(fmt.Sprintf("%s/%d/invalid_%t/%s", input.name, size, invalid, mode), func(b *testing.B) {
-						dst := make([]velo.Issue, 0, size*2)
-						b.ReportAllocs()
-						for b.Loop() {
-							switch mode {
-							case "Check":
-								upstreamBool = input.model.IsValid()
-							case "Validate":
-								sinkError = input.model.Validate()
-							case "AllIssues":
-								dst = input.model.ValidateAll()
-							}
-						}
-						sinkIssues = dst
-					})
+			benchmarkMapValues(b, size, invalid)
+		}
+	}
+}
+
+// benchmarkMapValues times each mode on the models of mapValueModels.
+func benchmarkMapValues(b *testing.B, size int, invalid bool) {
+	for _, input := range mapValueModels(size, invalid) {
+		for _, mode := range []string{"Check", "Validate", "AllIssues"} {
+			b.Run(fmt.Sprintf("%s/%d/invalid_%t/%s", input.name, size, invalid, mode), func(b *testing.B) {
+				dst := make([]velo.Issue, 0, size*2)
+				b.ReportAllocs()
+				for b.Loop() {
+					switch mode {
+					case "Check":
+						upstreamBool = input.model.IsValid()
+					case "Validate":
+						sinkError = input.model.Validate()
+					case "AllIssues":
+						dst = input.model.ValidateAll()
+					}
 				}
-			}
+				sinkIssues = dst
+			})
 		}
 	}
 }

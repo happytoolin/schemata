@@ -24,6 +24,7 @@ import (
 	"go/scanner"
 	"go/token"
 	"log"
+	"maps"
 	"os"
 	"slices"
 	"strconv"
@@ -39,15 +40,32 @@ func main() {
 		flag.Usage()
 		os.Exit(2)
 	}
+	seen, err := collect(flag.Args(), *lang)
+	if err != nil {
+		log.Fatal(err)
+	}
+	data, err := compress(seen)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := os.WriteFile(*output, data, 0o644); err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("%s: %d literals", *output, len(seen))
+}
+
+// collect returns the distinct literals of 1 to 1024 bytes in the files
+// names in lang.
+func collect(names []string, lang string) (map[string]bool, error) {
 	seen := map[string]bool{}
-	for _, name := range flag.Args() {
+	for _, name := range names {
 		src, err := os.ReadFile(name)
 		if err != nil {
-			log.Fatal(err)
+			return nil, err
 		}
-		found, err := literals(name, src, *lang)
+		found, err := literals(name, src, lang)
 		if err != nil {
-			log.Fatal(err)
+			return nil, err
 		}
 		for _, s := range found {
 			if s != "" && len(s) <= 1024 {
@@ -55,27 +73,24 @@ func main() {
 			}
 		}
 	}
+	return seen, nil
+}
+
+// compress returns the literals in seen in sorted order, each as a Go string
+// literal on its own line, compressed with gzip.
+func compress(seen map[string]bool) ([]byte, error) {
 	var out bytes.Buffer
 	w, err := gzip.NewWriterLevel(&out, gzip.BestCompression)
 	if err != nil {
-		log.Fatal(err)
+		return nil, err
 	}
-	for _, s := range slices.Sorted(func(yield func(string) bool) {
-		for s := range seen {
-			if !yield(s) {
-				return
-			}
-		}
-	}) {
+	for _, s := range slices.Sorted(maps.Keys(seen)) {
 		fmt.Fprintln(w, strconv.Quote(s))
 	}
 	if err := w.Close(); err != nil {
-		log.Fatal(err)
+		return nil, err
 	}
-	if err := os.WriteFile(*output, out.Bytes(), 0o644); err != nil {
-		log.Fatal(err)
-	}
-	log.Printf("%s: %d literals", *output, len(seen))
+	return out.Bytes(), nil
 }
 
 // literals returns the string literals of a file in lang.
@@ -127,29 +142,9 @@ func quotedLiterals(src, lang string) []string {
 			}
 			i += end + 4
 		case c == '"' || c == '\'' || c == '`' && lang == "js":
-			prefix := ""
-			if lang == "python" {
-				// A Python literal can have a prefix such as r, b, or f.
-				j := i
-				for j > 0 && strings.IndexByte("rRbBuUfF", src[j-1]) >= 0 {
-					j--
-				}
-				if j == 0 || !isWordByte(src[j-1]) {
-					prefix = strings.ToLower(src[j:i])
-				}
-			}
-			quote := src[i : i+1]
-			if lang == "python" && strings.HasPrefix(src[i:], strings.Repeat(quote, 3)) {
-				quote = strings.Repeat(quote, 3)
-			}
-			body, next, ok := scanLiteral(src, i+len(quote), quote, len(quote) == 1 && c != '`')
+			v, next, ok := quotedLiteral(src, i, lang)
 			i = next
-			if !ok || strings.Contains(prefix, "f") || c == '`' && strings.Contains(body, "${") {
-				continue
-			}
-			if strings.Contains(prefix, "r") {
-				found = append(found, body)
-			} else if v, ok := unescape(body, lang); ok {
+			if ok {
 				found = append(found, v)
 			}
 		default:
@@ -157,6 +152,45 @@ func quotedLiterals(src, lang string) []string {
 		}
 	}
 	return found
+}
+
+// quotedLiteral returns the value of the literal whose quote is at i, and
+// the index after the literal. ok is false for a literal that the scan
+// skips: a literal that ends at a newline without its quote, a Python
+// f-string, a JavaScript template literal with substitutions, or a literal
+// with a bad escape.
+func quotedLiteral(src string, i int, lang string) (value string, next int, ok bool) {
+	c := src[i]
+	prefix := ""
+	if lang == "python" {
+		prefix = pythonPrefix(src, i)
+	}
+	quote := src[i : i+1]
+	if lang == "python" && strings.HasPrefix(src[i:], strings.Repeat(quote, 3)) {
+		quote = strings.Repeat(quote, 3)
+	}
+	body, next, ok := scanLiteral(src, i+len(quote), quote, len(quote) == 1 && c != '`')
+	if !ok || strings.Contains(prefix, "f") || c == '`' && strings.Contains(body, "${") {
+		return "", next, false
+	}
+	if strings.Contains(prefix, "r") {
+		return body, next, true
+	}
+	value, ok = unescape(body, lang)
+	return value, next, ok
+}
+
+// pythonPrefix returns the lower-case prefix, such as r, b, or f, of the
+// Python literal whose quote is at i.
+func pythonPrefix(src string, i int) string {
+	j := i
+	for j > 0 && strings.IndexByte("rRbBuUfF", src[j-1]) >= 0 {
+		j--
+	}
+	if j == 0 || !isWordByte(src[j-1]) {
+		return strings.ToLower(src[j:i])
+	}
+	return ""
 }
 
 // scanLiteral returns the text of a literal that starts at i and ends with
@@ -203,39 +237,13 @@ func unescape(body, lang string) (string, bool) {
 		case c == '\n':
 			// A line continuation.
 		case c == 'x' || c == 'u' || c == 'U' && lang == "python":
-			n := map[byte]int{'x': 2, 'u': 4, 'U': 8}[c]
-			digits := body[min(i+1, len(body)):min(i+1+n, len(body))]
-			if c == 'u' && lang == "js" && strings.HasPrefix(body[i+1:], "{") {
-				end := strings.IndexByte(body[i:], '}')
-				if end < 0 {
-					return "", false
-				}
-				digits, n = body[i+2:i+end], end
-			}
-			v, err := strconv.ParseUint(digits, 16, 32)
-			if err != nil || digits == "" {
-				return "", false
-			}
-			switch {
-			case utf8.ValidRune(rune(v)):
-				b.WriteRune(rune(v))
-			case v >= 0xd800 && v <= 0xdfff:
-				// A lone surrogate has no UTF-8 form. Its three-byte form,
-				// as in WTF-8, is an input that is not valid UTF-8.
-				b.Write([]byte{0xe0 | byte(v>>12), 0x80 | byte(v>>6)&0x3f, 0x80 | byte(v)&0x3f})
-			default:
+			n, ok := writeCodeEscape(&b, body, i, lang)
+			if !ok {
 				return "", false
 			}
 			i += n
 		case c >= '0' && c <= '7':
-			// An octal escape, or \0.
-			end := i + 1
-			for end < len(body) && end < i+3 && body[end] >= '0' && body[end] <= '7' {
-				end++
-			}
-			v, _ := strconv.ParseUint(body[i:end], 8, 32)
-			b.WriteRune(rune(v))
-			i = end - 1
+			i = writeOctalEscape(&b, body, i)
 		case lang == "python":
 			b.WriteByte('\\')
 			b.WriteByte(c)
@@ -244,6 +252,48 @@ func unescape(body, lang string) (string, bool) {
 		}
 	}
 	return b.String(), true
+}
+
+// writeCodeEscape decodes the hexadecimal escape whose letter x, u, or U is
+// at i, and writes it to b. It returns the number of bytes after the letter.
+func writeCodeEscape(b *strings.Builder, body string, i int, lang string) (int, bool) {
+	c := body[i]
+	n := map[byte]int{'x': 2, 'u': 4, 'U': 8}[c]
+	digits := body[min(i+1, len(body)):min(i+1+n, len(body))]
+	if c == 'u' && lang == "js" && strings.HasPrefix(body[i+1:], "{") {
+		end := strings.IndexByte(body[i:], '}')
+		if end < 0 {
+			return 0, false
+		}
+		digits, n = body[i+2:i+end], end
+	}
+	v, err := strconv.ParseUint(digits, 16, 32)
+	if err != nil || digits == "" {
+		return 0, false
+	}
+	switch {
+	case utf8.ValidRune(rune(v)):
+		b.WriteRune(rune(v))
+	case v >= 0xd800 && v <= 0xdfff:
+		// A lone surrogate has no UTF-8 form. Its three-byte form,
+		// as in WTF-8, is an input that is not valid UTF-8.
+		b.Write([]byte{0xe0 | byte(v>>12), 0x80 | byte(v>>6)&0x3f, 0x80 | byte(v)&0x3f})
+	default:
+		return 0, false
+	}
+	return n, true
+}
+
+// writeOctalEscape decodes the octal escape, or \0, whose first digit is at
+// i, and writes it to b. It returns the index of the last digit.
+func writeOctalEscape(b *strings.Builder, body string, i int) int {
+	end := i + 1
+	for end < len(body) && end < i+3 && body[end] >= '0' && body[end] <= '7' {
+		end++
+	}
+	v, _ := strconv.ParseUint(body[i:end], 8, 32)
+	b.WriteRune(rune(v))
+	return end - 1
 }
 
 // rustLiterals returns the string literals of a Rust file: "..." strings, raw
@@ -270,36 +320,47 @@ func rustLiterals(src string) []string {
 			for j < len(src) && isWordByte(src[j]) {
 				j++
 			}
-			word := src[i:j]
-			i = j
-			switch {
-			case (word == "r" || word == "br" || word == "cr") && j < len(src) && (src[j] == '"' || src[j] == '#'):
-				// A raw string ends at a quote and the same number of #.
-				k := j
-				for k < len(src) && src[k] == '#' {
-					k++
-				}
-				if k == len(src) || src[k] != '"' {
-					continue // A raw identifier, such as r#type.
-				}
-				end := `"` + src[j:k]
-				body, next, ok := scanRaw(src, k+1, end)
-				i = next
-				if ok {
-					found = append(found, body)
-				}
-			case (word == "b" || word == "c") && j < len(src) && src[j] == '"':
-				body, next, ok := scanLiteral(src, j+1, `"`, false)
-				i = next
-				if v, valid := rustUnescape(body); ok && valid {
-					found = append(found, v)
-				}
+			v, next, ok := rustPrefixedLiteral(src, i, j)
+			i = next
+			if ok {
+				found = append(found, v)
 			}
 		default:
 			i++
 		}
 	}
 	return found
+}
+
+// rustPrefixedLiteral returns the value of the raw, byte, or C string that
+// the word src[i:j] starts as its prefix, and the index after the string.
+// For another word, ok is false and the index is j.
+func rustPrefixedLiteral(src string, i, j int) (value string, next int, ok bool) {
+	word := src[i:j]
+	switch {
+	case (word == "r" || word == "br" || word == "cr") && j < len(src) && (src[j] == '"' || src[j] == '#'):
+		return rustRawString(src, j)
+	case (word == "b" || word == "c") && j < len(src) && src[j] == '"':
+		body, next, ok := scanLiteral(src, j+1, `"`, false)
+		v, valid := rustUnescape(body)
+		return v, next, ok && valid
+	}
+	return "", j, false
+}
+
+// rustRawString returns the text of the raw string whose # signs or quote
+// start at j, and the index after the string. A raw string ends at a quote
+// and the same number of #. For a raw identifier, such as r#type, ok is
+// false and the index is j.
+func rustRawString(src string, j int) (body string, next int, ok bool) {
+	k := j
+	for k < len(src) && src[k] == '#' {
+		k++
+	}
+	if k == len(src) || src[k] != '"' {
+		return "", j, false
+	}
+	return scanRaw(src, k+1, `"`+src[j:k])
 }
 
 // blockCommentEnd returns the index after the Rust block comment at i. Block
@@ -383,31 +444,50 @@ func rustUnescape(body string) (string, bool) {
 				i++
 			}
 		case 'x':
-			if i+2 >= len(body) {
+			v, ok := rustByteEscape(body, i)
+			if !ok {
 				return "", false
 			}
-			v, err := strconv.ParseUint(body[i+1:i+3], 16, 8)
-			if err != nil {
-				return "", false
-			}
-			b.WriteByte(byte(v))
+			b.WriteByte(v)
 			i += 2
 		case 'u':
-			end := strings.IndexByte(body[i:], '}')
-			if !strings.HasPrefix(body[i+1:], "{") || end < 0 {
+			r, end, ok := rustUnicodeEscape(body, i)
+			if !ok {
 				return "", false
 			}
-			v, err := strconv.ParseUint(strings.ReplaceAll(body[i+2:i+end], "_", ""), 16, 32)
-			if err != nil || !utf8.ValidRune(rune(v)) {
-				return "", false
-			}
-			b.WriteRune(rune(v))
+			b.WriteRune(r)
 			i += end
 		default:
 			return "", false
 		}
 	}
 	return b.String(), true
+}
+
+// rustByteEscape decodes the two hexadecimal digits after the x at i.
+func rustByteEscape(body string, i int) (byte, bool) {
+	if i+2 >= len(body) {
+		return 0, false
+	}
+	v, err := strconv.ParseUint(body[i+1:i+3], 16, 8)
+	if err != nil {
+		return 0, false
+	}
+	return byte(v), true
+}
+
+// rustUnicodeEscape decodes the escape \u{...} whose u is at i. It returns
+// the offset of the closing brace from i.
+func rustUnicodeEscape(body string, i int) (r rune, end int, ok bool) {
+	end = strings.IndexByte(body[i:], '}')
+	if !strings.HasPrefix(body[i+1:], "{") || end < 0 {
+		return 0, 0, false
+	}
+	v, err := strconv.ParseUint(strings.ReplaceAll(body[i+2:i+end], "_", ""), 16, 32)
+	if err != nil || !utf8.ValidRune(rune(v)) {
+		return 0, 0, false
+	}
+	return rune(v), end, true
 }
 
 func lineEnd(src string, i int) int {

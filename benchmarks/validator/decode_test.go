@@ -161,10 +161,7 @@ func TestDecodeJSONReplacesOnlyOnSuccess(t *testing.T) {
 func FuzzGeneratedDecodeJSON(f *testing.F) {
 	for _, w := range corpus(f) {
 		if w.Name == "Text" || w.Name == "Bounds" {
-			f.Add(w.Name, []byte(w.Valid))
-			for _, body := range w.Invalid {
-				f.Add(w.Name, []byte(body))
-			}
+			addWorkloadSeeds(f, w)
 		}
 	}
 	for _, w := range corpus(f) {
@@ -174,10 +171,7 @@ func FuzzGeneratedDecodeJSON(f *testing.F) {
 	}
 	for _, w := range consumerCorpus(f) {
 		if w.Name == "Patch" || w.Name == "Checkout" {
-			f.Add(w.Name, []byte(w.Valid))
-			for _, body := range w.Invalid {
-				f.Add(w.Name, []byte(body))
-			}
+			addWorkloadSeeds(f, w)
 		}
 	}
 	for _, body := range nestedBodies {
@@ -201,23 +195,39 @@ func FuzzGeneratedDecodeJSON(f *testing.F) {
 		if len(body) > 2048 {
 			t.Skip()
 		}
-		switch model {
-		case "Text":
-			compareDecodeJSON[rules.Text, *rules.Text](t, body)
-		case "Bounds":
-			compareDecodeJSON[rules.Bounds, *rules.Bounds](t, body)
-		case "Patch":
-			compareDecodeJSON[consumer.Patch, *consumer.Patch](t, body)
-		case "Batch":
-			compareDecodeJSON[rules.Batch, *rules.Batch](t, body)
-		case "Checkout":
-			compareDecodeJSON[consumer.Checkout, *consumer.Checkout](t, body)
-		case "Signup":
-			compareDecodeJSON[requests.Signup, *requests.Signup](t, body)
-		case "Payload":
-			compareDecodeJSON[requests.Payload, *requests.Payload](t, body)
-		case "Config":
-			compareDecodeJSON[requests.Config, *requests.Config](t, body)
-		}
+		compareModelDecodeJSON(t, model, body)
 	})
+}
+
+// addWorkloadSeeds adds the valid and invalid bodies of w as seeds for the
+// model of w.
+func addWorkloadSeeds(f *testing.F, w workload) {
+	f.Add(w.Name, []byte(w.Valid))
+	for _, body := range w.Invalid {
+		f.Add(w.Name, []byte(body))
+	}
+}
+
+// compareModelDecodeJSON compares the generated decoder of the named model
+// with encoding/json on body. It ignores an unknown model name.
+func compareModelDecodeJSON(t *testing.T, model string, body []byte) {
+	t.Helper()
+	switch model {
+	case "Text":
+		compareDecodeJSON[rules.Text, *rules.Text](t, body)
+	case "Bounds":
+		compareDecodeJSON[rules.Bounds, *rules.Bounds](t, body)
+	case "Patch":
+		compareDecodeJSON[consumer.Patch, *consumer.Patch](t, body)
+	case "Batch":
+		compareDecodeJSON[rules.Batch, *rules.Batch](t, body)
+	case "Checkout":
+		compareDecodeJSON[consumer.Checkout, *consumer.Checkout](t, body)
+	case "Signup":
+		compareDecodeJSON[requests.Signup, *requests.Signup](t, body)
+	case "Payload":
+		compareDecodeJSON[requests.Payload, *requests.Payload](t, body)
+	case "Config":
+		compareDecodeJSON[requests.Config, *requests.Config](t, body)
+	}
 }

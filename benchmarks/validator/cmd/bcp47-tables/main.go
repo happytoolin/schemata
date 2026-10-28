@@ -51,6 +51,8 @@ const langtagPattern = `|x-[a-z0-9]{1,8})$|^((?:[a-z]{2,3}(?:-[a-z]{3}){0,3})|[a
 	`(?:-((?:[a-wyz0-9](?:-[a-z0-9]{2,8})+)(?:-(?:[a-wyz0-9](?:-[a-z0-9]{2,8})+))*))?` +
 	`(?:-x(?:-[a-z0-9]{1,8})+)?$`
 
+// generate returns the formatted source of tables.go. pin is the directory
+// of the upstream manifest.
 func generate(pin string) ([]byte, error) {
 	textDir, textVersion, err := module("golang.org/x/text")
 	if err != nil {
@@ -78,91 +80,20 @@ func generate(pin string) ([]byte, error) {
 	table(&out, "scripts holds the script subtags that x/text accepts.", "scripts", scripts)
 	table(&out, "shortLanguages3 holds the three-letter languages whose x/text form\n// has two letters.", "shortLanguages3", short)
 
-	variants, err := literal(filepath.Join(textDir, "internal", "language", "tables.go"), "variantIndex")
-	if err != nil {
+	if err := variants(&out, textDir, playgroundDir); err != nil {
 		return nil, err
 	}
-	iana, err := literal(filepath.Join(playgroundDir, "language_codes.go"), "iana_subtag_registry_variants")
-	if err != nil {
+	if err := extlangs(&out, playgroundDir); err != nil {
 		return nil, err
 	}
-	out.WriteString("\n// lookupVariant returns the x/text order of a lower-case variant subtag and\n" +
-		"// whether the IANA registry copy in go-playground has it.\n" +
-		"func lookupVariant(s string) (order byte, iana, ok bool) {\n\tswitch s {\n")
-	for _, name := range slices.Sorted(maps.Keys(variants)) {
-		order, err := strconv.ParseUint(variants[name][0], 0, 8)
-		if err != nil {
-			return nil, fmt.Errorf("variant %s: %w", name, err)
-		}
-		if v, err := language.ParseVariant(name); err != nil || v.String() != name {
-			return nil, fmt.Errorf("x/text does not parse variant %s", name)
-		}
-		_, registered := iana[name]
-		fmt.Fprintf(&out, "\tcase %q:\n\t\treturn 0x%02x, %t, true\n", name, order, registered)
-	}
-	out.WriteString("\t}\n\treturn 0, false, false\n}\n")
-	names := make([]string, len(variants))
-	for name, order := range variants {
-		i, err := strconv.ParseUint(order[0], 0, 8)
-		if err != nil || int(i) >= len(names) || names[i] != "" {
-			return nil, fmt.Errorf("variant orders are not 0 to %d", len(names)-1)
-		}
-		names[i] = name
-	}
-	out.WriteString("\n// variantNames holds the variant subtags in their x/text order.\nvar variantNames = [...]string{\n")
-	for line := range slices.Chunk(names, 8) {
-		out.WriteString("\t")
-		for _, name := range line {
-			fmt.Fprintf(&out, "%q, ", name)
-		}
-		out.WriteString("\n")
-	}
-	out.WriteString("}\n")
-
-	extlangs, err := literal(filepath.Join(playgroundDir, "language_codes.go"), "iana_subtag_registry_extlangs")
-	if err != nil {
-		return nil, err
-	}
-	byPrefix := map[string][]string{}
-	for name, prefixes := range extlangs {
-		// The strict rule compares a prefix with the start of the tag, so a
-		// prefix with a dash or a second prefix needs other code.
-		if len(prefixes) != 1 || strings.Contains(prefixes[0], "-") {
-			return nil, fmt.Errorf("extlang %s has prefixes %q; Velo supports one prefix without a dash", name, prefixes)
-		}
-		byPrefix[prefixes[0]] = append(byPrefix[prefixes[0]], name)
-	}
-	out.WriteString("\n// extlangPrefix returns the language that must start a tag with the\n" +
-		"// lower-case extended language subtag s, from the IANA registry copy in\n// go-playground.\n" +
-		"func extlangPrefix(s string) (string, bool) {\n\tswitch s {\n")
-	for _, prefix := range slices.Sorted(maps.Keys(byPrefix)) {
-		cases(&out, slices.Sorted(slices.Values(byPrefix[prefix])))
-		fmt.Fprintf(&out, "\t\treturn %q, true\n", prefix)
-	}
-	out.WriteString("\t}\n\treturn \"\", false\n}\n")
-
 	m49, err := literal(filepath.Join(playgroundDir, "country_codes.go"), "iana_subtag_registry_m49_codes")
 	if err != nil {
 		return nil, err
 	}
 	table(&out, "ianaRegions holds the three-digit regions of the IANA registry copy in\n// go-playground.", "ianaRegions", slices.Sorted(maps.Keys(m49)))
-
-	legacy, err := literal(filepath.Join(textDir, "internal", "language", "lookup.go"), "grandfatheredMap")
-	if err != nil {
+	if err := legacyTags(&out, textDir); err != nil {
 		return nil, err
 	}
-	var tags []string
-	for tag := range legacy {
-		if _, err := language.Parse(tag); err != nil {
-			return nil, fmt.Errorf("x/text does not parse grandfathered tag %s", tag)
-		}
-		tags = append(tags, tag)
-	}
-	out.WriteString("\n// legacyTag reports whether x/text maps the lower-case tag s to a\n" +
-		"// language as a grandfathered tag.\nfunc legacyTag(s string) bool {\n\tswitch s {\n")
-	cases(&out, slices.Sorted(slices.Values(tags)))
-	out.WriteString("\t\treturn true\n\t}\n\treturn false\n}\n")
-
 	irregular, err := irregularTags(filepath.Join(playgroundDir, "baked_in.go"))
 	if err != nil {
 		return nil, err
@@ -173,6 +104,119 @@ func generate(pin string) ([]byte, error) {
 	cases(&out, irregular)
 	out.WriteString("\t\treturn true\n\t}\n\treturn false\n}\n")
 	return format.Source(out.Bytes())
+}
+
+// variants writes lookupVariant and variantNames from the variant order of
+// x/text and the IANA registry copy in go-playground.
+func variants(out *bytes.Buffer, textDir, playgroundDir string) error {
+	order, err := literal(filepath.Join(textDir, "internal", "language", "tables.go"), "variantIndex")
+	if err != nil {
+		return err
+	}
+	iana, err := literal(filepath.Join(playgroundDir, "language_codes.go"), "iana_subtag_registry_variants")
+	if err != nil {
+		return err
+	}
+	if err := lookupVariant(out, order, iana); err != nil {
+		return err
+	}
+	names, err := variantNames(order)
+	if err != nil {
+		return err
+	}
+	out.WriteString("\n// variantNames holds the variant subtags in their x/text order.\nvar variantNames = [...]string{\n")
+	for line := range slices.Chunk(names, 8) {
+		out.WriteString("\t")
+		for _, name := range line {
+			fmt.Fprintf(out, "%q, ", name)
+		}
+		out.WriteString("\n")
+	}
+	out.WriteString("}\n")
+	return nil
+}
+
+// lookupVariant writes the lookupVariant function. order holds the x/text
+// order of each variant, and iana holds the variants of the IANA registry
+// copy.
+func lookupVariant(out *bytes.Buffer, order, iana map[string][]string) error {
+	out.WriteString("\n// lookupVariant returns the x/text order of a lower-case variant subtag and\n" +
+		"// whether the IANA registry copy in go-playground has it.\n" +
+		"func lookupVariant(s string) (order byte, iana, ok bool) {\n\tswitch s {\n")
+	for _, name := range slices.Sorted(maps.Keys(order)) {
+		n, err := strconv.ParseUint(order[name][0], 0, 8)
+		if err != nil {
+			return fmt.Errorf("variant %s: %w", name, err)
+		}
+		if v, err := language.ParseVariant(name); err != nil || v.String() != name {
+			return fmt.Errorf("x/text does not parse variant %s", name)
+		}
+		_, registered := iana[name]
+		fmt.Fprintf(out, "\tcase %q:\n\t\treturn 0x%02x, %t, true\n", name, n, registered)
+	}
+	out.WriteString("\t}\n\treturn 0, false, false\n}\n")
+	return nil
+}
+
+// variantNames returns the variants in their x/text order. The orders must
+// be 0 to the number of variants minus one, each once.
+func variantNames(order map[string][]string) ([]string, error) {
+	names := make([]string, len(order))
+	for name, text := range order {
+		i, err := strconv.ParseUint(text[0], 0, 8)
+		if err != nil || int(i) >= len(names) || names[i] != "" {
+			return nil, fmt.Errorf("variant orders are not 0 to %d", len(names)-1)
+		}
+		names[i] = name
+	}
+	return names, nil
+}
+
+// extlangs writes extlangPrefix from the extended language subtags of the
+// IANA registry copy in go-playground.
+func extlangs(out *bytes.Buffer, playgroundDir string) error {
+	registry, err := literal(filepath.Join(playgroundDir, "language_codes.go"), "iana_subtag_registry_extlangs")
+	if err != nil {
+		return err
+	}
+	byPrefix := map[string][]string{}
+	for name, prefixes := range registry {
+		// The strict rule compares a prefix with the start of the tag, so a
+		// prefix with a dash or a second prefix needs other code.
+		if len(prefixes) != 1 || strings.Contains(prefixes[0], "-") {
+			return fmt.Errorf("extlang %s has prefixes %q; Velo supports one prefix without a dash", name, prefixes)
+		}
+		byPrefix[prefixes[0]] = append(byPrefix[prefixes[0]], name)
+	}
+	out.WriteString("\n// extlangPrefix returns the language that must start a tag with the\n" +
+		"// lower-case extended language subtag s, from the IANA registry copy in\n// go-playground.\n" +
+		"func extlangPrefix(s string) (string, bool) {\n\tswitch s {\n")
+	for _, prefix := range slices.Sorted(maps.Keys(byPrefix)) {
+		cases(out, slices.Sorted(slices.Values(byPrefix[prefix])))
+		fmt.Fprintf(out, "\t\treturn %q, true\n", prefix)
+	}
+	out.WriteString("\t}\n\treturn \"\", false\n}\n")
+	return nil
+}
+
+// legacyTags writes legacyTag from the grandfathered tags of x/text.
+func legacyTags(out *bytes.Buffer, textDir string) error {
+	legacy, err := literal(filepath.Join(textDir, "internal", "language", "lookup.go"), "grandfatheredMap")
+	if err != nil {
+		return err
+	}
+	var tags []string
+	for tag := range legacy {
+		if _, err := language.Parse(tag); err != nil {
+			return fmt.Errorf("x/text does not parse grandfathered tag %s", tag)
+		}
+		tags = append(tags, tag)
+	}
+	out.WriteString("\n// legacyTag reports whether x/text maps the lower-case tag s to a\n" +
+		"// language as a grandfathered tag.\nfunc legacyTag(s string) bool {\n\tswitch s {\n")
+	cases(out, slices.Sorted(slices.Values(tags)))
+	out.WriteString("\t\treturn true\n\t}\n\treturn false\n}\n")
+	return nil
 }
 
 // languages writes the bitmaps of the two- and three-letter languages and
@@ -391,11 +435,33 @@ func text(e ast.Expr) (string, error) {
 	return "", fmt.Errorf("unexpected expression %T", e)
 }
 
+// variable returns the first composite literal in the value of the
+// package variable name in the Go file path.
 func variable(path, name string) (*ast.CompositeLit, error) {
 	file, err := parser.ParseFile(token.NewFileSet(), path, nil, 0)
 	if err != nil {
 		return nil, err
 	}
+	value := variableValue(file, name)
+	if value == nil {
+		return nil, fmt.Errorf("%s: no variable %s", path, name)
+	}
+	var lit *ast.CompositeLit
+	ast.Inspect(value, func(n ast.Node) bool {
+		if c, ok := n.(*ast.CompositeLit); ok && lit == nil {
+			lit = c
+		}
+		return lit == nil
+	})
+	if lit == nil {
+		return nil, fmt.Errorf("%s: %s has no composite literal", path, name)
+	}
+	return lit, nil
+}
+
+// variableValue returns the value of the first package variable name in
+// file that has a value, or nil.
+func variableValue(file *ast.File, name string) ast.Expr {
 	for _, decl := range file.Decls {
 		gen, ok := decl.(*ast.GenDecl)
 		if !ok || gen.Tok != token.VAR {
@@ -404,24 +470,13 @@ func variable(path, name string) (*ast.CompositeLit, error) {
 		for _, spec := range gen.Specs {
 			vs := spec.(*ast.ValueSpec)
 			for i, n := range vs.Names {
-				if n.Name != name || i >= len(vs.Values) {
-					continue
+				if n.Name == name && i < len(vs.Values) {
+					return vs.Values[i]
 				}
-				var lit *ast.CompositeLit
-				ast.Inspect(vs.Values[i], func(n ast.Node) bool {
-					if c, ok := n.(*ast.CompositeLit); ok && lit == nil {
-						lit = c
-					}
-					return lit == nil
-				})
-				if lit == nil {
-					return nil, fmt.Errorf("%s: %s has no composite literal", path, name)
-				}
-				return lit, nil
 			}
 		}
 	}
-	return nil, fmt.Errorf("%s: no variable %s", path, name)
+	return nil
 }
 
 // irregularTags returns the irregular and regular tags of go-playground's

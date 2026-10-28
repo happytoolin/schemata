@@ -245,10 +245,14 @@ func TestEncodingParity(t *testing.T) {
 	}
 }
 
-var sharedPredicates = []struct {
+// sharedPredicate is a Velo function and the go-playground tag that it
+// matches.
+type sharedPredicate struct {
 	tag   string
 	check func(string) bool
-}{
+}
+
+var sharedPredicates = []sharedPredicate{
 	{"alpha", velo.Alpha}, {"alphanum", velo.Alphanum},
 	{"alphaunicode", velo.AlphaUnicode}, {"alphanumunicode", velo.AlphanumUnicode},
 	{"ascii", velo.ASCII}, {"printascii", velo.PrintASCII},
@@ -499,26 +503,7 @@ var sinkError error
 
 func benchmarkWorkload[T any, P native[T]](b *testing.B, w workload) {
 	for _, state := range []string{"valid", "invalid", "mixed"} {
-		values := make([]P, 16)
-		raw := make([][]byte, 16)
-		for i := range 16 {
-			body := w.Valid
-			if state == "invalid" {
-				body = w.Invalid[i%len(w.Invalid)]
-			}
-			if state == "mixed" && i%4 == 0 {
-				body = w.Invalid[(i/4)%len(w.Invalid)]
-			}
-			raw[i] = slices.Clone(body)
-			values[i] = P(new(T))
-			if err := json.Unmarshal(body, values[i], json.RejectUnknownMembers(true)); err != nil {
-				b.Fatal(err)
-			}
-			// Warm caches and verify complete diagnostics before the timed loop.
-			if a, c := values[i].ValidateAll(), playgroundIssues(nil, values[i]); !slices.Equal(a, c) {
-				b.Fatal("different diagnostic work", a, c)
-			}
-		}
+		values, raw := workloadValues[T, P](b, w, state)
 		for _, engine := range []string{"Velo", "GoPlayground"} {
 			modes := []string{"AllIssues", "DecodeAllIssues"}
 			if engine == "Velo" {
@@ -526,31 +511,7 @@ func benchmarkWorkload[T any, P native[T]](b *testing.B, w workload) {
 			}
 			for _, mode := range modes {
 				b.Run(w.Name+"/"+state+"/"+engine+"/"+mode, func(b *testing.B) {
-					dst := make([]velo.Issue, 0, 32)
-					i := 0
-					b.ReportAllocs()
-					for b.Loop() {
-						value := values[i&15]
-						if mode == "DecodeAllIssues" || mode == "GeneratedDecodeAllIssues" {
-							value = P(new(T))
-							if mode == "GeneratedDecodeAllIssues" {
-								if err := value.DecodeJSON(raw[i&15]); err != nil {
-									b.Fatal(err)
-								}
-							} else {
-								if err := json.Unmarshal(raw[i&15], value, json.RejectUnknownMembers(true)); err != nil {
-									b.Fatal(err)
-								}
-							}
-						}
-						if engine == "Velo" {
-							dst = value.ValidateAll()
-						} else {
-							dst = playgroundIssues(dst[:0], value)
-						}
-						i++
-					}
-					sinkIssues = dst
+					runWorkload(b, values, raw, engine, mode)
 				})
 			}
 		}
@@ -564,6 +525,63 @@ func benchmarkWorkload[T any, P native[T]](b *testing.B, w workload) {
 			}
 		})
 	}
+}
+
+// workloadValues returns 16 bodies of w for state, and their decoded values.
+// The mixed state has an invalid body in every fourth place. It checks that
+// Velo and go-playground report the same issues for each value.
+func workloadValues[T any, P native[T]](b *testing.B, w workload, state string) (values *[16]P, raw *[16][]byte) {
+	b.Helper()
+	values, raw = new([16]P), new([16][]byte)
+	for i := range 16 {
+		body := w.Valid
+		if state == "invalid" {
+			body = w.Invalid[i%len(w.Invalid)]
+		}
+		if state == "mixed" && i%4 == 0 {
+			body = w.Invalid[(i/4)%len(w.Invalid)]
+		}
+		raw[i] = slices.Clone(body)
+		values[i] = P(new(T))
+		if err := json.Unmarshal(body, values[i], json.RejectUnknownMembers(true)); err != nil {
+			b.Fatal(err)
+		}
+		// Warm caches and verify complete diagnostics before the timed loop.
+		if a, c := values[i].ValidateAll(), playgroundIssues(nil, values[i]); !slices.Equal(a, c) {
+			b.Fatal("different diagnostic work", a, c)
+		}
+	}
+	return values, raw
+}
+
+// runWorkload times one engine and mode on the values. A decode mode first
+// decodes the raw body into a new value.
+func runWorkload[T any, P native[T]](b *testing.B, values *[16]P, raw *[16][]byte, engine, mode string) {
+	dst := make([]velo.Issue, 0, 32)
+	i := 0
+	b.ReportAllocs()
+	for b.Loop() {
+		value := values[i&15]
+		switch mode {
+		case "GeneratedDecodeAllIssues":
+			value = P(new(T))
+			if err := value.DecodeJSON(raw[i&15]); err != nil {
+				b.Fatal(err)
+			}
+		case "DecodeAllIssues":
+			value = P(new(T))
+			if err := json.Unmarshal(raw[i&15], value, json.RejectUnknownMembers(true)); err != nil {
+				b.Fatal(err)
+			}
+		}
+		if engine == "Velo" {
+			dst = value.ValidateAll()
+		} else {
+			dst = playgroundIssues(dst[:0], value)
+		}
+		i++
+	}
+	sinkIssues = dst
 }
 
 func BenchmarkValidator(b *testing.B) {

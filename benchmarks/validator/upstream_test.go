@@ -318,44 +318,7 @@ func TestUpstreamCases(t *testing.T) {
 				t.Fatal("duplicate case ID")
 			}
 			seen[c.ID] = true
-			if got := upstreamError(c) == nil; got != c.Expected {
-				t.Fatalf("upstream expectation changed: got %t, want %t", got, c.Expected)
-			}
-			issues := verifyModes(t, c.Model)
-			accepted := len(issues) == 0
-			peer := upstreamIssues(nil, c)
-			r := caseResult{Context: c.Context, Maps: c.Maps, Times: c.Times, ClockRebased: c.ClockRebased, PeerMapOrder: c.Maps, Source: c.Source, SourcePath: c.SourcePath, SourceTag: c.SourceTag, ID: c.ID, Rule: c.Rule, Tag: c.Tag, VeloTag: c.VeloTag, Kind: c.Kind, Function: c.Function, Line: c.Line, Expected: c.Expected, VeloAccepted: accepted, IssuesEqual: slices.Equal(issues, peer), VeloIssues: issues, PeerIssues: peer, Contract: c.Contract}
-			if c.Contract != "" {
-				// The original outcome can differ only through the contract
-				// class, so Velo must equal the peer in the matching configuration.
-				r.PeerIssues = contractIssues(c)
-				r.IssuesEqual = slices.Equal(issues, r.PeerIssues)
-				if !r.IssuesEqual {
-					t.Errorf("%s contract differs: Velo=%v peer=%v", c.Contract, issues, r.PeerIssues)
-				}
-				results = append(results, r)
-				return
-			}
-			if difference, ok := upstreamDifferences[c.ID]; ok {
-				r.Difference = &difference
-				if accepted == c.Expected || accepted != difference.Accepted {
-					t.Errorf("known difference changed: Velo=%t, peer=%t", accepted, c.Expected)
-				}
-			} else if accepted != c.Expected {
-				t.Errorf("unclassified contract difference: input=%#v Velo=%t, peer=%t", c.Value, accepted, c.Expected)
-			}
-			if accepted == c.Expected && len(peer) > 0 && len(issues) > 0 && issues[0] != peer[0] {
-				t.Errorf("first issue differs: Velo=%v peer=%v", issues, peer)
-			}
-			if difference, ok := upstreamIssueDifferences[c.ID]; ok {
-				r.IssueDifference = difference.Reason
-				if !slices.Equal(issues, difference.Velo) || !slices.Equal(peer, difference.Peer) {
-					t.Errorf("known issue difference changed: Velo=%v peer=%v", issues, peer)
-				}
-			} else if accepted == c.Expected && !r.IssuesEqual {
-				t.Errorf("unclassified issue difference: Velo=%v peer=%v", issues, peer)
-			}
-			results = append(results, r)
+			results = append(results, checkUpstreamCase(t, c))
 		})
 	}
 	for id := range upstreamDifferences {
@@ -369,15 +332,75 @@ func TestUpstreamCases(t *testing.T) {
 		}
 	}
 	if path := os.Getenv("VELO_UPSTREAM_REPORT"); path != "" {
-		data, err := json.Marshal(results, jsontext.WithIndent("  "))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(path, append(data, '\n'), 0o644); err != nil {
-			t.Fatal(err)
-		}
+		writeCaseReport(t, path, results)
 	}
 	t.Logf("checked %d imported cases with %d explicit contract differences", len(results), len(upstreamDifferences))
+}
+
+// checkUpstreamCase compares Velo with go-playground on one imported case,
+// and returns the result of the case for the report.
+func checkUpstreamCase(t *testing.T, c upstream.Case) caseResult {
+	t.Helper()
+	if got := upstreamError(c) == nil; got != c.Expected {
+		t.Fatalf("upstream expectation changed: got %t, want %t", got, c.Expected)
+	}
+	issues := verifyModes(t, c.Model)
+	accepted := len(issues) == 0
+	peer := upstreamIssues(nil, c)
+	r := caseResult{Context: c.Context, Maps: c.Maps, Times: c.Times, ClockRebased: c.ClockRebased, PeerMapOrder: c.Maps, Source: c.Source, SourcePath: c.SourcePath, SourceTag: c.SourceTag, ID: c.ID, Rule: c.Rule, Tag: c.Tag, VeloTag: c.VeloTag, Kind: c.Kind, Function: c.Function, Line: c.Line, Expected: c.Expected, VeloAccepted: accepted, IssuesEqual: slices.Equal(issues, peer), VeloIssues: issues, PeerIssues: peer, Contract: c.Contract}
+	if c.Contract != "" {
+		// The original outcome can differ only through the contract
+		// class, so Velo must equal the peer in the matching configuration.
+		r.PeerIssues = contractIssues(c)
+		r.IssuesEqual = slices.Equal(issues, r.PeerIssues)
+		if !r.IssuesEqual {
+			t.Errorf("%s contract differs: Velo=%v peer=%v", c.Contract, issues, r.PeerIssues)
+		}
+		return r
+	}
+	r.Difference = checkKnownDifference(t, c, accepted)
+	if accepted == c.Expected && len(peer) > 0 && len(issues) > 0 && issues[0] != peer[0] {
+		t.Errorf("first issue differs: Velo=%v peer=%v", issues, peer)
+	}
+	if difference, ok := upstreamIssueDifferences[c.ID]; ok {
+		r.IssueDifference = difference.Reason
+		if !slices.Equal(issues, difference.Velo) || !slices.Equal(peer, difference.Peer) {
+			t.Errorf("known issue difference changed: Velo=%v peer=%v", issues, peer)
+		}
+	} else if accepted == c.Expected && !r.IssuesEqual {
+		t.Errorf("unclassified issue difference: Velo=%v peer=%v", issues, peer)
+	}
+	return r
+}
+
+// checkKnownDifference checks that Velo accepts c as its known acceptance
+// difference says, or as go-playground does when c has none. It returns the
+// known difference.
+func checkKnownDifference(t *testing.T, c upstream.Case, accepted bool) *contractDifference {
+	t.Helper()
+	difference, ok := upstreamDifferences[c.ID]
+	if !ok {
+		if accepted != c.Expected {
+			t.Errorf("unclassified contract difference: input=%#v Velo=%t, peer=%t", c.Value, accepted, c.Expected)
+		}
+		return nil
+	}
+	if accepted == c.Expected || accepted != difference.Accepted {
+		t.Errorf("known difference changed: Velo=%t, peer=%t", accepted, c.Expected)
+	}
+	return &difference
+}
+
+// writeCaseReport writes the case results as indented JSON to path.
+func writeCaseReport(t *testing.T, path string, results []caseResult) {
+	t.Helper()
+	data, err := json.Marshal(results, jsontext.WithIndent("  "))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, append(data, '\n'), 0o644); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func TestUpstreamInventory(t *testing.T) {
@@ -494,30 +517,37 @@ func coreCases() []coreCase {
 func TestUpstreamCore(t *testing.T) {
 	for _, c := range coreCases() {
 		t.Run(c.name, func(t *testing.T) {
-			issues := verifyModes(t, c.model)
-			if (len(issues) == 0) != c.accepted {
-				t.Fatal("Velo core contract", issues)
-			}
-			peer := playgroundIssues(nil, c.model)
-			if c.difference != "" {
-				if (len(peer) == 0) == c.accepted {
-					t.Fatal("known core difference changed", c.difference)
-				}
-				return
-			}
-			if (len(peer) == 0) != c.accepted {
-				t.Fatal("core acceptance differs", issues, peer)
-			}
-			if c.issuesDiffer {
-				if len(issues) != 2 || len(peer) != 1 || issues[0] != peer[0] {
-					t.Fatal("per-field diagnostic contract changed", issues, peer)
-				}
-				return
-			}
-			if !slices.Equal(issues, peer) {
-				t.Fatal("core issues differ", issues, peer)
-			}
+			checkCoreCase(t, c)
 		})
+	}
+}
+
+// checkCoreCase compares Velo with go-playground on one core case, and
+// checks its known difference.
+func checkCoreCase(t *testing.T, c coreCase) {
+	t.Helper()
+	issues := verifyModes(t, c.model)
+	if (len(issues) == 0) != c.accepted {
+		t.Fatal("Velo core contract", issues)
+	}
+	peer := playgroundIssues(nil, c.model)
+	if c.difference != "" {
+		if (len(peer) == 0) == c.accepted {
+			t.Fatal("known core difference changed", c.difference)
+		}
+		return
+	}
+	if (len(peer) == 0) != c.accepted {
+		t.Fatal("core acceptance differs", issues, peer)
+	}
+	if c.issuesDiffer {
+		if len(issues) != 2 || len(peer) != 1 || issues[0] != peer[0] {
+			t.Fatal("per-field diagnostic contract changed", issues, peer)
+		}
+		return
+	}
+	if !slices.Equal(issues, peer) {
+		t.Fatal("core issues differ", issues, peer)
 	}
 }
 
@@ -585,45 +615,58 @@ func FuzzUpstreamConditionals(f *testing.F) {
 		if len(mode) > 4096 {
 			t.Skip()
 		}
-		model := &rules.ConditionalRules{Mode: mode, Enabled: enabled}
-		for i, field := range []**string{
-			&model.RequiredIf, &model.RequiredUnless, &model.RequiredWith, &model.RequiredWithAll,
-			&model.RequiredWithout, &model.RequiredWithoutAll, &model.ExcludedIf, &model.ExcludedUnless,
-			&model.ExcludedWith, &model.ExcludedWithAll, &model.ExcludedWithout, &model.ExcludedWithoutAll, &model.SkipUnless,
-		} {
-			if mask&(1<<i) != 0 {
-				*field = new(mode)
-			}
-		}
+		model := conditionalRules(mode, mask, enabled)
 		if got, peer := verifyModes(t, model), playgroundIssues(nil, model); !slices.Equal(got, peer) {
 			t.Fatalf("conditional issues differ: mode=%q mask=%x enabled=%t Velo=%v peer=%v", mode, mask, enabled, got, peer)
 		}
-		path := &rules.ConditionalPath{}
-		nilText := &rules.ConditionalNilText{}
-		nilFlag := &rules.ConditionalNilFlag{}
-		if mask&8 != 0 {
-			nilFlag.Flag = new(enabled)
-		}
-		if mask&1 != 0 {
-			path.Parent = &rules.ConditionalParent{}
-			if mask&2 != 0 {
-				path.Parent.Text = new(mode)
-				nilText.Text = new(mode)
-			}
-			if mask&4 != 0 {
-				path.Parent.Pointer = new(0)
-			}
-		}
-		if enabled {
-			path.Value, nilText.Value, nilFlag.Value = mode, mode, mode
-		}
-		for _, candidate := range []velo.Validator{path, nilText, nilFlag} {
+		for _, candidate := range conditionalPaths(mode, mask, enabled) {
 			got, peer := verifyModes(t, candidate), playgroundIssues(nil, candidate)
 			if (len(got) == 0) != (len(peer) == 0) || len(got) > 0 && got[0] != peer[0] {
 				t.Fatalf("conditional path acceptance or first issue differs: %T Velo=%v peer=%v", candidate, got, peer)
 			}
 		}
 	})
+}
+
+// conditionalRules returns a model with each conditional field whose bit is
+// set in mask.
+func conditionalRules(mode string, mask uint16, enabled bool) *rules.ConditionalRules {
+	model := &rules.ConditionalRules{Mode: mode, Enabled: enabled}
+	for i, field := range []**string{
+		&model.RequiredIf, &model.RequiredUnless, &model.RequiredWith, &model.RequiredWithAll,
+		&model.RequiredWithout, &model.RequiredWithoutAll, &model.ExcludedIf, &model.ExcludedUnless,
+		&model.ExcludedWith, &model.ExcludedWithAll, &model.ExcludedWithout, &model.ExcludedWithoutAll, &model.SkipUnless,
+	} {
+		if mask&(1<<i) != 0 {
+			*field = new(mode)
+		}
+	}
+	return model
+}
+
+// conditionalPaths returns the models whose conditional rules refer to a
+// nested or nil field. The low bits of mask set the fields.
+func conditionalPaths(mode string, mask uint16, enabled bool) []velo.Validator {
+	path := &rules.ConditionalPath{}
+	nilText := &rules.ConditionalNilText{}
+	nilFlag := &rules.ConditionalNilFlag{}
+	if mask&8 != 0 {
+		nilFlag.Flag = new(enabled)
+	}
+	if mask&1 != 0 {
+		path.Parent = &rules.ConditionalParent{}
+		if mask&2 != 0 {
+			path.Parent.Text = new(mode)
+			nilText.Text = new(mode)
+		}
+		if mask&4 != 0 {
+			path.Parent.Pointer = new(0)
+		}
+	}
+	if enabled {
+		path.Value, nilText.Value, nilFlag.Value = mode, mode, mode
+	}
+	return []velo.Validator{path, nilText, nilFlag}
 }
 
 func FuzzUpstreamDurations(f *testing.F) {
