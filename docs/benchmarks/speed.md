@@ -62,9 +62,12 @@ sh scripts/bench-validator.sh /tmp/velo-speed-validator.txt
 sh scripts/bench-consumer.sh /tmp/velo-speed-consumer.txt
 for log in /tmp/velo-speed-*.txt; do python3 scripts/bench-summary.py "$log"; done
 python3 scripts/speed-charts.py /tmp/velo-speed-schema.json /tmp/velo-speed-validator.json /tmp/velo-speed-consumer.json
+python3 scripts/share-images.py /tmp/velo-speed-schema.json /tmp/velo-speed-validator.json /tmp/velo-speed-consumer.json
 ```
 
-The last command writes the four charts in `docs/images` and the tables below. It reads the rule ratios from the [upstream matrix](upstream-matrix.md). Keep the logs and the median files out of git.
+`speed-charts.py` writes the four charts in `docs/images` and the tables below. It reads the rule ratios from the [upstream matrix](upstream-matrix.md). Keep the logs and the median files out of git.
+
+`share-images.py` writes four cards to share, in a light and a dark version, in `docs/images/share`. The cards use the same numbers in plain words. The script docstring gives the browser command that makes a PNG at twice the size.
 
 ## Results
 
