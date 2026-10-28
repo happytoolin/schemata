@@ -97,8 +97,6 @@ func legacy(s string) bool {
 
 // strictASCII reports whether the ASCII tag s passes go-playground's strict
 // rule. Letter case does not matter.
-//
-//nolint:gocognit,gocyclo // Calls for the extlang, region, and variant steps made the strict tag check 5% slower in paired benchmarks.
 func strictASCII(s string) bool {
 	if len(s) <= 11 && irregularFolded(s) {
 		return true
@@ -112,13 +110,10 @@ func strictASCII(s string) bool {
 		return false
 	}
 	t.next()
-	for n := 0; len(t.tok) == 3 && allLetters(t.tok); n++ {
-		b := fold(t.tok)
-		prefix, ok := extlangPrefix(string(b[:3]))
-		if n == 3 || !ok || !strings.EqualFold(s[:len(prefix)], prefix) {
-			return false
-		}
-		t.next()
+	// Few tags have extended language subtags, so only those tags pay for
+	// the call.
+	if len(t.tok) == 3 && allLetters(t.tok) && !t.extlangs() {
+		return false
 	}
 	if len(t.tok) == 4 && allLetters(t.tok) {
 		if !knownScript(t.tok) {
@@ -137,19 +132,10 @@ func strictASCII(s string) bool {
 		}
 		t.next()
 	}
-	for n := len(t.tok); n >= 5 || n == 4 && !isLetter(t.tok[0]); n = len(t.tok) {
-		if _, iana, ok := foldedVariant(t.tok); !ok || !iana {
-			return false
-		}
-		t.next()
+	if t.tok == "" {
+		return !t.bad
 	}
-	if len(t.tok) == 1 && lowerByte(t.tok[0]) != 'x' && !t.extensions() {
-		return false
-	}
-	if len(t.tok) == 1 && !t.privateUse() {
-		return false
-	}
-	return t.tok == "" && !t.bad
+	return t.afterRegion()
 }
 
 // irregularFolded reports whether go-playground's strict pattern accepts s,
@@ -256,6 +242,38 @@ func (t *subtagScanner) privateUse() bool {
 		t.next()
 	}
 	return true
+}
+
+// extlangs reads the extended language subtags from the current subtag. The
+// tag must start with the prefix of each one, and it can have at most three.
+func (t *subtagScanner) extlangs() bool {
+	for n := 0; len(t.tok) == 3 && allLetters(t.tok); n++ {
+		b := fold(t.tok)
+		prefix, ok := extlangPrefix(string(b[:3]))
+		if n == 3 || !ok || !strings.EqualFold(t.s[:len(prefix)], prefix) {
+			return false
+		}
+		t.next()
+	}
+	return true
+}
+
+// afterRegion reads the variant, extension, and private use subtags from the
+// current subtag to the end of the tag.
+func (t *subtagScanner) afterRegion() bool {
+	for n := len(t.tok); n >= 5 || n == 4 && !isLetter(t.tok[0]); n = len(t.tok) {
+		if _, iana, ok := foldedVariant(t.tok); !ok || !iana {
+			return false
+		}
+		t.next()
+	}
+	if len(t.tok) == 1 && lowerByte(t.tok[0]) != 'x' && !t.extensions() {
+		return false
+	}
+	if len(t.tok) == 1 && !t.privateUse() {
+		return false
+	}
+	return t.tok == "" && !t.bad
 }
 
 // tagParser follows the scanner and parser of

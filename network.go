@@ -90,8 +90,6 @@ func DNSRFC1035Label(s string) bool {
 // accepts: mongodb:// or mongodb+srv://, optional user:password@, one or more
 // comma-separated lowercase hosts with optional ports, an optional /database,
 // and an optional ?key=value&... query.
-//
-//nolint:gocognit,gocyclo // Helper calls for the credentials, hosts, and query made this check up to 7% slower in paired benchmarks.
 func MongoDBConnectionString(s string) bool {
 	rest, ok := strings.CutPrefix(s, "mongodb://")
 	if !ok {
@@ -102,8 +100,7 @@ func MongoDBConnectionString(s string) bool {
 	// A password can contain @, and nothing after it can, so the last @ ends
 	// the credentials.
 	if at := strings.LastIndexByte(rest, '@'); at >= 0 {
-		user, password, found := strings.Cut(rest[:at], ":")
-		if !found || user == "" || password == "" || !ASCIIAlnum(user) || !mongoText(password, true, "$:/?#[]@") {
+		if !mongoCredentials(rest[:at]) {
 			return false
 		}
 		rest = rest[at+1:]
@@ -114,13 +111,8 @@ func MongoDBConnectionString(s string) bool {
 	}
 	for host := range strings.SplitSeq(hosts, ",") {
 		name, port, hasPort := strings.Cut(host, ":")
-		if name == "" || hasPort && (port == "" || !digits(port)) {
+		if name == "" || !mongoHostName(name) || hasPort && (port == "" || !digits(port)) {
 			return false
-		}
-		for i := range len(name) {
-			if c := name[i]; (c < 'a' || c > 'z') && (c < '0' || c > '9') && c != '.' && c != '-' {
-				return false
-			}
 		}
 	}
 	if database, ok := strings.CutPrefix(tail, "/"); ok {
@@ -136,15 +128,40 @@ func MongoDBConnectionString(s string) bool {
 	if !ok {
 		return tail == ""
 	}
-	for i := 0; query != "" || i == 0; i++ {
+	return mongoQuery(query)
+}
+
+// mongoCredentials reports whether s is user:password, where the user has
+// ASCII letters and digits, and the password has ASCII letters, digits, and
+// the bytes $:/?#[]@. Neither can be empty.
+func mongoCredentials(s string) bool {
+	user, password, _ := strings.Cut(s, ":")
+	return user != "" && password != "" && ASCIIAlnum(user) && mongoText(password, true, "$:/?#[]@")
+}
+
+// mongoHostName reports whether s has only lowercase ASCII letters, digits,
+// dots, and hyphens.
+func mongoHostName(s string) bool {
+	for i := range len(s) {
+		if c := s[i]; (c < 'a' || c > 'z') && (c < '0' || c > '9') && c != '.' && c != '-' {
+			return false
+		}
+	}
+	return true
+}
+
+// mongoQuery reports whether s is a list of key=value pairs separated by &.
+// Keys and values have ASCII letters and digits, and the first key has only
+// letters. After the first pair, each & can stand alone.
+func mongoQuery(s string) bool {
+	for i := 0; s != "" || i == 0; i++ {
 		var pair string
-		pair, query, _ = strings.Cut(query, "&")
-		// After the first pair, each & can stand alone.
+		pair, s, _ = strings.Cut(s, "&")
 		if pair == "" && i > 0 {
 			continue
 		}
-		key, value, found := strings.Cut(pair, "=")
-		if !found || key == "" || value == "" || !ASCIIAlnum(key) || !ASCIIAlnum(value) || i == 0 && !Alpha(key) {
+		key, value, _ := strings.Cut(pair, "=")
+		if key == "" || value == "" || !ASCIIAlnum(key) || !ASCIIAlnum(value) || i == 0 && !Alpha(key) {
 			return false
 		}
 	}

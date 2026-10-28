@@ -87,8 +87,6 @@ func punyDecodeBasic[S ~string | ~[]byte](dst []rune, s S) (out []rune, rest S, 
 // punycodeEncode writes the Punycode form of src to dst, as RFC 3492 section
 // 6.3 describes, with lower-case digits. It returns the length, or false when
 // dst is too small.
-//
-//nolint:gocognit // A helper call for each delta made Encode 5% slower in paired benchmarks.
 func punycodeEncode(dst []byte, src []rune) (int, bool) {
 	basic, ok := punyEncodeBasic(dst, src)
 	if !ok {
@@ -117,25 +115,9 @@ func punycodeEncode(dst []byte, src []rune) (int, bool) {
 			if int(r) != n {
 				continue
 			}
-			// Write delta as a generalized variable-length integer.
-			q := delta
-			for k := punyBase; ; k += punyBase {
-				t := min(max(k-bias, punyTMin), punyTMax)
-				if q < t {
-					break
-				}
-				if out == len(dst) {
-					return 0, false
-				}
-				dst[out] = punyDigitByte(t + (q-t)%(punyBase-t))
-				out++
-				q = (q - t) / (punyBase - t)
-			}
-			if out == len(dst) {
+			if out = punyPutDelta(dst, out, delta, bias); out < 0 {
 				return 0, false
 			}
-			dst[out] = punyDigitByte(q)
-			out++
 			bias = punyAdapt(delta, h+1, h == basic)
 			delta = 0
 			h++
@@ -144,6 +126,26 @@ func punycodeEncode(dst []byte, src []rune) (int, bool) {
 		n++
 	}
 	return out, true
+}
+
+// punyPutDelta writes delta to dst[out:] as a generalized variable-length
+// integer, and returns the new length of dst. It returns -1 when dst is too
+// small.
+func punyPutDelta(dst []byte, out, delta, bias int) int {
+	for k := punyBase; out < len(dst); k += punyBase {
+		t := min(max(k-bias, punyTMin), punyTMax)
+		digit := delta
+		if delta >= t {
+			digit = t + (delta-t)%(punyBase-t)
+		}
+		dst[out] = punyDigitByte(digit)
+		out++
+		if delta < t {
+			return out
+		}
+		delta = (delta - t) / (punyBase - t)
+	}
+	return -1
 }
 
 // punyEncodeBasic copies the basic code points of src to the start of dst
@@ -201,6 +203,7 @@ func punyDigit(c byte) int {
 	return -1
 }
 
+// punyDigitByte returns the lower-case Punycode digit of the value d.
 func punyDigitByte(d int) byte {
 	if d < 26 {
 		return byte('a' + d)

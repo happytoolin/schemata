@@ -2066,53 +2066,46 @@ func (p *veloJSONScanner) boolean() (value, ok bool) {
 	return false, false
 }
 
-func (p *veloJSONScanner) number() (string, bool) { //nolint:gocognit,gocyclo // Every DecodeJSON call runs this scan, so the number grammar stays in one function without calls.
-	s, i := p.src, p.pos
-	start := i
+func (p *veloJSONScanner) number() (string, bool) {
+	s, start := p.src, p.pos
+	i := start
 	if i < len(s) && s[i] == '-' {
 		i++
 	}
-	if i >= len(s) {
+	// The integer part is 0, or a nonzero digit and more digits.
+	end := veloJSONDigits(s, i)
+	if end == i || s[i] == '0' && end > i+1 {
 		return "", false
 	}
-	if s[i] == '0' {
-		i++
-		if i < len(s) && '0' <= s[i] && s[i] <= '9' {
-			return "", false
-		}
-	} else {
-		if s[i] < '1' || s[i] > '9' {
-			return "", false
-		}
-		for i < len(s) && '0' <= s[i] && s[i] <= '9' {
-			i++
-		}
-	}
+	i = end
 	if i < len(s) && s[i] == '.' {
 		i++
-		digits := i
-		for i < len(s) && '0' <= s[i] && s[i] <= '9' {
-			i++
-		}
-		if i == digits {
+		if end = veloJSONDigits(s, i); end == i {
 			return "", false
 		}
+		i = end
 	}
 	if i < len(s) && (s[i] == 'e' || s[i] == 'E') {
 		i++
 		if i < len(s) && (s[i] == '+' || s[i] == '-') {
 			i++
 		}
-		digits := i
-		for i < len(s) && '0' <= s[i] && s[i] <= '9' {
-			i++
-		}
-		if i == digits {
+		if end = veloJSONDigits(s, i); end == i {
 			return "", false
 		}
+		i = end
 	}
 	p.pos = i
 	return s[start:i], true
+}
+
+// veloJSONDigits returns the index of the first byte at or after s[i] that is
+// not an ASCII digit.
+func veloJSONDigits(s string, i int) int {
+	for i < len(s) && '0' <= s[i] && s[i] <= '9' {
+		i++
+	}
+	return i
 }
 
 // key reads a member name of n bytes and the colon after it. The caller

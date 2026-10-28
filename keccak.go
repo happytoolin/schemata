@@ -15,8 +15,6 @@ var keccakRounds = [24]uint64{
 // keccakF1600 applies the Keccak-f[1600] permutation. Lane a[x+5*y] holds the
 // lane at column x and row y. The steps are unrolled with fixed rotation
 // counts, so the lanes stay in registers.
-//
-//nolint:funlen // A loop over the lanes would need index arithmetic and keep the lanes in memory.
 func keccakF1600(a *[25]uint64) {
 	for _, round := range keccakRounds {
 		// Theta: add the parity of two nearby columns to each lane.
@@ -25,11 +23,7 @@ func keccakF1600(a *[25]uint64) {
 		c2 := a[2] ^ a[7] ^ a[12] ^ a[17] ^ a[22]
 		c3 := a[3] ^ a[8] ^ a[13] ^ a[18] ^ a[23]
 		c4 := a[4] ^ a[9] ^ a[14] ^ a[19] ^ a[24]
-		d0 := c4 ^ bits.RotateLeft64(c1, 1)
-		d1 := c0 ^ bits.RotateLeft64(c2, 1)
-		d2 := c1 ^ bits.RotateLeft64(c3, 1)
-		d3 := c2 ^ bits.RotateLeft64(c4, 1)
-		d4 := c3 ^ bits.RotateLeft64(c0, 1)
+		d0, d1, d2, d3, d4 := keccakTheta(c0, c1, c2, c3, c4)
 		// Rho and pi: rotate lane (x, y) and move it to (y, 2x+3y).
 		b0 := a[0] ^ d0
 		b10 := bits.RotateLeft64(a[1]^d1, 1)
@@ -85,4 +79,11 @@ func keccakF1600(a *[25]uint64) {
 		// Iota: add the round constant.
 		a[0] ^= round
 	}
+}
+
+// keccakTheta returns the value that the theta step adds to each column,
+// from the parities c0 to c4 of the columns. The compiler inlines it.
+func keccakTheta(c0, c1, c2, c3, c4 uint64) (d0, d1, d2, d3, d4 uint64) {
+	return c4 ^ bits.RotateLeft64(c1, 1), c0 ^ bits.RotateLeft64(c2, 1), c1 ^ bits.RotateLeft64(c3, 1),
+		c2 ^ bits.RotateLeft64(c4, 1), c3 ^ bits.RotateLeft64(c0, 1)
 }
