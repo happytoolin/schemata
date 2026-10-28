@@ -14,7 +14,7 @@ import (
 // Each instruction, each backtrack, each start position, and each code point
 // that a loop or a backreference reads is one step. Time grows at most
 // linearly with the steps. Past the limit, the match stops, and its result is
-// not known. See patternRuns.
+// not known, and jsonschema fails the value with patternLimit.
 const stepLimit = 1_000_000
 
 // memoryLimit is the number of bytes of backtrack state that one match can

@@ -163,20 +163,21 @@ func TestSchemaContentIssues(t *testing.T) {
 		// A $dynamicRef in contentSchema binds in the dynamic scope.
 		{`{"$id":"http://e.com/root","$ref":"list","$defs":{"list":{"$id":"list","$dynamicAnchor":"item","contentMediaType":"application/json","contentSchema":{"items":{"$dynamicRef":"#item"}}},"int":{"$dynamicAnchor":"item","type":"integer"}}}`, quote(`[1,2]`), nil},
 		{`{"$id":"http://e.com/root","$ref":"list","$defs":{"list":{"$id":"list","$dynamicAnchor":"item","contentMediaType":"application/json","contentSchema":{"items":{"$dynamicRef":"#item"}}},"int":{"$dynamicAnchor":"item","type":"integer"}}}`, quote(`[1,[]]`), []c{{"", "/1", "type"}}},
-		// A pattern in contentSchema that reaches the step limit runs again
-		// under each outcome.
-		{`{"contentMediaType":"application/json","contentSchema":{"pattern":"` + ecmaCatastrophic + `","maxLength":1}}`, quote(quote(slow)), []c{{"", "", "maxLength"}}},
+		// A pattern in contentSchema that reaches the step limit fails the
+		// content with patternLimit after the issues before it.
+		{`{"contentMediaType":"application/json","contentSchema":{"pattern":"` + ecmaCatastrophic + `","maxLength":1}}`, quote(quote(slow)), []c{{"", "", "maxLength"}, {"", "", "patternLimit"}}},
 		{`{"properties":{"p":{"contentMediaType":"application/json","contentSchema":{"pattern":"` + ecmaCatastrophic + `"}}}}`, `{"p":` + quote(quote(slow)) + `}`, []c{{"/p", "", "patternLimit"}}},
-		// When such a pattern decides whether content keywords apply, the
-		// result is patternLimit.
-		{`{"anyOf":[{"pattern":"` + ecmaCatastrophic + `","contentMediaType":"application/json"},{"type":"string"}]}`, quote(slow), []c{{"", "", "patternLimit"}}},
-		{`{"anyOf":[{"pattern":"` + ecmaCatastrophic + `"},{"contentMediaType":"application/json"}]}`, quote(slow), []c{{"", "", "contentMediaType"}}},
-		{`{"if":{"pattern":"` + ecmaCatastrophic + `"},"then":{"contentMediaType":"application/json"}}`, quote(slow), []c{{"", "", "patternLimit"}}},
-		{`{"if":{"pattern":"` + ecmaCatastrophic + `"},"else":{"contentMediaType":"application/json"}}`, quote(slow), []c{{"", "", "patternLimit"}}},
-		{`{"patternProperties":{"` + ecmaCatastrophic + `":true},"unevaluatedProperties":{"contentEncoding":"base64"}}`, `{"` + slow + `":"!"}`, []c{{"", "", "patternLimit"}}},
-		{`{"items":{"contains":{"pattern":"` + ecmaCatastrophic + `","contentEncoding":"base64"},"minContains":0}}`, `[[` + quote(slow) + `,"b"]]`, []c{{"/0/0", "", "patternLimit"}}},
-		{`{"patternProperties":{"` + ecmaCatastrophic + `":{"contentEncoding":"base64"}}}`, `{"` + slow + `":"!","b":"!"}`, []c{{"/" + slow, "", "patternLimit"}}},
-		{`{"patternProperties":{"` + ecmaCatastrophic + `":true},"properties":{"b":{"contentEncoding":"base64"}}}`, `{"` + slow + `":"!","b":"!"}`, []c{{"/b", "", "contentEncoding"}}},
+		// Such a pattern in the schema fails the body, so the body has no
+		// content issues.
+		{`{"anyOf":[{"pattern":"` + ecmaCatastrophic + `","contentMediaType":"application/json"},{"type":"string"}]}`, quote(slow), nil},
+		{`{"if":{"pattern":"` + ecmaCatastrophic + `"},"then":{"contentMediaType":"application/json"}}`, quote(slow), nil},
+		{`{"patternProperties":{"` + ecmaCatastrophic + `":{"contentEncoding":"base64"}}}`, `{"` + slow + `":"!","b":"!"}`, nil},
+		// The body check stops anyOf and contains at the first schema or item
+		// that passes. The content check tests the others. When such a match
+		// decides whether content keywords apply, the result is patternLimit.
+		{`{"anyOf":[{"type":"string"},{"pattern":"` + ecmaCatastrophic + `","contentMediaType":"application/json"}]}`, quote(slow), []c{{"", "", "patternLimit"}}},
+		{`{"anyOf":[{"type":"object"},{"patternProperties":{"` + ecmaCatastrophic + `":{"contentEncoding":"base64"}}}]}`, `{"` + slow + `":"!"}`, []c{{"", "", "patternLimit"}}},
+		{`{"contains":{"pattern":"` + ecmaCatastrophic + `","contentEncoding":"base64"}}`, `["ab",` + quote(slow) + `]`, []c{{"/0", "", "contentEncoding"}, {"/1", "", "patternLimit"}}},
 	} {
 		s, err := assertContent.Compile([]byte(tc.schema))
 		if err != nil {

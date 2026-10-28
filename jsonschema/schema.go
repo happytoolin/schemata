@@ -241,16 +241,13 @@ func (s *Schema) evaluate(body []byte, r *jsonResult) {
 	if err == nil {
 		_, err = d.ReadToken()
 		if errors.Is(err, io.EOF) {
-			if r.runs != nil {
-				s.assume(body, r)
-			}
 			return
 		}
 	}
 	// A malformed document produces one syntax issue, never partial schema
 	// diagnostics. Existing caller entries remain intact.
 	r.issues = r.issues[:r.start]
-	r.decoder = nil
+	r.decoder, r.unfinished = nil, nil
 	r.add(jsonErrorPath(body), "json")
 }
 

@@ -18,11 +18,13 @@ type jsonResult struct {
 	limit   int
 	check   bool
 	failed  bool
-	runs    *patternRuns // Nil until a match reaches the step or memory limit.
+	// Unfinished is nil until a pattern match reaches the step or memory
+	// limit. Then r is full.
+	unfinished *unfinishedMatch
 }
 
 func (r *jsonResult) full() bool {
-	return r.check && r.failed || r.limit > 0 && len(r.issues)-r.start >= r.limit
+	return r.check && r.failed || r.limit > 0 && len(r.issues)-r.start >= r.limit || r.unfinished != nil
 }
 
 func (r *jsonResult) add(path, rule string) {
@@ -300,12 +302,10 @@ func hasMember(raw []byte, name string) (bool, error) {
 func (r *jsonResult) probe(n *schemaNode, raw []byte) (bool, error) {
 	child := borrowDecoder(raw)
 	defer child.release()
-	p := jsonResult{check: true, decoder: child.decoder, runs: r.runs}
+	p := jsonResult{check: true, decoder: child.decoder, unfinished: r.unfinished}
 	err := n.walk(child.decoder, &p)
-	if r.runs == nil {
-		r.runs = p.runs
-	}
-	r.locate()
+	r.unfinished = p.unfinished
+	r.stopAtLimit()
 	return !p.failed, err
 }
 
