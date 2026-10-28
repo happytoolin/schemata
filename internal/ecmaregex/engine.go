@@ -215,11 +215,11 @@ func (b *builder) close() int {
 }
 
 // quantify applies a quantifier to the last term.
-func (b *builder) quantify(min, max int, greedy bool) {
+func (b *builder) quantify(lo, hi int, greedy bool) {
 	top := &b.opened[len(b.opened)-1]
 	last := top.terms[len(top.terms)-1]
 	n := b.nodes[last]
-	top.terms[len(top.terms)-1] = b.add(syntaxNode{kind: nodeRepeat, min: min, max: max, greedy: greedy, children: []int{last}, capLo: n.capLo, capHi: n.capHi})
+	top.terms[len(top.terms)-1] = b.add(syntaxNode{kind: nodeRepeat, min: lo, max: hi, greedy: greedy, children: []int{last}, capLo: n.capLo, capHi: n.capHi})
 }
 
 // parseSet returns the code points of one RE2 character, class, or
@@ -590,7 +590,7 @@ func (p *program) match(s string, limit int) (matched, limited bool) {
 
 // next returns the code point after pos, or before pos when back is true,
 // and its length. The length is 0 at the end of s.
-func next(s string, pos int, back bool) (rune, int) {
+func next(s string, pos int, back bool) (r rune, size int) {
 	if back {
 		if pos == 0 {
 			return 0, 0
@@ -613,7 +613,8 @@ func next(s string, pos int, back bool) (rune, int) {
 func (p *program) run(m *machine, s string, pos int) (matched, limited bool) {
 	pc := 0
 	for {
-		if m.steps++; m.steps > m.check && m.over() {
+		m.steps++
+		if m.steps > m.check && m.over() {
 			return false, true
 		}
 		in := &p.insts[pc]
@@ -762,7 +763,8 @@ func (p *program) run(m *machine, s string, pos int) (matched, limited bool) {
 			if len(m.stack) == 0 {
 				return false, false
 			}
-			if m.steps++; m.steps > m.check && m.over() {
+			m.steps++
+			if m.steps > m.check && m.over() {
 				return false, true
 			}
 			f := m.stack[len(m.stack)-1]
@@ -827,7 +829,7 @@ func (p *program) backref(m *machine, s string, pos int, in *inst) (end, cost in
 	}
 	text, fold := s[lo:hi], in.flags&flagIgnoreCase != 0
 	end = pos
-	for len(text) > 0 {
+	for text != "" {
 		var c rune
 		var size int
 		if in.back {

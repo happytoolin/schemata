@@ -300,7 +300,7 @@ func formatIDNEmail(s string) bool { return emailText(s, true) }
 // local part can also have non-ASCII characters, and the domain is an
 // idn-hostname.
 func emailText(s string, idn bool) bool {
-	local, domain := "", ""
+	var local, domain string
 	if strings.HasPrefix(s, `"`) {
 		i := 1
 		for ; i < len(s) && s[i] != '"'; i++ {
@@ -498,7 +498,7 @@ func formatJSONPointer(s string) bool {
 	if s != "" && s[0] != '/' {
 		return false
 	}
-	for i := 0; i < len(s); i++ {
+	for i := range len(s) {
 		if s[i] == '~' && (i+1 == len(s) || s[i+1] != '0' && s[i+1] != '1') {
 			return false
 		}

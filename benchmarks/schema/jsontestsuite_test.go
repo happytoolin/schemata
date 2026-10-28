@@ -82,11 +82,12 @@ func TestJSONTestSuite(t *testing.T) {
 		// accepted, n must be rejected, and i is left to the parser.
 		name := path.Base(file.name)
 		want, ok := jsonTestSuiteAccepts[name]
-		if ok {
+		switch {
+		case ok:
 			seen[name] = true
-		} else if name[0] == 'i' {
+		case name[0] == 'i':
 			t.Errorf("%s: no expected result", name)
-		} else {
+		default:
 			want = name[0] == 'y'
 		}
 		for i, s := range schemas {

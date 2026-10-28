@@ -138,19 +138,19 @@ func readLines(t *testing.T, name string, fn func(string)) {
 	}
 }
 
-func codeRange(t *testing.T, s string) (rune, rune) {
+func codeRange(t *testing.T, s string) (lo, hi rune) {
 	t.Helper()
 	first, last, ok := strings.Cut(s, "..")
 	if !ok {
 		last = first
 	}
-	lo, err := strconv.ParseUint(first, 16, 32)
+	a, err := strconv.ParseUint(first, 16, 32)
 	if err != nil {
 		t.Fatal(err)
 	}
-	hi, err := strconv.ParseUint(last, 16, 32)
+	b, err := strconv.ParseUint(last, 16, 32)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return rune(lo), rune(hi)
+	return rune(a), rune(b)
 }

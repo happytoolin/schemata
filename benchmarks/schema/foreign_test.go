@@ -209,7 +209,7 @@ func tekuriExtraGroups(tb testing.TB, docs suiteDocuments) []foreignGroup {
 			continue
 		}
 		draft, _, _ := strings.Cut(name, "/")
-		o := jsonschema.CompileOptions{DefaultDialect: draftURIs[draft], Loader: docs.load, IgnoreUnknown: true}
+		o := jsonschema.CompileOptions{DefaultDialect: draftURIs[draft], Loader: docs.raw, IgnoreUnknown: true}
 		switch {
 		case strings.Contains(name, "/optional/format/"):
 			o.AssertFormat = true
@@ -263,7 +263,7 @@ func canonicalSuiteGroups(tb testing.TB, docs suiteDocuments) []foreignGroup {
 				continue
 			}
 			draft := cmp.Or(c.Draft, "draft2020-12")
-			o := jsonschema.CompileOptions{DefaultDialect: draftURIs[draft], Loader: docs.load, IgnoreUnknown: true}
+			o := jsonschema.CompileOptions{DefaultDialect: draftURIs[draft], Loader: docs.raw, IgnoreUnknown: true}
 			if c.ValidateFormats != nil {
 				o.AssertFormat = *c.ValidateFormats
 			}
@@ -326,7 +326,7 @@ func ajvGroups(tb testing.TB, docs suiteDocuments) []foreignGroup {
 		uri, _, _ := strings.Cut(cmp.Or(doc.ID, "http://localhost:1234/"+remote), "#")
 		docs[uri] = f.body
 	}
-	o := jsonschema.CompileOptions{DefaultDialect: draftURIs["draft7"], Loader: docs.load, IgnoreUnknown: true, AssertFormat: true}
+	o := jsonschema.CompileOptions{DefaultDialect: draftURIs["draft7"], Loader: docs.raw, IgnoreUnknown: true, AssertFormat: true}
 	var groups []foreignGroup
 	for _, f := range files {
 		if !strings.HasPrefix(f.name, "spec/tests/") && !strings.HasPrefix(f.name, "spec/extras/") {

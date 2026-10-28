@@ -45,7 +45,25 @@ sh scripts/check.sh                 # all modules
 sh scripts/check.sh .               # the root module only
 ```
 
-For each module, the script runs `go generate` and `go mod tidy`, and fails if either changes a file. Then it runs `velogen -check`, staticcheck with all checks, gofmt, `go vet`, `go test`, and `go test -race`. In the root module, it also checks that the runtime has no dependencies. In `benchmarks/validator`, it also runs the pinned upstream test suite with the capture recorder.
+For each module, the script runs `go generate` and `go mod tidy`, and fails if either changes a file. Then it runs `velogen -check`, golangci-lint, gofmt, `go vet`, `go test`, and `go test -race`. In the root module, it also checks that the runtime has no dependencies. In `benchmarks/validator`, it also runs the pinned upstream test suite with the capture recorder.
+
+## Lint
+
+`scripts/check.sh` runs golangci-lint v2.15.0 in each module. All modules use `.golangci.yml` at the repository root. To run only the linter in one module:
+
+```sh
+go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run ./...
+```
+
+The configuration enables three groups of linters:
+
+- Complexity and nesting: `gocognit` and `gocyclo` above 20, `nestif` at 4 or more, `funlen` above 100 lines or 60 statements, `maintidx`, and the revive rule `max-control-nesting` above 4. `funlen` does not check tests, because a table-driven test keeps its cases in the function.
+- Errors and likely bugs, such as `errcheck`, `errorlint`, `gosec`, `govet`, and `staticcheck` with all checks.
+- Idiomatic and simple code, such as `gocritic`, `revive`, `modernize`, and `unparam`.
+
+Keep each function under the complexity limits. Use an early return, a `switch`, or a small helper with a clear name in place of nested `if` and `else` blocks. Clear code is better than short code.
+
+When a finding is wrong for one line, add `//nolint:<linter> // <reason>`. The linter rejects a `nolint` comment without a linter name or a reason. A hot path can stay above a limit when a split makes it slower. Give the measurement in the pull request.
 
 ## Fuzzing
 

@@ -57,7 +57,7 @@ func TestPinnedImportReproduces(t *testing.T) {
 		t.Fatal(err)
 	}
 	manifest = []byte(strings.Replace(string(manifest), `"module_sum": "h1:`, `"module_sum": "h1:changed`, 1))
-	if err := os.WriteFile(filepath.Join(dir, "manifest.json"), manifest, 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "manifest.json"), manifest, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := run(dir, t.TempDir(), false); err == nil || !strings.Contains(err.Error(), "checksum mismatch") {
@@ -130,7 +130,7 @@ func TestCaptureChecksum(t *testing.T) {
 	if err := os.CopyFS(dir, os.DirFS("../../testdata")); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "captures.json"), []byte("changed"), 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "captures.json"), []byte("changed"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := run(filepath.Join(dir, "upstream"), t.TempDir(), false); err == nil || !strings.Contains(err.Error(), "capture checksum mismatch") {

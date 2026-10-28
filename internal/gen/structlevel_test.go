@@ -17,7 +17,7 @@ func TestStructRules(t *testing.T) {
 		"Skip *Child `velo:\"nostructlevel\"`\n" +
 		"Tree Node\n" +
 		"}"
-	code, err := generate([]byte(src), nil, "velo")
+	code, err := generateSource([]byte(src), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -56,7 +56,7 @@ func TestStructRuleErrors(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			src := "package sample\nimport \"velo\"\nimport \"example.com/other\"\ntype Child struct { N int }\n" + tc.method + "\ntype Input struct { " + tc.field + " `velo:\"\"` }"
-			_, err := generate([]byte(src), []string{"Input"}, "velo")
+			_, err := generateSource([]byte(src), []string{"Input"})
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("want %q, got %v", tc.want, err)
 			}
@@ -67,7 +67,7 @@ func TestStructRuleErrors(t *testing.T) {
 // TestStructRulesImported checks the struct-level rules of a model from
 // another package.
 func TestStructRulesImported(t *testing.T) {
-	loader := func(path string) (map[string][]byte, error) {
+	loader := func(string) (map[string][]byte, error) {
 		return map[string][]byte{"a.go": []byte("package shared\nimport \"velo\"\ntype Child struct { N int }\nfunc (c *Child) StructIssues() []velo.Issue { return nil }")}, nil
 	}
 	src := "package sample\nimport \"example.com/shared\"\ntype Input struct { C shared.Child `velo:\"\"` }"

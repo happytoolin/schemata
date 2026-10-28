@@ -2,6 +2,7 @@ package velo
 
 import (
 	"bufio"
+	"errors"
 	"io/fs"
 	"os"
 	"runtime"
@@ -58,8 +59,8 @@ func DirPath(s string) bool {
 // as a missing entry, do not. os.Stat returns only *fs.PathError, so other
 // errors are not expected.
 func statPath(err error) bool {
-	pathErr, ok := err.(*fs.PathError)
-	return ok && pathErr.Err != syscall.EINVAL
+	var pathErr *fs.PathError
+	return errors.As(err, &pathErr) && !errors.Is(pathErr.Err, syscall.EINVAL)
 }
 
 // UnixSocketExists reports whether s names an existing Unix domain socket.

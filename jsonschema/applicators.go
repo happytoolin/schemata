@@ -112,7 +112,7 @@ func (c *schemaCompiler) compilePatternProperties(s *nodeState, k schemaKeyword)
 		childPath := pointerChild(k.path, source)
 		re, err := ecmaregex.Compile(source)
 		if err != nil {
-			return fmt.Errorf("schema %s: pattern: %v", childPath, err)
+			return fmt.Errorf("schema %s: pattern: %w", childPath, err)
 		}
 		child, err := c.compileNode(props[source], childPath, s.depth+1)
 		if err != nil {
@@ -180,14 +180,13 @@ func (c *schemaCompiler) compileSubschema(s *nodeState, k schemaKeyword) error {
 
 // schemaMap reads the object of schemas of the keyword k. It returns the
 // schemas and their names in sorted order.
-func schemaMap(k schemaKeyword) (map[string]jsontext.Value, []string, error) {
+func schemaMap(k schemaKeyword) (schemas map[string]jsontext.Value, names []string, err error) {
 	if k.value.Kind() != '{' {
 		if k.name == "properties" {
 			return nil, nil, k.invalid("expected an object")
 		}
 		return nil, nil, k.invalid("expected an object of schemas")
 	}
-	var schemas map[string]jsontext.Value
 	if err := json.Unmarshal(k.value, &schemas); err != nil {
 		return nil, nil, err
 	}

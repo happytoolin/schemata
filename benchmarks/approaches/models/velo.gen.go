@@ -1036,16 +1036,16 @@ func (p *veloJSONScanner) string() (string, bool) {
 		return "", false
 	}
 	start := i + 1
-	ASCII := true
+	ascii := true
 	for i = start; i < len(s); i++ {
 		switch veloJSONStringBytes[s[i]] {
 		case 0:
 		case veloJSONQuote:
 			p.pos = i + 1
 			value := s[start:i]
-			return value, ASCII || utf8.ValidString(value)
+			return value, ascii || utf8.ValidString(value)
 		case veloJSONNonASCII:
-			ASCII = false
+			ascii = false
 		default:
 			return "", false
 		}
@@ -1113,7 +1113,7 @@ func (p *veloJSONScanner) null() bool {
 	return true
 }
 
-func (p *veloJSONScanner) boolean() (bool, bool) {
+func (p *veloJSONScanner) boolean() (value, ok bool) {
 	if len(p.src)-p.pos >= 4 && p.src[p.pos:p.pos+4] == "true" {
 		p.pos += 4
 		return true, true

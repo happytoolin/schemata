@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	json "encoding/json/v2"
+	"errors"
 	"fmt"
 	"maps"
 	"os"
@@ -91,14 +92,14 @@ func (i *importer) captured(source string) error {
 		return hex.EncodeToString(sum[:]) == want
 	}
 	if !checkHash(body, pin.CaptureSHA256) {
-		return fmt.Errorf("capture checksum mismatch")
+		return errors.New("capture checksum mismatch")
 	}
 	manifest, err := os.ReadFile(filepath.Join(source, "manifest.json"))
 	if err != nil {
 		return err
 	}
 	if !checkHash(manifest, pin.SourceSHA256) {
-		return fmt.Errorf("capture source pin changed; run upstream-capture")
+		return errors.New("capture source pin changed; run upstream-capture")
 	}
 	for name, want := range pin.Recorder {
 		data, err := os.ReadFile(filepath.Join(source, "..", "..", "cmd", "upstream-capture", name))
@@ -106,7 +107,7 @@ func (i *importer) captured(source string) error {
 			return err
 		}
 		if !checkHash(data, want) {
-			return fmt.Errorf("capture recorder changed; run upstream-capture")
+			return errors.New("capture recorder changed; run upstream-capture")
 		}
 	}
 	var captures struct {
@@ -119,7 +120,7 @@ func (i *importer) captured(source string) error {
 		return err
 	}
 	if !captures.Passed || captures.Version != i.data.Version {
-		return fmt.Errorf("capture must come from a passing pinned upstream suite")
+		return errors.New("capture must come from a passing pinned upstream suite")
 	}
 	if err := stableSequences(captures.Calls); err != nil {
 		return err
@@ -190,11 +191,15 @@ func (i *importer) reject(r *record, c capturedCall, panicked bool, reason strin
 	r.model, r.definitions, r.needsTime = again.model, valuerDirectives(b.valuers)+strings.Join(b.definitions, ""), b.needsTime
 }
 
+// stringOnlyRule matches the Velo error for a rule that accepts only
+// strings. Its group is the rule name.
+var stringOnlyRule = regexp.MustCompile(`(\w+) requires a string and no argument`)
+
 // contractReason returns why Velo rejects an input that go-playground checks
 // at runtime, if the rejection is part of the Velo contract.
 func contractReason(err error) string {
 	text := err.Error()
-	if match := regexp.MustCompile(`(\w+) requires a string and no argument`).FindStringSubmatch(text); match != nil &&
+	if match := stringOnlyRule.FindStringSubmatch(text); len(match) == 2 &&
 		!slices.Contains([]string{"boolean", "number", "numeric"}, match[1]) {
 		return "go-playground checks the reflect.Value.String text of a value that is not a string; Velo accepts the rule only on strings"
 	}
@@ -373,11 +378,14 @@ func (i *importer) build(c capturedCall, prefix string, panicked bool) (record, 
 	}
 	tag, err := translate(r.Tag, r.cross)
 	if err != nil {
+		// A tag that Velo cannot express is a result of the case, not a
+		// failure of the import.
 		r.Reason = err.Error()
-		return r, b, nil
+		return r, b, nil //nolint:nilerr // The reason holds the error.
 	}
 	r.VeloTag = tag
-	return r, b, i.installScalar(&r, b)
+	err = i.installScalar(&r, b)
+	return r, b, err
 }
 
 // legacyRequired reports whether n has required on a value struct. Without

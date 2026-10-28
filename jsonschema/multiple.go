@@ -25,7 +25,7 @@ func (n decimal) multipleOf(m decimal) bool {
 		}
 		mod, _ := strconv.ParseUint(m.digits, 10, 64)
 		var rem uint64
-		for i := 0; i < len(n.digits); i++ {
+		for i := range len(n.digits) {
 			rem = (rem*10 + uint64(n.digits[i]-'0')) % mod
 		}
 		// rem * 10^k mod M, by binary exponentiation.

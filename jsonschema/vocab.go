@@ -134,7 +134,7 @@ var errPreviewV1 = errors.New("the v1 dialect is a preview and needs CompileOpti
 func (c *schemaCompiler) readDialect(value jsontext.Value, raw []byte, path string, resource bool) error {
 	uri, err := dialectURI(value)
 	if err != nil {
-		return fmt.Errorf("schema %s/$schema: %v", path, err)
+		return fmt.Errorf("schema %s/$schema: %w", path, err)
 	}
 	draft := schemaDrafts[uri]
 	if draft != nil {
@@ -166,7 +166,7 @@ func (c *schemaCompiler) readDialect(value jsontext.Value, raw []byte, path stri
 		return fmt.Errorf("schema %s/$schema: %w", path, m.err)
 	}
 	if err := m.schema.Validate(raw); err != nil {
-		return fmt.Errorf("schema %s/$schema: the schema does not satisfy the meta-schema %q: %v", path, uri, err)
+		return fmt.Errorf("schema %s/$schema: the schema does not satisfy the meta-schema %q: %w", path, uri, err)
 	}
 	c.draft, c.vocab = m.draft, m.vocab
 	return nil

@@ -27,17 +27,25 @@ func LanguageTag(s string) (ok bool) {
 	}()
 	var buf [64]byte
 	p := newTagParser(buf[:0], s)
-	if n := len(p.token); n <= 1 {
+	switch n := len(p.token); {
+	case n >= 4:
+		return false
+	case n <= 1:
+		// Only a private use tag, such as "x-abc", starts with a singleton.
 		p.lower(0, len(p.b))
 		if n == 0 || p.token[0] != 'x' {
 			return false
 		}
 		p.extensions()
-	} else if n >= 4 {
-		return false
-	} else if end := p.tag(true); len(p.token) == 1 {
+		return !p.err
+	}
+	end := p.tag(true)
+	if len(p.token) == 1 {
+		// A singleton after the tag starts the extensions.
 		p.extensions()
-	} else if end < len(p.b) {
+		return !p.err
+	}
+	if end < len(p.b) {
 		return false
 	}
 	return !p.err
@@ -220,7 +228,7 @@ func (t *subtagScanner) next() {
 	}
 	tok := t.s[t.pos:end]
 	t.start, t.pos = t.pos, end+1
-	if len(tok) == 0 || len(tok) > 8 || !allAlnum(tok) {
+	if tok == "" || len(tok) > 8 || !allAlnum(tok) {
 		t.bad = true
 		return
 	}
@@ -336,11 +344,12 @@ func (p *tagParser) scan() (end int) {
 	return end
 }
 
-// accept reads tokens of at least min bytes and returns the end of the last.
-func (p *tagParser) accept(min int) (end int) {
+// accept reads tokens of at least minLen bytes and returns the end of the
+// last.
+func (p *tagParser) accept(minLen int) (end int) {
 	end = p.end
 	p.scan()
-	for ; len(p.token) >= min; p.scan() {
+	for ; len(p.token) >= minLen; p.scan() {
 		end = p.end
 	}
 	return end
@@ -428,7 +437,7 @@ func (p *tagParser) variants(end int) int {
 	if !sorted {
 		p.resize(start, end, size)
 		at := p.start
-		for order, name := range variantNames {
+		for order, name := range variantNames[:] {
 			if seen[order/64]&(1<<(order%64)) != 0 {
 				if at > p.start {
 					p.b[at] = '-'

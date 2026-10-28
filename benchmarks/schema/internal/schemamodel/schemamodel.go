@@ -94,10 +94,10 @@ func Translate(schema []byte, dialect string) (*Node, error) {
 	if err := v.Compact(); err != nil {
 		return nil, err
 	}
-	return translate(v, dialect, true)
+	return translateValue(v, dialect, true)
 }
 
-func translate(raw jsontext.Value, dialect string, root bool) (*Node, error) {
+func translateValue(raw jsontext.Value, dialect string, root bool) (*Node, error) {
 	switch raw.Kind() {
 	case 't':
 		return &Node{}, nil
@@ -416,7 +416,7 @@ func (n *Node) array(keywords map[string]jsontext.Value, dialect string) error {
 			return skip("items list")
 		}
 		var err error
-		if n.Items, err = translate(items, dialect, false); err != nil {
+		if n.Items, err = translateValue(items, dialect, false); err != nil {
 			return err
 		}
 	}
@@ -446,7 +446,7 @@ func (n *Node) object(keywords map[string]jsontext.Value, dialect string) error 
 		n.Kind, n.Values = Map, &Node{}
 		if hasAdditional {
 			var err error
-			if n.Values, err = translate(additional, dialect, false); err != nil {
+			if n.Values, err = translateValue(additional, dialect, false); err != nil {
 				return err
 			}
 		}
@@ -486,7 +486,7 @@ func (n *Node) object(keywords map[string]jsontext.Value, dialect string) error 
 		field := Field{Name: name, Required: slices.Contains(names, name), Node: &Node{}}
 		if s, ok := schemas[name]; ok {
 			var err error
-			if field.Node, err = translate(s, dialect, false); err != nil {
+			if field.Node, err = translateValue(s, dialect, false); err != nil {
 				return err
 			}
 		}
@@ -585,12 +585,12 @@ func (n *Node) Problem(instance []byte) (string, error) {
 	if err := v.Compact(); err != nil {
 		return "", err
 	}
-	return n.problem(v, n.Kind != Any), nil
+	return n.valueProblem(v, n.Kind != Any), nil
 }
 
-// problem checks one position. required is true when the model has the
+// valueProblem checks one position. required is true when the model has the
 // required rule there.
-func (n *Node) problem(v jsontext.Value, required bool) string {
+func (n *Node) valueProblem(v jsontext.Value, required bool) string {
 	if v.Kind() == 'n' {
 		switch {
 		case n.Kind == Any && required:
@@ -633,7 +633,7 @@ func (n *Node) problem(v jsontext.Value, required bool) string {
 			values = slices.Collect(maps.Values(members))
 		}
 		for _, value := range values {
-			if p := n.problem(value, false); p != "" {
+			if p := n.valueProblem(value, false); p != "" {
 				return p
 			}
 		}
@@ -663,7 +663,7 @@ func (n *Node) problem(v jsontext.Value, required bool) string {
 			return "invalid array"
 		}
 		for _, item := range items {
-			if p := n.Items.problem(item, n.Items.Kind != Any); p != "" {
+			if p := n.Items.valueProblem(item, n.Items.Kind != Any); p != "" {
 				return p
 			}
 			if n.Unique && n.Items.Kind == Number && item.Kind() == '0' {
@@ -679,7 +679,7 @@ func (n *Node) problem(v jsontext.Value, required bool) string {
 			return "invalid object"
 		}
 		for _, name := range slices.Sorted(maps.Keys(members)) {
-			if p := n.Values.problem(members[name], n.Values.Kind != Any); p != "" {
+			if p := n.Values.valueProblem(members[name], n.Values.Kind != Any); p != "" {
 				return p
 			}
 		}
@@ -696,7 +696,7 @@ func (n *Node) problem(v jsontext.Value, required bool) string {
 				}
 				continue // The schema and the model reject the member.
 			}
-			if p := n.Fields[i].Node.problem(members[name], n.Fields[i].Required); p != "" {
+			if p := n.Fields[i].Node.valueProblem(members[name], n.Fields[i].Required); p != "" {
 				return p
 			}
 		}

@@ -209,6 +209,16 @@ func enumRule(name string) bool {
 	return name == "oneof" || name == "noneof" || name == "oneofci" || name == "noneofci"
 }
 
+// ruleContext describes the value that a rule checks, and the parent model
+// for the rules that name another field.
+type ruleContext struct {
+	typ                                           ast.Expr
+	kind, basic, expr, length, pointer, valueExpr string
+	parent                                        model
+	parentExpr                                    string
+	lower, upper                                  *numberBound
+}
+
 // anyOf joins the conditions of OR alternatives. Each alternative has its
 // own bounds, because one passing alternative is enough.
 func (c *ruleContext) anyOf(g *generator, r rule) (string, error) {
@@ -324,14 +334,6 @@ var stringMatchers = map[string]struct {
 	"eq_ignore_case": {"EqualFold", false}, "ne_ignore_case": {"EqualFold", true},
 }
 
-type ruleContext struct {
-	typ                                           ast.Expr
-	kind, basic, expr, length, pointer, valueExpr string
-	parent                                        model
-	parentExpr                                    string
-	lower, upper                                  *numberBound
-}
-
 func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 	if len(r.alternatives) > 0 {
 		return c.anyOf(g, r)
@@ -340,7 +342,7 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		return g.conditionalCondition(r, c.typ, c.valueExpr, c.parent, c.parentExpr)
 	}
 	if lengthRule(r.name) {
-		return c.bound(g, r)
+		return c.bound(r)
 	}
 	if matcher, ok := stringMatchers[r.name]; ok {
 		if c.kind != "string" || r.value == "" {
@@ -375,7 +377,7 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 		}
 		return c.equality(r)
 	case "oneof", "noneof", "oneofci", "noneofci":
-		return c.enum(g, r)
+		return c.enum(r)
 	case "unique":
 		return c.unique(g, r)
 	case "validateFn":
@@ -574,7 +576,7 @@ func (c *ruleContext) fieldText(g *generator, r rule) (string, error) {
 // enum compares the value with each alternative. go-playground compares an
 // integer as decimal text, so an integer alternative must be that text for a
 // value of the field type. Other text can never match.
-func (c *ruleContext) enum(g *generator, r rule) (string, error) {
+func (c *ruleContext) enum(r rule) (string, error) {
 	fold := strings.HasSuffix(r.name, "ci")
 	if c.kind != "string" && (fold || !integerKind(c.kind) || c.kind == "time.Duration") {
 		if fold {

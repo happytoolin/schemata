@@ -106,10 +106,9 @@ func (g *generator) conditionalCondition(r rule, typ ast.Expr, expr string, pare
 	return negate(trigger) + " || (" + present + ")", nil
 }
 
-func (g *generator) conditionalField(parent model, expr, path string) (ast.Expr, string, string, error) {
+func (g *generator) conditionalField(parent model, expr, path string) (typ ast.Expr, fieldExpr, guard string, err error) {
 	var guards []string
 	parts := strings.Split(path, ".")
-	var typ ast.Expr
 	for i, name := range parts {
 		if parent.err != nil {
 			return nil, "", "", parent.err

@@ -13,7 +13,7 @@ func TestReplayTime(t *testing.T) {
 	if !x.Equal(replayTimeOrigin.Add(time.Hour)) || y.Sub(x) != time.Nanosecond || x.Location() != first.Location() {
 		t.Fatal("clock replay lost offset, precision or location", x, y)
 	}
-	if replayTime(time.Time{}, origin) != (time.Time{}) {
+	if !replayTime(time.Time{}, origin).IsZero() {
 		t.Fatal("clock replay changed the zero time")
 	}
 	ancient := time.Date(1, 1, 2, 0, 0, 0, 1, time.UTC)

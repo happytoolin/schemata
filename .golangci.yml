@@ -1,0 +1,237 @@
+# Lint settings for every module of this repository. scripts/check.sh runs
+# golangci-lint in each module, and each run reads this file.
+version: "2"
+
+run:
+  # Exclusion paths are relative to this file.
+  relative-path-mode: cfg
+  tests: true
+
+linters:
+  default: none
+  enable:
+    # Complexity and nesting.
+    - funlen
+    - gocognit
+    - gocyclo
+    - maintidx
+    - nestif
+    # Errors and likely bugs.
+    - copyloopvar
+    - durationcheck
+    - errcheck
+    - errorlint
+    - gosec
+    - govet
+    - ineffassign
+    - makezero
+    - nilerr
+    - reassign
+    - staticcheck
+    - unused
+    - wastedassign
+    # Idiomatic and simple code.
+    - dupword
+    - gocritic
+    - godot
+    - inamedparam
+    - intrange
+    - mirror
+    - misspell
+    - modernize
+    - nakedret
+    - nolintlint
+    - perfsprint
+    - predeclared
+    - revive
+    - unconvert
+    - unparam
+    - usestdlibvars
+    - whitespace
+  # Not enabled:
+  # - errname: a new name for Issue would break the public API.
+  # - exhaustive: switches on jsontext.Kind and go/token values handle only
+  #   some kinds on purpose.
+  # - forcetypeassert: go/ast specs and sync.Pool values have a known type.
+  # - goconst: rule names repeat as strings in tags and tests.
+  # - nilnil: a driver.Valuer returns nil, nil for SQL NULL.
+  # - recvcheck: generated methods use pointer receivers, and a user method
+  #   such as StructIssues can use a value receiver.
+
+  settings:
+    errcheck:
+      exclude-functions:
+        # Cleanup after the result is known. The code only reads through
+        # these files and connections, and checks the Close of a file that
+        # it writes. A temporary file that stays does no harm.
+        - (*os.File).Close
+        - (io.ReadCloser).Close
+        - (net.Listener).Close
+        - os.Remove
+        - os.RemoveAll
+        # The writers keep their first error, and the code checks the Close
+        # or Flush call that returns it.
+        - fmt.Fprintf
+        - fmt.Fprintln
+    funlen:
+      lines: 100
+      statements: 60
+    gocognit:
+      min-complexity: 20
+    gocyclo:
+      min-complexity: 20
+    nestif:
+      min-complexity: 4
+    gocritic:
+      enable-all: true
+      disabled-checks:
+        # These two suggest pointers for large values. A speed change needs a
+        # measurement (AGENTS.md), so they are not lint rules.
+        - hugeParam
+        - rangeValCopy
+        # A parameter named path, such as a JSON Pointer, can shadow the path
+        # package. A wrong use of the name does not compile.
+        - importShadow
+        # [0-9] is as clear as \d in a regular expression.
+        - regexpSimplify
+    gosec:
+      excludes:
+        # G115: integer conversions. The parsers convert checked byte and rune
+        # values, and fuzz tests cover the limits.
+        - G115
+        # G104: errcheck reports the same errors.
+        - G104
+        # G204, G301, G304, G306, G703: the tools in cmd directories run go,
+        # read the files that their arguments name, and write output files.
+        - G204
+        - G301
+        - G304
+        - G306
+        - G703
+        # G602: the parsers check each index before the access in a way that
+        # gosec cannot follow. Fuzz tests cover index errors.
+        - G602
+    govet:
+      enable-all: true
+      disable:
+        # Field order follows the meaning of each struct, not its size.
+        - fieldalignment
+        # A new err in an inner scope is idiomatic Go.
+        - shadow
+    modernize:
+      disable:
+        # Tests of embedded structs name the embedded type in each literal.
+        - embedlit
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    perfsprint:
+      # A generator loop joins few strings, and += is clearer there.
+      concat-loop: false
+    revive:
+      enable-default-rules: true
+      rules:
+        - name: bare-return
+        - name: bool-literal-in-expr
+        - name: confusing-naming
+        - name: constant-logical-expr
+        - name: datarace
+        - name: defer
+        - name: early-return
+        - name: empty-lines
+        - name: identical-branches
+        - name: identical-ifelseif-branches
+        - name: identical-ifelseif-conditions
+        - name: identical-switch-branches
+        - name: identical-switch-conditions
+        - name: if-return
+        - name: max-control-nesting
+          arguments: [4]
+        - name: modifies-value-receiver
+        - name: range-val-address
+        - name: range-val-in-closure
+        - name: redundant-import-alias
+        - name: string-of-int
+        - name: time-equal
+        - name: unconditional-recursion
+        - name: unexported-naming
+        - name: unnecessary-format
+        - name: unnecessary-stmt
+        - name: unused-receiver
+        - name: use-any
+        - name: use-errors-new
+        - name: useless-break
+        - name: useless-fallthrough
+        - name: waitgroup-by-value
+    staticcheck:
+      checks:
+        - all
+        # QF1001: a negated range check, such as !('a' <= c && c <= 'z'),
+        # reads better than its De Morgan form.
+        - -QF1001
+
+  exclusions:
+    # The linters also check generated files. The rules below exclude the
+    # style and complexity linters there, because they apply to the
+    # generators.
+    generated: disable
+    # One file serves four modules, so a rule for one module is unused in
+    # the runs of the other modules.
+    warn-unused: false
+    rules:
+      - path: &generated (^|/)velo\.gen\.go$|^internal/(bcp47|ecmaregex|idna)/tables\.go$|^benchmarks/validator/upstream/(cases|models|rejections)\.go$
+        linters: [dupword, funlen, gocognit, gocritic, gocyclo, maintidx, modernize, nestif, unconvert, whitespace]
+      # Generated code names each embedded field in a selector, and compares
+      # time.Time values with == as go-playground does.
+      - path: *generated
+        linters: [staticcheck]
+        text: "^QF"
+      # Generated code checks a pointer for nil again inside a block that
+      # already checked it.
+      - path: *generated
+        linters: [govet]
+        text: "^nilness:"
+      # Examples and benchmark fixtures are model types for tests. Their
+      # exported names need no doc comments.
+      - path: ^(examples|benchmarks)/
+        linters: [revive]
+        text: "^exported:"
+      # Tests hold Go source in strings, such as "Address Address" for a
+      # field and its type, and use fixed inputs and temporary files.
+      - path: _test\.go$
+        linters: [dupword, gosec]
+      # The importer checks a hash of the capture recorder. A change to it
+      # needs a new capture run, so the old octal style stays.
+      - path: ^benchmarks/validator/cmd/upstream-capture/main\.go$
+        linters: [gocritic]
+        text: "^octalLiteral:"
+      # A table-driven test keeps its cases in the function.
+      - path: _test\.go$
+        linters: [funlen]
+      # Tests compare an error with ==, because Validate must return the
+      # issue itself and not a wrapper. They also format errors only for
+      # messages.
+      - path: _test\.go$
+        linters: [errorlint]
+      # Temporary: the code in these paths has functions above the complexity
+      # limits. Each refactor pull request removes the rule for its path.
+      - path: ^jsonschema/
+        linters: [funlen, gocognit, gocyclo, maintidx, nestif]
+      - path: ^(cmd|examples|internal/gen)/
+        linters: [funlen, gocognit, gocyclo, maintidx, nestif]
+      - path: ^internal/ecmaregex/
+        linters: [funlen, gocognit, gocyclo, maintidx, nestif]
+      - path: ^internal/ecmaregex/
+        linters: [revive]
+        text: "^max-control-nesting:"
+      - path: ^([^/]+\.go|internal/(bcp47|cmd|idna|imagetype)/.*)$
+        linters: [funlen, gocognit, gocyclo, maintidx, nestif]
+      - path: ^benchmarks/validator/
+        linters: [funlen, gocognit, gocyclo, maintidx, nestif]
+      - path: ^benchmarks/(approaches|schema)/
+        linters: [funlen, gocognit, gocyclo, maintidx, nestif]
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  uniq-by-line: false

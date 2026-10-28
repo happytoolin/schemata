@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"regexp"
 	"slices"
@@ -109,7 +110,7 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 		return value{n.Kind, n.Kind + n.Literal}, nil
 	case "ptr", "pointer", "slice", "array":
 		if n.Element == nil {
-			return value{}, fmt.Errorf("missing element type")
+			return value{}, errors.New("missing element type")
 		}
 		e, err := b.render(*n.Element)
 		if err != nil {
@@ -136,7 +137,7 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 				return value{}, err
 			}
 			if e.kind != "any" && v.kind != e.kind {
-				return value{}, fmt.Errorf("heterogeneous slice")
+				return value{}, errors.New("heterogeneous slice")
 			}
 			values = append(values, v.expr)
 		}
@@ -145,7 +146,7 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 		var fields, values []string
 		for _, f := range n.Fields {
 			if f.Embedded {
-				return value{}, fmt.Errorf("embedded fields are not supported")
+				return value{}, errors.New("embedded fields are not supported")
 			}
 			if f.Tag == "-" && !f.KeepType {
 				fields = append(fields, f.Name+" any `velo:\"-\" validate:\"-\"`")
@@ -225,7 +226,7 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 	case "map":
 		b.maps = true
 		if n.Key == nil || n.Element == nil {
-			return value{}, fmt.Errorf("missing map key or value type")
+			return value{}, errors.New("missing map key or value type")
 		}
 		key, err := b.render(*n.Key)
 		if err != nil {
@@ -250,7 +251,7 @@ func (b *captureBuilder) render(n capturedNode) (value, error) {
 				return value{}, err
 			}
 			if k.kind != key.kind || element.kind != "any" && v.kind != element.kind {
-				return value{}, fmt.Errorf("map entries must preserve their declared key and value types")
+				return value{}, errors.New("map entries must preserve their declared key and value types")
 			}
 			entries = append(entries, k.expr+":"+v.expr)
 		}

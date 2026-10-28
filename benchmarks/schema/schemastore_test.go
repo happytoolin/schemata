@@ -57,7 +57,7 @@ func TestSchemaStore(t *testing.T) {
 	}
 	// SchemaStore validates with Ajv: formats from ajv-formats, and the
 	// unknown keywords and formats of each schema as annotations.
-	o := jsonschema.CompileOptions{Loader: docs.load, IgnoreUnknown: true, AssertFormat: true}
+	o := jsonschema.CompileOptions{Loader: docs.raw, IgnoreUnknown: true, AssertFormat: true}
 	differ := map[string]string{}
 	count := 0
 	for _, name := range slices.Sorted(maps.Keys(tests)) {

@@ -23,7 +23,8 @@ for module in $modules; do
     exit 1
   fi
   go run github.com/happytoolin/velo/cmd/velogen -check ./...
-  go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 -checks all ./...
+  # Reads .golangci.yml at the repository root.
+  go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run ./...
   # Checks tracked and new Go files. A deleted file is skipped.
   unformatted=$(git ls-files -co --exclude-standard -- '*.go' |
     while read -r file; do [ ! -f "$file" ] || echo "$file"; done | xargs gofmt -l)

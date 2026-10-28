@@ -44,8 +44,8 @@ func readSuiteDocuments(tb testing.TB) suiteDocuments {
 	return docs
 }
 
-// load is the Velo Loader.
-func (d suiteDocuments) load(uri string) ([]byte, error) {
+// raw returns the document at uri. It is the Velo Loader.
+func (d suiteDocuments) raw(uri string) ([]byte, error) {
 	if raw, ok := d[uri]; ok {
 		return raw, nil
 	}
@@ -54,7 +54,7 @@ func (d suiteDocuments) load(uri string) ([]byte, error) {
 
 // Load implements tekuri.URLLoader.
 func (d suiteDocuments) Load(uri string) (any, error) {
-	raw, err := d.load(uri)
+	raw, err := d.raw(uri)
 	if err != nil {
 		return nil, err
 	}
@@ -84,7 +84,7 @@ var suiteDrafts = []suiteDraft{
 // veloOptions are the Velo compile options of the fuzz target for draft.
 // IgnoreUnknown ignores unknown keywords as Tekuri does.
 func veloOptions(docs suiteDocuments, draft suiteDraft) jsonschema.CompileOptions {
-	return jsonschema.CompileOptions{IgnoreUnknown: true, Loader: docs.load, DefaultDialect: draft.dialect}
+	return jsonschema.CompileOptions{IgnoreUnknown: true, Loader: docs.raw, DefaultDialect: draft.dialect}
 }
 
 // suiteSeed is one fuzz seed: a draft index, a schema, and an instance.

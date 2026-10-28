@@ -77,7 +77,7 @@ func corpus(tb testing.TB) []workload {
 type native[T any] interface {
 	*T
 	velo.Validator
-	DecodeJSON([]byte) error
+	DecodeJSON(data []byte) error
 }
 
 func compareCorpus[T any, P native[T]](t *testing.T, w workload) {

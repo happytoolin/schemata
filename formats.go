@@ -198,7 +198,7 @@ func HostnameRFC1123(s string) bool {
 		return false
 	}
 	for label := range strings.SplitSeq(s, ".") {
-		if len(label) == 0 || len(label) > 63 || label[0] == '-' || label[len(label)-1] == '-' {
+		if label == "" || len(label) > 63 || label[0] == '-' || label[len(label)-1] == '-' {
 			return false
 		}
 		for i := range len(label) {
@@ -221,7 +221,7 @@ func FQDN(s string) bool {
 	}
 	last := ""
 	for label := range strings.SplitSeq(s, ".") {
-		if len(label) == 0 || len(label) > 63 || label[0] == '-' {
+		if label == "" || len(label) > 63 || label[0] == '-' {
 			return false
 		}
 		for i := range len(label) {

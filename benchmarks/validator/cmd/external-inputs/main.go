@@ -50,7 +50,7 @@ func main() {
 			log.Fatal(err)
 		}
 		for _, s := range found {
-			if len(s) > 0 && len(s) <= 1024 {
+			if s != "" && len(s) <= 1024 {
 				seen[s] = true
 			}
 		}
@@ -213,16 +213,17 @@ func unescape(body, lang string) (string, bool) {
 				digits, n = body[i+2:i+end], end
 			}
 			v, err := strconv.ParseUint(digits, 16, 32)
-			if err != nil || len(digits) == 0 {
+			if err != nil || digits == "" {
 				return "", false
 			}
-			if utf8.ValidRune(rune(v)) {
+			switch {
+			case utf8.ValidRune(rune(v)):
 				b.WriteRune(rune(v))
-			} else if v >= 0xd800 && v <= 0xdfff {
+			case v >= 0xd800 && v <= 0xdfff:
 				// A lone surrogate has no UTF-8 form. Its three-byte form,
 				// as in WTF-8, is an input that is not valid UTF-8.
 				b.Write([]byte{0xe0 | byte(v>>12), 0x80 | byte(v>>6)&0x3f, 0x80 | byte(v)&0x3f})
-			} else {
+			default:
 				return "", false
 			}
 			i += n

@@ -115,24 +115,25 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 	valueKind := kind(t.Value)
 	skipValue := keyOnly && (scalarKind(valueKind) || collectionKind(valueKind) || valueKind == kindAny) && !g.typeRulesInside(t.Value)
 	entries := g.mode != modeIsValid && !skipValue && g.smallMapValue(t.Value)
-	if g.mode == modeIsValid && !skipValue {
+	switch {
+	case g.mode == modeIsValid && !skipValue:
 		g.line("for %s, %s := range %s {", key, value, expr)
-	} else if g.mode == modeIsValid {
+	case g.mode == modeIsValid:
 		g.line("for %s := range %s {", key, expr)
-	} else if entries {
+	case entries:
 		iterator := "OrderedMapEntries"
 		if kind(t.Key) == "bool" {
 			iterator = "BoolMapEntries"
 		}
 		g.line("for %s, %s := range velo.%s(%s) {", key, value, iterator, expr)
-	} else {
+	default:
 		ordered := g.mapKeys(t, keyType, expr)
 		g.line("for _, %s := range %s {", key, ordered)
 	}
 	g.line("_ = %s", key)
 	nextPath := path
 	if g.mode != modeIsValid {
-		part := key
+		var part string
 		switch kind(t.Key) {
 		case "string":
 			part = "velo.EscapePointerToken(" + g.converted(t.Key, key) + ")"

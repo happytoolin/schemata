@@ -58,12 +58,7 @@ func (v *schemaValues) matchScalar(kind jsontext.Kind, text []byte, num decimal)
 }
 
 func (v *schemaValues) matchContainer(canonical []byte) bool {
-	for _, option := range v.containers {
-		if string(canonical) == option {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(v.containers, string(canonical))
 }
 
 // appendCanonical appends one JSON value read from d in a form where equal JSON

@@ -99,7 +99,7 @@ func TestChecks(t *testing.T) {
 	}
 	// Differential calendar and all-byte word-boundary checks.
 	for y := 0; y <= 9999; y += 37 {
-		for m := 0; m <= 13; m++ {
+		for m := range 14 {
 			for _, d := range []int{0, 1, 28, 29, 30, 31, 32} {
 				s := fmt.Sprintf("%04d-%02d-%02d", y, m, d)
 				_, err := time.Parse(time.DateOnly, s)

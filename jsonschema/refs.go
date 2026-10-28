@@ -227,7 +227,7 @@ func (c *schemaCompiler) identify(value jsontext.Value, path string) (*url.URL, 
 	}
 	base, err := c.resolveURI(id)
 	if err != nil {
-		return nil, fmt.Errorf("schema %s/%s: %v", path, key, err)
+		return nil, fmt.Errorf("schema %s/%s: %w", path, key, err)
 	}
 	if p, ok := c.resources[base.String()]; ok && p != path {
 		return nil, fmt.Errorf("schema %s/%s: duplicate resource %q", path, key, base)
@@ -318,7 +318,7 @@ func uriText(s string, iri bool) (scheme, ok bool) {
 // ipLiteral checks the text between the brackets of an RFC 3986 IP-literal: an
 // IPv6 address, or IPvFuture.
 func ipLiteral(s string) bool {
-	if len(s) > 0 && (s[0] == 'v' || s[0] == 'V') {
+	if s != "" && (s[0] == 'v' || s[0] == 'V') {
 		version, rest, ok := strings.Cut(s[1:], ".")
 		return ok && version != "" && strings.Trim(version, "0123456789abcdefABCDEF") == "" &&
 			rest != "" && !strings.Contains(rest, "%") && uriChars(rest, ":", nil)

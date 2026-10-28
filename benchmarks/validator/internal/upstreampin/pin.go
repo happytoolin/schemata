@@ -21,9 +21,8 @@ type Pin struct {
 // Load reads the manifest in dir and downloads the pinned module. It returns
 // the pin, the manifest bytes, and the module directory. The go command checks
 // the download against go.sum; Load also requires the manifest's module hash.
-func Load(dir string) (Pin, []byte, string, error) {
-	var pin Pin
-	manifest, err := os.ReadFile(filepath.Join(dir, "manifest.json"))
+func Load(dir string) (pin Pin, manifest []byte, moduleDir string, err error) {
+	manifest, err = os.ReadFile(filepath.Join(dir, "manifest.json"))
 	if err != nil {
 		return pin, nil, "", err
 	}

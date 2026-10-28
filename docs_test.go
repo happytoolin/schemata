@@ -69,10 +69,9 @@ func TestDocumentLinks(t *testing.T) {
 // markdownOutline returns the heading fragments and the link targets outside
 // code blocks. Fragments follow GitHub: lowercase text without punctuation,
 // with hyphens for spaces and a numeric suffix for a repeated heading.
-func markdownOutline(text string) (map[string]bool, []string) {
-	fragments := map[string]bool{}
+func markdownOutline(text string) (fragments map[string]bool, targets []string) {
+	fragments = map[string]bool{}
 	seen := map[string]int{}
-	var targets []string
 	fenced := false
 	for line := range strings.Lines(text) {
 		if strings.HasPrefix(line, "```") {
