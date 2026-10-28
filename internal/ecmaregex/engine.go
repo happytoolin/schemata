@@ -625,7 +625,7 @@ func next(s string, pos int, back bool) (r rune, size int) {
 
 // run tries a match that starts at pos.
 //
-//nolint:funlen,gocognit,gocyclo,maintidx,revive // A split of this dispatch loop made matching up to 17% slower in paired benchmarks.
+//nolint:funlen,gocognit,gocyclo,maintidx,revive // Two splits of this dispatch loop made matching 3% to 17% slower in paired benchmarks.
 func (p *program) run(m *machine, s string, pos int) (matched, limited bool) {
 	pc := 0
 	for {
