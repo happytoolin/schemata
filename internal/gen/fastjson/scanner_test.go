@@ -90,13 +90,18 @@ func TestObject(t *testing.T) {
 	if v, ok := p.boolean(); !ok || !v || next(&p, '}') || !p.end() {
 		t.Fatal("member c")
 	}
+}
+
+// TestObjectErrors checks that the scanner rejects another member name and
+// an incomplete value.
+func TestObjectErrors(t *testing.T) {
 	for _, src := range []string{`{"ab":1}`, `{"b":1}`, `{"a" 1}`, `{a:1}`, `{"a`} {
 		p := veloJSONScanner{src: src}
 		if p.take('{') && key(&p, "a") {
 			t.Errorf("field a in %s", src)
 		}
 	}
-	p = veloJSONScanner{src: "fals"}
+	p := veloJSONScanner{src: "fals"}
 	if _, ok := p.boolean(); ok {
 		t.Error("boolean(fals)")
 	}

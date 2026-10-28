@@ -107,30 +107,37 @@ func TestSharedRequestCorpus(t *testing.T) {
 			t.Fatal(err)
 		}
 		for i, body := range append(slices.Clone(row.Valid), row.Invalid...) {
-			var value velo.Validator
-			switch row.Name {
-			case "Checkout":
-				value = new(Checkout)
-			case "Patch":
-				value = new(Patch)
-			default:
-				t.Fatal(row.Name)
-			}
-			if err := json.Unmarshal(body, value, json.RejectUnknownMembers(true)); err != nil {
-				t.Fatal(err)
-			}
-			want := i < len(row.Valid)
-			velotest.Modes(t, value, value.ValidateAll())
-			if value.IsValid() != want || schema.IsValid(body) != want {
-				t.Fatal(row.Name, i, "acceptance mismatch")
-			}
-			issues := schema.ValidateAll(body)
-			if (issues == nil) != want || (schema.Validate(body) == nil) != want {
-				t.Fatal("schema modes differ")
-			}
-			if !want && schema.Validate(body) != issues[0] {
-				t.Fatal("schema first error differs")
-			}
+			checkCorpusRequest(t, schema, row.Name, i, body, i < len(row.Valid))
 		}
+	}
+}
+
+// checkCorpusRequest decodes body i of the corpus row for the model name, and
+// checks that the model and the schema agree on it. want reports whether
+// body is valid.
+func checkCorpusRequest(t *testing.T, schema *jsonschema.Schema, name string, i int, body jsontext.Value, want bool) {
+	t.Helper()
+	var value velo.Validator
+	switch name {
+	case "Checkout":
+		value = new(Checkout)
+	case "Patch":
+		value = new(Patch)
+	default:
+		t.Fatal(name)
+	}
+	if err := json.Unmarshal(body, value, json.RejectUnknownMembers(true)); err != nil {
+		t.Fatal(err)
+	}
+	velotest.Modes(t, value, value.ValidateAll())
+	if value.IsValid() != want || schema.IsValid(body) != want {
+		t.Fatal(name, i, "acceptance mismatch")
+	}
+	issues := schema.ValidateAll(body)
+	if (issues == nil) != want || (schema.Validate(body) == nil) != want {
+		t.Fatal("schema modes differ")
+	}
+	if !want && schema.Validate(body) != issues[0] {
+		t.Fatal("schema first error differs")
 	}
 }

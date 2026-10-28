@@ -40,106 +40,164 @@ type namedType struct {
 	rules []rule
 }
 
+// packageReader collects the declarations of the files of one package.
+type packageReader struct {
+	pkg sourcePackage
+	// declared holds the names of the declared types.
+	declared map[string]bool
+	// valuers holds the types that the valuer directives name.
+	valuers map[string]bool
+	// tagDecls holds the VeloTag method of each type that has one.
+	tagDecls map[string]*ast.FuncDecl
+	// consts holds the string constants of the package.
+	consts map[string]string
+}
+
 func readPackage(sources map[string][]byte) (*sourcePackage, error) {
-	models := map[string]model{}
-	named := map[string]namedType{}
-	methods := map[string]method{}
-	funcs := map[string]method{}
-	declared := map[string]bool{}
-	valuers := map[string]bool{}
-	tagDecls := map[string]*ast.FuncDecl{}
-	consts := map[string]string{}
-	var tagged []string
-	packageName := ""
+	r := packageReader{
+		pkg:      sourcePackage{models: map[string]model{}, named: map[string]namedType{}, methods: map[string]method{}, funcs: map[string]method{}},
+		declared: map[string]bool{},
+		valuers:  map[string]bool{},
+		tagDecls: map[string]*ast.FuncDecl{},
+		consts:   map[string]string{},
+	}
 	fset := token.NewFileSet()
 	for _, filename := range slices.Sorted(maps.Keys(sources)) {
 		file, err := parser.ParseFile(fset, filename, sources[filename], parser.ParseComments)
 		if err != nil {
 			return nil, err
 		}
-		if err := readStringConstants(file, consts); err != nil {
-			return nil, fmt.Errorf("%s: %w", filename, err)
+		if err := r.readFile(filename, file); err != nil {
+			return nil, err
 		}
-		if err := readValuers(file, valuers); err != nil {
-			return nil, fmt.Errorf("%s: %w", filename, err)
-		}
-		if packageName != "" && packageName != file.Name.Name {
-			return nil, fmt.Errorf("%s: package %s does not match %s", filename, file.Name.Name, packageName)
-		}
-		packageName = file.Name.Name
-		for _, decl := range file.Decls {
-			if f, ok := decl.(*ast.FuncDecl); ok && f.Recv == nil && f.Type.TypeParams == nil {
-				funcs[f.Name.Name] = signature(f, file)
-			}
-			if f, ok := decl.(*ast.FuncDecl); ok && f.Recv != nil && len(f.Recv.List) == 1 {
-				e := f.Recv.List[0].Type
-				if p, ok := e.(*ast.StarExpr); ok {
-					e = p.X
-				}
-				if n, ok := e.(*ast.Ident); ok {
-					methods[n.Name+"."+f.Name.Name] = signature(f, file)
-					if f.Name.Name == typeTagMethod {
-						tagDecls[n.Name] = f
-					}
-				}
-			}
-			d, ok := decl.(*ast.GenDecl)
-			if !ok || d.Tok != token.TYPE {
-				continue
-			}
-			for _, spec := range d.Specs {
-				ts := spec.(*ast.TypeSpec)
-				name := ts.Name.Name
-				if declared[name] {
-					return nil, fmt.Errorf("duplicate type %s", name)
-				}
-				declared[name] = true
-				st, ok := ts.Type.(*ast.StructType)
-				if !ok {
-					named[name] = namedType{typ: ts.Type, imports: file.Imports, generic: ts.TypeParams != nil}
-					continue
-				}
-				for _, f := range st.Fields.List {
-					if f.Tag == nil {
-						continue
-					}
-					raw, err := strconv.Unquote(f.Tag.Value)
-					if err != nil {
-						return nil, err
-					}
-					_, found := reflect.StructTag(raw).Lookup("velo")
-					if found || strings.Contains(raw, "velo:") {
-						tagged = append(tagged, name)
-						break
-					}
-				}
-				m, err := readModel(ts, st)
-				m.err = err
-				m.imports = file.Imports
-				models[name] = m
+	}
+	return r.finish()
+}
+
+// readFile reads the declarations of one file of the package.
+func (r *packageReader) readFile(filename string, file *ast.File) error {
+	if err := readStringConstants(file, r.consts); err != nil {
+		return fmt.Errorf("%s: %w", filename, err)
+	}
+	if err := readValuers(file, r.valuers); err != nil {
+		return fmt.Errorf("%s: %w", filename, err)
+	}
+	if r.pkg.name != "" && r.pkg.name != file.Name.Name {
+		return fmt.Errorf("%s: package %s does not match %s", filename, file.Name.Name, r.pkg.name)
+	}
+	r.pkg.name = file.Name.Name
+	for _, decl := range file.Decls {
+		switch d := decl.(type) {
+		case *ast.FuncDecl:
+			r.readFunc(d, file)
+		case *ast.GenDecl:
+			if err := r.readTypes(d, file); err != nil {
+				return err
 			}
 		}
 	}
-	if err := readTypeTags(tagDecls, consts, named); err != nil {
+	return nil
+}
+
+// readFunc records the signature of a function without type parameters, or
+// of a method.
+func (r *packageReader) readFunc(f *ast.FuncDecl, file *ast.File) {
+	if f.Recv == nil {
+		if f.Type.TypeParams == nil {
+			r.pkg.funcs[f.Name.Name] = signature(f, file)
+		}
+		return
+	}
+	if len(f.Recv.List) != 1 {
+		return
+	}
+	e := f.Recv.List[0].Type
+	if p, ok := e.(*ast.StarExpr); ok {
+		e = p.X
+	}
+	n, ok := e.(*ast.Ident)
+	if !ok {
+		return
+	}
+	r.pkg.methods[n.Name+"."+f.Name.Name] = signature(f, file)
+	if f.Name.Name == typeTagMethod {
+		r.tagDecls[n.Name] = f
+	}
+}
+
+// readTypes records the type declarations of d. A struct becomes a model,
+// and another type becomes a named type.
+func (r *packageReader) readTypes(d *ast.GenDecl, file *ast.File) error {
+	if d.Tok != token.TYPE {
+		return nil
+	}
+	for _, spec := range d.Specs {
+		ts := spec.(*ast.TypeSpec)
+		name := ts.Name.Name
+		if r.declared[name] {
+			return fmt.Errorf("duplicate type %s", name)
+		}
+		r.declared[name] = true
+		st, ok := ts.Type.(*ast.StructType)
+		if !ok {
+			r.pkg.named[name] = namedType{typ: ts.Type, imports: file.Imports, generic: ts.TypeParams != nil}
+			continue
+		}
+		tagged, err := hasVeloTag(st)
+		if err != nil {
+			return err
+		}
+		if tagged {
+			r.pkg.tagged = append(r.pkg.tagged, name)
+		}
+		m, err := readModel(ts, st)
+		m.err = err
+		m.imports = file.Imports
+		r.pkg.models[name] = m
+	}
+	return nil
+}
+
+// hasVeloTag reports whether a field of st has a velo tag.
+func hasVeloTag(st *ast.StructType) (bool, error) {
+	for _, f := range st.Fields.List {
+		if f.Tag == nil {
+			continue
+		}
+		raw, err := strconv.Unquote(f.Tag.Value)
+		if err != nil {
+			return false, err
+		}
+		if _, found := reflect.StructTag(raw).Lookup("velo"); found || strings.Contains(raw, "velo:") {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// finish reads the rules of the VeloTag methods and checks the valuers,
+// after every file is read.
+func (r *packageReader) finish() (*sourcePackage, error) {
+	if err := readTypeTags(r.tagDecls, r.consts, r.pkg.named); err != nil {
 		return nil, err
 	}
-	if err := checkValuers(valuers, declared, methods); err != nil {
+	if err := checkValuers(r.valuers, r.declared, r.pkg.methods); err != nil {
 		return nil, err
 	}
-	for name := range valuers {
-		if named[name].rules != nil {
+	for name := range r.valuers {
+		if r.pkg.named[name].rules != nil {
 			return nil, fmt.Errorf("valuer %s cannot have a %s method; Velo checks the result of its Value method", name, typeTagMethod)
 		}
 	}
-	for name, m := range models {
-		m.valuers = valuers
-		models[name] = m
+	for name, m := range r.pkg.models {
+		m.valuers = r.valuers
+		r.pkg.models[name] = m
 		// Struct-level rules also select a model without tagged fields.
-		if _, ok := methods[name+"."+structMethod]; ok && !slices.Contains(tagged, name) {
-			tagged = append(tagged, name)
+		if _, ok := r.pkg.methods[name+"."+structMethod]; ok && !slices.Contains(r.pkg.tagged, name) {
+			r.pkg.tagged = append(r.pkg.tagged, name)
 		}
 	}
-	return &sourcePackage{packageName, models, named, methods, funcs, tagged}, nil
+	return &r.pkg, nil
 }
 
 // signature returns the parameter and result types of f.
@@ -276,20 +334,7 @@ func (g *generator) qualify(t ast.Expr, m model) (ast.Expr, error) {
 	}
 	switch t := t.(type) {
 	case *ast.Ident:
-		if scalarKind(t.Name) || t.Name == "any" {
-			return t, nil
-		}
-		if _, ok := g.named[m.scope+t.Name]; ok {
-			return g.resolve(m.scope + t.Name)
-		}
-		basic := t.Name
-		if alias, ok := basicAliases[basic]; ok {
-			basic = alias
-		}
-		if compared, ok := convertedTypes[basic]; ok {
-			return g.convert(compared, basic), nil
-		}
-		return ast.NewIdent(m.scope + t.Name), nil
+		return g.qualifyIdent(t, m)
 	case *ast.StarExpr:
 		x, err := g.qualify(t.X, m)
 		return &ast.StarExpr{X: x}, err
@@ -304,137 +349,227 @@ func (g *generator) qualify(t ast.Expr, m model) (ast.Expr, error) {
 		value, err := g.qualify(t.Value, m)
 		return &ast.MapType{Key: key, Value: value}, err
 	case *ast.SelectorExpr:
-		alias, ok := t.X.(*ast.Ident)
-		if !ok {
-			return nil, errors.New("unsupported qualified type")
-		}
-		if t.Sel.Name == "Duration" || t.Sel.Name == "Time" {
-			for _, imp := range m.imports {
-				path, err := strconv.Unquote(imp.Path.Value)
-				if err != nil {
-					return nil, err
-				}
-				name := "time"
-				if imp.Name != nil {
-					name = imp.Name.Name
-				}
-				if path == "time" && alias.Name == name {
-					if t.Sel.Name == "Duration" {
-						g.durationJSON = true
-					}
-					return ast.NewIdent("time." + t.Sel.Name), nil
-				}
-			}
-		}
-		for _, imp := range m.imports {
-			if imp.Name != nil && imp.Name.Name != alias.Name {
-				continue
-			}
-			path, err := strconv.Unquote(imp.Path.Value)
-			if err != nil {
-				return nil, err
-			}
-			pkg, err := g.loadPackage(path)
-			if err != nil {
-				return nil, err
-			}
-			if imp.Name == nil && pkg.name != alias.Name {
-				continue
-			}
-			if !ast.IsExported(t.Sel.Name) {
-				return nil, fmt.Errorf("unexported imported type %s", t.Sel.Name)
-			}
-			if _, ok := g.named[path+"."+t.Sel.Name]; ok {
-				return g.resolve(path + "." + t.Sel.Name)
-			}
-			return ast.NewIdent(path + "." + t.Sel.Name), nil
-		}
-		return nil, fmt.Errorf("unknown import %s", alias.Name)
+		return g.qualifySelector(t, m)
 	}
 	return t, nil
+}
+
+// qualifyIdent qualifies a type name of the package of m. It resolves a named
+// type, and it converts a sized basic type to the type that checks compare.
+func (g *generator) qualifyIdent(t *ast.Ident, m model) (ast.Expr, error) {
+	if scalarKind(t.Name) || t.Name == "any" {
+		return t, nil
+	}
+	if _, ok := g.named[m.scope+t.Name]; ok {
+		return g.resolve(m.scope + t.Name)
+	}
+	basic := t.Name
+	if alias, ok := basicAliases[basic]; ok {
+		basic = alias
+	}
+	if compared, ok := convertedTypes[basic]; ok {
+		return g.convert(compared, basic), nil
+	}
+	return ast.NewIdent(m.scope + t.Name), nil
+}
+
+// qualifySelector qualifies a type of an imported package: time.Duration,
+// time.Time, or a type of a package that the loader reads.
+func (g *generator) qualifySelector(t *ast.SelectorExpr, m model) (ast.Expr, error) {
+	alias, ok := t.X.(*ast.Ident)
+	if !ok {
+		return nil, errors.New("unsupported qualified type")
+	}
+	timeType, err := isTimeType(t, alias.Name, m.imports)
+	if err != nil {
+		return nil, err
+	}
+	if timeType {
+		if t.Sel.Name == "Duration" {
+			g.durationJSON = true
+		}
+		return ast.NewIdent("time." + t.Sel.Name), nil
+	}
+	return g.importedType(t, alias.Name, m.imports)
+}
+
+// isTimeType reports whether t is time.Duration or time.Time, where alias is
+// the name of the package in the imports of the file.
+func isTimeType(t *ast.SelectorExpr, alias string, imports []*ast.ImportSpec) (bool, error) {
+	if t.Sel.Name != "Duration" && t.Sel.Name != "Time" {
+		return false, nil
+	}
+	for _, imp := range imports {
+		path, err := strconv.Unquote(imp.Path.Value)
+		if err != nil {
+			return false, err
+		}
+		name := "time"
+		if imp.Name != nil {
+			name = imp.Name.Name
+		}
+		if path == "time" && alias == name {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// importedType qualifies the type t of the imported package with the name
+// alias. The loader reads the package.
+func (g *generator) importedType(t *ast.SelectorExpr, alias string, imports []*ast.ImportSpec) (ast.Expr, error) {
+	for _, imp := range imports {
+		if imp.Name != nil && imp.Name.Name != alias {
+			continue
+		}
+		path, err := strconv.Unquote(imp.Path.Value)
+		if err != nil {
+			return nil, err
+		}
+		pkg, err := g.loadPackage(path)
+		if err != nil {
+			return nil, err
+		}
+		if imp.Name == nil && pkg.name != alias {
+			continue
+		}
+		if !ast.IsExported(t.Sel.Name) {
+			return nil, fmt.Errorf("unexported imported type %s", t.Sel.Name)
+		}
+		if _, ok := g.named[path+"."+t.Sel.Name]; ok {
+			return g.resolve(path + "." + t.Sel.Name)
+		}
+		return ast.NewIdent(path + "." + t.Sel.Name), nil
+	}
+	return nil, fmt.Errorf("unknown import %s", alias)
 }
 
 func readModel(ts *ast.TypeSpec, st *ast.StructType) (model, error) {
 	if ts.Assign.IsValid() || ts.TypeParams != nil {
 		return model{}, fmt.Errorf("%s: aliases and generic structs are not supported", ts.Name.Name)
 	}
-	var m model
-	paths := map[string]bool{}
+	r := modelReader{name: ts.Name.Name, paths: map[string]bool{}}
 	for _, f := range st.Fields.List {
-		embedded := len(f.Names) == 0
-		var name string
-		switch {
-		case embedded:
-			var err error
-			if name, err = embeddedName(f.Type); err != nil {
-				return model{}, fmt.Errorf("%s: %w", ts.Name.Name, err)
-			}
-		case len(f.Names) == 1:
-			name = f.Names[0].Name
-		default:
-			return model{}, fmt.Errorf("%s: use one named field per declaration", ts.Name.Name)
+		if err := r.readField(f); err != nil {
+			return model{}, err
 		}
-		tag := reflect.StructTag("")
-		if f.Tag != nil {
-			raw, err := strconv.Unquote(f.Tag.Value)
-			if err != nil {
-				return model{}, err
-			}
-			tag = reflect.StructTag(raw)
-		}
-		vt, found := tag.Lookup("velo")
-		if !found && strings.Contains(string(tag), "velo:") {
-			return model{}, fmt.Errorf("%s.%s: malformed velo tag", ts.Name.Name, name)
-		}
-		m.contextFields = append(m.contextFields, field{name: name, typ: f.Type, embedded: embedded})
-		if vt == "-" {
-			continue
-		}
-		if !embedded && !ast.IsExported(name) {
-			// JSON ignores an unexported field, but it counts for the presence
-			// of its struct. A velo tag selects it for checks, as go-playground's
-			// WithPrivateFieldValidation does. Its path uses the Go name.
-			if !found {
-				continue
-			}
-			if paths[name] {
-				return model{}, fmt.Errorf("%s: duplicate field path %q", ts.Name.Name, name)
-			}
-			paths[name] = true
-			m.fields = append(m.fields, field{name: name, jsonName: name, tag: vt, typ: f.Type, unexported: true})
-			continue
-		}
-		jsonParts := strings.Split(tag.Get("json"), ",")
-		for _, option := range jsonParts[1:] {
-			if option == "inline" || option == "unknown" {
-				return model{}, fmt.Errorf("%s.%s: JSON inline/unknown fields are not supported", ts.Name.Name, name)
-			}
-		}
-		jn := jsonParts[0]
-		if strings.HasPrefix(jn, "'") {
-			return model{}, fmt.Errorf("%s.%s: quoted JSON field names are not supported", ts.Name.Name, name)
-		}
-		if embedded && jn == "" {
-			// JSON promotes the members, so the field has no path of its own.
-			if vt != "" {
-				return model{}, fmt.Errorf("%s.%s: rules on an embedded field need a JSON name", ts.Name.Name, name)
-			}
-			m.fields = append(m.fields, field{name: name, typ: f.Type, embedded: true, inline: true})
-			continue
-		}
-		if jn == "" {
-			jn = name
-		}
-		if jn == "-" {
-			return model{}, fmt.Errorf("%s.%s: json:- requires velo:-", ts.Name.Name, name)
-		}
-		if paths[jn] {
-			return model{}, fmt.Errorf("%s: duplicate JSON field name %q", ts.Name.Name, jn)
-		}
-		paths[jn] = true
-		m.fields = append(m.fields, field{name: name, jsonName: jn, tag: vt, typ: f.Type, fastJSON: len(jsonParts) == 1, embedded: embedded})
 	}
-	return m, nil
+	return r.model, nil
+}
+
+// modelReader reads the fields of the struct declaration name into a model.
+type modelReader struct {
+	name  string
+	model model
+	// paths holds the field paths of the model, which must be distinct.
+	paths map[string]bool
+}
+
+// readField adds one field declaration to the model.
+func (r *modelReader) readField(f *ast.Field) error {
+	name, embedded, err := fieldName(f)
+	if err != nil {
+		return fmt.Errorf("%s: %w", r.name, err)
+	}
+	tag, err := fieldTag(f)
+	if err != nil {
+		return err
+	}
+	vt, found := tag.Lookup("velo")
+	if !found && strings.Contains(string(tag), "velo:") {
+		return fmt.Errorf("%s.%s: malformed velo tag", r.name, name)
+	}
+	r.model.contextFields = append(r.model.contextFields, field{name: name, typ: f.Type, embedded: embedded})
+	switch {
+	case vt == "-":
+		return nil
+	case !embedded && !ast.IsExported(name):
+		// JSON ignores an unexported field, but it counts for the presence
+		// of its struct. A velo tag selects it for checks, as go-playground's
+		// WithPrivateFieldValidation does. Its path uses the Go name.
+		if !found {
+			return nil
+		}
+		if r.paths[name] {
+			return fmt.Errorf("%s: duplicate field path %q", r.name, name)
+		}
+		r.paths[name] = true
+		r.model.fields = append(r.model.fields, field{name: name, jsonName: name, tag: vt, typ: f.Type, unexported: true})
+		return nil
+	}
+	return r.readJSONField(field{name: name, tag: vt, typ: f.Type, embedded: embedded}, tag)
+}
+
+// readJSONField adds a field that JSON decodes. f holds the Go name, the
+// velo tag, the type, and whether the field is embedded.
+func (r *modelReader) readJSONField(f field, tag reflect.StructTag) error {
+	jn, plain, err := jsonName(tag)
+	if err != nil {
+		return fmt.Errorf("%s.%s: %w", r.name, f.name, err)
+	}
+	if f.embedded && jn == "" {
+		// JSON promotes the members, so the field has no path of its own.
+		if f.tag != "" {
+			return fmt.Errorf("%s.%s: rules on an embedded field need a JSON name", r.name, f.name)
+		}
+		f.inline = true
+		r.model.fields = append(r.model.fields, f)
+		return nil
+	}
+	if jn == "" {
+		jn = f.name
+	}
+	if jn == "-" {
+		return fmt.Errorf("%s.%s: json:- requires velo:-", r.name, f.name)
+	}
+	if r.paths[jn] {
+		return fmt.Errorf("%s: duplicate JSON field name %q", r.name, jn)
+	}
+	r.paths[jn] = true
+	f.jsonName, f.fastJSON = jn, plain
+	r.model.fields = append(r.model.fields, f)
+	return nil
+}
+
+// fieldName returns the Go name of a field declaration, and whether the field
+// is embedded.
+func fieldName(f *ast.Field) (name string, embedded bool, err error) {
+	switch len(f.Names) {
+	case 0:
+		name, err = embeddedName(f.Type)
+		return name, true, err
+	case 1:
+		return f.Names[0].Name, false, nil
+	}
+	return "", false, errors.New("use one named field per declaration")
+}
+
+// fieldTag returns the struct tag of a field declaration.
+func fieldTag(f *ast.Field) (reflect.StructTag, error) {
+	if f.Tag == nil {
+		return "", nil
+	}
+	raw, err := strconv.Unquote(f.Tag.Value)
+	if err != nil {
+		return "", err
+	}
+	return reflect.StructTag(raw), nil
+}
+
+// jsonName returns the name in the json tag of a field. plain reports whether
+// the tag has no options. jsonName rejects the options and names that Velo
+// does not support.
+func jsonName(tag reflect.StructTag) (name string, plain bool, err error) {
+	parts := strings.Split(tag.Get("json"), ",")
+	for _, option := range parts[1:] {
+		if option == "inline" || option == "unknown" {
+			return "", false, errors.New("JSON inline/unknown fields are not supported")
+		}
+	}
+	if strings.HasPrefix(parts[0], "'") {
+		return "", false, errors.New("quoted JSON field names are not supported")
+	}
+	return parts[0], len(parts) == 1, nil
 }
 
 // embeddedName returns the Go field name of an embedded type. Generated code

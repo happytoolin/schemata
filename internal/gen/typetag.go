@@ -55,21 +55,30 @@ func typeTagText(f *ast.FuncDecl, consts map[string]string) (string, error) {
 	if len(f.Type.Params.List) != 0 || results == nil || len(results.List) != 1 || len(results.List[0].Names) > 1 || !isIdent(results.List[0].Type, "string") {
 		return "", fmt.Errorf("the method needs the signature %s() string", typeTagMethod)
 	}
-	if f.Body != nil && len(f.Body.List) == 1 {
-		if ret, ok := f.Body.List[0].(*ast.ReturnStmt); ok && len(ret.Results) == 1 {
-			switch e := ret.Results[0].(type) {
-			case *ast.BasicLit:
-				if e.Kind == token.STRING {
-					return strconv.Unquote(e.Value)
-				}
-			case *ast.Ident:
-				if text, ok := consts[e.Name]; ok {
-					return text, nil
-				}
-			}
+	switch e := returnedExpr(f).(type) {
+	case *ast.BasicLit:
+		if e.Kind == token.STRING {
+			return strconv.Unquote(e.Value)
+		}
+	case *ast.Ident:
+		if text, ok := consts[e.Name]; ok {
+			return text, nil
 		}
 	}
 	return "", errors.New("the method body must be one return statement with a string literal or a string constant of the package")
+}
+
+// returnedExpr returns x when the body of f is the one statement return x,
+// or nil.
+func returnedExpr(f *ast.FuncDecl) ast.Expr {
+	if f.Body == nil || len(f.Body.List) != 1 {
+		return nil
+	}
+	ret, ok := f.Body.List[0].(*ast.ReturnStmt)
+	if !ok || len(ret.Results) != 1 {
+		return nil
+	}
+	return ret.Results[0]
 }
 
 // readStringConstants adds each package constant of file whose value is a
@@ -81,20 +90,30 @@ func readStringConstants(file *ast.File, consts map[string]string) error {
 			continue
 		}
 		for _, spec := range d.Specs {
-			s := spec.(*ast.ValueSpec)
-			if len(s.Values) != len(s.Names) {
-				continue
-			}
-			for i, v := range s.Values {
-				if lit, ok := v.(*ast.BasicLit); ok && lit.Kind == token.STRING {
-					text, err := strconv.Unquote(lit.Value)
-					if err != nil {
-						return err
-					}
-					consts[s.Names[i].Name] = text
-				}
+			if err := readStringConstant(spec.(*ast.ValueSpec), consts); err != nil {
+				return err
 			}
 		}
+	}
+	return nil
+}
+
+// readStringConstant adds each constant of s whose value is a string
+// literal.
+func readStringConstant(s *ast.ValueSpec, consts map[string]string) error {
+	if len(s.Values) != len(s.Names) {
+		return nil
+	}
+	for i, v := range s.Values {
+		lit, ok := v.(*ast.BasicLit)
+		if !ok || lit.Kind != token.STRING {
+			continue
+		}
+		text, err := strconv.Unquote(lit.Value)
+		if err != nil {
+			return err
+		}
+		consts[s.Names[i].Name] = text
 	}
 	return nil
 }

@@ -20,33 +20,42 @@ func conditionalRule(name string) bool {
 func conditionalParams(text string) ([]string, error) {
 	var params []string
 	for text = strings.TrimSpace(text); text != ""; text = strings.TrimSpace(text) {
-		if text[0] == '\'' {
-			end := strings.IndexByte(text[1:], '\'')
-			if end < 0 {
-				return nil, errors.New("unterminated conditional value")
-			}
-			params = append(params, text[1:1+end])
-			text = text[2+end:]
-			if text != "" && !strings.ContainsRune(" \t\r\n", rune(text[0])) {
-				return nil, errors.New("conditional values must be separated by whitespace")
-			}
-		} else {
-			end := strings.IndexAny(text, " \t\r\n")
-			if end < 0 {
-				end = len(text)
-			}
-			param := text[:end]
-			if strings.ContainsRune(param, '\'') {
-				return nil, errors.New("conditional quotes must enclose a complete value")
-			}
-			params = append(params, param)
-			text = text[end:]
+		param, rest, err := nextConditionalParam(text)
+		if err != nil {
+			return nil, err
 		}
+		params = append(params, param)
+		text = rest
 	}
 	if len(params) == 0 {
 		return nil, errors.New("conditional rule needs fields or field/value pairs")
 	}
 	return params, nil
+}
+
+// nextConditionalParam splits the first value from text, which starts with
+// a value. A value in single quotes can hold white space.
+func nextConditionalParam(text string) (param, rest string, err error) {
+	if text[0] == '\'' {
+		end := strings.IndexByte(text[1:], '\'')
+		if end < 0 {
+			return "", "", errors.New("unterminated conditional value")
+		}
+		rest = text[2+end:]
+		if rest != "" && !strings.ContainsRune(" \t\r\n", rune(rest[0])) {
+			return "", "", errors.New("conditional values must be separated by whitespace")
+		}
+		return text[1 : 1+end], rest, nil
+	}
+	end := strings.IndexAny(text, " \t\r\n")
+	if end < 0 {
+		end = len(text)
+	}
+	param = text[:end]
+	if strings.ContainsRune(param, '\'') {
+		return "", "", errors.New("conditional quotes must enclose a complete value")
+	}
+	return param, text[end:], nil
 }
 
 func (g *generator) conditionalCondition(r rule, typ ast.Expr, expr string, parent model, parentExpr string) (string, error) {
@@ -61,6 +70,24 @@ func (g *generator) conditionalCondition(r rule, typ ast.Expr, expr string, pare
 	if r.name == "excluded_without" && len(params) != 1 {
 		return "", errors.New("excluded_without supports exactly one field")
 	}
+	trigger, err := g.conditionalTrigger(r, params, paired, parent, parentExpr)
+	if err != nil {
+		return "", err
+	}
+	present, err := g.conditionalPresence(typ, expr, nil)
+	if err != nil {
+		return "", err
+	}
+	if strings.HasPrefix(r.name, "excluded_") {
+		present = negate(present)
+	}
+	return negate(trigger) + " || (" + present + ")", nil
+}
+
+// conditionalTrigger returns the condition on the other fields of the
+// parent that makes the conditional rule r apply. paired reports whether
+// params holds field/value pairs instead of fields.
+func (g *generator) conditionalTrigger(r rule, params []string, paired bool, parent model, parentExpr string) (string, error) {
 	var parts []string
 	seen := map[string]bool{}
 	for i := 0; i < len(params); i++ {
@@ -95,15 +122,7 @@ func (g *generator) conditionalCondition(r rule, typ ast.Expr, expr string, pare
 	if r.name == "required_with" || r.name == "excluded_with" || r.name == "required_without" {
 		join = " || "
 	}
-	trigger := strings.Join(parts, join)
-	present, err := g.conditionalPresence(typ, expr, nil)
-	if err != nil {
-		return "", err
-	}
-	if strings.HasPrefix(r.name, "excluded_") {
-		present = negate(present)
-	}
-	return negate(trigger) + " || (" + present + ")", nil
+	return strings.Join(parts, join), nil
 }
 
 func (g *generator) conditionalField(parent model, expr, path string) (typ ast.Expr, fieldExpr, guard string, err error) {
@@ -212,50 +231,79 @@ func (g *generator) conditionalValue(typ ast.Expr, expr, text string) (string, e
 	guard := ""
 	if pointer, ok := typ.(*ast.StarExpr); ok {
 		if text == "nil" {
-			if kind(pointer.X) == "string" {
-				return expr + " == nil || (*" + expr + `) == "nil"`, nil
-			}
-			if kind(pointer.X) == "bool" {
-				return expr + " == nil || !(*" + expr + ")", nil
-			}
-			return expr + " == nil", nil
+			return nilPointerValue(pointer, expr), nil
 		}
 		guard = expr + " != nil && "
 		expr, typ = "(*"+expr+")", pointer.X
 	}
 	basic := g.basicType(typ)
 	expr = g.converted(typ, expr)
-	var literal string
-	switch kind(typ) {
+	if k := kind(typ); collectionKind(k) {
+		condition, err := conditionalLength(k, expr, text)
+		if err != nil {
+			return "", err
+		}
+		return guard + condition, nil
+	}
+	literal, err := conditionalLiteral(kind(typ), basic, text)
+	if err != nil {
+		return "", err
+	}
+	return guard + expr + " == " + literal, nil
+}
+
+// nilPointerValue returns the condition that the pointer at expr has the
+// conditional value nil. A pointer to the string "nil" or to false has it
+// too.
+func nilPointerValue(pointer *ast.StarExpr, expr string) string {
+	switch kind(pointer.X) {
 	case "string":
-		literal = strconv.Quote(text)
+		return expr + " == nil || (*" + expr + `) == "nil"`
+	case "bool":
+		return expr + " == nil || !(*" + expr + ")"
+	}
+	return expr + " == nil"
+}
+
+// conditionalLength returns the condition that the slice, array, or map of
+// kind k at expr has the conditional value text: nil or a length.
+func conditionalLength(k, expr, text string) (string, error) {
+	if text == "nil" {
+		if k == kindArray {
+			return "", errors.New("an array is never nil")
+		}
+		return expr + " == nil", nil
+	}
+	value, err := strconv.ParseInt(text, 0, 64)
+	if err != nil || value < 0 {
+		return "", fmt.Errorf("invalid conditional integer value %q", text)
+	}
+	return "len(" + expr + ") == " + strconv.FormatInt(value, 10), nil
+}
+
+// conditionalLiteral returns the conditional value text as a Go literal for a
+// scalar of kind k. basic is the Go basic type of the scalar.
+func conditionalLiteral(k, basic, text string) (string, error) {
+	switch k {
+	case "string":
+		return strconv.Quote(text), nil
 	case "bool":
 		if text != "true" && text != "false" {
 			return "", errors.New("conditional boolean value must be true or false")
 		}
-		literal = text
-	case "int", "int64", "time.Duration", kindSlice, kindArray, kindMap:
-		collection := collectionKind(kind(typ))
-		if collection && text == "nil" {
-			if kind(typ) == kindArray {
-				return "", errors.New("an array is never nil")
-			}
-			return expr + " == nil", nil
-		}
+		return text, nil
+	case "int", "int64", "time.Duration":
 		value, err := strconv.ParseInt(text, 0, 64)
-		if err != nil || collection && value < 0 {
+		if err != nil {
 			return "", fmt.Errorf("invalid conditional integer value %q", text)
 		}
-		literal = strconv.FormatInt(value, 10)
-		if collection {
-			expr = "len(" + expr + ")"
-		}
+		return strconv.FormatInt(value, 10), nil
 	case "uint64":
 		value, err := strconv.ParseUint(text, 0, 64)
 		if err != nil {
 			return "", fmt.Errorf("invalid conditional integer value %q", text)
 		}
-		literal = strconv.FormatUint(value, 10)
+		return strconv.FormatUint(value, 10), nil
 	case "float64":
 		bits := 64
 		if basic == "float32" {
@@ -265,9 +313,7 @@ func (g *generator) conditionalValue(typ ast.Expr, expr, text string) (string, e
 		if err != nil || math.IsNaN(value) || math.IsInf(value, 0) {
 			return "", fmt.Errorf("invalid conditional float value %q", text)
 		}
-		literal = strconv.FormatFloat(value, 'g', -1, 64)
-	default:
-		return "", errors.New("conditional equality needs a supported scalar, slice, array, map, or nil pointer")
+		return strconv.FormatFloat(value, 'g', -1, 64), nil
 	}
-	return guard + expr + " == " + literal, nil
+	return "", errors.New("conditional equality needs a supported scalar, slice, array, map, or nil pointer")
 }

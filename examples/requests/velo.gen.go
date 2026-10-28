@@ -2066,7 +2066,7 @@ func (p *veloJSONScanner) boolean() (value, ok bool) {
 	return false, false
 }
 
-func (p *veloJSONScanner) number() (string, bool) {
+func (p *veloJSONScanner) number() (string, bool) { //nolint:gocognit,gocyclo // Every DecodeJSON call runs this scan, so the number grammar stays in one function without calls.
 	s, i := p.src, p.pos
 	start := i
 	if i < len(s) && s[i] == '-' {
