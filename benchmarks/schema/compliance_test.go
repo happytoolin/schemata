@@ -614,78 +614,27 @@ func TestCompliance(t *testing.T) {
 // runJob runs the worker processes of job until each group has outcomes.
 func runJob(job complianceJob) (complianceResult, error) {
 	result := complianceResult{Library: job.Library, Draft: job.Draft, Kind: job.Kind}
-	draft := complianceDrafts[slices.IndexFunc(complianceDrafts, func(d complianceDraft) bool { return d.name == job.Draft })]
-	files, err := draft.files(job.Kind)
+	r, err := newJobRun(job)
 	if err != nil {
 		return result, err
 	}
-	var groups [][]complianceGroup
-	for _, file := range files {
-		g, err := readGroups(file)
+	var merged [][]string
+	for round := range workerRounds {
+		outcomes, err := r.round()
 		if err != nil {
 			return result, err
 		}
-		groups = append(groups, g)
-	}
-	merged := make([][]string, len(files))
-	for i := range files {
-		merged[i] = make([]string, len(groups[i]))
-	}
-	// next returns the position after file i, group j.
-	next := func(i, j int) (int, int) {
-		j++
-		for i < len(files) && j >= len(groups[i]) {
-			i, j = i+1, 0
+		if round == 0 {
+			merged = outcomes
+			continue
 		}
-		return i, j
+		mergeOutcomes(merged, outcomes)
 	}
-	name := func(i int) string { return strings.TrimPrefix(filepath.ToSlash(files[i]), draft.dir+"/") }
-	crashes := map[[2]int]complianceCrash{}
-	for round := range workerRounds {
-		outcomes := make([][]string, len(files))
-		for i := range files {
-			outcomes[i] = make([]string, len(groups[i]))
-		}
-		i, j := next(0, -1)
-		for i < len(files) {
-			last, reason, err := runWorker(job, i, j, func(fi, gi int, o string) { outcomes[fi][gi] = o })
-			if err != nil {
-				return result, err
-			}
-			if last != [2]int{-1, -1} {
-				i, j = next(last[0], last[1])
-			}
-			if i >= len(files) {
-				break
-			}
-			// The worker stopped before the group at i, j finished.
-			outcomes[i][j] = strings.Repeat(string(crashed), len(groups[i][j].Tests))
-			if _, ok := crashes[[2]int{i, j}]; !ok {
-				crashes[[2]int{i, j}] = complianceCrash{name(i), j, groups[i][j].Description, reason}
-			}
-			i, j = next(i, j)
-		}
-		for fi := range files {
-			for gi, o := range outcomes[fi] {
-				if round == 0 {
-					merged[fi][gi] = o
-					continue
-				}
-				m := []byte(merged[fi][gi])
-				for k := range m {
-					if m[k] != o[k] {
-						m[k] = unstable
-					}
-				}
-				merged[fi][gi] = string(m)
-			}
-		}
+	for _, key := range slices.SortedFunc(maps.Keys(r.crashes), func(a, b [2]int) int { return cmp.Or(a[0]-b[0], a[1]-b[1]) }) {
+		result.Crashes = append(result.Crashes, r.crashes[key])
 	}
-	for _, key := range slices.SortedFunc(maps.Keys(crashes), func(a, b [2]int) int { return cmp.Or(a[0]-b[0], a[1]-b[1]) }) {
-		result.Crashes = append(result.Crashes, crashes[key])
-	}
-	for fi := range files {
-		f := complianceFile{File: name(fi)}
+	for fi := range r.files {
+		f := complianceFile{File: r.name(fi)}
 		for _, o := range merged[fi] {
 			f.add(o)
 		}
@@ -700,6 +649,94 @@ func runJob(job complianceJob) (complianceResult, error) {
 		result.Unstable += f.Unstable
 	}
 	return result, nil
+}
+
+// jobRun holds the groups of the files of a job, and the first crash of each
+// group by file and group index.
+type jobRun struct {
+	job     complianceJob
+	dir     string // The directory of the draft.
+	files   []string
+	groups  [][]complianceGroup
+	crashes map[[2]int]complianceCrash
+}
+
+// newJobRun reads the groups of each file of job.
+func newJobRun(job complianceJob) (*jobRun, error) {
+	draft := complianceDrafts[slices.IndexFunc(complianceDrafts, func(d complianceDraft) bool { return d.name == job.Draft })]
+	files, err := draft.files(job.Kind)
+	if err != nil {
+		return nil, err
+	}
+	r := &jobRun{job: job, dir: draft.dir, files: files, crashes: map[[2]int]complianceCrash{}}
+	for _, file := range files {
+		g, err := readGroups(file)
+		if err != nil {
+			return nil, err
+		}
+		r.groups = append(r.groups, g)
+	}
+	return r, nil
+}
+
+// next returns the position after file i, group j.
+func (r *jobRun) next(i, j int) (file, group int) {
+	file, group = i, j+1
+	for file < len(r.files) && group >= len(r.groups[file]) {
+		file, group = file+1, 0
+	}
+	return file, group
+}
+
+// name returns the name of file i in the draft directory.
+func (r *jobRun) name(i int) string {
+	return strings.TrimPrefix(filepath.ToSlash(r.files[i]), r.dir+"/")
+}
+
+// round runs worker processes until each group has outcomes, and returns the
+// outcomes by file and group. A group that stops a worker gets the crashed
+// outcome for each test, and crashes keeps the first such crash.
+func (r *jobRun) round() ([][]string, error) {
+	outcomes := make([][]string, len(r.files))
+	for i := range r.files {
+		outcomes[i] = make([]string, len(r.groups[i]))
+	}
+	i, j := r.next(0, -1)
+	for i < len(r.files) {
+		last, reason, err := runWorker(r.job, i, j, func(fi, gi int, o string) { outcomes[fi][gi] = o })
+		if err != nil {
+			return nil, err
+		}
+		if last != [2]int{-1, -1} {
+			i, j = r.next(last[0], last[1])
+		}
+		if i >= len(r.files) {
+			break
+		}
+		// The worker stopped before the group at i, j finished.
+		outcomes[i][j] = strings.Repeat(string(crashed), len(r.groups[i][j].Tests))
+		if _, ok := r.crashes[[2]int{i, j}]; !ok {
+			r.crashes[[2]int{i, j}] = complianceCrash{r.name(i), j, r.groups[i][j].Description, reason}
+		}
+		i, j = r.next(i, j)
+	}
+	return outcomes, nil
+}
+
+// mergeOutcomes merges the outcomes of a later round into merged. A test with
+// another outcome in this round becomes unstable.
+func mergeOutcomes(merged, outcomes [][]string) {
+	for fi := range merged {
+		for gi, o := range outcomes[fi] {
+			m := []byte(merged[fi][gi])
+			for k := range m {
+				if m[k] != o[k] {
+					m[k] = unstable
+				}
+			}
+			merged[fi][gi] = string(m)
+		}
+	}
 }
 
 // runWorker starts a worker at file i, group j, and reports each group result.
@@ -723,15 +760,7 @@ func runWorker(job complianceJob, i, j int, report func(file, group int, outcome
 	if err := cmd.Start(); err != nil {
 		return [2]int{}, "", err
 	}
-	lines := make(chan string)
-	go func() {
-		defer close(lines)
-		scanner := bufio.NewScanner(stdout)
-		scanner.Buffer(nil, 1<<20)
-		for scanner.Scan() {
-			lines <- scanner.Text()
-		}
-	}()
+	lines := scanLines(stdout)
 	last = [2]int{-1, -1}
 	timer := time.NewTimer(groupTimeout)
 	defer timer.Stop()
@@ -755,14 +784,35 @@ func runWorker(job complianceJob, i, j int, report func(file, group int, outcome
 			last = [2]int{fi, gi}
 			timer.Reset(groupTimeout)
 		case <-timer.C:
-			// The worker is stuck, so its exit status does not matter.
-			_ = cmd.Process.Kill()
-			for range lines {
-			}
-			_ = cmd.Wait()
+			killWorker(cmd, lines)
 			return last, fmt.Sprintf("no result in %v", groupTimeout), nil
 		}
 	}
+}
+
+// scanLines sends each line of r on the returned channel, and closes the
+// channel at the end of r.
+func scanLines(r io.Reader) <-chan string {
+	lines := make(chan string)
+	go func() {
+		defer close(lines)
+		scanner := bufio.NewScanner(r)
+		scanner.Buffer(nil, 1<<20)
+		for scanner.Scan() {
+			lines <- scanner.Text()
+		}
+	}()
+	return lines
+}
+
+// killWorker stops a stuck worker. It reads the rest of the output lines, so
+// that the scanLines goroutine ends.
+func killWorker(cmd *exec.Cmd, lines <-chan string) {
+	// The worker is stuck, so its exit status does not matter.
+	_ = cmd.Process.Kill()
+	for range lines {
+	}
+	_ = cmd.Wait()
 }
 
 // limitedBuffer keeps the first 64 KiB of the error output of a worker.

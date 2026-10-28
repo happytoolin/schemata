@@ -111,22 +111,8 @@ func translateValue(raw jsontext.Value, dialect string, root bool) (*Node, error
 	if err := json.Unmarshal(raw, &keywords); err != nil {
 		return nil, err
 	}
-	// The first keyword in sorted order gives the reason of a skip.
-	for _, name := range slices.Sorted(maps.Keys(keywords)) {
-		v := keywords[name]
-		_, typed := keywordKinds[name]
-		switch {
-		case typed || annotations[name] || name == "type" || name == "enum" || name == "const":
-		case name == "format" && dialect == Draft2020:
-			// In 2020-12, format is an annotation by default.
-		case name == "$schema" && root:
-			var uri string
-			if json.Unmarshal(v, &uri) != nil || strings.TrimSuffix(uri, "#") != dialect {
-				return nil, skip("$schema of another dialect")
-			}
-		default:
-			return nil, skip("keyword %s", name)
-		}
+	if err := checkKeywords(keywords, dialect, root); err != nil {
+		return nil, err
 	}
 	n := &Node{}
 	if err := n.setKind(keywords); err != nil || n.Kind == Any {
@@ -147,6 +133,29 @@ func translateValue(raw jsontext.Value, dialect string, root bool) (*Node, error
 		err = n.object(keywords, dialect)
 	}
 	return n, err
+}
+
+// checkKeywords returns a SkipError when a keyword has no exact rule. The
+// first such keyword in sorted order gives the reason of the skip. root is
+// true for the root schema, which can have "$schema".
+func checkKeywords(keywords map[string]jsontext.Value, dialect string, root bool) error {
+	for _, name := range slices.Sorted(maps.Keys(keywords)) {
+		v := keywords[name]
+		_, typed := keywordKinds[name]
+		switch {
+		case typed || annotations[name] || name == "type" || name == "enum" || name == "const":
+		case name == "format" && dialect == Draft2020:
+			// In 2020-12, format is an annotation by default.
+		case name == "$schema" && root:
+			var uri string
+			if json.Unmarshal(v, &uri) != nil || strings.TrimSuffix(uri, "#") != dialect {
+				return skip("$schema of another dialect")
+			}
+		default:
+			return skip("keyword %s", name)
+		}
+	}
+	return nil
 }
 
 // setKind finds the type of the position: from "type", from the values of
@@ -170,18 +179,9 @@ func (n *Node) setKind(keywords map[string]jsontext.Value) error {
 	}
 	if len(values) > 0 {
 		// A value of another type fails "enum" and "const".
-		kind := valueKind(values[0])
-		for _, v := range values[1:] {
-			switch k := valueKind(v); {
-			case k == kind:
-			case k == Number && kind == Integer, k == Integer && kind == Number:
-				kind = Number
-			default:
-				return skip("enum of two types")
-			}
-		}
-		if kind == Any {
-			return skip("enum of null, arrays, or objects")
+		kind, err := enumKind(values)
+		if err != nil {
+			return err
 		}
 		n.Kind, n.Strict = kind, true
 		return nil
@@ -196,6 +196,25 @@ func (n *Node) setKind(keywords map[string]jsontext.Value) error {
 		}
 	}
 	return nil
+}
+
+// enumKind returns the one kind of the values of "enum" and "const". An
+// integer and another number give Number.
+func enumKind(values []jsontext.Value) (Kind, error) {
+	kind := valueKind(values[0])
+	for _, v := range values[1:] {
+		switch k := valueKind(v); {
+		case k == kind:
+		case k == Number && kind == Integer, k == Integer && kind == Number:
+			kind = Number
+		default:
+			return Any, skip("enum of two types")
+		}
+	}
+	if kind == Any {
+		return Any, skip("enum of null, arrays, or objects")
+	}
+	return kind, nil
 }
 
 // enumValues returns the values of "enum" and "const".
@@ -473,6 +492,13 @@ func (n *Node) object(keywords map[string]jsontext.Value, dialect string) error 
 			return err
 		}
 	}
+	return n.setFields(schemas, names, dialect)
+}
+
+// setFields translates the members of a Struct: the members of "properties"
+// in sorted order, then the other members of "required". schemas holds the
+// schemas of "properties", and names holds the members of "required".
+func (n *Node) setFields(schemas map[string]jsontext.Value, names []string, dialect string) error {
 	all := slices.Sorted(maps.Keys(schemas))
 	for _, name := range names {
 		if !slices.Contains(all, name) {
@@ -592,18 +618,7 @@ func (n *Node) Problem(instance []byte) (string, error) {
 // required rule there.
 func (n *Node) valueProblem(v jsontext.Value, required bool) string {
 	if v.Kind() == 'n' {
-		switch {
-		case n.Kind == Any && required:
-			return "null for a required member without a schema"
-		case n.Kind == Any:
-			return ""
-		case required && !n.Strict:
-			return "null for a required position without a type"
-		case !required && n.Strict:
-			// The model reads null as an absent member.
-			return "null for an optional member"
-		}
-		return ""
+		return n.nullProblem(required)
 	}
 	if !n.accepts(v.Kind()) {
 		if n.Strict {
@@ -613,92 +628,144 @@ func (n *Node) valueProblem(v jsontext.Value, required bool) string {
 	}
 	switch n.Kind {
 	case Any:
-		// The model decodes the value into any, which reads a number as a
-		// float64.
-		var values []jsontext.Value
-		switch v.Kind() {
-		case '0':
-			if _, _, err := float(string(v)); err != nil {
-				return "number outside float64"
-			}
-		case '[':
-			if json.Unmarshal(v, &values) != nil {
-				return "invalid array"
-			}
-		case '{':
-			var members map[string]jsontext.Value
-			if json.Unmarshal(v, &members) != nil {
-				return "invalid object"
-			}
-			values = slices.Collect(maps.Values(members))
-		}
-		for _, value := range values {
-			if p := n.valueProblem(value, false); p != "" {
-				return p
-			}
-		}
+		return n.anyProblem(v)
 	case Integer:
-		r, ok := rat(string(v))
-		var i int64
-		switch {
-		case !ok:
-			return "number with a long exponent"
-		case r.IsInt() && json.Unmarshal(v, &i) != nil:
-			return "integer that int64 cannot read"
-		}
+		return integerProblem(v)
 	case Number:
-		r, f, err := float(string(v))
-		if err != nil {
+		return n.numberProblem(v)
+	case Array:
+		return n.arrayProblem(v)
+	case Map:
+		return n.mapProblem(v)
+	case Struct:
+		return n.structProblem(v)
+	}
+	return ""
+}
+
+// nullProblem checks a null at the position.
+func (n *Node) nullProblem(required bool) string {
+	switch {
+	case n.Kind == Any && required:
+		return "null for a required member without a schema"
+	case n.Kind == Any:
+		return ""
+	case required && !n.Strict:
+		return "null for a required position without a type"
+	case !required && n.Strict:
+		// The model reads null as an absent member.
+		return "null for an optional member"
+	}
+	return ""
+}
+
+// anyProblem checks a value at an Any position. The model decodes the value
+// into any, which reads a number as a float64.
+func (n *Node) anyProblem(v jsontext.Value) string {
+	var values []jsontext.Value
+	switch v.Kind() {
+	case '0':
+		if _, _, err := float(string(v)); err != nil {
 			return "number outside float64"
 		}
-		for _, b := range n.Bounds {
-			bf, _ := b.Float64()
-			if r.Cmp(b) != compare(f, bf) {
-				return "float64 rounding at a bound"
-			}
-		}
-	case Array:
-		var items []jsontext.Value
-		if json.Unmarshal(v, &items) != nil {
+	case '[':
+		if json.Unmarshal(v, &values) != nil {
 			return "invalid array"
 		}
-		for _, item := range items {
-			if p := n.Items.valueProblem(item, n.Items.Kind != Any); p != "" {
-				return p
-			}
-			if n.Unique && n.Items.Kind == Number && item.Kind() == '0' {
-				r, f, _ := float(string(item))
-				if new(big.Rat).SetFloat64(f).Cmp(r) != 0 {
-					return "inexact number in unique items"
-				}
-			}
-		}
-	case Map:
+	case '{':
 		var members map[string]jsontext.Value
 		if json.Unmarshal(v, &members) != nil {
 			return "invalid object"
 		}
-		for _, name := range slices.Sorted(maps.Keys(members)) {
-			if p := n.Values.valueProblem(members[name], n.Values.Kind != Any); p != "" {
-				return p
+		values = slices.Collect(maps.Values(members))
+	}
+	for _, value := range values {
+		if p := n.valueProblem(value, false); p != "" {
+			return p
+		}
+	}
+	return ""
+}
+
+// integerProblem checks a number at an Integer position.
+func integerProblem(v jsontext.Value) string {
+	r, ok := rat(string(v))
+	var i int64
+	switch {
+	case !ok:
+		return "number with a long exponent"
+	case r.IsInt() && json.Unmarshal(v, &i) != nil:
+		return "integer that int64 cannot read"
+	}
+	return ""
+}
+
+// numberProblem checks a number at a Number position. The model compares its
+// float64 value with the bounds.
+func (n *Node) numberProblem(v jsontext.Value) string {
+	r, f, err := float(string(v))
+	if err != nil {
+		return "number outside float64"
+	}
+	for _, b := range n.Bounds {
+		bf, _ := b.Float64()
+		if r.Cmp(b) != compare(f, bf) {
+			return "float64 rounding at a bound"
+		}
+	}
+	return ""
+}
+
+// arrayProblem checks the elements of an Array.
+func (n *Node) arrayProblem(v jsontext.Value) string {
+	var items []jsontext.Value
+	if json.Unmarshal(v, &items) != nil {
+		return "invalid array"
+	}
+	for _, item := range items {
+		if p := n.Items.valueProblem(item, n.Items.Kind != Any); p != "" {
+			return p
+		}
+		if n.Unique && n.Items.Kind == Number && item.Kind() == '0' {
+			r, f, _ := float(string(item))
+			if new(big.Rat).SetFloat64(f).Cmp(r) != 0 {
+				return "inexact number in unique items"
 			}
 		}
-	case Struct:
-		var members map[string]jsontext.Value
-		if json.Unmarshal(v, &members) != nil {
-			return "invalid object"
+	}
+	return ""
+}
+
+// mapProblem checks the member values of a Map, in name order.
+func (n *Node) mapProblem(v jsontext.Value) string {
+	var members map[string]jsontext.Value
+	if json.Unmarshal(v, &members) != nil {
+		return "invalid object"
+	}
+	for _, name := range slices.Sorted(maps.Keys(members)) {
+		if p := n.Values.valueProblem(members[name], n.Values.Kind != Any); p != "" {
+			return p
 		}
-		for _, name := range slices.Sorted(maps.Keys(members)) {
-			i := slices.IndexFunc(n.Fields, func(f Field) bool { return f.Name == name })
-			if i < 0 {
-				if n.Open {
-					return "member outside the properties of an open object"
-				}
-				continue // The schema and the model reject the member.
+	}
+	return ""
+}
+
+// structProblem checks the members of a Struct, in name order.
+func (n *Node) structProblem(v jsontext.Value) string {
+	var members map[string]jsontext.Value
+	if json.Unmarshal(v, &members) != nil {
+		return "invalid object"
+	}
+	for _, name := range slices.Sorted(maps.Keys(members)) {
+		i := slices.IndexFunc(n.Fields, func(f Field) bool { return f.Name == name })
+		if i < 0 {
+			if n.Open {
+				return "member outside the properties of an open object"
 			}
-			if p := n.Fields[i].Node.valueProblem(members[name], n.Fields[i].Required); p != "" {
-				return p
-			}
+			continue // The schema and the model reject the member.
+		}
+		if p := n.Fields[i].Node.valueProblem(members[name], n.Fields[i].Required); p != "" {
+			return p
 		}
 	}
 	return ""

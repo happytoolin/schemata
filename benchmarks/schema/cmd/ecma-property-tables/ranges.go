@@ -216,7 +216,16 @@ func writeRanges(b *bytes.Buffer, binaryNames []alias, properties map[string][]c
 		b.WriteString("\n")
 	}
 	b.WriteString("\t}\n\treturn \"\"\n}\n")
+	n, err := writeScriptExtensions(b, extensions)
+	if err != nil {
+		return 0, err
+	}
+	return size + n, nil
+}
 
+// writeScriptExtensions writes the scripts of the script extensions and their
+// encoded ranges. It returns the size of the encoded ranges.
+func writeScriptExtensions(b *bytes.Buffer, extensions []scriptExtension) (int, error) {
 	var scripts []string
 	for _, e := range extensions {
 		for _, s := range e.scripts {
@@ -240,7 +249,6 @@ func writeRanges(b *bytes.Buffer, binaryNames []alias, properties map[string][]c
 			data = append(data, byte(slices.Index(scripts, s)))
 		}
 	}
-	size += len(data)
 	b.WriteString("\n// extensionScripts are the scripts of scriptExtensions, by long name.\n" +
 		"var extensionScripts = [...]string{")
 	for i, s := range scripts {
@@ -258,5 +266,5 @@ func writeRanges(b *bytes.Buffer, binaryNames []alias, properties map[string][]c
 		"const scriptExtensions = ")
 	writeData(b, data)
 	b.WriteString("\n")
-	return size, nil
+	return len(data), nil
 }

@@ -82,6 +82,28 @@ type ucd struct {
 }
 
 func load(dir string) (*ucd, error) {
+	u := newUCD()
+	if err := u.unicodeData(dir); err != nil {
+		return nil, err
+	}
+	if err := u.binaryProperties(dir); err != nil {
+		return nil, err
+	}
+	if err := u.propertyValues(dir); err != nil {
+		return nil, err
+	}
+	if err := u.blockRanges(dir); err != nil {
+		return nil, err
+	}
+	if err := u.idnaMapping(dir); err != nil {
+		return nil, err
+	}
+	return u, nil
+}
+
+// newUCD returns a ucd for every code point, before it reads any file. Each
+// code point is unassigned (Cn) and non-joining (U).
+func newUCD() *ucd {
 	n := maxRune + 1
 	u := &ucd{
 		category:      make([]string, n),
@@ -105,9 +127,13 @@ func load(dir string) (*ucd, error) {
 		u.category[i] = "Cn"
 		u.joining[i] = "U"
 	}
-	if err := u.unicodeData(dir); err != nil {
-		return nil, err
-	}
+	return u
+}
+
+// binaryProperties reads the binary properties that the tables need from
+// PropList.txt, DerivedCoreProperties.txt, and DerivedNormalizationProps.txt,
+// and the code points that NFKC_Casefold changes.
+func (u *ucd) binaryProperties(dir string) error {
 	sets := map[string][]bool{
 		"White_Space":                  u.whiteSpace,
 		"Noncharacter_Code_Point":      u.noncharacter,
@@ -125,10 +151,10 @@ func load(dir string) (*ucd, error) {
 	}
 	for _, name := range []string{"PropList.txt", "DerivedCoreProperties.txt"} {
 		if err := parse(dir, name, set); err != nil {
-			return nil, err
+			return err
 		}
 	}
-	err := parse(dir, "DerivedNormalizationProps.txt", func(lo, hi rune, f []string) error {
+	return parse(dir, "DerivedNormalizationProps.txt", func(lo, hi rune, f []string) error {
 		if f[0] == "NFKC_CF" {
 			// The file lists only the code points that NFKC_Casefold changes.
 			for r := lo; r <= hi; r++ {
@@ -140,9 +166,11 @@ func load(dir string) (*ucd, error) {
 		}
 		return set(lo, hi, f)
 	})
-	if err != nil {
-		return nil, err
-	}
+}
+
+// propertyValues reads the Hangul syllable type, the script, and the joining
+// type of each code point.
+func (u *ucd) propertyValues(dir string) error {
 	values := []struct {
 		file string
 		dst  []string
@@ -159,25 +187,29 @@ func load(dir string) (*ucd, error) {
 			return nil
 		})
 		if err != nil {
-			return nil, err
+			return err
 		}
 	}
-	err = parse(dir, "Blocks.txt", func(lo, hi rune, f []string) error {
+	return nil
+}
+
+// blockRanges reads the first and last code point of each block.
+func (u *ucd) blockRanges(dir string) error {
+	return parse(dir, "Blocks.txt", func(lo, hi rune, f []string) error {
 		u.blocks[f[0]] = [2]rune{lo, hi}
 		return nil
 	})
-	if err != nil {
-		return nil, err
-	}
-	err = parse(dir, "IdnaMappingTable.txt", func(lo, hi rune, f []string) error {
+}
+
+// idnaMapping reads the UTS 46 status and mapping target of each code point.
+// Each code point must have a status.
+func (u *ucd) idnaMapping(dir string) error {
+	err := parse(dir, "IdnaMappingTable.txt", func(lo, hi rune, f []string) error {
 		var target []rune
 		if len(f) > 1 && f[1] != "" {
-			for field := range strings.FieldsSeq(f[1]) {
-				r, err := strconv.ParseUint(field, 16, 32)
-				if err != nil {
-					return err
-				}
-				target = append(target, rune(r))
+			var err error
+			if target, err = codePoints(f[1]); err != nil {
+				return err
 			}
 		}
 		for r := lo; r <= hi; r++ {
@@ -189,14 +221,27 @@ func load(dir string) (*ucd, error) {
 		return nil
 	})
 	if err != nil {
-		return nil, err
+		return err
 	}
 	for r, s := range u.uts46 {
 		if s == "" {
-			return nil, fmt.Errorf("IdnaMappingTable.txt has no status for %04X", r)
+			return fmt.Errorf("IdnaMappingTable.txt has no status for %04X", r)
 		}
 	}
-	return u, nil
+	return nil
+}
+
+// codePoints returns the hexadecimal code points in s, which spaces separate.
+func codePoints(s string) ([]rune, error) {
+	var out []rune
+	for field := range strings.FieldsSeq(s) {
+		r, err := strconv.ParseUint(field, 16, 32)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, rune(r))
+	}
+	return out, nil
 }
 
 // unicodeData reads the general category, combining class, Bidi class, and
@@ -227,15 +272,9 @@ func (u *ucd) unicodeData(dir string) error {
 		if err != nil {
 			return err
 		}
-		var decomposition []rune
-		if f[5] != "" && !strings.HasPrefix(f[5], "<") {
-			for field := range strings.FieldsSeq(f[5]) {
-				r, err := strconv.ParseUint(field, 16, 32)
-				if err != nil {
-					return err
-				}
-				decomposition = append(decomposition, rune(r))
-			}
+		decomposition, err := canonicalDecomposition(f[5])
+		if err != nil {
+			return err
 		}
 		for r := lo; r <= hi; r++ {
 			u.category[r] = f[2]
@@ -247,6 +286,16 @@ func (u *ucd) unicodeData(dir string) error {
 		}
 		return nil
 	})
+}
+
+// canonicalDecomposition returns the code points of a decomposition field of
+// UnicodeData.txt. It returns nil for an empty field and for a compatibility
+// decomposition, which starts with a tag such as "<compat>".
+func canonicalDecomposition(field string) ([]rune, error) {
+	if field == "" || strings.HasPrefix(field, "<") {
+		return nil, nil
+	}
+	return codePoints(field)
 }
 
 // parse calls fn for each data line of a file with a code point or range in
@@ -429,37 +478,16 @@ const (
 	enum(&out, "Joining types of RFC 5892 Appendix A.1. joinU also stands for C.", "join", joinTypes)
 	enum(&out, "Scripts that RFC 5892 Appendix A reads.", "script", scripts)
 
-	var props []byte
-	prev := -1
-	for r := range rune(maxRune + 1) {
-		p := derived[r]
-		var v int
-		switch p {
-		case pValid, contextJ, contextO:
-			if p != pValid && contexts[r] != p {
-				return nil, fmt.Errorf("%04X is %s, but the runtime has no rule for it", r, p)
-			}
-			v, err = u.value(r, p)
-			if err != nil {
-				return nil, err
-			}
-		}
-		if v != prev {
-			props = append(props, byte(r>>16), byte(r>>8), byte(r), byte(v>>8), byte(v))
-			prev = v
-		}
-	}
-	for r, p := range contexts {
-		if derived[r] != p {
-			return nil, fmt.Errorf("%04X is %s, not %s", r, derived[r], p)
-		}
+	props, err := u.propertyTable(derived)
+	if err != nil {
+		return nil, err
 	}
 	table(&out, "properties holds ranges of code points with the same properties, in\n"+
 		"// code point order. Each range has 5 bytes: its first code point (3 bytes)\n"+
 		"// and its value (2 bytes), both big-endian.", "properties", props, 5)
 
 	var classes []byte
-	prev = -1
+	prev := -1
 	for r := range rune(maxRune + 1) {
 		// A code point that the mapping replaces never reaches normalization.
 		if c := int(u.combining[r]); u.kept(r) && c != prev {
@@ -505,6 +533,39 @@ const (
 	return format.Source(out.Bytes())
 }
 
+// propertyTable returns the properties ranges of the derived properties. It
+// checks that the runtime has a rule for each CONTEXTJ and CONTEXTO code
+// point.
+func (u *ucd) propertyTable(derived []property) ([]byte, error) {
+	var props []byte
+	prev := -1
+	for r := range rune(maxRune + 1) {
+		p := derived[r]
+		var v int
+		switch p {
+		case pValid, contextJ, contextO:
+			if p != pValid && contexts[r] != p {
+				return nil, fmt.Errorf("%04X is %s, but the runtime has no rule for it", r, p)
+			}
+			var err error
+			v, err = u.value(r, p)
+			if err != nil {
+				return nil, err
+			}
+		}
+		if v != prev {
+			props = append(props, byte(r>>16), byte(r>>8), byte(r), byte(v>>8), byte(v))
+			prev = v
+		}
+	}
+	for r, p := range contexts {
+		if derived[r] != p {
+			return nil, fmt.Errorf("%04X is %s, not %s", r, derived[r], p)
+		}
+	}
+	return props, nil
+}
+
 // value returns the properties value of the valid code point r.
 func (u *ucd) value(r rune, p property) (int, error) {
 	class := map[property]int{pValid: 1, contextJ: 2, contextO: 3}[p]
@@ -534,26 +595,10 @@ func (u *ucd) value(r rune, p property) (int, error) {
 // code points in a full canonical decomposition, for the code points that the
 // UTS 46 mapping keeps.
 func (u *ucd) compositions() (table, order []byte, longest int, err error) {
-	var composites []rune
-	for r, d := range u.decomposition {
-		if !u.kept(r) {
-			continue
-		}
-		if len(d) != 2 || u.exclusion[r] {
-			return nil, nil, 0, fmt.Errorf("%04X is kept, but it is not a primary composite of two code points", r)
-		}
-		if !u.kept(d[0]) || !u.kept(d[1]) {
-			return nil, nil, 0, fmt.Errorf("%04X is kept, but its decomposition is not", r)
-		}
-		composites = append(composites, r)
+	composites, err := u.composites()
+	if err != nil {
+		return nil, nil, 0, err
 	}
-	// NFC of kept code points must give only kept code points.
-	for r, d := range u.decomposition {
-		if !u.kept(r) && len(d) == 2 && !u.exclusion[r] && u.kept(d[0]) && u.kept(d[1]) {
-			return nil, nil, 0, fmt.Errorf("%04X composes from kept code points, but it is not kept", r)
-		}
-	}
-	slices.Sort(composites)
 	for _, r := range composites {
 		d := u.decomposition[r]
 		for _, c := range []rune{r, d[0], d[1]} {
@@ -571,24 +616,53 @@ func (u *ucd) compositions() (table, order []byte, longest int, err error) {
 	for _, i := range index {
 		order = append(order, byte(i>>8), byte(i))
 	}
-	var full func(r rune) int
-	full = func(r rune) int {
-		if d, ok := u.decomposition[r]; ok {
-			return full(d[0]) + full(d[1])
-		}
-		if 0xAC00 <= r && r <= 0xD7A3 {
-			if (r-0xAC00)%28 == 0 {
-				return 2
-			}
-			return 3
-		}
-		return 1
-	}
 	longest = 3 // A Hangul syllable with a final consonant.
 	for _, r := range composites {
-		longest = max(longest, full(r))
+		longest = max(longest, u.decomposedLength(r))
 	}
 	return table, order, longest, nil
+}
+
+// composites returns the kept code points that have a canonical
+// decomposition, in code point order. Each must be a primary composite of two
+// kept code points.
+func (u *ucd) composites() ([]rune, error) {
+	var composites []rune
+	for r, d := range u.decomposition {
+		if !u.kept(r) {
+			continue
+		}
+		if len(d) != 2 || u.exclusion[r] {
+			return nil, fmt.Errorf("%04X is kept, but it is not a primary composite of two code points", r)
+		}
+		if !u.kept(d[0]) || !u.kept(d[1]) {
+			return nil, fmt.Errorf("%04X is kept, but its decomposition is not", r)
+		}
+		composites = append(composites, r)
+	}
+	// NFC of kept code points must give only kept code points.
+	for r, d := range u.decomposition {
+		if !u.kept(r) && len(d) == 2 && !u.exclusion[r] && u.kept(d[0]) && u.kept(d[1]) {
+			return nil, fmt.Errorf("%04X composes from kept code points, but it is not kept", r)
+		}
+	}
+	slices.Sort(composites)
+	return composites, nil
+}
+
+// decomposedLength returns the number of code points in the full canonical
+// decomposition of r.
+func (u *ucd) decomposedLength(r rune) int {
+	if d, ok := u.decomposition[r]; ok {
+		return u.decomposedLength(d[0]) + u.decomposedLength(d[1])
+	}
+	if 0xAC00 <= r && r <= 0xD7A3 {
+		if (r-0xAC00)%28 == 0 {
+			return 2
+		}
+		return 3
+	}
+	return 1
 }
 
 // UTS 46 mapping kinds of an mappings value.
@@ -607,66 +681,94 @@ const (
 // kept. A disallowed code point is also kept: the derived property rejects
 // it after NFC.
 func (u *ucd) mappingTable(derived []property) (ranges, pool []byte, err error) {
+	if err := u.checkStatus(derived); err != nil {
+		return nil, nil, err
+	}
+	entries := make([]mapEntry, maxRune+1)
+	for r := range rune(maxRune + 1) {
+		if entries[r], err = u.uts46Entry(r, &pool); err != nil {
+			return nil, nil, err
+		}
+	}
+	return mappingRanges(entries), pool, nil
+}
+
+// checkStatus checks the UTS 46 status of the code points that IDNA2008
+// allows.
+func (u *ucd) checkStatus(derived []property) error {
 	// Each kept code point that IDNA2008 allows is valid in UTS 46.
 	for r, p := range derived {
 		if p >= pValid && u.uts46[r] != "valid" && u.uts46[r] != "deviation" {
-			return nil, nil, fmt.Errorf("%04X is %s, but UTS 46 status is %s", r, p, u.uts46[r])
+			return fmt.Errorf("%04X is %s, but UTS 46 status is %s", r, p, u.uts46[r])
 		}
 	}
 	// NFC must not hide a disallowed code point in a valid composite.
 	for r, d := range u.decomposition {
 		if derived[r] >= pValid && slices.ContainsFunc(d, func(c rune) bool { return u.uts46[c] == "disallowed" }) {
-			return nil, nil, fmt.Errorf("%04X is valid, but its decomposition has a disallowed code point", r)
+			return fmt.Errorf("%04X is valid, but its decomposition has a disallowed code point", r)
 		}
 	}
-	type entry struct{ kind, payload int }
-	at := func(r rune) (entry, error) {
-		switch u.uts46[r] {
-		case "valid", "deviation", "disallowed":
-			return entry{mapKeep, 0}, nil
-		case "ignored":
-			return entry{mapIgnore, 0}, nil
-		case "mapped":
-		default:
-			return entry{}, fmt.Errorf("%04X has UTS 46 status %s", r, u.uts46[r])
-		}
-		t := u.mapping[r]
-		for _, c := range t {
-			if u.uts46[c] != "valid" && u.uts46[c] != "deviation" {
-				return entry{}, fmt.Errorf("%04X maps to %04X, which is %s", r, c, u.uts46[c])
-			}
-			if c == '.' && len(t) != 1 {
-				return entry{}, fmt.Errorf("%04X maps to a sequence with a full stop", r)
-			}
-			if c < 0x80 && r < 0x80 && !('A' <= r && r <= 'Z' && c == r+'a'-'A') {
-				return entry{}, fmt.Errorf("ASCII %04X maps to %04X", r, c)
-			}
-		}
-		if len(t) == 1 {
-			return entry{mapDelta, int(t[0] - r)}, nil
-		}
-		s := string(t)
-		i := bytes.Index(pool, []byte(s))
-		if i < 0 {
-			i = len(pool)
-			pool = append(pool, s...)
-		}
-		if i >= 1<<15 || len(s) >= 1<<6 {
-			return entry{}, fmt.Errorf("%04X: the target pool is too large", r)
-		}
-		return entry{mapSequence, i<<6 | len(s)}, nil
+	return nil
+}
+
+// mapEntry is the kind and payload of a mappings value.
+type mapEntry struct{ kind, payload int }
+
+// uts46Entry returns the mapping entry of r. It adds the UTF-8 target of a
+// Sequence mapping to pool, unless pool already holds it.
+func (u *ucd) uts46Entry(r rune, pool *[]byte) (mapEntry, error) {
+	switch u.uts46[r] {
+	case "valid", "deviation", "disallowed":
+		return mapEntry{mapKeep, 0}, nil
+	case "ignored":
+		return mapEntry{mapIgnore, 0}, nil
+	case "mapped":
+	default:
+		return mapEntry{}, fmt.Errorf("%04X has UTS 46 status %s", r, u.uts46[r])
 	}
-	entries := make([]entry, maxRune+1)
-	for r := range rune(maxRune + 1) {
-		if entries[r], err = at(r); err != nil {
-			return nil, nil, err
+	t := u.mapping[r]
+	if err := u.checkTarget(r, t); err != nil {
+		return mapEntry{}, err
+	}
+	if len(t) == 1 {
+		return mapEntry{mapDelta, int(t[0] - r)}, nil
+	}
+	s := string(t)
+	i := bytes.Index(*pool, []byte(s))
+	if i < 0 {
+		i = len(*pool)
+		*pool = append(*pool, s...)
+	}
+	if i >= 1<<15 || len(s) >= 1<<6 {
+		return mapEntry{}, fmt.Errorf("%04X: the target pool is too large", r)
+	}
+	return mapEntry{mapSequence, i<<6 | len(s)}, nil
+}
+
+// checkTarget checks the mapping target t of r. Each code point of t must be
+// valid, a full stop must be the whole target, and an ASCII code point can
+// map to ASCII only from an upper-case letter to its lower case.
+func (u *ucd) checkTarget(r rune, t []rune) error {
+	for _, c := range t {
+		if u.uts46[c] != "valid" && u.uts46[c] != "deviation" {
+			return fmt.Errorf("%04X maps to %04X, which is %s", r, c, u.uts46[c])
+		}
+		if c == '.' && len(t) != 1 {
+			return fmt.Errorf("%04X maps to a sequence with a full stop", r)
+		}
+		if c < 0x80 && r < 0x80 && !('A' <= r && r <= 'Z' && c == r+'a'-'A') {
+			return fmt.Errorf("ASCII %04X maps to %04X", r, c)
 		}
 	}
-	emit := func(r rune, e entry) {
-		v := e.kind<<21 | e.payload&(1<<21-1)
-		ranges = append(ranges, byte(r>>16), byte(r>>8), byte(r), byte(v>>16), byte(v>>8), byte(v))
-	}
-	keep := entry{mapKeep, 0}
+	return nil
+}
+
+// mappingRanges returns the mappings ranges of the entry of each code point.
+// A range holds a run of equal entries, or a run of one Delta entry that
+// alternates with Keep entries. A Sequence entry has a range of its own.
+func mappingRanges(entries []mapEntry) []byte {
+	var ranges []byte
+	keep := mapEntry{mapKeep, 0}
 	for r := rune(0); r <= maxRune; {
 		e := entries[r]
 		next := r + 1
@@ -677,18 +779,24 @@ func (u *ucd) mappingTable(derived []property) (ranges, pool []byte, err error) 
 			for next < maxRune && entries[next] == keep && entries[next+1] == e {
 				next += 2
 			}
-			emit(r, entry{mapDelta2, e.payload})
+			ranges = appendRange(ranges, r, mapEntry{mapDelta2, e.payload})
 		case e.kind == mapSequence:
-			emit(r, e)
+			ranges = appendRange(ranges, r, e)
 		default:
 			for next <= maxRune && entries[next] == e {
 				next++
 			}
-			emit(r, e)
+			ranges = appendRange(ranges, r, e)
 		}
 		r = next
 	}
-	return ranges, pool, nil
+	return ranges
+}
+
+// appendRange appends the mappings range that starts at r and has entry e.
+func appendRange(ranges []byte, r rune, e mapEntry) []byte {
+	v := e.kind<<21 | e.payload&(1<<21-1)
+	return append(ranges, byte(r>>16), byte(r>>8), byte(r), byte(v>>16), byte(v>>8), byte(v))
 }
 
 // enum writes constants named prefix+name with the values 0, 1, and so on.

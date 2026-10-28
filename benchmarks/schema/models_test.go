@@ -62,33 +62,7 @@ func TestSchemaModels(t *testing.T) {
 	excluded := map[string]int{}
 	compared, used := 0, map[string]bool{}
 	for _, m := range models {
-		for _, test := range m.group.Tests {
-			key := m.group.File + "/" + m.group.Description + "/" + test.Description
-			data := []byte(test.Data)
-			model, err := modelResult(m.group.New(), data)
-			if err != nil {
-				t.Errorf("%s: %v", key, err)
-				continue
-			}
-			problem, err := m.node.Problem(data)
-			if err != nil {
-				t.Fatalf("%s: %v", key, err)
-			}
-			if problem != "" {
-				excluded[problem]++
-				continue
-			}
-			compared++
-			schema := m.schema.IsValid(data)
-			if model == test.Valid && test.Valid == schema {
-				continue
-			}
-			if _, ok := modelDifferences[key]; ok {
-				used[key] = true
-				continue
-			}
-			t.Errorf("%s: model %t, suite %t, jsonschema %t\nschema %s\ninstance %s", key, model, test.Valid, schema, m.group.Schema, test.Data)
-		}
+		compared += compareModel(t, m, excluded, used)
 	}
 	for key := range modelDifferences {
 		if !used[key] {
@@ -102,6 +76,42 @@ func TestSchemaModels(t *testing.T) {
 	for _, s := range schemamodels.Skips {
 		t.Logf("  skipped: %s: %d groups, %d tests", s.Reason, s.Groups, s.Tests)
 	}
+}
+
+// compareModel runs the suite tests of one group through its model. It counts
+// the excluded tests by problem in excluded, and marks each modelDifferences
+// entry that it uses in used. It returns the number of compared tests.
+func compareModel(t *testing.T, m schemaModel, excluded map[string]int, used map[string]bool) int {
+	t.Helper()
+	compared := 0
+	for _, test := range m.group.Tests {
+		key := m.group.File + "/" + m.group.Description + "/" + test.Description
+		data := []byte(test.Data)
+		model, err := modelResult(m.group.New(), data)
+		if err != nil {
+			t.Errorf("%s: %v", key, err)
+			continue
+		}
+		problem, err := m.node.Problem(data)
+		if err != nil {
+			t.Fatalf("%s: %v", key, err)
+		}
+		if problem != "" {
+			excluded[problem]++
+			continue
+		}
+		compared++
+		schema := m.schema.IsValid(data)
+		if model == test.Valid && test.Valid == schema {
+			continue
+		}
+		if _, ok := modelDifferences[key]; ok {
+			used[key] = true
+			continue
+		}
+		t.Errorf("%s: model %t, suite %t, jsonschema %t\nschema %s\ninstance %s", key, model, test.Valid, schema, m.group.Schema, test.Data)
+	}
+	return compared
 }
 
 // FuzzSchemaModels checks each generated model with fuzzed instances. For a

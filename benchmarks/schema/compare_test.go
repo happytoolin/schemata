@@ -318,22 +318,29 @@ func TestEquivalentRequests(t *testing.T) {
 		t.Run(w.Name, func(t *testing.T) {
 			e := compile(t, w.Schema)
 			for i, body := range append(slices.Clone(w.Valid), w.Invalid...) {
-				want := e.issues("Velo", body, nil)
-				if (len(want) == 0) != (i < len(w.Valid)) {
-					t.Fatal("fixture acceptance", i, want)
-				}
-				for _, engine := range issueEngines[1:] {
-					if got := e.issues(engine, body, nil); !slices.Equal(got, want) {
-						t.Fatalf("%s/%d: got %v; want %v", engine, i, got, want)
-					}
-				}
-				for _, engine := range acceptEngines {
-					if e.accepts(engine, body) != (i < len(w.Valid)) {
-						t.Fatalf("%s/%d: acceptance", engine, i)
-					}
-				}
+				checkRequest(t, e, i, body, i < len(w.Valid))
 			}
 		})
+	}
+}
+
+// checkRequest checks that each engine gives the Velo issues for request i,
+// and that each engine accepts it only when it is valid.
+func checkRequest(t *testing.T, e engines, i int, body []byte, valid bool) {
+	t.Helper()
+	want := e.issues("Velo", body, nil)
+	if (len(want) == 0) != valid {
+		t.Fatal("fixture acceptance", i, want)
+	}
+	for _, engine := range issueEngines[1:] {
+		if got := e.issues(engine, body, nil); !slices.Equal(got, want) {
+			t.Fatalf("%s/%d: got %v; want %v", engine, i, got, want)
+		}
+	}
+	for _, engine := range acceptEngines {
+		if e.accepts(engine, body) != valid {
+			t.Fatalf("%s/%d: acceptance", engine, i)
+		}
 	}
 }
 
@@ -441,14 +448,7 @@ func BenchmarkSchemaLibraries(b *testing.B) {
 		e := compile(b, w.Schema)
 		for _, state := range []string{"valid", "invalid", "mixed"} {
 			raw := requests(w, state)
-			for _, body := range raw {
-				want := e.issues("Velo", body, nil)
-				for _, engine := range issueEngines[1:] {
-					if got := e.issues(engine, body, nil); !slices.Equal(got, want) {
-						b.Fatal("diagnostic mismatch", got, want)
-					}
-				}
-			}
+			checkIssues(b, e, raw)
 			for _, engine := range issueEngines {
 				b.Run(w.Name+"/"+state+"/"+engine+"/DecodeAllIssues", func(b *testing.B) {
 					dst := make([]velo.Issue, 0, 32)
@@ -460,6 +460,19 @@ func BenchmarkSchemaLibraries(b *testing.B) {
 					}
 					sink = dst
 				})
+			}
+		}
+	}
+}
+
+// checkIssues checks that each engine gives the Velo issues for each body.
+func checkIssues(b *testing.B, e engines, raw [][]byte) {
+	b.Helper()
+	for _, body := range raw {
+		want := e.issues("Velo", body, nil)
+		for _, engine := range issueEngines[1:] {
+			if got := e.issues(engine, body, nil); !slices.Equal(got, want) {
+				b.Fatal("diagnostic mismatch", got, want)
 			}
 		}
 	}

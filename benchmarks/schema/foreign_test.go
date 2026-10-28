@@ -262,43 +262,57 @@ func canonicalSuiteGroups(tb testing.TB, docs suiteDocuments) []foreignGroup {
 			if len(c.Tests) == 0 {
 				continue
 			}
-			draft := cmp.Or(c.Draft, "draft2020-12")
-			o := jsonschema.CompileOptions{DefaultDialect: draftURIs[draft], Loader: docs.raw, IgnoreUnknown: true}
-			if c.ValidateFormats != nil {
-				o.AssertFormat = *c.ValidateFormats
-			}
-			var tests []foreignTest
-			for _, raw := range c.Tests {
-				var labeled struct {
-					Data  jsontext.Value `json:"data"`
-					Valid *bool          `json:"valid"`
-				}
-				// A test object has the member "data"; any other value is
-				// a test value without a label.
-				if raw.Kind() == '{' && json.Unmarshal(raw, &labeled, json.RejectUnknownMembers(true)) == nil && labeled.Data != nil {
-					tests = append(tests, foreignTest{labeled.Data, labeled.Valid})
-				} else {
-					tests = append(tests, foreignTest{data: raw})
-				}
-			}
-			schemas := c.Schemas
-			if c.Schema != nil {
-				schemas = []jsontext.Value{c.Schema}
-			}
-			equal := c.Expected
-			if c.ExpectedArbitraryPrecision != nil {
-				equal = c.ExpectedArbitraryPrecision
-			}
-			for i, s := range schemas {
-				key := "jsonschema-rs/" + path.Base(f.name) + ": " + c.Description
-				if len(schemas) > 1 {
-					key += ": schema " + strconv.Itoa(i)
-				}
-				groups = append(groups, foreignGroup{key: key, options: o, schema: s, tests: tests, equal: equal})
-			}
+			groups = append(groups, c.groups(path.Base(f.name), docs)...)
 		}
 	}
 	return groups
+}
+
+// groups returns one group for each schema of the case. file is the name of
+// the suite file.
+func (c canonicalCase) groups(file string, docs suiteDocuments) []foreignGroup {
+	draft := cmp.Or(c.Draft, "draft2020-12")
+	o := jsonschema.CompileOptions{DefaultDialect: draftURIs[draft], Loader: docs.raw, IgnoreUnknown: true}
+	if c.ValidateFormats != nil {
+		o.AssertFormat = *c.ValidateFormats
+	}
+	tests := canonicalTests(c.Tests)
+	schemas := c.Schemas
+	if c.Schema != nil {
+		schemas = []jsontext.Value{c.Schema}
+	}
+	equal := c.Expected
+	if c.ExpectedArbitraryPrecision != nil {
+		equal = c.ExpectedArbitraryPrecision
+	}
+	var groups []foreignGroup
+	for i, s := range schemas {
+		key := "jsonschema-rs/" + file + ": " + c.Description
+		if len(schemas) > 1 {
+			key += ": schema " + strconv.Itoa(i)
+		}
+		groups = append(groups, foreignGroup{key: key, options: o, schema: s, tests: tests, equal: equal})
+	}
+	return groups
+}
+
+// canonicalTests returns the test values of a case.
+func canonicalTests(values []jsontext.Value) []foreignTest {
+	var tests []foreignTest
+	for _, raw := range values {
+		var labeled struct {
+			Data  jsontext.Value `json:"data"`
+			Valid *bool          `json:"valid"`
+		}
+		// A test object has the member "data"; any other value is
+		// a test value without a label.
+		if raw.Kind() == '{' && json.Unmarshal(raw, &labeled, json.RejectUnknownMembers(true)) == nil && labeled.Data != nil {
+			tests = append(tests, foreignTest{labeled.Data, labeled.Valid})
+		} else {
+			tests = append(tests, foreignTest{data: raw})
+		}
+	}
+	return tests
 }
 
 // ajvGroups reads the JSON tests of Ajv. Ajv runs them as draft 7, with the
@@ -332,43 +346,54 @@ func ajvGroups(tb testing.TB, docs suiteDocuments) []foreignGroup {
 		if !strings.HasPrefix(f.name, "spec/tests/") && !strings.HasPrefix(f.name, "spec/extras/") {
 			continue
 		}
-		var suite []struct {
-			Description string           `json:"description"`
-			Schema      jsontext.Value   `json:"schema"`
-			Schemas     []jsontext.Value `json:"schemas"`
-			Tests       []struct {
-				Description string         `json:"description"`
-				Data        jsontext.Value `json:"data"`
-				Valid       bool           `json:"valid"`
-				Skip        bool           `json:"skip"`
-			} `json:"tests"`
-		}
+		var suite []ajvGroup
 		if err := json.Unmarshal(f.body, &suite); err != nil {
 			tb.Fatal(f.name, err)
 		}
 		for _, g := range suite {
-			var tests []foreignTest
-			for _, test := range g.Tests {
-				if !test.Skip {
-					tests = append(tests, foreignTest{test.Data, &test.Valid})
-				}
-			}
-			schemas := g.Schemas
-			if g.Schema != nil {
-				schemas = []jsontext.Value{g.Schema}
-			}
-			for i, s := range schemas {
-				// A string names a remote document, which the test checks.
-				if s.Kind() == '"' {
-					s = jsontext.Value(`{"$ref":` + string(s) + `}`)
-				}
-				key := "ajv/" + strings.TrimPrefix(f.name, "spec/") + ": " + g.Description
-				if len(schemas) > 1 {
-					key += ": schema " + strconv.Itoa(i)
-				}
-				groups = append(groups, foreignGroup{key: key, options: o, schema: s, tests: tests})
-			}
+			groups = append(groups, g.groups(strings.TrimPrefix(f.name, "spec/"), o)...)
 		}
+	}
+	return groups
+}
+
+// ajvGroup is one test group of Ajv. It has one schema or a list of schemas.
+type ajvGroup struct {
+	Description string           `json:"description"`
+	Schema      jsontext.Value   `json:"schema"`
+	Schemas     []jsontext.Value `json:"schemas"`
+	Tests       []struct {
+		Description string         `json:"description"`
+		Data        jsontext.Value `json:"data"`
+		Valid       bool           `json:"valid"`
+		Skip        bool           `json:"skip"`
+	} `json:"tests"`
+}
+
+// groups returns one group with the options o for each schema of g. file is
+// the path of the test file in spec.
+func (g ajvGroup) groups(file string, o jsonschema.CompileOptions) []foreignGroup {
+	var tests []foreignTest
+	for _, test := range g.Tests {
+		if !test.Skip {
+			tests = append(tests, foreignTest{test.Data, &test.Valid})
+		}
+	}
+	schemas := g.Schemas
+	if g.Schema != nil {
+		schemas = []jsontext.Value{g.Schema}
+	}
+	var groups []foreignGroup
+	for i, s := range schemas {
+		// A string names a remote document, which the test checks.
+		if s.Kind() == '"' {
+			s = jsontext.Value(`{"$ref":` + string(s) + `}`)
+		}
+		key := "ajv/" + file + ": " + g.Description
+		if len(schemas) > 1 {
+			key += ": schema " + strconv.Itoa(i)
+		}
+		groups = append(groups, foreignGroup{key: key, options: o, schema: s, tests: tests})
 	}
 	return groups
 }

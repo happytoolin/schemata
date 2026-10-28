@@ -90,23 +90,30 @@ func TestJSONTestSuite(t *testing.T) {
 		default:
 			want = name[0] == 'y'
 		}
-		for i, s := range schemas {
-			issues := s.ValidateAll(file.body)
-			valid := len(issues) == 0
-			if s.IsValid(file.body) != valid || (s.Validate(file.body) == nil) != valid {
-				t.Errorf("%s, schema %d: the modes disagree: %v", name, i, issues)
-			}
-			switch {
-			case !want && !slices.EqualFunc(issues, []string{"json"}, func(issue velo.Issue, rule string) bool { return issue.Rule == rule }):
-				t.Errorf("%s, schema %d: want one json issue, got %v", name, i, issues)
-			case want && i < 2 && !valid:
-				t.Errorf("%s, schema %d: want valid, got %v", name, i, issues)
-			}
-		}
+		checkJSONTestSuiteCase(t, schemas, name, file.body, want)
 	}
 	for name := range jsonTestSuiteAccepts {
 		if !seen[name] {
 			t.Errorf("%s: no such case", name)
+		}
+	}
+}
+
+// checkJSONTestSuiteCase checks the result of each schema of TestJSONTestSuite
+// for one case. want is true when the case must be accepted.
+func checkJSONTestSuiteCase(t *testing.T, schemas []*jsonschema.Schema, name string, body []byte, want bool) {
+	t.Helper()
+	for i, s := range schemas {
+		issues := s.ValidateAll(body)
+		valid := len(issues) == 0
+		if s.IsValid(body) != valid || (s.Validate(body) == nil) != valid {
+			t.Errorf("%s, schema %d: the modes disagree: %v", name, i, issues)
+		}
+		switch {
+		case !want && !slices.EqualFunc(issues, []string{"json"}, func(issue velo.Issue, rule string) bool { return issue.Rule == rule }):
+			t.Errorf("%s, schema %d: want one json issue, got %v", name, i, issues)
+		case want && i < 2 && !valid:
+			t.Errorf("%s, schema %d: want valid, got %v", name, i, issues)
 		}
 	}
 }
