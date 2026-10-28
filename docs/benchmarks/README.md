@@ -6,9 +6,10 @@ Velo's benchmarks separate validation of decoded values from complete decode-and
 
 The [speed comparison](speed.md) of 28 October 2026 measures complete requests: strict JSON decoding and validation. The libraries return the same results for each request.
 
-- **JSON Schema:** to accept or reject a request, the five other libraries took 8.0× to 17.1× the time of Velo, as medians of 15 cases. To collect all issues, three other libraries took 6.2× to 14.6× the time of Velo.
-- **Struct validation:** go-playground/validator v10.30.5 took 2.4× the time of Velo with `encoding/json/v2`, which `DecodeJSON` now uses. It took 5.0× the time of the removed `DecodeJSON` scanner. `Batch` had the smallest difference, 2.8×.
-- **Struct rules:** for the median of 176 rules of the [upstream matrix](upstream-matrix.md#rule-matrix), go-playground/validator took 8.6× the time of Velo.
+- **JSON Schema:** to accept or reject a request, the five other libraries took 7.55× to 16.68× the time of Velo, as medians of 18 cases. To collect all issues, three other libraries took 6.27× to 14.70× the time of Velo, as medians of 15 cases.
+- **Struct validation:** go-playground/validator v10.30.5 took 1.94× the time of Velo. Both libraries decode with `encoding/json/v2`. The text fields had the smallest difference, 1.27×.
+- **Struct rules:** for the median of 171 rules of the [upstream matrix](upstream-matrix.md#rule-matrix), go-playground/validator took 1.93× the time of Velo.
+- **Cost of the quality changes:** Velo now uses standard and upstream code in place of its own decoder and rule code. A struct request takes a median of 2.33× the time that it took with the removed decoder. The JSON Schema requests did not change. See the [performance log](performance-log.md#removed-for-quality).
 
 ![JSON Schema: time per request compared with Velo](../images/json-schema-speed.svg)
 
