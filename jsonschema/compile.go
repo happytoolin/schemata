@@ -169,22 +169,11 @@ func (c *schemaCompiler) readID(fields map[string]jsontext.Value, path string, o
 func (c *schemaCompiler) compileKeywords(s *nodeState) error {
 	for _, key := range slices.Sorted(maps.Keys(s.fields)) {
 		k := schemaKeyword{name: key, value: s.fields[key], path: pointerChild(s.path, key)}
-		// The dialect can leave out the vocabulary of a keyword. The keyword
-		// is then unknown, and the specification says to ignore it.
-		vocab, known := c.draft.keywords[key]
-		// In v1, a keyword that starts with "x-" is an annotation, and the
-		// specification reserves each keyword that starts with "$".
-		if !known && c.draft == draftV1 && strings.HasPrefix(key, "x-") {
-			c.detach(k.path, k.value, s.depth)
-			continue
+		applies, err := c.applies(s, k)
+		if err != nil {
+			return err
 		}
-		if !known && (!c.ignore || c.draft == draftV1 && strings.HasPrefix(key, "$")) {
-			return k.invalid("unsupported keyword")
-		}
-		if !known || vocab&c.vocab == 0 || schemaValueKeywords[key] {
-			c.detach(k.path, k.value, s.depth)
-		}
-		if !known || vocab&c.vocab == 0 {
+		if !applies {
 			continue
 		}
 		if !schemaPassive[key] {
@@ -193,6 +182,51 @@ func (c *schemaCompiler) compileKeywords(s *nodeState) error {
 		if err := c.compileKeyword(s, k); err != nil {
 			return err
 		}
+	}
+	return nil
+}
+
+// applies reports whether the keyword k of the schema of s applies, or returns
+// the error for an unsupported keyword.
+func (c *schemaCompiler) applies(s *nodeState, k schemaKeyword) (bool, error) {
+	// The dialect can leave out the vocabulary of a keyword. The keyword is
+	// then unknown, and the specification says to ignore it.
+	vocab, known := c.draft.keywords[k.name]
+	// In v1, a keyword that starts with "x-" is an annotation, and the
+	// specification reserves each keyword that starts with "$".
+	if !known && c.draft == draftV1 && strings.HasPrefix(k.name, "x-") {
+		c.detach(k.path, k.value, s.depth)
+		return false, nil
+	}
+	if !known && (!c.ignore || c.draft == draftV1 && strings.HasPrefix(k.name, "$")) {
+		return false, k.invalid("unsupported keyword")
+	}
+	applies := known && vocab&c.vocab != 0
+	if !applies || schemaValueKeywords[k.name] {
+		c.detach(k.path, k.value, s.depth)
+	}
+	if !applies {
+		return false, c.checkRecursive(k)
+	}
+	return true, nil
+}
+
+// checkRecursive checks an ignored $recursiveAnchor or $recursiveRef as the
+// 2020-12 meta-schema does. No 2020-12 vocabulary defines them, but the
+// meta-schema keeps them from 2019-09 and requires an anchor name and a URI
+// reference. A custom meta-schema checks the document itself.
+func (c *schemaCompiler) checkRecursive(k schemaKeyword) error {
+	if c.dialect != schemaDialect || k.name != "$recursiveAnchor" && k.name != "$recursiveRef" {
+		return nil
+	}
+	text, err := k.text()
+	switch {
+	case err != nil:
+		return err
+	case k.name == "$recursiveAnchor" && !anchorName(text, c.draft.version):
+		return k.invalid("expected a name that starts with a letter or underscore")
+	case k.name == "$recursiveRef" && !uriReference(text):
+		return k.invalid("expected a URI reference")
 	}
 	return nil
 }

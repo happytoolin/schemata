@@ -69,7 +69,7 @@ schema, err := jsonschema.CompileOptions{IgnoreUnknown: true}.Compile(schemaJSON
 
 The specification says that a validator ignores the keywords that it does not know. Velo does not do this by default, because a misspelled keyword then has no effect: `{"maxLenght": 2}` accepts every string. With `IgnoreUnknown`, Velo follows the specification:
 
-- An unknown keyword adds no assertion and no issue. Velo does not check its value, so the value need not be a schema.
+- An unknown keyword adds no assertion and no issue. Velo does not check its value, so the value need not be a schema. The exceptions are `$recursiveAnchor` and `$recursiveRef` in a 2020-12 document. The 2020-12 meta-schema keeps them from 2019-09, and it requires an anchor name and a URI reference. So `{"$recursiveAnchor": true}` causes a compile error, and `{"$recursiveAnchor": "a"}` adds no assertion.
 - An unknown format name, such as `int32`, is an annotation, also with `AssertFormat`. A meta-schema with the format-assertion vocabulary still makes it a compile error, because the specification requires an error there.
 - An unknown `contentEncoding` or `contentMediaType` value, such as `base32` or `text/plain`, is an annotation, also with `AssertContent`.
 - A `$id`, `$anchor`, or `$dynamicAnchor` inside the value of an unknown keyword, `enum`, or `const` defines nothing.
