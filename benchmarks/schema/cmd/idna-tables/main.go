@@ -157,23 +157,32 @@ func (u *ucd) binaryProperties(dir string) error {
 		}
 	}
 	return parse(dir, "DerivedNormalizationProps.txt", func(lo, hi rune, f []string) error {
-		if f[0] == "NFC_QC" {
-			// The file lists only the code points whose value is No or Maybe.
-			for r := lo; r <= hi; r++ {
-				u.nfcQuickCheck[r] = true
-			}
-		}
-		if f[0] == "NFKC_CF" {
-			// The file lists only the code points that NFKC_Casefold changes.
-			for r := lo; r <= hi; r++ {
-				if len(f) > 1 && f[1] == fmt.Sprintf("%04X", r) {
-					return fmt.Errorf("NFKC_CF of %04X is the code point", r)
-				}
-				u.unstable[r] = true
-			}
+		if err := u.normalizationProperty(lo, hi, f); err != nil {
+			return err
 		}
 		return set(lo, hi, f)
 	})
+}
+
+// normalizationProperty reads the NFC_QC or NFKC_CF value of the code points
+// lo to hi from a line of DerivedNormalizationProps.txt.
+func (u *ucd) normalizationProperty(lo, hi rune, f []string) error {
+	switch f[0] {
+	case "NFC_QC":
+		// The file lists only the code points whose value is No or Maybe.
+		for r := lo; r <= hi; r++ {
+			u.nfcQuickCheck[r] = true
+		}
+	case "NFKC_CF":
+		// The file lists only the code points that NFKC_Casefold changes.
+		for r := lo; r <= hi; r++ {
+			if len(f) > 1 && f[1] == fmt.Sprintf("%04X", r) {
+				return fmt.Errorf("NFKC_CF of %04X is the code point", r)
+			}
+			u.unstable[r] = true
+		}
+	}
+	return nil
 }
 
 // propertyValues reads the Hangul syllable type, the script, and the joining
@@ -501,30 +510,20 @@ const (
 	blockCount = %#x
 )
 `, blockShift, blockCount)
-	table(&out, "properties holds ranges of code points with the same properties, in\n"+
+	if err := rangeTable(&out, "properties holds ranges of code points with the same properties, in\n"+
 		"// code point order. Each range has 5 bytes: its first code point (3 bytes)\n"+
-		"// and its value (2 bytes), both big-endian.", "properties", props, 5)
-	if err := blockTable(&out, "properties", props, 5); err != nil {
+		"// and its value (2 bytes), both big-endian.", "properties", props, 5); err != nil {
 		return nil, err
 	}
 
-	var classes []byte
-	prev := -1
-	for r := range rune(maxRune + 1) {
-		// A code point that the mapping replaces never reaches normalization.
-		if c := int(u.combining[r]); u.kept(r) && c != prev {
-			classes = append(classes, byte(r>>16), byte(r>>8), byte(r), byte(c))
-			prev = c
-		}
+	classes, err := u.combiningClassTable()
+	if err != nil {
+		return nil, err
 	}
-	if classes[0] != 0 || classes[1] != 0 || classes[2] != 0 {
-		return nil, errors.New("U+0000 is not kept")
-	}
-	table(&out, "combiningClasses holds ranges of code points with the same canonical\n"+
+	if err := rangeTable(&out, "combiningClasses holds ranges of code points with the same canonical\n"+
 		"// combining class. Each range has 4 bytes: its first code point (3 bytes,\n"+
 		"// big-endian) and the class. The ranges are exact for each code point\n"+
-		"// that the UTS 46 mapping keeps.", "combiningClasses", classes, 4)
-	if err := blockTable(&out, "combiningClasses", classes, 4); err != nil {
+		"// that the UTS 46 mapping keeps.", "combiningClasses", classes, 4); err != nil {
 		return nil, err
 	}
 
@@ -532,12 +531,11 @@ const (
 	if err != nil {
 		return nil, err
 	}
-	table(&out, "compositions holds the canonical decomposition of each composite\n"+
+	if err := rangeTable(&out, "compositions holds the canonical decomposition of each composite\n"+
 		"// that the UTS 46 mapping keeps, in composite order. Each entry has 9\n"+
 		"// bytes: the composite, the first, and the second code point, 3 bytes\n"+
 		"// each, big-endian. Each such decomposition has two code points, and each\n"+
-		"// composite is a primary composite.", "compositions", compositions, 9)
-	if err := blockTable(&out, "compositions", compositions, 9); err != nil {
+		"// composite is a primary composite.", "compositions", compositions, 9); err != nil {
 		return nil, err
 	}
 	table(&out, "compositionOrder holds the index of each compositions entry (2\n"+
@@ -552,12 +550,11 @@ const (
 	enum(&out, "Kinds of an mappings value, in its top 3 bits. For Delta and Delta2,\n"+
 		"// the low 21 bits hold a signed delta. For Sequence, they hold the offset\n"+
 		"// (15 bits) and length (6 bits) of the UTF-8 target in mappingTargets.", "map", mappingKinds)
-	table(&out, "mappings holds ranges of code points with the same nontransitional\n"+
+	if err := rangeTable(&out, "mappings holds ranges of code points with the same nontransitional\n"+
 		"// UTS 46 mapping, in code point order. Each range has 6 bytes: its first\n"+
 		"// code point and its value, 3 bytes each, big-endian. A Delta2 range maps\n"+
 		"// only the code points at an even distance from its start, and keeps the\n"+
-		"// others.", "mappings", mappings, 6)
-	if err := blockTable(&out, "mappings", mappings, 6); err != nil {
+		"// others.", "mappings", mappings, 6); err != nil {
 		return nil, err
 	}
 	table(&out, "mappingTargets holds the UTF-8 targets of the Sequence mappings.", "mappingTargets", targets, 16)
@@ -623,6 +620,25 @@ func (u *ucd) value(r rune, p property) (int, error) {
 		v |= 1 << 14
 	}
 	return v, nil
+}
+
+// combiningClassTable returns the ranges of code points with the same
+// canonical combining class, for the code points that the UTS 46 mapping
+// keeps.
+func (u *ucd) combiningClassTable() ([]byte, error) {
+	var classes []byte
+	prev := -1
+	for r := range rune(maxRune + 1) {
+		// A code point that the mapping replaces never reaches normalization.
+		if c := int(u.combining[r]); u.kept(r) && c != prev {
+			classes = append(classes, byte(r>>16), byte(r>>8), byte(r), byte(c))
+			prev = c
+		}
+	}
+	if classes[0] != 0 || classes[1] != 0 || classes[2] != 0 {
+		return nil, errors.New("U+0000 is not kept")
+	}
+	return classes, nil
 }
 
 // compositions returns the composition table, its pair order, and the most
@@ -855,6 +871,14 @@ const (
 
 // blockTable writes the block index of the range table name, whose entries
 // have size bytes and start with a 3-byte code point.
+// rangeTable writes a table of ranges with table, and its block index.
+func rangeTable(out *bytes.Buffer, doc, name string, data []byte, size int) error {
+	table(out, doc, name, data, size)
+	return blockTable(out, name, data, size)
+}
+
+// blockTable writes the block index of a table of ranges with entries of size
+// bytes. Each entry starts with its first code point.
 func blockTable(out *bytes.Buffer, name string, data []byte, size int) error {
 	n := len(data) / size
 	if n > 1<<16 {
