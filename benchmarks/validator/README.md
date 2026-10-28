@@ -18,8 +18,6 @@ python3 scripts/bench-summary.py /tmp/velo-validator-bench.txt
 
 Both libraries use the same tagged [models](../../examples/rules/models.go) and [JSON corpus](../../testdata/validator-requests.json). Tests require identical complete issue lists. The benchmark compares warmed validators, reused issue buffers, and strict decoding for full requests. Raw go-playground errors are measured separately from conversion to Velo-shaped issues.
 
-`TestDecodeJSONTestSuite` compares generated `DecodeJSON` with `encoding/json/v2` for each parsing case of JSONTestSuite, as a whole body and as a member value of each type. The cases are in `../schema/testdata/jsontestsuite`.
-
 See the [speed comparison](../../docs/benchmarks/speed.md) for results and limits. Root `go test ./...` does not enter this nested module; run its checks explicitly.
 
 `TestExternalInputs` compares each shared rule with go-playground/validator for about 20,000 string literals from the tests of eleven libraries: validator.js, Joi, Zod, Apache Commons Validator, Hibernate Validator, the Go standard library, govalidator, Python validators, Pydantic, python-email-validator, and the Rust validator crate. `cmd/external-inputs` writes them. See [testdata/external](testdata/external/README.md).

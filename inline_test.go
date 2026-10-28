@@ -24,9 +24,8 @@ func TestIntendedInlining(t *testing.T) {
 			"velo.copyMapEntries[go.shape.string,go.shape.string]",
 			"velo.sortMapEntries[go.shape.string,go.shape.string]",
 		},
-		"./internal/codetable":    {"(*Set).Has", "(*Set).index"},
-		"./internal/gen/fastjson": {"veloJSONDigits"},
-		"./internal/idna":         {"blockEntry", "codePoint", "quickNFC"},
+		"./internal/codetable": {"(*Set).Has", "(*Set).index"},
+		"./internal/idna":      {"blockEntry", "codePoint", "quickNFC"},
 	}
 	args := append([]string{"build", "-gcflags=-m"}, slices.Sorted(maps.Keys(want))...)
 	out, err := exec.Command("go", args...).CombinedOutput()

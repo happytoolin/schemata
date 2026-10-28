@@ -30,8 +30,7 @@ The generator has these parts:
 | `internal/gen/method.go` | Emit `validateFn` method calls and `func` rule calls. A call to a generated method is rejected. |
 | `internal/gen/structlevel.go` | Emit the calls to `StructIssues` methods. |
 | `internal/gen/valuer.go` | Read `//velo:valuer` directives and emit the `Value` calls. |
-| `internal/gen/fastjson.go` | Emit strict decoding and the small-model decoder. |
-| `internal/gen/fastjson/scanner.go` | The JSON scanner that the small-model decoder uses. The generator embeds this file and copies its code into each package that needs it. |
+| `internal/gen/decode.go` | Emit `DecodeJSON`, which calls `encoding/json/v2`. |
 
 Rule tables share comparison operators and string predicate metadata. The same string metadata selects the ASCII length shortcut in `IsValid`. Presence checks share the typed conditional presence code. `walk.go` owns traversal. Rule expression code does not open loops or choose a result mode.
 

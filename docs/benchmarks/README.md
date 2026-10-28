@@ -7,7 +7,7 @@ Velo's benchmarks separate validation of decoded values from complete decode-and
 The [speed comparison](speed.md) of 28 October 2026 measures complete requests: strict JSON decoding and validation. The libraries return the same results for each request.
 
 - **JSON Schema:** to accept or reject a request, the five other libraries took 8.0× to 17.1× the time of Velo, as medians of 15 cases. To collect all issues, three other libraries took 6.2× to 14.6× the time of Velo.
-- **Struct validation:** go-playground/validator v10.30.5 took 5.0× the time of Velo with generated `DecodeJSON`, and 2.4× the time of Velo with `encoding/json/v2`. `Batch` had the smallest difference, 2.8×.
+- **Struct validation:** go-playground/validator v10.30.5 took 2.4× the time of Velo with `encoding/json/v2`, which `DecodeJSON` now uses. It took 5.0× the time of the removed `DecodeJSON` scanner. `Batch` had the smallest difference, 2.8×.
 - **Struct rules:** for the median of 176 rules of the [upstream matrix](upstream-matrix.md#rule-matrix), go-playground/validator took 8.6× the time of Velo.
 
 ![JSON Schema: time per request compared with Velo](../images/json-schema-speed.svg)
@@ -24,7 +24,6 @@ The reports keep the method names of their run. Before 27 October 2026, `Check` 
 |---|---|
 | [Speed comparison](speed.md) | Velo, five other JSON Schema libraries, and go-playground/validator on 28 October 2026, with charts. |
 | [Request comparison](requests.md) | Native and schema request measurements from 26 September 2026. |
-| [Generated JSON decoding](generated-decode.md) | Complete native request speed, allocation cost, and strict decode checks. |
 | [Upstream rule matrix](upstream-matrix.md) | Pinned go-playground input cases, core checks, support gaps, and per-rule speed and allocations. |
 | [JSON Schema compliance](json-schema-compliance.md) | The official JSON Schema Test Suite results of Velo and five other Go libraries. |
 | [Consumer and schema comparison](consumer-validation.md) | Request fixtures, go-playground, Tekuri v6.0.3, and GoJSONSchema v1.2.0. |

@@ -18,7 +18,6 @@ import (
 type field struct {
 	name, jsonName, tag string
 	typ                 ast.Expr
-	fastJSON            bool
 	// embedded marks a Go embedded field. inline also marks that JSON
 	// promotes its members, because the field has no JSON name. unexported
 	// marks a tagged unexported field, which JSON does not decode.
@@ -73,20 +72,18 @@ func (r rule) issueRule() string {
 }
 
 type generator struct {
-	out          bytes.Buffer
-	models       map[string]model
-	named        map[string]namedType
-	conversions  map[*ast.Ident]string
-	namedScalars map[*ast.Ident]bool
-	typeNames    map[ast.Expr]string
-	methods      map[string]method
-	funcs        map[string]method
-	selected     map[string]bool
-	resolving    []string
-	mode         mode
-	serial       int
-	// fastJSON reports whether a model uses the fast JSON scanner.
-	fastJSON      bool
+	out           bytes.Buffer
+	models        map[string]model
+	named         map[string]namedType
+	conversions   map[*ast.Ident]string
+	namedScalars  map[*ast.Ident]bool
+	typeNames     map[ast.Expr]string
+	methods       map[string]method
+	funcs         map[string]method
+	selected      map[string]bool
+	resolving     []string
+	mode          mode
+	serial        int
 	durationJSON  bool
 	loader        SourceLoader
 	packages      map[string]*sourcePackage
@@ -189,7 +186,7 @@ func (g *generator) emitModel(name string, declared map[string]method) error {
 	if _, ok := declared[name+".DecodeJSON"]; ok {
 		return fmt.Errorf("%s.DecodeJSON already exists", name)
 	}
-	g.emitDecodeJSON(name, g.models[name])
+	g.emitDecodeJSON(name)
 	return nil
 }
 
@@ -245,9 +242,6 @@ func (g *generator) returnPassed() {
 // file returns the formatted source file of the emitted declarations.
 func (g *generator) file(packageName, runtime string) ([]byte, error) {
 	decls := tidyLoops(g.out.Bytes())
-	if g.fastJSON {
-		decls = append(decls, fastJSONSource...)
-	}
 	var out bytes.Buffer
 	fmt.Fprintf(&out, "%s\npackage %s\n\nimport (\n", Header, packageName)
 	used := usedPackages(decls)
