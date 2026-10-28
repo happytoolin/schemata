@@ -41,7 +41,7 @@ func (r *jsonResult) stopAtLimit() {
 		return
 	}
 	u.located = true
-	if r.limit == 0 || len(r.issues)-r.start < r.limit {
+	if r.limit == 0 || len(r.issues) < r.limit {
 		r.issues = append(r.issues, velo.Issue{Path: r.at(""), Rule: "patternLimit"})
 	}
 }

@@ -14,7 +14,6 @@ type jsonResult struct {
 	prefix  string            // Instance path of the value that decoder reads.
 	decoder *jsontext.Decoder // Nil when issue paths are relative to prefix.
 	issues  []velo.Issue
-	start   int
 	limit   int
 	check   bool
 	failed  bool
@@ -24,7 +23,7 @@ type jsonResult struct {
 }
 
 func (r *jsonResult) full() bool {
-	return r.check && r.failed || r.limit > 0 && len(r.issues)-r.start >= r.limit || r.unfinished != nil
+	return r.check && r.failed || r.limit > 0 && len(r.issues) >= r.limit || r.unfinished != nil
 }
 
 func (r *jsonResult) add(path, rule string) {

@@ -152,6 +152,9 @@ func TestSchemaContentIssues(t *testing.T) {
 		{`{"prefixItems":[true],"unevaluatedItems":{"contentEncoding":"base64"}}`, `["!","!"]`, []c{{"/1", "", "contentEncoding"}}},
 		// then without if never applies.
 		{`{"then":{"contentEncoding":"base64"}}`, `"!"`, nil},
+		// The schema that if selects carries the content keywords.
+		{`{"if":{"type":"string"},"then":{"contentMediaType":"application/json"}}`, `"{"`, []c{{"", "", "contentMediaType"}}},
+		{`{"if":{"type":"integer"},"else":{"contentMediaType":"application/json"}}`, `"{"`, []c{{"", "", "contentMediaType"}}},
 		// propertyNames applies to names, which have no instance location.
 		{`{"propertyNames":{"contentMediaType":"application/json"}}`, `{"{":1}`, nil},
 		// A body that fails the schema has no content issues.

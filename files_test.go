@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"testing"
 )
 
@@ -34,7 +35,15 @@ func TestFileRules(t *testing.T) {
 			t.Errorf("%q: file=%t dir=%t filepath=%t dirpath=%t", test.s, File(test.s), Dir(test.s), FilePath(test.s), DirPath(test.s))
 		}
 	}
-	if UnixSocketExists("") || UnixSocketExists(file) || UnixSocketExists(dir) || UnixSocketExists(missing) {
+}
+
+func TestUnixSocketExists(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "a.go")
+	if err := os.WriteFile(file, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if UnixSocketExists("") || UnixSocketExists(file) || UnixSocketExists(dir) || UnixSocketExists(filepath.Join(dir, "missing")) {
 		t.Error("UnixSocketExists accepted a value that is not a socket")
 	}
 	if runtime.GOOS == "windows" {
@@ -55,7 +64,32 @@ func TestFileRules(t *testing.T) {
 	if !UnixSocketExists(socket) || !File(socket) || Dir(socket) {
 		t.Errorf("socket: uds=%t file=%t dir=%t", UnixSocketExists(socket), File(socket), Dir(socket))
 	}
-	if runtime.GOOS == "linux" && UnixSocketExists("@velo-missing-abstract-socket") {
+	// A path socket needs its file, as os.Stat checks it. On Linux,
+	// /proc/net/unix still lists the path after the file is removed.
+	if err := os.Remove(socket); err != nil {
+		t.Fatal(err)
+	}
+	if UnixSocketExists(socket) {
+		t.Error("UnixSocketExists accepted a removed socket file")
+	}
+}
+
+// TestAbstractUnixSocket checks a Linux abstract socket. Its name starts with
+// "@", and it has no file.
+func TestAbstractUnixSocket(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("abstract sockets exist only on Linux")
+	}
+	if UnixSocketExists("@velo-missing-abstract-socket") {
 		t.Error("UnixSocketExists accepted a missing abstract socket")
+	}
+	name := "@velo-test-" + strconv.Itoa(os.Getpid())
+	listener, err := net.Listen("unix", name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	if !UnixSocketExists(name) || UnixSocketExists(name+"x") {
+		t.Errorf("abstract socket: uds=%t", UnixSocketExists(name))
 	}
 }
