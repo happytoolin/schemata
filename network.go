@@ -90,6 +90,8 @@ func DNSRFC1035Label(s string) bool {
 // accepts: mongodb:// or mongodb+srv://, optional user:password@, one or more
 // comma-separated lowercase hosts with optional ports, an optional /database,
 // and an optional ?key=value&... query.
+//
+//nolint:gocognit,gocyclo // Helper calls for the credentials, hosts, and query made this check up to 7% slower in paired benchmarks.
 func MongoDBConnectionString(s string) bool {
 	rest, ok := strings.CutPrefix(s, "mongodb://")
 	if !ok {
@@ -292,11 +294,7 @@ const bech32Alphabet = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
 // constant for every version and does not check the padding bits.
 func BitcoinBech32Address(s string) bool {
 	upper := strings.HasPrefix(s, "BC1")
-	if len(s) < 10 || len(s) > 79 || !upper && !strings.HasPrefix(s, "bc1") {
-		return false
-	}
-	switch len(s) % 8 {
-	case 0, 3, 5:
+	if !upper && !strings.HasPrefix(s, "bc1") || !bech32Length(s) {
 		return false
 	}
 	p := 1
@@ -317,13 +315,25 @@ func BitcoinBech32Address(s string) bool {
 		}
 		p = bech32Step(p, v)
 	}
-	if s[3] == 'q' || s[3] == 'Q' { // Version 0.
-		if len(s) != 42 && len(s) != 62 {
-			return false
-		}
+	return p == 1
+}
+
+// bech32Length reports whether the bc1 address s has a length that
+// BitcoinBech32Address accepts: 10 to 79 characters, with a witness program
+// of 2 to 40 bytes, and 42 or 62 characters for version 0.
+func bech32Length(s string) bool {
+	if len(s) < 10 || len(s) > 79 {
+		return false
+	}
+	switch len(s) % 8 {
+	case 0, 3, 5:
+		return false
+	}
+	if (s[3] == 'q' || s[3] == 'Q') && len(s) != 42 && len(s) != 62 { // Version 0.
+		return false
 	}
 	program := (len(s) - 10) * 5 / 8
-	return p == 1 && program >= 2 && program <= 40
+	return program >= 2 && program <= 40
 }
 
 func bech32Step(p, v int) int {

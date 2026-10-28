@@ -45,107 +45,139 @@ func File(path string) string {
 // mimetype detects a type that is not an image.
 func Detect(data []byte) string {
 	b := data[:min(len(data), imageHead)]
-	// Each case is one format or a run of formats that are not images, in
-	// mimetype's order.
+	// mimetype stops at the first format that matches, even when that format
+	// is not an image. Each step tests a run of formats in mimetype's order
+	// and reports whether one matched. In each step, a case is one format or
+	// a run of formats that are not images.
+	if mime, ok := detectWebImages(b); ok {
+		return mime
+	}
+	if mime, ok := detectBitmaps(b); ok {
+		return mime
+	}
+	if mime, ok := detectApplicationImages(b); ok {
+		return mime
+	}
+	return textImage(b)
+}
+
+// detectWebImages tests the formats from XPM to WebP. ok is false when none
+// of them matches.
+func detectWebImages(b []byte) (mime string, ok bool) {
 	switch {
 	case hasPrefix(b, "/* XPM */"):
-		return "image/x-xpixmap"
+		return "image/x-xpixmap", true
 	case hasPrefix(b, "7z\xbc\xaf\x27\x1c"), zipHeader(b), hasPrefix(b, "%PDF-"), hasPrefix(b, "\n%PDF-"),
 		hasPrefix(b, "\xef\xbb\xbf%PDF-"), hasPrefix(b, "%FDF"), hasPrefix(b, "\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"),
 		hasPrefix(b, "%!PS-Adobe-"):
-		return ""
+		return "", true
 	case hasPrefix(b, "8BPS"):
-		return "image/vnd.adobe.photoshop"
+		return "image/vnd.adobe.photoshop", true
 	case pkcs7(b), hasPrefix(b, "OggS\x00"):
-		return ""
+		return "", true
 	case hasPrefix(b, "\x89PNG\r\n\x1a\n"):
 		if animatedPNG(b[8:]) {
-			return "image/apng"
+			return "image/apng", true
 		}
-		return "image/png"
+		return "image/png", true
 	case hasPrefix(b, "\xff\xd8\xff"):
-		return "image/jpeg"
+		return "image/jpeg", true
 	case hasPrefix(b, "\xff\x0a"), hasPrefix(b, "\x00\x00\x00\x0cJXL \r\n\x87\n"):
-		return "image/jxl"
+		return "image/jxl", true
 	case jpeg2000(b, "jp2 "):
-		return "image/jp2"
+		return "image/jp2", true
 	case jpeg2000(b, "jpx "):
-		return "image/jpx"
+		return "image/jpx", true
 	case jpeg2000(b, "jpm "):
-		return "image/jpm"
+		return "image/jpm", true
 	case hasPrefix(b, "\x00\x00\x00\x0cJXS \r\n\x87\n"):
-		return "image/jxs"
+		return "image/jxs", true
 	case hasPrefix(b, "GIF87a"), hasPrefix(b, "GIF89a"):
-		return "image/gif"
+		return "image/gif", true
 	case riff(b, "WEBP"):
-		return "image/webp"
+		return "image/webp", true
+	}
+	return "", false
+}
+
+// detectBitmaps tests the formats from Windows executables to SQLite, which
+// include TIFF, BMP, ICO, HEIF, DjVu, and BPG. ok is false when none of them
+// matches.
+func detectBitmaps(b []byte) (mime string, ok bool) {
+	switch {
 	case hasPrefix(b, "MZ"), hasPrefix(b, "\x7fELF"), hasPrefix(b, "!<arch>"), tarHeader(b), hasPrefix(b, "xar!"),
 		hasPrefix(b, "BZh"), hasPrefix(b, "SIMPLE  =                    T"):
-		return ""
+		return "", true
 	case hasPrefix(b, "II*\x00"), hasPrefix(b, "MM\x00*"):
-		return "image/tiff"
+		return "image/tiff", true
 	case bitmap(b):
-		return "image/bmp"
+		return "image/bmp", true
 	case lotus123(b):
-		return ""
+		return "", true
 	case hasPrefix(b, "\x00\x00\x01\x00"), hasPrefix(b, "\x00\x00\x02\x00"):
-		return "image/x-icon"
+		return "image/x-icon", true
 	case hasPrefix(b, "fLaC\x00\x00\x00\x22"), hasPrefix(b, "MThd"),
 		hasPrefix(b, "MAC \x96\x0f\x00\x00\x34\x00\x00\x00\x18\x00\x00\x00\x90\xe3"), hasPrefix(b, "MPCK"),
-		hasPrefix(b, "#!AMR"), riff(b, "WAVE"), len(b) > 12 && hasPrefix(b, "FORM") && string(b[8:12]) == "AIFF",
-		hasPrefix(b, ".snd"), len(b) > 3 && hasPrefix(b, "\x00\x00\x01") && b[3]&0xf0 == 0xb0, quickTime(b):
-		return ""
-	case len(b) >= 12 && b[0] == 0 && string(b[4:8]) == "ftyp":
-		return isoImage(b[8:12])
-	case matroska(b), len(b) > 16 && hasPrefix(b, "RIFF") && string(b[8:16]) == "AVI LIST", hasPrefix(b, "FLV\x01"),
+		hasPrefix(b, "#!AMR"), riff(b, "WAVE"), aiff(b), hasPrefix(b, ".snd"), mpegVideo(b), quickTime(b):
+		return "", true
+	case isoBaseMedia(b):
+		return isoImage(b[8:12]), true
+	case matroska(b), avi(b), hasPrefix(b, "FLV\x01"),
 		hasPrefix(b, "\x30\x26\xb2\x75\x8e\x66\xcf\x11\xa6\xd9\x00\xaa\x00\x62\xce\x6c"),
-		len(b) > 1 && b[0] == 0xff && (b[1] == 0xf1 || b[1] == 0xf9), hasPrefix(b, "Creative Voice File"),
+		aac(b), hasPrefix(b, "Creative Voice File"),
 		hasPrefix(b, "#EXTM3U\n"), hasPrefix(b, "#EXTM3U\r\n"), hasPrefix(b, ".RMF"), hasPrefix(b, "\x1f\x8b"),
-		len(b) >= 8 && binary.BigEndian.Uint32(b) == 0xcafebabe && b[7] > 30,
-		hasPrefix(b, "CWS"), hasPrefix(b, "FWS"), hasPrefix(b, "ZWS"), chromeExtension(b), trueType(b),
-		hasPrefix(b, "wOFF"), hasPrefix(b, "wOF2"), len(b) > 48 && hasPrefix(b, "OTTO\x00") && bytes.Contains(b[12:48], []byte("CFF ")),
+		javaClass(b), hasPrefix(b, "CWS"), hasPrefix(b, "FWS"), hasPrefix(b, "ZWS"), chromeExtension(b), trueType(b),
+		hasPrefix(b, "wOFF"), hasPrefix(b, "wOF2"), openType(b),
 		fontCollection(b), embeddedOpenType(b), hasPrefix(b, "\x00asm"), hasPrefix(b, "\x00\x00\x27\x0a"), dBase(b),
-		len(b) > 131 && string(b[128:132]) == "DICM", hasPrefix(b, "Rar!\x1a\x07\x00"), hasPrefix(b, "Rar!\x1a\x07\x01\x00"):
-		return ""
+		offsetIs(b, 128, "DICM"), hasPrefix(b, "Rar!\x1a\x07\x00"), hasPrefix(b, "Rar!\x1a\x07\x01\x00"):
+		return "", true
 	case djvu(b):
-		return "image/vnd.djvu"
+		return "image/vnd.djvu", true
 	case offsetIs(b, 60, "BOOKMOBI"), hasPrefix(b, "ITOLITLS"):
-		return ""
+		return "", true
 	case hasPrefix(b, "BPG\xfb"):
-		return "image/bpg"
+		return "image/bpg", true
 	case hasPrefix(b, "\xd9\xd9\xf7"), hasPrefix(b, "SQLite format 3\x00"):
-		return ""
+		return "", true
+	}
+	return "", false
+}
+
+// detectApplicationImages tests the formats from AutoCAD drawings to DXF,
+// which include the image formats of AutoCAD, Apple icons, Radiance, GIMP,
+// and JPEG XR. ok is false when none of them matches.
+func detectApplicationImages(b []byte) (mime string, ok bool) {
+	switch {
 	case autoCAD(b):
-		return "image/vnd.dwg"
+		return "image/vnd.dwg", true
 	case hasPrefix(b, "NES\x1a"), hasPrefix(b, "L\x00\x00\x00\x01\x14\x02\x00"), machO(b), riff(b, "QLCM"):
-		return ""
+		return "", true
 	case hasPrefix(b, "icns"):
-		return "image/x-icns"
+		return "image/x-icns", true
 	case hasPrefix(b, "#?RADIANCE\n"):
-		return "image/vnd.radiance"
+		return "image/vnd.radiance", true
 	case marc(b), offsetIs(b, 4, "Standard Jet DB"), offsetIs(b, 4, "Standard ACE DB"), zstandard(b),
 		hasPrefix(b, "MSCF\x00\x00\x00\x00"), hasPrefix(b, "\xed\xab\xee\xdb"), hasPrefix(b, "drpm"),
 		hasPrefix(b, "\xfd7zXZ\x00"), hasPrefix(b, "LZIP"), hasPrefix(b, "d8:announce"), cpio(b), timeZoneInfo(b):
-		return ""
+		return "", true
 	case hasPrefix(b, "gimp xcf"):
-		return "image/x-xcf"
+		return "image/x-xcf", true
 	case offsetIs(b, 20, "GPAT"):
-		return "image/x-gimp-pat"
+		return "image/x-gimp-pat", true
 	case offsetIs(b, 20, "GIMP"):
-		return "image/x-gimp-gbr"
-	case hasPrefix(b, "glTF\x02\x00\x00\x00"), hasPrefix(b, "glTF\x01\x00\x00\x00"),
-		len(b) > 7 && hasPrefix(b, "ISc(") && b[6] == 0 && (b[7] == 1 || b[7] == 2 || b[7] == 4):
-		return ""
+		return "image/x-gimp-gbr", true
+	case hasPrefix(b, "glTF\x02\x00\x00\x00"), hasPrefix(b, "glTF\x01\x00\x00\x00"), installShield(b):
+		return "", true
 	case hasPrefix(b, "II\xbc\x01"):
-		return "image/jxr"
+		return "image/jxr", true
 	case hasPrefix(b, "PAR1"), hasPrefix(b, "\xe4\x52\x5c\x7b\x8c\xd8\xa7\x4d\xae\xb1\x53\x78\xd0\x29\x96\xd3"),
-		hasPrefix(b, "ITSF\x03\x00\x00\x00\x60\x00\x00\x00"), len(b) >= 10 && hasPrefix(b, "\xffWPC") && b[8] == 1 && b[9] == 10:
-		return ""
+		hasPrefix(b, "ITSF\x03\x00\x00\x00\x60\x00\x00\x00"), wordPerfect(b):
+		return "", true
 	case hasPrefix(b, "  0\nSECTION\n"), hasPrefix(b, "  0\r\nSECTION\r\n"), hasPrefix(b, "0\nSECTION\n"),
 		hasPrefix(b, "0\r\nSECTION\r\n"):
-		return "image/vnd.dxf"
+		return "image/vnd.dxf", true
 	}
-	return textImage(b)
+	return "", false
 }
 
 // textImage names the image types that mimetype finds in text: SVG and the
@@ -183,6 +215,51 @@ func offsetIs(b []byte, offset int, prefix string) bool {
 
 func riff(b []byte, form string) bool {
 	return len(b) > 12 && hasPrefix(b, "RIFF") && string(b[8:12]) == form
+}
+
+func aiff(b []byte) bool {
+	return len(b) > 12 && hasPrefix(b, "FORM") && string(b[8:12]) == "AIFF"
+}
+
+func avi(b []byte) bool {
+	return len(b) > 16 && hasPrefix(b, "RIFF") && string(b[8:16]) == "AVI LIST"
+}
+
+// mpegVideo matches an MPEG start code from 0xB0 to 0xBF.
+func mpegVideo(b []byte) bool {
+	return len(b) > 3 && hasPrefix(b, "\x00\x00\x01") && b[3]&0xf0 == 0xb0
+}
+
+// aac matches an ADTS header of MPEG-4 or MPEG-2 AAC audio.
+func aac(b []byte) bool {
+	return len(b) > 1 && b[0] == 0xff && (b[1] == 0xf1 || b[1] == 0xf9)
+}
+
+// isoBaseMedia matches the file type box of an ISO base media file, such as
+// MP4 or HEIF. Its brand is in b[8:12].
+func isoBaseMedia(b []byte) bool {
+	return len(b) >= 12 && b[0] == 0 && string(b[4:8]) == "ftyp"
+}
+
+// javaClass matches a Java class file. A Mach-O fat binary has the same
+// magic number and fewer architectures than the major version of a class.
+func javaClass(b []byte) bool {
+	return len(b) >= 8 && binary.BigEndian.Uint32(b) == 0xcafebabe && b[7] > 30
+}
+
+// openType matches an OpenType font with a CFF table.
+func openType(b []byte) bool {
+	return len(b) > 48 && hasPrefix(b, "OTTO\x00") && bytes.Contains(b[12:48], []byte("CFF "))
+}
+
+// installShield matches an InstallShield cabinet of a known version.
+func installShield(b []byte) bool {
+	return len(b) > 7 && hasPrefix(b, "ISc(") && b[6] == 0 && (b[7] == 1 || b[7] == 2 || b[7] == 4)
+}
+
+// wordPerfect matches a WordPerfect document.
+func wordPerfect(b []byte) bool {
+	return len(b) >= 10 && hasPrefix(b, "\xffWPC") && b[8] == 1 && b[9] == 10
 }
 
 // zipHeader matches a local file, empty archive, or spanned archive header.

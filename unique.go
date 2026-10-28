@@ -32,11 +32,7 @@ func UniquePointers[T comparable](values []*T) bool {
 	if len(values) <= 32 {
 		for i, x := range values {
 			for _, y := range values[:i] {
-				if x == nil || y == nil {
-					if x == y {
-						return false
-					}
-				} else if *x == *y {
+				if samePointee(x, y) {
 					return false
 				}
 			}
@@ -59,6 +55,15 @@ func UniquePointers[T comparable](values []*T) bool {
 		seen[*x] = struct{}{}
 	}
 	return true
+}
+
+// samePointee reports whether x and y are both nil, or both point to equal
+// values.
+func samePointee[T comparable](x, y *T) bool {
+	if x == nil || y == nil {
+		return x == y
+	}
+	return *x == *y
 }
 
 // UniqueBy reports whether the keys of n values are distinct. key returns

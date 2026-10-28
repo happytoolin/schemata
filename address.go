@@ -37,7 +37,7 @@ func mailDotAtom(s string) bool {
 	previousDot := false
 	for i := 0; i < len(s); {
 		c := s[i]
-		if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' {
+		if alnum(c) {
 			i++
 			previousDot = false
 			continue
@@ -48,27 +48,33 @@ func mailDotAtom(s string) bool {
 				return false
 			}
 			i += size
-		} else {
-			if c == '.' {
-				if previousDot {
-					return false
-				}
-				previousDot = true
-				i++
-				continue
-			}
-			if c < '!' || c > '~' {
-				return false
-			}
-			switch c {
-			case '(', ')', '<', '>', '[', ']', ':', ';', '@', '\\', ',', '"':
-				return false
-			}
-			i++
+			previousDot = false
+			continue
 		}
+		if c == '.' {
+			if previousDot {
+				return false
+			}
+			previousDot = true
+			i++
+			continue
+		}
+		if c < '!' || c > '~' {
+			return false
+		}
+		switch c {
+		case '(', ')', '<', '>', '[', ']', ':', ';', '@', '\\', ',', '"':
+			return false
+		}
+		i++
 		previousDot = false
 	}
 	return true
+}
+
+// alnum reports whether c is an ASCII letter or digit.
+func alnum(c byte) bool {
+	return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9'
 }
 
 // HTTPURL follows net/url.Parse acceptance for http or https URLs with a

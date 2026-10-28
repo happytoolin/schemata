@@ -389,16 +389,7 @@ const (
 // returns false when dst is full.
 func decompose(dst []rune, r rune) ([]rune, bool) {
 	if s := r - hangulS; 0 <= s && s < hangulSCount {
-		if t := s % hangulTCount; t != 0 {
-			if cap(dst)-len(dst) < 3 {
-				return dst, false
-			}
-			return append(dst, hangulL+s/hangulN, hangulV+s%hangulN/hangulTCount, hangulT+t), true
-		}
-		if cap(dst)-len(dst) < 2 {
-			return dst, false
-		}
-		return append(dst, hangulL+s/hangulN, hangulV+s%hangulN/hangulTCount), true
+		return decomposeHangul(dst, s)
 	}
 	i := rangeIndex(compositions, 9, r) * 9
 	if codePoint(compositions, i) == r {
@@ -412,6 +403,21 @@ func decompose(dst []rune, r rune) ([]rune, bool) {
 		return dst, false
 	}
 	return append(dst, r), true
+}
+
+// decomposeHangul appends the jamo of the Hangul syllable with the index s
+// to dst. It returns false when dst is full.
+func decomposeHangul(dst []rune, s rune) ([]rune, bool) {
+	if t := s % hangulTCount; t != 0 {
+		if cap(dst)-len(dst) < 3 {
+			return dst, false
+		}
+		return append(dst, hangulL+s/hangulN, hangulV+s%hangulN/hangulTCount, hangulT+t), true
+	}
+	if cap(dst)-len(dst) < 2 {
+		return dst, false
+	}
+	return append(dst, hangulL+s/hangulN, hangulV+s%hangulN/hangulTCount), true
 }
 
 // composite returns the primary composite of a and b.

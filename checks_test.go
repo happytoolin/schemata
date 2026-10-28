@@ -2,6 +2,7 @@ package velo
 
 import (
 	"fmt"
+	"iter"
 	"math"
 	"net/mail"
 	"net/netip"
@@ -36,19 +37,27 @@ func TestChecks(t *testing.T) {
 		{"date", Date, []string{"2000-02-29", "0000-02-29", "9999-12-31"}, []string{"1900-02-29", "2025-02-29", "2026-1-02", "2026-04-31"}},
 		{"datetime", DateTime, []string{"2026-09-23T12:34:56Z", "2026-09-23T12:34:56.123+05:30"}, []string{"2026-09-23T24:00:00Z", "invalid"}},
 	} {
-		t.Run(tt.name, func(t *testing.T) {
-			for _, s := range tt.valid {
-				if !tt.check(s) {
-					t.Errorf("rejected %q", s)
-				}
-			}
-			for _, s := range tt.invalid {
-				if tt.check(s) {
-					t.Errorf("accepted %q", s)
-				}
-			}
-		})
+		t.Run(tt.name, func(t *testing.T) { checkStrings(t, tt.check, tt.valid, tt.invalid) })
 	}
+}
+
+// checkStrings checks that check accepts each valid string and rejects each
+// invalid string.
+func checkStrings(t *testing.T, check func(string) bool, valid, invalid []string) {
+	t.Helper()
+	for _, s := range valid {
+		if !check(s) {
+			t.Errorf("rejected %q", s)
+		}
+	}
+	for _, s := range invalid {
+		if check(s) {
+			t.Errorf("accepted %q", s)
+		}
+	}
+}
+
+func TestRuneLength(t *testing.T) {
 	for _, tt := range []struct {
 		s string
 		n int
@@ -57,6 +66,9 @@ func TestChecks(t *testing.T) {
 			t.Errorf("RuneLength(%q)=%d", tt.s, got)
 		}
 	}
+}
+
+func TestFinite(t *testing.T) {
 	for _, n := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
 		if Finite(n) {
 			t.Fatal("accepted nonfinite")
@@ -65,6 +77,9 @@ func TestChecks(t *testing.T) {
 	if !Finite(0) || !Finite(math.MaxFloat64) {
 		t.Fatal("rejected finite")
 	}
+}
+
+func TestUnique(t *testing.T) {
 	for n := range 300 {
 		p := make([]int, n)
 		for i := range p {
@@ -81,6 +96,9 @@ func TestChecks(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestUniquePointers(t *testing.T) {
 	zero, one, nan := 0.0, 1.0, math.NaN()
 	for _, tc := range []struct {
 		values []*float64
@@ -97,7 +115,11 @@ func TestChecks(t *testing.T) {
 			t.Fatalf("UniquePointers(%v)", tc.values)
 		}
 	}
-	// Differential calendar and all-byte word-boundary checks.
+}
+
+// TestDateParity compares Date with time.Parse over a calendar sample and
+// over each byte at each position of a date.
+func TestDateParity(t *testing.T) {
 	for y := 0; y <= 9999; y += 37 {
 		for m := range 14 {
 			for _, d := range []int{0, 1, 28, 29, 30, 31, 32} {
@@ -119,6 +141,11 @@ func TestChecks(t *testing.T) {
 			}
 		}
 	}
+}
+
+// TestWordParity compares ASCIIAlnum and Hex with regular expressions for
+// each byte at each position, in strings with lengths near multiples of 8.
+func TestWordParity(t *testing.T) {
 	alnum := regexp.MustCompile(`^[A-Za-z0-9]*$`)
 	hex := regexp.MustCompile(`^[a-fA-F0-9]+$`)
 	for _, n := range []int{1, 7, 8, 9, 15, 16, 17, 63, 64, 65} {
@@ -155,19 +182,11 @@ func TestEmailParity(t *testing.T) {
 	for _, local := range parts {
 		for _, domain := range parts {
 			s := local + "@" + domain
-			a, err := mail.ParseAddress(s)
-			want := err == nil && a.Name == "" && a.Address == s
-			if got := Email(s); got != want {
-				t.Fatalf("Email(%q)=%t, mail.ParseAddress=%t", s, got, want)
-			}
+			checkEmailParity(t, s)
 		}
 	}
 	for _, s := range []string{"first.last@example.com", "user+tag@example.com", "a@localhost", "用户@example.com", "Name <a@example.com>", "a..b@example.com", "a@example-.com", "a@a_b", "a@a@b", "a\xff@example.com"} {
-		a, err := mail.ParseAddress(s)
-		want := err == nil && a.Name == "" && a.Address == s
-		if got := Email(s); got != want {
-			t.Fatalf("Email(%q)=%t, mail.ParseAddress=%t", s, got, want)
-		}
+		checkEmailParity(t, s)
 	}
 }
 
@@ -176,11 +195,7 @@ func FuzzEmailParity(f *testing.F) {
 		f.Add(s)
 	}
 	f.Fuzz(func(t *testing.T, s string) {
-		a, err := mail.ParseAddress(s)
-		want := err == nil && a.Name == "" && a.Address == s
-		if got := Email(s); got != want {
-			t.Fatalf("Email(%q)=%t, mail.ParseAddress=%t", s, got, want)
-		}
+		checkEmailParity(t, s)
 	})
 }
 
@@ -189,11 +204,7 @@ func TestEmailSyntaxParity(t *testing.T) {
 		for _, domain := range []string{"example.com", "localhost", ".example", "example.", "a..b", "[127.0.0.1]", "[::1]", "[IPv6:::1]", "[IPv6:127.0.0.1]", "[IPv6:::ffff:127.0.0.1]", "[IPv6:fe80::1%en0]"} {
 			for _, form := range []string{"%s", " %s", "%s ", "<%s>", `"" <%s>`, "Name <%s>", "%s (comment)", "group:%s;"} {
 				s := fmt.Sprintf(form, local+"@"+domain)
-				a, err := mail.ParseAddress(s)
-				want := err == nil && a.Name == "" && a.Address == s
-				if got := Email(s); got != want {
-					t.Fatalf("Email(%q)=%t, mail.ParseAddress=%t", s, got, want)
-				}
+				checkEmailParity(t, s)
 			}
 		}
 	}
@@ -204,11 +215,7 @@ func TestHTTPURLParity(t *testing.T) {
 		for _, host := range []string{"a", "localhost", "example.com", "A0.b2", "192.0.2.1", "a..b", ".a", "a.", "a-b", "a_b", "例子.广告", "a\xff", "a:80", "a:", "a:00000", "a:-1", "a:-", "a:.", "a:80:80", "user@a", "[::1]", "[::1]:80", "a%25", ""} {
 			for _, path := range []string{"", "/", "/hook", "/a-b_0.~", "/a/b", "/a?x=1", "?q=%xx", "/a#fragment", "#%xx", "#\n", "/%xx", "/a\n", "/a b\\c", "/a?q=%2F#b", "?a#b?c", "#a#b", "#%", "?\n", "?\x7f", "?\x7f#a"} {
 				s := scheme + host + path
-				u, err := url.Parse(s)
-				want := err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != "" && u.User == nil
-				if got := HTTPURL(s); got != want {
-					t.Fatalf("HTTPURL(%q)=%t, url.Parse=%t", s, got, want)
-				}
+				checkHTTPURLParity(t, s)
 			}
 		}
 	}
@@ -219,73 +226,88 @@ func FuzzHTTPURLParity(f *testing.F) {
 		f.Add(s)
 	}
 	f.Fuzz(func(t *testing.T, s string) {
-		u, err := url.Parse(s)
-		want := err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != "" && u.User == nil
-		if got := HTTPURL(s); got != want {
-			t.Fatalf("HTTPURL(%q)=%t, url.Parse=%t", s, got, want)
-		}
+		checkHTTPURLParity(t, s)
 	})
 }
 
 func TestHTTPURLSchemeParity(t *testing.T) {
 	for _, base := range []string{"http", "https"} {
-		schemes := []string{""}
-		for _, letter := range base {
-			variants := []rune{letter}
-			for r := unicode.SimpleFold(letter); r != letter; r = unicode.SimpleFold(r) {
-				variants = append(variants, r)
-			}
-			var next []string
-			for _, prefix := range schemes {
-				for _, r := range variants {
-					next = append(next, prefix+string(r))
-				}
-			}
-			schemes = next
-		}
-		for _, scheme := range schemes {
-			s := scheme + "://example.com/path?query#fragment"
-			u, err := url.Parse(s)
-			want := err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != "" && u.User == nil
-			if got := HTTPURL(s); got != want {
-				t.Fatalf("HTTPURL(%q)=%t, url.Parse=%t", s, got, want)
-			}
+		for _, scheme := range caseVariants(base) {
+			checkHTTPURLParity(t, scheme+"://example.com/path?query#fragment")
 		}
 	}
 }
 
+// caseVariants returns each spelling of s that uses a case variant of each
+// letter under Unicode simple case folding, such as "httpſ" for "https".
+func caseVariants(s string) []string {
+	spellings := []string{""}
+	for _, letter := range s {
+		variants := []rune{letter}
+		for r := unicode.SimpleFold(letter); r != letter; r = unicode.SimpleFold(r) {
+			variants = append(variants, r)
+		}
+		var next []string
+		for _, prefix := range spellings {
+			for _, r := range variants {
+				next = append(next, prefix+string(r))
+			}
+		}
+		spellings = next
+	}
+	return spellings
+}
+
 func TestAddressByteParity(t *testing.T) {
 	for _, s := range []string{"a.b@example.com", "用户@例子.广告", "a@[127.0.0.1]", "a@[::1]", "a@[IPv6:::1]"} {
+		for input := range byteChanges(s) {
+			checkEmailParity(t, input)
+		}
+	}
+	for _, s := range []string{"http://a-b.c:80/path?query=%xx#fragment", "HTTPS://例子.广告/a", "https://[::1]:80/", "https://a/%20?q=%xx#%20"} {
+		for input := range byteChanges(s) {
+			checkHTTPURLParity(t, input)
+		}
+	}
+}
+
+// byteChanges yields each string that has one byte of s set to each of the
+// 256 byte values, including the string s itself.
+func byteChanges(s string) iter.Seq[string] {
+	return func(yield func(string) bool) {
 		p := []byte(s)
 		for i := range p {
 			original := p[i]
 			for v := range 256 {
 				p[i] = byte(v)
-				input := string(p)
-				a, err := mail.ParseAddress(input)
-				want := err == nil && a.Name == "" && a.Address == input
-				if got := Email(input); got != want {
-					t.Fatalf("Email(%q)=%t, mail.ParseAddress=%t", input, got, want)
+				if !yield(string(p)) {
+					return
 				}
 			}
 			p[i] = original
 		}
 	}
-	for _, s := range []string{"http://a-b.c:80/path?query=%xx#fragment", "HTTPS://例子.广告/a", "https://[::1]:80/", "https://a/%20?q=%xx#%20"} {
-		p := []byte(s)
-		for i := range p {
-			original := p[i]
-			for v := range 256 {
-				p[i] = byte(v)
-				input := string(p)
-				u, err := url.Parse(input)
-				want := err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != "" && u.User == nil
-				if got := HTTPURL(input); got != want {
-					t.Fatalf("HTTPURL(%q)=%t, url.Parse=%t", input, got, want)
-				}
-			}
-			p[i] = original
-		}
+}
+
+// checkEmailParity checks that Email accepts s exactly when mail.ParseAddress
+// returns s as an address without a display name.
+func checkEmailParity(t *testing.T, s string) {
+	t.Helper()
+	a, err := mail.ParseAddress(s)
+	want := err == nil && a.Name == "" && a.Address == s
+	if got := Email(s); got != want {
+		t.Fatalf("Email(%q)=%t, mail.ParseAddress=%t", s, got, want)
+	}
+}
+
+// checkHTTPURLParity checks that HTTPURL accepts s exactly when url.Parse
+// returns an http or https URL with a hostname and no user.
+func checkHTTPURLParity(t *testing.T, s string) {
+	t.Helper()
+	u, err := url.Parse(s)
+	want := err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != "" && u.User == nil
+	if got := HTTPURL(s); got != want {
+		t.Fatalf("HTTPURL(%q)=%t, url.Parse=%t", s, got, want)
 	}
 }
 

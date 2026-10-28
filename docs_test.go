@@ -16,9 +16,28 @@ var markdownLink = regexp.MustCompile(`\]\(([^)\s]+)\)`)
 // TestDocumentLinks checks that each relative link in the repository Markdown
 // files names an existing file, and that each fragment names a heading of its target.
 func TestDocumentLinks(t *testing.T) {
-	headings := map[string]map[string]bool{}
-	links := map[string][]string{}
-	err := filepath.WalkDir(".", func(path string, entry fs.DirEntry, err error) error {
+	headings, links, err := markdownFiles()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(headings) < 10 {
+		t.Fatalf("found %d Markdown files", len(headings))
+	}
+	for path, targets := range links {
+		for _, target := range targets {
+			if problem := linkProblem(path, target, headings); problem != "" {
+				t.Errorf("%s: %s: %s", path, problem, target)
+			}
+		}
+	}
+}
+
+// markdownFiles reads the Markdown files of the repository and returns the
+// heading fragments and the link targets of each file.
+func markdownFiles() (headings map[string]map[string]bool, links map[string][]string, err error) {
+	headings = map[string]map[string]bool{}
+	links = map[string][]string{}
+	err = filepath.WalkDir(".", func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
@@ -36,34 +55,27 @@ func TestDocumentLinks(t *testing.T) {
 		headings[path], links[path] = markdownOutline(string(data))
 		return nil
 	})
-	if err != nil {
-		t.Fatal(err)
+	return headings, links, err
+}
+
+// linkProblem describes what is wrong with the link target in the Markdown
+// file path, or returns empty text. It does not check links with a scheme.
+func linkProblem(path, target string, headings map[string]map[string]bool) string {
+	if strings.Contains(target, "://") || strings.HasPrefix(target, "mailto:") {
+		return ""
 	}
-	if len(headings) < 10 {
-		t.Fatalf("found %d Markdown files", len(headings))
-	}
-	for path, targets := range links {
-		for _, target := range targets {
-			if strings.Contains(target, "://") || strings.HasPrefix(target, "mailto:") {
-				continue
-			}
-			file, fragment, _ := strings.Cut(target, "#")
-			resolved := path
-			if file != "" {
-				resolved = filepath.Join(filepath.Dir(path), file)
-				if _, err := os.Stat(resolved); err != nil {
-					t.Errorf("%s: link to a missing file: %s", path, target)
-					continue
-				}
-			}
-			if fragment == "" || filepath.Ext(resolved) != ".md" {
-				continue
-			}
-			if !headings[resolved][fragment] {
-				t.Errorf("%s: link to a missing heading: %s", path, target)
-			}
+	file, fragment, _ := strings.Cut(target, "#")
+	resolved := path
+	if file != "" {
+		resolved = filepath.Join(filepath.Dir(path), file)
+		if _, err := os.Stat(resolved); err != nil {
+			return "link to a missing file"
 		}
 	}
+	if fragment == "" || filepath.Ext(resolved) != ".md" || headings[resolved][fragment] {
+		return ""
+	}
+	return "link to a missing heading"
 }
 
 // markdownOutline returns the heading fragments and the link targets outside

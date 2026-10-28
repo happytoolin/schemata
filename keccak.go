@@ -15,6 +15,8 @@ var keccakRounds = [24]uint64{
 // keccakF1600 applies the Keccak-f[1600] permutation. Lane a[x+5*y] holds the
 // lane at column x and row y. The steps are unrolled with fixed rotation
 // counts, so the lanes stay in registers.
+//
+//nolint:funlen // A loop over the lanes would need index arithmetic and keep the lanes in memory.
 func keccakF1600(a *[25]uint64) {
 	for _, round := range keccakRounds {
 		// Theta: add the parity of two nearby columns to each lane.

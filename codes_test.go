@@ -25,18 +25,7 @@ func TestCodeChecks(t *testing.T) {
 		{"timezone", TimeZone, []string{"UTC", "Europe/Oslo", "America/New_York"}, []string{"", "Local", "LOCAL", "local", "Mars/Base", "../etc/passwd", "/etc/passwd"}},
 		{"iso4217", Currency, []string{"EUR", "TRY", "SLE", "XCG"}, []string{"", "USA", "SLL", "eur", "EU"}},
 	} {
-		t.Run(tc.name, func(t *testing.T) {
-			for _, s := range tc.valid {
-				if !tc.check(s) {
-					t.Errorf("rejected %q", s)
-				}
-			}
-			for _, s := range tc.invalid {
-				if tc.check(s) {
-					t.Errorf("accepted %q", s)
-				}
-			}
-		})
+		t.Run(tc.name, func(t *testing.T) { checkStrings(t, tc.check, tc.valid, tc.invalid) })
 	}
 	for n, want := range map[uint64]bool{0: false, 1: false, 248: true, 1248: true, 1<<64 - 1: false} {
 		if got := CountryNumericUint(n); got != want {

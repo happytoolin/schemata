@@ -8,6 +8,8 @@ import (
 
 // OrderedMapEntries visits entries in ascending key order.
 // The map must remain unchanged during iteration.
+//
+//nolint:gocognit,gocyclo // Each range loop inlines this closure and its yield calls; helpers would make each yield an indirect call.
 func OrderedMapEntries[K interface {
 	~string | ~int | ~int8 | ~int16 | ~int32 | ~int64 | ~uint | ~uint8 | ~uint16 | ~uint32 | ~uint64 | ~uintptr
 }, V any](m map[K]V) iter.Seq2[K, V] {
