@@ -25,10 +25,14 @@ import (
 )
 
 type workload struct {
-	Name    string           `json:"name"`
-	Schema  jsontext.Value   `json:"schema"`
-	Valid   []jsontext.Value `json:"valid"`
-	Invalid []jsontext.Value `json:"invalid"`
+	Name string `json:"name"`
+	// AcceptOnly marks a workload with oneOf or anyOf schemas. The libraries
+	// report the failures of their subschemas in different ways, so only the
+	// acceptance of each body is compared and timed.
+	AcceptOnly bool             `json:"acceptOnly"`
+	Schema     jsontext.Value   `json:"schema"`
+	Valid      []jsontext.Value `json:"valid"`
+	Invalid    []jsontext.Value `json:"invalid"`
 }
 
 func corpus(tb testing.TB) []workload {
@@ -318,23 +322,25 @@ func TestEquivalentRequests(t *testing.T) {
 		t.Run(w.Name, func(t *testing.T) {
 			e := compile(t, w.Schema)
 			for i, body := range append(slices.Clone(w.Valid), w.Invalid...) {
-				checkRequest(t, e, i, body, i < len(w.Valid))
+				checkRequest(t, e, i, body, i < len(w.Valid), !w.AcceptOnly)
 			}
 		})
 	}
 }
 
-// checkRequest checks that each engine gives the Velo issues for request i,
-// and that each engine accepts it only when it is valid.
-func checkRequest(t *testing.T, e engines, i int, body []byte, valid bool) {
+// checkRequest checks that each engine accepts request i only when it is
+// valid, and with issues, that each engine gives the Velo issues.
+func checkRequest(t *testing.T, e engines, i int, body []byte, valid, issues bool) {
 	t.Helper()
 	want := e.issues("Velo", body, nil)
 	if (len(want) == 0) != valid {
 		t.Fatal("fixture acceptance", i, want)
 	}
-	for _, engine := range issueEngines[1:] {
-		if got := e.issues(engine, body, nil); !slices.Equal(got, want) {
-			t.Fatalf("%s/%d: got %v; want %v", engine, i, got, want)
+	if issues {
+		for _, engine := range issueEngines[1:] {
+			if got := e.issues(engine, body, nil); !slices.Equal(got, want) {
+				t.Fatalf("%s/%d: got %v; want %v", engine, i, got, want)
+			}
 		}
 	}
 	for _, engine := range acceptEngines {
@@ -445,6 +451,9 @@ func requests(w workload, state string) [][]byte {
 
 func BenchmarkSchemaLibraries(b *testing.B) {
 	for _, w := range corpus(b) {
+		if w.AcceptOnly {
+			continue
+		}
 		e := compile(b, w.Schema)
 		for _, state := range []string{"valid", "invalid", "mixed"} {
 			raw := requests(w, state)

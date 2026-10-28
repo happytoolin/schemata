@@ -165,8 +165,7 @@ type requestWorkload struct {
 	isValid     func(int) bool
 	validate    func(int) error
 	validateAll func(int) []velo.Issue
-	decode      func(int) error
-	generated   func(int) error
+	decode      func(int) error // DecodeJSON, then Validate.
 }
 
 // requestWorkloads returns the workloads of 16 requests of each model.
@@ -185,12 +184,6 @@ func requestWorkloads(b *testing.B, status string) []requestWorkload {
 	}
 	return []requestWorkload{
 		{"Signup", func(i int) bool { return users[i].IsValid() }, func(i int) error { return users[i].Validate() }, func(i int) []velo.Issue { return users[i].ValidateAll() }, func(i int) error {
-			var x *Signup
-			if err := json.Unmarshal(userRaw[i], &x, json.RejectUnknownMembers(true)); err != nil {
-				return err
-			}
-			return x.Validate()
-		}, func(i int) error {
 			var x Signup
 			if err := x.DecodeJSON(userRaw[i]); err != nil {
 				return err
@@ -198,12 +191,6 @@ func requestWorkloads(b *testing.B, status string) []requestWorkload {
 			return x.Validate()
 		}},
 		{"NestedPayload", func(i int) bool { return payloads[i].IsValid() }, func(i int) error { return payloads[i].Validate() }, func(i int) []velo.Issue { return payloads[i].ValidateAll() }, func(i int) error {
-			var x *Payload
-			if err := json.Unmarshal(payloadRaw[i], &x, json.RejectUnknownMembers(true)); err != nil {
-				return err
-			}
-			return x.Validate()
-		}, func(i int) error {
 			var x Payload
 			if err := x.DecodeJSON(payloadRaw[i]); err != nil {
 				return err
@@ -211,12 +198,6 @@ func requestWorkloads(b *testing.B, status string) []requestWorkload {
 			return x.Validate()
 		}},
 		{"Config", func(i int) bool { return configs[i].IsValid() }, func(i int) error { return configs[i].Validate() }, func(i int) []velo.Issue { return configs[i].ValidateAll() }, func(i int) error {
-			var x *Config
-			if err := json.Unmarshal(configRaw[i], &x, json.RejectUnknownMembers(true)); err != nil {
-				return err
-			}
-			return x.Validate()
-		}, func(i int) error {
 			var x Config
 			if err := x.DecodeJSON(configRaw[i]); err != nil {
 				return err
@@ -266,7 +247,7 @@ func (w requestWorkload) check(b *testing.B, status string) {
 	b.Helper()
 	for i := range 16 {
 		want := status == "valid" || status == "mixed" && i%4 != 0
-		if w.isValid(i) != want || (w.validate(i) == nil) != want || (w.decode(i) == nil) != want || (w.generated(i) == nil) != want || (w.validateAll(i) == nil) != want {
+		if w.isValid(i) != want || (w.validate(i) == nil) != want || (w.decode(i) == nil) != want || (w.validateAll(i) == nil) != want {
 			b.Fatalf("bad benchmark result %s/%s", w.name, status)
 		}
 	}
@@ -303,14 +284,6 @@ func (w requestWorkload) run(b *testing.B, status string) {
 		i := 0
 		for b.Loop() {
 			sinkErr = w.decode(i & 15)
-			i++
-		}
-	})
-	b.Run(w.name+"/"+status+"/GeneratedDecodeAndValidate", func(b *testing.B) {
-		b.ReportAllocs()
-		i := 0
-		for b.Loop() {
-			sinkErr = w.generated(i & 15)
 			i++
 		}
 	})

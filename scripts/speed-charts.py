@@ -46,7 +46,9 @@ SCHEMA_WORKLOADS = [
     ("ConfigSubset", "Configuration", "lists of numbers and objects"),
     ("Checkout", "Checkout order", "shared definitions with $ref"),
     ("Patch", "Partial update", "5 properties that can be null"),
+    ("Payment", "Payment", "oneOf, anyOf, and allOf with $ref"),
 ]
+NUMBERS = {5: "five", 6: "six", 7: "seven"}
 
 # Benchmark, fixture, chart name, and description of each struct fixture.
 VALIDATOR_WORKLOADS = [
@@ -57,8 +59,7 @@ VALIDATOR_WORKLOADS = [
     ("BenchmarkConsumer", "Patch", "Partial update", "5 optional fields"),
 ]
 VALIDATOR_MODES = [
-    ("Velo/GeneratedDecodeAllIssues", "Velo"),
-    ("Velo/DecodeAllIssues", "Velo, standard decoder"),
+    ("Velo/DecodeAllIssues", "Velo"),
     ("GoPlayground/DecodeAllIssues", "go-playground/validator"),
 ]
 
@@ -107,10 +108,24 @@ def schema_row(rows, bench, workload, state, engine):
     return rows[f"{bench}/{workload}/{state}/{engine}/{mode}"]
 
 
+def schema_workloads(rows, bench):
+    """The workloads of SCHEMA_WORKLOADS that bench measured. The all-issues
+    benchmark leaves out Payment, because the libraries report the failures of
+    oneOf and anyOf subschemas in different ways."""
+    mode = "Accept" if bench == "BenchmarkSchemaAcceptance" else "DecodeAllIssues"
+    return [w for w in SCHEMA_WORKLOADS if f"{bench}/{w[0]}/valid/Velo/{mode}" in rows]
+
+
+def schema_cases(rows, bench):
+    """A phrase such as "18 cases in six workloads"."""
+    count = len(schema_workloads(rows, bench))
+    return f"{count * len(STATES)} cases in {NUMBERS.get(count, count)} workloads"
+
+
 def schema_ratios(rows, bench, engine):
     return [
         schema_row(rows, bench, w, s, engine)["ns"] / schema_row(rows, bench, w, s, "Velo")["ns"]
-        for w, _, _ in SCHEMA_WORKLOADS
+        for w, _, _ in schema_workloads(rows, bench)
         for s in STATES
     ]
 
@@ -120,9 +135,9 @@ def validator_rows(rows, bench, workload, state, mode):
 
 
 def struct_ratios(rows):
-    """go-playground time ÷ Velo time for each struct case, with generated DecodeJSON."""
+    """go-playground time ÷ Velo time for each struct case, with decoding."""
     return [
-        validator_rows(rows, b, w, s, "GoPlayground/DecodeAllIssues")["ns"] / validator_rows(rows, b, w, s, "Velo/GeneratedDecodeAllIssues")["ns"]
+        validator_rows(rows, b, w, s, "GoPlayground/DecodeAllIssues")["ns"] / validator_rows(rows, b, w, s, "Velo/DecodeAllIssues")["ns"]
         for b, w, _, _ in VALIDATOR_WORKLOADS
         for s in STATES
     ]
@@ -150,9 +165,10 @@ def schema_summary_chart(meta, rows, theme=None, height=None, issues=True):
     x0, thickness = 450, 24
     track = RIGHT - 200 - x0
     subtitle = ["Time to decode and validate a JSON request, compared with Velo.", "Shorter bars are faster."]
-    notes = ["Median of 15 requests in five workloads. The small numbers give the fastest and the slowest request."]
+    notes = [f"Median of {schema_cases(rows, panels[0][0])}. The small numbers give the lowest and the highest case."]
     if issues:
-        notes.append("google/jsonschema-go and qri-io/jsonschema cannot list every issue, so the second group leaves them out.")
+        notes.append(f"The second group has {schema_cases(rows, panels[1][0])}, without Payment, and without google/jsonschema-go")
+        notes.append("and qri-io/jsonschema, which cannot list every issue.")
     notes.append(machine(meta))
     y = content_top(subtitle)
     row_h = fit_rows(46, y + 16, len(panels[0][2]), height, notes)
@@ -197,24 +213,25 @@ def workload_rows(body, y, name, description, entries, top, x0, track):
 def schema_requests_chart(meta, rows, theme=None):
     """The time of each library for valid requests of each workload."""
     bench = "BenchmarkSchemaAcceptance"
-    cells = {(w, e): schema_row(rows, bench, w, "valid", e)["ns"] for w, _, _ in SCHEMA_WORKLOADS for e, _, _ in SCHEMA_LIBS}
+    workloads = schema_workloads(rows, bench)
+    cells = {(w, e): schema_row(rows, bench, w, "valid", e)["ns"] for w, _, _ in workloads for e, _, _ in SCHEMA_LIBS}
     top = max(cells.values())
     x0 = 380
     track = RIGHT - 150 - x0
-    subtitle = ["Time to decode and validate one valid request, in five workloads.", "Shorter bars are faster. The small numbers compare with Velo."]
+    subtitle = [f"Time to decode and validate one valid request, in {NUMBERS.get(len(workloads), len(workloads))} workloads.", "Shorter bars are faster. The small numbers compare with Velo."]
     y = content_top(subtitle)
     body = []
-    for workload, name, description in SCHEMA_WORKLOADS:
+    for workload, name, description in workloads:
         entries = [(lib, cells[workload, engine], "accent" if engine == "Velo" else "muted", engine == "Velo") for engine, lib, _ in SCHEMA_LIBS]
         y = workload_rows(body, y, name, description, entries, top, x0, track)
-    velo = [cells[w, "Velo"] for w, _, _ in SCHEMA_WORKLOADS]
+    velo = [cells[w, "Velo"] for w, _, _ in workloads]
     title = f"Velo: {micro(min(velo)).removesuffix(' µs')} to {micro(max(velo))} per request"
     notes = ["Each library gets the same requests and must give the same result.", machine(meta)]
     return page(title, subtitle, body, y - 44, notes, theme)
 
 
 def validator_chart(meta, rows, theme=None):
-    """Velo with two decoders and go-playground for valid requests."""
+    """Velo and go-playground for valid requests."""
     cells = {(w, m): validator_rows(rows, b, w, "valid", m)["ns"] for b, w, _, _ in VALIDATOR_WORKLOADS for m, _ in VALIDATOR_MODES}
     top = max(cells.values())
     x0 = 380
@@ -228,17 +245,20 @@ def validator_chart(meta, rows, theme=None):
     peer = meta["modules"]["github.com/go-playground/validator/v10"]
     notes = [
         "Both libraries use the same rules and return the same issues.",
-        f"go-playground/validator {peer} decodes with encoding/json/v2. The standard decoder of Velo uses it too.",
+        f"Both decode with encoding/json/v2: Velo through the generated DecodeJSON, go-playground/validator {peer} directly.",
         machine(meta),
     ]
     return page(f"{hero(statistics.median(struct_ratios(rows)))}× faster struct validation", subtitle, body, y - 44, notes, theme)
 
 
 def matrix_rules():
-    """Returns (rule, ratio) for each rule of the matrix with a valid AllIssues ratio."""
+    """Returns (rule, ratio) for each rule of the matrix with a valid AllIssues
+    ratio and no difference case, the recording date, and the names of the
+    rules with difference cases. A rule with a difference case has another
+    contract than go-playground, so its time ratio compares other work."""
     lines = MATRIX.read_text().splitlines()
     start = lines.index("## Rule matrix")
-    rules = []
+    rules, differing = [], []
     for line in lines[start + 1 :]:
         if line.startswith("## "):
             break
@@ -246,10 +266,12 @@ def matrix_rules():
         if not line.startswith("| ") or cells[0] == "Upstream rule":
             continue
         match = re.match(r"([\d.]+)× / ", cells[6])
-        if match:
+        if match and cells[4] != "0":
+            differing.append(cells[0])
+        elif match:
             rules.append((cells[0], float(match[1])))
     recorded = re.search(r"Recorded (\d{4}-\d\d-\d\d)", "\n".join(lines[:5]))[1]
-    return rules, datetime.date.fromisoformat(recorded)
+    return rules, datetime.date.fromisoformat(recorded), sorted(set(differing))
 
 
 def rule_chart(rules, recorded, meta, theme=None, height=None):
@@ -259,7 +281,7 @@ def rule_chart(rules, recorded, meta, theme=None, height=None):
         counts.pop()
     x0, thickness = 320, 24
     track = RIGHT - 110 - x0
-    subtitle = [f"{len(rules)} rules that Velo shares with go-playground/validator,", "checked with inputs from its own test suite."]
+    subtitle = [f"{len(rules)} rules that give the results of go-playground/validator", "for the inputs of its own test suite."]
     peer = meta["modules"]["github.com/go-playground/validator/v10"]
     notes = [f"Each rule checks values that are already decoded. go-playground/validator {peer}.", machine(meta, recorded)]
     y = content_top(subtitle)
@@ -280,7 +302,7 @@ def rule_chart(rules, recorded, meta, theme=None, height=None):
 def schema_tables(meta, rows):
     names = {engine: name for engine, name, _ in SCHEMA_LIBS}
     out = ["### JSON Schema: time compared with Velo", ""]
-    out.append("The ratio is the library time divided by the Velo time. Each value is the median of the 15 cases.")
+    out.append(f"The ratio is the library time divided by the Velo time. An accept-or-reject value is the median of {schema_cases(rows, 'BenchmarkSchemaAcceptance')}. An all-issues value is the median of {schema_cases(rows, 'BenchmarkSchemaLibraries')}: the libraries report the failures of `oneOf` and `anyOf` subschemas in different ways, so that mode leaves out Payment.")
     out += ["", "| Library | Version | Accept or reject | Range | All issues | Range |", "|---|---|---:|---:|---:|---:|"]
     for engine, name, module in SCHEMA_LIBS:
         version = meta["modules"].get(module, "this repository") if module else "this repository"
@@ -299,7 +321,7 @@ def schema_tables(meta, rows):
         out += ["", f"### {title}", "", "Each cell gives ns/op and allocations per request.", ""]
         out.append("| Workload | State | " + " | ".join(names[e] for e in engines) + " |")
         out.append("|---|---|" + "---:|" * len(engines))
-        for workload, _, _ in SCHEMA_WORKLOADS:
+        for workload, _, _ in schema_workloads(rows, bench):
             for state in STATES:
                 cells = [schema_row(rows, bench, workload, state, e) for e in engines]
                 out.append(f"| {workload} | {state} | " + " | ".join(f'{ns(c["ns"])} / {c["allocs"]:.0f}' for c in cells) + " |")
@@ -308,14 +330,14 @@ def schema_tables(meta, rows):
 
 def validator_tables(rows):
     out = ["", "### Struct validation: complete JSON requests", ""]
-    out.append("Each cell gives ns/op and allocations per request. The ratios divide the go-playground time by each Velo time.")
-    out += ["", "| Fixture | State | Velo, `DecodeJSON` | Velo, `encoding/json/v2` | go-playground | Ratio to `DecodeJSON` | Ratio to `encoding/json/v2` |"]
-    out.append("|---|---|---:|---:|---:|---:|---:|")
+    out.append("Each cell gives ns/op and allocations per request. The ratio divides the go-playground time by the Velo time.")
+    out += ["", "| Fixture | State | Velo `DecodeJSON` and `ValidateAll` | go-playground | Ratio |"]
+    out.append("|---|---|---:|---:|---:|")
     for bench, workload, _, _ in VALIDATOR_WORKLOADS:
         for state in STATES:
-            gen, std, peer = (validator_rows(rows, bench, workload, state, m) for m, _ in VALIDATOR_MODES)
-            cells = [f'{ns(c["ns"])} / {c["allocs"]:.0f}' for c in (gen, std, peer)]
-            out.append(f"| {workload} | {state} | " + " | ".join(cells) + f' | {peer["ns"] / gen["ns"]:.2f}× | {peer["ns"] / std["ns"]:.2f}× |')
+            velo, peer = (validator_rows(rows, bench, workload, state, m) for m, _ in VALIDATOR_MODES)
+            cells = [f'{ns(c["ns"])} / {c["allocs"]:.0f}' for c in (velo, peer)]
+            out.append(f"| {workload} | {state} | " + " | ".join(cells) + f' | {peer["ns"] / velo["ns"]:.2f}× |')
     out += ["", "### Struct validation: values that are already decoded", ""]
     out.append("These cases do not decode JSON. `Struct` is the go-playground call without conversion of its errors to Velo issues.")
     out += ["", "| Fixture | State | Velo `ValidateAll` | go-playground, all issues | go-playground `Struct` | Ratio |"]
@@ -328,9 +350,11 @@ def validator_tables(rows):
     return out
 
 
-def rule_table(rules):
+def rule_table(rules, differing):
     out = ["", "### Struct rules: time ratio of each rule", ""]
     out.append("The benchmark of each rule cycles through its valid inputs from the go-playground test suite. The ratios come from the `AllIssues` column of the [upstream matrix](upstream-matrix.md#rule-matrix).")
+    if differing:
+        out.append("The table leaves out the rules with difference cases in the matrix, because their results differ from go-playground: " + ", ".join(f"`{n}`" for n in differing) + ".")
     out += ["", "| go-playground time ÷ Velo time | Rules | Rules in the group |", "|---|---:|---|"]
     for low, high, label in RULE_BINS:
         names = sorted(name for name, r in rules if low <= r < high)
@@ -346,13 +370,13 @@ def main():
     validator_meta, validator = load(sys.argv[2])
     _, consumer = load(sys.argv[3])
     validator |= consumer
-    rules, recorded = matrix_rules()
+    rules, recorded, differing = matrix_rules()
     IMAGES.mkdir(exist_ok=True)
     (IMAGES / "json-schema-speed.svg").write_text(schema_summary_chart(schema_meta, schema))
     (IMAGES / "json-schema-speed-requests.svg").write_text(schema_requests_chart(schema_meta, schema))
     (IMAGES / "validator-speed.svg").write_text(validator_chart(validator_meta, validator))
     (IMAGES / "validator-rule-speed.svg").write_text(rule_chart(rules, recorded, validator_meta))
-    tables = schema_tables(schema_meta, schema) + validator_tables(validator) + rule_table(rules)
+    tables = schema_tables(schema_meta, schema) + validator_tables(validator) + rule_table(rules, differing)
     doc = DOC.read_text()
     start, end = "<!-- speed tables start -->", "<!-- speed tables end -->"
     pattern = re.compile(re.escape(start) + ".*?" + re.escape(end), re.S)

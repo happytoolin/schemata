@@ -491,11 +491,7 @@ func benchmarkWorkload[T any, P native[T]](b *testing.B, w workload) {
 	for _, state := range []string{"valid", "invalid", "mixed"} {
 		values, raw := workloadValues[T, P](b, w, state)
 		for _, engine := range []string{"Velo", "GoPlayground"} {
-			modes := []string{"AllIssues", "DecodeAllIssues"}
-			if engine == "Velo" {
-				modes = append(modes, "GeneratedDecodeAllIssues")
-			}
-			for _, mode := range modes {
+			for _, mode := range []string{"AllIssues", "DecodeAllIssues"} {
 				b.Run(w.Name+"/"+state+"/"+engine+"/"+mode, func(b *testing.B) {
 					runWorkload(b, values, raw, engine, mode)
 				})
@@ -548,15 +544,9 @@ func runWorkload[T any, P native[T]](b *testing.B, values *[16]P, raw *[16][]byt
 	b.ReportAllocs()
 	for b.Loop() {
 		value := values[i&15]
-		switch mode {
-		case "GeneratedDecodeAllIssues":
+		if mode == "DecodeAllIssues" {
 			value = P(new(T))
-			if err := value.DecodeJSON(raw[i&15]); err != nil {
-				b.Fatal(err)
-			}
-		case "DecodeAllIssues":
-			value = P(new(T))
-			if err := json.Unmarshal(raw[i&15], value, json.RejectUnknownMembers(true)); err != nil {
+			if err := decode(engine, raw[i&15], value); err != nil {
 				b.Fatal(err)
 			}
 		}
@@ -568,6 +558,15 @@ func runWorkload[T any, P native[T]](b *testing.B, values *[16]P, raw *[16][]byt
 		i++
 	}
 	sinkIssues = dst
+}
+
+// decode reads body into value: Velo with the generated DecodeJSON, and
+// go-playground with the same encoding/json/v2 options.
+func decode[T any, P native[T]](engine string, body []byte, value P) error {
+	if engine == "Velo" {
+		return value.DecodeJSON(body)
+	}
+	return json.Unmarshal(body, value, json.RejectUnknownMembers(true))
 }
 
 func BenchmarkValidator(b *testing.B) {

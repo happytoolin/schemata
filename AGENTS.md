@@ -1,6 +1,8 @@
 # Velo
 
-- Keep the runtime dependency-free and use Go 1.27.1 or later.
+- Keep the runtime module dependency-free and use Go 1.27.1 or later. A check that needs another library belongs in the `ext` module.
+- Prefer the standard library or the original library to a hand copy. A speed gain alone does not justify custom code.
+- A tag with a go-playground name keeps go-playground's results. Give a stricter or different rule its own name.
 - Read the public rule contracts in docs/rules.md and docs/json-schema.md before changing acceptance behavior.
 - Edit internal/gen and model files, then run `go generate ./...`. Do not hand-edit generated files.
 - Keep IsValid, Validate, and ValidateAll acceptance and first-error order consistent.

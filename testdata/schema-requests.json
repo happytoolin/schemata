@@ -2159,5 +2159,751 @@
         "service": "api-15"
       }
     ]
+  },
+  {
+    "name": "Payment",
+    "acceptOnly": true,
+    "schema": {
+      "type": "object",
+      "$defs": {
+        "card": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "card"
+            },
+            "last4": {
+              "type": "string",
+              "minLength": 4,
+              "maxLength": 4
+            },
+            "expMonth": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "expYear": {
+              "type": "integer",
+              "minimum": 2026,
+              "maximum": 2100
+            }
+          },
+          "required": [
+            "type",
+            "last4",
+            "expMonth",
+            "expYear"
+          ],
+          "additionalProperties": false
+        },
+        "bank": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "bank"
+            },
+            "iban": {
+              "type": "string",
+              "minLength": 15,
+              "maxLength": 34
+            },
+            "holder": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "required": [
+            "type",
+            "iban",
+            "holder"
+          ],
+          "additionalProperties": false
+        },
+        "wallet": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "wallet"
+            },
+            "provider": {
+              "enum": [
+                "apple",
+                "google",
+                "paypal"
+              ]
+            },
+            "token": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "type",
+            "provider",
+            "token"
+          ],
+          "additionalProperties": false
+        },
+        "contact": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "email": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 254
+            },
+            "phone": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 20
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000000
+        },
+        "currency": {
+          "enum": [
+            "EUR",
+            "GBP",
+            "USD"
+          ]
+        },
+        "method": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/card"
+            },
+            {
+              "$ref": "#/$defs/bank"
+            },
+            {
+              "$ref": "#/$defs/wallet"
+            }
+          ]
+        },
+        "customer": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/contact"
+            },
+            {
+              "anyOf": [
+                {
+                  "required": [
+                    "email"
+                  ]
+                },
+                {
+                  "required": [
+                    "phone"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "metadata": {
+          "type": "object",
+          "maxProperties": 4,
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "id",
+        "amount",
+        "currency",
+        "method",
+        "customer"
+      ],
+      "additionalProperties": false
+    },
+    "valid": [
+      {
+        "id": "pay-001",
+        "amount": 1000,
+        "currency": "EUR",
+        "method": {
+          "type": "card",
+          "last4": "4242",
+          "expMonth": 12,
+          "expYear": 2030
+        },
+        "customer": {
+          "name": "Ada Lovelace",
+          "email": "ada@example.com"
+        }
+      },
+      {
+        "id": "pay-002",
+        "amount": 1125,
+        "currency": "GBP",
+        "method": {
+          "type": "bank",
+          "iban": "GB82WEST12345698765432",
+          "holder": "Ada Lovelace"
+        },
+        "customer": {
+          "phone": "+441234567"
+        }
+      },
+      {
+        "id": "pay-003",
+        "amount": 1250,
+        "currency": "USD",
+        "method": {
+          "type": "wallet",
+          "provider": "apple",
+          "token": "tok_1234567890abcdef"
+        },
+        "customer": {
+          "name": "Alan Turing",
+          "email": "alan@example.com",
+          "phone": "+441234568"
+        }
+      },
+      {
+        "id": "pay-004",
+        "amount": 1375,
+        "currency": "EUR",
+        "method": {
+          "type": "card",
+          "last4": "4242",
+          "expMonth": 12,
+          "expYear": 2030
+        },
+        "customer": {
+          "email": "grace@example.com"
+        },
+        "metadata": {
+          "source": "web"
+        }
+      },
+      {
+        "id": "pay-005",
+        "amount": 1500,
+        "currency": "GBP",
+        "method": {
+          "type": "bank",
+          "iban": "GB82WEST12345698765432",
+          "holder": "Ada Lovelace"
+        },
+        "customer": {
+          "name": "Ada Lovelace",
+          "email": "ada@example.com"
+        },
+        "metadata": {
+          "source": "web"
+        }
+      },
+      {
+        "id": "pay-006",
+        "amount": 1625,
+        "currency": "USD",
+        "method": {
+          "type": "wallet",
+          "provider": "apple",
+          "token": "tok_1234567890abcdef"
+        },
+        "customer": {
+          "phone": "+441234567"
+        },
+        "metadata": {
+          "source": "web"
+        }
+      },
+      {
+        "id": "pay-007",
+        "amount": 1750,
+        "currency": "EUR",
+        "method": {
+          "type": "card",
+          "last4": "4242",
+          "expMonth": 12,
+          "expYear": 2030
+        },
+        "customer": {
+          "name": "Alan Turing",
+          "email": "alan@example.com",
+          "phone": "+441234568"
+        },
+        "metadata": {
+          "order": 42,
+          "gift": true
+        }
+      },
+      {
+        "id": "pay-008",
+        "amount": 1875,
+        "currency": "GBP",
+        "method": {
+          "type": "bank",
+          "iban": "GB82WEST12345698765432",
+          "holder": "Ada Lovelace"
+        },
+        "customer": {
+          "email": "grace@example.com"
+        },
+        "metadata": {
+          "order": 42,
+          "gift": true
+        }
+      },
+      {
+        "id": "pay-009",
+        "amount": 2000,
+        "currency": "USD",
+        "method": {
+          "type": "wallet",
+          "provider": "apple",
+          "token": "tok_1234567890abcdef"
+        },
+        "customer": {
+          "name": "Ada Lovelace",
+          "email": "ada@example.com"
+        },
+        "metadata": {
+          "order": 42,
+          "gift": true
+        }
+      },
+      {
+        "id": "pay-010",
+        "amount": 2125,
+        "currency": "EUR",
+        "method": {
+          "type": "card",
+          "last4": "4242",
+          "expMonth": 12,
+          "expYear": 2030
+        },
+        "customer": {
+          "phone": "+441234567"
+        },
+        "metadata": {
+          "source": "app",
+          "campaign": "autumn",
+          "attempt": 2,
+          "retry": false
+        }
+      },
+      {
+        "id": "pay-011",
+        "amount": 2250,
+        "currency": "GBP",
+        "method": {
+          "type": "bank",
+          "iban": "GB82WEST12345698765432",
+          "holder": "Ada Lovelace"
+        },
+        "customer": {
+          "name": "Alan Turing",
+          "email": "alan@example.com",
+          "phone": "+441234568"
+        },
+        "metadata": {
+          "source": "app",
+          "campaign": "autumn",
+          "attempt": 2,
+          "retry": false
+        }
+      },
+      {
+        "id": "pay-012",
+        "amount": 2375,
+        "currency": "USD",
+        "method": {
+          "type": "wallet",
+          "provider": "apple",
+          "token": "tok_1234567890abcdef"
+        },
+        "customer": {
+          "email": "grace@example.com"
+        },
+        "metadata": {
+          "source": "app",
+          "campaign": "autumn",
+          "attempt": 2,
+          "retry": false
+        }
+      },
+      {
+        "id": "pay-013",
+        "amount": 2500,
+        "currency": "EUR",
+        "method": {
+          "type": "card",
+          "last4": "4242",
+          "expMonth": 12,
+          "expYear": 2030
+        },
+        "customer": {
+          "name": "Ada Lovelace",
+          "email": "ada@example.com"
+        }
+      },
+      {
+        "id": "pay-014",
+        "amount": 2625,
+        "currency": "GBP",
+        "method": {
+          "type": "bank",
+          "iban": "GB82WEST12345698765432",
+          "holder": "Ada Lovelace"
+        },
+        "customer": {
+          "phone": "+441234567"
+        }
+      },
+      {
+        "id": "pay-015",
+        "amount": 2750,
+        "currency": "USD",
+        "method": {
+          "type": "wallet",
+          "provider": "apple",
+          "token": "tok_1234567890abcdef"
+        },
+        "customer": {
+          "name": "Alan Turing",
+          "email": "alan@example.com",
+          "phone": "+441234568"
+        }
+      },
+      {
+        "id": "pay-016",
+        "amount": 2875,
+        "currency": "EUR",
+        "method": {
+          "type": "card",
+          "last4": "4242",
+          "expMonth": 12,
+          "expYear": 2030
+        },
+        "customer": {
+          "email": "grace@example.com"
+        },
+        "metadata": {
+          "source": "web"
+        }
+      }
+    ],
+    "invalid": [
+      {
+        "id": "pay-001",
+        "amount": 1000,
+        "currency": "EUR",
+        "method": {
+          "type": "cash"
+        },
+        "customer": {
+          "name": "Ada Lovelace",
+          "email": "ada@example.com"
+        },
+        "metadata": {
+          "source": "web"
+        }
+      },
+      {
+        "id": "pay-001",
+        "amount": 1000,
+        "currency": "EUR",
+        "method": {
+          "type": "card",
+          "last4": "4242",
+          "expMonth": 12
+        },
+        "customer": {
+          "name": "Ada Lovelace",
+          "email": "ada@example.com"
+        },
+        "metadata": {
+          "source": "web"
+        }
+      },
+      {
+        "id": "pay-001",
+        "amount": 1000,
+        "currency": "EUR",
+        "method": {
+          "type": "card",
+          "last4": "4242",
+          "expMonth": 12,
+          "expYear": 2030,
+          "cvv": "123"
+        },
+        "customer": {
+          "name": "Ada Lovelace",
+          "email": "ada@example.com"
+        },
+        "metadata": {
+          "source": "web"
+        }
+      },
+      {
+        "id": "pay-001",
+        "amount": 1000,
+        "currency": "EUR",
+        "method": {
+          "type": "card",
+          "last4": "4242",
+          "expMonth": 13,
+          "expYear": 2030
+        },
+        "customer": {
+          "name": "Ada Lovelace",
+          "email": "ada@example.com"
+        },
+        "metadata": {
+          "source": "web"
+        }
+      },
+      {
+        "id": "pay-001",
+        "amount": 1000,
+        "currency": "EUR",
+        "method": {
+          "type": "bank",
+          "iban": "GB82WEST",
+          "holder": "Ada Lovelace"
+        },
+        "customer": {
+          "name": "Ada Lovelace",
+          "email": "ada@example.com"
+        },
+        "metadata": {
+          "source": "web"
+        }
+      },
+      {
+        "id": "pay-001",
+        "amount": 1000,
+        "currency": "EUR",
+        "method": {
+          "type": "wallet",
+          "provider": "venmo",
+          "token": "tok_1234567890abcdef"
+        },
+        "customer": {
+          "name": "Ada Lovelace",
+          "email": "ada@example.com"
+        },
+        "metadata": {
+          "source": "web"
+        }
+      },
+      {
+        "id": "pay-001",
+        "amount": 1000,
+        "currency": "EUR",
+        "method": {
+          "type": "wallet",
+          "provider": "apple",
+          "token": "tok_123"
+        },
+        "customer": {
+          "name": "Ada Lovelace",
+          "email": "ada@example.com"
+        },
+        "metadata": {
+          "source": "web"
+        }
+      },
+      {
+        "id": "pay-001",
+        "amount": 1000,
+        "currency": "EUR",
+        "method": {
+          "type": "card",
+          "last4": "4242",
+          "expMonth": 12,
+          "expYear": 2030
+        },
+        "customer": {
+          "name": "Ada Lovelace"
+        },
+        "metadata": {
+          "source": "web"
+        }
+      },
+      {
+        "id": "pay-001",
+        "amount": 1000,
+        "currency": "EUR",
+        "method": {
+          "type": "card",
+          "last4": "4242",
+          "expMonth": 12,
+          "expYear": 2030
+        },
+        "customer": {
+          "name": "Ada Lovelace",
+          "email": "ada@example.com",
+          "address": "12 Main St"
+        },
+        "metadata": {
+          "source": "web"
+        }
+      },
+      {
+        "id": "pay-001",
+        "amount": 1000,
+        "currency": "EUR",
+        "method": {
+          "type": "card",
+          "last4": "4242",
+          "expMonth": 12,
+          "expYear": 2030
+        },
+        "customer": {
+          "email": "a"
+        },
+        "metadata": {
+          "source": "web"
+        }
+      },
+      {
+        "id": "pay-001",
+        "amount": 1000,
+        "currency": "EUR",
+        "method": {
+          "type": "card",
+          "last4": "4242",
+          "expMonth": 12,
+          "expYear": 2030
+        },
+        "customer": {
+          "name": "Ada Lovelace",
+          "email": "ada@example.com"
+        },
+        "metadata": {
+          "source": null
+        }
+      },
+      {
+        "id": "pay-001",
+        "amount": 1000,
+        "currency": "EUR",
+        "method": {
+          "type": "card",
+          "last4": "4242",
+          "expMonth": 12,
+          "expYear": 2030
+        },
+        "customer": {
+          "name": "Ada Lovelace",
+          "email": "ada@example.com"
+        },
+        "metadata": {
+          "source": {}
+        }
+      },
+      {
+        "id": "pay-001",
+        "amount": 1000,
+        "currency": "EUR",
+        "method": {
+          "type": "card",
+          "last4": "4242",
+          "expMonth": 12,
+          "expYear": 2030
+        },
+        "customer": {
+          "name": "Ada Lovelace",
+          "email": "ada@example.com"
+        },
+        "metadata": {
+          "source": "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+        }
+      },
+      {
+        "id": "pay-001",
+        "amount": 1000,
+        "currency": "EUR",
+        "method": {
+          "type": "card",
+          "last4": "4242",
+          "expMonth": 12,
+          "expYear": 2030
+        },
+        "customer": {
+          "name": "Ada Lovelace",
+          "email": "ada@example.com"
+        },
+        "metadata": {
+          "a": 1,
+          "b": 2,
+          "c": 3,
+          "d": 4,
+          "e": 5
+        }
+      },
+      {
+        "id": "pay-001",
+        "amount": 1000,
+        "currency": "JPY",
+        "method": {
+          "type": "card",
+          "last4": "4242",
+          "expMonth": 12,
+          "expYear": 2030
+        },
+        "customer": {
+          "name": "Ada Lovelace",
+          "email": "ada@example.com"
+        },
+        "metadata": {
+          "source": "web"
+        }
+      },
+      {
+        "id": "pay-001",
+        "amount": 0,
+        "currency": "EUR",
+        "method": {
+          "type": "card",
+          "last4": "4242",
+          "expMonth": 12,
+          "expYear": 2030
+        },
+        "customer": {
+          "name": "Ada Lovelace",
+          "email": "ada@example.com"
+        },
+        "metadata": {
+          "source": "web"
+        }
+      }
+    ]
   }
 ]

@@ -38,6 +38,9 @@ func TestSchemaRequestReference(t *testing.T) {
 			for i, body := range inputs {
 				t.Run(fmt.Sprintf("%s/%s/%d", w.Name, status, i), func(t *testing.T) {
 					want := assertJSONModes(t, s, body, status == "valid")
+					if !referenceCovers(s) {
+						return
+					}
 					r := jsonResult{}
 					evaluateReference(s, body, &r)
 					if !slices.Equal(want, r.issues) {

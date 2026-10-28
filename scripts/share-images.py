@@ -43,15 +43,15 @@ def overview_card(theme, schema_meta, schema, struct, rules):
     ]
     others = [
         charts.schema_row(schema, "BenchmarkSchemaAcceptance", w, "valid", e)["allocs"]
-        for w, _, _ in charts.SCHEMA_WORKLOADS
+        for w, _, _ in charts.schema_workloads(schema, "BenchmarkSchemaAcceptance")
         for e, _, _ in charts.SCHEMA_LIBS[1:]
     ]
-    velo = max(charts.schema_row(schema, "BenchmarkSchemaAcceptance", w, "valid", "Velo")["allocs"] for w, _, _ in charts.SCHEMA_WORKLOADS)
+    velo = max(charts.schema_row(schema, "BenchmarkSchemaAcceptance", w, "valid", "Velo")["allocs"] for w, _, _ in charts.schema_workloads(schema, "BenchmarkSchemaAcceptance"))
     hero = charts.hero
     tiles = [
         ("JSON Schema", f"{hero(min(medians))}–{hero(max(medians))}×", ["faster than five other", "JSON Schema libraries"], "Median time per request"),
         ("Struct validation", f"{hero(statistics.median(charts.struct_ratios(struct)))}×", ["faster than", "go-playground/validator"], "JSON decoding included"),
-        ("Validation rules", f"{hero(statistics.median(r for _, r in rules))}×", ["faster on the median", f"of {len(rules)} shared rules"], "Compared with go-playground"),
+        ("Validation rules", f"{hero(statistics.median(r for _, r in rules))}×", ["faster on the median", f"of {len(rules)} matching rules"], "Compared with go-playground"),
         ("Memory", f"{velo:.0f}", ["allocations for a valid", "JSON Schema request"], f"Other libraries: {min(others):.0f} to {max(others):.0f}"),
     ]
     gap = 20
@@ -74,7 +74,7 @@ def overview_card(theme, schema_meta, schema, struct, rules):
 def struct_card(theme, meta, rows):
     """Velo and go-playground for a valid request of each struct workload."""
     peer = meta["modules"]["github.com/go-playground/validator/v10"]
-    modes = [("Velo/GeneratedDecodeAllIssues", "Velo", "accent"), ("GoPlayground/DecodeAllIssues", f"go-playground/validator {peer}", "muted")]
+    modes = [("Velo/DecodeAllIssues", "Velo", "accent"), ("GoPlayground/DecodeAllIssues", f"go-playground/validator {peer}", "muted")]
     x0, thickness, gap = 400, 18, 4
     cells = {(w, m): charts.validator_rows(rows, b, w, "valid", m)["ns"] for b, w, _, _ in charts.VALIDATOR_WORKLOADS for m, _, _ in modes}
     top = max(cells.values())
@@ -110,7 +110,7 @@ def main():
     validator_meta, validator = charts.load(sys.argv[2])
     _, consumer = charts.load(sys.argv[3])
     validator |= consumer
-    rules, recorded = charts.matrix_rules()
+    rules, recorded, _ = charts.matrix_rules()
     OUT.mkdir(exist_ok=True)
     for theme in ("light", "dark"):
         cards = {
