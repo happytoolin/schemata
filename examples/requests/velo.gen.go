@@ -140,7 +140,7 @@ func (v *Config) IsValid() bool {
 	if v == nil {
 		return false
 	}
-	veloLength0 := len(v.Service)
+	veloLength0 := velo.RuneLength(v.Service)
 	if len(v.Service) == 0 {
 		return false
 	}
@@ -710,7 +710,7 @@ func (v *Signup) IsValid() bool {
 	if v == nil {
 		return false
 	}
-	veloLength0 := len(v.Name)
+	veloLength0 := velo.RuneLength(v.Name)
 	if len(v.Name) == 0 {
 		return false
 	}

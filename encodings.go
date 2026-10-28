@@ -1,9 +1,6 @@
 package velo
 
-import (
-	"encoding/binary"
-	"strings"
-)
+import "strings"
 
 // The checks in this file match go-playground/validator v10.30.5. They use
 // no regular expressions.
@@ -163,16 +160,8 @@ func Hex(s string) bool {
 	if s == "" {
 		return false
 	}
-	p := []byte(s)
-	for len(p) >= 8 {
-		x := binary.LittleEndian.Uint64(p)
-		if x&highBits != 0 || byteRange(x, '0', '9')|byteRange(x|0x2020202020202020, 'a', 'f') != highBits {
-			return false
-		}
-		p = p[8:]
-	}
-	for _, c := range p {
-		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F') {
+	for i := range len(s) {
+		if !hexDigit(s[i]) {
 			return false
 		}
 	}

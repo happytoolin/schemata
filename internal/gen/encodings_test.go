@@ -1,7 +1,6 @@
 package gen
 
 import (
-	"strings"
 	"testing"
 )
 
@@ -16,14 +15,10 @@ func TestEncodingGeneration(t *testing.T) {
 		"Mode string `velo:\"eq_ignore_case=Strict\"`\n" +
 		"Other string `velo:\"ne_ignore_case=admin\"`\n" +
 		"}")
-	text := requireGenerated(t, src,
+	requireGenerated(t, src,
 		"velo.JWT(v.Token)", "velo.LowerHex(v.Sums[veloIndex", ", 64)", "velo.LowerHex((*v.ID), 24)",
 		`if strings.Contains(v.Note, "☻") {`, `strings.EqualFold(v.Mode, "Strict")`, `if strings.EqualFold(v.Other, "admin") {`,
 	)
-	// md5 accepts only ASCII, so Check can count bytes for max.
-	if !strings.Contains(text, ":= len(v.Short)") {
-		t.Error("md5 does not allow a byte length")
-	}
 }
 
 func TestEncodingGenerationErrors(t *testing.T) {
