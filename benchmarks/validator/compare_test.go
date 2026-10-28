@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	playground "github.com/go-playground/validator/v10"
 	"github.com/happytoolin/velo"
@@ -258,14 +259,14 @@ var sharedPredicates = []sharedPredicate{
 	{"ascii", velo.ASCII}, {"printascii", velo.PrintASCII},
 	{"number", velo.Number}, {"numeric", velo.Numeric}, {"boolean", velo.Boolean},
 	{"lowercase", velo.Lowercase}, {"uppercase", velo.Uppercase},
-	{"url", velo.URL}, {"https_url", velo.HTTPSURL}, {"uri", velo.URI}, {"json", velo.JSON},
+	{"email", velo.Email}, {"url", velo.URL}, {"http_url", velo.HTTPURL}, {"https_url", velo.HTTPSURL}, {"uri", velo.URI}, {"json", velo.JSON},
 	{"uuid", velo.UUID}, {"uuid_rfc4122", velo.UUID}, {"uuid3", velo.UUID3}, {"uuid5", velo.UUID5},
 	{"uuid3_rfc4122", velo.UUID3RFC4122}, {"uuid5_rfc4122", velo.UUID5RFC4122}, {"ulid", velo.ULID},
 	{"uuid4", velo.UUID4}, {"uuid4_rfc4122", velo.UUID4RFC4122}, {"hexadecimal", velo.Hexadecimal},
-	{"datetime=2006-01-02T15:04:05Z07:00", velo.DateTime},
+	{"datetime=2006-01-02T15:04:05Z07:00", func(s string) bool { return velo.DateTimeLayout(s, time.RFC3339) }},
 	{"datetime=2006-01-02 15:04", func(s string) bool { return velo.DateTimeLayout(s, "2006-01-02 15:04") }},
 	{"e164", velo.E164}, {"semver", velo.Semver}, {"hostname", velo.Hostname}, {"hostname_rfc1123", velo.HostnameRFC1123},
-	{"fqdn", velo.FQDN}, {"ip", velo.IP}, {"cidr", velo.CIDR}, {"cidrv4", velo.CIDRv4}, {"cidrv6", velo.CIDRv6},
+	{"fqdn", velo.FQDN}, {"ip", velo.IP}, {"ipv4", velo.IPv4}, {"ipv6", velo.IPv6}, {"cidr", velo.CIDR}, {"cidrv4", velo.CIDRv4}, {"cidrv6", velo.CIDRv6},
 	{"latitude", velo.Latitude}, {"longitude", velo.Longitude},
 	{"base64", velo.Base64}, {"base64url", velo.Base64URL}, {"base64rawurl", velo.Base64RawURL}, {"base32", velo.Base32},
 	{"html", velo.HTML}, {"html_encoded", velo.HTMLEncoded}, {"url_encoded", velo.URLEncoded}, {"datauri", velo.DataURI},
@@ -463,12 +464,6 @@ func TestKnownContractDifferences(t *testing.T) {
 	// Do not hide differences by replacing go-playground rules with Velo callbacks.
 	if !velo.ASCIIAlnum("") || validate.Var("", "alphanum") == nil {
 		t.Fatal("empty ASCII alphanumeric policy")
-	}
-	if !velo.Email("a@localhost") || validate.Var("a@localhost", "email") == nil {
-		t.Fatal("local email policy")
-	}
-	if velo.HTTPURL("https://user@example.com") || validate.Var("https://user@example.com", "http_url") != nil {
-		t.Fatal("URL credentials policy")
 	}
 	value := rules.Text{Code: strings.Repeat("\xff", 8)}
 	found := false

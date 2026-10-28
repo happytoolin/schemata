@@ -72,6 +72,8 @@ func TestKeccakF1600(t *testing.T) {
 	}
 }
 
+const base58Alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+
 // base58Reference reports whether s is a BitcoinAddress, with math/big.
 func base58Reference(s string) bool {
 	if len(s) < 26 || len(s) > 35 || s[0] != '1' && s[0] != '3' {
