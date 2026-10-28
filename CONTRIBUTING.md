@@ -6,7 +6,7 @@
 - A POSIX shell for the scripts in `scripts/`.
 - Python 3 for the benchmark summaries and the upstream matrix.
 
-The runtime module must keep zero dependencies outside the standard library. Test-only dependencies belong in a module under `benchmarks/`.
+The runtime module must keep zero dependencies outside the standard library. A check that needs a library outside the standard library belongs in the `ext` module. Test-only dependencies belong in a module under `benchmarks/`.
 
 ## Repository layout
 
@@ -14,6 +14,7 @@ The runtime module must keep zero dependencies outside the standard library. Tes
 .                       the velo package: runtime checks, issues, and the JSON Schema runtime
 ├── cmd/velogen/        the code generator command
 ├── internal/gen/       the generator: model discovery, rules, and code emission
+├── ext/                the ext module: checks that need a library outside the standard library
 ├── examples/           runnable programs and example models
 ├── testdata/           request corpora and JSON Schema test fixtures
 ├── benchmarks/
@@ -24,7 +25,7 @@ The runtime module must keep zero dependencies outside the standard library. Tes
 └── scripts/            check, fuzz, and timing scripts
 ```
 
-Each directory under `benchmarks/` is a separate Go module. Its `replace` directive uses this checkout. `go test ./...` in the root does not enter these modules; the scripts below do.
+`ext/` and each directory under `benchmarks/` are separate Go modules. Each benchmark module has `replace` directives that use this checkout. `go test ./...` in the root does not enter these modules; the scripts below do.
 
 ## Generated files
 
@@ -45,7 +46,7 @@ sh scripts/check.sh                 # all modules
 sh scripts/check.sh .               # the root module only
 ```
 
-For each module, the script runs `go generate` and `go mod tidy`, and fails if either changes a file. Then it runs `velogen -check`, golangci-lint, gofmt, `go vet`, `go test`, and `go test -race`. In the root module, it also checks that the runtime has no dependencies. In `benchmarks/validator`, it also runs the pinned upstream test suite with the capture recorder.
+For each module, the script runs `go generate` and `go mod tidy`, and fails if either changes a file. Then it runs `velogen -check` (not in `ext`, which has no models), golangci-lint, gofmt, `go vet`, `go test`, and `go test -race`. In the root module, it also checks that the runtime has no dependencies. In `benchmarks/validator`, it also runs the pinned upstream test suite with the capture recorder.
 
 ## Lint
 

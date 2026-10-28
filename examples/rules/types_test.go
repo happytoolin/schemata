@@ -321,11 +321,11 @@ func TestProfile(t *testing.T) {
 
 	model = Profile{
 		Title: "Velo", Keyword: "rules", Summary: "has token", Secret: "token", Legacy: "x", Draft: &Draft{},
-		Zone: "Local", Wallet: "0x5aaeb6053f3e94c9b9a09f33669435e7ef1beaed",
+		Zone: "Local", Wallet: "0x5aaeb6053f3e94c9b9a09f33669435e7ef1beae",
 	}
 	velotest.Modes(t, &model, []velo.Issue{
 		{Path: "/title", Rule: "fieldcontains"}, {Path: "/summary", Rule: "fieldexcludes"}, {Path: "/legacy", Rule: "isdefault"},
-		{Path: "/draft", Rule: "isdefault"}, {Path: "/zone", Rule: "timezone"}, {Path: "/wallet", Rule: "eth_addr_checksum"},
+		{Path: "/draft", Rule: "isdefault"}, {Path: "/zone", Rule: "timezone"}, {Path: "/wallet", Rule: "eth_addr"},
 	})
 }
 

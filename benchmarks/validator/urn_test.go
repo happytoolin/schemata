@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/happytoolin/velo"
+	"github.com/happytoolin/velo/ext"
 )
 
 // urnSeeds cover the prefix, namespace identifier, escape, and component
@@ -22,10 +22,10 @@ var urnSeeds = []string{
 func TestURNExhaustive(t *testing.T) {
 	check := func(s string) {
 		t.Helper()
-		if got, want := velo.URNRFC2141(s), playgroundAccepts(s, "urn_rfc2141"); got != want {
+		if got, want := ext.URNRFC2141(s), playgroundAccepts(s, "urn_rfc2141"); got != want {
 			t.Fatalf("urn_rfc2141(%q): velo=%t playground=%t", s, got, want)
 		}
-		if got, want := velo.URNRFC8141(s), playgroundAccepts(s, "urn_rfc8141"); got != want {
+		if got, want := ext.URNRFC8141(s), playgroundAccepts(s, "urn_rfc8141"); got != want {
 			t.Fatalf("urn_rfc8141(%q): velo=%t playground=%t", s, got, want)
 		}
 	}

@@ -24,8 +24,6 @@ func TestIdentifierChecks(t *testing.T) {
 		{"ssn", SSN, []string{"123-45-6789", "123 45 6789", "123-45 6789", "000-01-0001"}, []string{"", "123456789", "123-00-6789", "123-45-0000", "123_45_6789", "123-45-678a"}},
 		{"ein", EIN, []string{"12-3456789"}, []string{"", "123456789", "12-345678", "1a-3456789"}},
 		{"cve", CVE, []string{"CVE-2021-44228", "CVE-1999-0001", "CVE-2020-0a12", "CVE-2020-00\n1"}, []string{"", "CVE-2020-0000", "CVE-1998-1234", "CVE-2020-123", "CVE-3000-1234", "cve-2020-1234", "CVE-2020-01234", "CVE-2a20-1234", "CVE-2020", "CVE-2020-01"}},
-		{"urn_rfc2141", URNRFC2141, []string{"urn:isbn:0451450523", "URN:a:%zz", "urn:ux:x", "urn:urna:b", "urn:a-:x"}, []string{"", "urn:a:", "urn::x", "urn:urn:x", "urn:uab:x", "urn:u:a:b", "urn:a:%4", "urn:a:~", "urn:-a:x", "urn:ab:x/"}},
-		{"urn_rfc8141", URNRFC8141, []string{"urn:ab:x/y?+r?=q#f", "urn:urn:x", "urn:urn-1:x", "urn:ab:x?+r?=", "urn:ab:x?+a?+/b", "urn:ab:x#"}, []string{"urn:a:x", "urn:a-:x", "urn:urn-a:x", "urn:URN-0:x", "urn:ab:/x", "urn:ab:x?+", "urn:ab:x?+a?+b", "urn:ab:x?=a?=b", "urn:ab:x#a#b"}},
 		{"cron", Cron, []string{"* * * * *", "0 0 * * 1-5", "*/5 * * * * *", "*  * * * *", "MON * * * * * 2024", "@daily", "@every 1h30m", "@every 1µs", "@every 1ms5s"}, []string{"", "@every ", "@every 1", "@every 5x", "* * * *", "* * * * * * * *", " * * * * *", "* * * * * ", "* * * * *\t", "a * * * *", "-5 * * * *", "@Daily", "@every  1s"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

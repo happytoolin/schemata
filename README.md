@@ -21,6 +21,8 @@ go get github.com/happytoolin/velo@latest
 
 The import path is `github.com/happytoolin/velo`. The package name is `velo`.
 
+Seven go-playground rules, such as `image` and `bcp47_language_tag`, need libraries outside the standard library. Generated code for them imports the separate `github.com/happytoolin/velo/ext` module. See [rules in the ext module](docs/rules.md#rules-in-the-ext-module).
+
 ## Validate structs
 
 Add a generation directive and validation tags to a model, for example in `models.go`:

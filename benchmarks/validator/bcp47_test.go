@@ -121,12 +121,12 @@ func TestBCP47Subtags(t *testing.T) {
 		code := fmt.Sprintf("%03d", n)
 		tags = append(tags, "en-"+code, "en-t-en-"+code)
 	}
-	for _, name := range generatedStrings(t, "variantNames") {
+	for name := range registry(t, "iana_subtag_registry_variants") {
 		tags = append(tags, "en-"+name, "sl-rozaj-"+name, "en-1901-"+name, "en-t-en-1901-"+name, "en-"+name+"-"+name)
 	}
-	for prefix, extlangs := range extlangPrefixes(t) {
-		for _, ext := range extlangs {
-			tags = append(tags, prefix+"-"+ext, "en-"+ext, prefix+"x-"+ext, prefix+"-"+ext+"-"+ext, prefix+"-aao-"+ext+"-"+ext+"-"+ext)
+	for extlang, prefixes := range registry(t, "iana_subtag_registry_extlangs") {
+		for _, prefix := range prefixes {
+			tags = append(tags, prefix+"-"+extlang, "en-"+extlang, prefix+"x-"+extlang, prefix+"-"+extlang+"-"+extlang, prefix+"-aao-"+extlang+"-"+extlang+"-"+extlang)
 		}
 	}
 	for _, tag := range tags {
@@ -134,15 +134,14 @@ func TestBCP47Subtags(t *testing.T) {
 	}
 }
 
-// extlangPrefixes reads the cases of extlangPrefix in the generated
-// tables file: the extended languages of each prefix.
-func extlangPrefixes(t *testing.T) map[string][]string {
+// registry returns the entries of the map literal name in the IANA registry
+// copy of the ext module: each subtag and its prefixes.
+func registry(t *testing.T, name string) map[string][]string {
 	t.Helper()
-	file, err := parser.ParseFile(token.NewFileSet(), filepath.Join("..", "..", "internal", "bcp47", "tables.go"), nil, 0)
+	file, err := parser.ParseFile(token.NewFileSet(), filepath.Join("..", "..", "ext", "language_codes.go"), nil, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
-	out := map[string][]string{}
 	unquote := func(e ast.Expr) string {
 		s, err := strconv.Unquote(e.(*ast.BasicLit).Value)
 		if err != nil {
@@ -150,64 +149,29 @@ func extlangPrefixes(t *testing.T) map[string][]string {
 		}
 		return s
 	}
+	out := map[string][]string{}
 	for _, decl := range file.Decls {
-		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Name.Name == "extlangPrefix" {
-			ast.Inspect(fn, func(n ast.Node) bool {
-				if c, ok := n.(*ast.CaseClause); ok {
-					prefix := unquote(c.Body[0].(*ast.ReturnStmt).Results[0])
-					for _, e := range c.List {
-						out[prefix] = append(out[prefix], unquote(e))
-					}
-				}
-				return true
-			})
-		}
-	}
-	if len(out) == 0 {
-		t.Fatal("no extended languages")
-	}
-	return out
-}
-
-// generatedStrings returns the string literals in the declaration of name in
-// the generated tables file of the Velo runtime.
-func generatedStrings(t *testing.T, name string) []string {
-	t.Helper()
-	file, err := parser.ParseFile(token.NewFileSet(), filepath.Join("..", "..", "internal", "bcp47", "tables.go"), nil, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var out []string
-	for _, decl := range file.Decls {
-		if !declares(decl, name) {
+		d, ok := decl.(*ast.GenDecl)
+		if !ok {
 			continue
 		}
-		ast.Inspect(decl, func(n ast.Node) bool {
-			if lit, ok := n.(*ast.BasicLit); ok && lit.Kind == token.STRING {
-				s, err := strconv.Unquote(lit.Value)
-				if err != nil {
-					t.Fatal(err)
+		spec, ok := d.Specs[0].(*ast.ValueSpec)
+		if !ok || spec.Names[0].Name != name {
+			continue
+		}
+		for _, elt := range spec.Values[0].(*ast.CompositeLit).Elts {
+			entry := elt.(*ast.KeyValueExpr)
+			var prefixes []string
+			if list, ok := entry.Value.(*ast.CompositeLit); ok {
+				for _, p := range list.Elts {
+					prefixes = append(prefixes, unquote(p))
 				}
-				out = append(out, s)
 			}
-			return true
-		})
+			out[unquote(entry.Key)] = prefixes
+		}
 	}
 	if len(out) == 0 {
-		t.Fatalf("no strings in %s", name)
+		t.Fatalf("no entries in %s", name)
 	}
 	return out
-}
-
-// declares reports whether decl declares the function name, or name as the
-// first name of its first value spec.
-func declares(decl ast.Decl, name string) bool {
-	switch d := decl.(type) {
-	case *ast.FuncDecl:
-		return d.Name.Name == name
-	case *ast.GenDecl:
-		spec, ok := d.Specs[0].(*ast.ValueSpec)
-		return ok && spec.Names[0].Name == name
-	}
-	return false
 }

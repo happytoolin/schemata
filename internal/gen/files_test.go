@@ -10,15 +10,16 @@ func TestFileRuleGeneration(t *testing.T) {
 		"Dir string `velo:\"dir,dirpath,filepath,uds_exists\"`\n" +
 		"}")
 	requireGenerated(t, src,
-		"velo.File(v.Path)", "velo.Image(v.Path)", `velo.FileImageType(v.Path) == ""`,
-		`velo.FileImageType((*v.Logo)) != "image/svg+xml"`, "velo.Dir(v.Dir)", "velo.DirPath(v.Dir)",
+		"velo.File(v.Path)", "veloext.Image(v.Path)", `veloext.MIMEType(v.Path, "image/*")`,
+		`veloext.MIMEType((*v.Logo), "image/svg+xml")`, "velo.Dir(v.Dir)", "velo.DirPath(v.Dir)",
 		"velo.FilePath(v.Dir)", "velo.UnixSocketExists(v.Dir)",
+		"\tvelo \"velo\"\n\tveloext \"velo/ext\"\n)",
 	)
 }
 
 func TestFileRuleGenerationErrors(t *testing.T) {
 	sources := []string{"type Input struct { N int `velo:\"image\"` }"}
-	for _, tag := range []string{"mimetype=image", "mimetype=text/plain", "mimetype=image/x-bmp", "mimetype=IMAGE/PNG", "mimetype", "image=x"} {
+	for _, tag := range []string{"mimetype=image", "mimetype=image/", "mimetype=/png", "mimetype", "image=x"} {
 		sources = append(sources, "type Input struct { Path string `velo:\""+tag+"\"` }")
 	}
 	requireRejected(t, sources...)

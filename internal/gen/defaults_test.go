@@ -25,8 +25,8 @@ func TestFieldTextAndDefaultGeneration(t *testing.T) {
 	text := requireGenerated(t, src,
 		"strings.Contains(v.Title, string(v.Word))", "v.Inner != nil && strings.Contains(v.Note, v.Inner.Text)",
 		"if v.Inner == nil {", "if v.Value.Text == \"\" {", "if v.Count != nil {", "if v.Tags == nil {",
-		"velo.TimeZone(v.Zone)", "velo.EthereumAddressChecksum(v.Wallet)",
-		"velo.BCP47LanguageTag((*v.Locale))", "velo.BCP47StrictLanguageTag(v.Lang)",
+		"velo.TimeZone(v.Zone)", "veloext.EthereumAddressChecksum(v.Wallet)",
+		"veloext.BCP47LanguageTag((*v.Locale))", "veloext.BCP47StrictLanguageTag(v.Lang)",
 	)
 	if strings.Contains(text, "v.Count != nil && ") {
 		t.Error("isdefault kept the pointer guard")

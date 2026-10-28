@@ -153,8 +153,6 @@ These exported functions can be called directly, without tags or generation. In 
 | `velo.SSN` | `ssn` | A US Social Security number such as `123-45-6789`. Each separator is a hyphen or a space. Group `00` and serial `0000` fail. The area number is not checked. |
 | `velo.EIN` | `ein` | A US Employer Identification Number such as `12-3456789`. |
 | `velo.CVE` | `cve` | `CVE-YYYY-NNNN` with year 1999 or 2000–2999. As go-playground's pattern allows, a sequence that starts with 0 can contain one character that is not a digit, such as `CVE-2020-0a12`. |
-| `velo.URNRFC2141` | `urn_rfc2141` | A URN in go-urn v1.5.0's default RFC 2141 mode: `urn:` in any case, a namespace identifier of 1–32 ASCII letters, digits, and hyphens that starts with a letter or digit, a colon, and a nonempty string of letters, digits, `()+,-.:=@;$_!*'`, and percent escapes. As in go-urn, a percent escape is `%` and any two letters or digits, and an identifier that starts with `u` fails when the third character after the `u` is a colon, as in `urn:uab:x`. |
-| `velo.URNRFC8141` | `urn_rfc8141` | A URN in go-urn v1.5.0's RFC 8141 mode. The identifier has 2–32 characters, ends with a letter or digit, and cannot be `urn-` followed by a letter or `0`. The specific string also allows `~` and `&`, and `/` after its first character. An r-component (`?+`), a q-component (`?=`), and a fragment (`#`) can follow. As in go-urn, a second `?+` or `?=` passes only before `/`. |
 | `velo.Cron` | `cron` | A macro such as `@daily`, `@every` with a duration such as `1h30m`, or 5–7 space-separated fields. Only field characters are checked, not values or ranges. |
 | `velo.Origin` | `origin` | A web origin: `http` or `https`, an IP address or RFC 1123 host name, and an optional port from 1 to 65535. A path, query, fragment, or user information fails. |
 | `velo.HostnamePort` | `hostname_port` | `host:port`, as `net.SplitHostPort` splits it. The port is 1–65535; `strconv.ParseInt` reads it, so `+80` and `080` pass. The host is empty or an RFC 1123 host name, so IPv6 fails. |
@@ -171,9 +169,6 @@ These exported functions can be called directly, without tags or generation. In 
 | `velo.CountrySubdivision` | `iso3166_2` | An uppercase ISO 3166-2 subdivision code, such as `US-CA`. |
 | `velo.Currency`, `velo.CurrencyNumericUint` | `iso4217`, `iso4217_numeric` | An uppercase ISO 4217 currency code, such as `EUR`, or its numeric code, such as `978`. `iso4217_numeric` applies only to integers. |
 | `velo.Postcode`, `velo.PostcodeCountry` | `postcode_iso3166_alpha2=CC`, `postcode_iso3166_alpha2_field=Field` | A match for go-playground's postcode regular expression for the country. Some of these expressions are not anchored at both ends. The field form reads the country from a string field, and a country without a pattern fails. A fixed country without a pattern is a generation error. |
-| `velo.EthereumAddressChecksum` | `eth_addr_checksum` | `0x` and 40 hex digits with a valid EIP-55 checksum. Each letter is uppercase exactly when the matching digit of the Keccak-256 hash is 8 or more. An address in one letter case also needs the checksum. |
-| `velo.BCP47LanguageTag` | `bcp47_language_tag` | A BCP 47 tag that `golang.org/x/text/language.Parse` accepts, such as `en-US` or `zh_Hant`. Letter case does not matter, `_` separates subtags like `-`, and each subtag that x/text reads must be known. The check follows the x/text parser step by step, so x/text quirks also hold: `en-t-en-us-ab-!` passes because x/text stops reading after `ab`. A tag longer than 64 bytes uses a heap copy. |
-| `velo.BCP47StrictLanguageTag` | `bcp47_strict_language_tag` | A BCP 47 tag in RFC 5646 syntax after `strings.ToLower`. The language must be the canonical x/text code, so `deu` fails. Extended languages, three-digit regions, and variants must be in the IANA registry copy of go-playground, and `x/text` must accept the script, region, variants, and extensions. Irregular tags such as `i-klingon` and a private use tag of one subtag such as `x-a` pass. |
 | `velo.TimeZone` | `timezone` | A name that `time.LoadLocation` loads, such as `Europe/Oslo` or `UTC`. Empty text and `Local` in any case fail. The result depends on the system time zone database and file system, and each call can read files. |
 | `velo.IPAddr`, `velo.IP4Addr`, `velo.IP6Addr` | `ip_addr`, `ip4_addr`, `ip6_addr` | An IP address that `net.ParseIP` parses and `net.ResolveIPAddr` resolves. Unlike `ipv4`, `ip4_addr` accepts IPv4-mapped IPv6, as go-playground does. |
 | `velo.TCPAddr`, `velo.TCP4Addr`, `velo.TCP6Addr`, `velo.UDPAddr`, `velo.UDP4Addr`, `velo.UDP6Addr` | `tcp_addr`, `tcp4_addr`, `tcp6_addr`, `udp_addr`, `udp4_addr`, `udp6_addr` | `host:port` that `net.ResolveTCPAddr` or `net.ResolveUDPAddr` resolves. The host is an IP address of the rule's version; an IPv6 host is in brackets. The port is a number or a service name, such as `http`, from the system services database. Text that starts with `]:` and has no other colon fails; go-playground panics on it. |
@@ -182,7 +177,6 @@ These exported functions can be called directly, without tags or generation. In 
 | `velo.Dir` | `dir` | A path that `os.Stat` finds and that is a directory. |
 | `velo.FilePath` | `filepath` | A path to an entry that is not a directory, or text that could name a file: it is not blank, does not end with the path separator, and `os.Stat` does not reject it as an invalid argument, as it rejects a NUL byte. A missing parent directory passes. |
 | `velo.DirPath` | `dirpath` | A path to a directory, or text that ends with the path separator and could name a directory: it is not blank, and `os.Stat` does not reject it as an invalid argument. |
-| `velo.Image` | `image` | A path to a file whose first 4096 bytes `velo.ImageType` names as BMP, GIF, JPEG, JPEG 2000 (`jp2`, `jpx`, `jpm`), PNG, SVG, TIFF, WebP, ICO, PBM, PGM, PPM, or XPM. These are the types of go-playground's list that mimetype detects. Animated PNG, AVIF, HEIC, and the other image types fail. |
 | `velo.UnixSocketExists` | `uds_exists` | A path to an existing Unix domain socket. On Linux, text that starts with `@` names an abstract socket, which must appear in `/proc/net/unix`. It always fails on Windows. |
 
 Unicode character checks reject combining marks and invalid UTF-8. They do not normalize text. `Numeric` checks syntax without limiting magnitude; it rejects whitespace, exponents, `.5`, `1.`, NaN, and infinity. `Slug` has no implicit length limit. Email and URL checks do not verify a mailbox or make network requests. These helpers do not implement JSON Schema's `format` vocabulary.
@@ -193,8 +187,6 @@ The remaining helpers have these signatures:
 |---|---|
 | `velo.EscapePointerToken(token string) string` | Escapes one JSON Pointer token. Replaces `~` with `~0` and `/` with `~1`. Preserves all other bytes. |
 | `velo.PointerIndexPair(prefix, suffix string, first, second int) string` | Formats `first/second` in decimal between prefix and suffix. The escaped prefix includes the separator before first. The escaped suffix follows second. |
-| `velo.ImageType(data []byte) string` | Returns the image MIME type, such as `image/png`, that gabriel-vasile/mimetype v1.4.15 detects in the first 4096 bytes of `data`, or empty text for a type that is not an image. It names the 35 image types of mimetype. mimetype tests about 110 formats in a fixed order, and a format that comes first hides an image signature. `ImageType` tests the same formats in the same order. A differential fuzz test compares it with mimetype. |
-| `velo.FileImageType(path string) string` | Reads the first 4096 bytes of the file and returns their `ImageType`. Returns empty text when the path is missing, names a directory, or cannot be read. Used by the `mimetype` tag. |
 | `velo.ValuerPresent(value any, err error) bool` | Takes the two results of a `driver.Valuer` `Value` method. Reports false for an error, nil, the zero value of a basic type, `time.Time{}`, and a nil `[]byte`, and true for other results. Used by [valuer types](rules.md#valuer-types). |
 | `velo.Finite(value float64) bool` | Rejects NaN and positive or negative infinity. Used by the `finite` tag. |
 | `velo.Unique[T comparable](values []T) bool` | Checks uniqueness using Go equality with a temporary map, without changing the slice. |
@@ -205,6 +197,21 @@ The remaining helpers have these signatures:
 | `velo.UniqueBy[K comparable](n int, key func(int) (K, bool)) bool` | Checks that the keys of `n` values are distinct. `key` returns false for a missing key, such as a nil pointer. Missing keys equal each other and differ from every present key. Generated code uses it for `unique=Field`. |
 | `velo.UniqueMapPointers[K, V comparable](values map[K]*V) bool` | Checks uniqueness of pointed-to values, as `UniquePointers` does. Duplicate nil pointers fail; nil is distinct from a zero value. Does not change the input. |
 | `velo.BoolMapEntries[K ~bool, V any](m map[K]V) iter.Seq2[K, V]` | Visits `false` before `true`. Stops when the caller stops. The map must remain unchanged during iteration. Copies values. Generated code uses it for maps with `bool` keys. |
+
+### The ext module
+
+Package `ext` of the module `github.com/happytoolin/velo/ext` holds the checks that need a library outside the standard library. Each function ports the code of go-playground/validator v10.30.5 and calls the library that go-playground calls. Generated code imports the package as `veloext`.
+
+| Function | Tag | Accepted input |
+|---|---|---|
+| `ext.BCP47LanguageTag(s string) bool` | `bcp47_language_tag` | A tag that `golang.org/x/text/language.Parse` accepts, such as `en-US` or `zh_Hant`. |
+| `ext.BCP47StrictLanguageTag(s string) bool` | `bcp47_strict_language_tag` | A BCP 47 tag in RFC 5646 syntax after `strings.ToLower`. The language must be the shortest x/text code, so `deu` fails. x/text must know the script, a two-letter region, and the variants. The go-playground copy of the IANA registry must hold the extended languages, a three-digit region, and the variants. `language.ParseExtension` must accept the extensions. Grandfathered and private use tags pass. |
+| `ext.EthereumAddressChecksum(s string) bool` | `eth_addr_checksum` | `0x` and 40 hex digits with a valid EIP-55 checksum, computed with the Keccak-256 of `golang.org/x/crypto/sha3`. An address in one letter case also needs the checksum. |
+| `ext.URNRFC2141(s string) bool` | `urn_rfc2141` | A URN that leodido/go-urn parses in its default RFC 2141 mode. |
+| `ext.URNRFC8141(s string) bool` | `urn_rfc8141` | Nonempty text that leodido/go-urn parses in its RFC 8141 mode. |
+| `ext.Image(path string) bool` | `image` | A path to a file whose type, as gabriel-vasile/mimetype detects it, is in the image list of go-playground: BMP, GIF, JPEG, JPEG 2000, PNG, SVG, TIFF, WebP, ICO, and the portable bitmap types, among others. Animated PNG, AVIF, and HEIC fail. |
+| `ext.MIMEType(path, expected string) bool` | `mimetype=type/subtype` | A path to a file whose type, as gabriel-vasile/mimetype detects it, has the type and subtype of `expected`. A subtype of `*` matches every subtype. |
+
 
 The uniqueness helpers accept comparable value types. The generated `unique` rule supports slices and arrays of strings, numbers, durations, bools, or structs, and of pointers to them. Maps support scalar or scalar-pointer values, including floats. NaN values do not compare equal.
 

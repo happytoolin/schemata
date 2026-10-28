@@ -29,6 +29,14 @@ go get github.com/happytoolin/velo@latest
 
 Commit `go.mod` and `go.sum`. They record the version you use. The generator commands below have no `@latest` suffix, so generation uses that same module version. See the [Go module reference](https://go.dev/ref/mod) for version selection.
 
+Seven go-playground rules need libraries outside the standard library: `bcp47_language_tag`, `bcp47_strict_language_tag`, `eth_addr_checksum`, `image`, `mimetype`, `urn_rfc2141`, and `urn_rfc8141`. Generated code for these rules imports the separate `ext` module. If your models use one of them, also run:
+
+```sh
+go get github.com/happytoolin/velo/ext@latest
+```
+
+See [rules in the ext module](rules.md#rules-in-the-ext-module).
+
 ## First application: native structs
 
 Create `models.go`, or use another filename in your package:

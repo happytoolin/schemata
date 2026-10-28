@@ -52,17 +52,17 @@ The root package holds the exported checks that generated code calls. Each file 
 | `encodings.go` | Base64, Base32, hexadecimal, HTML, URL encoding, data URIs, and JWTs. |
 | `network.go` | Origins, host and port pairs, DNS labels, MongoDB connection strings, BICs, crypto addresses, and SpiceDB names. |
 | `sockets.go` | IP, TCP, UDP, and Unix addresses, resolved by `net` without a DNS lookup. |
-| `identifiers.go` | MAC addresses, Luhn checksums, ISBN, ISSN, SSN, EIN, CVE, cron, and URN. |
+| `identifiers.go` | MAC addresses, Luhn checksums, ISBN, ISSN, SSN, EIN, CVE, and cron. |
 | `codes.go`, `codes_tables.go` | Country, subdivision, currency, and time zone codes. `internal/codetable` finds a code in a sorted table, or in a set with one bit for each code of two or three letters or digits. |
-| `bcp47.go` | BCP 47 language tags. `internal/bcp47` holds the parser and its tables. `benchmarks/validator/cmd/bcp47-tables` generates the tables from `golang.org/x/text` and the go-playground IANA registry copy. |
 | `colors.go` | Hex, RGB, HSL, and CMYK colors. |
-| `files.go`, `images.go` | File-system checks and image types. `internal/imagetype` detects the image types. |
+| `files.go` | File-system checks. |
 | `unique.go` | Distinct slice elements, map values, and struct keys. |
 | `numbers.go` | Finite floating-point values. |
 | `valuer.go` | The presence of a `driver.Valuer` result. |
 | `map_entries.go` | Iteration over maps with `bool` keys, `false` before `true`. |
 | `path.go` | JSON Pointer tokens and paths. |
-| `keccak.go` | Keccak-256 for Ethereum address checksums. |
+
+The `ext` module, a separate Go module in `ext/`, holds the checks that need golang.org/x/text, golang.org/x/crypto, gabriel-vasile/mimetype, or leodido/go-urn: BCP 47 language tags, Ethereum checksums, image and MIME types, and URNs. Generated code imports it only for those rules, so the runtime module keeps no dependencies.
 
 `path.go` escapes JSON Pointer tokens for generated string map paths and JSON Schema object paths with a `strings.Replacer`. Parent paths are concatenated by the caller. `PointerIndexPair` formats adjacent slice indices with `strconv.Itoa`.
 

@@ -183,9 +183,19 @@ Velo's speed and allocation figures cover only Velo's code, not your `Value` met
 
 ## File-system rules
 
-`file`, `filepath`, `dir`, `dirpath`, `uds_exists`, `image`, and `mimetype` apply to strings and read the file system. The [helper table](api.md#helper-functions) defines their acceptance, which matches go-playground. `image` and `mimetype` also read the first 4096 bytes of the file. Each check makes a system call and can allocate. The result depends on the machine and the working directory, and it can change between two calls. Do not use these rules as the only access check before you open a file. Write the tag only when the model must check the local file system.
+`file`, `filepath`, `dir`, `dirpath`, `uds_exists`, `image`, and `mimetype` apply to strings and read the file system. The [helper table](api.md#helper-functions) defines their acceptance, which matches go-playground. `image` and `mimetype` also read the start of the file. Each check makes a system call and can allocate. The result depends on the machine and the working directory, and it can change between two calls. Do not use these rules as the only access check before you open a file. Write the tag only when the model must check the local file system.
 
-`mimetype=image/png` requires a file of that type, and `mimetype=image/*` requires a file of any of the 35 image types that `velo.ImageType` names. go-playground uses the third-party mimetype library for all of its types. Velo has no dependencies, so it detects only image types. Generation fails for other types, such as `mimetype=text/plain`, for an image type that mimetype never detects, such as `image/x-bmp`, and for `mimetype=image`, which go-playground never matches.
+`mimetype=image/png` requires a file of that type, and `mimetype=image/*` requires a file of any image type, as gabriel-vasile/mimetype detects it. Generation fails for an argument without a type and a subtype, such as `mimetype=image`, which go-playground never matches. As in go-playground, the detected type of a text file has a charset parameter, so `mimetype=text/plain` never matches and `mimetype=text/*` matches.
+
+### Rules in the ext module
+
+Seven rules need a library outside the standard library: `bcp47_language_tag`, `bcp47_strict_language_tag`, `eth_addr_checksum`, `image`, `mimetype`, `urn_rfc2141`, and `urn_rfc8141`. Generated code calls the [`github.com/happytoolin/velo/ext`](api.md#the-ext-module) module for them, and imports it only when a model uses one of them. The ext module requires the library versions of go-playground/validator v10.30.5: golang.org/x/text, golang.org/x/crypto, gabriel-vasile/mimetype, and leodido/go-urn. Add it to a module that uses these rules:
+
+```sh
+go get github.com/happytoolin/velo/ext@latest
+```
+
+The runtime module keeps no dependencies.
 
 ## OR rules
 

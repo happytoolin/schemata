@@ -98,16 +98,7 @@ directory named here also holds the original files and their license.
    regular expressions, from https://github.com/tc39/ecma262 at tag es2025.
    Copyright Ecma International. The Ecma text copyright policy applies.
 
-4. BCP 47 language subtags (internal/bcp47/tables.go)
-
-   Generated from the subtags that golang.org/x/text v0.42.0 accepts, and
-   from the IANA Language Subtag Registry copy in
-   github.com/go-playground/validator/v10 v10.30.5. golang.org/x/text is
-   Copyright 2009 The Go Authors, under the BSD 3-Clause License.
-   go-playground/validator is Copyright (c) 2015 Dean Karn, under the MIT
-   License.
-
-5. go-playground/validator rules (regexes.go, codes_tables.go, and the
+4. go-playground/validator rules (regexes.go, codes_tables.go, and the
    rule code in the root package)
 
    regexes.go copies the regular expressions of

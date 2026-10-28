@@ -256,7 +256,7 @@ type Profile struct {
 	Legacy  string `json:"legacy" velo:"isdefault" validate:"isdefault"`
 	Draft   *Draft `json:"draft" velo:"isdefault" validate:"isdefault"`
 	Zone    string `json:"zone" velo:"timezone" validate:"timezone"`
-	Wallet  string `json:"wallet" velo:"omitempty,eth_addr_checksum" validate:"omitempty,eth_addr_checksum"`
+	Wallet  string `json:"wallet" velo:"omitempty,eth_addr" validate:"omitempty,eth_addr"`
 }
 
 // Endpoints shows IP, TCP, UDP, and Unix address rules and JSON in a byte

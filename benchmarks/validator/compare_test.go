@@ -16,6 +16,7 @@ import (
 	playground "github.com/go-playground/validator/v10"
 	"github.com/happytoolin/velo"
 	"github.com/happytoolin/velo/examples/rules"
+	"github.com/happytoolin/velo/ext"
 	"github.com/happytoolin/velo/internal/velotest"
 )
 
@@ -288,12 +289,12 @@ var sharedPredicates = []sharedPredicate{
 	{"iso3166_1_alpha3", velo.CountryAlpha3}, {"iso3166_1_alpha3_eu", velo.EUCountryAlpha3},
 	{"iso3166_1_alpha_numeric", velo.CountryNumeric}, {"iso3166_1_alpha_numeric_eu", velo.EUCountryNumeric},
 	{"country_code", velo.CountryCode}, {"eu_country_code", velo.EUCountryCode}, {"iso3166_2", velo.CountrySubdivision},
-	{"iso4217", velo.Currency}, {"eth_addr_checksum", velo.EthereumAddressChecksum},
-	{"bcp47_language_tag", velo.BCP47LanguageTag}, {"bcp47_strict_language_tag", velo.BCP47StrictLanguageTag},
+	{"iso4217", velo.Currency}, {"eth_addr_checksum", ext.EthereumAddressChecksum},
+	{"bcp47_language_tag", ext.BCP47LanguageTag}, {"bcp47_strict_language_tag", ext.BCP47StrictLanguageTag},
 	{"ip_addr", velo.IPAddr}, {"ip4_addr", velo.IP4Addr}, {"ip6_addr", velo.IP6Addr}, {"tcp_addr", velo.TCPAddr},
 	{"tcp4_addr", velo.TCP4Addr}, {"tcp6_addr", velo.TCP6Addr}, {"udp_addr", velo.UDPAddr}, {"udp4_addr", velo.UDP4Addr},
 	{"udp6_addr", velo.UDP6Addr}, {"unix_addr", velo.UnixAddr},
-	{"urn_rfc2141", velo.URNRFC2141}, {"urn_rfc8141", velo.URNRFC8141},
+	{"urn_rfc2141", ext.URNRFC2141}, {"urn_rfc8141", ext.URNRFC8141},
 	{"file", velo.File}, {"filepath", velo.FilePath}, {"dir", velo.Dir}, {"dirpath", velo.DirPath},
 	{"uds_exists", velo.UnixSocketExists},
 	// The generator emits these expressions for rules with an argument.

@@ -1,15 +1,16 @@
 #!/bin/sh
 # Runs the correctness checks that CI runs. Usage: check.sh [MODULE...]
-# With no MODULE, checks the root module and each benchmark module.
+# With no MODULE, checks the root module, the ext module, and each benchmark
+# module.
 # Run timing only after these checks finish.
 set -eu
 cd "$(dirname "$0")/.."
 root=$PWD
 export GOWORK=off GOEXPERIMENT=
-modules=${*:-. benchmarks/approaches benchmarks/schema benchmarks/validator}
+modules=${*:-. ext benchmarks/approaches benchmarks/schema benchmarks/validator}
 # The tree state includes local edits, so the check also works before a commit.
-# It covers the whole repository: a benchmark module generates
-# internal/bcp47/tables.go in the root module.
+# It covers the whole repository, because a module can change files outside
+# its directory.
 state() { { git status --porcelain -- "$root"; git diff -- "$root"; } | git hash-object --stdin; }
 for module in $modules; do
   echo "==> $module"
@@ -22,7 +23,10 @@ for module in $modules; do
     git status --short -- "$root" >&2
     exit 1
   fi
-  go run github.com/happytoolin/velo/cmd/velogen -check ./...
+  # The ext module does not require the runtime module, so it has no velogen.
+  if [ "$module" != ext ]; then
+    go run github.com/happytoolin/velo/cmd/velogen -check ./...
+  fi
   # Reads .golangci.yml at the repository root.
   go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run ./...
   # Checks tracked and new Go files. A deleted file is skipped.

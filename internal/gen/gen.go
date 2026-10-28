@@ -108,7 +108,8 @@ type Config struct {
 	// Types names the structs to generate. Nil selects every tagged struct,
 	// in name order.
 	Types []string
-	// Runtime is the import path of the Velo runtime.
+	// Runtime is the import path of the Velo runtime. Code for a rule that
+	// needs a library outside the standard library imports Runtime + "/ext".
 	Runtime string
 	// Loader reads the source files of an imported package. It can be nil
 	// when no model refers to another package.
@@ -254,7 +255,11 @@ func (g *generator) file(packageName, runtime string) ([]byte, error) {
 			fmt.Fprintf(&out, "\t%s %q\n", p.name, p.path)
 		}
 	}
-	fmt.Fprintf(&out, "\n\tvelo %q\n)\n", runtime)
+	fmt.Fprintf(&out, "\n\tvelo %q\n", runtime)
+	if used["veloext"] {
+		fmt.Fprintf(&out, "\tveloext %q\n", runtime+"/ext")
+	}
+	out.WriteString(")\n")
 	out.Write(decls)
 	result, err := format.Source(out.Bytes())
 	if err != nil {

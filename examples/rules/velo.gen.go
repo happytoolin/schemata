@@ -6109,7 +6109,7 @@ func (v *Profile) IsValid() bool {
 		return false
 	}
 	if v.Wallet != "" {
-		if !velo.EthereumAddressChecksum(v.Wallet) {
+		if !velo.EthereumAddress(v.Wallet) {
 			return false
 		}
 	}
@@ -6144,8 +6144,8 @@ func (v *Profile) Validate() error {
 		return velo.Issue{Path: "/zone", Rule: "timezone"}
 	}
 	if v.Wallet != "" {
-		if !velo.EthereumAddressChecksum(v.Wallet) {
-			return velo.Issue{Path: "/wallet", Rule: "eth_addr_checksum"}
+		if !velo.EthereumAddress(v.Wallet) {
+			return velo.Issue{Path: "/wallet", Rule: "eth_addr"}
 		}
 	}
 	return nil
@@ -6180,8 +6180,8 @@ func (v *Profile) ValidateAll() []velo.Issue {
 		dst = append(dst, velo.Issue{Path: "/zone", Rule: "timezone"})
 	}
 	if v.Wallet != "" {
-		if !velo.EthereumAddressChecksum(v.Wallet) {
-			dst = append(dst, velo.Issue{Path: "/wallet", Rule: "eth_addr_checksum"})
+		if !velo.EthereumAddress(v.Wallet) {
+			dst = append(dst, velo.Issue{Path: "/wallet", Rule: "eth_addr"})
 		}
 	}
 	return dst
