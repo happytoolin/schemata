@@ -173,6 +173,10 @@ var idnaLookup = idna.New(idna.MapForLookup(), idna.Transitional(false))
 //   - x/net does not apply the CONTEXTO rules of RFC 5892.
 //   - x/net accepts a ZERO WIDTH NON-JOINER that a non-joining code point
 //     follows. The CONTEXTJ rule of RFC 5892 rejects it.
+//   - x/text/unicode/norm puts U+034F COMBINING GRAPHEME JOINER after 30
+//     non-starters in a row, as the Stream-Safe Text Format of UAX #15
+//     section 13 does. So x/net rejects a label with a longer run. NFC has
+//     no such limit.
 //
 // The classes of Python idna in testdata/idna/classes.txt identify the code
 // points of the second, third, and fourth differences.
@@ -215,7 +219,7 @@ func checkIDNHostname(t *testing.T, hostname, idn *jsonschema.Schema, s string) 
 	}
 	// x/net replaces an xn-- label that decodes to ASCII text with that
 	// text, which is then valid. NFKC gives a superset of such labels.
-	quirk := want && strings.Contains(norm.NFKC.String(strings.ToLower(s)), "xn--")
+	quirk := want && strings.Contains(norm.NFKC.String(strings.ToLower(s)), "xn--") || !want && addsJoiner(s)
 	if got := checkString(t, idn, s); got != want && !quirk {
 		t.Fatalf("idn-hostname %+q: %v; hostname of the ASCII form %q: %v", s, got, a, want)
 	}
@@ -262,6 +266,9 @@ func idnaExplain(classes []idnaClass, name string, got bool) string {
 		if len(u) > 4 && u[2:4] == "--" != (len(r) >= 4 && string(r[2:4]) == "--") {
 			return "-- in the third and fourth bytes or code points of a U-label"
 		}
+		if got && addsJoiner(u) {
+			return "more than 30 non-starters in a row"
+		}
 		if got {
 			continue
 		}
@@ -270,6 +277,13 @@ func idnaExplain(classes []idnaClass, name string, got bool) string {
 		}
 	}
 	return ""
+}
+
+// addsJoiner reports whether the NFC form of x/text has a U+034F COMBINING
+// GRAPHEME JOINER that s does not have. x/text adds it after 30 non-starters
+// in a row.
+func addsJoiner(s string) bool {
+	return strings.Count(norm.NFC.String(s), "\u034f") > strings.Count(s, "\u034f")
 }
 
 // codePointDifference returns the known difference that explains why Velo

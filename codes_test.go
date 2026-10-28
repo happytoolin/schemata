@@ -48,6 +48,41 @@ func TestCodeChecks(t *testing.T) {
 	}
 }
 
+// TestCodeSets checks each set against its table for each code of letters or
+// digits of the table's length.
+func TestCodeSets(t *testing.T) {
+	for _, tc := range []struct {
+		table string
+		set   *codetable.Set
+	}{
+		{countryAlpha2, &countryAlpha2Set}, {euCountryAlpha2, &euCountryAlpha2Set},
+		{countryAlpha3, &countryAlpha3Set}, {euCountryAlpha3, &euCountryAlpha3Set},
+		{countryNumbers, &countryNumberSet}, {euCountryNumbers, &euCountryNumberSet},
+		{currencies, &currencySet}, {currencyNumbers, &currencyNumberSet},
+	} {
+		alphabet := "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+		if tc.table[0] <= '9' {
+			alphabet = "0123456789"
+		}
+		size := strings.IndexByte(tc.table, ' ')
+		code := make([]byte, size)
+		var walk func(int)
+		walk = func(i int) {
+			if i == size {
+				if got, want := tc.set.Contains(string(code)), codetable.Contains(tc.table, string(code)); got != want {
+					t.Errorf("Contains(%q) = %t; want %t", code, got, want)
+				}
+				return
+			}
+			for j := range len(alphabet) {
+				code[i] = alphabet[j]
+				walk(i + 1)
+			}
+		}
+		walk(0)
+	}
+}
+
 func TestPostcode(t *testing.T) {
 	for _, tc := range []struct {
 		country, value string
