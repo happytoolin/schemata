@@ -97,7 +97,7 @@ func IDNHostname(s string) bool {
 // mappedLabel checks a label after the UTS 46 mapping and adds it to d.
 func (d *domain) mappedLabel(mapped []rune) bool {
 	u := mapped
-	if !belowCombining(mapped) {
+	if !quickNFC(mapped) {
 		var scratch, nfc [labelBuffer]rune
 		var classes [labelBuffer]uint8
 		var ok bool
@@ -211,14 +211,16 @@ func (d *domain) uLabel(u []rune, length int, nfc bool) bool {
 		return false
 	}
 	var props [uLabelRunes]uint16
+	starters := true // Each code point has nfcStarter, so u is in NFC.
 	for i, r := range u {
 		if props[i] = propertiesOf(r); props[i]&classMask == invalid {
 			return false
 		}
+		starters = starters && props[i]&nfcStarter != 0
 	}
 	p := props[:n]
 	// A label must not start with a combining mark (RFC 5891 section 5.4).
-	if p[0]&mark != 0 || !contextRules(u, p) || nfc && !isNFC(u) {
+	if p[0]&mark != 0 || !contextRules(u, p) || nfc && !starters && !isNFC(u) {
 		return false
 	}
 	if length == 0 {
@@ -342,9 +344,6 @@ func bidiRule(props []uint16) (ok, rtl bool) {
 // isNFC reports whether the U-label u, with only valid code points, is
 // in NFC.
 func isNFC(u []rune) bool {
-	if belowCombining(u) {
-		return true
-	}
 	var decomposed, composed [maxDecomposition * uLabelRunes]rune
 	var classes [len(decomposed)]uint8
 	nfc, ok := toNFC(composed[:0], decomposed[:0], classes[:], u)
@@ -353,14 +352,20 @@ func isNFC(u []rune) bool {
 
 // combiningStart is U+0300, the first combining mark. Each code point below
 // it that the UTS 46 mapping keeps is a starter that NFC keeps, and no two of
-// them compose. So a sequence of them is in NFC, and toNFC can skip it.
-// TestIDNANFCBelowCombining checks this.
+// them compose. TestIDNANFCBelowCombining checks this.
 const combiningStart = 0x300
 
-// belowCombining reports whether each code point of u is below
-// combiningStart.
-func belowCombining(u []rune) bool {
-	return !slices.ContainsFunc(u, func(r rune) bool { return r >= combiningStart })
+// quickNFC reports whether u is in NFC by the quick check of UAX #15 section
+// 9: a sequence of code points with NFC_Quick_Check Yes and combining class 0
+// is in NFC. Each code point of u must be below combiningStart or have
+// nfcStarter. quickNFC can return false for a sequence in NFC.
+func quickNFC(u []rune) bool {
+	for _, r := range u {
+		if r >= combiningStart && propertiesOf(r)&nfcStarter == 0 {
+			return false
+		}
+	}
+	return true
 }
 
 // toNFC appends the NFC form of src to dst, as UAX #15 describes. scratch

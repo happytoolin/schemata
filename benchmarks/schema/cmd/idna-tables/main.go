@@ -72,6 +72,7 @@ type ucd struct {
 	joinControl   []bool
 	ignorable     []bool // Default_Ignorable_Code_Point.
 	exclusion     []bool // Full_Composition_Exclusion.
+	nfcQuickCheck []bool // NFC_Quick_Check is No or Maybe.
 	unstable      []bool // NFKC_Casefold changes the code point.
 	hangul        []string
 	blocks        map[string][2]rune
@@ -115,6 +116,7 @@ func newUCD() *ucd {
 		joinControl:   make([]bool, n),
 		ignorable:     make([]bool, n),
 		exclusion:     make([]bool, n),
+		nfcQuickCheck: make([]bool, n),
 		unstable:      make([]bool, n),
 		hangul:        make([]string, n),
 		blocks:        map[string][2]rune{},
@@ -155,6 +157,12 @@ func (u *ucd) binaryProperties(dir string) error {
 		}
 	}
 	return parse(dir, "DerivedNormalizationProps.txt", func(lo, hi rune, f []string) error {
+		if f[0] == "NFC_QC" {
+			// The file lists only the code points whose value is No or Maybe.
+			for r := lo; r <= hi; r++ {
+				u.nfcQuickCheck[r] = true
+			}
+		}
 		if f[0] == "NFKC_CF" {
 			// The file lists only the code points that NFKC_Casefold changes.
 			for r := lo; r <= hi; r++ {
@@ -464,6 +472,7 @@ const (
 	scriptShift = 10
 	scriptMask  = 0x7
 	virama      = 1 << 13 // Canonical_Combining_Class Virama.
+	nfcStarter  = 1 << 14 // NFC_Quick_Check Yes and Canonical_Combining_Class 0.
 )
 
 // Derived property classes of RFC 5892.
@@ -609,6 +618,9 @@ func (u *ucd) value(r rune, p property) (int, error) {
 	}
 	if u.combining[r] == 9 {
 		v |= 1 << 13
+	}
+	if u.combining[r] == 0 && !u.nfcQuickCheck[r] {
+		v |= 1 << 14
 	}
 	return v, nil
 }

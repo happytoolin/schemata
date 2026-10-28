@@ -1,6 +1,7 @@
 package idna
 
 import (
+	"math/rand/v2"
 	"slices"
 	"strings"
 	"testing"
@@ -305,8 +306,8 @@ func TestIDNAMapASCII(t *testing.T) {
 }
 
 // TestIDNANFCBelowCombining checks that each pair of code points below
-// combiningStart that the mapping keeps is in NFC, so belowCombining may skip
-// toNFC.
+// combiningStart that the mapping keeps is in NFC, so quickNFC may skip their
+// properties.
 func TestIDNANFCBelowCombining(t *testing.T) {
 	var kept []rune
 	for r := range rune(combiningStart) {
@@ -324,6 +325,52 @@ func TestIDNANFCBelowCombining(t *testing.T) {
 			if !ok || !slices.Equal(u, pair) {
 				t.Fatalf("NFC %+q: %+q, %v", string(pair), string(u), ok)
 			}
+		}
+	}
+}
+
+// TestIDNANFCStarters checks the conditions of the quick check of UAX #15
+// for each code point with nfcStarter: its combining class is 0, NFC keeps
+// it, and the first code point of its decomposition is a starter that no
+// primary composite has as its second code point. Then no composition joins
+// two such code points, so NFC keeps each sequence of them, and quickNFC and
+// uLabel may skip toNFC.
+func TestIDNANFCStarters(t *testing.T) {
+	second := map[rune]bool{}
+	for k := range len(compositionOrder) / 2 {
+		second[codePoint(compositions, compositionIndex(k)+6)] = true
+	}
+	for v := range rune(hangulVCount) {
+		second[hangulV+v] = true
+	}
+	for tc := rune(1); tc < hangulTCount; tc++ {
+		second[hangulT+tc] = true
+	}
+	var starters []rune
+	var decomposed, scratch, nfc [2 * maxDecomposition]rune
+	var classes [len(scratch)]uint8
+	for r := range rune(utf8.MaxRune + 1) {
+		if propertiesOf(r)&nfcStarter == 0 {
+			continue
+		}
+		starters = append(starters, r)
+		d, ok := decompose(decomposed[:0], r)
+		if !ok || combiningClass(r) != 0 || combiningClass(d[0]) != 0 || second[d[0]] {
+			t.Fatalf("%U: decomposition %+q, class %d", r, string(d), combiningClass(r))
+		}
+		if u, ok := toNFC(nfc[:0], scratch[:0], classes[:], []rune{r}); !ok || !slices.Equal(u, []rune{r}) {
+			t.Fatalf("NFC %U: %+q", r, string(u))
+		}
+	}
+	if len(starters) < 100_000 {
+		t.Fatalf("only %d code points have nfcStarter", len(starters))
+	}
+	// Check the result on pairs as well, from a fixed seed.
+	rng := rand.New(rand.NewPCG(1, 2))
+	for range 100_000 {
+		pair := []rune{starters[rng.IntN(len(starters))], starters[rng.IntN(len(starters))]}
+		if u, ok := toNFC(nfc[:0], scratch[:0], classes[:], pair); !ok || !slices.Equal(u, pair) {
+			t.Fatalf("NFC %+q: %+q", string(pair), string(u))
 		}
 	}
 }
