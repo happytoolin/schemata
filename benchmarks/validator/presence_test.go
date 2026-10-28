@@ -35,5 +35,5 @@ func FuzzPresence(f *testing.F) {
 
 func checkGauge(t *testing.T, model rules.Gauge) {
 	t.Helper()
-	velotest.Modes(t, &model, playgroundIssues(nil, &model))
+	velotest.Modes(t, &model, playgroundIssues(&model))
 }

@@ -54,7 +54,7 @@ func FuzzRecursiveModels(f *testing.F) {
 	f.Fuzz(func(t *testing.T, data []byte) {
 		r := &treeReader{data: data}
 		model := r.node(4)
-		if got, want := verifyModes(t, &model), playgroundIssues(nil, &model); !slices.Equal(got, want) {
+		if got, want := verifyModes(t, &model), playgroundIssues(&model); !slices.Equal(got, want) {
 			t.Fatalf("velo=%v playground=%v", got, want)
 		}
 	})

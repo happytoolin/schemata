@@ -38,23 +38,24 @@ func newPlayground(options ...playground.Option) *playground.Validate {
 // tildes. This adapter is for those fixtures, not a general namespace parser.
 var pointerParts = strings.NewReplacer(".", "/", "[", "/", "]", "")
 
-func playgroundIssues(dst []velo.Issue, value any) []velo.Issue {
-	return issuesFrom(dst, validate.Struct(value))
+func playgroundIssues(value any) []velo.Issue {
+	return issuesFrom(validate.Struct(value))
 }
 
-func issuesFrom(dst []velo.Issue, err error) []velo.Issue {
+func issuesFrom(err error) []velo.Issue {
 	if err == nil {
-		return dst
+		return nil
 	}
 	failures, ok := errors.AsType[playground.ValidationErrors](err)
 	if !ok {
 		panic(err)
 	}
+	var issues []velo.Issue
 	for _, failure := range failures {
 		_, path, _ := strings.Cut(failure.Namespace(), ".")
-		dst = append(dst, velo.Issue{Path: "/" + pointerParts.Replace(path), Rule: failure.Tag()})
+		issues = append(issues, velo.Issue{Path: "/" + pointerParts.Replace(path), Rule: failure.Tag()})
 	}
-	return dst
+	return issues
 }
 
 type workload struct {
@@ -92,7 +93,7 @@ func compareCorpus[T any, P native[T]](t *testing.T, w workload) {
 		if err := decoded.DecodeJSON(body); err != nil || !reflect.DeepEqual(decoded, value) {
 			t.Fatalf("%s/%d: generated decode mismatch: %v", w.Name, i, err)
 		}
-		want := playgroundIssues(nil, value)
+		want := playgroundIssues(value)
 		if (len(want) == 0) != (i == 0) {
 			t.Fatalf("%s/%d: playground=%v", w.Name, i, want)
 		}
@@ -129,7 +130,7 @@ func TestEmbeddedParity(t *testing.T) {
 		{Entity: rules.Entity{ID: "too-long-id", Version: 3}, Next: 3},
 		{Entity: rules.Entity{ID: "a1"}, Audit: &rules.Audit{}, Title: "t"},
 	} {
-		want := playgroundIssues(nil, &model)
+		want := playgroundIssues(&model)
 		for j := range want {
 			want[j].Path = embeddedSegments.Replace(want[j].Path)
 		}
@@ -143,7 +144,7 @@ func TestPrivateParity(t *testing.T) {
 		{Name: "a"},
 		{},
 	} {
-		velotest.Modes(t, &model, issuesFrom(nil, privateValidate.Struct(&model)))
+		velotest.Modes(t, &model, issuesFrom(privateValidate.Struct(&model)))
 	}
 }
 
@@ -157,7 +158,7 @@ func TestTypeRuleParity(t *testing.T) {
 		{Owner: "ab", Backup: &backup, Members: []rules.Handle{"x", "abcd"}},
 		{Owner: "a-b-c", Members: []rules.Handle{"ab", "abc", "a-b"}},
 	} {
-		velotest.Modes(t, &model, issuesFrom(nil, v.Struct(&model)))
+		velotest.Modes(t, &model, issuesFrom(v.Struct(&model)))
 	}
 }
 
@@ -185,7 +186,7 @@ func TestFuncRuleParity(t *testing.T) {
 		{Owner: "root", Spare: &rules.Crate{}, Note: &note, Tags: []string{"x", "admin"}},
 		{Crate: rules.Crate{Label: "fig"}, Spare: &rules.Crate{Label: "kiwi"}},
 	} {
-		velotest.Modes(t, &model, issuesFrom(nil, v.Struct(&model)))
+		velotest.Modes(t, &model, issuesFrom(v.Struct(&model)))
 	}
 }
 
@@ -198,7 +199,7 @@ func TestStructLevelParity(t *testing.T) {
 		{Guests: 0, Backup: &rules.Room{Beds: 1, Guests: 2}},
 		{Guests: 1, Rooms: []rules.Room{{Beds: 2, Guests: 1}}, Draft: &rules.Room{}},
 	} {
-		velotest.Modes(t, &model, issuesFrom(nil, v.Struct(&model)))
+		velotest.Modes(t, &model, issuesFrom(v.Struct(&model)))
 	}
 }
 
@@ -211,7 +212,7 @@ func TestValuerParity(t *testing.T) {
 		{Nickname: rules.Nickname{Text: "x"}, Aliases: []rules.Nickname{{Text: "y"}, {}}, Email: sql.NullString{String: "b"}},
 		{Aliases: []rules.Nickname{}, Email: sql.NullString{String: "a", Valid: true}, Phone: "1"},
 	} {
-		velotest.Modes(t, &model, issuesFrom(nil, v.Struct(&model)))
+		velotest.Modes(t, &model, issuesFrom(v.Struct(&model)))
 	}
 }
 
@@ -222,7 +223,7 @@ func TestEnumParity(t *testing.T) {
 		{Status: 65535, Delta: 0, Level: 255, Color: "redd", Name: "admins"},
 		{Status: 404, Delta: -128, Level: 1, Color: "gReEn", Name: "AdMiN"},
 	} {
-		velotest.Modes(t, &model, playgroundIssues(nil, &model))
+		velotest.Modes(t, &model, playgroundIssues(&model))
 	}
 }
 
@@ -233,7 +234,7 @@ func TestFormatParity(t *testing.T) {
 		{Website: "file:///", Callback: "https://", Lat: -90.000001, Lng: 180, Port: 65535},
 		{Website: "a:#x", Phone: "12345678", Network: "::/0", Lat: math.Inf(1), Lng: -1, Meta: "01"},
 	} {
-		velotest.Modes(t, &model, playgroundIssues(nil, &model))
+		velotest.Modes(t, &model, playgroundIssues(&model))
 	}
 }
 
@@ -243,7 +244,7 @@ func TestEncodingParity(t *testing.T) {
 		{Token: "a.b.c=", Payload: "dmVs===", Key: "abcde", ObjectID: strings.Repeat("A", 24), Query: "%", Image: "data:,"},
 		{Name: strings.Repeat("a", 21), Note: "☻", Mode: "ſtrict"},
 	} {
-		velotest.Modes(t, &model, playgroundIssues(nil, &model))
+		velotest.Modes(t, &model, playgroundIssues(&model))
 	}
 }
 
@@ -335,7 +336,7 @@ func checkPredicates(t *testing.T, s string) {
 		t.Fatalf("json bytes %q: velo=%t playground=%t", s, got, want)
 	}
 	content := rules.Content{Contains: s, ContainsAny: s, Excludes: s, ExcludesAll: s, Starts: s, Ends: s, StartsNot: s, EndsNot: s}
-	velotest.Modes(t, &content, playgroundIssues(nil, &content))
+	velotest.Modes(t, &content, playgroundIssues(&content))
 }
 
 func TestPredicateParity(t *testing.T) {
@@ -419,7 +420,7 @@ func TestServicesParity(t *testing.T) {
 		{Origin: "HTTP://example.com:65536", Upstream: "[example.com]:80", Label: "a_b", Database: "mongodb://h/", Relation: "Read", Resource: "tenant/"},
 		{Wallet: "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy", Segwit: "BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4", Bank: "1234DEFF", Relation: "", Resource: "document"},
 	} {
-		velotest.Modes(t, &model, playgroundIssues(nil, &model))
+		velotest.Modes(t, &model, playgroundIssues(&model))
 	}
 }
 
@@ -429,7 +430,7 @@ func TestIdentifierParity(t *testing.T) {
 		{Color: "#fff0", Accent: "rgba(1%,2%,3%, 0.)", Device: "0000.5e00.5301", Card: "41 11111111111111", Account: 9, Ref: -18, Schedule: "* * * *"},
 		{Color: "#", Book: "080442957X", Journal: "2434-561X", Vuln: "CVE-2020-0a12", Ref: 2147483647, Account: 1<<64 - 1, Schedule: "@every 1ms"},
 	} {
-		velotest.Modes(t, &model, playgroundIssues(nil, &model))
+		velotest.Modes(t, &model, playgroundIssues(&model))
 	}
 }
 
@@ -497,15 +498,6 @@ func benchmarkWorkload[T any, P native[T]](b *testing.B, w workload) {
 				})
 			}
 		}
-		// Raw errors show go-playground's public cost before the Issue adapter.
-		b.Run(w.Name+"/"+state+"/GoPlayground/RawStruct", func(b *testing.B) {
-			i := 0
-			b.ReportAllocs()
-			for b.Loop() {
-				sinkError = validate.Struct(values[i&15])
-				i++
-			}
-		})
 	}
 }
 
@@ -529,7 +521,7 @@ func workloadValues[T any, P native[T]](b *testing.B, w workload, state string) 
 			b.Fatal(err)
 		}
 		// Warm caches and verify complete diagnostics before the timed loop.
-		if a, c := values[i].ValidateAll(), playgroundIssues(nil, values[i]); !slices.Equal(a, c) {
+		if a, c := values[i].ValidateAll(), playgroundIssues(values[i]); !slices.Equal(a, c) {
 			b.Fatal("different diagnostic work", a, c)
 		}
 	}
@@ -537,9 +529,12 @@ func workloadValues[T any, P native[T]](b *testing.B, w workload, state string) 
 }
 
 // runWorkload times one engine and mode on the values. A decode mode first
-// decodes the raw body into a new value.
+// decodes the raw body into a new value. Each engine returns its own result:
+// Velo issues, or the go-playground error. The conversion of go-playground
+// errors to Velo issues is not timed.
 func runWorkload[T any, P native[T]](b *testing.B, values *[16]P, raw *[16][]byte, engine, mode string) {
-	dst := make([]velo.Issue, 0, 32)
+	var dst []velo.Issue
+	var err error
 	i := 0
 	b.ReportAllocs()
 	for b.Loop() {
@@ -553,11 +548,11 @@ func runWorkload[T any, P native[T]](b *testing.B, values *[16]P, raw *[16][]byt
 		if engine == "Velo" {
 			dst = value.ValidateAll()
 		} else {
-			dst = playgroundIssues(dst[:0], value)
+			err = validate.Struct(value)
 		}
 		i++
 	}
-	sinkIssues = dst
+	sinkIssues, sinkError = dst, err
 }
 
 // decode reads body into value: Velo with the generated DecodeJSON, and

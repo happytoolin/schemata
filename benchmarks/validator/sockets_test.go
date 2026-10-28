@@ -21,6 +21,6 @@ func TestEndpointsParity(t *testing.T) {
 		{Host: "1.2.3", Listen: "[::1]:http", Metrics: "10.0.0.1:", Mirror: "[::1]:80", Payload: []byte(" null ")},
 		{Host: "localhost", Listen: "x]:80", Metrics: "[::1]:53", Mirror: "1.2.3.4:80", Socket: "\x00"},
 	} {
-		velotest.Modes(t, &model, playgroundIssues(nil, &model))
+		velotest.Modes(t, &model, playgroundIssues(&model))
 	}
 }

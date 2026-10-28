@@ -204,18 +204,19 @@ func upstreamError(c upstream.Case) error {
 	return peer.Var(c.Value, c.Tag)
 }
 
-func upstreamIssues(dst []velo.Issue, c upstream.Case) []velo.Issue {
+func upstreamIssues(c upstream.Case) []velo.Issue {
 	err := upstreamError(c)
 	if err == nil {
-		return dst
+		return nil
 	}
 	failures, ok := errors.AsType[playground.ValidationErrors](err)
 	if !ok {
 		panic(err)
 	}
 	if c.Maps {
-		return appendMapIssues(dst, c, failures)
+		return mapIssues(c, failures)
 	}
+	var issues []velo.Issue
 	for _, failure := range failures {
 		namespace := failure.Namespace()
 		// A nil any value has no type, so Kind reports Invalid.
@@ -237,9 +238,9 @@ func upstreamIssues(dst []velo.Issue, c upstream.Case) []velo.Issue {
 			_, namespace, _ := strings.Cut(failure.Namespace(), ".")
 			path = "/" + pointerParts.Replace(namespace)
 		}
-		dst = append(dst, velo.Issue{Path: path, Rule: failure.Tag()})
+		issues = append(issues, velo.Issue{Path: path, Rule: failure.Tag()})
 	}
-	return dst
+	return issues
 }
 
 // contractIssues returns the issues of go-playground in the configuration
@@ -248,10 +249,10 @@ func upstreamIssues(dst []velo.Issue, c upstream.Case) []velo.Issue {
 // the original tag.
 func contractIssues(c upstream.Case) []velo.Issue {
 	if c.Contract == "var_struct" {
-		return playgroundIssues(nil, c.Model)
+		return playgroundIssues(c.Model)
 	}
 	c.RequiredStruct = true
-	return upstreamIssues(nil, c)
+	return upstreamIssues(c)
 }
 
 func verifyModes(t *testing.T, model velo.Validator) []velo.Issue {
@@ -324,7 +325,7 @@ func checkUpstreamCase(t *testing.T, c upstream.Case) caseResult {
 	}
 	issues := verifyModes(t, c.Model)
 	accepted := len(issues) == 0
-	peer := upstreamIssues(nil, c)
+	peer := upstreamIssues(c)
 	r := caseResult{Context: c.Context, Maps: c.Maps, Times: c.Times, ClockRebased: c.ClockRebased, PeerMapOrder: c.Maps, Source: c.Source, SourcePath: c.SourcePath, SourceTag: c.SourceTag, ID: c.ID, Rule: c.Rule, Tag: c.Tag, VeloTag: c.VeloTag, Kind: c.Kind, Function: c.Function, Line: c.Line, Expected: c.Expected, VeloAccepted: accepted, IssuesEqual: slices.Equal(issues, peer), VeloIssues: issues, PeerIssues: peer, Contract: c.Contract}
 	if c.Contract != "" {
 		// The original outcome can differ only through the contract
@@ -508,7 +509,7 @@ func checkCoreCase(t *testing.T, c coreCase) {
 	if (len(issues) == 0) != c.accepted {
 		t.Fatal("Velo core contract", issues)
 	}
-	peer := playgroundIssues(nil, c.model)
+	peer := playgroundIssues(c.model)
 	if c.difference != "" {
 		if (len(peer) == 0) == c.accepted {
 			t.Fatal("known core difference changed", c.difference)
@@ -594,11 +595,11 @@ func FuzzUpstreamConditionals(f *testing.F) {
 			t.Skip()
 		}
 		model := conditionalRules(mode, mask, enabled)
-		if got, peer := verifyModes(t, model), playgroundIssues(nil, model); !slices.Equal(got, peer) {
+		if got, peer := verifyModes(t, model), playgroundIssues(model); !slices.Equal(got, peer) {
 			t.Fatalf("conditional issues differ: mode=%q mask=%x enabled=%t Velo=%v peer=%v", mode, mask, enabled, got, peer)
 		}
 		for _, candidate := range conditionalPaths(mode, mask, enabled) {
-			got, peer := verifyModes(t, candidate), playgroundIssues(nil, candidate)
+			got, peer := verifyModes(t, candidate), playgroundIssues(candidate)
 			if (len(got) == 0) != (len(peer) == 0) || len(got) > 0 && got[0] != peer[0] {
 				t.Fatalf("conditional path acceptance or first issue differs: %T Velo=%v peer=%v", candidate, got, peer)
 			}
@@ -662,7 +663,7 @@ func FuzzUpstreamDurations(f *testing.F) {
 			&rules.DurationWindow{Value: time.Duration(value)},
 			&rules.DurationExact{Value: time.Duration(value)}, sequence,
 		} {
-			got, peer := verifyModes(t, model), playgroundIssues(nil, model)
+			got, peer := verifyModes(t, model), playgroundIssues(model)
 			if (len(got) == 0) != (len(peer) == 0) || len(got) > 0 && got[0] != peer[0] {
 				t.Fatalf("duration acceptance or first issue differs: %T Velo=%v peer=%v", model, got, peer)
 			}

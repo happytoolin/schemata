@@ -16,7 +16,7 @@ sh scripts/bench-validator.sh /tmp/velo-validator-bench.txt
 python3 scripts/bench-summary.py /tmp/velo-validator-bench.txt
 ```
 
-Both libraries use the same tagged [models](../../examples/rules/models.go) and [JSON corpus](../../testdata/validator-requests.json). Tests require identical complete issue lists. The benchmark compares warmed validators, reused issue buffers, and strict decoding for full requests. Raw go-playground errors are measured separately from conversion to Velo-shaped issues.
+Both libraries use the same tagged [models](../../examples/rules/models.go) and [JSON corpus](../../testdata/validator-requests.json). Tests require identical complete issue lists. The benchmark compares warmed validators and strict decoding for full requests. It times the Velo issues and the go-playground errors. The conversion to Velo-shaped issues occurs only in the equality check before timing.
 
 See the [speed comparison](../../docs/benchmarks/speed.md) for results and limits. Root `go test ./...` does not enter this nested module; run its checks explicitly.
 

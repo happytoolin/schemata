@@ -9,7 +9,7 @@ import (
 
 func checkQuota(t *testing.T, model rules.Quota) {
 	t.Helper()
-	velotest.Modes(t, &model, playgroundIssues(nil, &model))
+	velotest.Modes(t, &model, playgroundIssues(&model))
 }
 
 func TestQuotaParity(t *testing.T) {

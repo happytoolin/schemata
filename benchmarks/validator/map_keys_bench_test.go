@@ -16,7 +16,7 @@ func BenchmarkMapKeyCases(b *testing.B) {
 		if _, different := upstreamDifferences[c.ID]; different {
 			continue
 		}
-		if c.Model.IsValid() != c.Expected || !slices.Equal(c.Model.ValidateAll(), upstreamIssues(nil, c)) {
+		if c.Model.IsValid() != c.Expected || !slices.Equal(c.Model.ValidateAll(), upstreamIssues(c)) {
 			b.Fatal("unclassified map-key difference", c.ID)
 		}
 		for _, mode := range []string{"Check", "AllIssues"} {
