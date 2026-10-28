@@ -2,10 +2,8 @@ package velo
 
 import (
 	"regexp"
-	"slices"
 	"strconv"
 	"strings"
-	"sync/atomic"
 	"time"
 )
 
@@ -76,36 +74,26 @@ func TimeZone(s string) bool {
 	return err == nil
 }
 
-type postcodePattern struct{ country, pattern string }
-
-// postcodeRegexps holds each compiled pattern after its first use.
-var postcodeRegexps [len(postcodePatterns)]atomic.Pointer[regexp.Regexp]
+// postcodeRegexps compiles the pattern of each country at its first use.
+var postcodeRegexps = func() map[string]func() *regexp.Regexp {
+	m := make(map[string]func() *regexp.Regexp, len(postcodePatterns))
+	for country, pattern := range postcodePatterns {
+		m[country] = lazyRegexp(pattern)
+	}
+	return m
+}()
 
 // Postcode reports whether s matches the postcode pattern of the country
 // with ISO 3166-1 alpha-2 code country. It uses go-playground's regular
 // expression for that country, so some patterns are not anchored at both
 // ends. A country without a pattern fails.
 func Postcode(country, s string) bool {
-	i, ok := postcodeIndex(country)
-	if !ok {
-		return false
-	}
-	re := postcodeRegexps[i].Load()
-	if re == nil {
-		re = regexp.MustCompile(postcodePatterns[i].pattern)
-		postcodeRegexps[i].Store(re)
-	}
-	return re.MatchString(s)
+	re, ok := postcodeRegexps[country]
+	return ok && re().MatchString(s)
 }
 
 // PostcodeCountry reports whether Postcode has a pattern for country.
 func PostcodeCountry(country string) bool {
-	_, ok := postcodeIndex(country)
+	_, ok := postcodePatterns[country]
 	return ok
-}
-
-func postcodeIndex(country string) (int, bool) {
-	return slices.BinarySearchFunc(postcodePatterns[:], country, func(p postcodePattern, c string) int {
-		return strings.Compare(p.country, c)
-	})
 }
