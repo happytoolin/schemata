@@ -2,30 +2,34 @@
 
 The charts use light and dark tokens in one style block, so each SVG follows
 the color scheme of the page that shows it. Velo is blue, and the other
-libraries are gray.
+libraries are gray. An image for a fixed theme uses LIGHT or DARK alone.
 """
+
+import textwrap
 
 FONT = 'system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif'
 
-# Light and dark tokens. The sequential steps go from the lowest bin to 100%.
-STYLE = """
-.card { fill: #fcfcfb; stroke: rgba(11,11,11,0.10); }
+# Light tokens. The sequential steps go from the lowest bin to 100%.
+LIGHT = """.card { fill: #fcfcfb; stroke: rgba(11,11,11,0.10); }
 .t1 { fill: #0b0b0b; } .t2 { fill: #52514e; } .t3 { fill: #898781; }
 .grid { stroke: #e1e0d9; } .base { stroke: #c3c2b7; }
 .na { fill: #f0efec; }
 .accent { fill: #2a78d6; } .muted { fill: #a8a7a0; }
 .s0 { fill: #86b6ef; } .s1 { fill: #5598e7; } .s2 { fill: #2a78d6; } .s3 { fill: #1c5cab; } .s4 { fill: #104281; }
 .on0, .on1 { fill: #0b0b0b; } .on2, .on3, .on4 { fill: #ffffff; }
-@media (prefers-color-scheme: dark) {
-  .card { fill: #1a1a19; stroke: rgba(255,255,255,0.10); }
-  .t1 { fill: #f0efec; } .t2 { fill: #c3c2b7; } .t3 { fill: #898781; }
-  .grid { stroke: #2c2c2a; } .base { stroke: #383835; }
-  .na { fill: #262624; }
-  .accent { fill: #3987e5; } .muted { fill: #6b6a66; }
-  .s0 { fill: #184f95; } .s1 { fill: #256abf; } .s2 { fill: #3987e5; } .s3 { fill: #6da7ec; } .s4 { fill: #9ec5f4; }
-  .on0, .on1, .on2 { fill: #ffffff; } .on3, .on4 { fill: #0b0b0b; }
-}
 """
+
+# Dark tokens: the same roles, stepped for the dark surface.
+DARK = """.card { fill: #1a1a19; stroke: rgba(255,255,255,0.10); }
+.t1 { fill: #f0efec; } .t2 { fill: #c3c2b7; } .t3 { fill: #898781; }
+.grid { stroke: #2c2c2a; } .base { stroke: #383835; }
+.na { fill: #262624; }
+.accent { fill: #3987e5; } .muted { fill: #6b6a66; }
+.s0 { fill: #184f95; } .s1 { fill: #256abf; } .s2 { fill: #3987e5; } .s3 { fill: #6da7ec; } .s4 { fill: #9ec5f4; }
+.on0, .on1, .on2 { fill: #ffffff; } .on3, .on4 { fill: #0b0b0b; }
+"""
+
+STYLE = "\n" + LIGHT + "@media (prefers-color-scheme: dark) {\n" + textwrap.indent(DARK, "  ") + "}\n"
 
 
 def esc(text):
