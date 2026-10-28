@@ -4,6 +4,7 @@ import (
 	"errors"
 	"regexp"
 	"regexp/syntax"
+	"slices"
 	"strings"
 	"sync"
 	"unicode"
@@ -324,19 +325,16 @@ func (s *charSet) has(c rune) bool {
 	if c < 0x80 {
 		return s.ascii[c>>6]&(1<<(c&63)) != 0
 	}
-	low, high := 0, len(s.more)
-	for low < high {
-		mid := int(uint(low+high) >> 1)
+	_, found := slices.BinarySearchFunc(s.more, c, func(r runeRange, c rune) int {
 		switch {
-		case c < s.more[mid].lo:
-			high = mid
-		case c > s.more[mid].hi:
-			low = mid + 1
-		default:
-			return true
+		case r.hi < c:
+			return -1
+		case r.lo > c:
+			return 1
 		}
-	}
-	return false
+		return 0
+	})
+	return found
 }
 
 // compile closes the pattern and returns its program.

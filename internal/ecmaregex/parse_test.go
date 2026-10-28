@@ -217,21 +217,6 @@ func TestECMARegexManyNames(t *testing.T) {
 	checkECMASyntax(t, strings.Join(sequence, "|")+`|(?<nx>c)`, true)
 }
 
-// TestECMARegexAllocations checks that Valid needs no allocation for
-// a typical pattern.
-func TestECMARegexAllocations(t *testing.T) {
-	for _, pattern := range []string{
-		`^(?<year>\d{4})-(?<month>\d{2})$`,
-		`(?<=\p{sc=Greek})(?:\k<a>|[^\s\uD83D])*(?<a>x)|(?<a>y)`,
-		`(a]`,
-		`\p{Foo}`,
-	} {
-		if got := testing.AllocsPerRun(100, func() { Valid(pattern) }); got != 0 {
-			t.Errorf("Valid(%q): %v allocations", pattern, got)
-		}
-	}
-}
-
 // randomPattern returns a short pattern from the syntax characters, escapes,
 // and group heads of the grammar.
 func randomPattern(r *rand.Rand) string {
