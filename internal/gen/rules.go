@@ -281,7 +281,7 @@ func hasChecksBeforeDive(rules []rule) bool {
 
 var stringRules = map[string]string{
 	"ascii_alnum": "ASCIIAlnum", "hex": "Hex", "hexadecimal": "Hexadecimal", "slug": "Slug", "email": "Email",
-	"http_url": "HTTPURL", "ipv4": "IPv4", "ipv6": "IPv6", "date": "Date", "datetime": "DateTime",
+	"http_url": "HTTPURL", "ipv4": "IPv4", "ipv6": "IPv6", "date": "Date",
 	"alpha": "Alpha", "alphanum": "Alphanum", "alphaunicode": "AlphaUnicode",
 	"alphanumunicode": "AlphanumUnicode", "ascii": "ASCII", "printascii": "PrintASCII", "number": "Number",
 	"numeric": "Numeric", "boolean": "Boolean", "lowercase": "Lowercase", "uppercase": "Uppercase", "url": "URL",
@@ -566,10 +566,11 @@ func (c *ruleContext) stringCondition(r rule) (string, error) {
 	case "mimetype":
 		return c.mimeType(r)
 	case "datetime":
-		// Without an argument, datetime keeps Velo's RFC 3339 contract.
-		if c.kind == "string" && r.value != "" {
-			return "velo.DateTimeLayout(" + c.expr + ", " + strconv.Quote(r.value) + ")", nil
+		// Without a layout, go-playground accepts only empty text.
+		if c.kind != "string" || r.value == "" {
+			return "", errors.New("datetime requires a string and a layout, such as datetime=2006-01-02T15:04:05Z07:00")
 		}
+		return "velo.DateTimeLayout(" + c.expr + ", " + strconv.Quote(r.value) + ")", nil
 	}
 	function, ok := stringRules[r.name]
 	size, digest := digestLengths[r.name]

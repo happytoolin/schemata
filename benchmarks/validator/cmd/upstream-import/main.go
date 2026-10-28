@@ -375,7 +375,7 @@ func translateRule(rule string) (string, error) {
 	name, param, has := strings.Cut(rule, "=")
 	switch name {
 	case "datetime":
-		// Velo reads a datetime rule without a layout as RFC 3339.
+		// Velo rejects a datetime rule without a layout.
 		if !has {
 			return "", errors.New("datetime needs a layout")
 		}

@@ -3,7 +3,6 @@ package jsonschema
 import (
 	"maps"
 
-	"github.com/happytoolin/velo"
 	"github.com/happytoolin/velo/internal/idna"
 )
 
@@ -117,7 +116,7 @@ var draft3 = &schemaDraft{
 		"time":         formatTime3,
 		"utc-millisec": formatUTCMillisec,
 		"color":        formatColor,
-		"ip-address":   velo.IPv4,
+		"ip-address":   formatIPv4,
 		"host-name":    idna.Hostname,
 		"style":        nil,
 		"phone":        nil,

@@ -235,7 +235,7 @@ With `AssertFormat`, `format` is an assertion. A string that does not match repo
 | `idn-email` | RFC 6531 `Mailbox` | As for `email`, and the local part can have any non-ASCII character, quoted or not. A quoted pair holds only an ASCII character. A domain that is not an address literal must be an `idn-hostname`. |
 | `hostname` | RFC 1123 host name | ASCII letters, digits, and hyphens. Each label has 1–63 octets and no hyphen at either end. The name has at most 253 octets and no final dot. A label that starts with `xn--`, in either letter case, must be an IDNA2008 A-label. Other labels can have `--` in the third and fourth positions. See [IDNA2008](#idna2008). |
 | `idn-hostname` | RFC 5890 internationalized domain name | The UTS 46 mapping and NFC apply first, as RFC 5891 section 5.2 allows for lookup. Then each label must be a U-label, an A-label, or an ASCII label with letters, digits, and hyphens. No label can have `--` in the third and fourth positions, unless it is an A-label. Length limits and the final dot as for `hostname`. See [IDNA2008](#idna2008). |
-| `ipv4` | RFC 2673 dotted quad | Same check as `velo.IPv4`. Leading zeros fail. |
+| `ipv4` | RFC 2673 dotted quad | Four decimal parts, as `net/netip.ParseAddr` reads them. Leading zeros and IPv4-mapped IPv6 fail. `velo.IPv4` differs: it accepts IPv4-mapped IPv6. |
 | `ipv6` | RFC 4291 text form | IPv4-mapped and embedded IPv4 forms pass. A zone, such as `%eth0`, fails. `velo.IPv6` differs: it rejects IPv4-mapped addresses. |
 | `uri`, `uri-reference` | RFC 3986 | `uri` needs a scheme. IP literals must hold a valid IPv6 address or IPvFuture. |
 | `iri`, `iri-reference` | RFC 3987 | As for URIs, and `ucschar` characters are allowed. Private-use characters are allowed only in the query. |

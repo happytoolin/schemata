@@ -2,6 +2,7 @@ package jsonschema
 
 import (
 	"fmt"
+	"net/netip"
 	"strings"
 	"unicode/utf8"
 
@@ -23,7 +24,7 @@ var schemaFormatChecks = map[string]func(string) bool{
 	"idn-email":             formatIDNEmail,
 	"hostname":              idna.Hostname,
 	"idn-hostname":          idna.IDNHostname,
-	"ipv4":                  velo.IPv4,
+	"ipv4":                  formatIPv4,
 	"ipv6":                  func(s string) bool { return ipv6Text(s, false) },
 	"uri":                   func(s string) bool { scheme, ok := uriText(s, false); return ok && scheme },
 	"uri-reference":         func(s string) bool { _, ok := uriText(s, false); return ok },
@@ -393,11 +394,18 @@ func mailDomain(domain string, idn bool) bool {
 	return true
 }
 
+// formatIPv4 checks a dotted IPv4 address of four decimal parts without
+// leading zeros, as RFC 2673 section 3.2 defines it. IPv4-mapped IPv6 fails.
+func formatIPv4(s string) bool {
+	a, err := netip.ParseAddr(s)
+	return err == nil && a.Is4()
+}
+
 // ipv4Text checks a dotted IPv4 address. RFC 5321 allows leading zeros in each
 // part of 1 to 3 digits; RFC 3986 does not.
 func ipv4Text(s string, smtp bool) bool {
 	if !smtp {
-		return velo.IPv4(s)
+		return formatIPv4(s)
 	}
 	parts := 0
 	for part := range strings.SplitSeq(s, ".") {

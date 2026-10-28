@@ -42,7 +42,6 @@ NATIVE = {
 # File-system rules measure the operating system, so the timing harness skips
 # them, as benchmarkCaptured does.
 UNTIMED_RULES = {"file", "filepath", "dir", "dirpath", "uds_exists", "image", "mimetype"}
-MAPPINGS = {"hexadecimal": "hex", "uuid4_rfc4122": "uuid4", "datetime": "date / datetime"}
 SCOPES = {
     "required": "Supported scalars, times, slices, maps, pointers and ordinary value structs. Times use Go's zero value. Maps must be non-nil; empty maps pass. Empty-slice policy differs. A value struct needs one present field, as with WithRequiredStructEnabled.",
     "min": "Numeric, exact duration, or rune/slice/map length bounds. No time.Time.",
@@ -69,18 +68,18 @@ SCOPES = {
     "noneof": "Strings and integers. Integer alternatives must be decimal text the field type can hold. Test adapter translates whitespace/quoted alternatives to Velo pipes.",
     "oneofci": "Strings only, compared with strings.EqualFold. Test adapter translates whitespace/quoted alternatives to Velo pipes.",
     "noneofci": "Strings only, compared with strings.EqualFold. Test adapter translates whitespace/quoted alternatives to Velo pipes.",
-    "hexadecimal": "Mapped to hex. Velo rejects 0x and 0X prefixes.",
-    "uuid4": "Canonical version 4 UUID with RFC variant; either hex letter case.",
-    "uuid4_rfc4122": "Mapped to uuid4. Only copied canonical test values establish agreement.",
-    "email": "Velo follows its documented net/mail contract. Three copied cases differ.",
-    "http_url": "Velo permits HTTP/HTTPS with a hostname and forbids user credentials.",
-    "ipv4": "Dotted decimal IPv4 without leading zeros or mapped IPv6.",
-    "ipv6": "IPv6 without zones or mapped IPv4 addresses.",
+    "hexadecimal": "go-playground's regular expression: an optional 0x or 0X prefix and hex digits.",
+    "uuid4": "go-playground's regular expression: a lowercase version 4 UUID with the RFC variant.",
+    "uuid4_rfc4122": "go-playground's regular expression: a version 4 UUID with the RFC variant, in either case.",
+    "email": "go-playground's check: net/mail.ParseAddress and its email regular expression.",
+    "http_url": "go-playground's check: a url value with the http or https scheme and a host.",
+    "ipv4": "go-playground's check: net.ParseIP reads an IPv4 address; mapped IPv6 passes.",
+    "ipv6": "go-playground's check: net.ParseIP reads an address that is not IPv4 or mapped IPv4.",
     "port": "Integers only; 1 to 65535.",
     "latitude": "Strings, integers and floats; same text grammar and range as go-playground. NaN fails.",
     "longitude": "Strings, integers and floats; same text grammar and range as go-playground. NaN fails.",
-    "datetime": "Only date and RFC3339 layouts can map to Velo. Copied cases test the date layout.",
-    "date": "Velo Gregorian YYYY-MM-DD rule; reached through upstream datetime mapping.",
+    "datetime": "Strings with a layout, checked by time.Parse. A tag without a layout is a generation error.",
+    "date": "Velo Gregorian YYYY-MM-DD rule, checked by time.Parse.",
     "hex": "Velo nonempty ASCII hex digits. Upstream calls this hexadecimal.",
     "ascii_alnum": "Velo ASCII letters/digits rule; empty input passes.",
     "slug": "Velo lowercase ASCII letters/digits with single internal hyphens.",
@@ -346,7 +345,7 @@ def main():
     source_counts = {fn: Counter(r["source"] for r in results if r["function"] == fn) for fn in inventory["test_functions"]}
     rows = []
     for rule in sorted(set(inventory["rules"]) | NATIVE):
-        native = MAPPINGS.get(rule, rule if rule in NATIVE else "")
+        native = rule if rule in NATIVE else ""
         upstream = rule in inventory["rules"]
         if not native:
             status, scope = "Unsupported", "Velo rejects this assertion or control feature."
@@ -354,7 +353,7 @@ def main():
             status = "Velo rule / different upstream name"
             scope = SCOPES.get(rule, "Documented Velo rule.")
         else:
-            status = "Supported subset" if rule not in MAPPINGS else "Mapped subset"
+            status = "Supported subset"
             scope = SCOPES.get(rule, "Strings and non-nil string pointers. See the Velo contract.")
         benchmarks = {}
         for state in ("valid", "invalid"):

@@ -85,7 +85,7 @@ See the [guide](guide.md#choose-the-result-you-need) for typed error handling.
 
 ## Helper functions
 
-These exported functions can be called directly, without tags or generation. In the next table, every function has the signature `func(s string) bool`. The tag column shows its equivalent native rule.
+These exported functions can be called directly, without tags or generation. In the next table, every function has the signature `func(s string) bool`. The tag column shows its equivalent native rule. A function for a go-playground tag uses go-playground's regular expression or a port of its code, so it accepts the same strings.
 
 | Function | Tag | Accepted input |
 |---|---|---|
@@ -104,13 +104,12 @@ These exported functions can be called directly, without tags or generation. In 
 | `velo.Boolean` | `boolean` | `1`, `0`, `t`, `f`, `T`, `F`, `true`, `false`, `TRUE`, `FALSE`, `True`, or `False`. As in go-playground, the tag also accepts every bool. |
 | `velo.Lowercase` | `lowercase` | Nonempty text unchanged by `strings.ToLower`. Digits, punctuation, and uncased characters are allowed. |
 | `velo.Uppercase` | `uppercase` | Nonempty text unchanged by `strings.ToUpper`. Digits, punctuation, and uncased characters are allowed. |
-| `velo.Email` | `email` | `net/mail.ParseAddress` input with no display name and a parsed address equal to the input. Local domains and some international addresses pass. |
-| `velo.HTTPURL` | `http_url` | A `net/url` URL with `http` or `https`, a nonempty hostname, and no user credentials. |
-| `velo.IPv4` | `ipv4` | Dotted decimal IPv4. No leading zeros or IPv4-mapped IPv6. |
-| `velo.IPv6` | `ipv6` | IPv6 without scoped zones or IPv4-mapped addresses. |
+| `velo.Email` | `email` | Input that `net/mail.ParseAddress` accepts and that matches go-playground's email regular expression. The domain needs a dot, so `a@localhost` fails. A display name, such as `Name <a@example.com>`, fails. |
+| `velo.HTTPURL` | `http_url` | A URL that `url` accepts, with the `http` or `https` scheme and a host, as `net/url.Parse` reads its lowercase form. User credentials are allowed. |
+| `velo.IPv4` | `ipv4` | Input that `net.ParseIP` reads as an IPv4 address. IPv4-mapped IPv6, such as `::ffff:192.0.2.1`, passes. Leading zeros fail. |
+| `velo.IPv6` | `ipv6` | Input that `net.ParseIP` reads as an IPv6 address that is not IPv4-mapped. A zone, such as `%en0`, fails. |
 | `velo.Date` | `date` | Gregorian `YYYY-MM-DD`, with years 0000–9999. |
-| `velo.DateTime` | `datetime` | Input accepted by `time.Parse(time.RFC3339, s)`, including its alternate spellings. |
-| `velo.DateTimeLayout` | `datetime=layout` | Input accepted by `time.Parse(layout, s)`. It allocates when the input fails. |
+| `velo.DateTimeLayout` | `datetime=layout` | Input accepted by `time.Parse(layout, s)`. It allocates when the input fails. A `datetime` tag without a layout is a generation error. |
 | `velo.URL` | `url` | A URL with a scheme, as `net/url.Parse` reads its lowercase form. A `file` URL needs a path. Another URL needs a host, a fragment, or opaque data, such as `mailto:a@b.c`. |
 | `velo.HTTPSURL` | `https_url` | A URL that `url` accepts, with the `https` scheme and a host. |
 | `velo.URI` | `uri` | Nonempty text before the first `#` that `net/url.ParseRequestURI` accepts. |

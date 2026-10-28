@@ -45,11 +45,12 @@ The root package holds the exported checks that generated code calls. Each file 
 | File | Checks |
 |---|---|
 | `issue.go` | The `Issue` type and its error text. |
+| `regexes.go` | go-playground's regular expressions, with its names. Each compiles at its first use. |
 | `text.go` | Character classes, letter case, slugs, and code-point length. |
-| `formats.go` | URLs, URIs, JSON, UUIDs, ULIDs, E.164, semantic versions, host names, dates, and times. |
-| `address.go` | Email addresses and HTTP URLs, with fast paths for common inputs. |
+| `formats.go` | URLs, URIs, JSON, UUIDs, ULIDs, E.164, semantic versions, host names, IP addresses, CIDR prefixes, dates, and times. |
+| `address.go` | Email addresses and HTTP URLs. |
 | `encodings.go` | Base64, Base32, hexadecimal, HTML, URL encoding, data URIs, and JWTs. |
-| `network.go` | IP addresses, origins, host and port pairs, DNS labels, MongoDB connection strings, BICs, crypto addresses, and SpiceDB names. |
+| `network.go` | Origins, host and port pairs, DNS labels, MongoDB connection strings, BICs, crypto addresses, and SpiceDB names. |
 | `sockets.go` | IP, TCP, UDP, and Unix addresses, resolved by `net` without a DNS lookup. |
 | `identifiers.go` | MAC addresses, Luhn checksums, ISBN, ISSN, SSN, EIN, CVE, cron, and URN. |
 | `codes.go`, `codes_tables.go` | Country, subdivision, currency, and time zone codes. `internal/codetable` finds a code in a sorted table, or in a set with one bit for each code of two or three letters or digits. |
@@ -59,13 +60,13 @@ The root package holds the exported checks that generated code calls. Each file 
 | `unique.go` | Distinct slice elements, map values, and struct keys. |
 | `numbers.go` | Finite floating-point values. |
 | `valuer.go` | The presence of a `driver.Valuer` result. |
-| `map_entries.go` | Sorted map iteration for small generated maps. |
+| `map_entries.go` | Iteration over maps with `bool` keys, `false` before `true`. |
 | `path.go` | JSON Pointer tokens and paths. |
 | `keccak.go` | Keccak-256 for Ethereum address checksums. |
 
 `path.go` escapes JSON Pointer tokens for generated string map paths and JSON Schema object paths with a `strings.Replacer`. Parent paths are concatenated by the caller. `PointerIndexPair` formats adjacent slice indices with `strconv.Itoa`.
 
-`address.go` checks email and HTTP URL inputs. Its fast paths accept unchanged mail dot-atoms and plain URL authorities. Invalid mail dot-atoms fail directly. The Go parsers handle IP domain literals, bracketed URL hosts, and path or fragment escapes. Query escapes keep the `net/url.Parse` policy.
+A check with a go-playground name uses go-playground's regular expression or a port of its code. `regexes.go` copies the regular expressions of go-playground v10.30.5 without changes, and the tests compare each check with go-playground. The Go parsers in `net`, `net/mail`, `net/url`, and `time` do the other work.
 
 ## JSON Schema
 

@@ -17,13 +17,12 @@ func TestFormatGeneration(t *testing.T) {
 		"Color string `velo:\"iscolor\"`\n" +
 		"Stamp string `velo:\"datetime=2006-01-02 15:04\"`\n" +
 		"Day *string `velo:\"datetime=2006-01-02\"`\n" +
-		"Moment string `velo:\"datetime\"`\n" +
 		"}")
 	requireGenerated(t, src,
 		"velo.URL(v.Site)", "velo.FQDN(v.Hosts[veloIndex", "velo.UUID((*v.ID))",
 		"float64(v.Lat) >= -90 && float64(v.Lat) <= 90", "uint64(v.Lng) > 180", "velo.Latitude(v.Text)",
 		"v.Port < 1 || v.Port > 65535", "velo.UUID4RFC4122(v.Request)", "velo.Hexadecimal(v.Hex)", "velo.Color(v.Color)",
-		`velo.DateTimeLayout(v.Stamp, "2006-01-02 15:04")`, `velo.DateTimeLayout((*v.Day), "2006-01-02")`, "velo.DateTime(v.Moment)",
+		`velo.DateTimeLayout(v.Stamp, "2006-01-02 15:04")`, `velo.DateTimeLayout((*v.Day), "2006-01-02")`,
 	)
 }
 
@@ -33,6 +32,7 @@ func TestFormatGenerationErrors(t *testing.T) {
 		"type Input struct { N string `velo:\"uuid=4\"` }",
 		"type Input struct { N string `velo:\"port\"` }",
 		"type Input struct { N int `velo:\"datetime=2006-01-02\"` }",
+		"type Input struct { N string `velo:\"datetime\"` }",
 		"type Input struct { N string `velo:\"hexadecimal=1\"` }",
 		"type Input struct { N []byte `velo:\"iscolor\"` }",
 		"type Input struct { N float64 `velo:\"port\"` }",
