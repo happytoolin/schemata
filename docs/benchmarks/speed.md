@@ -16,7 +16,7 @@ This report compares the speed of Velo with five other Go JSON Schema libraries 
 
 ![JSON Schema: time per valid request by workload](../images/json-schema-speed-requests.svg)
 
-Each request decodes strict JSON and validates it with a compiled schema. The first chart gives the median time ratio of the 15 cases of each library: five workloads, each with valid, invalid, and mixed input. The second chart gives the time of each valid request.
+Each request decodes strict JSON and validates it with a compiled schema. The first chart gives the median time ratio of each library, and its lowest and highest ratio, over 15 cases: five workloads, each with valid, invalid, and mixed input. The second chart gives the time of each valid request. The charts use plain names for the workloads. In the tables, the sign-up form is `SignupSubset`, the nested payload is `NestedPayloadSubset`, the configuration is `ConfigSubset`, the checkout order is `Checkout`, and the partial update is `Patch`.
 
 In the "accept or reject" mode, each library does the least work that its API permits. Velo calls `IsValid` on the bytes. The other libraries decode the bytes into a Go value and validate that value. In the "all issues" mode, each library also collects all issues, and the test converts them to the same sorted list. google/jsonschema-go stops at the first error, and qri-io/jsonschema gives no keyword for an error, so these two libraries are not in that mode.
 
@@ -26,7 +26,7 @@ Velo validates while it parses, so it does not build a tree of the value first. 
 
 ![Struct validation: time per valid JSON request by fixture](../images/validator-speed.svg)
 
-Each request decodes strict JSON into the struct and collects all issues. Both libraries use the same tags and must return the same issues. Velo has two decoders. Generated `DecodeJSON` reads a body of up to 4 KiB with its own scanner, also with nested structs, pointers to structs, and slices. It uses `encoding/json/v2` for a larger body. All five fixture bodies are under 4 KiB. The largest is the 1,029-byte `Batch` body. The other Velo row and go-playground/validator use `encoding/json/v2`.
+Each request decodes strict JSON into the struct and collects all issues. Both libraries use the same tags and must return the same issues. Velo has two decoders. Generated `DecodeJSON` reads a body of up to 4 KiB with its own scanner, also with nested structs, pointers to structs, and slices. It uses `encoding/json/v2` for a larger body. All five fixture bodies are under 4 KiB. The largest is the 1,029-byte `Batch` body. The "Velo, standard decoder" row and go-playground/validator use `encoding/json/v2`. The chart uses plain names for the fixtures. In the tables, the text fields are `Text`, the number limits are `Bounds`, the batch of records is `Batch`, the checkout order is `Checkout`, and the partial update is `Patch`.
 
 For Velo, most of the time of a complete request is decoding. For values that are already decoded, go-playground/validator took 11× to 191× the time of Velo, with a median of 25×. For an invalid value, Velo `ValidateAll` allocates the slice that it returns, and go-playground/validator reuses one slice. See the tables below.
 
