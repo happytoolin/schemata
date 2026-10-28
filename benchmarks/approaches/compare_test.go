@@ -68,28 +68,7 @@ func (f fixture[T]) samples(tb testing.TB, state string) (values [16]T, bodies [
 			if state == "mixed" {
 				variant = i / 4
 			}
-			v := reflect.ValueOf(&values[i]).Elem()
-			for j, field := range p {
-				selected := variant == 3 || variant == 0 && j == 0 || variant == 1 && j == len(p)-1 || variant == 2 && j == len(p)/2
-				if !selected {
-					continue
-				}
-				value := v.FieldByIndex(field.index)
-				high := variant == 1 || variant == 3 && j%2 == 1
-				if field.isString {
-					if high {
-						value.SetString(strings.Repeat("x", field.upper+1))
-					} else {
-						value.SetString("")
-					}
-				} else {
-					if high {
-						value.SetInt(int64(field.upper + 1))
-					} else {
-						value.SetInt(-1)
-					}
-				}
-			}
+			breakBounds(reflect.ValueOf(&values[i]).Elem(), p, variant)
 		}
 		var err error
 		bodies[i], err = json.Marshal(values[i])
@@ -98,6 +77,31 @@ func (f fixture[T]) samples(tb testing.TB, state string) (values [16]T, bodies [
 		}
 	}
 	return values, bodies
+}
+
+// breakBounds moves fields of v out of their bounds. Variant 0 changes the
+// first field, 1 the last field, 2 the middle field, and 3 each field. Variant
+// 1 and the odd fields of variant 3 go above the upper bound; the others go
+// below the lower bound.
+func breakBounds(v reflect.Value, p []reflectField, variant int) {
+	for j, field := range p {
+		selected := variant == 3 || variant == 0 && j == 0 || variant == 1 && j == len(p)-1 || variant == 2 && j == len(p)/2
+		if !selected {
+			continue
+		}
+		value := v.FieldByIndex(field.index)
+		high := variant == 1 || variant == 3 && j%2 == 1
+		switch {
+		case field.isString && high:
+			value.SetString(strings.Repeat("x", field.upper+1))
+		case field.isString:
+			value.SetString("")
+		case high:
+			value.SetInt(int64(field.upper + 1))
+		default:
+			value.SetInt(-1)
+		}
+	}
 }
 
 // The JSON corpus uses complete objects in declaration order, integer number
@@ -200,17 +204,23 @@ func (f fixture[T]) test(t *testing.T) {
 			}
 		}
 	}
+	f.testBounds(t, es, p)
+}
+
+// testBounds checks each engine with each field at and next to its bounds. For
+// a string field, a negative length stands for invalid UTF-8.
+func (f fixture[T]) testBounds(t *testing.T, es []engine[T], p reflectPlan[T]) {
+	t.Helper()
 	for _, field := range p {
 		for _, n := range []int{-1, 0, field.lower - 1, field.lower, field.upper, field.upper + 1} {
 			value := f.valid
 			v := reflect.ValueOf(&value).Elem().FieldByIndex(field.index)
-			if field.isString {
-				if n < 0 {
-					v.SetString("\xff")
-				} else {
-					v.SetString(strings.Repeat("界", n))
-				}
-			} else {
+			switch {
+			case field.isString && n < 0:
+				v.SetString("\xff")
+			case field.isString:
+				v.SetString(strings.Repeat("界", n))
+			default:
 				v.SetInt(int64(n))
 			}
 			verify(t, es, &value)
@@ -307,26 +317,7 @@ func (f fixture[T]) benchmark(b *testing.B) {
 		for _, e := range es {
 			for _, mode := range []string{"Check", "FirstIssue", "AllIssues", "DecodeAllIssues"} {
 				b.Run(f.name+"/"+state+"/"+e.name+"/"+mode, func(b *testing.B) {
-					i := 0
-					b.ReportAllocs()
-					for b.Loop() {
-						index := i & 15
-						switch mode {
-						case "Check":
-							sinkBool = e.isValid(&values[index])
-						case "FirstIssue":
-							sinkError = e.validate(&values[index])
-						case "AllIssues":
-							sinkIssues = e.validateAll(&values[index])
-						case "DecodeAllIssues":
-							var value T
-							if err := json.Unmarshal(bodies[index], &value, json.RejectUnknownMembers(true)); err != nil {
-								b.Fatal(err)
-							}
-							sinkIssues = e.validateAll(&value)
-						}
-						i++
-					}
+					benchmarkMode(b, e, mode, &values, &bodies)
 				})
 			}
 		}
@@ -338,6 +329,31 @@ func (f fixture[T]) benchmark(b *testing.B) {
 				i++
 			}
 		})
+	}
+}
+
+// benchmarkMode times one result mode of e. Each iteration takes the next of
+// the 16 samples.
+func benchmarkMode[T any](b *testing.B, e engine[T], mode string, values *[16]T, bodies *[16][]byte) {
+	i := 0
+	b.ReportAllocs()
+	for b.Loop() {
+		index := i & 15
+		switch mode {
+		case "Check":
+			sinkBool = e.isValid(&values[index])
+		case "FirstIssue":
+			sinkError = e.validate(&values[index])
+		case "AllIssues":
+			sinkIssues = e.validateAll(&values[index])
+		case "DecodeAllIssues":
+			var value T
+			if err := json.Unmarshal(bodies[index], &value, json.RejectUnknownMembers(true)); err != nil {
+				b.Fatal(err)
+			}
+			sinkIssues = e.validateAll(&value)
+		}
+		i++
 	}
 }
 

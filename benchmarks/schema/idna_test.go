@@ -191,41 +191,57 @@ func FuzzIDNAReference(f *testing.F) {
 		if !utf8.ValidString(s) {
 			return
 		}
-		a, _ := idnaLookup.ToASCII(s)
-		want := checkString(t, hostname, a)
-		for label := range strings.SplitSeq(a, ".") {
-			want = want && !(len(label) >= 4 && label[2:4] == "--" && label[:2] != "xn")
-		}
-		// x/net replaces an xn-- label that decodes to ASCII text with that
-		// text, which is then valid. NFKC gives a superset of such labels.
-		quirk := want && strings.Contains(norm.NFKC.String(strings.ToLower(s)), "xn--")
-		if got := checkString(t, idn, s); got != want && !quirk {
-			t.Fatalf("idn-hostname %+q: %v; hostname of the ASCII form %q: %v", s, got, a, want)
-		}
+		checkIDNHostname(t, hostname, idn, s)
 		names := []string{s}
 		if a, err := idna.Punycode.ToASCII(s); err == nil && a != s {
 			names = append(names, a)
 		}
 		for _, name := range names {
-			got := checkString(t, hostname, name)
-			if !isASCII(name) {
-				if got {
-					t.Fatalf("hostname %+q has a non-ASCII character", name)
-				}
-				continue
-			}
-			lower := strings.ToLower(name)
-			_, err := idna.Registration.ToASCII(lower)
-			if want := err == nil; got != want {
-				if why := idnaExplain(classes, lower, got); why == "" {
-					t.Fatalf("hostname %q: %v; x/net/idna %v (%v)", name, got, want, err)
-				}
-			}
-			if got {
-				checkBidiRule(t, lower)
-			}
+			checkHostname(t, hostname, classes, name)
 		}
 	})
+}
+
+// checkIDNHostname checks that the idn-hostname format accepts s exactly when
+// the hostname format accepts the ASCII form of s from idnaLookup, and that
+// form has no label with "--" in the third and fourth positions that does not
+// start with "xn--".
+func checkIDNHostname(t *testing.T, hostname, idn *jsonschema.Schema, s string) {
+	t.Helper()
+	a, _ := idnaLookup.ToASCII(s)
+	want := checkString(t, hostname, a)
+	for label := range strings.SplitSeq(a, ".") {
+		want = want && !(len(label) >= 4 && label[2:4] == "--" && label[:2] != "xn")
+	}
+	// x/net replaces an xn-- label that decodes to ASCII text with that
+	// text, which is then valid. NFKC gives a superset of such labels.
+	quirk := want && strings.Contains(norm.NFKC.String(strings.ToLower(s)), "xn--")
+	if got := checkString(t, idn, s); got != want && !quirk {
+		t.Fatalf("idn-hostname %+q: %v; hostname of the ASCII form %q: %v", s, got, a, want)
+	}
+}
+
+// checkHostname compares the hostname format with the Registration profile of
+// x/net/idna for name. It checks the Bidi rule when Velo accepts name.
+func checkHostname(t *testing.T, hostname *jsonschema.Schema, classes []idnaClass, name string) {
+	t.Helper()
+	got := checkString(t, hostname, name)
+	if !isASCII(name) {
+		if got {
+			t.Fatalf("hostname %+q has a non-ASCII character", name)
+		}
+		return
+	}
+	lower := strings.ToLower(name)
+	_, err := idna.Registration.ToASCII(lower)
+	if want := err == nil; got != want {
+		if why := idnaExplain(classes, lower, got); why == "" {
+			t.Fatalf("hostname %q: %v; x/net/idna %v (%v)", name, got, want, err)
+		}
+	}
+	if got {
+		checkBidiRule(t, lower)
+	}
 }
 
 // idnaExplain returns the known difference that explains a different result
@@ -249,14 +265,23 @@ func idnaExplain(classes []idnaClass, name string, got bool) string {
 		if got {
 			continue
 		}
-		for _, r := range u {
-			switch idnaClassOf(classes, r) {
-			case "", "CONTEXTO":
-				return "a DISALLOWED or CONTEXTO code point"
-			case "CONTEXTJ":
-				if r == 0x200C {
-					return "a ZERO WIDTH NON-JOINER"
-				}
+		if why := codePointDifference(classes, u); why != "" {
+			return why
+		}
+	}
+	return ""
+}
+
+// codePointDifference returns the known difference that explains why Velo
+// rejects the U-label u when x/net accepts it, or "".
+func codePointDifference(classes []idnaClass, u string) string {
+	for _, r := range u {
+		switch idnaClassOf(classes, r) {
+		case "", "CONTEXTO":
+			return "a DISALLOWED or CONTEXTO code point"
+		case "CONTEXTJ":
+			if r == 0x200C {
+				return "a ZERO WIDTH NON-JOINER"
 			}
 		}
 	}

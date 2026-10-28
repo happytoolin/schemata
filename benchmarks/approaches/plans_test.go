@@ -122,52 +122,65 @@ type reflectField struct {
 type reflectPlan[T any] []reflectField
 
 func compileReflect[T any]() (reflectPlan[T], error) {
-	var plan reflectPlan[T]
-	var walk func(reflect.Type, []int, string) error
-	walk = func(t reflect.Type, prefix []int, path string) error {
-		if t.Kind() != reflect.Struct {
-			return fmt.Errorf("expected struct, got %v", t)
-		}
-		for i := range t.NumField() {
-			f := t.Field(i)
-			if !f.IsExported() {
-				return fmt.Errorf("unexported field %s", f.Name)
-			}
-			name := f.Tag.Get("json")
-			if name == "" || strings.ContainsAny(name, ",~/") {
-				return fmt.Errorf("unsupported JSON name %q", name)
-			}
-			index := append(append([]int(nil), prefix...), i)
-			childPath := path + "/" + name
-			if f.Type.Kind() == reflect.Struct {
-				if f.Tag.Get("velo") != "" {
-					return fmt.Errorf("rules on struct %s", childPath)
-				}
-				if err := walk(f.Type, index, childPath); err != nil {
-					return err
-				}
-				continue
-			}
-			if f.Type.Kind() != reflect.Int && f.Type.Kind() != reflect.String {
-				return fmt.Errorf("unsupported type %v", f.Type)
-			}
-			parts := strings.Split(f.Tag.Get("velo"), ",")
-			if len(parts) != 2 {
-				return fmt.Errorf("expected min,max on %s", childPath)
-			}
-			lo, okLo := strings.CutPrefix(parts[0], "min=")
-			hi, okHi := strings.CutPrefix(parts[1], "max=")
-			lower, errLo := strconv.Atoi(lo)
-			upper, errHi := strconv.Atoi(hi)
-			if !okLo || !okHi || errLo != nil || errHi != nil || lower < 0 || lower > upper {
-				return fmt.Errorf("unsupported bounds on %s", childPath)
-			}
-			plan = append(plan, reflectField{index, childPath, f.Type.Kind() == reflect.String, lower, upper})
-		}
-		return nil
-	}
-	err := walk(reflect.TypeFor[T](), nil, "")
+	var plan []reflectField
+	err := walkFields(&plan, reflect.TypeFor[T](), nil, "")
 	return plan, err
+}
+
+// walkFields appends a plan entry for each int and string field of the struct
+// type t, and of its nested structs, to plan. prefix is the index of t in the
+// root type, and path is its JSON Pointer.
+func walkFields(plan *[]reflectField, t reflect.Type, prefix []int, path string) error {
+	if t.Kind() != reflect.Struct {
+		return fmt.Errorf("expected struct, got %v", t)
+	}
+	for i := range t.NumField() {
+		f := t.Field(i)
+		if !f.IsExported() {
+			return fmt.Errorf("unexported field %s", f.Name)
+		}
+		name := f.Tag.Get("json")
+		if name == "" || strings.ContainsAny(name, ",~/") {
+			return fmt.Errorf("unsupported JSON name %q", name)
+		}
+		index := append(append([]int(nil), prefix...), i)
+		childPath := path + "/" + name
+		if f.Type.Kind() == reflect.Struct {
+			if f.Tag.Get("velo") != "" {
+				return fmt.Errorf("rules on struct %s", childPath)
+			}
+			if err := walkFields(plan, f.Type, index, childPath); err != nil {
+				return err
+			}
+			continue
+		}
+		field, err := leafField(f, index, childPath)
+		if err != nil {
+			return err
+		}
+		*plan = append(*plan, field)
+	}
+	return nil
+}
+
+// leafField returns the plan entry of an int or string field with the rule
+// "min=N,max=M".
+func leafField(f reflect.StructField, index []int, path string) (reflectField, error) {
+	if f.Type.Kind() != reflect.Int && f.Type.Kind() != reflect.String {
+		return reflectField{}, fmt.Errorf("unsupported type %v", f.Type)
+	}
+	parts := strings.Split(f.Tag.Get("velo"), ",")
+	if len(parts) != 2 {
+		return reflectField{}, fmt.Errorf("expected min,max on %s", path)
+	}
+	lo, okLo := strings.CutPrefix(parts[0], "min=")
+	hi, okHi := strings.CutPrefix(parts[1], "max=")
+	lower, errLo := strconv.Atoi(lo)
+	upper, errHi := strconv.Atoi(hi)
+	if !okLo || !okHi || errLo != nil || errHi != nil || lower < 0 || lower > upper {
+		return reflectField{}, fmt.Errorf("unsupported bounds on %s", path)
+	}
+	return reflectField{index, path, f.Type.Kind() == reflect.String, lower, upper}, nil
 }
 
 func (p reflectPlan[T]) IsValid(v *T) bool {

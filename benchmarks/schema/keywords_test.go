@@ -241,30 +241,7 @@ func FuzzKeywordsWithTekuri(f *testing.F) {
 		if err != nil {
 			return
 		}
-		// A meta-schema can list the format-assertion vocabulary with false.
-		// Velo then asserts formats, as the specification says for a known
-		// vocabulary. Tekuri ignores the vocabulary.
-		if bytes.Contains(schema, []byte("format-assertion")) {
-			t.Skip()
-		}
-		value, err := decode(schema)
-		if err != nil {
-			t.Fatalf("Velo compiled malformed schema JSON %q", schema)
-		}
-		// Draft 4 defines an integer without a fraction or exponent part.
-		// Tekuri accepts 1.0 as an integer, and skips that suite file.
-		if !boundedNumbers(value) || tekuriAssertsFormat(value, draft.version < 2019) || draft.version < 6 && hasString(value, "integer") {
-			t.Skip()
-		}
-		reference, err := compileTekuri(value, docs, draft.tekuri)
-		// Tekuri also checks each pattern against the meta-schema "regex"
-		// format, and that error does not wrap the engine error.
-		if err != nil && strings.Contains(err.Error(), errUnsharedPattern.Error()) {
-			t.Skip()
-		}
-		if err != nil {
-			t.Fatalf("Velo compiled schema %s; Tekuri rejects it: %v", schema, err)
-		}
+		reference := tekuriReference(t, docs, draft, schema)
 		instance, err := decode(body)
 		want := v.IsValid(body)
 		if err != nil {
@@ -280,4 +257,35 @@ func FuzzKeywordsWithTekuri(f *testing.F) {
 			t.Fatalf("schema %s, instance %s: Tekuri valid=%v; Velo valid=%v", schema, body, got, want)
 		}
 	})
+}
+
+// tekuriReference compiles with Tekuri a schema that Velo compiles. It skips a
+// schema where the two libraries differ for a known reason.
+func tekuriReference(t *testing.T, docs suiteDocuments, draft suiteDraft, schema []byte) *tekuri.Schema {
+	t.Helper()
+	// A meta-schema can list the format-assertion vocabulary with false.
+	// Velo then asserts formats, as the specification says for a known
+	// vocabulary. Tekuri ignores the vocabulary.
+	if bytes.Contains(schema, []byte("format-assertion")) {
+		t.Skip()
+	}
+	value, err := decode(schema)
+	if err != nil {
+		t.Fatalf("Velo compiled malformed schema JSON %q", schema)
+	}
+	// Draft 4 defines an integer without a fraction or exponent part.
+	// Tekuri accepts 1.0 as an integer, and skips that suite file.
+	if !boundedNumbers(value) || tekuriAssertsFormat(value, draft.version < 2019) || draft.version < 6 && hasString(value, "integer") {
+		t.Skip()
+	}
+	reference, err := compileTekuri(value, docs, draft.tekuri)
+	// Tekuri also checks each pattern against the meta-schema "regex"
+	// format, and that error does not wrap the engine error.
+	if err != nil && strings.Contains(err.Error(), errUnsharedPattern.Error()) {
+		t.Skip()
+	}
+	if err != nil {
+		t.Fatalf("Velo compiled schema %s; Tekuri rejects it: %v", schema, err)
+	}
+	return reference
 }
