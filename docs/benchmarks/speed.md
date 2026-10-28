@@ -1,13 +1,13 @@
-# Speed comparison — 27 October 2026
+# Speed comparison — 28 October 2026
 
 This report compares the speed of Velo with five other Go JSON Schema libraries and with go-playground/validator. The [compliance comparison](json-schema-compliance.md) uses the same JSON Schema libraries. The results are for the fixtures in this repository on one machine. They are not a general speed guarantee.
 
 ## Summary
 
 - **JSON Schema, accept or reject:** the five other libraries took 8.0× to 17.1× the time of Velo, as medians of 15 request cases. No case was below 4.9×.
-- **JSON Schema, all issues:** santhosh-tekuri/jsonschema, xeipuuv/gojsonschema, and kaptinlin/jsonschema took 6.3×, 6.4×, and 14.6× the time of Velo.
+- **JSON Schema, all issues:** santhosh-tekuri/jsonschema, xeipuuv/gojsonschema, and kaptinlin/jsonschema took 6.2×, 6.3×, and 14.6× the time of Velo.
 - **Struct validation, complete JSON requests:** go-playground/validator took 5.0× the time of Velo with generated `DecodeJSON`, and 2.4× the time of Velo with `encoding/json/v2`. `Batch` had the smallest difference, 2.8×.
-- **Struct rules:** for the median of 176 rules, go-playground/validator took 8.3× the time of Velo. No rule was below 1×. The lowest was `timezone`, at 1.01×.
+- **Struct rules:** for the median of 176 rules, go-playground/validator took 8.6× the time of Velo. No rule was below 1×. The lowest was `timezone`, at 1.02×.
 - **Allocations:** Velo used no allocation for a valid JSON Schema request and up to 7 to collect the issues of an invalid one. The other libraries used 35 to 561. For struct requests, Velo used 1 to 7, and go-playground/validator used 13 to 51.
 
 ## JSON Schema
@@ -28,17 +28,17 @@ Velo validates while it parses, so it does not build a tree of the value first. 
 
 Each request decodes strict JSON into the struct and collects all issues. Both libraries use the same tags and must return the same issues. Velo has two decoders. Generated `DecodeJSON` reads a body of up to 4 KiB with its own scanner, also with nested structs, pointers to structs, and slices. It uses `encoding/json/v2` for a larger body. All five fixture bodies are under 4 KiB. The largest is the 1,029-byte `Batch` body. The other Velo row and go-playground/validator use `encoding/json/v2`.
 
-For Velo, most of the time of a complete request is decoding. For values that are already decoded, go-playground/validator took 11× to 195× the time of Velo, with a median of 25×. For an invalid value, Velo `ValidateAll` allocates the slice that it returns, and go-playground/validator reuses one slice. See the tables below.
+For Velo, most of the time of a complete request is decoding. For values that are already decoded, go-playground/validator took 11× to 191× the time of Velo, with a median of 25×. For an invalid value, Velo `ValidateAll` allocates the slice that it returns, and go-playground/validator reuses one slice. See the tables below.
 
 The rule chart uses the per-rule results of the [upstream matrix](upstream-matrix.md#rule-matrix). The matrix ran again on the same day as the request cases. Its inputs come from the go-playground test suite.
 
 ![Struct rules: go-playground time compared with Velo](../images/validator-rule-speed.svg)
 
-The 19 rules under 2× include the rules for network addresses, URLs, time zones, dates, and country, currency, and postal codes. `eth_addr_checksum` computes a Keccak-256 hash. In the run of 26 October 2026, Velo used a compact loop for the hash and took 4.2× the time of go-playground/validator, which uses the unrolled code of `golang.org/x/crypto/sha3`. Velo now uses unrolled code too, and go-playground/validator takes 2.0× the time of Velo. A new Base58 decoder changed `btc_addr` from 2.5× to 10.5×.
+The 14 rules under 2× include the rules for network addresses, URLs, time zones, ISO 3166-2 subdivision codes, and postal codes. Since 28 October 2026, Velo finds a country or currency code in a bit set with one bit for each possible code. The country and currency rules changed from 1.5×–4.1× to 7.4×–14.7×. `eth_addr_checksum` computes a Keccak-256 hash. In the run of 26 October 2026, Velo used a compact loop for the hash and took 4.2× the time of go-playground/validator, which uses the unrolled code of `golang.org/x/crypto/sha3`. Velo now uses unrolled code too, and go-playground/validator takes 2.2× the time of Velo. A new Base58 decoder changed `btc_addr` from 2.5× to 10.8×.
 
 ## Method
 
-- **Machine:** Apple M4, darwin/arm64, Go 1.27.1. The runs started at 22:11 UTC on 27 October 2026. Each case has five serial 200 ms samples with `GOMAXPROCS=1` and `-cpu=1`. The tables give the median of the samples. The machine was not CPU pinned. The code indexer ran at background priority, and the load average was about 2. In 233 of 240 cases, the highest and the lowest sample differed by 15% or less. In the other cases, the highest sample was up to 1.38× the lowest one.
+- **Machine:** Apple M4, darwin/arm64, Go 1.27.1. The runs started at 12:32 UTC on 28 October 2026. The JSON Schema cases ran again at 13:09 UTC, because the first run started when the load from the fuzz tests was still high. The tables use the second run. The median ratios of the two runs differ by 0.1× or less. Each case has five serial 200 ms samples with `GOMAXPROCS=1` and `-cpu=1`. The tables give the median of the samples. The machine was not CPU pinned. The code indexer ran at background priority, and the load average was about 2. In 223 of 240 cases, the highest and the lowest sample differed by 15% or less. In the other cases, the highest sample was up to 3.62× the lowest one.
 - **JSON Schema fixtures:** the five workloads of `testdata/schema-requests.json` and `testdata/consumer-requests.json`. Each case cycles through 16 prepared bodies. In a mixed case, one body in four is invalid. The schemas use only assertions that all six libraries support. Compilation occurs before the timed loop.
 - **JSON Schema decoding:** the other libraries get the value from the same strict `encoding/json/v2` decoder, which rejects duplicate names and invalid UTF-8. santhosh-tekuri/jsonschema, kaptinlin/jsonschema, and xeipuuv/gojsonschema get exact `json.Number` values. google/jsonschema-go and qri-io/jsonschema get `float64` values: google/jsonschema-go gives `json.Number` the string type, and qri-io/jsonschema cannot read it.
 - **JSON Schema results:** before each benchmark, each library must give the same acceptance as Velo for each body. In the "all issues" mode, each library must also give the same sorted issue list. The conversion and the sort are in the timed loop. kaptinlin/jsonschema also validates null for a missing required property. The conversion drops that second result, so each library gives one `required` issue.
@@ -77,11 +77,11 @@ The ratio is the library time divided by the Velo time. Each value is the median
 | Library | Version | Accept or reject | Range | All issues | Range |
 |---|---|---:|---:|---:|---:|
 | Velo | this repository | 1.00× | 1.00× to 1.00× | 1.00× | 1.00× to 1.00× |
-| santhosh-tekuri/jsonschema | v6.0.3 | 8.06× | 6.34× to 10.49× | 6.26× | 4.51× to 7.97× |
-| kaptinlin/jsonschema | v0.9.9 | 17.11× | 13.55× to 23.16× | 14.60× | 10.68× to 16.66× |
-| google/jsonschema-go | v0.4.3 | 9.01× | 6.67× to 10.09× | not measured |  |
-| xeipuuv/gojsonschema | v1.2.0 | 8.01× | 4.99× to 17.67× | 6.38× | 4.98× to 8.93× |
-| qri-io/jsonschema | v0.2.1 | 11.04× | 7.80× to 18.52× | not measured |  |
+| santhosh-tekuri/jsonschema | v6.0.3 | 8.10× | 6.29× to 10.40× | 6.20× | 4.52× to 7.92× |
+| kaptinlin/jsonschema | v0.9.9 | 17.08× | 13.62× to 23.26× | 14.63× | 10.66× to 16.49× |
+| google/jsonschema-go | v0.4.3 | 8.89× | 6.61× to 10.16× | not measured |  |
+| xeipuuv/gojsonschema | v1.2.0 | 7.96× | 4.98× to 17.71× | 6.30× | 4.89× to 8.88× |
+| qri-io/jsonschema | v0.2.1 | 11.09× | 7.93× to 18.53× | not measured |  |
 
 ### JSON Schema: accept or reject
 
@@ -89,21 +89,21 @@ Each cell gives ns/op and allocations per request.
 
 | Workload | State | Velo | santhosh-tekuri/jsonschema | kaptinlin/jsonschema | google/jsonschema-go | xeipuuv/gojsonschema | qri-io/jsonschema |
 |---|---|---:|---:|---:|---:|---:|---:|
-| SignupSubset | valid | 410 / 0 | 2,716 / 66 | 6,258 / 154 | 2,924 / 103 | 3,465 / 107 | 4,457 / 132 |
-| SignupSubset | invalid | 326 / 0 | 2,787 / 70 | 7,542 / 184 | 2,177 / 65 | 5,020 / 139 | 5,712 / 170 |
-| SignupSubset | mixed | 389 / 0 | 2,735 / 67 | 6,653 / 162 | 2,780 / 93 | 3,899 / 115 | 4,892 / 143 |
-| NestedPayloadSubset | valid | 1,429 / 0 | 9,116 / 172 | 21,389 / 461 | 13,392 / 376 | 9,146 / 218 | 19,415 / 522 |
-| NestedPayloadSubset | invalid | 1,068 / 0 | 9,369 / 183 | 23,491 / 512 | 7,358 / 193 | 10,395 / 243 | 19,780 / 544 |
-| NestedPayloadSubset | mixed | 1,331 / 0 | 9,185 / 174 | 21,922 / 473 | 11,998 / 330 | 9,575 / 224 | 19,602 / 528 |
-| ConfigSubset | valid | 878 / 0 | 7,076 / 198 | 14,601 / 417 | 8,016 / 272 | 5,781 / 208 | 6,848 / 186 |
-| ConfigSubset | invalid | 678 / 0 | 7,112 / 197 | 15,698 / 441 | 5,696 / 175 | 8,689 / 248 | 7,270 / 195 |
-| ConfigSubset | mixed | 818 / 0 | 7,060 / 197 | 14,926 / 423 | 7,396 / 248 | 6,554 / 218 | 7,098 / 188 |
-| Checkout | valid | 1,295 / 0 | 10,191 / 223 | 20,924 / 524 | 13,070 / 370 | 7,590 / 217 | 13,685 / 333 |
-| Checkout | invalid | 1,027 / 0 | 10,529 / 237 | 22,180 / 554 | 7,316 / 193 | 9,164 / 244 | 13,825 / 339 |
-| Checkout | mixed | 1,251 / 0 | 10,304 / 226 | 21,430 / 531 | 12,062 / 332 | 8,043 / 224 | 13,811 / 335 |
-| Patch | valid | 271 / 0 | 1,717 / 37 | 3,668 / 95 | 2,451 / 63 | 1,351 / 36 | 2,149 / 60 |
-| Patch | invalid | 176 / 0 | 1,531 / 46 | 3,697 / 108 | 1,494 / 39 | 3,118 / 72 | 1,998 / 54 |
-| Patch | mixed | 237 / 0 | 1,550 / 35 | 3,349 / 87 | 2,169 / 56 | 1,563 / 37 | 2,022 / 55 |
+| SignupSubset | valid | 419 / 0 | 2,773 / 66 | 6,396 / 154 | 2,990 / 103 | 3,491 / 107 | 4,519 / 132 |
+| SignupSubset | invalid | 332 / 0 | 2,833 / 70 | 7,627 / 184 | 2,194 / 65 | 5,073 / 139 | 5,824 / 170 |
+| SignupSubset | mixed | 396 / 0 | 2,762 / 67 | 6,773 / 162 | 2,818 / 93 | 3,917 / 115 | 4,948 / 143 |
+| NestedPayloadSubset | valid | 1,458 / 0 | 9,165 / 172 | 21,657 / 461 | 13,588 / 376 | 9,198 / 218 | 19,579 / 522 |
+| NestedPayloadSubset | invalid | 1,085 / 0 | 9,447 / 183 | 23,630 / 512 | 7,431 / 193 | 10,423 / 243 | 20,102 / 544 |
+| NestedPayloadSubset | mixed | 1,351 / 0 | 9,292 / 174 | 22,222 / 473 | 12,013 / 330 | 9,549 / 224 | 19,802 / 528 |
+| ConfigSubset | valid | 876 / 0 | 7,091 / 198 | 14,697 / 417 | 8,083 / 272 | 5,808 / 208 | 6,942 / 186 |
+| ConfigSubset | invalid | 683 / 0 | 7,102 / 197 | 15,891 / 441 | 5,780 / 175 | 8,706 / 248 | 7,356 / 195 |
+| ConfigSubset | mixed | 828 / 0 | 7,251 / 197 | 15,043 / 423 | 7,585 / 247 | 6,587 / 218 | 7,114 / 188 |
+| Checkout | valid | 1,303 / 0 | 10,242 / 223 | 21,113 / 524 | 13,240 / 370 | 7,621 / 217 | 13,847 / 333 |
+| Checkout | invalid | 1,040 / 0 | 10,585 / 237 | 22,392 / 554 | 7,330 / 193 | 9,262 / 244 | 13,985 / 339 |
+| Checkout | mixed | 1,256 / 0 | 10,388 / 226 | 21,479 / 531 | 12,001 / 332 | 8,074 / 224 | 13,925 / 335 |
+| Patch | valid | 272 / 0 | 1,721 / 37 | 3,704 / 95 | 2,485 / 63 | 1,355 / 36 | 2,158 / 60 |
+| Patch | invalid | 177 / 0 | 1,544 / 46 | 3,713 / 108 | 1,500 / 39 | 3,135 / 72 | 2,010 / 54 |
+| Patch | mixed | 240 / 0 | 1,554 / 35 | 3,401 / 87 | 2,210 / 56 | 1,576 / 37 | 2,049 / 55 |
 
 ### JSON Schema: all issues
 
@@ -111,21 +111,21 @@ Each cell gives ns/op and allocations per request.
 
 | Workload | State | Velo | santhosh-tekuri/jsonschema | kaptinlin/jsonschema | xeipuuv/gojsonschema |
 |---|---|---:|---:|---:|---:|
-| SignupSubset | valid | 434 / 0 | 2,698 / 66 | 6,341 / 154 | 3,441 / 107 |
-| SignupSubset | invalid | 638 / 5 | 2,920 / 75 | 7,734 / 185 | 5,091 / 142 |
-| SignupSubset | mixed | 482 / 1 | 2,751 / 68 | 6,833 / 162 | 3,932 / 115 |
-| NestedPayloadSubset | valid | 1,432 / 0 | 9,070 / 172 | 21,436 / 461 | 9,133 / 218 |
-| NestedPayloadSubset | invalid | 1,735 / 7 | 9,566 / 189 | 23,819 / 517 | 10,525 / 245 |
-| NestedPayloadSubset | mixed | 1,516 / 1 | 9,219 / 176 | 22,037 / 475 | 9,504 / 224 |
-| ConfigSubset | valid | 881 / 0 | 7,023 / 198 | 14,677 / 417 | 5,781 / 208 |
-| ConfigSubset | invalid | 1,098 / 6 | 7,239 / 202 | 16,254 / 443 | 8,782 / 250 |
-| ConfigSubset | mixed | 941 / 1 | 7,103 / 199 | 15,054 / 423 | 6,600 / 218 |
-| Checkout | valid | 1,301 / 0 | 10,160 / 223 | 21,199 / 530 | 7,536 / 217 |
-| Checkout | invalid | 1,553 / 6 | 10,645 / 241 | 22,748 / 561 | 9,299 / 246 |
-| Checkout | mixed | 1,353 / 1 | 10,296 / 227 | 21,616 / 538 | 8,096 / 224 |
-| Patch | valid | 273 / 0 | 1,709 / 37 | 3,751 / 95 | 1,358 / 36 |
-| Patch | invalid | 359 / 4 | 1,618 / 50 | 3,831 / 108 | 3,203 / 73 |
-| Patch | mixed | 267 / 0 | 1,550 / 35 | 3,433 / 87 | 1,569 / 38 |
+| SignupSubset | valid | 440 / 0 | 2,730 / 66 | 6,443 / 154 | 3,492 / 107 |
+| SignupSubset | invalid | 647 / 5 | 2,954 / 75 | 7,859 / 185 | 5,190 / 142 |
+| SignupSubset | mixed | 486 / 1 | 2,795 / 68 | 6,883 / 162 | 3,953 / 115 |
+| NestedPayloadSubset | valid | 1,469 / 0 | 9,164 / 172 | 21,697 / 461 | 9,199 / 218 |
+| NestedPayloadSubset | invalid | 1,760 / 7 | 9,650 / 189 | 24,107 / 517 | 10,575 / 245 |
+| NestedPayloadSubset | mixed | 1,526 / 1 | 9,294 / 176 | 22,364 / 475 | 9,618 / 224 |
+| ConfigSubset | valid | 892 / 0 | 7,067 / 198 | 14,717 / 417 | 5,794 / 208 |
+| ConfigSubset | invalid | 1,113 / 6 | 7,244 / 202 | 16,285 / 443 | 8,821 / 250 |
+| ConfigSubset | mixed | 947 / 1 | 7,175 / 199 | 15,183 / 423 | 6,658 / 218 |
+| Checkout | valid | 1,310 / 0 | 10,263 / 223 | 21,581 / 530 | 7,648 / 217 |
+| Checkout | invalid | 1,553 / 6 | 10,734 / 241 | 23,117 / 561 | 9,362 / 246 |
+| Checkout | mixed | 1,370 / 1 | 10,392 / 227 | 21,948 / 538 | 8,109 / 224 |
+| Patch | valid | 278 / 0 | 1,721 / 37 | 3,776 / 95 | 1,358 / 36 |
+| Patch | invalid | 361 / 4 | 1,632 / 50 | 3,851 / 108 | 3,208 / 73 |
+| Patch | mixed | 280 / 0 | 1,558 / 35 | 3,456 / 87 | 1,583 / 38 |
 
 ### Struct validation: complete JSON requests
 
@@ -133,21 +133,21 @@ Each cell gives ns/op and allocations per request. The ratios divide the go-play
 
 | Fixture | State | Velo, `DecodeJSON` | Velo, `encoding/json/v2` | go-playground | Ratio to `DecodeJSON` | Ratio to `encoding/json/v2` |
 |---|---|---:|---:|---:|---:|---:|
-| Text | valid | 415 / 2 | 822 / 1 | 2,129 / 13 | 5.14× | 2.59× |
-| Text | invalid | 478 / 3 | 896 / 3 | 2,406 / 24 | 5.04× | 2.68× |
-| Text | mixed | 432 / 2 | 859 / 1 | 2,217 / 15 | 5.13× | 2.58× |
-| Bounds | valid | 287 / 2 | 724 / 1 | 1,774 / 22 | 6.18× | 2.45× |
-| Bounds | invalid | 354 / 3 | 786 / 2 | 2,041 / 32 | 5.77× | 2.60× |
-| Bounds | mixed | 306 / 2 | 754 / 1 | 1,877 / 24 | 6.13× | 2.49× |
-| Batch | valid | 1,212 / 5 | 1,917 / 4 | 3,397 / 40 | 2.80× | 1.77× |
-| Batch | invalid | 1,321 / 7 | 2,013 / 7 | 3,774 / 51 | 2.86× | 1.87× |
-| Batch | mixed | 1,242 / 5 | 1,987 / 4 | 3,566 / 42 | 2.87× | 1.79× |
-| Checkout | valid | 612 / 6 | 1,249 / 6 | 2,818 / 34 | 4.61× | 2.26× |
-| Checkout | invalid | 652 / 7 | 1,266 / 7 | 3,066 / 43 | 4.71× | 2.42× |
-| Checkout | mixed | 623 / 6 | 1,261 / 6 | 2,876 / 36 | 4.61× | 2.28× |
-| Patch | valid | 163 / 3 | 461 / 6 | 946 / 15 | 5.79× | 2.05× |
-| Patch | invalid | 158 / 4 | 246 / 3 | 694 / 15 | 4.40× | 2.83× |
-| Patch | mixed | 156 / 3 | 403 / 5 | 832 / 14 | 5.32× | 2.06× |
+| Text | valid | 410 / 2 | 806 / 1 | 2,080 / 13 | 5.08× | 2.58× |
+| Text | invalid | 478 / 3 | 889 / 3 | 2,387 / 24 | 4.99× | 2.69× |
+| Text | mixed | 430 / 2 | 845 / 1 | 2,200 / 15 | 5.12× | 2.60× |
+| Bounds | valid | 285 / 2 | 722 / 1 | 1,755 / 22 | 6.15× | 2.43× |
+| Bounds | invalid | 352 / 3 | 776 / 2 | 2,035 / 32 | 5.78× | 2.62× |
+| Bounds | mixed | 305 / 2 | 748 / 1 | 1,859 / 24 | 6.10× | 2.48× |
+| Batch | valid | 1,205 / 5 | 1,872 / 4 | 3,365 / 40 | 2.79× | 1.80× |
+| Batch | invalid | 1,314 / 7 | 2,000 / 7 | 3,781 / 51 | 2.88× | 1.89× |
+| Batch | mixed | 1,235 / 5 | 1,980 / 4 | 3,516 / 42 | 2.85× | 1.78× |
+| Checkout | valid | 626 / 6 | 1,235 / 6 | 2,828 / 34 | 4.52× | 2.29× |
+| Checkout | invalid | 667 / 7 | 1,257 / 7 | 3,047 / 43 | 4.57× | 2.42× |
+| Checkout | mixed | 638 / 6 | 1,242 / 6 | 2,887 / 36 | 4.53× | 2.32× |
+| Patch | valid | 162 / 3 | 458 / 6 | 940 / 15 | 5.79× | 2.05× |
+| Patch | invalid | 156 / 4 | 245 / 3 | 680 / 15 | 4.35× | 2.78× |
+| Patch | mixed | 155 / 3 | 400 / 5 | 835 / 14 | 5.39× | 2.08× |
 
 ### Struct validation: values that are already decoded
 
@@ -155,21 +155,21 @@ These cases do not decode JSON. `Struct` is the go-playground call without conve
 
 | Fixture | State | Velo `ValidateAll` | go-playground, all issues | go-playground `Struct` | Ratio |
 |---|---|---:|---:|---:|---:|
-| Text | valid | 96.6 / 0 | 1,374 / 12 | 1,366 / 12 | 14.22× |
-| Text | invalid | 125 / 1 | 1,598 / 22 | 1,556 / 20 | 12.81× |
-| Text | mixed | 101 / 0 | 1,416 / 14 | 1,406 / 14 | 14.06× |
-| Bounds | valid | 5.2 / 0 | 1,014 / 21 | 1,016 / 21 | 194.55× |
-| Bounds | invalid | 35.8 / 1 | 1,270 / 31 | 1,221 / 29 | 35.48× |
-| Bounds | mixed | 13.1 / 0 | 1,081 / 23 | 1,068 / 23 | 82.71× |
-| Batch | valid | 113 / 0 | 1,567 / 36 | 1,552 / 36 | 13.85× |
-| Batch | invalid | 174 / 2 | 1,910 / 47 | 1,805 / 44 | 11.00× |
-| Batch | mixed | 126 / 0 | 1,663 / 38 | 1,630 / 38 | 13.23× |
-| Checkout | valid | 34.7 / 0 | 1,538 / 28 | 1,568 / 28 | 44.30× |
-| Checkout | invalid | 71.0 / 1 | 1,809 / 37 | 1,725 / 35 | 25.49× |
-| Checkout | mixed | 41.8 / 0 | 1,596 / 30 | 1,594 / 29 | 38.15× |
-| Patch | valid | 6.4 / 0 | 457 / 9 | 458 / 9 | 70.88× |
-| Patch | invalid | 33.7 / 1 | 451 / 13 | 409 / 11 | 13.36× |
-| Patch | mixed | 10.9 / 0 | 426 / 9 | 418 / 8 | 38.95× |
+| Text | valid | 95.9 / 0 | 1,367 / 12 | 1,357 / 12 | 14.25× |
+| Text | invalid | 125 / 1 | 1,604 / 22 | 1,547 / 20 | 12.84× |
+| Text | mixed | 100 / 0 | 1,425 / 14 | 1,401 / 14 | 14.21× |
+| Bounds | valid | 5.2 / 0 | 1,002 / 21 | 999 / 21 | 190.86× |
+| Bounds | invalid | 35.9 / 1 | 1,250 / 31 | 1,210 / 29 | 34.78× |
+| Bounds | mixed | 13.0 / 0 | 1,073 / 23 | 1,057 / 23 | 82.54× |
+| Batch | valid | 102 / 0 | 1,550 / 36 | 1,558 / 36 | 15.15× |
+| Batch | invalid | 166 / 2 | 1,904 / 47 | 1,801 / 44 | 11.45× |
+| Batch | mixed | 119 / 0 | 1,646 / 38 | 1,613 / 38 | 13.80× |
+| Checkout | valid | 35.8 / 0 | 1,552 / 28 | 1,542 / 28 | 43.35× |
+| Checkout | invalid | 70.9 / 1 | 1,797 / 37 | 1,719 / 35 | 25.35× |
+| Checkout | mixed | 42.6 / 0 | 1,620 / 30 | 1,591 / 29 | 38.05× |
+| Patch | valid | 6.0 / 0 | 455 / 9 | 459 / 9 | 75.90× |
+| Patch | invalid | 32.7 / 1 | 452 / 13 | 408 / 11 | 13.80× |
+| Patch | mixed | 10.6 / 0 | 435 / 9 | 425 / 8 | 41.15× |
 
 ### Struct rules: time ratio of each rule
 
@@ -177,10 +177,10 @@ The benchmark of each rule cycles through its valid inputs from the go-playgroun
 
 | go-playground time ÷ Velo time | Rules | Rules in the group |
 |---|---:|---|
-| 1× to 2× | 19 | `datetime`, `ip4_addr`, `ip6_addr`, `ip_addr`, `iso3166_1_alpha2`, `iso3166_1_alpha3`, `iso3166_1_alpha_numeric`, `iso3166_2`, `iso4217_numeric`, `postcode_iso3166_alpha2`, `tcp4_addr`, `tcp6_addr`, `tcp_addr`, `timezone`, `udp4_addr`, `udp6_addr`, `udp_addr`, `uri`, `url` |
-| 2× to 5× | 29 | `-`, `alphaunicode`, `bcp47_language_tag`, `cidr`, `cidrv4`, `cidrv6`, `cmyk`, `containsany`, `country_code`, `eth_addr_checksum`, `eu_country_code`, `excludesall`, `hsl`, `hsla`, `https_url`, `ip`, `ipv4`, `ipv6`, `iso3166_1_alpha2_eu`, `iso3166_1_alpha3_eu`, `iso3166_1_alpha_numeric_eu`, `iso4217`, `json`, `min`, `omitnil`, `origin`, `rgb`, `rgba`, `urn_rfc8141` |
-| 5× to 10× | 55 | `alphanumunicode`, `bcp47_strict_language_tag`, `boolean`, `btc_addr_bech32`, `contains`, `containsrune`, `credit_card`, `cron`, `endsnotwith`, `endswith`, `eq_ignore_case`, `excludes`, `excludesrune`, `fieldcontains`, `fieldexcludes`, `gt`, `gtefield`, `gtfield`, `hostname_port`, `html`, `html_encoded`, `isbn`, `isbn13`, `isdefault`, `len`, `lowercase`, `lt`, `ltefield`, `ltfield`, `mac`, `max`, `mongodb_connection_string`, `ne`, `ne_ignore_case`, `necsfield`, `noneofci`, `omitempty`, `omitzero`, `oneofci`, `port`, `semver`, `startsnotwith`, `startswith`, `ulid`, `unix_addr`, `uppercase`, `urn_rfc2141`, `uuid`, `uuid3`, `uuid3_rfc4122`, `uuid4`, `uuid4_rfc4122`, `uuid5`, `uuid5_rfc4122`, `uuid_rfc4122` |
-| 10× to 20× | 51 | `alpha`, `alphanum`, `alphanumspace`, `alphaspace`, `base64`, `bic`, `bic_iso_9362_2014`, `btc_addr`, `cve`, `datauri`, `e164`, `ein`, `email`, `eq`, `eqcsfield`, `eqfield`, `eth_addr`, `gte`, `hexadecimal`, `hexcolor`, `hostname`, `hostname_rfc1123`, `http_url`, `isbn10`, `issn`, `jwt`, `latitude`, `longitude`, `lte`, `luhn_checksum`, `md4`, `md5`, `mongodb`, `multibyte`, `nefield`, `noneof`, `number`, `numeric`, `oneof`, `printascii`, `ripemd128`, `ripemd160`, `sha256`, `sha384`, `sha512`, `ssn`, `tiger128`, `tiger160`, `tiger192`, `unique`, `url_encoded` |
+| 1× to 2× | 14 | `ip4_addr`, `ip6_addr`, `ip_addr`, `iso3166_2`, `postcode_iso3166_alpha2`, `tcp4_addr`, `tcp6_addr`, `tcp_addr`, `timezone`, `udp4_addr`, `udp6_addr`, `udp_addr`, `uri`, `url` |
+| 2× to 5× | 25 | `-`, `alphaunicode`, `bcp47_language_tag`, `btc_addr_bech32`, `cidr`, `cidrv4`, `cidrv6`, `cmyk`, `containsany`, `datetime`, `eth_addr_checksum`, `excludesall`, `hsl`, `hsla`, `https_url`, `ip`, `ipv4`, `ipv6`, `json`, `min`, `omitnil`, `origin`, `rgb`, `rgba`, `urn_rfc8141` |
+| 5× to 10× | 63 | `alphanumunicode`, `bcp47_strict_language_tag`, `boolean`, `contains`, `containsrune`, `credit_card`, `cron`, `endsnotwith`, `endswith`, `eq_ignore_case`, `excludes`, `excludesrune`, `fieldcontains`, `fieldexcludes`, `gt`, `gtefield`, `gtfield`, `hostname_port`, `html`, `html_encoded`, `isbn`, `isbn10`, `isbn13`, `isdefault`, `iso3166_1_alpha2`, `iso3166_1_alpha2_eu`, `iso3166_1_alpha3`, `iso3166_1_alpha3_eu`, `iso3166_1_alpha_numeric`, `iso3166_1_alpha_numeric_eu`, `iso4217`, `iso4217_numeric`, `len`, `lowercase`, `lt`, `ltefield`, `ltfield`, `mac`, `max`, `mongodb_connection_string`, `ne`, `ne_ignore_case`, `necsfield`, `noneofci`, `omitempty`, `omitzero`, `oneofci`, `port`, `semver`, `startsnotwith`, `startswith`, `ulid`, `unix_addr`, `uppercase`, `urn_rfc2141`, `uuid`, `uuid3`, `uuid3_rfc4122`, `uuid4`, `uuid4_rfc4122`, `uuid5`, `uuid5_rfc4122`, `uuid_rfc4122` |
+| 10× to 20× | 52 | `alpha`, `alphanum`, `alphanumspace`, `alphaspace`, `base64`, `bic`, `bic_iso_9362_2014`, `btc_addr`, `country_code`, `cve`, `datauri`, `e164`, `ein`, `email`, `eq`, `eqcsfield`, `eqfield`, `eth_addr`, `eu_country_code`, `gte`, `hexadecimal`, `hexcolor`, `hostname`, `hostname_rfc1123`, `http_url`, `issn`, `jwt`, `latitude`, `longitude`, `lte`, `luhn_checksum`, `md4`, `md5`, `mongodb`, `multibyte`, `nefield`, `noneof`, `number`, `numeric`, `oneof`, `printascii`, `ripemd128`, `ripemd160`, `sha256`, `sha384`, `sha512`, `ssn`, `tiger128`, `tiger160`, `tiger192`, `unique`, `url_encoded` |
 | 20× to 50× | 21 | `ascii`, `base32`, `base64rawurl`, `base64url`, `dive`, `dns_rfc1035_label`, `excluded_if`, `excluded_unless`, `excluded_with`, `excluded_without`, `excluded_without_all`, `fqdn`, `required`, `required_if`, `required_unless`, `required_with`, `required_with_all`, `required_without`, `required_without_all`, `skip_unless`, `spicedb` |
 | 50× or more | 1 | `excluded_with_all` |
 

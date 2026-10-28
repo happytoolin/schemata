@@ -41,24 +41,24 @@
 <text x="284.8" y="152.0" class="t1" font-size="12" font-weight="600" text-anchor="start">1× (Velo)</text>
 <text x="24" y="185.0" class="t1" font-size="13" font-weight="400" text-anchor="start">xeipuuv/gojsonschema</text>
 <text x="24" y="199.0" class="t3" font-size="11" font-weight="400" text-anchor="start">v1.2.0</text>
-<g><title>xeipuuv/gojsonschema: median 8.0× the time of Velo, 5.0× to 18×</title><path class="muted" d="M260,176.0 h130.6 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-130.6 z"/></g>
-<text x="402.6" y="188.0" class="t2" font-size="12" font-weight="400" text-anchor="start">8.0× (range 5.0× to 18×)</text>
+<g><title>xeipuuv/gojsonschema: median 8.0× the time of Velo, 5.0× to 18×</title><path class="muted" d="M260,176.0 h129.6 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-129.6 z"/></g>
+<text x="401.6" y="188.0" class="t2" font-size="12" font-weight="400" text-anchor="start">8.0× (range 5.0× to 18×)</text>
 <text x="24" y="221.0" class="t1" font-size="13" font-weight="400" text-anchor="start">santhosh-tekuri/jsonschema</text>
 <text x="24" y="235.0" class="t3" font-size="11" font-weight="400" text-anchor="start">v6.0.3</text>
-<g><title>santhosh-tekuri/jsonschema: median 8.1× the time of Velo, 6.3× to 10×</title><path class="muted" d="M260,212.0 h131.5 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-131.5 z"/></g>
-<text x="403.5" y="224.0" class="t2" font-size="12" font-weight="400" text-anchor="start">8.1× (range 6.3× to 10×)</text>
+<g><title>santhosh-tekuri/jsonschema: median 8.1× the time of Velo, 6.3× to 10×</title><path class="muted" d="M260,212.0 h132.0 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-132.0 z"/></g>
+<text x="404.0" y="224.0" class="t2" font-size="12" font-weight="400" text-anchor="start">8.1× (range 6.3× to 10×)</text>
 <text x="24" y="257.0" class="t1" font-size="13" font-weight="400" text-anchor="start">google/jsonschema-go</text>
 <text x="24" y="271.0" class="t3" font-size="11" font-weight="400" text-anchor="start">v0.4.3</text>
-<g><title>google/jsonschema-go: median 9.0× the time of Velo, 6.7× to 10×</title><path class="muted" d="M260,248.0 h147.4 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-147.4 z"/></g>
-<text x="419.4" y="260.0" class="t2" font-size="12" font-weight="400" text-anchor="start">9.0× (range 6.7× to 10×)</text>
+<g><title>google/jsonschema-go: median 8.9× the time of Velo, 6.6× to 10×</title><path class="muted" d="M260,248.0 h145.4 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-145.4 z"/></g>
+<text x="417.4" y="260.0" class="t2" font-size="12" font-weight="400" text-anchor="start">8.9× (range 6.6× to 10×)</text>
 <text x="24" y="293.0" class="t1" font-size="13" font-weight="400" text-anchor="start">qri-io/jsonschema</text>
 <text x="24" y="307.0" class="t3" font-size="11" font-weight="400" text-anchor="start">v0.2.1</text>
-<g><title>qri-io/jsonschema: median 11× the time of Velo, 7.8× to 19×</title><path class="muted" d="M260,284.0 h181.5 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-181.5 z"/></g>
-<text x="453.5" y="296.0" class="t2" font-size="12" font-weight="400" text-anchor="start">11× (range 7.8× to 19×)</text>
+<g><title>qri-io/jsonschema: median 11× the time of Velo, 7.9× to 19×</title><path class="muted" d="M260,284.0 h182.3 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-182.3 z"/></g>
+<text x="454.3" y="296.0" class="t2" font-size="12" font-weight="400" text-anchor="start">11× (range 7.9× to 19×)</text>
 <text x="24" y="329.0" class="t1" font-size="13" font-weight="400" text-anchor="start">kaptinlin/jsonschema</text>
 <text x="24" y="343.0" class="t3" font-size="11" font-weight="400" text-anchor="start">v0.9.9</text>
-<g><title>kaptinlin/jsonschema: median 17× the time of Velo, 14× to 23×</title><path class="muted" d="M260,320.0 h283.4 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-283.4 z"/></g>
-<text x="555.4" y="332.0" class="t2" font-size="12" font-weight="400" text-anchor="start">17× (range 14× to 23×)</text>
+<g><title>kaptinlin/jsonschema: median 17× the time of Velo, 14× to 23×</title><path class="muted" d="M260,320.0 h283.0 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-283.0 z"/></g>
+<text x="555.0" y="332.0" class="t2" font-size="12" font-weight="400" text-anchor="start">17× (range 14× to 23×)</text>
 <text x="24" y="386" class="t1" font-size="14" font-weight="600" text-anchor="start">Collect all issues (4 libraries)</text>
 <line x1="260.0" y1="398" x2="260.0" y2="542" class="base" stroke-width="1"/>
 <text x="260.0" y="556" class="t3" font-size="11" font-weight="400" text-anchor="middle">0×</text>
@@ -78,15 +78,15 @@
 <text x="284.8" y="420.0" class="t1" font-size="12" font-weight="600" text-anchor="start">1× (Velo)</text>
 <text x="24" y="453.0" class="t1" font-size="13" font-weight="400" text-anchor="start">santhosh-tekuri/jsonschema</text>
 <text x="24" y="467.0" class="t3" font-size="11" font-weight="400" text-anchor="start">v6.0.3</text>
-<g><title>santhosh-tekuri/jsonschema: median 6.3× the time of Velo, 4.5× to 8.0×</title><path class="muted" d="M260,444.0 h101.2 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-101.2 z"/></g>
-<text x="373.2" y="456.0" class="t2" font-size="12" font-weight="400" text-anchor="start">6.3× (range 4.5× to 8.0×)</text>
+<g><title>santhosh-tekuri/jsonschema: median 6.2× the time of Velo, 4.5× to 7.9×</title><path class="muted" d="M260,444.0 h100.2 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-100.2 z"/></g>
+<text x="372.2" y="456.0" class="t2" font-size="12" font-weight="400" text-anchor="start">6.2× (range 4.5× to 7.9×)</text>
 <text x="24" y="489.0" class="t1" font-size="13" font-weight="400" text-anchor="start">xeipuuv/gojsonschema</text>
 <text x="24" y="503.0" class="t3" font-size="11" font-weight="400" text-anchor="start">v1.2.0</text>
-<g><title>xeipuuv/gojsonschema: median 6.4× the time of Velo, 5.0× to 8.9×</title><path class="muted" d="M260,480.0 h103.1 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-103.1 z"/></g>
-<text x="375.1" y="492.0" class="t2" font-size="12" font-weight="400" text-anchor="start">6.4× (range 5.0× to 8.9×)</text>
+<g><title>xeipuuv/gojsonschema: median 6.3× the time of Velo, 4.9× to 8.9×</title><path class="muted" d="M260,480.0 h101.9 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-101.9 z"/></g>
+<text x="373.9" y="492.0" class="t2" font-size="12" font-weight="400" text-anchor="start">6.3× (range 4.9× to 8.9×)</text>
 <text x="24" y="525.0" class="t1" font-size="13" font-weight="400" text-anchor="start">kaptinlin/jsonschema</text>
 <text x="24" y="539.0" class="t3" font-size="11" font-weight="400" text-anchor="start">v0.9.9</text>
-<g><title>kaptinlin/jsonschema: median 15× the time of Velo, 11× to 17×</title><path class="muted" d="M260,516.0 h241.3 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-241.3 z"/></g>
-<text x="513.3" y="528.0" class="t2" font-size="12" font-weight="400" text-anchor="start">15× (range 11× to 17×)</text>
-<text x="24" y="576" class="t3" font-size="12" font-weight="400" text-anchor="start">Apple M4, go1.27.1, GOMAXPROCS=1, 27 October 2026. Details: docs/benchmarks/speed.md</text>
+<g><title>kaptinlin/jsonschema: median 15× the time of Velo, 11× to 16×</title><path class="muted" d="M260,516.0 h241.8 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-241.8 z"/></g>
+<text x="513.8" y="528.0" class="t2" font-size="12" font-weight="400" text-anchor="start">15× (range 11× to 16×)</text>
+<text x="24" y="576" class="t3" font-size="12" font-weight="400" text-anchor="start">Apple M4, go1.27.1, GOMAXPROCS=1, 28 October 2026. Details: docs/benchmarks/speed.md</text>
 </svg>

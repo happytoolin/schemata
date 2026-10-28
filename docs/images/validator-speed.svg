@@ -31,14 +31,14 @@
 <line x1="625.0" y1="146" x2="625.0" y2="212" class="grid" stroke-width="1"/>
 <line x1="750.0" y1="146" x2="750.0" y2="212" class="grid" stroke-width="1"/>
 <text x="24" y="161.0" class="t1" font-size="12" font-weight="600" text-anchor="start">Velo, generated DecodeJSON</text>
-<g><title>Velo, generated DecodeJSON, Text: 415 ns, 2 allocations</title><path class="accent" d="M250,150.0 h47.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-47.8 z"/></g>
-<text x="307.8" y="161.0" class="t1" font-size="11" font-weight="600" text-anchor="start">0.41 µs</text>
+<g><title>Velo, generated DecodeJSON, Text: 410 ns, 2 allocations</title><path class="accent" d="M250,150.0 h47.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-47.2 z"/></g>
+<text x="307.2" y="161.0" class="t1" font-size="11" font-weight="600" text-anchor="start">0.41 µs</text>
 <text x="24" y="183.0" class="t1" font-size="12" font-weight="600" text-anchor="start">Velo, encoding/json/v2</text>
-<g><title>Velo, encoding/json/v2, Text: 822 ns, 1 allocations</title><path class="accent" d="M250,172.0 h98.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-98.7 z"/></g>
-<text x="358.7" y="183.0" class="t1" font-size="11" font-weight="600" text-anchor="start">0.82 µs (2.0×)</text>
+<g><title>Velo, encoding/json/v2, Text: 806 ns, 1 allocations</title><path class="accent" d="M250,172.0 h96.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-96.8 z"/></g>
+<text x="356.8" y="183.0" class="t1" font-size="11" font-weight="600" text-anchor="start">0.81 µs (2.0×)</text>
 <text x="24" y="205.0" class="t2" font-size="12" font-weight="400" text-anchor="start">go-playground, encoding/json/v2</text>
-<g><title>go-playground, encoding/json/v2, Text: 2,129 ns, 13 allocations</title><path class="muted" d="M250,194.0 h262.1 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-262.1 z"/></g>
-<text x="522.1" y="205.0" class="t2" font-size="11" font-weight="400" text-anchor="start">2.13 µs (5.1×)</text>
+<g><title>go-playground, encoding/json/v2, Text: 2,080 ns, 13 allocations</title><path class="muted" d="M250,194.0 h256.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-256.0 z"/></g>
+<text x="516.0" y="205.0" class="t2" font-size="11" font-weight="400" text-anchor="start">2.08 µs (5.1×)</text>
 <text x="24" y="244" class="t1" font-size="14" font-weight="600" text-anchor="start">Bounds</text>
 <text x="83.6" y="244" class="t3" font-size="12" font-weight="400" text-anchor="start">13 number and field comparisons</text>
 <line x1="250.0" y1="254" x2="250.0" y2="320" class="base" stroke-width="1"/>
@@ -47,14 +47,14 @@
 <line x1="625.0" y1="254" x2="625.0" y2="320" class="grid" stroke-width="1"/>
 <line x1="750.0" y1="254" x2="750.0" y2="320" class="grid" stroke-width="1"/>
 <text x="24" y="269.0" class="t1" font-size="12" font-weight="600" text-anchor="start">Velo, generated DecodeJSON</text>
-<g><title>Velo, generated DecodeJSON, Bounds: 287 ns, 2 allocations</title><path class="accent" d="M250,258.0 h31.9 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-31.9 z"/></g>
-<text x="291.9" y="269.0" class="t1" font-size="11" font-weight="600" text-anchor="start">0.29 µs</text>
+<g><title>Velo, generated DecodeJSON, Bounds: 285 ns, 2 allocations</title><path class="accent" d="M250,258.0 h31.6 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-31.6 z"/></g>
+<text x="291.6" y="269.0" class="t1" font-size="11" font-weight="600" text-anchor="start">0.29 µs</text>
 <text x="24" y="291.0" class="t1" font-size="12" font-weight="600" text-anchor="start">Velo, encoding/json/v2</text>
-<g><title>Velo, encoding/json/v2, Bounds: 724 ns, 1 allocations</title><path class="accent" d="M250,280.0 h86.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-86.5 z"/></g>
-<text x="346.5" y="291.0" class="t1" font-size="11" font-weight="600" text-anchor="start">0.72 µs (2.5×)</text>
+<g><title>Velo, encoding/json/v2, Bounds: 722 ns, 1 allocations</title><path class="accent" d="M250,280.0 h86.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-86.3 z"/></g>
+<text x="346.3" y="291.0" class="t1" font-size="11" font-weight="600" text-anchor="start">0.72 µs (2.5×)</text>
 <text x="24" y="313.0" class="t2" font-size="12" font-weight="400" text-anchor="start">go-playground, encoding/json/v2</text>
-<g><title>go-playground, encoding/json/v2, Bounds: 1,774 ns, 22 allocations</title><path class="muted" d="M250,302.0 h217.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-217.8 z"/></g>
-<text x="477.8" y="313.0" class="t2" font-size="11" font-weight="400" text-anchor="start">1.77 µs (6.2×)</text>
+<g><title>go-playground, encoding/json/v2, Bounds: 1,755 ns, 22 allocations</title><path class="muted" d="M250,302.0 h215.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-215.4 z"/></g>
+<text x="475.4" y="313.0" class="t2" font-size="11" font-weight="400" text-anchor="start">1.75 µs (6.2×)</text>
 <text x="24" y="352" class="t1" font-size="14" font-weight="600" text-anchor="start">Batch</text>
 <text x="75.0" y="352" class="t3" font-size="12" font-weight="400" text-anchor="start">3 nested structs in a slice</text>
 <line x1="250.0" y1="362" x2="250.0" y2="428" class="base" stroke-width="1"/>
@@ -63,14 +63,14 @@
 <line x1="625.0" y1="362" x2="625.0" y2="428" class="grid" stroke-width="1"/>
 <line x1="750.0" y1="362" x2="750.0" y2="428" class="grid" stroke-width="1"/>
 <text x="24" y="377.0" class="t1" font-size="12" font-weight="600" text-anchor="start">Velo, generated DecodeJSON</text>
-<g><title>Velo, generated DecodeJSON, Batch: 1,212 ns, 5 allocations</title><path class="accent" d="M250,366.0 h147.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-147.5 z"/></g>
-<text x="407.5" y="377.0" class="t1" font-size="11" font-weight="600" text-anchor="start">1.21 µs</text>
+<g><title>Velo, generated DecodeJSON, Batch: 1,205 ns, 5 allocations</title><path class="accent" d="M250,366.0 h146.6 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-146.6 z"/></g>
+<text x="406.6" y="377.0" class="t1" font-size="11" font-weight="600" text-anchor="start">1.21 µs</text>
 <text x="24" y="399.0" class="t1" font-size="12" font-weight="600" text-anchor="start">Velo, encoding/json/v2</text>
-<g><title>Velo, encoding/json/v2, Batch: 1,917 ns, 4 allocations</title><path class="accent" d="M250,388.0 h235.6 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-235.6 z"/></g>
-<text x="495.6" y="399.0" class="t1" font-size="11" font-weight="600" text-anchor="start">1.92 µs (1.6×)</text>
+<g><title>Velo, encoding/json/v2, Batch: 1,872 ns, 4 allocations</title><path class="accent" d="M250,388.0 h230.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-230.0 z"/></g>
+<text x="490.0" y="399.0" class="t1" font-size="11" font-weight="600" text-anchor="start">1.87 µs (1.6×)</text>
 <text x="24" y="421.0" class="t2" font-size="12" font-weight="400" text-anchor="start">go-playground, encoding/json/v2</text>
-<g><title>go-playground, encoding/json/v2, Batch: 3,397 ns, 40 allocations</title><path class="muted" d="M250,410.0 h420.6 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-420.6 z"/></g>
-<text x="680.6" y="421.0" class="t2" font-size="11" font-weight="400" text-anchor="start">3.40 µs (2.8×)</text>
+<g><title>go-playground, encoding/json/v2, Batch: 3,365 ns, 40 allocations</title><path class="muted" d="M250,410.0 h416.6 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-416.6 z"/></g>
+<text x="676.6" y="421.0" class="t2" font-size="11" font-weight="400" text-anchor="start">3.37 µs (2.8×)</text>
 <text x="24" y="460" class="t1" font-size="14" font-weight="600" text-anchor="start">Checkout</text>
 <text x="100.8" y="460" class="t3" font-size="12" font-weight="400" text-anchor="start">nested structs, slice, and pointers</text>
 <line x1="250.0" y1="470" x2="250.0" y2="536" class="base" stroke-width="1"/>
@@ -79,14 +79,14 @@
 <line x1="625.0" y1="470" x2="625.0" y2="536" class="grid" stroke-width="1"/>
 <line x1="750.0" y1="470" x2="750.0" y2="536" class="grid" stroke-width="1"/>
 <text x="24" y="485.0" class="t1" font-size="12" font-weight="600" text-anchor="start">Velo, generated DecodeJSON</text>
-<g><title>Velo, generated DecodeJSON, Checkout: 612 ns, 6 allocations</title><path class="accent" d="M250,474.0 h72.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-72.5 z"/></g>
-<text x="332.4" y="485.0" class="t1" font-size="11" font-weight="600" text-anchor="start">0.61 µs</text>
+<g><title>Velo, generated DecodeJSON, Checkout: 626 ns, 6 allocations</title><path class="accent" d="M250,474.0 h74.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-74.2 z"/></g>
+<text x="334.2" y="485.0" class="t1" font-size="11" font-weight="600" text-anchor="start">0.63 µs</text>
 <text x="24" y="507.0" class="t1" font-size="12" font-weight="600" text-anchor="start">Velo, encoding/json/v2</text>
-<g><title>Velo, encoding/json/v2, Checkout: 1,249 ns, 6 allocations</title><path class="accent" d="M250,496.0 h152.1 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-152.1 z"/></g>
-<text x="412.1" y="507.0" class="t1" font-size="11" font-weight="600" text-anchor="start">1.25 µs (2.0×)</text>
+<g><title>Velo, encoding/json/v2, Checkout: 1,235 ns, 6 allocations</title><path class="accent" d="M250,496.0 h150.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-150.4 z"/></g>
+<text x="410.4" y="507.0" class="t1" font-size="11" font-weight="600" text-anchor="start">1.24 µs (2.0×)</text>
 <text x="24" y="529.0" class="t2" font-size="12" font-weight="400" text-anchor="start">go-playground, encoding/json/v2</text>
-<g><title>go-playground, encoding/json/v2, Checkout: 2,818 ns, 34 allocations</title><path class="muted" d="M250,518.0 h348.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-348.2 z"/></g>
-<text x="608.2" y="529.0" class="t2" font-size="11" font-weight="400" text-anchor="start">2.82 µs (4.6×)</text>
+<g><title>go-playground, encoding/json/v2, Checkout: 2,828 ns, 34 allocations</title><path class="muted" d="M250,518.0 h349.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-349.5 z"/></g>
+<text x="609.5" y="529.0" class="t2" font-size="11" font-weight="400" text-anchor="start">2.83 µs (4.5×)</text>
 <text x="24" y="568" class="t1" font-size="14" font-weight="600" text-anchor="start">Patch</text>
 <text x="75.0" y="568" class="t3" font-size="12" font-weight="400" text-anchor="start">5 optional pointer fields</text>
 <line x1="250.0" y1="578" x2="250.0" y2="644" class="base" stroke-width="1"/>
@@ -95,19 +95,19 @@
 <line x1="625.0" y1="578" x2="625.0" y2="644" class="grid" stroke-width="1"/>
 <line x1="750.0" y1="578" x2="750.0" y2="644" class="grid" stroke-width="1"/>
 <text x="24" y="593.0" class="t1" font-size="12" font-weight="600" text-anchor="start">Velo, generated DecodeJSON</text>
-<g><title>Velo, generated DecodeJSON, Patch: 163 ns, 3 allocations</title><path class="accent" d="M250,582.0 h16.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-16.4 z"/></g>
-<text x="276.4" y="593.0" class="t1" font-size="11" font-weight="600" text-anchor="start">0.16 µs</text>
+<g><title>Velo, generated DecodeJSON, Patch: 162 ns, 3 allocations</title><path class="accent" d="M250,582.0 h16.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-16.3 z"/></g>
+<text x="276.3" y="593.0" class="t1" font-size="11" font-weight="600" text-anchor="start">0.16 µs</text>
 <text x="24" y="615.0" class="t1" font-size="12" font-weight="600" text-anchor="start">Velo, encoding/json/v2</text>
-<g><title>Velo, encoding/json/v2, Patch: 461 ns, 6 allocations</title><path class="accent" d="M250,604.0 h53.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-53.7 z"/></g>
-<text x="313.7" y="615.0" class="t1" font-size="11" font-weight="600" text-anchor="start">0.46 µs (2.8×)</text>
+<g><title>Velo, encoding/json/v2, Patch: 458 ns, 6 allocations</title><path class="accent" d="M250,604.0 h53.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-53.2 z"/></g>
+<text x="313.2" y="615.0" class="t1" font-size="11" font-weight="600" text-anchor="start">0.46 µs (2.8×)</text>
 <text x="24" y="637.0" class="t2" font-size="12" font-weight="400" text-anchor="start">go-playground, encoding/json/v2</text>
-<g><title>go-playground, encoding/json/v2, Patch: 946 ns, 15 allocations</title><path class="muted" d="M250,626.0 h114.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-114.3 z"/></g>
-<text x="374.3" y="637.0" class="t2" font-size="11" font-weight="400" text-anchor="start">0.95 µs (5.8×)</text>
+<g><title>go-playground, encoding/json/v2, Patch: 940 ns, 15 allocations</title><path class="muted" d="M250,626.0 h113.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-113.5 z"/></g>
+<text x="373.5" y="637.0" class="t2" font-size="11" font-weight="400" text-anchor="start">0.94 µs (5.8×)</text>
 <text x="250.0" y="662" class="t3" font-size="11" font-weight="400" text-anchor="middle">0 µs</text>
 <text x="375.0" y="662" class="t3" font-size="11" font-weight="400" text-anchor="middle">1 µs</text>
 <text x="500.0" y="662" class="t3" font-size="11" font-weight="400" text-anchor="middle">2 µs</text>
 <text x="625.0" y="662" class="t3" font-size="11" font-weight="400" text-anchor="middle">3 µs</text>
 <text x="750.0" y="662" class="t3" font-size="11" font-weight="400" text-anchor="middle">4 µs</text>
 <text x="24" y="690" class="t3" font-size="12" font-weight="400" text-anchor="start">The ratios compare with the first Velo row. go-playground/validator v10.30.5.</text>
-<text x="24" y="708" class="t3" font-size="12" font-weight="400" text-anchor="start">Apple M4, go1.27.1, GOMAXPROCS=1, 27 October 2026. Details: docs/benchmarks/speed.md</text>
+<text x="24" y="708" class="t3" font-size="12" font-weight="400" text-anchor="start">Apple M4, go1.27.1, GOMAXPROCS=1, 28 October 2026. Details: docs/benchmarks/speed.md</text>
 </svg>
