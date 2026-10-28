@@ -142,16 +142,14 @@ func (w *contentWalk) add(path string, issue velo.Issue) {
 
 // begin starts the probes and matches that decide which schemas apply.
 func (w *contentWalk) begin() {
-	if w.r.runs != nil {
-		w.r.runs.met = false
-	}
+	w.r.unfinished, w.r.failed = nil, false
 }
 
 // unsure reports whether a probe or match since begin reached the step or
 // memory limit. The result then does not tell which schemas apply, so unsure
 // adds patternLimit at path, once for each path.
 func (w *contentWalk) unsure(path string) bool {
-	if w.r.runs == nil || !w.r.runs.met {
+	if w.r.unfinished == nil {
 		return false
 	}
 	if !w.limited[path] {

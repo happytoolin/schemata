@@ -55,8 +55,8 @@ func TestSchemaPatternKeywords(t *testing.T) {
 }
 
 // TestSchemaPatternLimit checks the result of a value when a match reaches the
-// step limit. The check runs again with each outcome of the match, and keeps
-// only the result that all runs agree on.
+// step limit. The value fails with patternLimit after the issues before the
+// match, and the check stops.
 func TestSchemaPatternLimit(t *testing.T) {
 	slow := strings.Repeat("a", 40) + "!"
 	quoted := `"` + slow + `"`
@@ -74,29 +74,30 @@ func TestSchemaPatternLimit(t *testing.T) {
 		{`{"pattern":"E"}`, `"aab"`, nil},
 		{`{"pattern":"E"}`, `"b"`, []velo.Issue{{Rule: "pattern"}}},
 		{`{"items":{"pattern":"E"}}`, `[1,` + quoted + `]`, []velo.Issue{{Path: "/1", Rule: "patternLimit"}}},
-		// The runs do not agree, so the value fails at the path of the value
-		// that the probe tests.
+		// A match in a probe gives the path of the value that the probe tests.
 		{`{"not":{"pattern":"E"}}`, quoted, []velo.Issue{{Rule: "patternLimit"}}},
 		{`{"if":{"pattern":"E"},"else":{"maxLength":1}}`, quoted, []velo.Issue{{Rule: "patternLimit"}}},
-		// Each outcome passes anyOf, in each order of its schemas.
-		{`{"anyOf":[{"pattern":"E"},{"type":"string"}]}`, quoted, nil},
-		{`{"anyOf":[{"type":"string"},{"pattern":"E"}]}`, quoted, nil},
-		// Each run fails with the same issues, so only those issues remain.
-		{`{"pattern":"E","maxLength":1}`, quoted, []velo.Issue{{Rule: "maxLength"}}},
-		{`{"oneOf":[{"pattern":"E"},{"pattern":"E"}]}`, quoted, []velo.Issue{{Rule: "oneOf"}}},
+		{`{"oneOf":[{"pattern":"E"},{"pattern":"E"}]}`, quoted, []velo.Issue{{Rule: "patternLimit"}}},
 		{`{"contains":{"pattern":"E"}}`, `[` + quoted + `]`, []velo.Issue{{Path: "/0", Rule: "patternLimit"}}},
+		{`{"anyOf":[{"patternProperties":{"E":false}}],"unevaluatedProperties":false}`, `{"` + slow + `":1}`, []velo.Issue{{Rule: "patternLimit"}}},
+		// anyOf stops at the first schema that passes, so the order of its
+		// schemas decides whether the match runs.
+		{`{"anyOf":[{"pattern":"E"},{"type":"string"}]}`, quoted, []velo.Issue{{Rule: "patternLimit"}}},
+		{`{"anyOf":[{"type":"string"},{"pattern":"E"}]}`, quoted, nil},
+		{`{"contains":{"pattern":"E"}}`, `["ab",` + quoted + `]`, nil},
+		// The issues before the match remain.
+		{`{"pattern":"E","maxLength":1}`, quoted, []velo.Issue{{Rule: "maxLength"}, {Rule: "patternLimit"}}},
 		{`{"propertyNames":{"pattern":"E"}}`, `{"` + slow + `":1}`, []velo.Issue{{Path: member, Rule: "patternLimit"}}},
 		{`{"patternProperties":{"E":true},"additionalProperties":false}`, `{"` + slow + `":1}`, []velo.Issue{{Path: member, Rule: "patternLimit"}}},
-		{`{"patternProperties":{"E":true,"a":{"type":"string"}}}`, `{"` + slow + `":1}`, []velo.Issue{{Path: member, Rule: "type"}}},
+		{`{"patternProperties":{"E":true,"a":{"type":"string"}}}`, `{"` + slow + `":1}`, []velo.Issue{{Path: member, Rule: "patternLimit"}}},
 		{`{"patternProperties":{"E":true},"unevaluatedProperties":false}`, `{"` + slow + `":1}`, []velo.Issue{{Path: member, Rule: "patternLimit"}}},
-		{`{"anyOf":[{"patternProperties":{"E":false}}],"unevaluatedProperties":false}`, `{"` + slow + `":1}`, []velo.Issue{{Path: member, Rule: "unevaluatedProperties"}}},
-		// Seven unfinished matches need 15 runs here, because the probe stops
-		// at its first failure.
-		{`{"anyOf":[{"items":{"pattern":"E"}},{"type":"array"}]}`, slows, nil},
-		// Here they need more than patternRunLimit runs.
+		// The check stops at the first unfinished match, so the other items
+		// and maxItems add nothing.
 		{`{"items":{"pattern":"E"}}`, slows, []velo.Issue{{Path: "/0", Rule: "patternLimit"}}},
-		// Each run fails with maxItems, but the runs stop at the limit.
 		{`{"items":{"pattern":"E"},"maxItems":1}`, slows, []velo.Issue{{Path: "/0", Rule: "patternLimit"}}},
+		{`{"anyOf":[{"items":{"pattern":"E"}},{"type":"array"}]}`, slows, []velo.Issue{{Rule: "patternLimit"}}},
+		// A syntax error after the match replaces the result.
+		{`{"items":{"pattern":"E"}}`, `[` + quoted + `,{`, []velo.Issue{{Path: "/1", Rule: "json"}}},
 	} {
 		schema := strings.ReplaceAll(tc.schema, `"E"`, `"`+ecmaCatastrophic+`"`)
 		s := mustCompile(t, schema)

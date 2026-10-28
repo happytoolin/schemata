@@ -309,7 +309,7 @@ The content keywords are annotations, and the specification says to check the co
 
 Issues come in document order of the strings. For one string, the schemas come in validation order: the schema itself, then `$ref`, `allOf`, `if` with `then` or `else`, `dependentSchemas`, `anyOf`, and `oneOf`. When two schemas give the same issue for one string, the issue appears once.
 
-A pattern match can reach the step or memory limit of the [backtracking engine](#backtracking-engine). When such a match decides whether a schema with content keywords applies, Velo cannot tell whether the keywords apply. The result then has rule `patternLimit` at the path of the value. In `contentSchema`, a match that reaches a limit gives the result that [Backtracking engine](#backtracking-engine) describes.
+A pattern match can reach the step or memory limit of the [backtracking engine](#backtracking-engine). In the schema, such a match fails the body, so the body has no content issues. The content check can run a match that the body check did not run, for example in an `anyOf` schema after the first schema that passes. When such a match reaches a limit and decides whether a schema with content keywords applies, Velo cannot tell whether the keywords apply. The result then has rule `patternLimit` at the path of the value. In `contentSchema`, a match that reaches a limit gives the result that [Backtracking engine](#backtracking-engine) describes.
 
 `ValidateContent` checks the body first, and then reads it again for the content. Velo reads only the parts of the body where a schema with content keywords can apply. The other methods do not read the content, so they do not get slower.
 
@@ -371,14 +371,14 @@ The engine reads each character set from its RE2 translation, so the two matcher
 
 A backtracking match can take exponential time. An example is `^(?:a+)+(?=b)` with a long run of `a`. So each match has a limit of 1,000,000 steps, as in the Rust `fancy-regex` crate. Each instruction, each backtrack, each start index, and each code point that a loop or a backreference reads is one step. The backtrack state of a match also has a limit of 8 MiB, as the `max_mem` option of RE2 has. The state counts 40 bytes for each backtrack entry, 16 bytes for each undo entry, and 8 bytes for each open lookaround, as on a 64-bit platform. The two counts do not depend on the computer or on the time, so a value gets the same result in each run and on each platform.
 
-When a match reaches a limit, its result is not known: the real result is a match or no match. Velo then checks the value again with each combination of outcomes for the unfinished matches, as the Rust `jsonschema` crate does from version 0.59. Each keyword with the same pattern and the same string gets the same outcome. The runs try no match before a match. Velo keeps only the result that all runs agree on:
+When a match reaches a limit, its result is not known: the real result is a match or no match. Velo does not guess. The value fails, and the check stops:
 
-- When each run passes, the value passes.
-- When each run fails, the value fails with the issues that all runs have, in the order of the first run that fails.
-- In other cases, the value fails with one `patternLimit` issue at the path of the first unfinished match. For `pattern`, this is the string path. For `patternProperties`, this is the member path. For a schema that Velo tests without issues, such as an `anyOf`, `oneOf`, `not`, `if`, `contains`, or `propertyNames` schema, and for `unevaluatedProperties` and `unevaluatedItems`, this is the path of the value that the keyword tests.
-- After 64 runs, the value fails with `patternLimit`.
+- The result has one `patternLimit` issue at the path of the unfinished match. For `pattern`, this is the string path. For `patternProperties`, this is the member path. For a schema that Velo tests without issues, such as an `anyOf`, `oneOf`, `not`, `if`, `contains`, or `propertyNames` schema, and for `unevaluatedProperties` and `unevaluatedItems`, this is the path of the value that the keyword tests.
+- The issues before the match remain, and `patternLimit` comes after them. The check adds no issue after the match. So `IsValid`, `Validate`, and `ValidateAll` agree on the result and on the first issue.
 
-So the order of the subschemas has no effect, and an unfinished match never lets an invalid value pass. For example, `{"anyOf":[{"pattern":"^(?:a+)+(?=b)"},{"type":"string"}]}` accepts a long run of `a` in each order of the two subschemas, because the second subschema passes with each outcome. `{"not":{"pattern":"^(?:a+)+(?=b)"}}` fails with `patternLimit`, because its result changes with the outcome. `{"pattern":"^(?:a+)+(?=b)","maxLength":1}` fails with only `maxLength`, because each run fails `maxLength`. The runs occur only after a match reaches a limit, so the check of other values does not change.
+So an unfinished match never lets a value pass. For example, `{"pattern":"^(?:a+)+(?=b)","maxLength":1}` fails a long run of `a` with `maxLength` and `patternLimit`, and `{"not":{"pattern":"^(?:a+)+(?=b)"}}` fails it with `patternLimit`.
+
+A match runs only when the check needs its result. `anyOf` stops at the first schema that passes, and `contains` stops when enough items pass. So the order of the schemas or items can decide whether an unfinished match occurs. `{"anyOf":[{"type":"string"},{"pattern":"^(?:a+)+(?=b)"}]}` accepts a long run of `a`, because the first schema passes. With the two schemas in the other order, the value fails with `patternLimit`.
 
 ### Tests and differences from Node
 
@@ -409,7 +409,7 @@ The parser allows at most 10,000 nested containers. Compilation allows 256 neste
 
 `Validate` returns a `velo.Issue` or nil. `ValidateAll` returns every issue, or nil. All modes have the same acceptance and first-error order.
 
-Paths are JSON Pointers. Rules use the schema keyword, such as `type`, `minimum`, or `required`. A boolean false schema uses `false`. A value whose result depends on a pattern match that reaches the step or memory limit gets `patternLimit`. See [Backtracking engine](#backtracking-engine). Syntax errors produce one `json` issue at the parser's path and replace this call's schema issues. Issues contain no rejected values and remain valid after later calls.
+Paths are JSON Pointers. Rules use the schema keyword, such as `type`, `minimum`, or `required`. A boolean false schema uses `false`. A pattern match that reaches the step or memory limit fails the value with `patternLimit`. See [Backtracking engine](#backtracking-engine). Syntax errors produce one `json` issue at the parser's path and replace this call's schema issues. Issues contain no rejected values and remain valid after later calls.
 
 The traversal order is fixed:
 

@@ -86,7 +86,7 @@ The `jsonschema` package compiles each draft to the same immutable schema nodes,
 | `jsonschema/unevaluated.go` | Find the members and items for `unevaluatedProperties` and `unevaluatedItems`. |
 | `jsonschema/decimal.go`, `jsonschema/multiple.go` | Compare numbers and check `multipleOf` without conversion to `float64`. |
 | `jsonschema/format.go` | The asserted formats. |
-| `jsonschema/pattern_runs.go` | Check a value again when a pattern match reaches a limit. |
+| `jsonschema/pattern_limit.go` | Fail the value and stop the check when a pattern match reaches a limit. |
 | `internal/idna` | IDNA2008 for `hostname`, `idn-hostname`, and `idn-email`: `idna.go`, `punycode.go`, and `tables.go`. `benchmarks/schema/cmd/idna-tables` generates the tables. |
 | `internal/ecmaregex/parse.go` | Parse ECMA-262 patterns and translate them to Go `regexp`. |
 | `internal/ecmaregex/engine.go` | The backtracking engine for the patterns that Go `regexp` cannot express, with its step and memory limits. |
