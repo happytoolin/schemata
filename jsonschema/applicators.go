@@ -13,87 +13,112 @@ import (
 
 // compileApplicator reads a keyword whose value holds subschemas.
 func (c *schemaCompiler) compileApplicator(s *nodeState, k schemaKeyword) error {
-	n := s.n
 	switch k.name {
 	case "$defs", "definitions", "properties", "dependentSchemas":
-		schemas, names, err := schemaMap(k)
-		if err != nil {
-			return err
-		}
-		if k.name == "properties" {
-			n.properties = make(map[string]schemaProperty, len(names))
-		}
-		for _, name := range names {
-			child, err := c.compileNode(schemas[name], pointerChild(k.path, name), s.depth+1)
-			if err != nil {
-				return err
-			}
-			switch k.name {
-			case "properties":
-				n.properties[name] = schemaProperty{node: child, seen: -1}
-				// In draft 3, required is a boolean in a property schema.
-				if c.draft.version == 3 && draft3Required(schemas[name]) {
-					n.required = append(n.required, name)
-				}
-			case "dependentSchemas":
-				n.dependents = append(n.dependents, schemaDependentSchema{name: name, node: child})
-			}
-		}
+		return c.compileSchemaMap(s, k)
 	case "patternProperties":
 		return c.compilePatternProperties(s, k)
 	case "additionalProperties":
-		c.boolean = true
-		child, err := c.compileNode(k.value, k.path, s.depth+1)
-		if err != nil {
-			return err
-		}
-		// False keeps its own rule name. True adds no rule, but it still
-		// evaluates the remaining members for unevaluatedProperties.
-		n.anyExtra = true
-		switch k.value.Kind() {
-		case 'f':
-			n.closed = true
-		case '{':
-			n.additional = child
-		}
+		return c.compileAdditionalProperties(s, k)
 	case "allOf", "anyOf", "oneOf", "prefixItems":
-		children, err := c.compileSchemas(k.value, k.path, s.depth)
+		return c.compileSchemaList(s, k)
+	case "extends":
+		return c.compileExtends(s, k)
+	}
+	return c.compileSubschema(s, k)
+}
+
+// compileSchemaMap reads $defs, definitions, properties, or dependentSchemas:
+// an object of schemas.
+func (c *schemaCompiler) compileSchemaMap(s *nodeState, k schemaKeyword) error {
+	n := s.n
+	schemas, names, err := schemaMap(k)
+	if err != nil {
+		return err
+	}
+	if k.name == "properties" {
+		n.properties = make(map[string]schemaProperty, len(names))
+	}
+	for _, name := range names {
+		child, err := c.compileNode(schemas[name], pointerChild(k.path, name), s.depth+1)
 		if err != nil {
 			return err
 		}
 		switch k.name {
-		case "allOf":
-			n.allOf = children
-		case "anyOf":
-			n.anyOf = children
-		case "oneOf":
-			n.oneOf = children
-		default:
-			n.prefix = children
-		}
-	case "extends":
-		// One schema or an array of schemas, as allOf.
-		if k.value.Kind() != '[' {
-			child, err := c.compileNode(k.value, k.path, s.depth+1)
-			if err != nil {
-				return err
+		case "properties":
+			n.properties[name] = schemaProperty{node: child, seen: -1}
+			// In draft 3, required is a boolean in a property schema.
+			if c.draft.version == 3 && draft3Required(schemas[name]) {
+				n.required = append(n.required, name)
 			}
-			n.allOf = []*schemaNode{child}
-			return nil
+		case "dependentSchemas":
+			n.dependents = append(n.dependents, schemaDependentSchema{name: name, node: child})
 		}
-		var schemas []jsontext.Value
-		if err := json.Unmarshal(k.value, &schemas); err != nil {
+	}
+	return nil
+}
+
+// compileAdditionalProperties reads additionalProperties. Before draft 6, it
+// can be a boolean.
+func (c *schemaCompiler) compileAdditionalProperties(s *nodeState, k schemaKeyword) error {
+	c.boolean = true
+	child, err := c.compileNode(k.value, k.path, s.depth+1)
+	if err != nil {
+		return err
+	}
+	// False keeps its own rule name. True adds no rule, but it still
+	// evaluates the remaining members for unevaluatedProperties.
+	s.n.anyExtra = true
+	switch k.value.Kind() {
+	case 'f':
+		s.n.closed = true
+	case '{':
+		s.n.additional = child
+	}
+	return nil
+}
+
+// compileSchemaList reads allOf, anyOf, oneOf, or prefixItems: a nonempty array
+// of schemas.
+func (c *schemaCompiler) compileSchemaList(s *nodeState, k schemaKeyword) error {
+	children, err := c.compileSchemas(k.value, k.path, s.depth)
+	if err != nil {
+		return err
+	}
+	switch k.name {
+	case "allOf":
+		s.n.allOf = children
+	case "anyOf":
+		s.n.anyOf = children
+	case "oneOf":
+		s.n.oneOf = children
+	default:
+		s.n.prefix = children
+	}
+	return nil
+}
+
+// compileExtends reads the draft 3 extends: one schema or an array of schemas,
+// as allOf.
+func (c *schemaCompiler) compileExtends(s *nodeState, k schemaKeyword) error {
+	if k.value.Kind() != '[' {
+		child, err := c.compileNode(k.value, k.path, s.depth+1)
+		if err != nil {
 			return err
 		}
-		for i, schema := range schemas {
-			child, err := c.compileNode(schema, pointerChild(k.path, strconv.Itoa(i)), s.depth+1)
-			if err != nil {
-				return err
-			}
-			n.allOf = append(n.allOf, child)
+		s.n.allOf = []*schemaNode{child}
+		return nil
+	}
+	var schemas []jsontext.Value
+	if err := json.Unmarshal(k.value, &schemas); err != nil {
+		return err
+	}
+	for i, schema := range schemas {
+		child, err := c.compileNode(schema, pointerChild(k.path, strconv.Itoa(i)), s.depth+1)
+		if err != nil {
+			return err
 		}
-	default:
-		return c.compileSubschema(s, k)
+		s.n.allOf = append(s.n.allOf, child)
 	}
 	return nil
 }

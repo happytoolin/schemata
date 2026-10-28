@@ -200,49 +200,60 @@ func (w *contentWalk) visit(set []*schemaNode, raw []byte, path string) {
 func (w *contentWalk) expand(set []*schemaNode, raw []byte, path string) []*schemaNode {
 	var out []*schemaNode
 	seen := map[*schemaNode]bool{}
-	var add func(n *schemaNode)
-	add = func(n *schemaNode) {
-		if !w.carries[n] || seen[n] {
-			return
-		}
-		seen[n] = true
-		out = append(out, n)
-		// n passes, so each schema that always applies passes too.
-		add(n.ref)
-		for _, sub := range n.allOf {
-			add(sub)
-		}
-		if n.ifNode != nil && (w.carries[n.ifNode] || w.carries[n.thenNode] || w.carries[n.elseNode]) {
-			w.begin()
-			passed, _ := w.r.probe(n.ifNode, raw)
-			switch {
-			case w.unsure(path):
-			case passed:
-				add(n.ifNode)
-				add(n.thenNode)
-			default:
-				add(n.elseNode)
-			}
-		}
-		for _, dep := range n.dependents {
-			if w.carries[dep.node] {
-				if present, _ := hasMember(raw, dep.name); present {
-					add(dep.node)
-				}
-			}
-		}
-		for _, branches := range [][]*schemaNode{n.anyOf, n.oneOf, n.typeSchemas} {
-			for _, sub := range branches {
-				if w.carries[sub] && w.applies(sub, raw, path) {
-					add(sub)
-				}
-			}
-		}
-	}
 	for _, n := range set {
-		add(n)
+		out = w.expandNode(out, seen, n, raw, path)
 	}
 	return out
+}
+
+// expandNode appends n to out, then the in-place schemas of n that apply to
+// raw, the value at path. It skips a schema that carries no content keywords
+// or that seen holds, and adds each schema that it appends to seen.
+func (w *contentWalk) expandNode(out []*schemaNode, seen map[*schemaNode]bool, n *schemaNode, raw []byte, path string) []*schemaNode {
+	if !w.carries[n] || seen[n] {
+		return out
+	}
+	seen[n] = true
+	out = append(out, n)
+	// n passes, so each schema that always applies passes too.
+	out = w.expandNode(out, seen, n.ref, raw, path)
+	for _, sub := range n.allOf {
+		out = w.expandNode(out, seen, sub, raw, path)
+	}
+	if n.ifNode != nil && (w.carries[n.ifNode] || w.carries[n.thenNode] || w.carries[n.elseNode]) {
+		out = w.expandIf(out, seen, n, raw, path)
+	}
+	for _, dep := range n.dependents {
+		if w.carries[dep.node] {
+			if present, _ := hasMember(raw, dep.name); present {
+				out = w.expandNode(out, seen, dep.node, raw, path)
+			}
+		}
+	}
+	for _, branches := range [][]*schemaNode{n.anyOf, n.oneOf, n.typeSchemas} {
+		for _, sub := range branches {
+			if w.carries[sub] && w.applies(sub, raw, path) {
+				out = w.expandNode(out, seen, sub, raw, path)
+			}
+		}
+	}
+	return out
+}
+
+// expandIf expands the if and then schemas of n when raw satisfies the if
+// schema, and the else schema otherwise. It expands none when the probe is
+// unsure.
+func (w *contentWalk) expandIf(out []*schemaNode, seen map[*schemaNode]bool, n *schemaNode, raw []byte, path string) []*schemaNode {
+	w.begin()
+	passed, _ := w.r.probe(n.ifNode, raw)
+	switch {
+	case w.unsure(path):
+		return out
+	case passed:
+		out = w.expandNode(out, seen, n.ifNode, raw, path)
+		return w.expandNode(out, seen, n.thenNode, raw, path)
+	}
+	return w.expandNode(out, seen, n.elseNode, raw, path)
 }
 
 // check adds the content issues of the string text, the value at path, for
@@ -306,34 +317,40 @@ func (w *contentWalk) members(set []*schemaNode, raw []byte, path string) {
 		var next []*schemaNode
 		w.begin()
 		for i, n := range set {
-			declared := n.properties[name].node
-			matched := declared != nil
-			if matched {
-				next = append(next, declared)
-			}
-			// additionalProperties needs each pattern match. Other
-			// patterns matter only when their schema carries content
-			// keywords.
-			needed := !matched && w.carries[n.additional]
-			for j := range n.patterns {
-				p := &n.patterns[j]
-				if (needed || w.carries[p.node]) && w.r.match(&p.re, name) {
-					matched = true
-					next = append(next, p.node)
-				}
-			}
-			if !matched && n.additional != nil {
-				next = append(next, n.additional)
-			}
-			if e := evaluated[i]; e != nil && !e.names[name] {
-				next = append(next, n.unevalObj)
-			}
+			next = w.memberSchemas(next, n, name, evaluated[i])
 		}
 		if !w.unsure(at) {
 			w.visit(next, value, at)
 		}
 		return nil
 	})
+}
+
+// memberSchemas appends to next the schemas of n that apply to the member
+// name. E is the entry of n that unevaluated returns.
+func (w *contentWalk) memberSchemas(next []*schemaNode, n *schemaNode, name string, e *evaluation) []*schemaNode {
+	declared := n.properties[name].node
+	matched := declared != nil
+	if matched {
+		next = append(next, declared)
+	}
+	// additionalProperties needs each pattern match. Other patterns matter
+	// only when their schema carries content keywords.
+	needed := !matched && w.carries[n.additional]
+	for j := range n.patterns {
+		p := &n.patterns[j]
+		if (needed || w.carries[p.node]) && w.r.match(&p.re, name) {
+			matched = true
+			next = append(next, p.node)
+		}
+	}
+	if !matched && n.additional != nil {
+		next = append(next, n.additional)
+	}
+	if e != nil && !e.names[name] {
+		next = append(next, n.unevalObj)
+	}
+	return next
 }
 
 // items visits each item of the array raw, the value at path, with the schemas

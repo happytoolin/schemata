@@ -58,60 +58,72 @@ func BenchmarkJSONSchema(b *testing.B) {
 	for _, w := range schemaWorkloads(b) {
 		s := mustCompile(b, string(w.Schema))
 		for _, status := range []string{"valid", "invalid", "mixed"} {
-			var inputs [16][]byte
-			for i := range inputs {
-				inputs[i] = w.Valid[i%len(w.Valid)]
-				if status == "invalid" || status == "mixed" && i%4 == 0 {
-					j := i
-					if status == "mixed" {
-						j = i / 4
-					}
-					inputs[i] = w.Invalid[j%len(w.Invalid)]
-				}
-			}
+			inputs := benchmarkInputs(w, status)
 			for _, engine := range []string{"Streaming", "TreeReference"} {
 				for _, mode := range []string{"IsValid", "Validate", "ValidateAll"} {
 					b.Run(w.Name+"/"+status+"/"+engine+"/"+mode, func(b *testing.B) {
-						b.ReportAllocs()
-						i := 0
-						for b.Loop() {
-							body := inputs[i&15]
-							if engine == "Streaming" {
-								switch mode {
-								case "IsValid":
-									schemaSinkBool = s.IsValid(body)
-								case "Validate":
-									schemaSinkError = s.Validate(body)
-								case "ValidateAll":
-									schemaSinkIssues = s.ValidateAll(body)
-								}
-							} else {
-								var r jsonResult
-								switch mode {
-								case "IsValid":
-									r.check, r.limit = true, 1
-								case "Validate":
-									r.limit = 1
-								}
-								evaluateReference(s, body, &r)
-								switch mode {
-								case "IsValid":
-									schemaSinkBool = !r.failed
-								case "Validate":
-									schemaSinkError = nil
-									if len(r.issues) > 0 {
-										schemaSinkError = r.issues[0]
-									}
-								case "ValidateAll":
-									schemaSinkIssues = r.issues
-								}
-							}
-							i++
-						}
+						benchmarkSchemaMode(b, s, &inputs, engine, mode)
 					})
 				}
 			}
 		}
+	}
+}
+
+// benchmarkInputs returns 16 bodies of w for status: all valid, all invalid,
+// or mixed, where every fourth body is invalid.
+func benchmarkInputs(w schemaWorkload, status string) [16][]byte {
+	var inputs [16][]byte
+	for i := range inputs {
+		inputs[i] = w.Valid[i%len(w.Valid)]
+		if status == "invalid" || status == "mixed" && i%4 == 0 {
+			j := i
+			if status == "mixed" {
+				j = i / 4
+			}
+			inputs[i] = w.Invalid[j%len(w.Invalid)]
+		}
+	}
+	return inputs
+}
+
+// benchmarkSchemaMode measures one engine and result mode of s on inputs.
+func benchmarkSchemaMode(b *testing.B, s *Schema, inputs *[16][]byte, engine, mode string) {
+	b.ReportAllocs()
+	i := 0
+	for b.Loop() {
+		body := inputs[i&15]
+		if engine == "Streaming" {
+			switch mode {
+			case "IsValid":
+				schemaSinkBool = s.IsValid(body)
+			case "Validate":
+				schemaSinkError = s.Validate(body)
+			case "ValidateAll":
+				schemaSinkIssues = s.ValidateAll(body)
+			}
+		} else {
+			var r jsonResult
+			switch mode {
+			case "IsValid":
+				r.check, r.limit = true, 1
+			case "Validate":
+				r.limit = 1
+			}
+			evaluateReference(s, body, &r)
+			switch mode {
+			case "IsValid":
+				schemaSinkBool = !r.failed
+			case "Validate":
+				schemaSinkError = nil
+				if len(r.issues) > 0 {
+					schemaSinkError = r.issues[0]
+				}
+			case "ValidateAll":
+				schemaSinkIssues = r.issues
+			}
+		}
+		i++
 	}
 }
 

@@ -81,20 +81,30 @@ func (c *schemaCompiler) unionTypes(value jsontext.Value, path string, depth int
 			schemas = append(schemas, child)
 			continue
 		}
-		var name string
-		if item.Kind() != '"' || json.Unmarshal(item, &name) != nil {
-			return 0, nil, fmt.Errorf("schema %s: expected type names and schemas", path)
-		}
-		bit := schemaTypes[name]
-		if name == "any" {
-			bit = objectType | arrayType | stringType | numberType | integerType | booleanType | nullType
-		}
-		if bit == 0 {
-			return 0, nil, fmt.Errorf("schema %s: unknown or duplicate type", path)
+		bit, err := unionTypeName(item, path)
+		if err != nil {
+			return 0, nil, err
 		}
 		types |= bit
 	}
 	return types, schemas, nil
+}
+
+// unionTypeName returns the type bits of item, a type name in the draft 3
+// type or disallow at path. "any" names each type.
+func unionTypeName(item jsontext.Value, path string) (uint8, error) {
+	var name string
+	if item.Kind() != '"' || json.Unmarshal(item, &name) != nil {
+		return 0, fmt.Errorf("schema %s: expected type names and schemas", path)
+	}
+	bit := schemaTypes[name]
+	if name == "any" {
+		bit = objectType | arrayType | stringType | numberType | integerType | booleanType | nullType
+	}
+	if bit == 0 {
+		return 0, fmt.Errorf("schema %s: unknown or duplicate type", path)
+	}
+	return bit, nil
 }
 
 // compileRequired reads required, dependentRequired, or dependencies.
@@ -153,59 +163,77 @@ func (c *schemaCompiler) compileDependencies(s *nodeState, k schemaKeyword) erro
 			s.n.dependents = append(s.n.dependents, schemaDependentSchema{name: name, node: child})
 			continue
 		}
-		var rawNames []jsontext.Value
-		if deps[name].Kind() != '[' || json.Unmarshal(deps[name], &rawNames) != nil {
-			return k.invalid("expected an object of property name arrays")
-		}
-		var targets []string
-		for _, rawName := range rawNames {
-			var target string
-			if rawName.Kind() != '"' || json.Unmarshal(rawName, &target) != nil {
-				return k.invalid("expected property names")
-			}
-			targets = append(targets, target)
-		}
-		if len(targets) == 0 && c.draft.version == 4 {
-			return k.invalid("expected nonempty arrays of property names")
-		}
-		if !velo.Unique(targets) {
-			return k.invalid("expected unique property names")
+		targets, err := c.dependencyNames(k, deps[name])
+		if err != nil {
+			return err
 		}
 		s.dependents = append(s.dependents, schemaDependent{rule: k.name, name: name, targets: targets})
 	}
 	return nil
 }
 
+// dependencyNames reads value, an array of unique property names in the
+// dependentRequired or dependencies keyword k.
+func (c *schemaCompiler) dependencyNames(k schemaKeyword, value jsontext.Value) ([]string, error) {
+	var rawNames []jsontext.Value
+	if value.Kind() != '[' || json.Unmarshal(value, &rawNames) != nil {
+		return nil, k.invalid("expected an object of property name arrays")
+	}
+	var targets []string
+	for _, rawName := range rawNames {
+		var target string
+		if rawName.Kind() != '"' || json.Unmarshal(rawName, &target) != nil {
+			return nil, k.invalid("expected property names")
+		}
+		targets = append(targets, target)
+	}
+	if len(targets) == 0 && c.draft.version == 4 {
+		return nil, k.invalid("expected nonempty arrays of property names")
+	}
+	if !velo.Unique(targets) {
+		return nil, k.invalid("expected unique property names")
+	}
+	return targets, nil
+}
+
 // compileValues reads const or enum.
 func (c *schemaCompiler) compileValues(s *nodeState, k schemaKeyword) error {
 	v := schemaValues{rule: k.name}
 	d := jsontext.NewDecoder(bytes.NewReader(k.value))
+	var err error
 	if k.name == "const" {
-		if err := v.read(d); err != nil {
-			return err
-		}
+		err = v.read(d)
 	} else {
-		if k.value.Kind() != '[' {
-			return k.invalid("expected an array")
-		}
-		if _, err := d.ReadToken(); err != nil {
-			return err
-		}
-		count := 0
-		for ; d.PeekKind() != ']'; count++ {
-			if err := v.read(d); err != nil {
-				return err
-			}
-		}
-		// The meta-schemas before 2019-09 require this.
-		if c.draft.version < 2019 {
-			if unique, err := uniqueItems(k.value); err != nil || !unique || count == 0 {
-				return k.invalid("expected a nonempty array of unique values")
-			}
-		}
+		err = c.readEnum(&v, d, k)
+	}
+	if err != nil {
+		return err
 	}
 	s.n.values = append(s.n.values, v)
 	s.n.containers = s.n.containers || len(v.containers) > 0
+	return nil
+}
+
+// readEnum reads the values of the enum keyword k from d into v.
+func (c *schemaCompiler) readEnum(v *schemaValues, d *jsontext.Decoder, k schemaKeyword) error {
+	if k.value.Kind() != '[' {
+		return k.invalid("expected an array")
+	}
+	if _, err := d.ReadToken(); err != nil {
+		return err
+	}
+	count := 0
+	for ; d.PeekKind() != ']'; count++ {
+		if err := v.read(d); err != nil {
+			return err
+		}
+	}
+	// The meta-schemas before 2019-09 require this.
+	if c.draft.version < 2019 {
+		if unique, err := uniqueItems(k.value); err != nil || !unique || count == 0 {
+			return k.invalid("expected a nonempty array of unique values")
+		}
+	}
 	return nil
 }
 
@@ -223,53 +251,19 @@ func compilePattern(s *nodeState, k schemaKeyword) error {
 	return nil
 }
 
-// compileBound reads uniqueItems, multipleOf, the draft 3 divisibleBy, or a
-// numeric or count bound.
+// compileBound reads a numeric or count bound.
 func (c *schemaCompiler) compileBound(s *nodeState, k schemaKeyword) error {
 	n, key, value := s.n, k.name, k.value
-	switch key {
-	case "uniqueItems":
-		if value.Kind() != 't' && value.Kind() != 'f' {
-			return k.invalid("only boolean values are supported")
-		}
-		n.unique = value.Kind() == 't'
-		return nil
-	case "multipleOf", "divisibleBy":
-		if value.Kind() != '0' {
-			return k.invalid("expected a positive number")
-		}
-		m := parseDecimal(string(value))
-		if m.neg || m.digits == "" {
-			return k.invalid("expected a positive number")
-		}
-		n.bounds = append(n.bounds, schemaBound{rule: key, value: m, kind: numberType, multiple: true})
-		return nil
-	}
 	// Before draft 6, exclusiveMaximum and exclusiveMinimum are booleans.
 	// True makes maximum or minimum exclusive.
 	if c.draft.version < 6 && strings.HasPrefix(key, "exclusive") {
-		bound := strings.ToLower(key[len("exclusive"):])
-		if value.Kind() != 't' && value.Kind() != 'f' {
-			return k.invalid("expected a boolean")
-		}
-		if _, ok := s.fields[bound]; !ok {
-			return k.invalid("expected " + bound + " in the same schema")
-		}
-		return nil
+		return compileExclusiveFlag(s, k)
 	}
 	if value.Kind() != '0' {
 		return k.invalid("expected a number")
 	}
-	b := schemaBound{rule: key, value: parseDecimal(string(value)), kind: numberType, lower: strings.Contains(key, "inimum") || strings.HasPrefix(key, "min"), exclusive: strings.HasPrefix(key, "exclusive")}
-	switch {
-	case strings.HasSuffix(key, "Length"):
-		b.kind = stringType
-	case strings.HasSuffix(key, "Items"):
-		b.kind = arrayType
-	case strings.HasSuffix(key, "Properties"):
-		b.kind = objectType
-	case strings.HasSuffix(key, "Contains"):
-		b.kind = containsKind
+	b := schemaBound{rule: key, value: parseDecimal(string(value)), kind: boundKind(key), lower: strings.Contains(key, "inimum") || strings.HasPrefix(key, "min"), exclusive: strings.HasPrefix(key, "exclusive")}
+	if b.kind == containsKind {
 		n.minContain = n.minContain || b.lower
 		n.maxContain = n.maxContain || !b.lower
 		n.oneContains = c.draft == draftV1
@@ -284,5 +278,57 @@ func (c *schemaCompiler) compileBound(s *nodeState, k schemaKeyword) error {
 		b.exclusive = s.fields["exclusiveM"+key[1:]].Kind() == 't'
 	}
 	n.bounds = append(n.bounds, b)
+	return nil
+}
+
+// boundKind returns the kind of value that the bound keyword key limits: a
+// type bit, or containsKind for the number of items that satisfy contains.
+func boundKind(key string) uint8 {
+	switch {
+	case strings.HasSuffix(key, "Length"):
+		return stringType
+	case strings.HasSuffix(key, "Items"):
+		return arrayType
+	case strings.HasSuffix(key, "Properties"):
+		return objectType
+	case strings.HasSuffix(key, "Contains"):
+		return containsKind
+	}
+	return numberType
+}
+
+// compileUniqueItems reads uniqueItems.
+func compileUniqueItems(s *nodeState, k schemaKeyword) error {
+	if k.value.Kind() != 't' && k.value.Kind() != 'f' {
+		return k.invalid("only boolean values are supported")
+	}
+	s.n.unique = k.value.Kind() == 't'
+	return nil
+}
+
+// compileMultipleOf reads multipleOf, or the draft 3 divisibleBy.
+func compileMultipleOf(s *nodeState, k schemaKeyword) error {
+	if k.value.Kind() != '0' {
+		return k.invalid("expected a positive number")
+	}
+	m := parseDecimal(string(k.value))
+	if m.neg || m.digits == "" {
+		return k.invalid("expected a positive number")
+	}
+	s.n.bounds = append(s.n.bounds, schemaBound{rule: k.name, value: m, kind: numberType, multiple: true})
+	return nil
+}
+
+// compileExclusiveFlag reads exclusiveMaximum or exclusiveMinimum before draft
+// 6: a boolean next to maximum or minimum. compileBound reads its value with
+// that bound.
+func compileExclusiveFlag(s *nodeState, k schemaKeyword) error {
+	bound := strings.ToLower(k.name[len("exclusive"):])
+	if k.value.Kind() != 't' && k.value.Kind() != 'f' {
+		return k.invalid("expected a boolean")
+	}
+	if _, ok := s.fields[bound]; !ok {
+		return k.invalid("expected " + bound + " in the same schema")
+	}
 	return nil
 }

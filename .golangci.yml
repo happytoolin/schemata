@@ -215,8 +215,6 @@ linters:
         linters: [errorlint]
       # Temporary: the code in these paths has functions above the complexity
       # limits. Each refactor pull request removes the rule for its path.
-      - path: ^jsonschema/
-        linters: [funlen, gocognit, gocyclo, maintidx, nestif]
       - path: ^(cmd|examples|internal/gen)/
         linters: [funlen, gocognit, gocyclo, maintidx, nestif]
       - path: ^internal/ecmaregex/

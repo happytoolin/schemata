@@ -4,7 +4,6 @@ import (
 	"encoding/base64"
 	json "encoding/json/v2"
 	"fmt"
-	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -210,15 +209,7 @@ func TestSchemaContentIssues(t *testing.T) {
 // 2019-09 with AssertContent. The content never changes the instance result.
 func TestSchemaContentSuite(t *testing.T) {
 	for _, file := range []string{suiteDir + "/content.json", suiteDir + "/draft2019-09/content.json"} {
-		raw, err := os.ReadFile(file)
-		if err != nil {
-			t.Fatal(err)
-		}
-		var groups []suiteGroup
-		if err := json.Unmarshal(raw, &groups, json.MatchCaseInsensitiveNames(true)); err != nil {
-			t.Fatal(err)
-		}
-		for _, group := range groups {
+		for _, group := range readSuiteGroups(t, file) {
 			s, err := assertContent.Compile(group.Schema)
 			if err != nil {
 				t.Fatalf("%s: %s: %v", file, group.Description, err)

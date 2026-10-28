@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"testing"
 
 	"github.com/happytoolin/velo"
 	"github.com/happytoolin/velo/internal/ecmaregex"
@@ -110,6 +111,17 @@ func evaluateReference(s *Schema, body []byte, r *jsonResult) {
 	r.add(jsonErrorPath(body), "json")
 }
 
+// assertReference checks that the tree reference gives the issues want, the
+// issues of the streaming walk, for body.
+func assertReference(t testing.TB, s *Schema, body []byte, want []velo.Issue) {
+	t.Helper()
+	r := jsonResult{}
+	evaluateReference(s, body, &r)
+	if !slices.Equal(want, r.issues) {
+		t.Fatalf("reference issues %v; streaming %v", r.issues, want)
+	}
+}
+
 // patternMatches reports whether p matches s. The reference schemas use only
 // patterns that RE2 runs, so no match reaches a limit.
 func patternMatches(p *ecmaregex.Pattern, s string) bool {
@@ -147,94 +159,122 @@ func walkReference(n *schemaNode, v referenceValue, r *jsonResult, path string) 
 	}
 	switch v.kind {
 	case '{':
-		present := map[string]bool{}
-		for _, member := range v.members {
-			present[member.name] = true
-			p := n.properties[member.name]
-			childPath := r.child(path, member.name)
-			if n.names != nil {
-				names := jsonResult{check: true}
-				walkReference(n.names, referenceValue{kind: '"', text: member.name}, &names, "")
-				if names.failed {
-					r.add(childPath, "propertyNames")
-				}
-			}
-			matched := p.node != nil
-			for _, pattern := range n.patterns {
-				matched = matched || patternMatches(&pattern.re, member.name)
-			}
-			if !matched && n.closed {
-				r.add(childPath, "additionalProperties")
-			}
-			if !matched {
-				walkReference(n.additional, member.value, r, childPath)
-			}
-			walkReference(p.node, member.value, r, childPath)
-			for _, pattern := range n.patterns {
-				if patternMatches(&pattern.re, member.name) {
-					walkReference(pattern.node, member.value, r, childPath)
-				}
-			}
-		}
-		for _, name := range n.required {
-			if !present[name] {
-				r.add(r.child(path, name), "required")
-			}
-		}
-		for _, dep := range n.dependent {
-			for _, target := range dep.targets {
-				if present[dep.name] && !present[target] {
-					r.add(r.child(path, target), dep.rule)
-				}
-			}
-		}
-		n.checkBounds(r, path, bit, parseDecimal(strconv.Itoa(len(v.members))))
+		walkReferenceObject(n, v, r, path, bit)
 	case '[':
-		matches := 0
-		for i, element := range v.elements {
-			childPath := ""
-			if !r.check && !r.full() {
-				childPath = r.child(path, strconv.Itoa(i))
-			}
-			item := n.items
-			if i < len(n.prefix) {
-				item = n.prefix[i]
-			} else if n.closedItems {
-				item = nil
-				r.add(childPath, "additionalItems")
-			}
-			walkReference(item, element, r, childPath)
-			if n.contains != nil {
-				probe := jsonResult{check: true}
-				walkReference(n.contains, element, &probe, "")
-				if !probe.failed {
-					matches++
-				}
-			}
-		}
-		n.checkBounds(r, path, bit, parseDecimal(strconv.Itoa(len(v.elements))))
-		if n.contains != nil {
-			n.checkContains(r, path, matches)
-		}
-		if n.unique {
-			seen := map[string]bool{}
-			for _, element := range v.elements {
-				key := element.key()
-				if seen[key] {
-					r.add(path, "uniqueItems")
-					break
-				}
-				seen[key] = true
-			}
-		}
+		walkReferenceArray(n, v, r, path, bit)
 	case '"':
-		if len(n.bounds) > 0 {
-			n.checkBounds(r, path, bit, parseDecimal(strconv.Itoa(velo.RuneLength(v.text))))
-		}
-		if n.pattern != nil && !patternMatches(n.pattern, v.text) {
-			r.add(path, "pattern")
-		}
+		walkReferenceString(n, v, r, path, bit)
 	case '0':
 		n.checkBounds(r, path, bit, num)
+	}
+}
+
+// walkReferenceObject checks the members of the object v, then the required
+// names, the dependencies, and the member count.
+func walkReferenceObject(n *schemaNode, v referenceValue, r *jsonResult, path string, bit uint8) {
+	present := map[string]bool{}
+	for _, member := range v.members {
+		present[member.name] = true
+		walkReferenceMember(n, member, r, r.child(path, member.name))
+	}
+	for _, name := range n.required {
+		if !present[name] {
+			r.add(r.child(path, name), "required")
+		}
+	}
+	for _, dep := range n.dependent {
+		for _, target := range dep.targets {
+			if present[dep.name] && !present[target] {
+				r.add(r.child(path, target), dep.rule)
+			}
+		}
+	}
+	n.checkBounds(r, path, bit, parseDecimal(strconv.Itoa(len(v.members))))
+}
+
+// walkReferenceMember checks the name of member against propertyNames, and its
+// value against additionalProperties or each schema that its name selects.
+// ChildPath is the path of the value.
+func walkReferenceMember(n *schemaNode, member referenceMember, r *jsonResult, childPath string) {
+	p := n.properties[member.name]
+	if n.names != nil {
+		names := jsonResult{check: true}
+		walkReference(n.names, referenceValue{kind: '"', text: member.name}, &names, "")
+		if names.failed {
+			r.add(childPath, "propertyNames")
+		}
+	}
+	matched := p.node != nil
+	for _, pattern := range n.patterns {
+		matched = matched || patternMatches(&pattern.re, member.name)
+	}
+	if !matched && n.closed {
+		r.add(childPath, "additionalProperties")
+	}
+	if !matched {
+		walkReference(n.additional, member.value, r, childPath)
+	}
+	walkReference(p.node, member.value, r, childPath)
+	for _, pattern := range n.patterns {
+		if patternMatches(&pattern.re, member.name) {
+			walkReference(pattern.node, member.value, r, childPath)
+		}
+	}
+}
+
+// walkReferenceArray checks the items of the array v, then the item count,
+// contains, and uniqueItems.
+func walkReferenceArray(n *schemaNode, v referenceValue, r *jsonResult, path string, bit uint8) {
+	matches := 0
+	for i, element := range v.elements {
+		childPath := ""
+		if !r.check && !r.full() {
+			childPath = r.child(path, strconv.Itoa(i))
+		}
+		item := n.items
+		if i < len(n.prefix) {
+			item = n.prefix[i]
+		} else if n.closedItems {
+			item = nil
+			r.add(childPath, "additionalItems")
+		}
+		walkReference(item, element, r, childPath)
+		if n.contains != nil {
+			probe := jsonResult{check: true}
+			walkReference(n.contains, element, &probe, "")
+			if !probe.failed {
+				matches++
+			}
+		}
+	}
+	n.checkBounds(r, path, bit, parseDecimal(strconv.Itoa(len(v.elements))))
+	if n.contains != nil {
+		n.checkContains(r, path, matches)
+	}
+	if n.unique && !referenceUnique(v.elements) {
+		r.add(path, "uniqueItems")
+	}
+}
+
+// referenceUnique reports whether elements has no two equal values.
+func referenceUnique(elements []referenceValue) bool {
+	seen := map[string]bool{}
+	for _, element := range elements {
+		key := element.key()
+		if seen[key] {
+			return false
+		}
+		seen[key] = true
+	}
+	return true
+}
+
+// walkReferenceString checks the length and pattern of the string v.
+func walkReferenceString(n *schemaNode, v referenceValue, r *jsonResult, path string, bit uint8) {
+	if len(n.bounds) > 0 {
+		n.checkBounds(r, path, bit, parseDecimal(strconv.Itoa(velo.RuneLength(v.text))))
+	}
+	if n.pattern != nil && !patternMatches(n.pattern, v.text) {
+		r.add(path, "pattern")
 	}
 }

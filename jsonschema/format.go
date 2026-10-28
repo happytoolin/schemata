@@ -62,23 +62,29 @@ func formatTime(s string) bool {
 		}
 		rest = rest[digits:]
 	}
-	offset := 0
-	switch {
-	case rest == "Z" || rest == "z":
-	case len(rest) == 6 && (rest[0] == '+' || rest[0] == '-') && rest[3] == ':':
-		h, m := twoDigits(rest[1:3]), twoDigits(rest[4:6])
-		if h < 0 || h > 23 || m < 0 || m > 59 {
-			return false
-		}
-		offset = h*60 + m
-		if rest[0] == '-' {
-			offset = -offset
-		}
-	default:
+	// The offset is Z or numeric.
+	offset, numeric := timeOffset(rest)
+	if !numeric && rest != "Z" && rest != "z" {
 		return false
 	}
 	const day = 24 * 60
 	return second < 60 || ((hour*60+minute-offset)%day+day)%day == day-1
+}
+
+// timeOffset returns the minutes of s, an RFC 3339 numeric offset such as
+// "+05:30", and whether s is one.
+func timeOffset(s string) (int, bool) {
+	if len(s) != 6 || s[0] != '+' && s[0] != '-' || s[3] != ':' {
+		return 0, false
+	}
+	hour, minute := twoDigits(s[1:3]), twoDigits(s[4:6])
+	if hour < 0 || hour > 23 || minute < 0 || minute > 59 {
+		return 0, false
+	}
+	if s[0] == '-' {
+		return -(hour*60 + minute), true
+	}
+	return hour*60 + minute, true
 }
 
 // twoDigits returns the value of two ASCII digits, or -1.
@@ -121,9 +127,10 @@ func formatDateTimeExt(s string) bool {
 // zone database names have and as the v1 test suite requires. RFC 9557 itself
 // sets no limit.
 func timeZone(s string) bool {
-	if len(s) == 6 && (s[0] == '+' || s[0] == '-') && s[3] == ':' {
-		hour, minute := twoDigits(s[1:3]), twoDigits(s[4:6])
-		return hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59
+	// A name part cannot start with a sign, so s is then a numeric offset.
+	if s != "" && (s[0] == '+' || s[0] == '-') {
+		_, ok := timeOffset(s)
+		return ok
 	}
 	for part := range strings.SplitSeq(s, "/") {
 		if part == "" || part == "." || part == ".." || len(part) > 14 || '0' <= part[0] && part[0] <= '9' || part[0] == '-' || part[0] == '+' {
@@ -223,7 +230,13 @@ func formatColor(s string) bool {
 	if !ok {
 		return cssColors[s]
 	}
-	args, ok = strings.CutSuffix(args, ")")
+	return rgbArguments(args)
+}
+
+// rgbArguments checks the text after "rgb(" in a CSS 2.1 color: three integers
+// or three percentages, separated by commas, then ")". Each can have a sign.
+func rgbArguments(args string) bool {
+	args, ok := strings.CutSuffix(args, ")")
 	values := strings.Split(args, ",")
 	if !ok || len(values) != 3 {
 		return false
@@ -300,41 +313,60 @@ func formatIDNEmail(s string) bool { return emailText(s, true) }
 // local part can also have non-ASCII characters, and the domain is an
 // idn-hostname.
 func emailText(s string, idn bool) bool {
-	var local, domain string
+	var domain string
+	var ok bool
 	if strings.HasPrefix(s, `"`) {
-		i := 1
-		for ; i < len(s) && s[i] != '"'; i++ {
-			c := s[i]
-			if c == '\\' {
-				i++
-				if i == len(s) || s[i] < 32 || s[i] > 126 {
-					return false
-				}
-			} else if (c < 32 || c > 126) && !(idn && c >= utf8.RuneSelf) {
-				return false
-			}
-		}
-		if i+1 >= len(s) || s[i+1] != '@' {
-			return false
-		}
-		domain = s[i+2:]
+		domain, ok = quotedLocal(s, idn)
 	} else {
-		var ok bool
-		if local, domain, ok = strings.Cut(s, "@"); !ok {
+		var local string
+		local, domain, ok = strings.Cut(s, "@")
+		ok = ok && dotAtom(local, idn)
+	}
+	return ok && mailDomain(domain, idn)
+}
+
+// quotedLocal checks the RFC 5321 Quoted-string at the start of the mailbox s,
+// and returns the domain after it and "@". With idn, the string can also have
+// non-ASCII characters.
+func quotedLocal(s string, idn bool) (domain string, ok bool) {
+	i := 1
+	for ; i < len(s) && s[i] != '"'; i++ {
+		c := s[i]
+		if c == '\\' {
+			i++
+			if i == len(s) || s[i] < 32 || s[i] > 126 {
+				return "", false
+			}
+		} else if (c < 32 || c > 126) && !(idn && c >= utf8.RuneSelf) {
+			return "", false
+		}
+	}
+	if i+1 >= len(s) || s[i+1] != '@' {
+		return "", false
+	}
+	return s[i+2:], true
+}
+
+// dotAtom checks the RFC 5321 Dot-string local: atoms of atext characters,
+// separated by dots. With idn, an atom can also have non-ASCII characters.
+func dotAtom(local string, idn bool) bool {
+	for atom := range strings.SplitSeq(local, ".") {
+		if atom == "" {
 			return false
 		}
-		for atom := range strings.SplitSeq(local, ".") {
-			if atom == "" {
+		for i := range len(atom) {
+			if c := atom[i]; !(asciiAlnum(c) || strings.IndexByte("!#$%&'*+-/=?^_`{|}~", c) >= 0 || idn && c >= utf8.RuneSelf) {
 				return false
-			}
-			for i := range len(atom) {
-				c := atom[i]
-				if !('a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || '0' <= c && c <= '9' || strings.IndexByte("!#$%&'*+-/=?^_`{|}~", c) >= 0 || idn && c >= utf8.RuneSelf) {
-					return false
-				}
 			}
 		}
 	}
+	return true
+}
+
+// mailDomain checks the domain of a mailbox: an address literal in brackets,
+// or else a hostname of letters, digits, and "-". With idn, the hostname is an
+// idn-hostname.
+func mailDomain(domain string, idn bool) bool {
 	if literal, ok := strings.CutPrefix(domain, "["); ok {
 		literal, ok = strings.CutSuffix(literal, "]")
 		if !ok {
@@ -353,8 +385,7 @@ func emailText(s string, idn bool) bool {
 			return false
 		}
 		for i := range len(label) {
-			c := label[i]
-			if !('a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || '0' <= c && c <= '9' || c == '-') {
+			if c := label[i]; !(asciiAlnum(c) || c == '-') {
 				return false
 			}
 		}
@@ -393,37 +424,46 @@ func ipv6Text(s string, smtp bool) bool {
 	if compressed && strings.Contains(tail, "::") {
 		return false
 	}
-	groups := 0
-	parse := func(part string, last bool) bool {
-		if part == "" {
-			return true
-		}
-		for {
-			field, more, found := strings.Cut(part, ":")
-			if last && !found && strings.Contains(field, ".") {
-				groups += 2
-				return ipv4Text(field, smtp)
-			}
-			if field == "" || len(field) > 4 || strings.Trim(field, "0123456789abcdefABCDEF") != "" {
-				return false
-			}
-			groups++
-			if !found {
-				return true
-			}
-			part = more
-		}
-	}
 	if !compressed {
-		return parse(s, true) && groups == 8
+		groups, ok := ipv6Groups(s, true, smtp)
+		return ok && groups == 8
 	}
-	if !parse(head, false) || !parse(tail, true) {
+	before, ok := ipv6Groups(head, false, smtp)
+	if !ok {
+		return false
+	}
+	after, ok := ipv6Groups(tail, true, smtp)
+	if !ok {
 		return false
 	}
 	if smtp {
-		return groups <= 6
+		return before+after <= 6
 	}
-	return groups <= 7
+	return before+after <= 7
+}
+
+// ipv6Groups checks part, groups of 1 to 4 hexadecimal digits separated by
+// ":", and returns the number of groups. With last, the part can end with an
+// IPv4 address, which counts as two groups. Smtp is as for ipv4Text.
+func ipv6Groups(part string, last, smtp bool) (int, bool) {
+	if part == "" {
+		return 0, true
+	}
+	groups := 0
+	for {
+		field, more, found := strings.Cut(part, ":")
+		if last && !found && strings.Contains(field, ".") {
+			return groups + 2, ipv4Text(field, smtp)
+		}
+		if field == "" || len(field) > 4 || strings.Trim(field, "0123456789abcdefABCDEF") != "" {
+			return groups, false
+		}
+		groups++
+		if !found {
+			return groups, true
+		}
+		part = more
+	}
 }
 
 // formatURITemplate checks the RFC 6570 grammar. As in erratum 6937, a literal
@@ -457,37 +497,54 @@ func formatURITemplate(s string) bool {
 	return true
 }
 
+// uriTemplateExpression checks the text between the braces of an RFC 6570
+// expression: an optional operator, then variable specifications separated by
+// commas.
 func uriTemplateExpression(s string) bool {
 	if s != "" && strings.IndexByte("+#./;?&=,!@|", s[0]) >= 0 {
 		s = s[1:]
 	}
 	for spec := range strings.SplitSeq(s, ",") {
-		name, modifier := spec, ""
-		if i := strings.IndexAny(spec, ":*"); i >= 0 {
-			name, modifier = spec[:i], spec[i:]
+		if !varSpec(spec) {
+			return false
 		}
+	}
+	return true
+}
+
+// varSpec checks an RFC 6570 varspec: a variable name, then an optional prefix
+// modifier, such as ":3", or the explode modifier "*".
+func varSpec(spec string) bool {
+	name, modifier := spec, ""
+	if i := strings.IndexAny(spec, ":*"); i >= 0 {
+		name, modifier = spec[:i], spec[i:]
+	}
+	switch {
+	case modifier == "" || modifier == "*":
+	case len(modifier) >= 2 && len(modifier) <= 5 && modifier[0] == ':' && modifier[1] != '0':
+		if strings.Trim(modifier[1:], "0123456789") != "" {
+			return false
+		}
+	default:
+		return false
+	}
+	return varName(name)
+}
+
+// varName checks an RFC 6570 varname: letters, digits, "_", and percent
+// escapes. A dot separates two variable characters.
+func varName(name string) bool {
+	if name == "" || name[0] == '.' || name[len(name)-1] == '.' || strings.Contains(name, "..") {
+		return false
+	}
+	for i := 0; i < len(name); i++ {
+		c := name[i]
 		switch {
-		case modifier == "" || modifier == "*":
-		case len(modifier) >= 2 && len(modifier) <= 5 && modifier[0] == ':' && modifier[1] != '0':
-			if strings.Trim(modifier[1:], "0123456789") != "" {
-				return false
-			}
+		case 'a' <= c && c <= 'z', 'A' <= c && c <= 'Z', '0' <= c && c <= '9', c == '_', c == '.':
+		case c == '%' && i+2 < len(name) && hexDigit(name[i+1]) && hexDigit(name[i+2]):
+			i += 2
 		default:
 			return false
-		}
-		// A dot separates two variable characters.
-		if name == "" || name[0] == '.' || name[len(name)-1] == '.' || strings.Contains(name, "..") {
-			return false
-		}
-		for i := 0; i < len(name); i++ {
-			c := name[i]
-			switch {
-			case 'a' <= c && c <= 'z', 'A' <= c && c <= 'Z', '0' <= c && c <= '9', c == '_', c == '.':
-			case c == '%' && i+2 < len(name) && hexDigit(name[i+1]) && hexDigit(name[i+2]):
-				i += 2
-			default:
-				return false
-			}
 		}
 	}
 	return true

@@ -25,46 +25,15 @@ func (n *schemaNode) evaluate(r *jsonResult, raw []byte, kind jsontext.Kind, e *
 	if n == nil || n.reject || e.all {
 		return nil
 	}
+	var err error
 	switch kind {
 	case '{':
-		if n.anyExtra || n.unevalObj != nil && !self {
-			e.all = true
-			return nil
-		}
-		if len(n.properties) > 0 || len(n.patterns) > 0 {
-			err := eachChild(raw, func(name string, _ int, _ []byte) error {
-				if p := n.properties[name]; p.node != nil {
-					e.names[name] = true
-				}
-				for i := range n.patterns {
-					if r.match(&n.patterns[i].re, name) {
-						e.names[name] = true
-					}
-				}
-				return nil
-			})
-			if err != nil {
-				return err
-			}
-		}
+		err = n.evaluateMembers(r, raw, e, self)
 	case '[':
-		if n.items != nil || n.unevalArr != nil && !self {
-			e.all = true
-			return nil
-		}
-		e.items = max(e.items, len(n.prefix))
-		if n.contains != nil && !n.oldContains {
-			err := eachChild(raw, func(_ string, i int, item []byte) error {
-				passed, err := r.probe(n.contains, item)
-				if passed {
-					e.indexes[i] = true
-				}
-				return err
-			})
-			if err != nil {
-				return err
-			}
-		}
+		err = n.evaluateItems(r, raw, e, self)
+	}
+	if err != nil || e.all {
+		return err
 	}
 	if err := n.ref.evaluate(r, raw, kind, e, false); err != nil {
 		return err
@@ -74,6 +43,69 @@ func (n *schemaNode) evaluate(r *jsonResult, raw []byte, kind jsontext.Kind, e *
 			return err
 		}
 	}
+	if err := n.evaluateBranches(r, raw, kind, e); err != nil {
+		return err
+	}
+	if n.ifNode != nil {
+		if err := n.evaluateIf(r, raw, kind, e); err != nil {
+			return err
+		}
+	}
+	if len(n.dependents) > 0 && kind == '{' {
+		return n.evaluateDependents(r, raw, e)
+	}
+	return nil
+}
+
+// evaluateMembers adds to e the members of the object raw that the properties,
+// patternProperties, and additionalProperties of n evaluate. A nested
+// unevaluatedProperties evaluates all members. Self excludes the
+// unevaluatedProperties of n itself.
+func (n *schemaNode) evaluateMembers(r *jsonResult, raw []byte, e *evaluation, self bool) error {
+	if n.anyExtra || n.unevalObj != nil && !self {
+		e.all = true
+		return nil
+	}
+	if len(n.properties) == 0 && len(n.patterns) == 0 {
+		return nil
+	}
+	return eachChild(raw, func(name string, _ int, _ []byte) error {
+		if p := n.properties[name]; p.node != nil {
+			e.names[name] = true
+		}
+		for i := range n.patterns {
+			if r.match(&n.patterns[i].re, name) {
+				e.names[name] = true
+			}
+		}
+		return nil
+	})
+}
+
+// evaluateItems adds to e the items of the array raw that the prefixItems,
+// items, and contains of n evaluate. A nested unevaluatedItems evaluates all
+// items. Self excludes the unevaluatedItems of n itself.
+func (n *schemaNode) evaluateItems(r *jsonResult, raw []byte, e *evaluation, self bool) error {
+	if n.items != nil || n.unevalArr != nil && !self {
+		e.all = true
+		return nil
+	}
+	e.items = max(e.items, len(n.prefix))
+	if n.contains == nil || n.oldContains {
+		return nil
+	}
+	return eachChild(raw, func(_ string, i int, item []byte) error {
+		passed, err := r.probe(n.contains, item)
+		if passed {
+			e.indexes[i] = true
+		}
+		return err
+	})
+}
+
+// evaluateBranches adds to e what each anyOf, oneOf, and draft 3 type schema
+// of n evaluates, when raw satisfies that schema.
+func (n *schemaNode) evaluateBranches(r *jsonResult, raw []byte, kind jsontext.Kind, e *evaluation) error {
 	for _, branches := range [][]*schemaNode{n.anyOf, n.oneOf, n.typeSchemas} {
 		for _, sub := range branches {
 			passed, err := r.probe(sub, raw)
@@ -85,27 +117,32 @@ func (n *schemaNode) evaluate(r *jsonResult, raw []byte, kind jsontext.Kind, e *
 			}
 		}
 	}
-	if n.ifNode != nil {
-		passed, err := r.probe(n.ifNode, raw)
-		if err == nil && passed {
-			err = n.ifNode.evaluate(r, raw, kind, e, false)
-			if err == nil {
-				err = n.thenNode.evaluate(r, raw, kind, e, false)
-			}
-		} else if err == nil {
-			err = n.elseNode.evaluate(r, raw, kind, e, false)
-		}
-		if err != nil {
-			return err
-		}
+	return nil
+}
+
+// evaluateIf adds to e what the if and then schemas of n evaluate when raw
+// satisfies the if schema, and what the else schema evaluates otherwise.
+func (n *schemaNode) evaluateIf(r *jsonResult, raw []byte, kind jsontext.Kind, e *evaluation) error {
+	passed, err := r.probe(n.ifNode, raw)
+	if err != nil {
+		return err
 	}
+	if !passed {
+		return n.elseNode.evaluate(r, raw, kind, e, false)
+	}
+	if err := n.ifNode.evaluate(r, raw, kind, e, false); err != nil {
+		return err
+	}
+	return n.thenNode.evaluate(r, raw, kind, e, false)
+}
+
+// evaluateDependents adds to e what the dependentSchemas schema of each name
+// that the object raw has evaluates.
+func (n *schemaNode) evaluateDependents(r *jsonResult, raw []byte, e *evaluation) error {
 	for _, dep := range n.dependents {
-		present, err := false, error(nil)
-		if kind == '{' {
-			present, err = hasMember(raw, dep.name)
-		}
+		present, err := hasMember(raw, dep.name)
 		if err == nil && present {
-			err = dep.node.evaluate(r, raw, kind, e, false)
+			err = dep.node.evaluate(r, raw, '{', e, false)
 		}
 		if err != nil {
 			return err
