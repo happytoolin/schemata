@@ -37,7 +37,7 @@ The rule chart uses the per-rule results of the [upstream matrix](upstream-matri
 
 ![Struct rules: go-playground time compared with Velo](../images/validator-rule-speed.svg)
 
-88 of the 171 rules are under 2×. Most of these rules use the regular expressions of go-playground/validator or a port of its code, so both libraries do almost the same work. For example, `email` is at 1.10× and `numeric` at 1.93×. `eth_addr_checksum` uses `golang.org/x/crypto/sha3` in the `ext` module, as go-playground/validator does, and is at 1.12×. `btc_addr` uses a port of the go-playground Base58 check, and is at 1.07×. Velo still finds a country or currency code in a bit set with one bit for each possible code. `country_code` is at 11.30×, `iso3166_1_alpha2` at 7.81×, and `iso4217` at 7.49×.
+88 of the 171 rules are under 2×. Most of these rules use the regular expressions of go-playground/validator or a port of its code, so both libraries do almost the same work. For example, `email` is at 1.10× and `numeric` at 1.93×. `eth_addr_checksum` uses `golang.org/x/crypto/sha3` in the `ext` module, as go-playground/validator does, and is at 1.12×. `btc_addr` uses a port of the go-playground Base58 check, and is at 1.07×.
 
 ## Method
 
