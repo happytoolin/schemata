@@ -25,7 +25,7 @@ var schemaFormatChecks = map[string]func(string) bool{
 	"hostname":              idna.Hostname,
 	"idn-hostname":          idna.IDNHostname,
 	"ipv4":                  formatIPv4,
-	"ipv6":                  func(s string) bool { return ipv6Text(s, false) },
+	"ipv6":                  formatIPv6,
 	"uri":                   func(s string) bool { scheme, ok := uriText(s, false); return ok && scheme },
 	"uri-reference":         func(s string) bool { _, ok := uriText(s, false); return ok },
 	"iri":                   func(s string) bool { scheme, ok := uriText(s, true); return ok && scheme },
@@ -374,9 +374,9 @@ func mailDomain(domain string, idn bool) bool {
 			return false
 		}
 		if len(literal) >= 5 && strings.EqualFold(literal[:5], "IPv6:") {
-			return ipv6Text(literal[5:], true)
+			return smtpIPv6(literal[5:])
 		}
-		return ipv4Text(literal, true)
+		return smtpIPv4(literal)
 	}
 	if idn {
 		return idna.IDNHostname(domain)
@@ -401,12 +401,16 @@ func formatIPv4(s string) bool {
 	return err == nil && a.Is4()
 }
 
-// ipv4Text checks a dotted IPv4 address. RFC 5321 allows leading zeros in each
-// part of 1 to 3 digits; RFC 3986 does not.
-func ipv4Text(s string, smtp bool) bool {
-	if !smtp {
-		return formatIPv4(s)
-	}
+// formatIPv6 checks an IPv6 address in the text form of RFC 4291, without a
+// zone.
+func formatIPv6(s string) bool {
+	a, err := netip.ParseAddr(s)
+	return err == nil && a.Is6() && a.Zone() == ""
+}
+
+// smtpIPv4 checks a dotted IPv4 address in the RFC 5321 form, which allows
+// leading zeros in each part of 1 to 3 digits.
+func smtpIPv4(s string) bool {
 	parts := 0
 	for part := range strings.SplitSeq(s, ".") {
 		parts++
@@ -424,36 +428,29 @@ func ipv4Text(s string, smtp bool) bool {
 	return parts == 4
 }
 
-// ipv6Text checks an IPv6 address in the text form of RFC 4291, without a zone.
-// With smtp, it follows the RFC 5321 form instead: "::" stands for at least two
-// groups, and the IPv4 part can have leading zeros.
-func ipv6Text(s string, smtp bool) bool {
+// smtpIPv6 checks an IPv6 address in the RFC 5321 form: "::" stands for at
+// least two groups, and the IPv4 part can have leading zeros.
+func smtpIPv6(s string) bool {
 	head, tail, compressed := strings.Cut(s, "::")
 	if compressed && strings.Contains(tail, "::") {
 		return false
 	}
 	if !compressed {
-		groups, ok := ipv6Groups(s, true, smtp)
+		groups, ok := smtpIPv6Groups(s, true)
 		return ok && groups == 8
 	}
-	before, ok := ipv6Groups(head, false, smtp)
+	before, ok := smtpIPv6Groups(head, false)
 	if !ok {
 		return false
 	}
-	after, ok := ipv6Groups(tail, true, smtp)
-	if !ok {
-		return false
-	}
-	if smtp {
-		return before+after <= 6
-	}
-	return before+after <= 7
+	after, ok := smtpIPv6Groups(tail, true)
+	return ok && before+after <= 6
 }
 
-// ipv6Groups checks part, groups of 1 to 4 hexadecimal digits separated by
-// ":", and returns the number of groups. With last, the part can end with an
-// IPv4 address, which counts as two groups. Smtp is as for ipv4Text.
-func ipv6Groups(part string, last, smtp bool) (int, bool) {
+// smtpIPv6Groups checks part, groups of 1 to 4 hexadecimal digits separated
+// by ":", and returns the number of groups. With last, the part can end with
+// an IPv4 address, which counts as two groups.
+func smtpIPv6Groups(part string, last bool) (int, bool) {
 	if part == "" {
 		return 0, true
 	}
@@ -461,7 +458,7 @@ func ipv6Groups(part string, last, smtp bool) (int, bool) {
 	for {
 		field, more, found := strings.Cut(part, ":")
 		if last && !found && strings.Contains(field, ".") {
-			return groups + 2, ipv4Text(field, smtp)
+			return groups + 2, smtpIPv4(field)
 		}
 		if field == "" || len(field) > 4 || strings.Trim(field, "0123456789abcdefABCDEF") != "" {
 			return groups, false
