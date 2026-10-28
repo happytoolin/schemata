@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="1000" viewBox="0 0 880 1000" font-family='system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif' role="img" aria-labelledby="title">
-<title id="title">JSON Schema: time per valid request by workload</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1556" viewBox="0 0 1200 1556" font-family='system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif' role="img" aria-labelledby="title">
+<title id="title">Velo: 0.27 to 1.46 µs per request</title>
 <style>
 .card { fill: #fcfcfb; stroke: rgba(11,11,11,0.10); }
 .t1 { fill: #0b0b0b; } .t2 { fill: #52514e; } .t3 { fill: #898781; }
@@ -18,144 +18,113 @@
   .on0, .on1, .on2 { fill: #ffffff; } .on3, .on4 { fill: #0b0b0b; }
 }
 </style>
-<rect x="0.5" y="0.5" width="879" height="999" rx="12" class="card"/>
-<text x="24" y="40" class="t1" font-size="20" font-weight="600" text-anchor="start">JSON Schema: time per valid request</text>
-<text x="24" y="64" class="t2" font-size="13" font-weight="400" text-anchor="start">Strict JSON decoding and validation, accept or reject only. Lower is better. Velo is blue.</text>
-<text x="24" y="100" class="t1" font-size="14" font-weight="600" text-anchor="start">SignupSubset</text>
-<text x="135.2" y="100" class="t3" font-size="12" font-weight="400" text-anchor="start">flat object with 4 properties</text>
-<line x1="220.0" y1="110" x2="220.0" y2="242" class="base" stroke-width="1"/>
-<line x1="330.0" y1="110" x2="330.0" y2="242" class="grid" stroke-width="1"/>
-<line x1="440.0" y1="110" x2="440.0" y2="242" class="grid" stroke-width="1"/>
-<line x1="550.0" y1="110" x2="550.0" y2="242" class="grid" stroke-width="1"/>
-<line x1="660.0" y1="110" x2="660.0" y2="242" class="grid" stroke-width="1"/>
-<line x1="770.0" y1="110" x2="770.0" y2="242" class="grid" stroke-width="1"/>
-<text x="24" y="125.0" class="t1" font-size="12" font-weight="700" text-anchor="start">Velo</text>
-<g><title>Velo, SignupSubset: 419 ns, 0 allocations</title><path class="accent" d="M220,114.0 h5.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-5.2 z"/></g>
-<text x="235.2" y="125.0" class="t1" font-size="11" font-weight="600" text-anchor="start">0.42 µs</text>
-<text x="24" y="147.0" class="t2" font-size="12" font-weight="400" text-anchor="start">santhosh-tekuri/jsonschema</text>
-<g><title>santhosh-tekuri/jsonschema, SignupSubset: 2,773 ns, 66 allocations</title><path class="muted" d="M220,136.0 h57.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-57.0 z"/></g>
-<text x="287.0" y="147.0" class="t2" font-size="11" font-weight="400" text-anchor="start">2.77 µs (6.6×)</text>
-<text x="24" y="169.0" class="t2" font-size="12" font-weight="400" text-anchor="start">kaptinlin/jsonschema</text>
-<g><title>kaptinlin/jsonschema, SignupSubset: 6,396 ns, 154 allocations</title><path class="muted" d="M220,158.0 h136.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-136.7 z"/></g>
-<text x="366.7" y="169.0" class="t2" font-size="11" font-weight="400" text-anchor="start">6.40 µs (15×)</text>
-<text x="24" y="191.0" class="t2" font-size="12" font-weight="400" text-anchor="start">google/jsonschema-go</text>
-<g><title>google/jsonschema-go, SignupSubset: 2,990 ns, 103 allocations</title><path class="muted" d="M220,180.0 h61.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-61.8 z"/></g>
-<text x="291.8" y="191.0" class="t2" font-size="11" font-weight="400" text-anchor="start">2.99 µs (7.1×)</text>
-<text x="24" y="213.0" class="t2" font-size="12" font-weight="400" text-anchor="start">xeipuuv/gojsonschema</text>
-<g><title>xeipuuv/gojsonschema, SignupSubset: 3,491 ns, 107 allocations</title><path class="muted" d="M220,202.0 h72.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-72.8 z"/></g>
-<text x="302.8" y="213.0" class="t2" font-size="11" font-weight="400" text-anchor="start">3.49 µs (8.3×)</text>
-<text x="24" y="235.0" class="t2" font-size="12" font-weight="400" text-anchor="start">qri-io/jsonschema</text>
-<g><title>qri-io/jsonschema, SignupSubset: 4,519 ns, 132 allocations</title><path class="muted" d="M220,224.0 h95.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-95.4 z"/></g>
-<text x="325.4" y="235.0" class="t2" font-size="11" font-weight="400" text-anchor="start">4.52 µs (11×)</text>
-<text x="24" y="274" class="t1" font-size="14" font-weight="600" text-anchor="start">NestedPayloadSubset</text>
-<text x="195.4" y="274" class="t3" font-size="12" font-weight="400" text-anchor="start">array of nested objects</text>
-<line x1="220.0" y1="284" x2="220.0" y2="416" class="base" stroke-width="1"/>
-<line x1="330.0" y1="284" x2="330.0" y2="416" class="grid" stroke-width="1"/>
-<line x1="440.0" y1="284" x2="440.0" y2="416" class="grid" stroke-width="1"/>
-<line x1="550.0" y1="284" x2="550.0" y2="416" class="grid" stroke-width="1"/>
-<line x1="660.0" y1="284" x2="660.0" y2="416" class="grid" stroke-width="1"/>
-<line x1="770.0" y1="284" x2="770.0" y2="416" class="grid" stroke-width="1"/>
-<text x="24" y="299.0" class="t1" font-size="12" font-weight="700" text-anchor="start">Velo</text>
-<g><title>Velo, NestedPayloadSubset: 1,458 ns, 0 allocations</title><path class="accent" d="M220,288.0 h28.1 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-28.1 z"/></g>
-<text x="258.1" y="299.0" class="t1" font-size="11" font-weight="600" text-anchor="start">1.46 µs</text>
-<text x="24" y="321.0" class="t2" font-size="12" font-weight="400" text-anchor="start">santhosh-tekuri/jsonschema</text>
-<g><title>santhosh-tekuri/jsonschema, NestedPayloadSubset: 9,165 ns, 172 allocations</title><path class="muted" d="M220,310.0 h197.6 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-197.6 z"/></g>
-<text x="427.6" y="321.0" class="t2" font-size="11" font-weight="400" text-anchor="start">9.16 µs (6.3×)</text>
-<text x="24" y="343.0" class="t2" font-size="12" font-weight="400" text-anchor="start">kaptinlin/jsonschema</text>
-<g><title>kaptinlin/jsonschema, NestedPayloadSubset: 21,657 ns, 461 allocations</title><path class="muted" d="M220,332.0 h472.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-472.5 z"/></g>
-<text x="702.5" y="343.0" class="t2" font-size="11" font-weight="400" text-anchor="start">21.7 µs (15×)</text>
-<text x="24" y="365.0" class="t2" font-size="12" font-weight="400" text-anchor="start">google/jsonschema-go</text>
-<g><title>google/jsonschema-go, NestedPayloadSubset: 13,588 ns, 376 allocations</title><path class="muted" d="M220,354.0 h294.9 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-294.9 z"/></g>
-<text x="524.9" y="365.0" class="t2" font-size="11" font-weight="400" text-anchor="start">13.6 µs (9.3×)</text>
-<text x="24" y="387.0" class="t2" font-size="12" font-weight="400" text-anchor="start">xeipuuv/gojsonschema</text>
-<g><title>xeipuuv/gojsonschema, NestedPayloadSubset: 9,198 ns, 218 allocations</title><path class="muted" d="M220,376.0 h198.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-198.4 z"/></g>
-<text x="428.4" y="387.0" class="t2" font-size="11" font-weight="400" text-anchor="start">9.20 µs (6.3×)</text>
-<text x="24" y="409.0" class="t2" font-size="12" font-weight="400" text-anchor="start">qri-io/jsonschema</text>
-<g><title>qri-io/jsonschema, NestedPayloadSubset: 19,579 ns, 522 allocations</title><path class="muted" d="M220,398.0 h426.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-426.7 z"/></g>
-<text x="656.7" y="409.0" class="t2" font-size="11" font-weight="400" text-anchor="start">19.6 µs (13×)</text>
-<text x="24" y="448" class="t1" font-size="14" font-weight="600" text-anchor="start">ConfigSubset</text>
-<text x="135.2" y="448" class="t3" font-size="12" font-weight="400" text-anchor="start">arrays of numbers and objects</text>
-<line x1="220.0" y1="458" x2="220.0" y2="590" class="base" stroke-width="1"/>
-<line x1="330.0" y1="458" x2="330.0" y2="590" class="grid" stroke-width="1"/>
-<line x1="440.0" y1="458" x2="440.0" y2="590" class="grid" stroke-width="1"/>
-<line x1="550.0" y1="458" x2="550.0" y2="590" class="grid" stroke-width="1"/>
-<line x1="660.0" y1="458" x2="660.0" y2="590" class="grid" stroke-width="1"/>
-<line x1="770.0" y1="458" x2="770.0" y2="590" class="grid" stroke-width="1"/>
-<text x="24" y="473.0" class="t1" font-size="12" font-weight="700" text-anchor="start">Velo</text>
-<g><title>Velo, ConfigSubset: 876 ns, 0 allocations</title><path class="accent" d="M220,462.0 h15.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-15.3 z"/></g>
-<text x="245.3" y="473.0" class="t1" font-size="11" font-weight="600" text-anchor="start">0.88 µs</text>
-<text x="24" y="495.0" class="t2" font-size="12" font-weight="400" text-anchor="start">santhosh-tekuri/jsonschema</text>
-<g><title>santhosh-tekuri/jsonschema, ConfigSubset: 7,091 ns, 198 allocations</title><path class="muted" d="M220,484.0 h152.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-152.0 z"/></g>
-<text x="382.0" y="495.0" class="t2" font-size="11" font-weight="400" text-anchor="start">7.09 µs (8.1×)</text>
-<text x="24" y="517.0" class="t2" font-size="12" font-weight="400" text-anchor="start">kaptinlin/jsonschema</text>
-<g><title>kaptinlin/jsonschema, ConfigSubset: 14,697 ns, 417 allocations</title><path class="muted" d="M220,506.0 h319.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-319.3 z"/></g>
-<text x="549.3" y="517.0" class="t2" font-size="11" font-weight="400" text-anchor="start">14.7 µs (17×)</text>
-<text x="24" y="539.0" class="t2" font-size="12" font-weight="400" text-anchor="start">google/jsonschema-go</text>
-<g><title>google/jsonschema-go, ConfigSubset: 8,083 ns, 272 allocations</title><path class="muted" d="M220,528.0 h173.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-173.8 z"/></g>
-<text x="403.8" y="539.0" class="t2" font-size="11" font-weight="400" text-anchor="start">8.08 µs (9.2×)</text>
-<text x="24" y="561.0" class="t2" font-size="12" font-weight="400" text-anchor="start">xeipuuv/gojsonschema</text>
-<g><title>xeipuuv/gojsonschema, ConfigSubset: 5,808 ns, 208 allocations</title><path class="muted" d="M220,550.0 h123.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-123.8 z"/></g>
-<text x="353.8" y="561.0" class="t2" font-size="11" font-weight="400" text-anchor="start">5.81 µs (6.6×)</text>
-<text x="24" y="583.0" class="t2" font-size="12" font-weight="400" text-anchor="start">qri-io/jsonschema</text>
-<g><title>qri-io/jsonschema, ConfigSubset: 6,942 ns, 186 allocations</title><path class="muted" d="M220,572.0 h148.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-148.7 z"/></g>
-<text x="378.7" y="583.0" class="t2" font-size="11" font-weight="400" text-anchor="start">6.94 µs (7.9×)</text>
-<text x="24" y="622" class="t1" font-size="14" font-weight="600" text-anchor="start">Checkout</text>
-<text x="100.8" y="622" class="t3" font-size="12" font-weight="400" text-anchor="start">local $ref definitions</text>
-<line x1="220.0" y1="632" x2="220.0" y2="764" class="base" stroke-width="1"/>
-<line x1="330.0" y1="632" x2="330.0" y2="764" class="grid" stroke-width="1"/>
-<line x1="440.0" y1="632" x2="440.0" y2="764" class="grid" stroke-width="1"/>
-<line x1="550.0" y1="632" x2="550.0" y2="764" class="grid" stroke-width="1"/>
-<line x1="660.0" y1="632" x2="660.0" y2="764" class="grid" stroke-width="1"/>
-<line x1="770.0" y1="632" x2="770.0" y2="764" class="grid" stroke-width="1"/>
-<text x="24" y="647.0" class="t1" font-size="12" font-weight="700" text-anchor="start">Velo</text>
-<g><title>Velo, Checkout: 1,303 ns, 0 allocations</title><path class="accent" d="M220,636.0 h24.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-24.7 z"/></g>
-<text x="254.7" y="647.0" class="t1" font-size="11" font-weight="600" text-anchor="start">1.30 µs</text>
-<text x="24" y="669.0" class="t2" font-size="12" font-weight="400" text-anchor="start">santhosh-tekuri/jsonschema</text>
-<g><title>santhosh-tekuri/jsonschema, Checkout: 10,242 ns, 223 allocations</title><path class="muted" d="M220,658.0 h221.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-221.3 z"/></g>
-<text x="451.3" y="669.0" class="t2" font-size="11" font-weight="400" text-anchor="start">10.2 µs (7.9×)</text>
-<text x="24" y="691.0" class="t2" font-size="12" font-weight="400" text-anchor="start">kaptinlin/jsonschema</text>
-<g><title>kaptinlin/jsonschema, Checkout: 21,113 ns, 524 allocations</title><path class="muted" d="M220,680.0 h460.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-460.5 z"/></g>
-<text x="690.5" y="691.0" class="t2" font-size="11" font-weight="400" text-anchor="start">21.1 µs (16×)</text>
-<text x="24" y="713.0" class="t2" font-size="12" font-weight="400" text-anchor="start">google/jsonschema-go</text>
-<g><title>google/jsonschema-go, Checkout: 13,240 ns, 370 allocations</title><path class="muted" d="M220,702.0 h287.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-287.3 z"/></g>
-<text x="517.3" y="713.0" class="t2" font-size="11" font-weight="400" text-anchor="start">13.2 µs (10×)</text>
-<text x="24" y="735.0" class="t2" font-size="12" font-weight="400" text-anchor="start">xeipuuv/gojsonschema</text>
-<g><title>xeipuuv/gojsonschema, Checkout: 7,621 ns, 217 allocations</title><path class="muted" d="M220,724.0 h163.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-163.7 z"/></g>
-<text x="393.7" y="735.0" class="t2" font-size="11" font-weight="400" text-anchor="start">7.62 µs (5.8×)</text>
-<text x="24" y="757.0" class="t2" font-size="12" font-weight="400" text-anchor="start">qri-io/jsonschema</text>
-<g><title>qri-io/jsonschema, Checkout: 13,847 ns, 333 allocations</title><path class="muted" d="M220,746.0 h300.6 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-300.6 z"/></g>
-<text x="530.6" y="757.0" class="t2" font-size="11" font-weight="400" text-anchor="start">13.8 µs (11×)</text>
-<text x="24" y="796" class="t1" font-size="14" font-weight="600" text-anchor="start">Patch</text>
-<text x="75.0" y="796" class="t3" font-size="12" font-weight="400" text-anchor="start">5 nullable properties</text>
-<line x1="220.0" y1="806" x2="220.0" y2="938" class="base" stroke-width="1"/>
-<line x1="330.0" y1="806" x2="330.0" y2="938" class="grid" stroke-width="1"/>
-<line x1="440.0" y1="806" x2="440.0" y2="938" class="grid" stroke-width="1"/>
-<line x1="550.0" y1="806" x2="550.0" y2="938" class="grid" stroke-width="1"/>
-<line x1="660.0" y1="806" x2="660.0" y2="938" class="grid" stroke-width="1"/>
-<line x1="770.0" y1="806" x2="770.0" y2="938" class="grid" stroke-width="1"/>
-<text x="24" y="821.0" class="t1" font-size="12" font-weight="700" text-anchor="start">Velo</text>
-<g><title>Velo, Patch: 272 ns, 0 allocations</title><path class="accent" d="M220,810.0 h2.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-2.0 z"/></g>
-<text x="232.0" y="821.0" class="t1" font-size="11" font-weight="600" text-anchor="start">0.27 µs</text>
-<text x="24" y="843.0" class="t2" font-size="12" font-weight="400" text-anchor="start">santhosh-tekuri/jsonschema</text>
-<g><title>santhosh-tekuri/jsonschema, Patch: 1,721 ns, 37 allocations</title><path class="muted" d="M220,832.0 h33.9 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-33.9 z"/></g>
-<text x="263.9" y="843.0" class="t2" font-size="11" font-weight="400" text-anchor="start">1.72 µs (6.3×)</text>
-<text x="24" y="865.0" class="t2" font-size="12" font-weight="400" text-anchor="start">kaptinlin/jsonschema</text>
-<g><title>kaptinlin/jsonschema, Patch: 3,704 ns, 95 allocations</title><path class="muted" d="M220,854.0 h77.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-77.5 z"/></g>
-<text x="307.5" y="865.0" class="t2" font-size="11" font-weight="400" text-anchor="start">3.70 µs (14×)</text>
-<text x="24" y="887.0" class="t2" font-size="12" font-weight="400" text-anchor="start">google/jsonschema-go</text>
-<g><title>google/jsonschema-go, Patch: 2,485 ns, 63 allocations</title><path class="muted" d="M220,876.0 h50.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-50.7 z"/></g>
-<text x="280.7" y="887.0" class="t2" font-size="11" font-weight="400" text-anchor="start">2.48 µs (9.1×)</text>
-<text x="24" y="909.0" class="t2" font-size="12" font-weight="400" text-anchor="start">xeipuuv/gojsonschema</text>
-<g><title>xeipuuv/gojsonschema, Patch: 1,355 ns, 36 allocations</title><path class="muted" d="M220,898.0 h25.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-25.8 z"/></g>
-<text x="255.8" y="909.0" class="t2" font-size="11" font-weight="400" text-anchor="start">1.35 µs (5.0×)</text>
-<text x="24" y="931.0" class="t2" font-size="12" font-weight="400" text-anchor="start">qri-io/jsonschema</text>
-<g><title>qri-io/jsonschema, Patch: 2,158 ns, 60 allocations</title><path class="muted" d="M220,920.0 h43.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-43.5 z"/></g>
-<text x="273.5" y="931.0" class="t2" font-size="11" font-weight="400" text-anchor="start">2.16 µs (7.9×)</text>
-<text x="220.0" y="956" class="t3" font-size="11" font-weight="400" text-anchor="middle">0 µs</text>
-<text x="330.0" y="956" class="t3" font-size="11" font-weight="400" text-anchor="middle">5 µs</text>
-<text x="440.0" y="956" class="t3" font-size="11" font-weight="400" text-anchor="middle">10 µs</text>
-<text x="550.0" y="956" class="t3" font-size="11" font-weight="400" text-anchor="middle">15 µs</text>
-<text x="660.0" y="956" class="t3" font-size="11" font-weight="400" text-anchor="middle">20 µs</text>
-<text x="770.0" y="956" class="t3" font-size="11" font-weight="400" text-anchor="middle">25 µs</text>
-<text x="24" y="984" class="t3" font-size="12" font-weight="400" text-anchor="start">Apple M4, go1.27.1, GOMAXPROCS=1, 28 October 2026. Details: docs/benchmarks/speed.md</text>
+<rect x="0.5" y="0.5" width="1199" height="1555" rx="16" class="card"/>
+<rect x="64" y="58" width="16" height="16" rx="4" class="accent"/>
+<text x="90" y="72" font-size="20"><tspan class="t1" font-weight="700">Velo</tspan><tspan class="t3" dx="10">Validation for Go</tspan></text>
+<text x="64" y="148" class="t1" font-size="44" font-weight="700" text-anchor="start">Velo: 0.27 to 1.46 µs per request</text>
+<text x="64" y="192" class="t2" font-size="22" font-weight="400" text-anchor="start">Time to decode and validate one valid request, in five workloads.</text>
+<text x="64" y="222" class="t2" font-size="22" font-weight="400" text-anchor="start">Shorter bars are faster. The small numbers compare with Velo.</text>
+<text x="64" y="292" font-size="20"><tspan class="t1" font-weight="700">Sign-up form</tspan><tspan class="t3" font-size="16" dx="10">a flat object with 4 properties</tspan></text>
+<line x1="380" y1="306" x2="380" y2="486" class="base" stroke-width="1"/>
+<text x="64" y="327.0" font-size="17"><tspan class="t1" font-weight="700">Velo</tspan></text>
+<g><title>Velo, Sign-up form: 0.42 µs</title><path class="accent" d="M380,312.0 h7.7 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-7.7 z"/></g>
+<text x="401.7" y="326.8" font-size="16"><tspan class="t1" font-weight="700">0.42 µs</tspan></text>
+<text x="64" y="357.0" font-size="17"><tspan class="t1" font-weight="400">santhosh-tekuri/jsonschema</tspan></text>
+<g><title>santhosh-tekuri/jsonschema, Sign-up form: 2.77 µs</title><path class="muted" d="M380,342.0 h73.6 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-73.6 z"/></g>
+<text x="467.6" y="356.8" font-size="16"><tspan class="t2" font-weight="400">2.77 µs</tspan><tspan class="t3" font-size="13" dx="10">6.6×</tspan></text>
+<text x="64" y="387.0" font-size="17"><tspan class="t1" font-weight="400">kaptinlin/jsonschema</tspan></text>
+<g><title>kaptinlin/jsonschema, Sign-up form: 6.40 µs</title><path class="muted" d="M380,372.0 h175.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-175.0 z"/></g>
+<text x="569.0" y="386.8" font-size="16"><tspan class="t2" font-weight="400">6.40 µs</tspan><tspan class="t3" font-size="13" dx="10">15×</tspan></text>
+<text x="64" y="417.0" font-size="17"><tspan class="t1" font-weight="400">google/jsonschema-go</tspan></text>
+<g><title>google/jsonschema-go, Sign-up form: 2.99 µs</title><path class="muted" d="M380,402.0 h79.7 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-79.7 z"/></g>
+<text x="473.7" y="416.8" font-size="16"><tspan class="t2" font-weight="400">2.99 µs</tspan><tspan class="t3" font-size="13" dx="10">7.1×</tspan></text>
+<text x="64" y="447.0" font-size="17"><tspan class="t1" font-weight="400">xeipuuv/gojsonschema</tspan></text>
+<g><title>xeipuuv/gojsonschema, Sign-up form: 3.49 µs</title><path class="muted" d="M380,432.0 h93.7 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-93.7 z"/></g>
+<text x="487.7" y="446.8" font-size="16"><tspan class="t2" font-weight="400">3.49 µs</tspan><tspan class="t3" font-size="13" dx="10">8.3×</tspan></text>
+<text x="64" y="477.0" font-size="17"><tspan class="t1" font-weight="400">qri-io/jsonschema</tspan></text>
+<g><title>qri-io/jsonschema, Sign-up form: 4.52 µs</title><path class="muted" d="M380,462.0 h122.4 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-122.4 z"/></g>
+<text x="516.4" y="476.8" font-size="16"><tspan class="t2" font-weight="400">4.52 µs</tspan><tspan class="t3" font-size="13" dx="10">11×</tspan></text>
+<text x="64" y="530" font-size="20"><tspan class="t1" font-weight="700">Nested payload</tspan><tspan class="t3" font-size="16" dx="10">a list of nested objects</tspan></text>
+<line x1="380" y1="544" x2="380" y2="724" class="base" stroke-width="1"/>
+<text x="64" y="565.0" font-size="17"><tspan class="t1" font-weight="700">Velo</tspan></text>
+<g><title>Velo, Nested payload: 1.46 µs</title><path class="accent" d="M380,550.0 h36.8 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-36.8 z"/></g>
+<text x="430.8" y="564.8" font-size="16"><tspan class="t1" font-weight="700">1.46 µs</tspan></text>
+<text x="64" y="595.0" font-size="17"><tspan class="t1" font-weight="400">santhosh-tekuri/jsonschema</tspan></text>
+<g><title>santhosh-tekuri/jsonschema, Nested payload: 9.16 µs</title><path class="muted" d="M380,580.0 h252.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-252.5 z"/></g>
+<text x="646.5" y="594.8" font-size="16"><tspan class="t2" font-weight="400">9.16 µs</tspan><tspan class="t3" font-size="13" dx="10">6.3×</tspan></text>
+<text x="64" y="625.0" font-size="17"><tspan class="t1" font-weight="400">kaptinlin/jsonschema</tspan></text>
+<g><title>kaptinlin/jsonschema, Nested payload: 21.7 µs</title><path class="muted" d="M380,610.0 h602.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-602.0 z"/></g>
+<text x="996.0" y="624.8" font-size="16"><tspan class="t2" font-weight="400">21.7 µs</tspan><tspan class="t3" font-size="13" dx="10">15×</tspan></text>
+<text x="64" y="655.0" font-size="17"><tspan class="t1" font-weight="400">google/jsonschema-go</tspan></text>
+<g><title>google/jsonschema-go, Nested payload: 13.6 µs</title><path class="muted" d="M380,640.0 h376.2 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-376.2 z"/></g>
+<text x="770.2" y="654.8" font-size="16"><tspan class="t2" font-weight="400">13.6 µs</tspan><tspan class="t3" font-size="13" dx="10">9.3×</tspan></text>
+<text x="64" y="685.0" font-size="17"><tspan class="t1" font-weight="400">xeipuuv/gojsonschema</tspan></text>
+<g><title>xeipuuv/gojsonschema, Nested payload: 9.20 µs</title><path class="muted" d="M380,670.0 h253.4 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-253.4 z"/></g>
+<text x="647.4" y="684.8" font-size="16"><tspan class="t2" font-weight="400">9.20 µs</tspan><tspan class="t3" font-size="13" dx="10">6.3×</tspan></text>
+<text x="64" y="715.0" font-size="17"><tspan class="t1" font-weight="400">qri-io/jsonschema</tspan></text>
+<g><title>qri-io/jsonschema, Nested payload: 19.6 µs</title><path class="muted" d="M380,700.0 h543.9 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-543.9 z"/></g>
+<text x="937.9" y="714.8" font-size="16"><tspan class="t2" font-weight="400">19.6 µs</tspan><tspan class="t3" font-size="13" dx="10">13×</tspan></text>
+<text x="64" y="768" font-size="20"><tspan class="t1" font-weight="700">Configuration</tspan><tspan class="t3" font-size="16" dx="10">lists of numbers and objects</tspan></text>
+<line x1="380" y1="782" x2="380" y2="962" class="base" stroke-width="1"/>
+<text x="64" y="803.0" font-size="17"><tspan class="t1" font-weight="700">Velo</tspan></text>
+<g><title>Velo, Configuration: 0.88 µs</title><path class="accent" d="M380,788.0 h20.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-20.5 z"/></g>
+<text x="414.5" y="802.8" font-size="16"><tspan class="t1" font-weight="700">0.88 µs</tspan></text>
+<text x="64" y="833.0" font-size="17"><tspan class="t1" font-weight="400">santhosh-tekuri/jsonschema</tspan></text>
+<g><title>santhosh-tekuri/jsonschema, Configuration: 7.09 µs</title><path class="muted" d="M380,818.0 h194.4 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-194.4 z"/></g>
+<text x="588.4" y="832.8" font-size="16"><tspan class="t2" font-weight="400">7.09 µs</tspan><tspan class="t3" font-size="13" dx="10">8.1×</tspan></text>
+<text x="64" y="863.0" font-size="17"><tspan class="t1" font-weight="400">kaptinlin/jsonschema</tspan></text>
+<g><title>kaptinlin/jsonschema, Configuration: 14.7 µs</title><path class="muted" d="M380,848.0 h407.2 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-407.2 z"/></g>
+<text x="801.2" y="862.8" font-size="16"><tspan class="t2" font-weight="400">14.7 µs</tspan><tspan class="t3" font-size="13" dx="10">17×</tspan></text>
+<text x="64" y="893.0" font-size="17"><tspan class="t1" font-weight="400">google/jsonschema-go</tspan></text>
+<g><title>google/jsonschema-go, Configuration: 8.08 µs</title><path class="muted" d="M380,878.0 h222.2 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-222.2 z"/></g>
+<text x="616.2" y="892.8" font-size="16"><tspan class="t2" font-weight="400">8.08 µs</tspan><tspan class="t3" font-size="13" dx="10">9.2×</tspan></text>
+<text x="64" y="923.0" font-size="17"><tspan class="t1" font-weight="400">xeipuuv/gojsonschema</tspan></text>
+<g><title>xeipuuv/gojsonschema, Configuration: 5.81 µs</title><path class="muted" d="M380,908.0 h158.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-158.5 z"/></g>
+<text x="552.5" y="922.8" font-size="16"><tspan class="t2" font-weight="400">5.81 µs</tspan><tspan class="t3" font-size="13" dx="10">6.6×</tspan></text>
+<text x="64" y="953.0" font-size="17"><tspan class="t1" font-weight="400">qri-io/jsonschema</tspan></text>
+<g><title>qri-io/jsonschema, Configuration: 6.94 µs</title><path class="muted" d="M380,938.0 h190.2 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-190.2 z"/></g>
+<text x="584.2" y="952.8" font-size="16"><tspan class="t2" font-weight="400">6.94 µs</tspan><tspan class="t3" font-size="13" dx="10">7.9×</tspan></text>
+<text x="64" y="1006" font-size="20"><tspan class="t1" font-weight="700">Checkout order</tspan><tspan class="t3" font-size="16" dx="10">shared definitions with $ref</tspan></text>
+<line x1="380" y1="1020" x2="380" y2="1200" class="base" stroke-width="1"/>
+<text x="64" y="1041.0" font-size="17"><tspan class="t1" font-weight="700">Velo</tspan></text>
+<g><title>Velo, Checkout order: 1.30 µs</title><path class="accent" d="M380,1026.0 h32.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-32.5 z"/></g>
+<text x="426.5" y="1040.8" font-size="16"><tspan class="t1" font-weight="700">1.30 µs</tspan></text>
+<text x="64" y="1071.0" font-size="17"><tspan class="t1" font-weight="400">santhosh-tekuri/jsonschema</tspan></text>
+<g><title>santhosh-tekuri/jsonschema, Checkout order: 10.2 µs</title><path class="muted" d="M380,1056.0 h282.6 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-282.6 z"/></g>
+<text x="676.6" y="1070.8" font-size="16"><tspan class="t2" font-weight="400">10.2 µs</tspan><tspan class="t3" font-size="13" dx="10">7.9×</tspan></text>
+<text x="64" y="1101.0" font-size="17"><tspan class="t1" font-weight="400">kaptinlin/jsonschema</tspan></text>
+<g><title>kaptinlin/jsonschema, Checkout order: 21.1 µs</title><path class="muted" d="M380,1086.0 h586.8 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-586.8 z"/></g>
+<text x="980.8" y="1100.8" font-size="16"><tspan class="t2" font-weight="400">21.1 µs</tspan><tspan class="t3" font-size="13" dx="10">16×</tspan></text>
+<text x="64" y="1131.0" font-size="17"><tspan class="t1" font-weight="400">google/jsonschema-go</tspan></text>
+<g><title>google/jsonschema-go, Checkout order: 13.2 µs</title><path class="muted" d="M380,1116.0 h366.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-366.5 z"/></g>
+<text x="760.5" y="1130.8" font-size="16"><tspan class="t2" font-weight="400">13.2 µs</tspan><tspan class="t3" font-size="13" dx="10">10×</tspan></text>
+<text x="64" y="1161.0" font-size="17"><tspan class="t1" font-weight="400">xeipuuv/gojsonschema</tspan></text>
+<g><title>xeipuuv/gojsonschema, Checkout order: 7.62 µs</title><path class="muted" d="M380,1146.0 h209.2 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-209.2 z"/></g>
+<text x="603.2" y="1160.8" font-size="16"><tspan class="t2" font-weight="400">7.62 µs</tspan><tspan class="t3" font-size="13" dx="10">5.8×</tspan></text>
+<text x="64" y="1191.0" font-size="17"><tspan class="t1" font-weight="400">qri-io/jsonschema</tspan></text>
+<g><title>qri-io/jsonschema, Checkout order: 13.8 µs</title><path class="muted" d="M380,1176.0 h383.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-383.5 z"/></g>
+<text x="777.5" y="1190.8" font-size="16"><tspan class="t2" font-weight="400">13.8 µs</tspan><tspan class="t3" font-size="13" dx="10">11×</tspan></text>
+<text x="64" y="1244" font-size="20"><tspan class="t1" font-weight="700">Partial update</tspan><tspan class="t3" font-size="16" dx="10">5 properties that can be null</tspan></text>
+<line x1="380" y1="1258" x2="380" y2="1438" class="base" stroke-width="1"/>
+<text x="64" y="1279.0" font-size="17"><tspan class="t1" font-weight="700">Velo</tspan></text>
+<g><title>Velo, Partial update: 0.27 µs</title><path class="accent" d="M380,1264.0 h3.6 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-3.6 z"/></g>
+<text x="397.6" y="1278.8" font-size="16"><tspan class="t1" font-weight="700">0.27 µs</tspan></text>
+<text x="64" y="1309.0" font-size="17"><tspan class="t1" font-weight="400">santhosh-tekuri/jsonschema</tspan></text>
+<g><title>santhosh-tekuri/jsonschema, Partial update: 1.72 µs</title><path class="muted" d="M380,1294.0 h44.2 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-44.2 z"/></g>
+<text x="438.2" y="1308.8" font-size="16"><tspan class="t2" font-weight="400">1.72 µs</tspan><tspan class="t3" font-size="13" dx="10">6.3×</tspan></text>
+<text x="64" y="1339.0" font-size="17"><tspan class="t1" font-weight="400">kaptinlin/jsonschema</tspan></text>
+<g><title>kaptinlin/jsonschema, Partial update: 3.70 µs</title><path class="muted" d="M380,1324.0 h99.6 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-99.6 z"/></g>
+<text x="493.6" y="1338.8" font-size="16"><tspan class="t2" font-weight="400">3.70 µs</tspan><tspan class="t3" font-size="13" dx="10">14×</tspan></text>
+<text x="64" y="1369.0" font-size="17"><tspan class="t1" font-weight="400">google/jsonschema-go</tspan></text>
+<g><title>google/jsonschema-go, Partial update: 2.48 µs</title><path class="muted" d="M380,1354.0 h65.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-65.5 z"/></g>
+<text x="459.5" y="1368.8" font-size="16"><tspan class="t2" font-weight="400">2.48 µs</tspan><tspan class="t3" font-size="13" dx="10">9.1×</tspan></text>
+<text x="64" y="1399.0" font-size="17"><tspan class="t1" font-weight="400">xeipuuv/gojsonschema</tspan></text>
+<g><title>xeipuuv/gojsonschema, Partial update: 1.35 µs</title><path class="muted" d="M380,1384.0 h33.9 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-33.9 z"/></g>
+<text x="427.9" y="1398.8" font-size="16"><tspan class="t2" font-weight="400">1.35 µs</tspan><tspan class="t3" font-size="13" dx="10">5.0×</tspan></text>
+<text x="64" y="1429.0" font-size="17"><tspan class="t1" font-weight="400">qri-io/jsonschema</tspan></text>
+<g><title>qri-io/jsonschema, Partial update: 2.16 µs</title><path class="muted" d="M380,1414.0 h56.4 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-56.4 z"/></g>
+<text x="450.4" y="1428.8" font-size="16"><tspan class="t2" font-weight="400">2.16 µs</tspan><tspan class="t3" font-size="13" dx="10">7.9×</tspan></text>
+<text x="64" y="1486" class="t3" font-size="16" font-weight="400" text-anchor="start">Each library gets the same requests and must give the same result.</text>
+<text x="64" y="1514" class="t3" font-size="16" font-weight="400" text-anchor="start">Apple M4 · Go 1.27.1 · one CPU core · 28 October 2026</text>
+<text x="1136" y="1514" class="t2" font-size="16" font-weight="600" text-anchor="end">github.com/happytoolin/velo</text>
 </svg>

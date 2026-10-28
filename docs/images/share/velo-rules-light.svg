@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" font-family='system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif' role="img" aria-labelledby="title">
+<title id="title">8.6× faster on the median rule</title>
+<style>
+.card { fill: #fcfcfb; stroke: rgba(11,11,11,0.10); }
+.t1 { fill: #0b0b0b; } .t2 { fill: #52514e; } .t3 { fill: #898781; }
+.grid { stroke: #e1e0d9; } .base { stroke: #c3c2b7; }
+.na { fill: #f0efec; }
+.accent { fill: #2a78d6; } .muted { fill: #a8a7a0; }
+.s0 { fill: #86b6ef; } .s1 { fill: #5598e7; } .s2 { fill: #2a78d6; } .s3 { fill: #1c5cab; } .s4 { fill: #104281; }
+.on0, .on1 { fill: #0b0b0b; } .on2, .on3, .on4 { fill: #ffffff; }
+</style>
+<rect width="1200" height="675" class="card" style="stroke: none"/>
+<rect x="64" y="58" width="16" height="16" rx="4" class="accent"/>
+<text x="90" y="72" font-size="20"><tspan class="t1" font-weight="700">Velo</tspan><tspan class="t3" dx="10">Validation for Go</tspan></text>
+<text x="64" y="148" class="t1" font-size="44" font-weight="700" text-anchor="start">8.6× faster on the median rule</text>
+<text x="64" y="192" class="t2" font-size="22" font-weight="400" text-anchor="start">176 rules that Velo shares with go-playground/validator,</text>
+<text x="64" y="222" class="t2" font-size="22" font-weight="400" text-anchor="start">checked with inputs from its own test suite.</text>
+<line x1="320" y1="292" x2="320" y2="558.0" class="base" stroke-width="1"/>
+<text x="64" y="318.0" class="t1" font-size="19" font-weight="400" text-anchor="start">Velo slower</text>
+<g><title>Velo slower: 0 rules. </title></g>
+<text x="330.0" y="317.5" font-size="18"><tspan class="t2" font-weight="400">0 rules</tspan></text>
+<text x="64" y="356.0" class="t1" font-size="19" font-weight="400" text-anchor="start">1× to 2× faster</text>
+<g><title>1× to 2× faster: 14 rules. ip4_addr, ip6_addr, ip_addr, iso3166_2, postcode_iso3166_alpha2, tcp4_addr, tcp6_addr, tcp_addr, timezone, udp4_addr, udp6_addr, udp_addr, ...</title><path class="accent" d="M320,337.0 h152.9 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-152.9 z"/></g>
+<text x="486.9" y="355.5" font-size="18"><tspan class="t2" font-weight="400">14 rules</tspan></text>
+<text x="64" y="394.0" class="t1" font-size="19" font-weight="400" text-anchor="start">2× to 5× faster</text>
+<g><title>2× to 5× faster: 25 rules. -, alphaunicode, bcp47_language_tag, btc_addr_bech32, cidr, cidrv4, cidrv6, cmyk, containsany, datetime, eth_addr_checksum, excludesall, ...</title><path class="accent" d="M320,375.0 h276.2 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-276.2 z"/></g>
+<text x="610.2" y="393.5" font-size="18"><tspan class="t2" font-weight="400">25 rules</tspan></text>
+<text x="64" y="432.0" class="t1" font-size="19" font-weight="400" text-anchor="start">5× to 10× faster</text>
+<g><title>5× to 10× faster: 63 rules. alphanumunicode, bcp47_strict_language_tag, boolean, contains, containsrune, credit_card, cron, endsnotwith, endswith, eq_ignore_case, excludes, excludesrune, ...</title><path class="accent" d="M320,413.0 h702.0 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-702.0 z"/></g>
+<text x="1036.0" y="431.5" font-size="18"><tspan class="t2" font-weight="400">63 rules</tspan></text>
+<text x="64" y="470.0" class="t1" font-size="19" font-weight="400" text-anchor="start">10× to 20× faster</text>
+<g><title>10× to 20× faster: 52 rules. alpha, alphanum, alphanumspace, alphaspace, base64, bic, bic_iso_9362_2014, btc_addr, country_code, cve, datauri, e164, ...</title><path class="accent" d="M320,451.0 h578.7 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-578.7 z"/></g>
+<text x="912.7" y="469.5" font-size="18"><tspan class="t2" font-weight="400">52 rules</tspan></text>
+<text x="64" y="508.0" class="t1" font-size="19" font-weight="400" text-anchor="start">20× to 50× faster</text>
+<g><title>20× to 50× faster: 21 rules. ascii, base32, base64rawurl, base64url, dive, dns_rfc1035_label, excluded_if, excluded_unless, excluded_with, excluded_without, excluded_without_all, fqdn, ...</title><path class="accent" d="M320,489.0 h231.3 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-231.3 z"/></g>
+<text x="565.3" y="507.5" font-size="18"><tspan class="t2" font-weight="400">21 rules</tspan></text>
+<text x="64" y="546.0" class="t1" font-size="19" font-weight="400" text-anchor="start">50× or more faster</text>
+<g><title>50× or more faster: 1 rules. excluded_with_all</title><path class="accent" d="M320,527.0 h7.2 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-7.2 z"/></g>
+<text x="341.2" y="545.5" font-size="18"><tspan class="t2" font-weight="400">1 rule</tspan></text>
+<text x="64" y="606" class="t3" font-size="16" font-weight="400" text-anchor="start">Each rule checks values that are already decoded. go-playground/validator v10.30.5.</text>
+<text x="64" y="634" class="t3" font-size="16" font-weight="400" text-anchor="start">Apple M4 · Go 1.27.1 · one CPU core · 28 October 2026</text>
+<text x="1136" y="634" class="t2" font-size="16" font-weight="600" text-anchor="end">github.com/happytoolin/velo</text>
+</svg>

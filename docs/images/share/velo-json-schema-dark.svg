@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" font-family='system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif' role="img" aria-labelledby="title">
+<title id="title">8× to 17× faster JSON Schema validation</title>
+<style>
+.card { fill: #1a1a19; stroke: rgba(255,255,255,0.10); }
+.t1 { fill: #f0efec; } .t2 { fill: #c3c2b7; } .t3 { fill: #898781; }
+.grid { stroke: #2c2c2a; } .base { stroke: #383835; }
+.na { fill: #262624; }
+.accent { fill: #3987e5; } .muted { fill: #6b6a66; }
+.s0 { fill: #184f95; } .s1 { fill: #256abf; } .s2 { fill: #3987e5; } .s3 { fill: #6da7ec; } .s4 { fill: #9ec5f4; }
+.on0, .on1, .on2 { fill: #ffffff; } .on3, .on4 { fill: #0b0b0b; }
+</style>
+<rect width="1200" height="675" class="card" style="stroke: none"/>
+<rect x="64" y="58" width="16" height="16" rx="4" class="accent"/>
+<text x="90" y="72" font-size="20"><tspan class="t1" font-weight="700">Velo</tspan><tspan class="t3" dx="10">Validation for Go</tspan></text>
+<text x="64" y="148" class="t1" font-size="44" font-weight="700" text-anchor="start">8× to 17× faster JSON Schema validation</text>
+<text x="64" y="192" class="t2" font-size="22" font-weight="400" text-anchor="start">Time to decode and validate a JSON request, compared with Velo.</text>
+<text x="64" y="222" class="t2" font-size="22" font-weight="400" text-anchor="start">Shorter bars are faster.</text>
+<text x="64" y="292" class="t1" font-size="20" font-weight="600" text-anchor="start">Accept or reject a request</text>
+<line x1="450" y1="308" x2="450" y2="558.0" class="base" stroke-width="1"/>
+<text x="64" y="335.8" font-size="19"><tspan class="t1" font-weight="700">Velo</tspan></text>
+<g><title>Velo: 1.0× the time of Velo, 1.0× to 1.0×</title><path class="accent" d="M450,316.8 h24.5 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-24.5 z"/></g>
+<text x="488.5" y="335.6" font-size="19"><tspan class="t1" font-weight="700">1×</tspan></text>
+<text x="64" y="377.5" font-size="19"><tspan class="t1" font-weight="400">xeipuuv/gojsonschema</tspan><tspan class="t3" font-size="15" dx="10">v1.2.0</tspan></text>
+<g><title>xeipuuv/gojsonschema: 8.0× the time of Velo, 5.0× to 18×</title><path class="muted" d="M450,358.5 h222.3 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-222.3 z"/></g>
+<text x="686.3" y="377.3" font-size="19"><tspan class="t2" font-weight="400">8.0×</tspan><tspan class="t3" font-size="16" dx="10">5.0× to 18×</tspan></text>
+<text x="64" y="419.2" font-size="19"><tspan class="t1" font-weight="400">santhosh-tekuri/jsonschema</tspan><tspan class="t3" font-size="15" dx="10">v6.0.3</tspan></text>
+<g><title>santhosh-tekuri/jsonschema: 8.1× the time of Velo, 6.3× to 10×</title><path class="muted" d="M450,400.2 h226.3 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-226.3 z"/></g>
+<text x="690.3" y="419.0" font-size="19"><tspan class="t2" font-weight="400">8.1×</tspan><tspan class="t3" font-size="16" dx="10">6.3× to 10×</tspan></text>
+<text x="64" y="460.8" font-size="19"><tspan class="t1" font-weight="400">google/jsonschema-go</tspan><tspan class="t3" font-size="15" dx="10">v0.4.3</tspan></text>
+<g><title>google/jsonschema-go: 8.9× the time of Velo, 6.6× to 10×</title><path class="muted" d="M450,441.8 h249.0 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-249.0 z"/></g>
+<text x="713.0" y="460.6" font-size="19"><tspan class="t2" font-weight="400">8.9×</tspan><tspan class="t3" font-size="16" dx="10">6.6× to 10×</tspan></text>
+<text x="64" y="502.5" font-size="19"><tspan class="t1" font-weight="400">qri-io/jsonschema</tspan><tspan class="t3" font-size="15" dx="10">v0.2.1</tspan></text>
+<g><title>qri-io/jsonschema: 11× the time of Velo, 7.9× to 19×</title><path class="muted" d="M450,483.5 h311.4 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-311.4 z"/></g>
+<text x="775.4" y="502.3" font-size="19"><tspan class="t2" font-weight="400">11×</tspan><tspan class="t3" font-size="16" dx="10">7.9× to 19×</tspan></text>
+<text x="64" y="544.2" font-size="19"><tspan class="t1" font-weight="400">kaptinlin/jsonschema</tspan><tspan class="t3" font-size="15" dx="10">v0.9.9</tspan></text>
+<g><title>kaptinlin/jsonschema: 17× the time of Velo, 14× to 23×</title><path class="muted" d="M450,525.2 h482.0 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-482.0 z"/></g>
+<text x="946.0" y="544.0" font-size="19"><tspan class="t2" font-weight="400">17×</tspan><tspan class="t3" font-size="16" dx="10">14× to 23×</tspan></text>
+<text x="64" y="606" class="t3" font-size="16" font-weight="400" text-anchor="start">Median of 15 requests in five workloads. The small numbers give the fastest and the slowest request.</text>
+<text x="64" y="634" class="t3" font-size="16" font-weight="400" text-anchor="start">Apple M4 · Go 1.27.1 · one CPU core · 28 October 2026</text>
+<text x="1136" y="634" class="t2" font-size="16" font-weight="600" text-anchor="end">github.com/happytoolin/velo</text>
+</svg>

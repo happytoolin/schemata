@@ -19,7 +19,7 @@ import re
 import statistics
 import sys
 
-from svgchart import bar, column, esc, svg, text
+from svgchart import PAD, RIGHT, baseline, content_top, fit_rows, label, page, text, value_bar
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOC = ROOT / "docs/benchmarks/speed.md"
@@ -38,26 +38,28 @@ SCHEMA_LIBS = [
     ("Qri", "qri-io/jsonschema", "github.com/qri-io/jsonschema"),
 ]
 ISSUE_ENGINES = ["Velo", "Tekuri", "Kaptinlin", "GoJSONSchema"]
+
+# Benchmark workload, chart name, and description of each JSON Schema workload.
 SCHEMA_WORKLOADS = [
-    ("SignupSubset", "flat object with 4 properties"),
-    ("NestedPayloadSubset", "array of nested objects"),
-    ("ConfigSubset", "arrays of numbers and objects"),
-    ("Checkout", "local $ref definitions"),
-    ("Patch", "5 nullable properties"),
+    ("SignupSubset", "Sign-up form", "a flat object with 4 properties"),
+    ("NestedPayloadSubset", "Nested payload", "a list of nested objects"),
+    ("ConfigSubset", "Configuration", "lists of numbers and objects"),
+    ("Checkout", "Checkout order", "shared definitions with $ref"),
+    ("Patch", "Partial update", "5 properties that can be null"),
 ]
 
-# Benchmark, workload, and description of each struct fixture.
+# Benchmark, fixture, chart name, and description of each struct fixture.
 VALIDATOR_WORKLOADS = [
-    ("BenchmarkValidator", "Text", "12 string fields"),
-    ("BenchmarkValidator", "Bounds", "13 number and field comparisons"),
-    ("BenchmarkValidator", "Batch", "3 nested structs in a slice"),
-    ("BenchmarkConsumer", "Checkout", "nested structs, slice, and pointers"),
-    ("BenchmarkConsumer", "Patch", "5 optional pointer fields"),
+    ("BenchmarkValidator", "Text", "Text fields", "12 string checks"),
+    ("BenchmarkValidator", "Bounds", "Number limits", "13 number and field comparisons"),
+    ("BenchmarkValidator", "Batch", "Batch of records", "3 nested records in a list"),
+    ("BenchmarkConsumer", "Checkout", "Checkout order", "addresses, line items, optional fields"),
+    ("BenchmarkConsumer", "Patch", "Partial update", "5 optional fields"),
 ]
 VALIDATOR_MODES = [
-    ("Velo/GeneratedDecodeAllIssues", "Velo, generated DecodeJSON"),
-    ("Velo/DecodeAllIssues", "Velo, encoding/json/v2"),
-    ("GoPlayground/DecodeAllIssues", "go-playground, encoding/json/v2"),
+    ("Velo/GeneratedDecodeAllIssues", "Velo"),
+    ("Velo/DecodeAllIssues", "Velo, standard decoder"),
+    ("GoPlayground/DecodeAllIssues", "go-playground/validator"),
 ]
 
 RULE_BINS = [(0, 1, "Under 1×"), (1, 2, "1× to 2×"), (2, 5, "2× to 5×"), (5, 10, "5× to 10×"), (10, 20, "10× to 20×"), (20, 50, "20× to 50×"), (50, math.inf, "50× or more")]
@@ -94,9 +96,10 @@ def times(value):
     return f"{value:.1f}×" if value < 10 else f"{value:.0f}×"
 
 
-def ticks(top):
-    step = 1 if top <= 6 else 2 if top <= 12 else 5
-    return list(range(0, math.ceil(top / step) * step + 1, step))
+def hero(value):
+    """A ratio for a title: one decimal under 10, without a trailing .0."""
+    shown = f"{value:.1f}" if value < 10 else f"{value:.0f}"
+    return shown.removesuffix(".0")
 
 
 def schema_row(rows, bench, workload, state, engine):
@@ -107,158 +110,128 @@ def schema_row(rows, bench, workload, state, engine):
 def schema_ratios(rows, bench, engine):
     return [
         schema_row(rows, bench, w, s, engine)["ns"] / schema_row(rows, bench, w, s, "Velo")["ns"]
-        for w, _ in SCHEMA_WORKLOADS
+        for w, _, _ in SCHEMA_WORKLOADS
         for s in STATES
     ]
-
-
-def footer(meta):
-    return f'{meta["cpu"]}, {meta["go"]}, GOMAXPROCS=1, {day(meta["date"])}. Details: docs/benchmarks/speed.md'
-
-
-def library_rows(body, y, rows_data, x0, track, top, value_label):
-    """Draws one labeled bar for each row: (name, version, value, is_velo, tooltip)."""
-    row_h, thickness = 36, 16
-    plot_h = len(rows_data) * row_h
-    for tick in ticks(top):
-        x = x0 + track * tick / top
-        body.append(f'<line x1="{x:.1f}" y1="{y}" x2="{x:.1f}" y2="{y + plot_h}" class="{"base" if tick == 0 else "grid"}" stroke-width="1"/>')
-        body.append(text(round(x, 1), y + plot_h + 14, f"{tick}×", "t3", 11, 400, "middle"))
-    for i, (name, version, value, velo, tooltip) in enumerate(rows_data):
-        ry = y + i * row_h + (row_h - thickness) / 2
-        body.append(text(24, ry + 9, name, "t1", 13, 700 if velo else 400))
-        body.append(text(24, ry + 23, version, "t3", 11))
-        length = track * value / top
-        body.append(f"<g><title>{esc(tooltip)}</title>" + bar(x0, ry, length, thickness, "accent" if velo else "muted") + "</g>")
-        body.append(text(round(x0 + length + 8, 1), ry + 12, value_label(i), "t1" if velo else "t2", 12, 600 if velo else 400))
-    return y + plot_h + 40
-
-
-def schema_summary_chart(meta, rows):
-    """The median time ratio of each library, for acceptance and for all issues."""
-    width, x0 = 880, 260
-    track = width - x0 - 200
-    body = [
-        text(24, 40, "JSON Schema: time per request, compared with Velo", "t1", 20, 600),
-        text(24, 64, "Median of 15 request cases. Each case decodes strict JSON and validates it. Lower is better.", "t2", 13),
-        text(24, 82, "2× means twice the time of Velo. The range gives the lowest and the highest case.", "t2", 13),
-    ]
-    y = 118
-    panels = [
-        ("BenchmarkSchemaAcceptance", "Accept or reject only", [lib[0] for lib in SCHEMA_LIBS]),
-        ("BenchmarkSchemaLibraries", "Collect all issues", ISSUE_ENGINES),
-    ]
-    names = {engine: (name, meta["modules"].get(module, "this repository") if module else "this repository") for engine, name, module in SCHEMA_LIBS}
-    top = max(max(schema_ratios(rows, bench, e)) for bench, _, engines in panels for e in engines[1:])
-    top = ticks(top)[-1]
-    for bench, title, engines in panels:
-        stats = []
-        for engine in engines:
-            r = schema_ratios(rows, bench, engine)
-            stats.append((engine, statistics.median(r), min(r), max(r)))
-        stats.sort(key=lambda s: s[1])
-        body.append(text(24, y, f"{title} ({len(engines)} libraries)", "t1", 14, 600))
-        rows_data = []
-        for engine, median, low, high in stats:
-            name, version = names[engine]
-            tooltip = f"{name}: median {times(median)} the time of Velo, {times(low)} to {times(high)}"
-            rows_data.append((name, version, median, engine == "Velo", tooltip))
-
-        def label(i, stats=stats):
-            engine, median, low, high = stats[i]
-            return "1× (Velo)" if engine == "Velo" else f"{times(median)} (range {times(low)} to {times(high)})"
-
-        y = library_rows(body, y + 12, rows_data, x0, track, top, label)
-    body.append(text(24, y - 6, footer(meta), "t3", 12))
-    return svg(width, y + 10, "JSON Schema: time per request compared with Velo", body)
-
-
-def schema_requests_chart(meta, rows):
-    """The time of each library for valid requests of each workload."""
-    width, x0, row_h, thickness = 880, 220, 22, 14
-    track = width - x0 - 110
-    bench = "BenchmarkSchemaAcceptance"
-    top = max(schema_row(rows, bench, w, "valid", e)["ns"] for w, _ in SCHEMA_WORKLOADS for e, _, _ in SCHEMA_LIBS)
-    step = 2000 if top <= 16000 else 5000
-    top = math.ceil(top / step) * step
-    body = [
-        text(24, 40, "JSON Schema: time per valid request", "t1", 20, 600),
-        text(24, 64, "Strict JSON decoding and validation, accept or reject only. Lower is better. Velo is blue.", "t2", 13),
-    ]
-    y = 100
-    for workload, description in SCHEMA_WORKLOADS:
-        body.append(text(24, y, workload, "t1", 14, 600))
-        body.append(text(24 + len(workload) * 8.6 + 8, y, description, "t3", 12))
-        y += 10
-        plot_h = len(SCHEMA_LIBS) * row_h
-        for tick in range(0, top + 1, step):
-            x = x0 + track * tick / top
-            body.append(f'<line x1="{x:.1f}" y1="{y}" x2="{x:.1f}" y2="{y + plot_h}" class="{"base" if tick == 0 else "grid"}" stroke-width="1"/>')
-        velo = schema_row(rows, bench, workload, "valid", "Velo")["ns"]
-        for i, (engine, name, _) in enumerate(SCHEMA_LIBS):
-            row = schema_row(rows, bench, workload, "valid", engine)
-            ry = y + i * row_h + (row_h - thickness) / 2
-            body.append(text(24, ry + 11, name, "t1" if engine == "Velo" else "t2", 12, 700 if engine == "Velo" else 400))
-            length = track * row["ns"] / top
-            tooltip = f'{name}, {workload}: {ns(row["ns"])} ns, {row["allocs"]:.0f} allocations'
-            body.append(f"<g><title>{esc(tooltip)}</title>" + bar(x0, ry, length, thickness, "accent" if engine == "Velo" else "muted") + "</g>")
-            label = micro(row["ns"]) if engine == "Velo" else f'{micro(row["ns"])} ({times(row["ns"] / velo)})'
-            body.append(text(round(x0 + length + 6, 1), ry + 11, label, "t1" if engine == "Velo" else "t2", 11, 600 if engine == "Velo" else 400))
-        y += plot_h + 32
-    y -= 14
-    for tick in range(0, top + 1, step):
-        body.append(text(round(x0 + track * tick / top, 1), y, f"{tick // 1000} µs", "t3", 11, 400, "middle"))
-    y += 28
-    body.append(text(24, y, footer(meta), "t3", 12))
-    return svg(width, y + 16, "JSON Schema: time per valid request by workload", body)
 
 
 def validator_rows(rows, bench, workload, state, mode):
     return rows[f"{bench}/{workload}/{state}/{mode}"]
 
 
-def validator_chart(meta, rows):
-    """Velo with two decoders and go-playground for valid requests."""
-    width, x0, row_h, thickness = 880, 250, 22, 14
-    track = width - x0 - 130
-    top = max(validator_rows(rows, b, w, "valid", m)["ns"] for b, w, _ in VALIDATOR_WORKLOADS for m, _ in VALIDATOR_MODES)
-    step = 1000
-    top = math.ceil(top / step) * step
-    body = [
-        text(24, 40, "Struct validation: time per valid JSON request", "t1", 20, 600),
-        text(24, 64, "Strict JSON decoding into the struct, then all issues. Lower is better. Velo is blue.", "t2", 13),
-        text(24, 82, "Both libraries use the same tags and return the same issues. Each body is under 4 KiB,", "t2", 13),
-        text(24, 100, "so generated DecodeJSON reads all of them with its own scanner.", "t2", 13),
+def struct_ratios(rows):
+    """go-playground time ÷ Velo time for each struct case, with generated DecodeJSON."""
+    return [
+        validator_rows(rows, b, w, s, "GoPlayground/DecodeAllIssues")["ns"] / validator_rows(rows, b, w, s, "Velo/GeneratedDecodeAllIssues")["ns"]
+        for b, w, _, _ in VALIDATOR_WORKLOADS
+        for s in STATES
     ]
-    y = 136
-    for bench, workload, description in VALIDATOR_WORKLOADS:
-        body.append(text(24, y, workload, "t1", 14, 600))
-        body.append(text(24 + len(workload) * 8.6 + 8, y, description, "t3", 12))
-        y += 10
-        plot_h = len(VALIDATOR_MODES) * row_h
-        for tick in range(0, top + 1, step):
-            x = x0 + track * tick / top
-            body.append(f'<line x1="{x:.1f}" y1="{y}" x2="{x:.1f}" y2="{y + plot_h}" class="{"base" if tick == 0 else "grid"}" stroke-width="1"/>')
-        fastest = validator_rows(rows, bench, workload, "valid", VALIDATOR_MODES[0][0])["ns"]
-        for i, (mode, name) in enumerate(VALIDATOR_MODES):
-            row = validator_rows(rows, bench, workload, "valid", mode)
-            velo = mode.startswith("Velo/")
-            ry = y + i * row_h + (row_h - thickness) / 2
-            body.append(text(24, ry + 11, name, "t1" if velo else "t2", 12, 600 if velo else 400))
-            length = track * row["ns"] / top
-            tooltip = f'{name}, {workload}: {ns(row["ns"])} ns, {row["allocs"]:.0f} allocations'
-            body.append(f"<g><title>{esc(tooltip)}</title>" + bar(x0, ry, length, thickness, "accent" if velo else "muted") + "</g>")
-            label = micro(row["ns"]) if i == 0 else f'{micro(row["ns"])} ({times(row["ns"] / fastest)})'
-            body.append(text(round(x0 + length + 6, 1), ry + 11, label, "t1" if velo else "t2", 11, 600 if velo else 400))
-        y += plot_h + 32
-    y -= 14
-    for tick in range(0, top + 1, step):
-        body.append(text(round(x0 + track * tick / top, 1), y, f"{tick // 1000} µs", "t3", 11, 400, "middle"))
-    y += 28
+
+
+def machine(meta, date=None):
+    return f'{meta["cpu"]} · Go {meta["go"].removeprefix("go")} · one CPU core · {day(date or meta["date"])}'
+
+
+def schema_summary_chart(meta, rows, theme=None, height=None, issues=True):
+    """The median time ratio of each library, for acceptance and, with issues,
+    for all issues."""
+    names = {engine: (name, meta["modules"].get(module, "") if module else "") for engine, name, module in SCHEMA_LIBS}
+    panels = [
+        ("BenchmarkSchemaAcceptance", "Accept or reject a request", [engine for engine, _, _ in SCHEMA_LIBS]),
+        ("BenchmarkSchemaLibraries", "Collect every issue", ISSUE_ENGINES),
+    ][: 2 if issues else 1]
+    stats = {}
+    for bench, _, engines in panels:
+        for engine in engines:
+            r = schema_ratios(rows, bench, engine)
+            stats[bench, engine] = (statistics.median(r), min(r), max(r))
+    accept = [stats[panels[0][0], e][0] for e in panels[0][2] if e != "Velo"]
+    top = max(median for median, _, _ in stats.values())
+    x0, thickness = 450, 24
+    track = RIGHT - 200 - x0
+    subtitle = ["Time to decode and validate a JSON request, compared with Velo.", "Shorter bars are faster."]
+    notes = ["Median of 15 requests in five workloads. The small numbers give the fastest and the slowest request."]
+    if issues:
+        notes.append("google/jsonschema-go and qri-io/jsonschema cannot list every issue, so the second group leaves them out.")
+    notes.append(machine(meta))
+    y = content_top(subtitle)
+    row_h = fit_rows(46, y + 16, len(panels[0][2]), height, notes)
+    body = []
+    for bench, heading, engines in panels:
+        body.append(text(PAD, y, heading, "t1", 20, 600))
+        y += 16
+        order = sorted(engines, key=lambda e, bench=bench: stats[bench, e][0])
+        body.append(baseline(x0, y, row_h * len(order)))
+        for i, engine in enumerate(order):
+            median, low, high = stats[bench, engine]
+            name, version = names[engine]
+            velo = engine == "Velo"
+            ry = round(y + i * row_h + (row_h - thickness) / 2, 1)
+            body.append(label(PAD, ry + 19, name, 19, velo, version, 15))
+            tooltip = f"{name}: {times(median)} the time of Velo, {times(low)} to {times(high)}"
+            value, extra = ("1×", "") if velo else (times(median), f"{times(low)} to {times(high)}")
+            body += value_bar(x0, ry, track * median / top, thickness, "accent" if velo else "muted", tooltip, value, 19, velo, extra)
+        y += row_h * len(order) + 44
+    title = f"{hero(min(accept))}× to {hero(max(accept))}× faster JSON Schema validation"
+    return page(title, subtitle, body, y - 44, notes, theme, height)
+
+
+def workload_rows(body, y, name, description, entries, top, x0, track):
+    """One workload: a heading, then one bar for each (label, ns, class, strong) entry.
+
+    The first entry is the reference for the ratios after the other values.
+    """
+    row_h, thickness = 30, 18
+    body.append(label(PAD, y, name, 20, True, description, 16))
+    y += 14
+    body.append(baseline(x0, y, row_h * len(entries)))
+    reference = entries[0][1]
+    for i, (lib, value, cls, strong) in enumerate(entries):
+        ry = y + i * row_h + (row_h - thickness) / 2
+        body.append(label(PAD, ry + 15, lib, 17, strong))
+        extra = "" if i == 0 else times(value / reference)
+        body += value_bar(x0, ry, track * value / top, thickness, cls, f"{lib}, {name}: {micro(value)}", micro(value), 16, strong, extra)
+    return y + row_h * len(entries) + 44
+
+
+def schema_requests_chart(meta, rows, theme=None):
+    """The time of each library for valid requests of each workload."""
+    bench = "BenchmarkSchemaAcceptance"
+    cells = {(w, e): schema_row(rows, bench, w, "valid", e)["ns"] for w, _, _ in SCHEMA_WORKLOADS for e, _, _ in SCHEMA_LIBS}
+    top = max(cells.values())
+    x0 = 380
+    track = RIGHT - 150 - x0
+    subtitle = ["Time to decode and validate one valid request, in five workloads.", "Shorter bars are faster. The small numbers compare with Velo."]
+    y = content_top(subtitle)
+    body = []
+    for workload, name, description in SCHEMA_WORKLOADS:
+        entries = [(lib, cells[workload, engine], "accent" if engine == "Velo" else "muted", engine == "Velo") for engine, lib, _ in SCHEMA_LIBS]
+        y = workload_rows(body, y, name, description, entries, top, x0, track)
+    velo = [cells[w, "Velo"] for w, _, _ in SCHEMA_WORKLOADS]
+    title = f"Velo: {micro(min(velo)).removesuffix(' µs')} to {micro(max(velo))} per request"
+    notes = ["Each library gets the same requests and must give the same result.", machine(meta)]
+    return page(title, subtitle, body, y - 44, notes, theme)
+
+
+def validator_chart(meta, rows, theme=None):
+    """Velo with two decoders and go-playground for valid requests."""
+    cells = {(w, m): validator_rows(rows, b, w, "valid", m)["ns"] for b, w, _, _ in VALIDATOR_WORKLOADS for m, _ in VALIDATOR_MODES}
+    top = max(cells.values())
+    x0 = 380
+    track = RIGHT - 150 - x0
+    subtitle = ["Decode a JSON request into a Go struct and check every rule.", "Time per valid request. Shorter bars are faster. The small numbers compare with Velo."]
+    y = content_top(subtitle)
+    body = []
+    for _, workload, name, description in VALIDATOR_WORKLOADS:
+        entries = [(lib, cells[workload, mode], "accent" if mode.startswith("Velo/") else "muted", i == 0) for i, (mode, lib) in enumerate(VALIDATOR_MODES)]
+        y = workload_rows(body, y, name, description, entries, top, x0, track)
     peer = meta["modules"]["github.com/go-playground/validator/v10"]
-    body.append(text(24, y, "The ratios compare with the first Velo row. " + f"go-playground/validator {peer}.", "t3", 12))
-    body.append(text(24, y + 18, footer(meta), "t3", 12))
-    return svg(width, y + 34, "Struct validation: time per valid JSON request by fixture", body)
+    notes = [
+        "Both libraries use the same rules and return the same issues.",
+        f"go-playground/validator {peer} decodes with encoding/json/v2. The standard decoder of Velo uses it too.",
+        machine(meta),
+    ]
+    return page(f"{hero(statistics.median(struct_ratios(rows)))}× faster struct validation", subtitle, body, y - 44, notes, theme)
 
 
 def matrix_rules():
@@ -279,44 +252,29 @@ def matrix_rules():
     return rules, datetime.date.fromisoformat(recorded)
 
 
-def rule_chart(rules, recorded, peer):
-    """A histogram of the go-playground/Velo time ratio of each rule."""
-    width, left, plot_h = 880, 64, 220
-    median = statistics.median(r for _, r in rules)
-    counts = [[name for name, r in rules if low <= r < high] for low, high, _ in RULE_BINS]
+def rule_chart(rules, recorded, meta, theme=None, height=None):
+    """The number of rules in each band of the go-playground/Velo time ratio."""
+    counts = [sorted(name for name, r in rules if low <= r < high) for low, high, _ in RULE_BINS]
     while not counts[-1]:
         counts.pop()
-    bins = RULE_BINS[: len(counts)]
-    top = math.ceil(max(len(c) for c in counts) / 10) * 10
-    body = [
-        text(24, 40, "Struct rules: go-playground time compared with Velo", "t1", 20, 600),
-        text(24, 64, f"{len(rules)} rules with valid inputs from the go-playground test suite. The benchmark of each rule", "t2", 13),
-        text(24, 82, f"cycles through its inputs, which are already decoded. For the median rule, go-playground takes {times(median)}", "t2", 13),
-        text(24, 100, "the time of Velo.", "t2", 13),
-    ]
-    y0, x0 = 138 + plot_h, left + 24
-    track = width - x0 - 40
-    slot = track / len(bins)
-    thickness = slot - 24
-    for tick in range(0, top + 1, 10):
-        y = y0 - plot_h * tick / top
-        body.append(f'<line x1="{x0}" y1="{y:.1f}" x2="{x0 + track}" y2="{y:.1f}" class="{"base" if tick == 0 else "grid"}" stroke-width="1"/>')
-        body.append(text(x0 - 8, round(y + 4, 1), str(tick), "t3", 11, 400, "end"))
-    for i, ((low, high, label), names) in enumerate(zip(bins, counts)):
-        x = x0 + i * slot + 12
-        height = plot_h * len(names) / top
-        examples = ", ".join(sorted(names)[:12]) + (", ..." if len(names) > 12 else "")
-        tooltip = f"{label}: {len(names)} rules. {examples}"
-        body.append(f"<g><title>{esc(tooltip)}</title>" + column(round(x, 1), y0, height, round(thickness, 1), "accent") + "</g>")
-        body.append(text(round(x + thickness / 2, 1), round(y0 - height - 8, 1), str(len(names)), "t1", 13, 600, "middle"))
-        body.append(text(round(x + thickness / 2, 1), y0 + 18, label, "t2", 12, 400, "middle"))
-        if high <= 1:
-            body.append(text(round(x + thickness / 2, 1), y0 + 34, "Velo is slower", "t3", 11, 400, "middle"))
-    body.append(text(24, y0 - plot_h / 2, "Rules", "t3", 11))
-    y = y0 + 62
-    body.append(text(24, y, "go-playground time ÷ Velo time. AllIssues mode: both libraries collect all issues of the value.", "t3", 12))
-    body.append(text(24, y + 18, f"go-playground/validator {peer}. Recorded {day(recorded)}. Details: docs/benchmarks/upstream-matrix.md", "t3", 12))
-    return svg(width, y + 34, "Struct rules: go-playground time compared with Velo", body)
+    x0, thickness = 320, 24
+    track = RIGHT - 110 - x0
+    subtitle = [f"{len(rules)} rules that Velo shares with go-playground/validator,", "checked with inputs from its own test suite."]
+    peer = meta["modules"]["github.com/go-playground/validator/v10"]
+    notes = [f"Each rule checks values that are already decoded. go-playground/validator {peer}.", machine(meta, recorded)]
+    y = content_top(subtitle)
+    row_h = fit_rows(44, y, len(counts), height, notes)
+    body = [baseline(x0, y, row_h * len(counts))]
+    top = max(len(names) for names in counts)
+    for i, ((_, high, band), names) in enumerate(zip(RULE_BINS, counts)):
+        ry = round(y + i * row_h + (row_h - thickness) / 2, 1)
+        name = "Velo slower" if high <= 1 else f"{band} faster"
+        body.append(text(PAD, ry + 19, name, "t1", 19))
+        examples = ", ".join(names[:12]) + (", ..." if len(names) > 12 else "")
+        tooltip = f"{name}: {len(names)} rules. {examples}"
+        body += value_bar(x0, ry, track * len(names) / top, thickness, "accent", tooltip, "1 rule" if len(names) == 1 else f"{len(names)} rules", 18)
+    median = statistics.median(r for _, r in rules)
+    return page(f"{hero(median)}× faster on the median rule", subtitle, body, y + row_h * len(counts), notes, theme, height)
 
 
 def schema_tables(meta, rows):
@@ -341,7 +299,7 @@ def schema_tables(meta, rows):
         out += ["", f"### {title}", "", "Each cell gives ns/op and allocations per request.", ""]
         out.append("| Workload | State | " + " | ".join(names[e] for e in engines) + " |")
         out.append("|---|---|" + "---:|" * len(engines))
-        for workload, _ in SCHEMA_WORKLOADS:
+        for workload, _, _ in SCHEMA_WORKLOADS:
             for state in STATES:
                 cells = [schema_row(rows, bench, workload, state, e) for e in engines]
                 out.append(f"| {workload} | {state} | " + " | ".join(f'{ns(c["ns"])} / {c["allocs"]:.0f}' for c in cells) + " |")
@@ -353,7 +311,7 @@ def validator_tables(rows):
     out.append("Each cell gives ns/op and allocations per request. The ratios divide the go-playground time by each Velo time.")
     out += ["", "| Fixture | State | Velo, `DecodeJSON` | Velo, `encoding/json/v2` | go-playground | Ratio to `DecodeJSON` | Ratio to `encoding/json/v2` |"]
     out.append("|---|---|---:|---:|---:|---:|---:|")
-    for bench, workload, _ in VALIDATOR_WORKLOADS:
+    for bench, workload, _, _ in VALIDATOR_WORKLOADS:
         for state in STATES:
             gen, std, peer = (validator_rows(rows, bench, workload, state, m) for m, _ in VALIDATOR_MODES)
             cells = [f'{ns(c["ns"])} / {c["allocs"]:.0f}' for c in (gen, std, peer)]
@@ -362,7 +320,7 @@ def validator_tables(rows):
     out.append("These cases do not decode JSON. `Struct` is the go-playground call without conversion of its errors to Velo issues.")
     out += ["", "| Fixture | State | Velo `ValidateAll` | go-playground, all issues | go-playground `Struct` | Ratio |"]
     out.append("|---|---|---:|---:|---:|---:|")
-    for bench, workload, _ in VALIDATOR_WORKLOADS:
+    for bench, workload, _, _ in VALIDATOR_WORKLOADS:
         for state in STATES:
             velo, peer, raw = (validator_rows(rows, bench, workload, state, m) for m in ("Velo/AllIssues", "GoPlayground/AllIssues", "GoPlayground/RawStruct"))
             cells = [f'{ns(c["ns"])} / {c["allocs"]:.0f}' for c in (velo, peer, raw)]
@@ -389,12 +347,11 @@ def main():
     _, consumer = load(sys.argv[3])
     validator |= consumer
     rules, recorded = matrix_rules()
-    peer = validator_meta["modules"]["github.com/go-playground/validator/v10"]
     IMAGES.mkdir(exist_ok=True)
     (IMAGES / "json-schema-speed.svg").write_text(schema_summary_chart(schema_meta, schema))
     (IMAGES / "json-schema-speed-requests.svg").write_text(schema_requests_chart(schema_meta, schema))
     (IMAGES / "validator-speed.svg").write_text(validator_chart(validator_meta, validator))
-    (IMAGES / "validator-rule-speed.svg").write_text(rule_chart(rules, recorded, peer))
+    (IMAGES / "validator-rule-speed.svg").write_text(rule_chart(rules, recorded, validator_meta))
     tables = schema_tables(schema_meta, schema) + validator_tables(validator) + rule_table(rules)
     doc = DOC.read_text()
     start, end = "<!-- speed tables start -->", "<!-- speed tables end -->"
