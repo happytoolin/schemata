@@ -15,8 +15,8 @@ func TestChecks(t *testing.T) {
 		check          func(string) bool
 		valid, invalid []string
 	}{
-		{"ascii", ASCIIAlnum, []string{"", "User09", strings.Repeat("Ab09", 40)}, []string{"a_b", "é", "A\xff"}},
-		{"hex", Hex, []string{"a", "ABCdef0123", strings.Repeat("ab09", 40)}, []string{"", "g0", "é", "a\xff"}},
+		{"ascii", ASCIIAlnum, []string{"", "User09", "azAZ09", strings.Repeat("Ab09", 40)}, []string{"a_b", "é", "A\xff", "/", ":", "@", "[", "`", "{"}},
+		{"hex", Hex, []string{"a", "ABCdef0123", "afAF09", strings.Repeat("ab09", 40)}, []string{"", "g0", "é", "a\xff", "/", ":", "@", "G", "`"}},
 		{"hexadecimal", Hexadecimal, []string{"0", "ff0044", "0xff0044", "0XFF", "0x0"}, []string{"", "0x", "0X", "0xg", "xff", "0x0x"}},
 		{"iscolor", Color, []string{"#fff", "rgb(0,0,0)", "rgba(0,0,0,0.5)", "hsl(0,0%,0%)", "hsla(0,0%,0%,1)", "cmyk(0%,0%,0%,0%)"}, []string{"", "fff", "rgb(256,0,0)", "cmyk(0%,0%,0%)"}},
 		{"datetime=layout", func(s string) bool { return DateTimeLayout(s, "2006-01-02 15:04") }, []string{"2026-10-24 09:30"}, []string{"", "2026-10-24T09:30", "2026-10-24 25:00"}},

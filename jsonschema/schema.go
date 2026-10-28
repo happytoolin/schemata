@@ -247,8 +247,8 @@ func (s *Schema) evaluate(body []byte, r *jsonResult) {
 		}
 	}
 	// A malformed document produces one syntax issue, never partial schema
-	// diagnostics. Existing caller entries remain intact.
-	r.issues = r.issues[:r.start]
+	// diagnostics.
+	r.issues = r.issues[:0]
 	r.decoder, r.unfinished = nil, nil
 	r.add(jsonErrorPath(body), "json")
 }
