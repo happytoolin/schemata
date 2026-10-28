@@ -22,31 +22,46 @@ func TestSharedChecksBoundaryBytes(t *testing.T) {
 	seeds := sharedSeeds()
 	for _, p := range sharedPredicates {
 		address := strings.HasSuffix(p.tag, "_addr")
-		var accepted []string
-		for _, seed := range seeds {
-			if address && namedPort(seed) {
-				continue
-			}
-			if p.check(seed) && playgroundAccepts(seed, p.tag) {
-				accepted = append(accepted, seed)
-			}
-		}
+		accepted := acceptedSeeds(seeds, p, address)
 		if len(accepted) > len(seeds)/4 {
 			accepted = accepted[:10]
 		}
 		checked := map[string]bool{}
 		for _, seed := range accepted {
-			for i := range len(seed) {
-				for j := range len(boundaryBytes) {
-					s := seed[:i] + boundaryBytes[j:j+1] + seed[i+1:]
-					if checked[s] || address && namedPort(s) {
-						continue
-					}
-					checked[s] = true
-					if got, want := p.check(s), playgroundAccepts(s, p.tag); got != want {
-						t.Errorf("%s(%q): velo=%t playground=%t", p.tag, s, got, want)
-					}
-				}
+			checkBoundaryBytes(t, p, seed, address, checked)
+		}
+	}
+}
+
+// acceptedSeeds returns the seeds that both Velo and go-playground/validator
+// accept for p. For an address rule, it skips the seeds with a named port.
+func acceptedSeeds(seeds []string, p sharedPredicate, address bool) []string {
+	var accepted []string
+	for _, seed := range seeds {
+		if address && namedPort(seed) {
+			continue
+		}
+		if p.check(seed) && playgroundAccepts(seed, p.tag) {
+			accepted = append(accepted, seed)
+		}
+	}
+	return accepted
+}
+
+// checkBoundaryBytes changes each byte of seed to each boundary byte, and
+// compares p with go-playground/validator on the result. checked holds the
+// texts that p already compared.
+func checkBoundaryBytes(t *testing.T, p sharedPredicate, seed string, address bool, checked map[string]bool) {
+	t.Helper()
+	for i := range len(seed) {
+		for j := range len(boundaryBytes) {
+			s := seed[:i] + boundaryBytes[j:j+1] + seed[i+1:]
+			if checked[s] || address && namedPort(s) {
+				continue
+			}
+			checked[s] = true
+			if got, want := p.check(s), playgroundAccepts(s, p.tag); got != want {
+				t.Errorf("%s(%q): velo=%t playground=%t", p.tag, s, got, want)
 			}
 		}
 	}

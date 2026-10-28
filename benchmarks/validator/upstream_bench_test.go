@@ -49,6 +49,24 @@ func capturedBenchmarkGroup(c upstream.Case) string {
 }
 
 func benchmarkCaptured(b *testing.B, group string) {
+	groups := capturedBenchmarkCases(b, group)
+	for _, name := range slices.Sorted(maps.Keys(groups)) {
+		cases := groups[name]
+		for _, mode := range []string{"Check", "AllIssues"} {
+			for _, engine := range upstreamEngineOrder() {
+				b.Run(name+"/"+mode+"/"+engine, func(b *testing.B) {
+					runCaptured(b, cases, mode, engine)
+				})
+			}
+		}
+	}
+}
+
+// capturedBenchmarkCases returns the timed cases of group by rule, or by
+// test function for structs, and by state. It skips contract cases,
+// file-system cases, and cases whose issues differ.
+func capturedBenchmarkCases(b *testing.B, group string) map[string][]upstream.Case {
+	b.Helper()
 	groups := map[string][]upstream.Case{}
 	for _, c := range upstream.Cases {
 		if capturedBenchmarkGroup(c) != group {
@@ -78,36 +96,33 @@ func benchmarkCaptured(b *testing.B, group string) {
 		}
 		groups[name+"/"+state] = append(groups[name+"/"+state], c)
 	}
-	for _, name := range slices.Sorted(maps.Keys(groups)) {
-		cases := groups[name]
-		for _, mode := range []string{"Check", "AllIssues"} {
-			for _, engine := range upstreamEngineOrder() {
-				b.Run(name+"/"+mode+"/"+engine, func(b *testing.B) {
-					dst := make([]velo.Issue, 0, 16)
-					index := 0
-					b.ReportAllocs()
-					for b.Loop() {
-						c := cases[index%len(cases)]
-						if mode == "Check" {
-							if engine == "Velo" {
-								upstreamBool = c.Model.IsValid()
-							} else {
-								upstreamBool = upstreamError(c) == nil
-							}
-						} else {
-							if engine == "Velo" {
-								dst = c.Model.ValidateAll()
-							} else {
-								dst = upstreamIssues(dst[:0], c)
-							}
-						}
-						index++
-					}
-					sinkIssues = dst
-				})
+	return groups
+}
+
+// runCaptured times one mode and engine on the cases in turn.
+func runCaptured(b *testing.B, cases []upstream.Case, mode, engine string) {
+	dst := make([]velo.Issue, 0, 16)
+	index := 0
+	b.ReportAllocs()
+	for b.Loop() {
+		c := cases[index%len(cases)]
+		switch mode {
+		case "Check":
+			if engine == "Velo" {
+				upstreamBool = c.Model.IsValid()
+			} else {
+				upstreamBool = upstreamError(c) == nil
+			}
+		default:
+			if engine == "Velo" {
+				dst = c.Model.ValidateAll()
+			} else {
+				dst = upstreamIssues(dst[:0], c)
 			}
 		}
+		index++
 	}
+	sinkIssues = dst
 }
 
 func BenchmarkUpstreamCore(b *testing.B) {

@@ -217,8 +217,6 @@ linters:
       # limits. Each refactor pull request removes the rule for its path.
       - path: ^([^/]+\.go|internal/(bcp47|cmd|idna|imagetype)/.*)$
         linters: [funlen, gocognit, gocyclo, maintidx, nestif]
-      - path: ^benchmarks/validator/
-        linters: [funlen, gocognit, gocyclo, maintidx, nestif]
       - path: ^benchmarks/(approaches|schema)/
         linters: [funlen, gocognit, gocyclo, maintidx, nestif]
 

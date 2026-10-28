@@ -14,17 +14,9 @@ import (
 // each type. A capture holds values, not code, so the importer copies the
 // methods to the local type that replaces the upstream type.
 func testMethods(fset *token.FileSet, file *ast.File) (map[string]upstreamMethods, error) {
-	packages := map[string]string{}
-	for _, spec := range file.Imports {
-		importPath, err := strconv.Unquote(spec.Path.Value)
-		if err != nil {
-			return nil, err
-		}
-		name := path.Base(importPath)
-		if spec.Name != nil {
-			name = spec.Name.Name
-		}
-		packages[name] = importPath
+	packages, err := importedPackages(file)
+	if err != nil {
+		return nil, err
 	}
 	methods := map[string]upstreamMethods{}
 	for _, decl := range file.Decls {
@@ -43,14 +35,7 @@ func testMethods(fset *token.FileSet, file *ast.File) (map[string]upstreamMethod
 		key := file.Name.Name + "." + id.Name
 		m := methods[key]
 		// The signature can also use a package, such as driver.Value.
-		ast.Inspect(f, func(n ast.Node) bool {
-			if s, ok := n.(*ast.SelectorExpr); ok {
-				if x, ok := s.X.(*ast.Ident); ok && packages[x.Name] != "" && !slices.Contains(m.imports, packages[x.Name]) {
-					m.imports = append(m.imports, packages[x.Name])
-				}
-			}
-			return true
-		})
+		m.imports = appendImports(m.imports, f, packages)
 		*receiver = ast.NewIdent(methodReceiver)
 		var out bytes.Buffer
 		if err := printer.Fprint(&out, fset, f); err != nil {
@@ -61,4 +46,38 @@ func testMethods(fset *token.FileSet, file *ast.File) (map[string]upstreamMethod
 		methods[key] = m
 	}
 	return methods, nil
+}
+
+// importedPackages maps the name of each package that file imports to its
+// import path.
+func importedPackages(file *ast.File) (map[string]string, error) {
+	packages := map[string]string{}
+	for _, spec := range file.Imports {
+		importPath, err := strconv.Unquote(spec.Path.Value)
+		if err != nil {
+			return nil, err
+		}
+		name := path.Base(importPath)
+		if spec.Name != nil {
+			name = spec.Name.Name
+		}
+		packages[name] = importPath
+	}
+	return packages, nil
+}
+
+// appendImports appends to imports the path of each package in packages
+// that f uses and that imports does not hold yet.
+func appendImports(imports []string, f *ast.FuncDecl, packages map[string]string) []string {
+	ast.Inspect(f, func(n ast.Node) bool {
+		s, ok := n.(*ast.SelectorExpr)
+		if !ok {
+			return true
+		}
+		if x, ok := s.X.(*ast.Ident); ok && packages[x.Name] != "" && !slices.Contains(imports, packages[x.Name]) {
+			imports = append(imports, packages[x.Name])
+		}
+		return true
+	})
+	return imports
 }

@@ -28,57 +28,79 @@ func literalKeys(t *testing.T, path string) (keys map[string][]string, values ma
 		t.Fatal(err)
 	}
 	keys, values = map[string][]string{}, map[string]map[string]string{}
+	for _, vs := range singleValueSpecs(file) {
+		name := vs.Names[0].Name
+		switch value := vs.Values[0].(type) {
+		case *ast.BinaryExpr, *ast.BasicLit:
+			// A constant table is a concatenation of string literals.
+			keys[name] = strings.Fields(concatenatedText(t, value))
+		case *ast.CompositeLit:
+			values[name] = map[string]string{}
+			for _, element := range value.Elts {
+				k, text := literalEntry(element)
+				keys[name] = append(keys[name], k)
+				if lit, ok := text.(*ast.BasicLit); ok {
+					values[name][k], _ = strconv.Unquote(lit.Value)
+				}
+			}
+		}
+	}
+	return keys, values
+}
+
+// singleValueSpecs returns the package-level value specs of file that have
+// one value.
+func singleValueSpecs(file *ast.File) []*ast.ValueSpec {
+	var specs []*ast.ValueSpec
 	for _, decl := range file.Decls {
 		gen, ok := decl.(*ast.GenDecl)
 		if !ok {
 			continue
 		}
 		for _, spec := range gen.Specs {
-			vs, ok := spec.(*ast.ValueSpec)
-			if !ok || len(vs.Values) != 1 {
-				continue
-			}
-			name := vs.Names[0].Name
-			switch value := vs.Values[0].(type) {
-			case *ast.BinaryExpr, *ast.BasicLit:
-				// A constant table is a concatenation of string literals.
-				var text strings.Builder
-				ast.Inspect(value, func(n ast.Node) bool {
-					if lit, ok := n.(*ast.BasicLit); ok {
-						s, err := strconv.Unquote(lit.Value)
-						if err != nil {
-							t.Fatal(err)
-						}
-						text.WriteString(s)
-					}
-					return true
-				})
-				keys[name] = strings.Fields(text.String())
-			case *ast.CompositeLit:
-				values[name] = map[string]string{}
-				for _, element := range value.Elts {
-					var key, text ast.Expr
-					switch e := element.(type) {
-					case *ast.KeyValueExpr:
-						key, text = e.Key, e.Value
-					case *ast.CompositeLit: // {"country", `pattern`}
-						key, text = e.Elts[0], e.Elts[1]
-					}
-					k := key.(*ast.BasicLit).Value
-					if s, err := strconv.Unquote(k); err == nil {
-						k = s
-					} else if n, err := strconv.Atoi(k); err == nil {
-						k = fmt.Sprintf("%03d", n)
-					}
-					keys[name] = append(keys[name], k)
-					if lit, ok := text.(*ast.BasicLit); ok {
-						values[name][k], _ = strconv.Unquote(lit.Value)
-					}
-				}
+			if vs, ok := spec.(*ast.ValueSpec); ok && len(vs.Values) == 1 {
+				specs = append(specs, vs)
 			}
 		}
 	}
-	return keys, values
+	return specs
+}
+
+// concatenatedText returns the text of the string literals in value, in
+// order.
+func concatenatedText(t *testing.T, value ast.Expr) string {
+	t.Helper()
+	var text strings.Builder
+	ast.Inspect(value, func(n ast.Node) bool {
+		if lit, ok := n.(*ast.BasicLit); ok {
+			s, err := strconv.Unquote(lit.Value)
+			if err != nil {
+				t.Fatal(err)
+			}
+			text.WriteString(s)
+		}
+		return true
+	})
+	return text.String()
+}
+
+// literalEntry returns the key of a map entry or of a {key, value} pair, and
+// its value. A number key has three digits.
+func literalEntry(element ast.Expr) (key string, text ast.Expr) {
+	var keyExpr ast.Expr
+	switch e := element.(type) {
+	case *ast.KeyValueExpr:
+		keyExpr, text = e.Key, e.Value
+	case *ast.CompositeLit: // {"country", `pattern`}
+		keyExpr, text = e.Elts[0], e.Elts[1]
+	}
+	key = keyExpr.(*ast.BasicLit).Value
+	if s, err := strconv.Unquote(key); err == nil {
+		key = s
+	} else if n, err := strconv.Atoi(key); err == nil {
+		key = fmt.Sprintf("%03d", n)
+	}
+	return key, text
 }
 
 // TestCodeTablesMatchUpstream compares Velo's copied tables with the maps in

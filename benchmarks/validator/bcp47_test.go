@@ -179,21 +179,10 @@ func generatedStrings(t *testing.T, name string) []string {
 	}
 	var out []string
 	for _, decl := range file.Decls {
-		var node ast.Node
-		switch d := decl.(type) {
-		case *ast.FuncDecl:
-			if d.Name.Name == name {
-				node = d
-			}
-		case *ast.GenDecl:
-			if spec, ok := d.Specs[0].(*ast.ValueSpec); ok && spec.Names[0].Name == name {
-				node = d
-			}
-		}
-		if node == nil {
+		if !declares(decl, name) {
 			continue
 		}
-		ast.Inspect(node, func(n ast.Node) bool {
+		ast.Inspect(decl, func(n ast.Node) bool {
 			if lit, ok := n.(*ast.BasicLit); ok && lit.Kind == token.STRING {
 				s, err := strconv.Unquote(lit.Value)
 				if err != nil {
@@ -208,4 +197,17 @@ func generatedStrings(t *testing.T, name string) []string {
 		t.Fatalf("no strings in %s", name)
 	}
 	return out
+}
+
+// declares reports whether decl declares the function name, or name as the
+// first name of its first value spec.
+func declares(decl ast.Decl, name string) bool {
+	switch d := decl.(type) {
+	case *ast.FuncDecl:
+		return d.Name.Name == name
+	case *ast.GenDecl:
+		spec, ok := d.Specs[0].(*ast.ValueSpec)
+		return ok && spec.Names[0].Name == name
+	}
+	return false
 }
