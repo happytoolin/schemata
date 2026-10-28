@@ -50,17 +50,6 @@ func checkStrings(t *testing.T, check func(string) bool, valid, invalid []string
 	}
 }
 
-func TestRuneLength(t *testing.T) {
-	for _, tt := range []struct {
-		s string
-		n int
-	}{{"", 0}, {"e\u0301", 2}, {"🙂界a", 3}, {"x\xff", -1}} {
-		if got := RuneLength(tt.s); got != tt.n {
-			t.Errorf("RuneLength(%q)=%d", tt.s, got)
-		}
-	}
-}
-
 func TestFinite(t *testing.T) {
 	for _, n := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
 		if Finite(n) {

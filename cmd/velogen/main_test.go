@@ -240,7 +240,7 @@ func TestBuildTagsAndBadArguments(t *testing.T) {
 
 func TestImportedModels(t *testing.T) {
 	fixture(t, map[string]string{
-		"domain/model.go":   "package domain; import renamed \"example.com/models/location\"; type Input struct { Addresses []*renamed.Address `json:\"addresses\" velo:\"dive,required\"`; A *int `velo:\"min=0\"` }",
+		"domain/model.go":   "package domain; import renamed \"example.com/models/location\"; type Input struct { Addresses []*renamed.Address `json:\"addresses\" velo:\"dive,required\"`; A *int `velo:\"omitnil,min=0\"` }",
 		"location/model.go": "package places; import \"example.com/models/codes\"; type Address struct { City string `json:\"city\" velo:\"min=2\"`; Country codes.Country `json:\"country\"` }",
 		"codes/model.go":    "package codes; type Country struct { Code string `json:\"code\" velo:\"len=2\"` }",
 		"domain/model_test.go": `package domain

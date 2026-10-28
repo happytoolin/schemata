@@ -26,8 +26,9 @@ func TestTimeInstantComparisons(t *testing.T) {
 	model.NotAfter, model.NotBefore = anchor.Add(time.Nanosecond), anchor.Add(-time.Nanosecond)
 	velotest.Modes(t, model, []velo.Issue{{Path: "/equal", Rule: "eqfield"}, {Path: "/different", Rule: "nefield"}, {Path: "/before", Rule: "ltfield"}, {Path: "/not_after", Rule: "ltefield"}, {Path: "/after", Rule: "gtfield"}, {Path: "/not_before", Rule: "gtefield"}})
 	velotest.Modes(t, &TimePointerComparisons{Anchor: new(anchor), Value: new(zone), End: new(anchor.Add(time.Nanosecond))}, nil)
-	velotest.Modes(t, &TimePointerComparisons{}, nil)
-	velotest.Modes(t, &TimePointerComparisons{Value: new(anchor)}, []velo.Issue{{Path: "/value", Rule: "eqfield"}})
+	// A nil pointer fails its first rule, as in go-playground.
+	velotest.Modes(t, &TimePointerComparisons{}, []velo.Issue{{Path: "/value", Rule: "eqfield"}, {Path: "/end", Rule: "gtfield"}})
+	velotest.Modes(t, &TimePointerComparisons{Value: new(anchor)}, []velo.Issue{{Path: "/value", Rule: "eqfield"}, {Path: "/end", Rule: "gtfield"}})
 }
 
 func TestTimeClockAndOmission(t *testing.T) {

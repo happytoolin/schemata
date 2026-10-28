@@ -465,20 +465,10 @@ func TestKnownContractDifferences(t *testing.T) {
 	if !velo.ASCIIAlnum("") || validate.Var("", "alphanum") == nil {
 		t.Fatal("empty ASCII alphanumeric policy")
 	}
-	value := rules.Text{Code: strings.Repeat("\xff", 8)}
-	found := false
-	for _, issue := range value.ValidateAll() {
-		if issue.Path == "/code" && issue.Rule == "len" {
-			found = true
-		}
-	}
-	if !found || validate.Var(value.Code, "len=8") != nil {
-		t.Fatal("invalid UTF-8 length policy")
-	}
-	value2 := struct {
+	value := struct {
 		N int `validate:"min=10,max=2"`
 	}{N: 5}
-	failures, ok := errors.AsType[playground.ValidationErrors](validate.Struct(value2))
+	failures, ok := errors.AsType[playground.ValidationErrors](validate.Struct(value))
 	if !ok || len(failures) != 1 {
 		t.Fatal("go-playground must stop at first failed field rule")
 	}

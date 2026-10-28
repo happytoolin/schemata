@@ -49,7 +49,7 @@ func TestCheckout(t *testing.T) {
 }
 
 func TestPointerOrderAndComparisons(t *testing.T) {
-	velotest.Modes(t, &Window{}, []velo.Issue{{Path: "/start", Rule: "required"}, {Path: "/end", Rule: "required"}, {Path: "/cap", Rule: "gtefield"}})
+	velotest.Modes(t, &Window{}, []velo.Issue{{Path: "/start", Rule: "required"}, {Path: "/end", Rule: "min"}, {Path: "/cap", Rule: "gtefield"}})
 	w := Window{Start: new(3), End: new(-1), Cap: 5, Names: []*string{nil, new("x"), new("ok")}}
 	velotest.Modes(t, &w, []velo.Issue{{Path: "/end", Rule: "min"}, {Path: "/end", Rule: "gtefield"}, {Path: "/names/0", Rule: "required"}, {Path: "/names/1", Rule: "min"}})
 	w.Start = nil

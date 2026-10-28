@@ -46,7 +46,7 @@ The root package holds the exported checks that generated code calls. Each file 
 |---|---|
 | `issue.go` | The `Issue` type and its error text. |
 | `regexes.go` | go-playground's regular expressions, with its names. Each compiles at its first use. |
-| `text.go` | Character classes, letter case, slugs, and code-point length. |
+| `text.go` | Character classes, letter case, and slugs. |
 | `formats.go` | URLs, URIs, JSON, UUIDs, ULIDs, E.164, semantic versions, host names, IP addresses, CIDR prefixes, dates, and times. |
 | `address.go` | Email addresses and HTTP URLs. |
 | `encodings.go` | Base64, Base32, hexadecimal, HTML, URL encoding, data URIs, and JWTs. |

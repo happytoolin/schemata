@@ -3,11 +3,10 @@ package velo
 import (
 	"strconv"
 	"strings"
-	"unicode/utf8"
 )
 
 // The checks in this file follow go-playground/validator v10.30.5, except
-// ASCIIAlnum, Slug, and RuneLength, which have no go-playground form.
+// ASCIIAlnum and Slug, which have no go-playground form.
 
 // Alpha accepts one or more ASCII letters.
 func Alpha(s string) bool { return alphaRegex().MatchString(s) }
@@ -85,13 +84,4 @@ func Slug(s string) bool {
 		dash = false
 	}
 	return true
-}
-
-// RuneLength counts Unicode code points. It returns -1 for invalid UTF-8.
-// Code points are not grapheme clusters. No normalization is performed.
-func RuneLength(s string) int {
-	if !utf8.ValidString(s) {
-		return -1
-	}
-	return utf8.RuneCountInString(s)
 }

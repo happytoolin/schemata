@@ -90,12 +90,12 @@ Use a scalar pointer when zero is a supplied value:
 
 ```go
 type Patch struct {
-    Age *int `json:"age" velo:"min=0,max=130"`
+    Age *int `json:"age" velo:"omitnil,min=0,max=130"`
     Enabled *bool `json:"enabled" velo:"required"`
 }
 ```
 
-A nil `Age` skips its bounds. A pointer to zero passes them. `Enabled` must be non-nil; a pointer to false passes `required`. Missing and null JSON fields both decode to nil. Use the schema API if those states must differ. The same pointer behavior applies to string, int64, and float64 rules. Rules keep their tag order. Sibling rules compare pointed values; a present left value with a nil sibling fails.
+`omitnil` makes a nil `Age` skip its bounds. A pointer to zero passes them. Without `omitnil`, a nil pointer fails its first rule, as in go-playground. `Enabled` must be non-nil; a pointer to false passes `required`. Missing and null JSON fields both decode to nil. Use the schema API if those states must differ. The same pointer behavior applies to string, int64, and float64 rules. Rules keep their tag order. Sibling rules compare pointed values; a present left value with a nil sibling fails.
 
 See the [consumer fixtures](../examples/consumer) for checkout, imported addresses, and partial updates.
 

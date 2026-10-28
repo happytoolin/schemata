@@ -35,8 +35,9 @@ func TestFunctions(t *testing.T) {
 	text := requireGenerated(t, src,
 		"if !valid(v.H) {",
 		// A function of the value type gets a nil pointer. A function of
-		// the pointed-to type is not called for a nil pointer.
-		"if !(v.S == nil || short(*v.S)) {",
+		// the pointed-to type is not called for a nil pointer, which fails
+		// the first rule.
+		"if v.S == nil {\n\t\treturn false\n\t}\n\tif v.S != nil {\n\t\tif !(v.S == nil || short(*v.S)) {",
 		"if !isNil(v.P) {",
 		"if !few(v.L) {", "if !valid(v.L[veloIndex",
 		"if !small(v.B) {",
@@ -49,7 +50,7 @@ func TestFunctions(t *testing.T) {
 		// A failed function skips the fields of a struct, and the
 		// function runs once.
 		"veloFunc1 := veggy(v.Basket)\n\tif !veloFunc1 {\n\t\treturn false\n\t}\n\tif veloFunc1 {\n\t\tif len(v.Basket.Squash) == 0 {",
-		"veloFunc2 := v.Ptr == nil || veggy(*v.Ptr)\n\tif !veloFunc2 {\n\t\treturn false\n\t}\n\tif veloFunc2 {\n\t\tif v.Ptr != nil {",
+		"if v.Ptr == nil {\n\t\treturn false\n\t}\n\tif v.Ptr != nil {\n\t\tveloFunc2 := v.Ptr == nil || veggy(*v.Ptr)\n\t\tif !veloFunc2 {\n\t\t\treturn false\n\t\t}\n\t\tif veloFunc2 {\n\t\t\tif v.Ptr != nil {",
 	)
 	// An issue reports the function name.
 	if !strings.Contains(text, `Rule: "veggy"`) || strings.Contains(text, `Rule: "func"`) {

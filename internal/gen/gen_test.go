@@ -265,7 +265,7 @@ func TestFieldTypes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, expected := range []string{`string(v.Role) != "admin"`, "uint64(v.Level) > 300", "velo.RuneLength(v.Admin.Name)", "velo.RuneLength(string(v.Tags[veloIndex"} {
+	for _, expected := range []string{`string(v.Role) != "admin"`, "uint64(v.Level) > 300", "utf8.RuneCountInString(v.Admin.Name)", "utf8.RuneCountInString(string(v.Tags[veloIndex"} {
 		if !strings.Contains(string(code), expected) {
 			t.Errorf("missing %s", expected)
 		}
@@ -330,15 +330,17 @@ func TestZeroLengthBounds(t *testing.T) {
 	}
 }
 
-// TestStringLengthGuard checks that a length of -1, which velo.RuneLength
-// returns for invalid UTF-8, fails each length rule.
-func TestStringLengthGuard(t *testing.T) {
+// TestStringLength checks that the length rules compare the rune count of
+// utf8.RuneCountInString, which counts each byte of invalid UTF-8 as one
+// rune, as go-playground does.
+func TestStringLength(t *testing.T) {
 	src := []byte("package sample\ntype Input struct {\n" +
 		"Name string `velo:\"min=1,max=3,len=2,gt=0,lt=9\"`\n" +
 		"}")
 	requireGenerated(t, src,
-		"if veloLength0 < 1 {", "if veloLength0 < 0 || veloLength0 > 3 {", "if veloLength0 != 2 {",
-		"if veloLength0 <= 0 {", "if veloLength0 < 0 || veloLength0 >= 9 {",
+		"veloLength0 := utf8.RuneCountInString(v.Name)",
+		"if veloLength0 < 1 {", "if veloLength0 > 3 {", "if veloLength0 != 2 {",
+		"if veloLength0 <= 0 {", "if veloLength0 >= 9 {",
 	)
 }
 

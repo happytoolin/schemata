@@ -5,6 +5,7 @@ package requests
 import (
 	veloJSON "encoding/json/v2"
 	"strconv"
+	"unicode/utf8"
 
 	velo "github.com/happytoolin/velo"
 )
@@ -14,14 +15,14 @@ func (v *Address) IsValid() bool {
 	if v == nil {
 		return false
 	}
-	veloLength0 := velo.RuneLength(v.City)
+	veloLength0 := utf8.RuneCountInString(v.City)
 	if len(v.City) == 0 {
 		return false
 	}
 	if veloLength0 < 1 {
 		return false
 	}
-	if veloLength0 < 0 || veloLength0 > 64 {
+	if veloLength0 > 64 {
 		return false
 	}
 	if v.Country != "GB" && v.Country != "US" && v.Country != "IN" && v.Country != "DE" && v.Country != "JP" {
@@ -35,14 +36,14 @@ func (v *Address) Validate() error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	veloLength0 := velo.RuneLength(v.City)
+	veloLength0 := utf8.RuneCountInString(v.City)
 	if len(v.City) == 0 {
 		return velo.Issue{Path: "/city", Rule: "required"}
 	}
 	if veloLength0 < 1 {
 		return velo.Issue{Path: "/city", Rule: "min"}
 	}
-	if veloLength0 < 0 || veloLength0 > 64 {
+	if veloLength0 > 64 {
 		return velo.Issue{Path: "/city", Rule: "max"}
 	}
 	if v.Country != "GB" && v.Country != "US" && v.Country != "IN" && v.Country != "DE" && v.Country != "JP" {
@@ -57,14 +58,14 @@ func (v *Address) ValidateAll() []velo.Issue {
 		return []velo.Issue{{Rule: "required"}}
 	}
 	var dst []velo.Issue
-	veloLength0 := velo.RuneLength(v.City)
+	veloLength0 := utf8.RuneCountInString(v.City)
 	if len(v.City) == 0 {
 		dst = append(dst, velo.Issue{Path: "/city", Rule: "required"})
 	}
 	if veloLength0 < 1 {
 		dst = append(dst, velo.Issue{Path: "/city", Rule: "min"})
 	}
-	if veloLength0 < 0 || veloLength0 > 64 {
+	if veloLength0 > 64 {
 		dst = append(dst, velo.Issue{Path: "/city", Rule: "max"})
 	}
 	if v.Country != "GB" && v.Country != "US" && v.Country != "IN" && v.Country != "DE" && v.Country != "JP" {
@@ -140,14 +141,14 @@ func (v *Config) IsValid() bool {
 	if v == nil {
 		return false
 	}
-	veloLength0 := velo.RuneLength(v.Service)
+	veloLength0 := utf8.RuneCountInString(v.Service)
 	if len(v.Service) == 0 {
 		return false
 	}
 	if !velo.Slug(v.Service) {
 		return false
 	}
-	if veloLength0 < 0 || veloLength0 > 64 {
+	if veloLength0 > 64 {
 		return false
 	}
 	if v.TimeoutMS < 1 || v.TimeoutMS > 60000 {
@@ -204,14 +205,14 @@ func (v *Config) Validate() error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	veloLength0 := velo.RuneLength(v.Service)
+	veloLength0 := utf8.RuneCountInString(v.Service)
 	if len(v.Service) == 0 {
 		return velo.Issue{Path: "/service", Rule: "required"}
 	}
 	if !velo.Slug(v.Service) {
 		return velo.Issue{Path: "/service", Rule: "slug"}
 	}
-	if veloLength0 < 0 || veloLength0 > 64 {
+	if veloLength0 > 64 {
 		return velo.Issue{Path: "/service", Rule: "max"}
 	}
 	if v.TimeoutMS < 1 {
@@ -287,14 +288,14 @@ func (v *Config) ValidateAll() []velo.Issue {
 		return []velo.Issue{{Rule: "required"}}
 	}
 	var dst []velo.Issue
-	veloLength0 := velo.RuneLength(v.Service)
+	veloLength0 := utf8.RuneCountInString(v.Service)
 	if len(v.Service) == 0 {
 		dst = append(dst, velo.Issue{Path: "/service", Rule: "required"})
 	}
 	if !velo.Slug(v.Service) {
 		dst = append(dst, velo.Issue{Path: "/service", Rule: "slug"})
 	}
-	if veloLength0 < 0 || veloLength0 > 64 {
+	if veloLength0 > 64 {
 		dst = append(dst, velo.Issue{Path: "/service", Rule: "max"})
 	}
 	if v.TimeoutMS < 1 {
@@ -393,24 +394,24 @@ func (v *Payload) IsValid() bool {
 		return false
 	}
 	for veloIndex0 := range v.Users {
-		veloLength1 := velo.RuneLength(v.Users[veloIndex0].Name)
+		veloLength1 := utf8.RuneCountInString(v.Users[veloIndex0].Name)
 		if len(v.Users[veloIndex0].Name) == 0 {
 			return false
 		}
 		if veloLength1 < 1 {
 			return false
 		}
-		if veloLength1 < 0 || veloLength1 > 64 {
+		if veloLength1 > 64 {
 			return false
 		}
-		veloLength2 := velo.RuneLength(v.Users[veloIndex0].Address.City)
+		veloLength2 := utf8.RuneCountInString(v.Users[veloIndex0].Address.City)
 		if len(v.Users[veloIndex0].Address.City) == 0 {
 			return false
 		}
 		if veloLength2 < 1 {
 			return false
 		}
-		if veloLength2 < 0 || veloLength2 > 64 {
+		if veloLength2 > 64 {
 			return false
 		}
 		if v.Users[veloIndex0].Address.Country != "GB" && v.Users[veloIndex0].Address.Country != "US" && v.Users[veloIndex0].Address.Country != "IN" && v.Users[veloIndex0].Address.Country != "DE" && v.Users[veloIndex0].Address.Country != "JP" {
@@ -440,24 +441,24 @@ func (v *Payload) Validate() error {
 		return velo.Issue{Path: "/users", Rule: "max"}
 	}
 	for veloIndex0 := range v.Users {
-		veloLength1 := velo.RuneLength(v.Users[veloIndex0].Name)
+		veloLength1 := utf8.RuneCountInString(v.Users[veloIndex0].Name)
 		if len(v.Users[veloIndex0].Name) == 0 {
 			return velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex0) + "/name", Rule: "required"}
 		}
 		if veloLength1 < 1 {
 			return velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex0) + "/name", Rule: "min"}
 		}
-		if veloLength1 < 0 || veloLength1 > 64 {
+		if veloLength1 > 64 {
 			return velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex0) + "/name", Rule: "max"}
 		}
-		veloLength2 := velo.RuneLength(v.Users[veloIndex0].Address.City)
+		veloLength2 := utf8.RuneCountInString(v.Users[veloIndex0].Address.City)
 		if len(v.Users[veloIndex0].Address.City) == 0 {
 			return velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex0) + "/address" + "/city", Rule: "required"}
 		}
 		if veloLength2 < 1 {
 			return velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex0) + "/address" + "/city", Rule: "min"}
 		}
-		if veloLength2 < 0 || veloLength2 > 64 {
+		if veloLength2 > 64 {
 			return velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex0) + "/address" + "/city", Rule: "max"}
 		}
 		if v.Users[veloIndex0].Address.Country != "GB" && v.Users[veloIndex0].Address.Country != "US" && v.Users[veloIndex0].Address.Country != "IN" && v.Users[veloIndex0].Address.Country != "DE" && v.Users[veloIndex0].Address.Country != "JP" {
@@ -488,24 +489,24 @@ func (v *Payload) ValidateAll() []velo.Issue {
 		dst = append(dst, velo.Issue{Path: "/users", Rule: "max"})
 	}
 	for veloIndex0 := range v.Users {
-		veloLength1 := velo.RuneLength(v.Users[veloIndex0].Name)
+		veloLength1 := utf8.RuneCountInString(v.Users[veloIndex0].Name)
 		if len(v.Users[veloIndex0].Name) == 0 {
 			dst = append(dst, velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex0) + "/name", Rule: "required"})
 		}
 		if veloLength1 < 1 {
 			dst = append(dst, velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex0) + "/name", Rule: "min"})
 		}
-		if veloLength1 < 0 || veloLength1 > 64 {
+		if veloLength1 > 64 {
 			dst = append(dst, velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex0) + "/name", Rule: "max"})
 		}
-		veloLength2 := velo.RuneLength(v.Users[veloIndex0].Address.City)
+		veloLength2 := utf8.RuneCountInString(v.Users[veloIndex0].Address.City)
 		if len(v.Users[veloIndex0].Address.City) == 0 {
 			dst = append(dst, velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex0) + "/address" + "/city", Rule: "required"})
 		}
 		if veloLength2 < 1 {
 			dst = append(dst, velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex0) + "/address" + "/city", Rule: "min"})
 		}
-		if veloLength2 < 0 || veloLength2 > 64 {
+		if veloLength2 > 64 {
 			dst = append(dst, velo.Issue{Path: "/users" + "/" + strconv.Itoa(veloIndex0) + "/address" + "/city", Rule: "max"})
 		}
 		if v.Users[veloIndex0].Address.Country != "GB" && v.Users[veloIndex0].Address.Country != "US" && v.Users[veloIndex0].Address.Country != "IN" && v.Users[veloIndex0].Address.Country != "DE" && v.Users[veloIndex0].Address.Country != "JP" {
@@ -539,24 +540,24 @@ func (v *Person) IsValid() bool {
 	if v == nil {
 		return false
 	}
-	veloLength0 := velo.RuneLength(v.Name)
+	veloLength0 := utf8.RuneCountInString(v.Name)
 	if len(v.Name) == 0 {
 		return false
 	}
 	if veloLength0 < 1 {
 		return false
 	}
-	if veloLength0 < 0 || veloLength0 > 64 {
+	if veloLength0 > 64 {
 		return false
 	}
-	veloLength1 := velo.RuneLength(v.Address.City)
+	veloLength1 := utf8.RuneCountInString(v.Address.City)
 	if len(v.Address.City) == 0 {
 		return false
 	}
 	if veloLength1 < 1 {
 		return false
 	}
-	if veloLength1 < 0 || veloLength1 > 64 {
+	if veloLength1 > 64 {
 		return false
 	}
 	if v.Address.Country != "GB" && v.Address.Country != "US" && v.Address.Country != "IN" && v.Address.Country != "DE" && v.Address.Country != "JP" {
@@ -570,24 +571,24 @@ func (v *Person) Validate() error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	veloLength0 := velo.RuneLength(v.Name)
+	veloLength0 := utf8.RuneCountInString(v.Name)
 	if len(v.Name) == 0 {
 		return velo.Issue{Path: "/name", Rule: "required"}
 	}
 	if veloLength0 < 1 {
 		return velo.Issue{Path: "/name", Rule: "min"}
 	}
-	if veloLength0 < 0 || veloLength0 > 64 {
+	if veloLength0 > 64 {
 		return velo.Issue{Path: "/name", Rule: "max"}
 	}
-	veloLength1 := velo.RuneLength(v.Address.City)
+	veloLength1 := utf8.RuneCountInString(v.Address.City)
 	if len(v.Address.City) == 0 {
 		return velo.Issue{Path: "/address" + "/city", Rule: "required"}
 	}
 	if veloLength1 < 1 {
 		return velo.Issue{Path: "/address" + "/city", Rule: "min"}
 	}
-	if veloLength1 < 0 || veloLength1 > 64 {
+	if veloLength1 > 64 {
 		return velo.Issue{Path: "/address" + "/city", Rule: "max"}
 	}
 	if v.Address.Country != "GB" && v.Address.Country != "US" && v.Address.Country != "IN" && v.Address.Country != "DE" && v.Address.Country != "JP" {
@@ -602,24 +603,24 @@ func (v *Person) ValidateAll() []velo.Issue {
 		return []velo.Issue{{Rule: "required"}}
 	}
 	var dst []velo.Issue
-	veloLength0 := velo.RuneLength(v.Name)
+	veloLength0 := utf8.RuneCountInString(v.Name)
 	if len(v.Name) == 0 {
 		dst = append(dst, velo.Issue{Path: "/name", Rule: "required"})
 	}
 	if veloLength0 < 1 {
 		dst = append(dst, velo.Issue{Path: "/name", Rule: "min"})
 	}
-	if veloLength0 < 0 || veloLength0 > 64 {
+	if veloLength0 > 64 {
 		dst = append(dst, velo.Issue{Path: "/name", Rule: "max"})
 	}
-	veloLength1 := velo.RuneLength(v.Address.City)
+	veloLength1 := utf8.RuneCountInString(v.Address.City)
 	if len(v.Address.City) == 0 {
 		dst = append(dst, velo.Issue{Path: "/address" + "/city", Rule: "required"})
 	}
 	if veloLength1 < 1 {
 		dst = append(dst, velo.Issue{Path: "/address" + "/city", Rule: "min"})
 	}
-	if veloLength1 < 0 || veloLength1 > 64 {
+	if veloLength1 > 64 {
 		dst = append(dst, velo.Issue{Path: "/address" + "/city", Rule: "max"})
 	}
 	if v.Address.Country != "GB" && v.Address.Country != "US" && v.Address.Country != "IN" && v.Address.Country != "DE" && v.Address.Country != "JP" {
@@ -710,14 +711,14 @@ func (v *Signup) IsValid() bool {
 	if v == nil {
 		return false
 	}
-	veloLength0 := velo.RuneLength(v.Name)
+	veloLength0 := utf8.RuneCountInString(v.Name)
 	if len(v.Name) == 0 {
 		return false
 	}
 	if veloLength0 < 3 {
 		return false
 	}
-	if veloLength0 < 0 || veloLength0 > 32 {
+	if veloLength0 > 32 {
 		return false
 	}
 	if !velo.ASCIIAlnum(v.Name) {
@@ -732,11 +733,11 @@ func (v *Signup) IsValid() bool {
 	if !velo.Email(v.Email) {
 		return false
 	}
-	veloLength1 := velo.RuneLength(v.Password)
+	veloLength1 := utf8.RuneCountInString(v.Password)
 	if veloLength1 < 12 {
 		return false
 	}
-	if veloLength1 < 0 || veloLength1 > 128 {
+	if veloLength1 > 128 {
 		return false
 	}
 	if v.Confirmation != v.Password {
@@ -767,14 +768,14 @@ func (v *Signup) Validate() error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
-	veloLength0 := velo.RuneLength(v.Name)
+	veloLength0 := utf8.RuneCountInString(v.Name)
 	if len(v.Name) == 0 {
 		return velo.Issue{Path: "/name", Rule: "required"}
 	}
 	if veloLength0 < 3 {
 		return velo.Issue{Path: "/name", Rule: "min"}
 	}
-	if veloLength0 < 0 || veloLength0 > 32 {
+	if veloLength0 > 32 {
 		return velo.Issue{Path: "/name", Rule: "max"}
 	}
 	if !velo.ASCIIAlnum(v.Name) {
@@ -792,11 +793,11 @@ func (v *Signup) Validate() error {
 	if !velo.Email(v.Email) {
 		return velo.Issue{Path: "/email", Rule: "email"}
 	}
-	veloLength1 := velo.RuneLength(v.Password)
+	veloLength1 := utf8.RuneCountInString(v.Password)
 	if veloLength1 < 12 {
 		return velo.Issue{Path: "/password", Rule: "min"}
 	}
-	if veloLength1 < 0 || veloLength1 > 128 {
+	if veloLength1 > 128 {
 		return velo.Issue{Path: "/password", Rule: "max"}
 	}
 	if v.Confirmation != v.Password {
@@ -828,14 +829,14 @@ func (v *Signup) ValidateAll() []velo.Issue {
 		return []velo.Issue{{Rule: "required"}}
 	}
 	var dst []velo.Issue
-	veloLength0 := velo.RuneLength(v.Name)
+	veloLength0 := utf8.RuneCountInString(v.Name)
 	if len(v.Name) == 0 {
 		dst = append(dst, velo.Issue{Path: "/name", Rule: "required"})
 	}
 	if veloLength0 < 3 {
 		dst = append(dst, velo.Issue{Path: "/name", Rule: "min"})
 	}
-	if veloLength0 < 0 || veloLength0 > 32 {
+	if veloLength0 > 32 {
 		dst = append(dst, velo.Issue{Path: "/name", Rule: "max"})
 	}
 	if !velo.ASCIIAlnum(v.Name) {
@@ -853,11 +854,11 @@ func (v *Signup) ValidateAll() []velo.Issue {
 	if !velo.Email(v.Email) {
 		dst = append(dst, velo.Issue{Path: "/email", Rule: "email"})
 	}
-	veloLength1 := velo.RuneLength(v.Password)
+	veloLength1 := utf8.RuneCountInString(v.Password)
 	if veloLength1 < 12 {
 		dst = append(dst, velo.Issue{Path: "/password", Rule: "min"})
 	}
-	if veloLength1 < 0 || veloLength1 > 128 {
+	if veloLength1 > 128 {
 		dst = append(dst, velo.Issue{Path: "/password", Rule: "max"})
 	}
 	if v.Confirmation != v.Password {

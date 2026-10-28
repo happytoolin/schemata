@@ -7,7 +7,8 @@ are test-only prototypes, not public APIs.
 
 The fixtures cover eight integer fields, four string fields, and two nested
 value structs. All use `min` and `max`. The numeric bounds are 1–1000. String
-bounds are 3–32 Unicode code points. Native string rules reject invalid UTF-8.
+bounds are 3–32 Unicode code points. As in go-playground, each byte of
+invalid UTF-8 counts as one code point.
 The reflection compiler rejects unsupported fields and assertions.
 
 Native comparisons require the same acceptance, issue order, issue limits, and

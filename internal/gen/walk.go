@@ -230,7 +230,8 @@ func splitDive(rules []rule, k string) (before, after []rule, dived bool, err er
 }
 
 // emitLength declares the rune length of a string when a length rule needs
-// it, and returns the name of the variable.
+// it, and returns the name of the variable. As in go-playground, each byte of
+// invalid UTF-8 counts as one rune.
 func (g *generator) emitLength(v checkedValue, rules []rule) string {
 	if v.kind != "string" {
 		return ""
@@ -240,9 +241,9 @@ func (g *generator) emitLength(v checkedValue, rules []rule) string {
 			length := fmt.Sprintf("veloLength%d", g.serial)
 			g.serial++
 			if v.pointer != "" {
-				g.line("var %s int; if %s != nil { %s = velo.RuneLength(%s) }", length, v.pointer, length, v.expr)
+				g.line("var %s int; if %s != nil { %s = utf8.RuneCountInString(%s) }", length, v.pointer, length, v.expr)
 			} else {
-				g.line("%s := velo.RuneLength(%s)", length, v.expr)
+				g.line("%s := utf8.RuneCountInString(%s)", length, v.expr)
 			}
 			return length
 		}
@@ -281,6 +282,7 @@ type ruleEmitter struct {
 // the value.
 func (g *generator) emitRules(v checkedValue, checks *ruleContext, all, rules []rule, path pointerPath) (ruleState, error) {
 	e := ruleEmitter{g: g, v: v, checks: checks, path: path}
+	e.nilPointer(all)
 	for i, r := range rules {
 		var err error
 		switch {
@@ -303,6 +305,23 @@ func (g *generator) emitRules(v checkedValue, checks *ruleContext, all, rules []
 	return e.state, nil
 }
 
+// nilPointer emits the check of a nil pointer. go-playground fails the first
+// rule of a nil pointer and checks no other rule or nested value, unless the
+// first rule checks nil itself.
+func (e *ruleEmitter) nilPointer(all []rule) {
+	pointer := e.v.pointer
+	if e.v.kind == kindPointer {
+		pointer = e.v.expr
+	}
+	if pointer == "" || len(all) == 0 || e.checks.checksNil(e.g, all[0]) {
+		return
+	}
+	e.g.fail(pointer+" == nil", e.path, all[0].issueRule())
+	e.g.line("if %s != nil {", pointer)
+	e.state.guards++
+	e.state.pointerGuarded = true
+}
+
 // flushIntegerChecks emits the joined integer checks.
 func (e *ruleEmitter) flushIntegerChecks() {
 	if len(e.integerChecks) > 0 {
@@ -322,11 +341,6 @@ func (e *ruleEmitter) structOnly(r rule, i, count int) error {
 	}
 	if _, ok := e.g.models[name]; !ok || r.value != "" || i != count-1 {
 		return fmt.Errorf("%s must be the last rule of a struct or struct pointer and takes no argument", r.name)
-	}
-	// go-playground checks only the first rule of a nil pointer. An
-	// earlier rule already checks it or skips it.
-	if e.v.kind == kindPointer && i == 0 {
-		e.g.fail(e.v.expr+" == nil", e.path, r.issueRule())
 	}
 	structRules, err := e.g.structRules(name)
 	if err != nil || !structRules || r.name == "nostructlevel" {
@@ -379,9 +393,9 @@ func (e *ruleEmitter) rule(r rule) error {
 	// The rules of an integer compare it only with integers. A
 	// conditional rule can compare another field.
 	failure := negateComparisons(condition, integerKind(e.v.kind) && !conditionalRule(r.name))
-	// A function checks a nil pointer itself. After an omission guard,
-	// the pointer is not nil.
-	if e.v.pointer != "" && !e.state.pointerGuarded && r.name != "required" && r.name != "isdefault" && r.name != "func" && !conditionalRule(r.name) {
+	// A later value rule skips a nil pointer, which go-playground cannot
+	// check. After an omission guard, the pointer is not nil.
+	if e.v.pointer != "" && !e.state.pointerGuarded && !e.checks.checksNil(e.g, r) {
 		failure = e.v.pointer + " != nil && " + failure
 	}
 	if e.g.mode == modeIsValid && integerKind(e.v.kind) {
