@@ -621,9 +621,8 @@ func next(s string, pos int, back bool) (r rune, size int) {
 	return utf8.DecodeRuneInString(s[pos:])
 }
 
-// run tries a match that starts at pos.
-//
-//nolint:funlen,gocognit,gocyclo,maintidx,revive // Two splits of this dispatch loop made matching 3% to 17% slower in paired benchmarks.
+// run tries a match that starts at pos. Each instruction and each backtrack
+// entry is one step.
 func (p *program) run(m *machine, s string, pos int) (matched, limited bool) {
 	pc := 0
 	for {
@@ -631,200 +630,246 @@ func (p *program) run(m *machine, s string, pos int) (matched, limited bool) {
 		if m.steps > m.check && m.over() {
 			return false, true
 		}
-		in := &p.insts[pc]
-		ok := true
-		switch in.op {
-		case opMatch:
+		if p.insts[pc].op == opMatch {
 			return true, false
-		case opChar:
-			c, size := next(s, pos, in.back)
-			if size == 0 || !p.sets[in.a].has(c) {
-				ok = false
-				break
-			}
-			if in.back {
-				pos -= size
-			} else {
-				pos += size
-			}
-			pc++
-		case opLoop:
-			set, count, end := &p.sets[in.a], 0, pos
-			want := in.max
-			if !in.greedy {
-				want = in.min
-			}
-			for want < 0 || count < want {
-				c, size := next(s, end, in.back)
-				if size == 0 || !set.has(c) {
-					break
-				}
-				if in.back {
-					end -= size
-				} else {
-					end += size
-				}
-				count++
-			}
-			m.steps += count
-			if count < in.min {
-				ok = false
-				break
-			}
-			switch {
-			case in.greedy && count > in.min:
-				m.stack = append(m.stack, choice{kind: choiceGreedy, pc: pc, pos: end, trail: len(m.trail), n: count - in.min})
-			case !in.greedy && in.max != in.min:
-				more := -1
-				if in.max >= 0 {
-					more = in.max - in.min
-				}
-				m.stack = append(m.stack, choice{kind: choiceLazy, pc: pc, pos: end, trail: len(m.trail), n: more})
-			}
-			pos = end
-			pc++
-		case opAssert:
-			ok = assertAt(s, pos, byte(in.a), in.flags)
-			pc++
-		case opBackref:
-			end, cost, found := p.backref(m, s, pos, in)
-			m.steps += cost
-			if !found {
-				ok = false
-				break
-			}
-			pos = end
-			pc++
-		case opSplit:
-			m.stack = append(m.stack, choice{kind: choiceBranch, pc: in.a, pos: pos, trail: len(m.trail)})
-			pc++
-		case opJump:
-			pc = in.a
-		case opOpen:
-			m.set(2*p.groups+in.a-1, pos)
-			pc++
-		case opClose:
-			start := m.mem[2*p.groups+in.a-1]
-			m.set(2*in.a-2, min(start, pos))
-			m.set(2*in.a-1, max(start, pos))
-			pc++
-		case opLook:
-			m.looks = append(m.looks, len(m.stack))
-			m.stack = append(m.stack, choice{kind: choiceMarker, negate: in.negate, pc: in.a, pos: pos, trail: len(m.trail)})
-			pc++
-		case opLookEnd:
-			// The lookaround matched. Its backtrack entries go, so a later
-			// failure does not try another way to match it.
-			i := m.looks[len(m.looks)-1]
-			m.looks = m.looks[:len(m.looks)-1]
-			marker := m.stack[i]
-			m.steps += len(m.stack) - i
-			m.stack = m.stack[:i]
-			if marker.negate {
-				m.undo(marker.trail)
-				ok = false
-				break
-			}
-			pos = marker.pos
-			pc++
-		case opRepeatInit:
-			m.set(in.a, 0)
-			pc++
-		case opRepeat:
-			count := m.mem[in.a]
-			switch {
-			case in.max >= 0 && count >= in.max:
-				pc = in.b
-			case count < in.min:
-				pc++
-			case in.greedy:
-				m.stack = append(m.stack, choice{kind: choiceBranch, pc: in.b, pos: pos, trail: len(m.trail)})
-				pc++
-			default:
-				m.stack = append(m.stack, choice{kind: choiceBranch, pc: pc + 1, pos: pos, trail: len(m.trail)})
-				pc = in.b
-			}
-		case opIteration:
-			// Each iteration starts with the groups inside it undefined. Before
-			// the first iteration, only an enclosing loop can have set them,
-			// and its own iteration has cleared them.
-			m.set(in.a+1, pos)
-			if m.mem[in.a] > 0 {
-				for g := in.min + 1; g <= in.max; g++ {
-					if m.mem[2*g-2] >= 0 {
-						m.set(2*g-2, -1)
-						m.set(2*g-1, -1)
-					}
-				}
-				m.steps += in.max - in.min
-			}
-			pc++
-		case opRepeatEnd:
-			// After the required iterations, an iteration that matches the
-			// empty string fails.
-			count := m.mem[in.a]
-			if count >= in.min && pos == m.mem[in.a+1] {
-				ok = false
-				break
-			}
-			m.set(in.a, count+1)
-			pc = in.b
 		}
-		if ok {
+		var ok bool
+		if pc, pos, ok = p.step(m, s, pc, pos); ok {
 			continue
 		}
-		for resumed := false; !resumed; {
-			if len(m.stack) == 0 {
-				return false, false
+		if pc, pos, ok, limited = p.backtrack(m, s); !ok {
+			return false, limited
+		}
+	}
+}
+
+// step runs the instruction at pc, and returns the next pc and pos. It
+// returns false when the instruction fails.
+func (p *program) step(m *machine, s string, pc, pos int) (nextPC, nextPos int, ok bool) {
+	in := &p.insts[pc]
+	switch in.op {
+	case opChar:
+		end, ok := p.char(s, pos, in)
+		return pc + 1, end, ok
+	case opLoop:
+		end, ok := p.loop(m, s, pc, pos)
+		return pc + 1, end, ok
+	case opAssert:
+		return pc + 1, pos, assertAt(s, pos, byte(in.a), in.flags)
+	case opBackref:
+		end, cost, found := p.backref(m, s, pos, in)
+		m.steps += cost
+		return pc + 1, end, found
+	case opSplit:
+		m.stack = append(m.stack, choice{kind: choiceBranch, pc: in.a, pos: pos, trail: len(m.trail)})
+		return pc + 1, pos, true
+	case opJump:
+		return in.a, pos, true
+	case opOpen:
+		m.set(2*p.groups+in.a-1, pos)
+		return pc + 1, pos, true
+	case opClose:
+		start := m.mem[2*p.groups+in.a-1]
+		m.set(2*in.a-2, min(start, pos))
+		m.set(2*in.a-1, max(start, pos))
+		return pc + 1, pos, true
+	case opLook:
+		m.looks = append(m.looks, len(m.stack))
+		m.stack = append(m.stack, choice{kind: choiceMarker, negate: in.negate, pc: in.a, pos: pos, trail: len(m.trail)})
+		return pc + 1, pos, true
+	case opLookEnd:
+		end, ok := m.lookEnd()
+		return pc + 1, end, ok
+	case opRepeatInit:
+		m.set(in.a, 0)
+		return pc + 1, pos, true
+	case opRepeat:
+		return m.repeat(in, pc, pos), pos, true
+	case opIteration:
+		m.iteration(in, pos)
+		return pc + 1, pos, true
+	case opRepeatEnd:
+		// After the required iterations, an iteration that matches the
+		// empty string fails.
+		count := m.mem[in.a]
+		if count >= in.min && pos == m.mem[in.a+1] {
+			return pc, pos, false
+		}
+		m.set(in.a, count+1)
+		return in.b, pos, true
+	}
+	panic("ecmaregex: unknown instruction")
+}
+
+// char matches one code point of the set of in at pos.
+func (p *program) char(s string, pos int, in *inst) (int, bool) {
+	c, size := next(s, pos, in.back)
+	if size == 0 || !p.sets[in.a].has(c) {
+		return pos, false
+	}
+	if in.back {
+		return pos - size, true
+	}
+	return pos + size, true
+}
+
+// loop matches the code points of a set at pos: as many as a greedy loop can
+// take, or the minimum of a lazy loop. A backtrack entry keeps the other
+// counts.
+func (p *program) loop(m *machine, s string, pc, pos int) (int, bool) {
+	in := &p.insts[pc]
+	set, count, end := &p.sets[in.a], 0, pos
+	want := in.max
+	if !in.greedy {
+		want = in.min
+	}
+	for want < 0 || count < want {
+		c, size := next(s, end, in.back)
+		if size == 0 || !set.has(c) {
+			break
+		}
+		if in.back {
+			end -= size
+		} else {
+			end += size
+		}
+		count++
+	}
+	m.steps += count
+	if count < in.min {
+		return pos, false
+	}
+	switch {
+	case in.greedy && count > in.min:
+		m.stack = append(m.stack, choice{kind: choiceGreedy, pc: pc, pos: end, trail: len(m.trail), n: count - in.min})
+	case !in.greedy && in.max != in.min:
+		more := -1
+		if in.max >= 0 {
+			more = in.max - in.min
+		}
+		m.stack = append(m.stack, choice{kind: choiceLazy, pc: pc, pos: end, trail: len(m.trail), n: more})
+	}
+	return end, true
+}
+
+// lookEnd ends a lookaround that matched. Its backtrack entries go, so a
+// later failure does not try another way to match it. A negative lookaround
+// fails.
+func (m *machine) lookEnd() (int, bool) {
+	i := m.looks[len(m.looks)-1]
+	m.looks = m.looks[:len(m.looks)-1]
+	marker := m.stack[i]
+	m.steps += len(m.stack) - i
+	m.stack = m.stack[:i]
+	if marker.negate {
+		m.undo(marker.trail)
+		return marker.pos, false
+	}
+	return marker.pos, true
+}
+
+// repeat starts the next iteration of a counted group, or leaves the group.
+// It returns the next pc.
+func (m *machine) repeat(in *inst, pc, pos int) int {
+	count := m.mem[in.a]
+	switch {
+	case in.max >= 0 && count >= in.max:
+		return in.b
+	case count < in.min:
+		return pc + 1
+	case in.greedy:
+		m.stack = append(m.stack, choice{kind: choiceBranch, pc: in.b, pos: pos, trail: len(m.trail)})
+		return pc + 1
+	}
+	m.stack = append(m.stack, choice{kind: choiceBranch, pc: pc + 1, pos: pos, trail: len(m.trail)})
+	return in.b
+}
+
+// iteration starts an iteration of a counted group. Each iteration starts
+// with the groups inside it undefined. Before the first iteration, only an
+// enclosing loop can have set them, and its own iteration has cleared them.
+func (m *machine) iteration(in *inst, pos int) {
+	m.set(in.a+1, pos)
+	if m.mem[in.a] <= 0 {
+		return
+	}
+	for g := in.min + 1; g <= in.max; g++ {
+		if m.mem[2*g-2] >= 0 {
+			m.set(2*g-2, -1)
+			m.set(2*g-1, -1)
+		}
+	}
+	m.steps += in.max - in.min
+}
+
+// backtrack takes backtrack entries until one resumes the match, and returns
+// its pc and pos. It returns false when no entry is left or when the match
+// is past a limit.
+func (p *program) backtrack(m *machine, s string) (pc, pos int, resumed, limited bool) {
+	for len(m.stack) > 0 {
+		m.steps++
+		if m.steps > m.check && m.over() {
+			return 0, 0, false, true
+		}
+		f := m.stack[len(m.stack)-1]
+		m.stack = m.stack[:len(m.stack)-1]
+		m.undo(f.trail)
+		switch f.kind {
+		case choiceBranch:
+			return f.pc, f.pos, true, false
+		case choiceMarker:
+			// The lookaround did not match.
+			m.looks = m.looks[:len(m.looks)-1]
+			if f.negate {
+				return f.pc, f.pos, true, false
 			}
-			m.steps++
-			if m.steps > m.check && m.over() {
-				return false, true
-			}
-			f := m.stack[len(m.stack)-1]
-			m.stack = m.stack[:len(m.stack)-1]
-			m.undo(f.trail)
-			switch f.kind {
-			case choiceBranch:
-				pc, pos, resumed = f.pc, f.pos, true
-			case choiceMarker:
-				// The lookaround did not match.
-				m.looks = m.looks[:len(m.looks)-1]
-				if f.negate {
-					pc, pos, resumed = f.pc, f.pos, true
-				}
-			case choiceGreedy:
-				loop := &p.insts[f.pc]
-				_, size := next(s, f.pos, !loop.back)
-				end := f.pos - size
-				if loop.back {
-					end = f.pos + size
-				}
-				if f.n > 1 {
-					m.stack = append(m.stack, choice{kind: choiceGreedy, pc: f.pc, pos: end, trail: len(m.trail), n: f.n - 1})
-				}
-				pc, pos, resumed = f.pc+1, end, true
-			case choiceLazy:
-				loop := &p.insts[f.pc]
-				c, size := next(s, f.pos, loop.back)
-				if size == 0 || !p.sets[loop.a].has(c) {
-					break
-				}
-				end := f.pos + size
-				if loop.back {
-					end = f.pos - size
-				}
-				if f.n != 1 {
-					more := f.n
-					if more > 0 {
-						more--
-					}
-					m.stack = append(m.stack, choice{kind: choiceLazy, pc: f.pc, pos: end, trail: len(m.trail), n: more})
-				}
-				pc, pos, resumed = f.pc+1, end, true
+		case choiceGreedy:
+			return f.pc + 1, p.giveBack(m, s, f), true, false
+		case choiceLazy:
+			if end, ok := p.takeMore(m, s, f); ok {
+				return f.pc + 1, end, true, false
 			}
 		}
 	}
+	return 0, 0, false, false
+}
+
+// giveBack resumes a greedy loop with one code point less, and keeps an entry
+// while the loop can give back more.
+func (p *program) giveBack(m *machine, s string, f choice) int {
+	loop := &p.insts[f.pc]
+	_, size := next(s, f.pos, !loop.back)
+	end := f.pos - size
+	if loop.back {
+		end = f.pos + size
+	}
+	if f.n > 1 {
+		m.stack = append(m.stack, choice{kind: choiceGreedy, pc: f.pc, pos: end, trail: len(m.trail), n: f.n - 1})
+	}
+	return end
+}
+
+// takeMore resumes a lazy loop with one code point more, and keeps an entry
+// while the loop can take more. It returns false when the next code point is
+// not in the set.
+func (p *program) takeMore(m *machine, s string, f choice) (int, bool) {
+	loop := &p.insts[f.pc]
+	c, size := next(s, f.pos, loop.back)
+	if size == 0 || !p.sets[loop.a].has(c) {
+		return 0, false
+	}
+	end := f.pos + size
+	if loop.back {
+		end = f.pos - size
+	}
+	if f.n != 1 {
+		more := f.n
+		if more > 0 {
+			more--
+		}
+		m.stack = append(m.stack, choice{kind: choiceLazy, pc: f.pc, pos: end, trail: len(m.trail), n: more})
+	}
+	return end, true
 }
 
 // backref matches the text of the defined group of a backreference at pos. A
