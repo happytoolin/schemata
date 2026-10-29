@@ -325,6 +325,12 @@ func (s *charSet) has(c rune) bool {
 	if c < 0x80 {
 		return s.ascii[c>>6]&(1<<(c&63)) != 0
 	}
+	return s.hasMore(c)
+}
+
+// hasMore reports whether s.more holds c. It is apart from has, so that has
+// stays small enough to inline.
+func (s *charSet) hasMore(c rune) bool {
 	_, found := slices.BinarySearchFunc(s.more, c, func(r runeRange, c rune) int {
 		switch {
 		case r.hi < c:
