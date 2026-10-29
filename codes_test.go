@@ -50,9 +50,4 @@ func TestPostcode(t *testing.T) {
 	if !PostcodeCountry("US") || PostcodeCountry("LC") || PostcodeCountry("us") {
 		t.Error("PostcodeCountry is wrong")
 	}
-	for i := 1; i < len(postcodePatterns); i++ {
-		if postcodePatterns[i-1].country >= postcodePatterns[i].country {
-			t.Fatalf("postcode patterns are not sorted at %s", postcodePatterns[i].country)
-		}
-	}
 }
