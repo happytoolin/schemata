@@ -382,7 +382,7 @@ func FuzzFormatChecks(f *testing.F) {
 		if want := err == nil && addr.Is6() && addr.Zone() == ""; is["ipv6"] != want {
 			t.Fatalf("ipv6 %q: %v; netip %v", s, is["ipv6"], want)
 		}
-		if is["ipv4"] && !ipv4Text(s, true) {
+		if is["ipv4"] && !smtpIPv4(s) {
 			t.Fatalf("ipv4 %q fails the SMTP form", s)
 		}
 		if want := jsontext.Pointer(s).IsValid(); is["json-pointer"] != want {

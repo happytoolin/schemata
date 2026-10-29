@@ -349,7 +349,7 @@ func ipLiteral(s string) bool {
 		return ok && version != "" && strings.Trim(version, "0123456789abcdefABCDEF") == "" &&
 			rest != "" && !strings.Contains(rest, "%") && uriChars(rest, ":", nil)
 	}
-	return ipv6Text(s, false)
+	return formatIPv6(s)
 }
 
 // uriChars reports whether s has only unreserved characters, sub-delimiters,
