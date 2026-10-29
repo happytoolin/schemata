@@ -15,29 +15,26 @@
 <text x="64" y="148" class="t1" font-size="44" font-weight="700" text-anchor="start">1.9× faster on the median rule</text>
 <text x="64" y="192" class="t2" font-size="22" font-weight="400" text-anchor="start">171 rules that give the results of go-playground/validator</text>
 <text x="64" y="222" class="t2" font-size="22" font-weight="400" text-anchor="start">for the inputs of its own test suite.</text>
-<line x1="320" y1="292" x2="320" y2="558.0" class="base" stroke-width="1"/>
-<text x="64" y="318.0" class="t1" font-size="19" font-weight="400" text-anchor="start">Velo slower</text>
+<line x1="320" y1="292" x2="320" y2="556" class="base" stroke-width="1"/>
+<text x="64" y="321.0" class="t1" font-size="19" font-weight="400" text-anchor="start">Velo slower</text>
 <g><title>Velo slower: 0 rules. </title></g>
-<text x="330.0" y="317.5" font-size="18"><tspan class="t2" font-weight="400">0 rules</tspan></text>
-<text x="64" y="356.0" class="t1" font-size="19" font-weight="400" text-anchor="start">1× to 2× faster</text>
-<g><title>1× to 2× faster: 88 rules. alpha, alphanum, alphanumspace, alphanumunicode, alphaspace, alphaunicode, ascii, base32, base64, base64rawurl, base64url, bcp47_language_tag, ...</title><path class="accent" d="M320,337.0 h702.0 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-702.0 z"/></g>
-<text x="1036.0" y="355.5" font-size="18"><tspan class="t2" font-weight="400">88 rules</tspan></text>
-<text x="64" y="394.0" class="t1" font-size="19" font-weight="400" text-anchor="start">2× to 5× faster</text>
-<g><title>2× to 5× faster: 11 rules. -, containsany, excludesall, ip, ipv4, json, latitude, longitude, number, unique, uppercase</title><path class="accent" d="M320,375.0 h84.2 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-84.2 z"/></g>
-<text x="418.2" y="393.5" font-size="18"><tspan class="t2" font-weight="400">11 rules</tspan></text>
-<text x="64" y="432.0" class="t1" font-size="19" font-weight="400" text-anchor="start">5× to 10× faster</text>
-<g><title>5× to 10× faster: 40 rules. boolean, contains, containsrune, endsnotwith, endswith, eq_ignore_case, excludes, excludesrune, fieldcontains, fieldexcludes, gtefield, gtfield, ...</title><path class="accent" d="M320,413.0 h316.9 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-316.9 z"/></g>
-<text x="650.9" y="431.5" font-size="18"><tspan class="t2" font-weight="400">40 rules</tspan></text>
-<text x="64" y="470.0" class="t1" font-size="19" font-weight="400" text-anchor="start">10× to 20× faster</text>
-<g><title>10× to 20× faster: 19 rules. country_code, eq, eqcsfield, eqfield, eu_country_code, gte, lte, md5, mongodb, nefield, noneof, ripemd128, ...</title><path class="accent" d="M320,451.0 h148.4 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-148.4 z"/></g>
-<text x="482.4" y="469.5" font-size="18"><tspan class="t2" font-weight="400">19 rules</tspan></text>
-<text x="64" y="508.0" class="t1" font-size="19" font-weight="400" text-anchor="start">20× to 50× faster</text>
-<g><title>20× to 50× faster: 12 rules. excluded_if, excluded_unless, excluded_with, excluded_without, excluded_without_all, required_if, required_unless, required_with, required_with_all, required_without, required_without_all, skip_unless</title><path class="accent" d="M320,489.0 h92.3 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-92.3 z"/></g>
-<text x="426.3" y="507.5" font-size="18"><tspan class="t2" font-weight="400">12 rules</tspan></text>
-<text x="64" y="546.0" class="t1" font-size="19" font-weight="400" text-anchor="start">50× or more faster</text>
-<g><title>50× or more faster: 1 rules. excluded_with_all</title><path class="accent" d="M320,527.0 h4.0 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-4.0 z"/></g>
-<text x="338.0" y="545.5" font-size="18"><tspan class="t2" font-weight="400">1 rule</tspan></text>
+<text x="330.0" y="320.5" font-size="18"><tspan class="t2" font-weight="400">0 rules</tspan></text>
+<text x="64" y="365.0" class="t1" font-size="19" font-weight="400" text-anchor="start">1× to 2× faster</text>
+<g><title>1× to 2× faster: 87 rules. alpha, alphanum, alphanumspace, alphanumunicode, alphaspace, alphaunicode, ascii, base32, base64, base64rawurl, base64url, bcp47_language_tag, ...</title><path class="accent" d="M320,346.0 h702.0 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-702.0 z"/></g>
+<text x="1036.0" y="364.5" font-size="18"><tspan class="t2" font-weight="400">87 rules</tspan></text>
+<text x="64" y="409.0" class="t1" font-size="19" font-weight="400" text-anchor="start">2× to 5× faster</text>
+<g><title>2× to 5× faster: 19 rules. -, containsany, excludesall, ip, ipv4, iso3166_1_alpha2, iso3166_1_alpha2_eu, iso3166_1_alpha3, iso3166_1_alpha3_eu, iso3166_1_alpha_numeric, iso3166_2, iso4217, ...</title><path class="accent" d="M320,390.0 h150.2 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-150.2 z"/></g>
+<text x="484.2" y="408.5" font-size="18"><tspan class="t2" font-weight="400">19 rules</tspan></text>
+<text x="64" y="453.0" class="t1" font-size="19" font-weight="400" text-anchor="start">5× to 10× faster</text>
+<g><title>5× to 10× faster: 40 rules. boolean, contains, containsrune, country_code, endsnotwith, endswith, eq_ignore_case, eqcsfield, eqfield, eu_country_code, excludes, excludesrune, ...</title><path class="accent" d="M320,434.0 h320.6 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-320.6 z"/></g>
+<text x="654.6" y="452.5" font-size="18"><tspan class="t2" font-weight="400">40 rules</tspan></text>
+<text x="64" y="497.0" class="t1" font-size="19" font-weight="400" text-anchor="start">10× to 20× faster</text>
+<g><title>10× to 20× faster: 12 rules. eq, md4, md5, mongodb, ripemd128, ripemd160, sha256, sha384, sha512, tiger128, tiger160, tiger192</title><path class="accent" d="M320,478.0 h93.4 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-93.4 z"/></g>
+<text x="427.4" y="496.5" font-size="18"><tspan class="t2" font-weight="400">12 rules</tspan></text>
+<text x="64" y="541.0" class="t1" font-size="19" font-weight="400" text-anchor="start">20× to 50× faster</text>
+<g><title>20× to 50× faster: 13 rules. excluded_if, excluded_unless, excluded_with, excluded_with_all, excluded_without, excluded_without_all, required_if, required_unless, required_with, required_with_all, required_without, required_without_all, ...</title><path class="accent" d="M320,522.0 h101.5 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-101.5 z"/></g>
+<text x="435.5" y="540.5" font-size="18"><tspan class="t2" font-weight="400">13 rules</tspan></text>
 <text x="64" y="606" class="t3" font-size="16" font-weight="400" text-anchor="start">Each rule checks values that are already decoded. go-playground/validator v10.30.5.</text>
-<text x="64" y="634" class="t3" font-size="16" font-weight="400" text-anchor="start">Apple M4 · Go 1.27.1 · one CPU core · 28 October 2026</text>
+<text x="64" y="634" class="t3" font-size="16" font-weight="400" text-anchor="start">Apple M4 · Go 1.27.1 · one CPU core · 29 October 2026</text>
 <text x="1136" y="634" class="t2" font-size="16" font-weight="600" text-anchor="end">github.com/happytoolin/velo</text>
 </svg>
