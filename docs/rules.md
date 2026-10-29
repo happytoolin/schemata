@@ -108,7 +108,7 @@ String matching rules are case-sensitive, except `eq_ignore_case` and `ne_ignore
 
 String matching arguments must be nonempty tag text. As in go-playground, write a comma as `0x2C` and a pipe as `0x7C` in an argument. Velo decodes these escapes in every argument and in each `oneof`, `noneof`, `oneofci`, and `noneofci` alternative.
 
-See the [rule examples](../examples/rules) for models that use these tags. Similar names do not imply full compatibility with go-playground/validator. For example, Velo's `required` rejects empty slices, and `ValidateAll` reports every failed rule on a field. See the [fixed contract differences](benchmarks/upstream-matrix.md#fixed-contract-differences).
+See the [rule examples](../examples/rules) for models that use these tags. Similar names do not imply full compatibility with go-playground/validator. For example, Velo does not check the fields of a struct inside an `any` value, and `ValidateAll` reports every failed rule on a field. See the [fixed contract differences](benchmarks/upstream-matrix.md#fixed-contract-differences).
 
 ## Method rules
 
