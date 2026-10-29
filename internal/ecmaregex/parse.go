@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"math"
 	"regexp"
+	"sort"
 	"strings"
 	"unicode"
 	"unicode/utf16"
@@ -49,7 +50,7 @@ func Valid(s string) bool {
 	return p.parse() == nil
 }
 
-// syntaxError is a syntax error. A constant message needs no allocation.
+// syntaxError is a syntax error with a constant message.
 type syntaxError string
 
 func (e syntaxError) Error() string { return string(e) }
@@ -89,39 +90,14 @@ type parser struct {
 	b   *builder
 	ref bool // The last escape was a backreference.
 
-	groups  int                // Capturing groups.
-	backref int                // The largest decimal escape, such as 2 for \2.
-	frames  inlineStack[frame] // Open groups. The first frame is the pattern.
-	names   inlineStack[span]  // Group names in source order.
-	refs    inlineStack[span]  // \k names that no earlier group declares.
-	// byName maps each decoded group name to its last index in names. It is
-	// built only for patterns with many group names.
+	groups  int     // Capturing groups.
+	backref int     // The largest decimal escape, such as 2 for \2.
+	frames  []frame // Open groups. The first frame is the pattern.
+	names   int     // The number of group names so far.
+	refs    []span  // \k names that no earlier group declares.
+	// byName maps each decoded group name to the index of its last group
+	// name, in source order.
 	byName map[string]int
-}
-
-// inlineStack holds its first entries in place, so that a typical pattern
-// needs no allocation. A slice in the struct must not point into the struct
-// itself, because that moves the parser to the heap.
-type inlineStack[T any] struct {
-	n     int
-	first [8]T
-	more  []T
-}
-
-func (s *inlineStack[T]) push(v T) {
-	if s.n < len(s.first) {
-		s.first[s.n] = v
-	} else {
-		s.more = append(s.more[:s.n-len(s.first)], v)
-	}
-	s.n++
-}
-
-func (s *inlineStack[T]) at(i int) *T {
-	if i < len(s.first) {
-		return &s.first[i]
-	}
-	return &s.more[i-len(s.first)]
 }
 
 // ECMA-262 WhiteSpace and LineTerminator code points, which \s matches, and
@@ -147,13 +123,13 @@ func (p *parser) write(s string) {
 
 // flags returns the modifier flags of the innermost group.
 func (p *parser) flags() uint8 {
-	return p.frames.at(p.frames.n - 1).flags
+	return p.frames[len(p.frames)-1].flags
 }
 
 // parse reads the whole pattern. Then it checks for a group without its ")"
 // and for a backreference to a missing group.
 func (p *parser) parse() error {
-	p.frames.push(frame{})
+	p.frames = append(p.frames, frame{})
 	for p.i < len(p.src) {
 		var err error
 		switch p.src[p.i] {
@@ -168,14 +144,14 @@ func (p *parser) parse() error {
 			return err
 		}
 	}
-	if p.frames.n > 1 {
+	if len(p.frames) > 1 {
 		return syntaxError("missing )")
 	}
 	if p.backref > p.groups {
 		return syntaxError("backreference to a missing group")
 	}
-	for i := range p.refs.n {
-		if p.lastName(*p.refs.at(i)) < 0 {
+	for _, name := range p.refs {
+		if p.lastName(name) < 0 {
 			return syntaxError("backreference to a missing group name")
 		}
 	}
@@ -186,7 +162,7 @@ func (p *parser) parse() error {
 // group.
 func (p *parser) alternative() {
 	p.i++
-	p.frames.at(p.frames.n - 1).altStart = p.names.n
+	p.frames[len(p.frames)-1].altStart = p.names
 	p.write("|")
 	if p.b != nil {
 		p.b.alternate()
@@ -241,12 +217,12 @@ func (p *parser) term() error {
 // closeGroup reads a ")" and closes the innermost group. Quantifiable is
 // false for a lookaround.
 func (p *parser) closeGroup() (quantifiable bool, err error) {
-	if p.frames.n == 1 {
+	if len(p.frames) == 1 {
 		return false, syntaxError("unmatched )")
 	}
 	p.i++
-	quantifiable = !p.frames.at(p.frames.n - 1).lookaround
-	p.frames.n--
+	quantifiable = !p.frames[len(p.frames)-1].lookaround
+	p.frames = p.frames[:len(p.frames)-1]
 	p.write(")")
 	if p.b != nil {
 		p.b.close()
@@ -347,10 +323,10 @@ func (p *parser) group() error {
 			return err
 		}
 	}
-	if p.frames.n > 1000 {
+	if len(p.frames) > 1000 {
 		p.unsupported = true // Go regexp allows 1000 levels.
 	}
-	p.frames.push(frame{lookaround: lookaround, flags: flags, nameStart: p.names.n, altStart: p.names.n})
+	p.frames = append(p.frames, frame{lookaround: lookaround, flags: flags, nameStart: p.names, altStart: p.names})
 	return nil
 }
 
@@ -530,48 +506,27 @@ func (p *parser) declare(name span) error {
 	if last := p.lastName(name); last >= 0 && p.visible(last) {
 		return syntaxError("duplicate group name")
 	}
-	p.names.push(name)
-	// A map key is a copy, so that the source string does not escape.
-	switch {
-	case p.byName != nil:
-		p.byName[strings.Clone(p.nameKey(name))] = p.names.n - 1
-	case p.names.n > 16:
-		p.byName = make(map[string]int, 2*p.names.n)
-		for i := range p.names.n {
-			p.byName[strings.Clone(p.nameKey(*p.names.at(i)))] = i
-		}
+	if p.byName == nil {
+		p.byName = map[string]int{}
 	}
+	p.byName[p.nameKey(name)] = p.names
+	p.names++
 	return nil
 }
 
 // visible reports whether the group name at index j is in the current
 // alternative of each group that was open when it was declared.
 func (p *parser) visible(j int) bool {
-	// Find the last frame that opened at or before name j.
-	low, high := 0, p.frames.n
-	for high-low > 1 {
-		mid := (low + high) / 2
-		if p.frames.at(mid).nameStart <= j {
-			low = mid
-		} else {
-			high = mid
-		}
-	}
-	return j >= p.frames.at(low).altStart
+	// Find the last frame that opened at or before name j. The first frame
+	// opened before all names.
+	i := sort.Search(len(p.frames), func(i int) bool { return p.frames[i].nameStart > j }) - 1
+	return j >= p.frames[i].altStart
 }
 
 // lastName returns the index of the last group with the same name, or -1.
 func (p *parser) lastName(name span) int {
-	if p.byName != nil {
-		if i, ok := p.byName[p.nameKey(name)]; ok {
-			return i
-		}
-		return -1
-	}
-	for i := p.names.n - 1; i >= 0; i-- {
-		if nameEqual(p.src, *p.names.at(i), name) {
-			return i
-		}
+	if i, ok := p.byName[p.nameKey(name)]; ok {
+		return i
 	}
 	return -1
 }
@@ -589,22 +544,6 @@ func (p *parser) nameKey(name span) string {
 		b.WriteRune(r)
 	}
 	return b.String()
-}
-
-func nameEqual(s string, a, b span) bool {
-	if !strings.Contains(s[a.start:a.end], `\`) && !strings.Contains(s[b.start:b.end], `\`) {
-		return s[a.start:a.end] == s[b.start:b.end]
-	}
-	i, j := a.start, b.start
-	for i < a.end && j < b.end {
-		var x, y rune
-		x, i = nameRune(s, i)
-		y, j = nameRune(s, j)
-		if x != y {
-			return false
-		}
-	}
-	return i == a.end && j == b.end
 }
 
 // quantifier reads an optional quantifier after an atom or assertion.
@@ -833,7 +772,7 @@ func (p *parser) namedBackref() error {
 		return err
 	}
 	if p.lastName(name) < 0 {
-		p.refs.push(name)
+		p.refs = append(p.refs, name)
 	}
 	p.unsupported = true // RE2 has no backreferences.
 	p.ref = true
