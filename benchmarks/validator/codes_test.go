@@ -10,7 +10,6 @@ import (
 	"path/filepath"
 	"slices"
 	"strconv"
-	"strings"
 	"testing"
 
 	"github.com/happytoolin/velo"
@@ -30,18 +29,16 @@ func literalKeys(t *testing.T, path string) (keys map[string][]string, values ma
 	keys, values = map[string][]string{}, map[string]map[string]string{}
 	for _, vs := range singleValueSpecs(file) {
 		name := vs.Names[0].Name
-		switch value := vs.Values[0].(type) {
-		case *ast.BinaryExpr, *ast.BasicLit:
-			// A constant table is a concatenation of string literals.
-			keys[name] = strings.Fields(concatenatedText(t, value))
-		case *ast.CompositeLit:
-			values[name] = map[string]string{}
-			for _, element := range value.Elts {
-				k, text := literalEntry(element)
-				keys[name] = append(keys[name], k)
-				if lit, ok := text.(*ast.BasicLit); ok {
-					values[name][k], _ = strconv.Unquote(lit.Value)
-				}
+		value, ok := vs.Values[0].(*ast.CompositeLit)
+		if !ok {
+			continue
+		}
+		values[name] = map[string]string{}
+		for _, element := range value.Elts {
+			k, text := literalEntry(element)
+			keys[name] = append(keys[name], k)
+			if lit, ok := text.(*ast.BasicLit); ok {
+				values[name][k], _ = strconv.Unquote(lit.Value)
 			}
 		}
 	}
@@ -64,24 +61,6 @@ func singleValueSpecs(file *ast.File) []*ast.ValueSpec {
 		}
 	}
 	return specs
-}
-
-// concatenatedText returns the text of the string literals in value, in
-// order.
-func concatenatedText(t *testing.T, value ast.Expr) string {
-	t.Helper()
-	var text strings.Builder
-	ast.Inspect(value, func(n ast.Node) bool {
-		if lit, ok := n.(*ast.BasicLit); ok {
-			s, err := strconv.Unquote(lit.Value)
-			if err != nil {
-				t.Fatal(err)
-			}
-			text.WriteString(s)
-		}
-		return true
-	})
-	return text.String()
 }
 
 // literalEntry returns the key of a map entry or of a {key, value} pair, and
@@ -125,9 +104,6 @@ func TestCodeTablesMatchUpstream(t *testing.T) {
 		"postcodePatterns": "postCodePatternDict",
 	} {
 		got := local[table]
-		if table == "subdivisions" {
-			got = slices.Concat(local["subdivisions4"], local["subdivisions5"], local["subdivisions6"])
-		}
 		want := slices.Clone(upstream[peer])
 		slices.Sort(want)
 		if len(want) == 0 || !slices.Equal(slices.Sorted(slices.Values(got)), want) {
