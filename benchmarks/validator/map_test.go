@@ -137,7 +137,7 @@ var cachedMapLocations = func() map[string]map[string]mapIssueLocation {
 	return result
 }()
 
-func appendMapIssues(dst []velo.Issue, c upstream.Case, failures playground.ValidationErrors) []velo.Issue {
+func mapIssues(c upstream.Case, failures playground.ValidationErrors) []velo.Issue {
 	locations := cachedMapLocations[c.ID]
 	if locations == nil {
 		locations = mapIssueLocations(c)
@@ -146,14 +146,15 @@ func appendMapIssues(dst []velo.Issue, c upstream.Case, failures playground.Vali
 	slices.SortStableFunc(ordered, func(a, b playground.FieldError) int {
 		return cmp.Compare(locations[a.StructNamespace()].order, locations[b.StructNamespace()].order)
 	})
+	var issues []velo.Issue
 	for _, failure := range ordered {
 		location, ok := locations[failure.StructNamespace()]
 		if !ok {
 			panic("unmapped peer map namespace: " + failure.StructNamespace())
 		}
-		dst = append(dst, velo.Issue{Path: location.path, Rule: failure.Tag()})
+		issues = append(issues, velo.Issue{Path: location.path, Rule: failure.Tag()})
 	}
-	return dst
+	return issues
 }
 
 func FuzzUpstreamMaps(f *testing.F) {
@@ -169,7 +170,7 @@ func FuzzUpstreamMaps(f *testing.F) {
 		}
 		for _, model := range fuzzMapModels(key, text, mask) {
 			c := upstream.Case{Struct: true, Maps: true, RequiredStruct: true, Value: model, Model: model}
-			got, peer := verifyModes(t, model), upstreamIssues(nil, c)
+			got, peer := verifyModes(t, model), upstreamIssues(c)
 			if !slices.Equal(got, peer) {
 				t.Fatalf("map issues differ: %T Velo=%v peer=%v", model, got, peer)
 			}
@@ -233,7 +234,7 @@ func TestNamedMapKeyParity(t *testing.T) {
 		},
 	} {
 		c := upstream.Case{Struct: true, Maps: true, RequiredStruct: true, Value: model, Model: model}
-		if got, peer := verifyModes(t, model), upstreamIssues(nil, c); !slices.Equal(got, peer) {
+		if got, peer := verifyModes(t, model), upstreamIssues(c); !slices.Equal(got, peer) {
 			t.Fatalf("Velo=%v peer=%v", got, peer)
 		}
 	}

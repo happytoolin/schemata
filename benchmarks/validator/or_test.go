@@ -34,5 +34,5 @@ func FuzzOrRules(f *testing.F) {
 
 func checkPalette(t *testing.T, model rules.Palette) {
 	t.Helper()
-	velotest.Modes(t, &model, playgroundIssues(nil, &model))
+	velotest.Modes(t, &model, playgroundIssues(&model))
 }

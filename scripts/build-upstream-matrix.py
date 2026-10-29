@@ -546,7 +546,7 @@ def main():
         "The peer uses Go map iteration order. The adapter normalizes peer map entry order and JSON Pointer paths before comparing diagnostics. "
         "It retains declared field order and the order of issues within an entry. "
         "The case report marks peer_map_order_normalized=true. First-error comparison for maps uses this normalized order. "
-        "Typed namespace lookup metadata is built in the test harness before timing. Peer issue sorting and conversion remain inside AllIssues timing. "
+        "Typed namespace lookup metadata is built in the test harness before timing. Peer issue sorting and conversion occur only in the comparison, outside AllIssues timing. "
         "Velo IsValid uses unsorted iteration because it returns only acceptance.",
         "",
         "The importer attempts complete structs, variable calls, field groups and isolated rules. "
@@ -569,7 +569,7 @@ def main():
         "Preparation and cache warm-up occur before timing. Cases rotate within each rule and state. "
         "Both engines use the same shared inputs. Acceptance or issue differences are excluded from timing. "
         "Check compares boolean acceptance through Velo IsValid; the peer still constructs its normal errors on failure. "
-        "AllIssues compares identical normalized issue lists. Velo calls ValidateAll, and the peer appends to a reused buffer; peer error creation and conversion are included. "
+        "AllIssues compares identical normalized issue lists before timing. Velo calls ValidateAll, and the peer returns its normal errors; peer error creation is included, and the conversion to Velo issues is not. "
         "The harness includes a case selection and dispatch cost. These ratios compare APIs, not isolated predicate instructions. "
         "No JSON decoding, generation, I/O or compilation is timed.",
         "The JSON file that the builder writes next to this report records the case IDs in each timing group. "
@@ -661,7 +661,7 @@ def main():
     text += ["", "## Complete upstream structs", "",
              "Each row groups complete captured struct inputs from one source function and acceptance state. "
              "All assertions must transfer, and both engines must return the same normalized issue list. "
-             "The Check result measures acceptance. AllIssues includes peer issue conversion.", "",
+             "The Check result measures acceptance. AllIssues times the Velo issues and the peer errors, without peer issue conversion.", "",
              "| Source function / state / mode | Velo ns/op | Peer ns/op | Peer / Velo | Reported allocs/op Velo / peer |",
              "|---|---:|---:|---:|---:|"]
     for r in structs:
@@ -688,7 +688,7 @@ def main():
              "These rows use map variable calls, field groups, isolated rules, or conditional projections with map context. "
              "They retain the full tag and are named by its first rule. Dive groups can include length checks and key/value rules. "
              "Complete structs that contain maps are in the struct table. "
-             "Native AllIssues includes sorted key traversal. Peer AllIssues includes normalized issue sorting and conversion. "
+             "Native AllIssues includes sorted key traversal. Peer AllIssues returns the peer errors in map iteration order; issue sorting and conversion are not timed. "
              "Lookup metadata and preparation are outside timing. Both engines rotate over the same inputs.", "",
              "| Rule / state / mode | Velo ns/op | Peer ns/op | Peer / Velo | Reported allocs/op Velo / peer |",
              "|---|---:|---:|---:|---:|"]

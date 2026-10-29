@@ -19,7 +19,7 @@ func TestProfileParity(t *testing.T) {
 		{Title: "東京Ⅷ", Keyword: "京", Summary: "x", Secret: "y", Draft: &rules.Draft{Body: "text"}, Zone: "local", Wallet: "0x52908400098527886E0F7030069857D2E4169EE7"},
 		{Zone: "Mars/Base", Wallet: "0x52908400098527886e0F7030069857D2E4169EE7"},
 	} {
-		velotest.Modes(t, &model, playgroundIssues(nil, &model))
+		velotest.Modes(t, &model, playgroundIssues(&model))
 	}
 	for _, s := range []string{"", "UTC", "utc", "Local", "LOCAL", "lOcAl", "Europe/Oslo", "America/New_York", "Etc/GMT+5", "../etc/passwd", "/etc/passwd", "Mars/Base", "\x00"} {
 		if got, want := velo.TimeZone(s), validate.Var(s, "timezone") == nil; got != want {

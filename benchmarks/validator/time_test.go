@@ -19,7 +19,7 @@ func FuzzUpstreamTimes(f *testing.F) {
 	f.Fuzz(func(t *testing.T, seconds int64, nanoseconds, offset int32, mask uint8) {
 		for _, model := range fuzzTimeModels(seconds, nanoseconds, offset, mask) {
 			c := upstream.Case{Struct: true, Times: true, RequiredStruct: true, Value: model, Model: model}
-			got, peer := verifyModes(t, model), upstreamIssues(nil, c)
+			got, peer := verifyModes(t, model), upstreamIssues(c)
 			if !slices.Equal(got, peer) {
 				t.Fatalf("time issues differ: %T Velo=%v peer=%v", model, got, peer)
 			}

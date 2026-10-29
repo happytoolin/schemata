@@ -248,13 +248,44 @@ func xeipuuvIssues(dst []velo.Issue, result *xeipuuv.Result) []velo.Issue {
 	return dst
 }
 
-func (e engines) issues(engine string, body []byte, dst []velo.Issue) []velo.Issue {
+// result is the full result of one engine before the conversion to Velo
+// issues. A peer that cannot decode the body keeps the decode error.
+type result struct {
+	velo      []velo.Issue
+	decode    error
+	tekuri    error
+	kaptinlin *kaptinlin.EvaluationResult
+	xeipuuv   *xeipuuv.Result
+}
+
+// validate collects all issues of body with engine. Velo checks the bytes.
+// The other engines validate a strict decoded value.
+func (e engines) validate(engine string, body []byte) result {
 	if engine == "Velo" {
-		// ValidateAll returns its own slice. The callers pass an empty dst.
-		return sortIssues(e.velo.ValidateAll(body))
+		return result{velo: e.velo.ValidateAll(body)}
 	}
 	value, err := decode(body)
 	if err != nil {
+		return result{decode: err}
+	}
+	switch engine {
+	case "Tekuri":
+		return result{tekuri: e.tekuri.Validate(value)}
+	case "Kaptinlin":
+		return result{kaptinlin: e.kaptinlin.Validate(value)}
+	}
+	r, err := e.xeipuuv.Validate(xeipuuv.NewRawLoader(value))
+	if err != nil {
+		panic(err)
+	}
+	return result{xeipuuv: r}
+}
+
+// issues converts the result of engine for body to a sorted list of Velo
+// issues.
+func (e engines) issues(engine string, body []byte) []velo.Issue {
+	r := e.validate(engine, body)
+	if r.decode != nil {
 		path := ""
 		d := jsontext.NewDecoder(bytes.NewReader(body))
 		for {
@@ -267,19 +298,17 @@ func (e engines) issues(engine string, body []byte, dst []velo.Issue) []velo.Iss
 			}
 			break
 		}
-		return append(dst, velo.Issue{Path: path, Rule: "json"})
+		return []velo.Issue{{Path: path, Rule: "json"}}
 	}
 	switch engine {
+	case "Velo":
+		return sortIssues(r.velo)
 	case "Tekuri":
-		return sortIssues(tekuriIssues(dst, e.tekuri.Validate(value)))
+		return sortIssues(tekuriIssues(nil, r.tekuri))
 	case "Kaptinlin":
-		return sortIssues(kaptinlinIssues(dst, e.kaptinlin.Validate(value), ""))
+		return sortIssues(kaptinlinIssues(nil, r.kaptinlin, ""))
 	}
-	result, err := e.xeipuuv.Validate(xeipuuv.NewRawLoader(value))
-	if err != nil {
-		panic(err)
-	}
-	return sortIssues(xeipuuvIssues(dst, result))
+	return sortIssues(xeipuuvIssues(nil, r.xeipuuv))
 }
 
 // accepts reports only whether an engine accepts body. Velo checks the
@@ -332,13 +361,13 @@ func TestEquivalentRequests(t *testing.T) {
 // valid, and with issues, that each engine gives the Velo issues.
 func checkRequest(t *testing.T, e engines, i int, body []byte, valid, issues bool) {
 	t.Helper()
-	want := e.issues("Velo", body, nil)
+	want := e.issues("Velo", body)
 	if (len(want) == 0) != valid {
 		t.Fatal("fixture acceptance", i, want)
 	}
 	if issues {
 		for _, engine := range issueEngines[1:] {
-			if got := e.issues(engine, body, nil); !slices.Equal(got, want) {
+			if got := e.issues(engine, body); !slices.Equal(got, want) {
 				t.Fatalf("%s/%d: got %v; want %v", engine, i, got, want)
 			}
 		}
@@ -353,9 +382,9 @@ func checkRequest(t *testing.T, e engines, i int, body []byte, valid, issues boo
 func TestExactNumbersAndStrictBoundary(t *testing.T) {
 	e := compile(t, []byte(`{"type":"object","properties":{"n":{"type":"integer","minimum":9007199254740993}},"required":["n"],"additionalProperties":false}`))
 	for _, body := range []string{`{"n":9007199254740993}`, `{"n":9007199254740992}`, `{"n":9007199254740993.0}`, `{"n":0.1}`, `{"n":1,"n":2}`, `{"n":1,"x":"\ud800"}`, `{"n":1} null`, "{\"n\":\"\xff\"}", `{"n":1,"x":[1,]}`, `{}`} {
-		want := e.issues("Velo", []byte(body), nil)
+		want := e.issues("Velo", []byte(body))
 		for _, engine := range []string{"Tekuri", "GoJSONSchema"} {
-			if got := e.issues(engine, []byte(body), nil); !slices.Equal(got, want) {
+			if got := e.issues(engine, []byte(body)); !slices.Equal(got, want) {
 				t.Fatalf("%s %s: got %v; want %v", engine, body, got, want)
 			}
 		}
@@ -429,7 +458,7 @@ func boundedNumbers(value any) bool {
 }
 
 var (
-	sink         []velo.Issue
+	sink         result
 	sinkAccepted bool
 )
 
@@ -460,14 +489,12 @@ func BenchmarkSchemaLibraries(b *testing.B) {
 			checkIssues(b, e, raw)
 			for _, engine := range issueEngines {
 				b.Run(w.Name+"/"+state+"/"+engine+"/DecodeAllIssues", func(b *testing.B) {
-					dst := make([]velo.Issue, 0, 32)
 					i := 0
 					b.ReportAllocs()
 					for b.Loop() {
-						dst = e.issues(engine, raw[i&15], dst[:0])
+						sink = e.validate(engine, raw[i&15])
 						i++
 					}
-					sink = dst
 				})
 			}
 		}
@@ -475,12 +502,13 @@ func BenchmarkSchemaLibraries(b *testing.B) {
 }
 
 // checkIssues checks that each engine gives the Velo issues for each body.
+// The conversion to Velo issues and the sort are not timed.
 func checkIssues(b *testing.B, e engines, raw [][]byte) {
 	b.Helper()
 	for _, body := range raw {
-		want := e.issues("Velo", body, nil)
+		want := e.issues("Velo", body)
 		for _, engine := range issueEngines[1:] {
-			if got := e.issues(engine, body, nil); !slices.Equal(got, want) {
+			if got := e.issues(engine, body); !slices.Equal(got, want) {
 				b.Fatal("diagnostic mismatch", got, want)
 			}
 		}
@@ -523,8 +551,8 @@ func TestReferenceSemanticsWithTekuri(t *testing.T) {
 	} {
 		e := compile(t, []byte(tc.schema))
 		for _, body := range tc.bodies {
-			want := e.issues("Velo", []byte(body), nil)
-			if got := e.issues("Tekuri", []byte(body), nil); !slices.Equal(got, want) {
+			want := e.issues("Velo", []byte(body))
+			if got := e.issues("Tekuri", []byte(body)); !slices.Equal(got, want) {
 				t.Fatalf("schema %s body %s: got %v want %v", tc.schema, body, got, want)
 			}
 		}

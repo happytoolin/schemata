@@ -83,7 +83,7 @@ func capturedBenchmarkCases(b *testing.B, group string) map[string][]upstream.Ca
 		if c.Model.IsValid() != c.Expected {
 			b.Fatal("unclassified acceptance difference", c.ID)
 		}
-		if !slices.Equal(c.Model.ValidateAll(), upstreamIssues(nil, c)) {
+		if !slices.Equal(c.Model.ValidateAll(), upstreamIssues(c)) {
 			continue
 		}
 		state := "invalid"
@@ -99,9 +99,12 @@ func capturedBenchmarkCases(b *testing.B, group string) map[string][]upstream.Ca
 	return groups
 }
 
-// runCaptured times one mode and engine on the cases in turn.
+// runCaptured times one mode and engine on the cases in turn. In the
+// AllIssues mode, each engine returns its own result: Velo issues, or the
+// go-playground error. The conversion of go-playground errors is not timed.
 func runCaptured(b *testing.B, cases []upstream.Case, mode, engine string) {
-	dst := make([]velo.Issue, 0, 16)
+	var dst []velo.Issue
+	var err error
 	index := 0
 	b.ReportAllocs()
 	for b.Loop() {
@@ -117,12 +120,12 @@ func runCaptured(b *testing.B, cases []upstream.Case, mode, engine string) {
 			if engine == "Velo" {
 				dst = c.Model.ValidateAll()
 			} else {
-				dst = upstreamIssues(dst[:0], c)
+				err = upstreamError(c)
 			}
 		}
 		index++
 	}
-	sinkIssues = dst
+	sinkIssues, sinkError = dst, err
 }
 
 func BenchmarkUpstreamCore(b *testing.B) {
@@ -130,21 +133,22 @@ func BenchmarkUpstreamCore(b *testing.B) {
 		if c.difference != "" || c.issuesDiffer {
 			continue
 		}
-		if !slices.Equal(c.model.ValidateAll(), playgroundIssues(nil, c.model)) {
+		if !slices.Equal(c.model.ValidateAll(), playgroundIssues(c.model)) {
 			b.Fatal("core diagnostics differ", c.name)
 		}
 		for _, engine := range upstreamEngineOrder() {
 			b.Run(c.name+"/"+engine, func(b *testing.B) {
-				dst := make([]velo.Issue, 0, 16)
+				var dst []velo.Issue
+				var err error
 				b.ReportAllocs()
 				for b.Loop() {
 					if engine == "Velo" {
 						dst = c.model.ValidateAll()
 					} else {
-						dst = playgroundIssues(dst[:0], c.model)
+						err = validate.Struct(c.model)
 					}
 				}
-				sinkIssues = dst
+				sinkIssues, sinkError = dst, err
 			})
 		}
 	}

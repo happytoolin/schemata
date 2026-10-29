@@ -339,13 +339,13 @@ def validator_tables(rows):
             cells = [f'{ns(c["ns"])} / {c["allocs"]:.0f}' for c in (velo, peer)]
             out.append(f"| {workload} | {state} | " + " | ".join(cells) + f' | {peer["ns"] / velo["ns"]:.2f}× |')
     out += ["", "### Struct validation: values that are already decoded", ""]
-    out.append("These cases do not decode JSON. `Struct` is the go-playground call without conversion of its errors to Velo issues.")
-    out += ["", "| Fixture | State | Velo `ValidateAll` | go-playground, all issues | go-playground `Struct` | Ratio |"]
-    out.append("|---|---|---:|---:|---:|---:|")
+    out.append("These cases do not decode JSON.")
+    out += ["", "| Fixture | State | Velo `ValidateAll` | go-playground `Struct` | Ratio |"]
+    out.append("|---|---|---:|---:|---:|")
     for bench, workload, _, _ in VALIDATOR_WORKLOADS:
         for state in STATES:
-            velo, peer, raw = (validator_rows(rows, bench, workload, state, m) for m in ("Velo/AllIssues", "GoPlayground/AllIssues", "GoPlayground/RawStruct"))
-            cells = [f'{ns(c["ns"])} / {c["allocs"]:.0f}' for c in (velo, peer, raw)]
+            velo, peer = (validator_rows(rows, bench, workload, state, m) for m in ("Velo/AllIssues", "GoPlayground/AllIssues"))
+            cells = [f'{ns(c["ns"])} / {c["allocs"]:.0f}' for c in (velo, peer)]
             out.append(f"| {workload} | {state} | " + " | ".join(cells) + f' | {peer["ns"] / velo["ns"]:.2f}× |')
     return out
 

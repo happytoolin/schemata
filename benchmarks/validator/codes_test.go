@@ -178,7 +178,7 @@ func TestCodeParity(t *testing.T) {
 		{Country: "LC", Origin: "9223372036854775808", Member: 40, Region: "AD-02", Currency: "XCG", CurrencyID: 0, Zip: "12345", Postcode: "123456"},
 		{Country: "GB", Postcode: "GIR 0AAx", Zip: "123456789"},
 	} {
-		velotest.Modes(t, &model, playgroundIssues(nil, &model))
+		velotest.Modes(t, &model, playgroundIssues(&model))
 	}
 }
 
