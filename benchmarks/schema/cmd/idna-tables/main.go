@@ -500,44 +500,28 @@ const (
 	if err != nil {
 		return nil, err
 	}
-	fmt.Fprintf(&out, `
-// A block index narrows the search of a range table to one block of
-// 1<<blockShift code points. For each block below blockCount, and for
-// blockCount itself, it holds the index of the last range that starts at or
-// before the first code point of the block, as 2 bytes, big-endian.
-const (
-	blockShift = %d
-	blockCount = %#x
-)
-`, blockShift, blockCount)
-	if err := rangeTable(&out, "properties holds ranges of code points with the same properties, in\n"+
+	table(&out, "properties holds ranges of code points with the same properties, in\n"+
 		"// code point order. Each range has 5 bytes: its first code point (3 bytes)\n"+
-		"// and its value (2 bytes), both big-endian.", "properties", props, 5); err != nil {
-		return nil, err
-	}
+		"// and its value (2 bytes), both big-endian.", "properties", props, 5)
 
 	classes, err := u.combiningClassTable()
 	if err != nil {
 		return nil, err
 	}
-	if err := rangeTable(&out, "combiningClasses holds ranges of code points with the same canonical\n"+
+	table(&out, "combiningClasses holds ranges of code points with the same canonical\n"+
 		"// combining class. Each range has 4 bytes: its first code point (3 bytes,\n"+
 		"// big-endian) and the class. The ranges are exact for each code point\n"+
-		"// that the UTS 46 mapping keeps.", "combiningClasses", classes, 4); err != nil {
-		return nil, err
-	}
+		"// that the UTS 46 mapping keeps.", "combiningClasses", classes, 4)
 
 	compositions, order, longest, err := u.compositions()
 	if err != nil {
 		return nil, err
 	}
-	if err := rangeTable(&out, "compositions holds the canonical decomposition of each composite\n"+
+	table(&out, "compositions holds the canonical decomposition of each composite\n"+
 		"// that the UTS 46 mapping keeps, in composite order. Each entry has 9\n"+
 		"// bytes: the composite, the first, and the second code point, 3 bytes\n"+
 		"// each, big-endian. Each such decomposition has two code points, and each\n"+
-		"// composite is a primary composite.", "compositions", compositions, 9); err != nil {
-		return nil, err
-	}
+		"// composite is a primary composite.", "compositions", compositions, 9)
 	table(&out, "compositionOrder holds the index of each compositions entry (2\n"+
 		"// bytes, big-endian) in the order of its first and second code points.", "compositionOrder", order, 2)
 	fmt.Fprintf(&out, "\n// maxDecomposition is the most code points in the full canonical\n"+
@@ -550,13 +534,11 @@ const (
 	enum(&out, "Kinds of an mappings value, in its top 3 bits. For Delta and Delta2,\n"+
 		"// the low 21 bits hold a signed delta. For Sequence, they hold the offset\n"+
 		"// (15 bits) and length (6 bits) of the UTF-8 target in mappingTargets.", "map", mappingKinds)
-	if err := rangeTable(&out, "mappings holds ranges of code points with the same nontransitional\n"+
+	table(&out, "mappings holds ranges of code points with the same nontransitional\n"+
 		"// UTS 46 mapping, in code point order. Each range has 6 bytes: its first\n"+
 		"// code point and its value, 3 bytes each, big-endian. A Delta2 range maps\n"+
 		"// only the code points at an even distance from its start, and keeps the\n"+
-		"// others.", "mappings", mappings, 6); err != nil {
-		return nil, err
-	}
+		"// others.", "mappings", mappings, 6)
 	table(&out, "mappingTargets holds the UTF-8 targets of the Sequence mappings.", "mappingTargets", targets, 16)
 	return format.Source(out.Bytes())
 }
@@ -860,46 +842,6 @@ func enum(out *bytes.Buffer, doc, prefix string, names []string) {
 		}
 	}
 	out.WriteString(")\n")
-}
-
-// blockShift and blockCount size the block index of each range table: one
-// entry for each block of 256 code points up to U+30000, the end of plane 2.
-const (
-	blockShift = 8
-	blockCount = 0x300
-)
-
-// blockTable writes the block index of the range table name, whose entries
-// have size bytes and start with a 3-byte code point.
-// rangeTable writes a table of ranges with table, and its block index.
-func rangeTable(out *bytes.Buffer, doc, name string, data []byte, size int) error {
-	table(out, doc, name, data, size)
-	return blockTable(out, name, data, size)
-}
-
-// blockTable writes the block index of a table of ranges with entries of size
-// bytes. Each entry starts with its first code point.
-func blockTable(out *bytes.Buffer, name string, data []byte, size int) error {
-	n := len(data) / size
-	if n > 1<<16 {
-		return fmt.Errorf("%s has %d ranges; a block index holds at most 65536", name, n)
-	}
-	var index []byte
-	i := 0
-	for b := range blockCount + 1 {
-		start := rune(b << blockShift)
-		for i+1 < n && rangeStart(data[(i+1)*size:]) <= start {
-			i++
-		}
-		index = append(index, byte(i>>8), byte(i))
-	}
-	table(out, name+"Blocks is the block index of "+name+".", name+"Blocks", index, 2)
-	return nil
-}
-
-// rangeStart returns the 3-byte big-endian code point at the start of b.
-func rangeStart(b []byte) rune {
-	return rune(b[0])<<16 | rune(b[1])<<8 | rune(b[2])
 }
 
 // table writes data as a string constant, with whole entries of size bytes

@@ -5,6 +5,7 @@ package idna
 
 import (
 	"slices"
+	"sort"
 	"strings"
 	"unicode/utf8"
 )
@@ -151,7 +152,7 @@ func mapRune(dst []rune, r rune) ([]rune, bool) {
 
 // mapTable is mapRune with a search of the mappings table.
 func mapTable(dst []rune, r rune) ([]rune, bool) {
-	i := rangeIndex(mappings, mappingsBlocks, 6, r) * 6
+	i := rangeIndex(mappings, 6, r) * 6
 	v := codePoint(mappings, i+3)
 	switch v >> 21 {
 	case mapIgnore:
@@ -431,7 +432,7 @@ func decompose(dst []rune, r rune) ([]rune, bool) {
 	if s := r - hangulS; 0 <= s && s < hangulSCount {
 		return decomposeHangul(dst, s)
 	}
-	i := rangeIndex(compositions, compositionsBlocks, 9, r) * 9
+	i := rangeIndex(compositions, 9, r) * 9
 	if codePoint(compositions, i) == r {
 		dst, ok := decompose(dst, codePoint(compositions, i+3))
 		if !ok {
@@ -474,20 +475,16 @@ func composite(a, b rune) (rune, bool) {
 		}
 		return 0, false
 	}
-	lo, hi := 0, len(compositionOrder)/2
-	for lo < hi {
-		mid := int(uint(lo+hi) >> 1)
-		i := compositionIndex(mid)
-		if x, y := codePoint(compositions, i+3), codePoint(compositions, i+6); x < a || x == a && y < b {
-			lo = mid + 1
-		} else {
-			hi = mid
-		}
-	}
-	if lo == len(compositionOrder)/2 {
+	n := len(compositionOrder) / 2
+	k := sort.Search(n, func(k int) bool {
+		i := compositionIndex(k)
+		x, y := codePoint(compositions, i+3), codePoint(compositions, i+6)
+		return x > a || x == a && y >= b
+	})
+	if k == n {
 		return 0, false
 	}
-	i := compositionIndex(lo)
+	i := compositionIndex(k)
 	if codePoint(compositions, i+3) != a || codePoint(compositions, i+6) != b {
 		return 0, false
 	}
@@ -502,7 +499,7 @@ func compositionIndex(k int) int {
 
 // propertiesOf returns the properties value of r.
 func propertiesOf(r rune) uint16 {
-	i := rangeIndex(properties, propertiesBlocks, 5, r) * 5
+	i := rangeIndex(properties, 5, r) * 5
 	return uint16(properties[i+3])<<8 | uint16(properties[i+4])
 }
 
@@ -513,32 +510,15 @@ func script(p uint16) uint16    { return p >> scriptShift & scriptMask }
 // combiningClass returns the canonical combining class of r, a code point
 // that the UTS 46 mapping keeps.
 func combiningClass(r rune) uint8 {
-	return combiningClasses[rangeIndex(combiningClasses, combiningClassesBlocks, 4, r)*4+3]
+	return combiningClasses[rangeIndex(combiningClasses, 4, r)*4+3]
 }
 
 // rangeIndex returns the index of the last entry of table whose code point is
 // at most r, or 0. Each entry has size bytes and starts with a 3-byte
-// big-endian code point, in increasing order. blocks is the block index of
-// table, so the search covers only the entries of the block of r.
-func rangeIndex(table, blocks string, size int, r rune) int {
-	lo, hi := blockEntry(blocks, blockCount), len(table)/size
-	if b := int(uint(r) >> blockShift); b < blockCount {
-		lo, hi = blockEntry(blocks, b), blockEntry(blocks, b+1)+1
-	}
-	for hi-lo > 1 {
-		mid := int(uint(lo+hi) >> 1)
-		if codePoint(table, mid*size) <= r {
-			lo = mid
-		} else {
-			hi = mid
-		}
-	}
-	return lo
-}
-
-// blockEntry returns entry b of the block index blocks.
-func blockEntry(blocks string, b int) int {
-	return int(blocks[2*b])<<8 | int(blocks[2*b+1])
+// big-endian code point, in increasing order.
+func rangeIndex(table string, size int, r rune) int {
+	i := sort.Search(len(table)/size, func(i int) bool { return codePoint(table, i*size) > r })
+	return max(i-1, 0)
 }
 
 func codePoint(table string, i int) rune {
