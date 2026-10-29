@@ -1,6 +1,6 @@
 # Performance log
 
-This log records the speed work from 25 September to 13 October 2026, the cleanups on 21 and 28 October 2026, and the cost of API changes. It replaces the separate plan, trial, and speed reports for each change. The raw samples, coverage profiles, and check logs stay in the commits of PRs #2 to #22 and in commit `3c651bc` of PR #23.
+This log records the speed work from 25 September to 13 October 2026, the cleanups on 21, 28, and 29 October 2026, and the cost of API changes. It replaces the separate plan, trial, and speed reports for each change. The raw samples, coverage profiles, and check logs stay in the commits of PRs #2 to #22 and in commit `3c651bc` of PR #23.
 
 ## Method
 
@@ -10,7 +10,7 @@ Most targets are captured go-playground/validator fixtures, such as `TestKeys` a
 
 ## Kept changes
 
-All or part of the changes of #1, #2, #3, #6, #9, #10, #11, #12, #119, #124, #125, #127, #128, and #142 were removed on 28 October 2026. See [Removed for quality](#removed-for-quality).
+All or part of the changes of #1, #2, #3, #6, #9, #10, #11, #12, #119, #124, #125, #127, #128, and #142 were removed on 28 October 2026, and the code sets and block indexes of #143 on 29 October 2026. See [Removed for quality](#removed-for-quality).
 
 ### September 2026
 
@@ -113,6 +113,31 @@ Paired runs on 28 October 2026 compare `de38741` with the changes (`c19887d`). T
 | Struct validation of decoded values, `ValidateAll` | Median 0.97×. The `Text` rules now run the go-playground regular expressions: valid `Text` 89.4 → 809.8 ns, invalid 124.3 → 839.5 ns. The other fixtures are 0.85× to 1.10×, with valid `Batch` 102.0 → 112.6 ns. go-playground/validator, as a control, is 0.97× to 1.01×. |
 | Struct rules, upstream matrix | Against the matrix of `de38741`, the median ratio of go-playground time to Velo time fell from 8.6× over 176 rules to 1.93× over 171 rules. `email` 15.90× → 1.10×, `numeric` 15.14× → 1.93×, `eth_addr_checksum` 2.16× → 1.12×, and `btc_addr` 10.82× → 1.07×, all as `AllIssues` on valid input. The email rule had three difference cases before, and it now has none. |
 | JSON Schema requests, `BenchmarkJSONSchema` | 72 rows, median 1.007×, from 0.99× to 1.03×. No range separates. The streaming rows have the same allocations. |
+
+On 29 October 2026, a second change set removed more speed-only code and made the speed comparison fairer. It removes the code sets and the block indexes of #143:
+
+- The comparison benchmarks time the result of each library: the Velo issues, the go-playground/validator error, or the result value of each JSON Schema library. The conversion of the other results to Velo issues, and the sort, occur only in the equality check before timing. Before, the timed loop of each other library also converted and sorted its result.
+- The country, subdivision, and currency codes are in maps, as in go-playground/validator. The `codetable` bit sets and sorted tables of #143 are gone.
+- The postcode patterns are in a map, and each pattern compiles at its first use with `sync.OnceValue`. Before, an atomic pointer kept each compiled pattern.
+- The `ipv6` format and the IPv6 literal of a URI use `net/netip`. The IPv6 literal of an email address keeps its RFC 5321 check.
+- The regex parser keeps its open groups and group references in slices, and its group names in a map. Before, the first eight entries were in arrays, so that `Valid` needed no allocation. A character set lookup uses `slices.BinarySearchFunc`.
+- The backtracking loop calls one function for each instruction and one for the backtrack. Before, one function held the loop, with a `//nolint` comment for its size.
+- The IDNA range tables use `sort.Search`. The block index of #143 is gone.
+
+Paired runs on 29 October 2026 compare each commit with its parent, from 00:03 to 02:05 UTC, with 200 ms samples and five rounds. Each step waited for a 1-minute load under 2.5 (under 4 from the `regex` format row on) and ran again when more than 15% of its cases had a spread over 15%. The code rows use test binaries with temporary benchmarks of the changed functions. The request rows compare `0f803e1` with the last commit (`94ddcac`).
+
+| Change | Measured result |
+|---|---|
+| Benchmark harness | In the 28 October run, the conversion to Velo issues added 0.2% to 11.9% to the go-playground time on decoded values, and 2 to 3 allocations on invalid input. Invalid `Patch`: 2 allocations and 11.9%. |
+| Code maps | `CountryAlpha2` 2.77 → 5.53 ns, `CountryAlpha3` 3.03 → 5.28 ns, `CountryCode` 7.05 → 15.40 ns, `Currency` 3.03 → 5.28 ns, and `CurrencyNumericUint` 1.76 → 3.39 ns. `CountrySubdivision` 27.73 → 5.71 ns. Package init (`GODEBUG=inittrace=1`, five runs): 13,472 B and 193 allocations → 275,536 B and 235 allocations, and a median of 0.017 → 0.13 ms. |
+| Postcode `sync.OnceValue` | `Postcode("US", ...)` 70.7 → 48.4 ns and `Postcode("GB", ...)` 244.3 → 231.6 ns. A map lookup replaces the binary search over 161 countries. |
+| IPv6 with `net/netip` | `2001:db8::1` 61.7 → 18.1 ns, `1:2:3:4:5:6:1.2.3.4` 156.3 → 29.6 ns, and the invalid `1:2:3:4:5:6:7:8:9` 189.6 → 44.9 ns with one new 48 B allocation for the error. The email IPv6 literal does not change. |
+| Regex slices | `Valid`: an email pattern 99.2 → 105.9 ns with 0 → 1 allocation, two named groups 213.4 → 305.7 ns with 0 → 4 allocations, and the invalid `(a]` 14.0 → 33.4 ns with 0 → 2 allocations. Matches in the backtracking engine are 3% to 34% slower, because `charSet.has` is no longer inlined. |
+| Regex loop split | Matches in the backtracking engine are 12% to 26% slower, such as `^(?:(a)\|b)+\1$` 320.2 → 404.7 ns and the `^(a+)+\1$` limit case 37.7 → 45.3 µs. `Valid` does not change. |
+| IDNA `sort.Search` | `idn-hostname`: `例え.テスト` 151.4 → 243.5 ns and a mixed name 563.6 → 745.4 ns. `hostname` with `xn--` labels 203.9 → 246.0 ns. An ASCII hostname does not change. |
+| Struct rules, upstream matrix | Against the matrix of 28 October, the median ratio of go-playground time to Velo time fell from 1.93× to 1.88× over 171 rules, as `AllIssues` on valid input. The code rules changed with the maps: `iso3166_1_alpha2` 7.81× → 4.78×, `iso4217` 7.49× → 4.18×, `country_code` 11.30× → 6.79×, and `iso3166_2` 1.47× → 4.45×. |
+| JSON Schema requests, `BenchmarkJSONSchema` | 72 rows, geomean +0.04%. Eight rows differ, all by less than 2%. No row allocates more. |
+| Struct requests, Velo rows of `BenchmarkValidator` and `BenchmarkConsumer` | 30 rows, geomean +0.37%. Five rows differ, from −7.5% (valid `Batch` 111.5 → 103.1 ns) to +5.2% (valid `Bounds` 4.96 → 5.22 ns). No row allocates more. |
 
 ## Safety costs
 
