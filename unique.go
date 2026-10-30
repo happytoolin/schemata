@@ -6,7 +6,18 @@ import (
 )
 
 // Unique reports whether all elements differ, without modifying the slice.
+// It compares up to 8 elements directly, because a map costs more for so few.
+// Interface elements that hold an uncomparable type can panic. UniqueAny
+// handles them first.
 func Unique[T comparable](values []T) bool {
+	if len(values) <= 8 {
+		for i := 1; i < len(values); i++ {
+			if slices.Contains(values[:i], values[i]) {
+				return false
+			}
+		}
+		return true
+	}
 	seen := make(map[T]struct{}, len(values))
 	for _, x := range values {
 		if _, ok := seen[x]; ok {
