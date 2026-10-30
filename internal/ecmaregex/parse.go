@@ -32,7 +32,7 @@ func Compile(pattern string) (Pattern, error) {
 	}
 	if !p.unsupported {
 		if re, err := regexp.Compile(out.String()); err == nil {
-			return Pattern{source: pattern, re: re}, nil
+			return Pattern{source: pattern, re: re, dfa: patternTable(out.String())}, nil
 		}
 	}
 	prog, err := compileECMAProgram(pattern)
