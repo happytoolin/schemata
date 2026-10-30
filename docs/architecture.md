@@ -45,7 +45,7 @@ The root package holds the exported checks that generated code calls. Each file 
 | File | Checks |
 |---|---|
 | `issue.go` | The `Issue` type and its error text. |
-| `regexes.go` | go-playground's regular expressions, with its names. Each compiles at its first use. |
+| `regexes.go` | go-playground's regular expressions, with its names. Each compiles at its first use, to a table from `internal/regexdfa` or to `regexp`. |
 | `text.go` | Character classes, letter case, and slugs. |
 | `formats.go` | URLs, URIs, JSON, UUIDs, ULIDs, E.164, semantic versions, host names, IP addresses, CIDR prefixes, dates, and times. |
 | `address.go` | Email addresses and HTTP URLs. |
@@ -66,7 +66,7 @@ The `ext` module, a separate Go module in `ext/`, holds the checks that need gol
 
 `path.go` escapes JSON Pointer tokens for generated string map paths and JSON Schema object paths with a `strings.Replacer`. Parent paths are concatenated by the caller. `PointerIndexPair` formats adjacent slice indices with `strconv.Itoa`.
 
-A check with a go-playground name uses go-playground's regular expression or a port of its code. `regexes.go` copies the regular expressions of go-playground v10.30.5 without changes, and the tests compare each check with go-playground. The Go parsers in `net`, `net/mail`, `net/url`, and `time` do the other work.
+A check with a go-playground name uses go-playground's regular expression or a port of its code. `regexes.go` copies the regular expressions of go-playground v10.30.5 without changes, and the tests compare each check with go-playground. `internal/regexdfa` builds a table of states from the program that `regexp/syntax` compiles for each expression, and the tests compare its result with `regexp`. An expression that the table cannot express uses `regexp`. The Go parsers in `net`, `net/mail`, `net/url`, and `time` do the other work.
 
 ## JSON Schema
 
@@ -88,6 +88,7 @@ The `jsonschema` package compiles each draft to the same immutable schema nodes,
 | `jsonschema/format.go` | The asserted formats. |
 | `jsonschema/pattern_limit.go` | Fail the value and stop the check when a pattern match reaches a limit. |
 | `internal/idna` | IDNA2008 for `hostname`, `idn-hostname`, and `idn-email`: `idna.go`, `punycode.go`, and `tables.go`. `benchmarks/schema/cmd/idna-tables` generates the tables. |
+| `internal/regexdfa` | A table of states for a regular expression, built from its `regexp/syntax` program. It gives the `regexp` result in time linear in the text. |
 | `internal/ecmaregex/parse.go` | Parse ECMA-262 patterns and translate them to Go `regexp`. |
 | `internal/ecmaregex/engine.go` | The backtracking engine for the patterns that Go `regexp` cannot express, with its step and memory limits. |
 | `internal/ecmaregex/set.go`, `internal/ecmaregex/tables.go` | Code point sets and Unicode property tables. `benchmarks/schema/cmd/ecma-property-tables` generates the tables. |

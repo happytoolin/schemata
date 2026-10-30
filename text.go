@@ -9,31 +9,31 @@ import (
 // ASCIIAlnum and Slug, which have no go-playground form.
 
 // Alpha accepts one or more ASCII letters.
-func Alpha(s string) bool { return alphaRegex().MatchString(s) }
+func Alpha(s string) bool { return alphaRegex.MatchString(s) }
 
 // Alphanum accepts one or more ASCII letters or digits.
 // Unlike ASCIIAlnum, it rejects empty input.
-func Alphanum(s string) bool { return alphaNumericRegex().MatchString(s) }
+func Alphanum(s string) bool { return alphaNumericRegex.MatchString(s) }
 
 // AlphaUnicode accepts one or more Unicode letters (category L).
-func AlphaUnicode(s string) bool { return alphaUnicodeRegex().MatchString(s) }
+func AlphaUnicode(s string) bool { return alphaUnicodeRegex.MatchString(s) }
 
 // AlphanumUnicode accepts one or more Unicode letters or numbers (L or N).
-func AlphanumUnicode(s string) bool { return alphaUnicodeNumericRegex().MatchString(s) }
+func AlphanumUnicode(s string) bool { return alphaUnicodeNumericRegex.MatchString(s) }
 
 // ASCII accepts bytes 0 through 127, including controls and empty input.
-func ASCII(s string) bool { return aSCIIRegex().MatchString(s) }
+func ASCII(s string) bool { return aSCIIRegex.MatchString(s) }
 
 // PrintASCII accepts bytes 32 through 126, including space and empty input.
-func PrintASCII(s string) bool { return printableASCIIRegex().MatchString(s) }
+func PrintASCII(s string) bool { return printableASCIIRegex.MatchString(s) }
 
 // Number accepts one or more ASCII decimal digits, without a sign or dot.
-func Number(s string) bool { return numberRegex().MatchString(s) }
+func Number(s string) bool { return numberRegex.MatchString(s) }
 
 // Numeric accepts an optional sign, decimal digits, and an optional dot followed
 // by more digits. It checks syntax without converting or limiting numeric
 // magnitude.
-func Numeric(s string) bool { return numericRegex().MatchString(s) }
+func Numeric(s string) bool { return numericRegex.MatchString(s) }
 
 // Boolean accepts strconv.ParseBool spellings: 1, 0, t, f, T, F,
 // true, false, TRUE, FALSE, True and False. Empty input fails.
@@ -46,10 +46,10 @@ func Lowercase(s string) bool { return s != "" && s == strings.ToLower(s) }
 func Uppercase(s string) bool { return s != "" && s == strings.ToUpper(s) }
 
 // AlphaSpace accepts one or more ASCII letters or spaces.
-func AlphaSpace(s string) bool { return alphaSpaceRegex().MatchString(s) }
+func AlphaSpace(s string) bool { return alphaSpaceRegex.MatchString(s) }
 
 // AlphanumSpace accepts one or more ASCII letters, digits, or spaces.
-func AlphanumSpace(s string) bool { return alphanNumericSpaceRegex().MatchString(s) }
+func AlphanumSpace(s string) bool { return alphanNumericSpaceRegex.MatchString(s) }
 
 // ASCIIAlnum reports whether s contains only ASCII letters and digits.
 // Empty input passes; use required or min for a nonempty value.

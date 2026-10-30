@@ -1,7 +1,6 @@
 package velo
 
 import (
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -75,10 +74,10 @@ func TimeZone(s string) bool {
 }
 
 // postcodeRegexps compiles the pattern of each country at its first use.
-var postcodeRegexps = func() map[string]func() *regexp.Regexp {
-	m := make(map[string]func() *regexp.Regexp, len(postcodePatterns))
+var postcodeRegexps = func() map[string]*lazyRegexp {
+	m := make(map[string]*lazyRegexp, len(postcodePatterns))
 	for country, pattern := range postcodePatterns {
-		m[country] = lazyRegexp(pattern)
+		m[country] = &lazyRegexp{expr: pattern}
 	}
 	return m
 }()
@@ -89,7 +88,7 @@ var postcodeRegexps = func() map[string]func() *regexp.Regexp {
 // ends. A country without a pattern fails.
 func Postcode(country, s string) bool {
 	re, ok := postcodeRegexps[country]
-	return ok && re().MatchString(s)
+	return ok && re.MatchString(s)
 }
 
 // PostcodeCountry reports whether Postcode has a pattern for country.

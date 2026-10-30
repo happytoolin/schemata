@@ -25,7 +25,7 @@ func Origin(s string) bool {
 		return false
 	}
 	host := u.Hostname()
-	if host == "" || net.ParseIP(host) == nil && !hostnameRegexRFC1123().MatchString(host) {
+	if host == "" || net.ParseIP(host) == nil && !hostnameRegexRFC1123.MatchString(host) {
 		return false
 	}
 	if port := u.Port(); port != "" {
@@ -47,36 +47,36 @@ func HostnamePort(s string) bool {
 	if n, err := strconv.ParseInt(port, 10, 32); err != nil || n < 1 || n > 65535 {
 		return false
 	}
-	return host == "" || hostnameRegexRFC1123().MatchString(host)
+	return host == "" || hostnameRegexRFC1123.MatchString(host)
 }
 
 // DNSRFC1035Label accepts a DNS label of 1 to 63 characters: a lowercase
 // ASCII letter, then lowercase letters, digits, or hyphens. The last
 // character is not a hyphen.
-func DNSRFC1035Label(s string) bool { return len(s) <= 63 && dnsRegexRFC1035Label().MatchString(s) }
+func DNSRFC1035Label(s string) bool { return len(s) <= 63 && dnsRegexRFC1035Label.MatchString(s) }
 
 // MongoDBConnectionString accepts the connection strings that go-playground's
 // pattern accepts: mongodb:// or mongodb+srv://, optional user:password@,
 // hosts with optional ports, an optional /database, and an optional query.
-func MongoDBConnectionString(s string) bool { return mongodbConnectionRegex().MatchString(s) }
+func MongoDBConnectionString(s string) bool { return mongodbConnectionRegex.MatchString(s) }
 
 // BIC accepts an ISO 9362:2022 business identifier code: 8 or 11 uppercase
 // ASCII letters and digits, where characters 5 and 6 are letters.
-func BIC(s string) bool { return bic2022Regex().MatchString(s) }
+func BIC(s string) bool { return bic2022Regex.MatchString(s) }
 
 // BIC2014 accepts an ISO 9362:2014 business identifier code: 6 ASCII letters,
 // then 2 or 5 ASCII letters or digits, in either case.
-func BIC2014(s string) bool { return bic2014Regex().MatchString(s) }
+func BIC2014(s string) bool { return bic2014Regex.MatchString(s) }
 
 // EthereumAddress accepts 0x and 40 hexadecimal digits in either case. It does
 // not check the EIP-55 mixed-case checksum.
-func EthereumAddress(s string) bool { return ethAddressRegex().MatchString(s) }
+func EthereumAddress(s string) bool { return ethAddressRegex.MatchString(s) }
 
 // BitcoinAddress accepts a Base58Check P2PKH or P2SH address: 26 to 35
 // characters that start with 1 or 3, with a valid double SHA-256 checksum. As
 // in go-playground, the decoded number keeps only its last 25 bytes.
 func BitcoinAddress(s string) bool {
-	if !btcAddressRegex().MatchString(s) {
+	if !btcAddressRegex.MatchString(s) {
 		return false
 	}
 	const alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
@@ -99,7 +99,7 @@ func BitcoinAddress(s string) bool {
 // address has 42 or 62 characters. As in go-playground, it uses the bech32
 // constant for every version and does not check the padding bits.
 func BitcoinBech32Address(s string) bool {
-	if !btcLowerAddressRegexBech32().MatchString(s) && !btcUpperAddressRegexBech32().MatchString(s) {
+	if !btcLowerAddressRegexBech32.MatchString(s) && !btcUpperAddressRegexBech32.MatchString(s) {
 		return false
 	}
 	switch len(s) % 8 {
@@ -138,14 +138,14 @@ func BitcoinBech32Address(s string) bool {
 
 // SpiceDBID accepts * or one or more ASCII letters, digits, and / _ | - = +.
 // The spicedb and spicedb=id tags use it.
-func SpiceDBID(s string) bool { return spicedbIDRegex().MatchString(s) }
+func SpiceDBID(s string) bool { return spicedbIDRegex.MatchString(s) }
 
 // SpiceDBPermission accepts empty text or a SpiceDB permission name: 3 to 64
 // lowercase ASCII letters, digits, or underscores that start with a letter and
 // do not end with an underscore.
-func SpiceDBPermission(s string) bool { return spicedbPermissionRegex().MatchString(s) }
+func SpiceDBPermission(s string) bool { return spicedbPermissionRegex.MatchString(s) }
 
 // SpiceDBType accepts a SpiceDB object type name, with an optional prefix such
 // as "tenant/". The prefix name has 3 to 63 characters, and the type name has
 // 3 to 64. Both use the SpiceDBPermission character rules.
-func SpiceDBType(s string) bool { return spicedbTypeRegex().MatchString(s) }
+func SpiceDBType(s string) bool { return spicedbTypeRegex.MatchString(s) }

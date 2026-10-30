@@ -7,7 +7,7 @@ import "net/mail"
 // Email accepts text that mail.ParseAddress parses and that go-playground's
 // email pattern matches. This does not verify that the mailbox exists.
 func Email(s string) bool {
-	if !emailRegex().MatchString(s) {
+	if !emailRegex.MatchString(s) {
 		return false
 	}
 	_, err := mail.ParseAddress(s)
