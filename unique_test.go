@@ -137,3 +137,21 @@ func TestAnyUniqueness(t *testing.T) {
 		t.Fatalf("UniqueAny allocates %.0f times", allocs)
 	}
 }
+
+func TestUniqueFloatsAtBothSizes(t *testing.T) {
+	negativeZero := math.Copysign(0, -1)
+	for _, size := range []int{2, 8, 9, 32} {
+		values := make([]float64, size)
+		for i := range values {
+			values[i] = float64(i + 1)
+		}
+		values[0], values[1] = math.NaN(), math.NaN()
+		if !Unique(values) {
+			t.Fatalf("NaNs compare unequal at size %d", size)
+		}
+		values[0], values[1] = 0, negativeZero
+		if Unique(values) {
+			t.Fatalf("zeros compare equal at size %d", size)
+		}
+	}
+}
