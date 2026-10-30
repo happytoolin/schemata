@@ -82,3 +82,28 @@ func TestMapImportedKeyType(t *testing.T) {
 		}
 	}
 }
+
+func TestGenerateChecksMapsLast(t *testing.T) {
+	const entries = "Values map[string]string `velo:\"dive,required\"`\n"
+	for _, c := range []struct {
+		name, src string
+		want      int
+	}{
+		{"sorted map", "type Input struct {\n" + entries + "}", 2},
+		{"no map", "type Input struct { A string `velo:\"required\"` }", 0},
+		{"bool keys", "type Input struct { Values map[bool]string `velo:\"dive,required\"` }", 0},
+		{"method", "type Child struct{}\nfunc (Child) Valid() bool { return true }\ntype Input struct {\n" + entries + "C Child `velo:\"validateFn=Valid\"`\n}", 0},
+		{"function", "func ok(s string) bool { return s != \"\" }\ntype Input struct {\n" + entries + "A string `velo:\"func=ok\"`\n}", 0},
+		{"recursive", "type Input struct {\n" + entries + "Next *Input\n}", 0},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			code, err := generateSource([]byte("package sample\n"+c.src), []string{"Input"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := strings.Count(string(code), "v.IsValid()"); got != c.want {
+				t.Fatalf("IsValid calls = %d, want %d\n%s", got, c.want, code)
+			}
+		})
+	}
+}

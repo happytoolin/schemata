@@ -203,6 +203,7 @@ func (g *generator) walkValuer(t ast.Expr, expr string, path pointerPath, rules 
 	g.serial++
 	value, err := fmt.Sprintf("veloValuer%d", g.serial), fmt.Sprintf("veloValuerErr%d", g.serial)
 	g.line("{")
+	g.opaqueCall = true
 	g.line("%s, %s := %s.Value()", value, err, expr)
 	guards := 1
 	defer func() {

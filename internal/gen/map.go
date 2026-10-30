@@ -124,6 +124,7 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 	case entries:
 		g.line("for %s, %s := range velo.BoolMapEntries(%s) {", key, value, expr)
 	default:
+		g.sortedMap = true
 		g.line("for _, %s := range slices.Sorted(maps.Keys(%s)) {", key, expr)
 	}
 	g.line("_ = %s", key)

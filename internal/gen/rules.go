@@ -384,6 +384,7 @@ func (c *ruleContext) condition(g *generator, r rule) (string, error) {
 	case "validateFn":
 		return c.validateFn(g, r)
 	case "func":
+		g.opaqueCall = true
 		return c.function(g, r)
 	case "eqfield", "nefield", "gtefield", "gtfield", "ltefield", "ltfield":
 		return c.sibling(g, r)

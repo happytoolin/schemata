@@ -21,6 +21,7 @@ func helperName(h helper) string { return "velo" + h.mode.String() + h.name }
 
 // callHelper checks the struct pointer expr with the helper for type name.
 func (g *generator) callHelper(name, expr string, path pointerPath) error {
+	g.opaqueCall = true
 	if strings.ContainsAny(name, "./") {
 		return fmt.Errorf("recursive type %s from another package is not supported", name)
 	}
