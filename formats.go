@@ -3,6 +3,7 @@ package velo
 import (
 	"encoding/json"
 	"net"
+	"net/netip"
 	"net/url"
 	"strings"
 	"time"
@@ -14,27 +15,30 @@ import (
 // URL accepts a URL with a scheme, as url.Parse reads its lowercase form.
 // A file URL needs a path. Another URL needs a host, a fragment, or opaque data.
 func URL(s string) bool {
+	_, ok := parseURL(s)
+	return ok
+}
+
+// parseURL returns the parsed lowercase form of s, and whether URL accepts it.
+func parseURL(s string) (*url.URL, bool) {
 	s = strings.ToLower(s)
 	if s == "" {
-		return false
+		return nil, false
 	}
 	u, err := url.Parse(s)
 	if err != nil || u.Scheme == "" {
-		return false
+		return nil, false
 	}
 	if u.Scheme == "file" {
-		return u.Path != "" && u.Path != "/"
+		return u, u.Path != "" && u.Path != "/"
 	}
-	return u.Host != "" || u.Fragment != "" || u.Opaque != ""
+	return u, u.Host != "" || u.Fragment != "" || u.Opaque != ""
 }
 
 // HTTPSURL accepts a URL that URL accepts, with the https scheme and a host.
 func HTTPSURL(s string) bool {
-	if !URL(s) {
-		return false
-	}
-	u, err := url.Parse(strings.ToLower(s))
-	return err == nil && u.Host != "" && u.Scheme == "https"
+	u, ok := parseURL(s)
+	return ok && u.Host != "" && u.Scheme == "https"
 }
 
 // URI accepts text before the first # that url.ParseRequestURI accepts.
@@ -103,21 +107,25 @@ func FQDN(s string) bool {
 	return fqdnRegexRFC1123().MatchString(s)
 }
 
-// IP accepts an IPv4 or IPv6 address that net.ParseIP parses.
-func IP(s string) bool { return net.ParseIP(s) != nil }
+// IP accepts an IPv4 or IPv6 address that net.ParseIP parses. net.ParseIP calls
+// netip.ParseAddr and rejects a zone.
+func IP(s string) bool {
+	ip, err := netip.ParseAddr(s)
+	return err == nil && ip.Zone() == ""
+}
 
 // IPv4 accepts an IPv4 address that net.ParseIP parses, including an
 // IPv4-mapped IPv6 address.
 func IPv4(s string) bool {
-	ip := net.ParseIP(s)
-	return ip != nil && ip.To4() != nil
+	ip, err := netip.ParseAddr(s)
+	return err == nil && ip.Zone() == "" && (ip.Is4() || ip.Is4In6())
 }
 
 // IPv6 accepts an IPv6 address that net.ParseIP parses. An IPv4-mapped
 // address fails.
 func IPv6(s string) bool {
-	ip := net.ParseIP(s)
-	return ip != nil && ip.To4() == nil
+	ip, err := netip.ParseAddr(s)
+	return err == nil && ip.Zone() == "" && ip.Is6() && !ip.Is4In6()
 }
 
 // CIDR accepts an IP address and prefix length that net.ParseCIDR parses.
