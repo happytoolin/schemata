@@ -14,7 +14,13 @@ type schemaValues struct {
 	rule       string // "const" or "enum"
 	scalars    []schemaScalar
 	containers []string // Canonical forms of object and array alternatives.
+	// index holds the string alternatives of a large enum.
+	index map[string]struct{}
 }
+
+// valueIndexSize is the number of string alternatives at which an enum uses a
+// map.
+const valueIndexSize = 16
 
 type schemaScalar struct {
 	kind jsontext.Kind
@@ -47,14 +53,35 @@ func (v *schemaValues) read(d *jsontext.Decoder) error {
 
 // matchScalar reports whether a scalar instance equals an alternative.
 func (v *schemaValues) matchScalar(kind jsontext.Kind, text []byte, num decimal) bool {
-	// ponytail: linear scan; add an index only if large enums dominate
-	// complete-request measurements.
+	if kind == '"' && v.index != nil {
+		_, ok := v.index[string(text)]
+		return ok
+	}
 	for _, option := range v.scalars {
 		if option.kind == kind && (kind == '0' && num.compare(option.num) == 0 || kind != '0' && string(text) == option.text) {
 			return true
 		}
 	}
 	return false
+}
+
+// buildIndex builds the index of a large enum.
+func (v *schemaValues) buildIndex() {
+	count := 0
+	for _, option := range v.scalars {
+		if option.kind == '"' {
+			count++
+		}
+	}
+	if count < valueIndexSize {
+		return
+	}
+	v.index = make(map[string]struct{}, count)
+	for _, option := range v.scalars {
+		if option.kind == '"' {
+			v.index[option.text] = struct{}{}
+		}
+	}
 }
 
 func (v *schemaValues) matchContainer(canonical []byte) bool {
