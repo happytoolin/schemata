@@ -63,7 +63,7 @@ func ISBN(s string) bool { return ISBN10(s) || ISBN13(s) }
 // before the check.
 func ISBN10(s string) bool {
 	s = strings.Replace(strings.Replace(s, "-", "", 3), " ", "", 3)
-	if !iSBN10Regex().MatchString(s) {
+	if !iSBN10Regex.MatchString(s) {
 		return false
 	}
 	checksum := 0
@@ -83,7 +83,7 @@ func ISBN10(s string) bool {
 // before the check.
 func ISBN13(s string) bool {
 	s = strings.Replace(strings.Replace(s, "-", "", 4), " ", "", 4)
-	if !iSBN13Regex().MatchString(s) {
+	if !iSBN13Regex.MatchString(s) {
 		return false
 	}
 	checksum := 0
@@ -96,7 +96,7 @@ func ISBN13(s string) bool {
 // ISSN accepts NNNN-NNNC, where N is an ASCII digit and C is a digit or X,
 // with a valid check character.
 func ISSN(s string) bool {
-	if !iSSNRegex().MatchString(s) {
+	if !iSSNRegex.MatchString(s) {
 		return false
 	}
 	s = strings.ReplaceAll(s, "-", "")
@@ -115,16 +115,16 @@ func ISSN(s string) bool {
 // SSN accepts a US Social Security number as NNN-NN-NNNN. Each separator is
 // a hyphen or a space. The group number is not 00, and the serial number is
 // not 0000. The area number is not checked.
-func SSN(s string) bool { return len(s) == 11 && sSNRegex().MatchString(s) }
+func SSN(s string) bool { return len(s) == 11 && sSNRegex.MatchString(s) }
 
 // EIN accepts a US Employer Identification Number as NN-NNNNNNN.
-func EIN(s string) bool { return len(s) == 10 && einRegex().MatchString(s) }
+func EIN(s string) bool { return len(s) == 10 && einRegex.MatchString(s) }
 
 // CVE accepts CVE-YYYY-NNNN, where the year is 1999 or 2000 to 2999, with the
 // sequence pattern of go-playground.
-func CVE(s string) bool { return cveRegex().MatchString(s) }
+func CVE(s string) bool { return cveRegex.MatchString(s) }
 
 // Cron accepts the shapes that go-playground accepts: a macro such as
 // @daily, @every with a duration such as 1h30m, or 5 to 7 fields separated
 // by spaces. Field values and ranges are not checked.
-func Cron(s string) bool { return cronRegex().MatchString(s) }
+func Cron(s string) bool { return cronRegex.MatchString(s) }

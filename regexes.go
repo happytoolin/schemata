@@ -3,6 +3,8 @@ package velo
 import (
 	"regexp"
 	"sync"
+
+	"github.com/happytoolin/velo/internal/regexdfa"
 )
 
 // These regular expressions are copied from regexes.go of
@@ -75,70 +77,95 @@ const (
 )
 
 // lazyRegexp compiles s at its first use, as go-playground does.
-func lazyRegexp(s string) func() *regexp.Regexp {
-	return sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(s) })
+type lazyRegexp struct {
+	once sync.Once
+	expr string
+	dfa  *regexdfa.DFA  // Nil for the few expressions that a DFA cannot express.
+	re   *regexp.Regexp // Set only when dfa is nil.
+}
+
+// maxRegexStates limits the table of one expression. The largest expression
+// in this package needs about 300 states.
+const maxRegexStates = 4096
+
+func (r *lazyRegexp) compile() {
+	dfa, err := regexdfa.Compile(r.expr, maxRegexStates)
+	if err != nil {
+		r.re = regexp.MustCompile(r.expr)
+		return
+	}
+	r.dfa = dfa
+}
+
+// MatchString gives the result of regexp.MatchString.
+func (r *lazyRegexp) MatchString(s string) bool {
+	r.once.Do(r.compile)
+	if r.dfa != nil {
+		return r.dfa.MatchString(s)
+	}
+	return r.re.MatchString(s)
 }
 
 var (
-	alphaRegex                 = lazyRegexp(alphaRegexString)
-	alphaSpaceRegex            = lazyRegexp(alphaSpaceRegexString)
-	alphaNumericRegex          = lazyRegexp(alphaNumericRegexString)
-	alphanNumericSpaceRegex    = lazyRegexp(alphaNumericSpaceRegexString)
-	alphaUnicodeRegex          = lazyRegexp(alphaUnicodeRegexString)
-	alphaUnicodeNumericRegex   = lazyRegexp(alphaUnicodeNumericRegexString)
-	numericRegex               = lazyRegexp(numericRegexString)
-	numberRegex                = lazyRegexp(numberRegexString)
-	hexadecimalRegex           = lazyRegexp(hexadecimalRegexString)
-	hexColorRegex              = lazyRegexp(hexColorRegexString)
-	rgbRegex                   = lazyRegexp(rgbRegexString)
-	rgbaRegex                  = lazyRegexp(rgbaRegexString)
-	hslRegex                   = lazyRegexp(hslRegexString)
-	hslaRegex                  = lazyRegexp(hslaRegexString)
-	cmykRegex                  = lazyRegexp(cmykRegexString)
-	emailRegex                 = lazyRegexp(emailRegexString)
-	e164Regex                  = lazyRegexp(e164RegexString)
-	base32Regex                = lazyRegexp(base32RegexString)
-	base64Regex                = lazyRegexp(base64RegexString)
-	base64URLRegex             = lazyRegexp(base64URLRegexString)
-	base64RawURLRegex          = lazyRegexp(base64RawURLRegexString)
-	iSBN10Regex                = lazyRegexp(iSBN10RegexString)
-	iSBN13Regex                = lazyRegexp(iSBN13RegexString)
-	iSSNRegex                  = lazyRegexp(iSSNRegexString)
-	uUID3Regex                 = lazyRegexp(uUID3RegexString)
-	uUID4Regex                 = lazyRegexp(uUID4RegexString)
-	uUID5Regex                 = lazyRegexp(uUID5RegexString)
-	uUIDRegex                  = lazyRegexp(uUIDRegexString)
-	uUID3RFC4122Regex          = lazyRegexp(uUID3RFC4122RegexString)
-	uUID4RFC4122Regex          = lazyRegexp(uUID4RFC4122RegexString)
-	uUID5RFC4122Regex          = lazyRegexp(uUID5RFC4122RegexString)
-	uLIDRegex                  = lazyRegexp(uLIDRegexString)
-	aSCIIRegex                 = lazyRegexp(aSCIIRegexString)
-	printableASCIIRegex        = lazyRegexp(printableASCIIRegexString)
-	multibyteRegex             = lazyRegexp(multibyteRegexString)
-	dataURIRegex               = lazyRegexp(dataURIRegexString)
-	latitudeRegex              = lazyRegexp(latitudeRegexString)
-	longitudeRegex             = lazyRegexp(longitudeRegexString)
-	sSNRegex                   = lazyRegexp(sSNRegexString)
-	hostnameRegexRFC952        = lazyRegexp(hostnameRegexStringRFC952)
-	hostnameRegexRFC1123       = lazyRegexp(hostnameRegexStringRFC1123)
-	fqdnRegexRFC1123           = lazyRegexp(fqdnRegexStringRFC1123)
-	btcAddressRegex            = lazyRegexp(btcAddressRegexString)
-	btcUpperAddressRegexBech32 = lazyRegexp(btcAddressUpperRegexStringBech32)
-	btcLowerAddressRegexBech32 = lazyRegexp(btcAddressLowerRegexStringBech32)
-	ethAddressRegex            = lazyRegexp(ethAddressRegexString)
-	uRLEncodedRegex            = lazyRegexp(uRLEncodedRegexString)
-	hTMLEncodedRegex           = lazyRegexp(hTMLEncodedRegexString)
-	hTMLRegex                  = lazyRegexp(hTMLRegexString)
-	jWTRegex                   = lazyRegexp(jWTRegexString)
-	bic2014Regex               = lazyRegexp(bic2014RegexString)
-	bic2022Regex               = lazyRegexp(bic2022RegexString)
-	semverRegex                = lazyRegexp(semverRegexString)
-	dnsRegexRFC1035Label       = lazyRegexp(dnsRegexStringRFC1035Label)
-	cveRegex                   = lazyRegexp(cveRegexString)
-	mongodbConnectionRegex     = lazyRegexp(mongodbConnStringRegexString)
-	cronRegex                  = lazyRegexp(cronRegexString)
-	spicedbIDRegex             = lazyRegexp(spicedbIDRegexString)
-	spicedbPermissionRegex     = lazyRegexp(spicedbPermissionRegexString)
-	spicedbTypeRegex           = lazyRegexp(spicedbTypeRegexString)
-	einRegex                   = lazyRegexp(einRegexString)
+	alphaRegex                 = &lazyRegexp{expr: alphaRegexString}
+	alphaSpaceRegex            = &lazyRegexp{expr: alphaSpaceRegexString}
+	alphaNumericRegex          = &lazyRegexp{expr: alphaNumericRegexString}
+	alphanNumericSpaceRegex    = &lazyRegexp{expr: alphaNumericSpaceRegexString}
+	alphaUnicodeRegex          = &lazyRegexp{expr: alphaUnicodeRegexString}
+	alphaUnicodeNumericRegex   = &lazyRegexp{expr: alphaUnicodeNumericRegexString}
+	numericRegex               = &lazyRegexp{expr: numericRegexString}
+	numberRegex                = &lazyRegexp{expr: numberRegexString}
+	hexadecimalRegex           = &lazyRegexp{expr: hexadecimalRegexString}
+	hexColorRegex              = &lazyRegexp{expr: hexColorRegexString}
+	rgbRegex                   = &lazyRegexp{expr: rgbRegexString}
+	rgbaRegex                  = &lazyRegexp{expr: rgbaRegexString}
+	hslRegex                   = &lazyRegexp{expr: hslRegexString}
+	hslaRegex                  = &lazyRegexp{expr: hslaRegexString}
+	cmykRegex                  = &lazyRegexp{expr: cmykRegexString}
+	emailRegex                 = &lazyRegexp{expr: emailRegexString}
+	e164Regex                  = &lazyRegexp{expr: e164RegexString}
+	base32Regex                = &lazyRegexp{expr: base32RegexString}
+	base64Regex                = &lazyRegexp{expr: base64RegexString}
+	base64URLRegex             = &lazyRegexp{expr: base64URLRegexString}
+	base64RawURLRegex          = &lazyRegexp{expr: base64RawURLRegexString}
+	iSBN10Regex                = &lazyRegexp{expr: iSBN10RegexString}
+	iSBN13Regex                = &lazyRegexp{expr: iSBN13RegexString}
+	iSSNRegex                  = &lazyRegexp{expr: iSSNRegexString}
+	uUID3Regex                 = &lazyRegexp{expr: uUID3RegexString}
+	uUID4Regex                 = &lazyRegexp{expr: uUID4RegexString}
+	uUID5Regex                 = &lazyRegexp{expr: uUID5RegexString}
+	uUIDRegex                  = &lazyRegexp{expr: uUIDRegexString}
+	uUID3RFC4122Regex          = &lazyRegexp{expr: uUID3RFC4122RegexString}
+	uUID4RFC4122Regex          = &lazyRegexp{expr: uUID4RFC4122RegexString}
+	uUID5RFC4122Regex          = &lazyRegexp{expr: uUID5RFC4122RegexString}
+	uLIDRegex                  = &lazyRegexp{expr: uLIDRegexString}
+	aSCIIRegex                 = &lazyRegexp{expr: aSCIIRegexString}
+	printableASCIIRegex        = &lazyRegexp{expr: printableASCIIRegexString}
+	multibyteRegex             = &lazyRegexp{expr: multibyteRegexString}
+	dataURIRegex               = &lazyRegexp{expr: dataURIRegexString}
+	latitudeRegex              = &lazyRegexp{expr: latitudeRegexString}
+	longitudeRegex             = &lazyRegexp{expr: longitudeRegexString}
+	sSNRegex                   = &lazyRegexp{expr: sSNRegexString}
+	hostnameRegexRFC952        = &lazyRegexp{expr: hostnameRegexStringRFC952}
+	hostnameRegexRFC1123       = &lazyRegexp{expr: hostnameRegexStringRFC1123}
+	fqdnRegexRFC1123           = &lazyRegexp{expr: fqdnRegexStringRFC1123}
+	btcAddressRegex            = &lazyRegexp{expr: btcAddressRegexString}
+	btcUpperAddressRegexBech32 = &lazyRegexp{expr: btcAddressUpperRegexStringBech32}
+	btcLowerAddressRegexBech32 = &lazyRegexp{expr: btcAddressLowerRegexStringBech32}
+	ethAddressRegex            = &lazyRegexp{expr: ethAddressRegexString}
+	uRLEncodedRegex            = &lazyRegexp{expr: uRLEncodedRegexString}
+	hTMLEncodedRegex           = &lazyRegexp{expr: hTMLEncodedRegexString}
+	hTMLRegex                  = &lazyRegexp{expr: hTMLRegexString}
+	jWTRegex                   = &lazyRegexp{expr: jWTRegexString}
+	bic2014Regex               = &lazyRegexp{expr: bic2014RegexString}
+	bic2022Regex               = &lazyRegexp{expr: bic2022RegexString}
+	semverRegex                = &lazyRegexp{expr: semverRegexString}
+	dnsRegexRFC1035Label       = &lazyRegexp{expr: dnsRegexStringRFC1035Label}
+	cveRegex                   = &lazyRegexp{expr: cveRegexString}
+	mongodbConnectionRegex     = &lazyRegexp{expr: mongodbConnStringRegexString}
+	cronRegex                  = &lazyRegexp{expr: cronRegexString}
+	spicedbIDRegex             = &lazyRegexp{expr: spicedbIDRegexString}
+	spicedbPermissionRegex     = &lazyRegexp{expr: spicedbPermissionRegexString}
+	spicedbTypeRegex           = &lazyRegexp{expr: spicedbTypeRegexString}
+	einRegex                   = &lazyRegexp{expr: einRegexString}
 )
