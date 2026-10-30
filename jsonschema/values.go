@@ -219,18 +219,21 @@ func uniqueItems(raw []byte) (bool, error) {
 	if _, err := d.ReadToken(); err != nil {
 		return false, err
 	}
-	var items []string
-	var buf []byte
+	// One buffer holds the canonical forms of all items.
+	type span struct{ start, end int }
+	buf := make([]byte, 0, len(raw))
+	var items []span
 	for d.PeekKind() != ']' {
+		start := len(buf)
 		var err error
-		if buf, err = appendCanonical(buf[:0], d); err != nil {
+		if buf, err = appendCanonical(buf, d); err != nil {
 			return false, err
 		}
-		items = append(items, string(buf))
+		items = append(items, span{start, len(buf)})
 	}
-	slices.Sort(items)
+	slices.SortFunc(items, func(a, b span) int { return bytes.Compare(buf[a.start:a.end], buf[b.start:b.end]) })
 	for i := 1; i < len(items); i++ {
-		if items[i] == items[i-1] {
+		if bytes.Equal(buf[items[i].start:items[i].end], buf[items[i-1].start:items[i-1].end]) {
 			return false, nil
 		}
 	}
