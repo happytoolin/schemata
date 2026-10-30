@@ -657,6 +657,10 @@ func (c *ruleContext) fieldText(g *generator, r rule) (string, error) {
 	return contains, nil
 }
 
+// enumSwitchSize is the number of distinct alternatives at which an enum uses
+// a switch.
+const enumSwitchSize = 8
+
 // enum compares the value with each alternative. go-playground compares an
 // integer as decimal text, so an integer alternative must be that text for a
 // value of the field type. Other text can never match.
@@ -668,7 +672,7 @@ func (c *ruleContext) enum(r rule) (string, error) {
 		}
 		return "", fmt.Errorf("%s needs a string or integer", r.name)
 	}
-	var parts []string
+	var parts, cases []string
 	for v := range strings.SplitSeq(r.value, "|") {
 		v = argumentEscapes.Replace(v)
 		switch {
@@ -678,13 +682,20 @@ func (c *ruleContext) enum(r rule) (string, error) {
 			parts = append(parts, "strings.EqualFold("+c.expr+", "+strconv.Quote(v)+")")
 		case c.kind == "string":
 			parts = append(parts, c.expr+" == "+strconv.Quote(v))
+			cases = append(cases, strconv.Quote(v))
 		case !decimalText(v, c.basic):
 			return "", fmt.Errorf("%s alternative %q is not a decimal %s value", r.name, v, c.basic)
 		default:
 			parts = append(parts, c.expr+" == "+v)
+			cases = append(cases, v)
 		}
 	}
 	condition := strings.Join(parts, " || ")
+	slices.Sort(cases)
+	if cases = slices.Compact(cases); len(cases) >= enumSwitchSize {
+		// A switch does not scan the alternatives.
+		condition = "func() bool {\nswitch " + c.expr + " {\ncase " + strings.Join(cases, ", ") + ":\nreturn true\n}\nreturn false\n}()"
+	}
 	if strings.HasPrefix(r.name, "none") {
 		condition = negate(condition)
 	}
