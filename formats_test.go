@@ -1,6 +1,7 @@
 package velo
 
 import (
+	"net"
 	"strings"
 	"testing"
 )
@@ -47,5 +48,23 @@ func TestFormatChecks(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestIPMatchesParseIP(t *testing.T) {
+	for _, s := range []string{
+		"", "1.2.3.4", "01.2.3.4", "1.2.3", "1.2.3.256", "::", "::1", "2001:db8::1", "::ffff:1.2.3.4", "::ffff:102:304",
+		"fe80::1%eth0", "1.2.3.4%eth0", "::ffff:1.2.3.4%eth0", "[::1]", "1.2.3.4 ", "a", "::g",
+	} {
+		ip := net.ParseIP(s)
+		if got, want := IP(s), ip != nil; got != want {
+			t.Errorf("IP(%q) = %v, want %v", s, got, want)
+		}
+		if got, want := IPv4(s), ip != nil && ip.To4() != nil; got != want {
+			t.Errorf("IPv4(%q) = %v, want %v", s, got, want)
+		}
+		if got, want := IPv6(s), ip != nil && ip.To4() == nil; got != want {
+			t.Errorf("IPv6(%q) = %v, want %v", s, got, want)
+		}
 	}
 }
