@@ -148,6 +148,44 @@ func checkPatternMatch(t *testing.T, re *Pattern, prog *program, s string, want 
 
 var leadingZero = regexp.MustCompile(`[{,]0[0-9]`)
 
+func TestPatternTable(t *testing.T) {
+	inputs := []string{"", "a", "b", "ab", "ba", "xaby", "a\nb", "\na", "é", "aé", "Grüße", "2026-10-30", "x2026-10-30y"}
+	for _, c := range []struct {
+		pattern string
+		table   bool
+	}{
+		{`a`, true},
+		{`^a`, true},
+		{`a$`, true},
+		{`^a$`, true},
+		{`a|^b`, true},
+		{`(?:)`, true},
+		{`a.b`, true},
+		{`[^a]`, true},
+		{`\p{L}+`, true},
+		{`^[0-9]{4}-[0-9]{2}-[0-9]{2}$`, true},
+		{`\ba`, false},
+		{`(?m:^a)`, false},
+		{`(a|b)*a(a|b){30}x`, false},
+	} {
+		p, err := Compile(c.pattern)
+		if err != nil {
+			t.Fatalf("%q: %v", c.pattern, err)
+		}
+		if got := p.dfa != nil; got != c.table {
+			t.Errorf("%q: table %v, want %v", c.pattern, got, c.table)
+		}
+		for _, input := range inputs {
+			if p.re == nil {
+				break
+			}
+			if got, _ := p.Match(input); got != p.re.MatchString(input) {
+				t.Errorf("%q on %q: table %v, regexp %v", c.pattern, input, got, !got)
+			}
+		}
+	}
+}
+
 // FuzzECMAPattern compares the translation with Go regexp on the subset where
 // Go and ECMA-262 syntax have the same meaning: ASCII literals, groups,
 // alternation, quantifiers, anchors, classes, and \d, \D, \w, \W.
@@ -161,6 +199,9 @@ func FuzzECMAPattern(f *testing.F) {
 			return
 		}
 		matched, limited := re.Match(input)
+		if re.dfa != nil && re.re.MatchString(input) != matched {
+			t.Fatalf("pattern %q, input %q: table %v; regexp %v", pattern, input, matched, !matched)
+		}
 		if limited || !sharedSyntax(pattern) {
 			return
 		}

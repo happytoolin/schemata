@@ -9,6 +9,8 @@ import (
 	"sync"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/happytoolin/velo/internal/regexdfa"
 )
 
 // stepLimit is the number of steps that one backtracking match can take.
@@ -30,18 +32,38 @@ const memoryLimit = 8 << 20
 const checkSteps = 1 << 10
 
 // Pattern is a compiled pattern: a Go regexp when RE2 can express the
-// pattern, and a backtracking program otherwise. The zero value has no
-// pattern.
+// pattern, and a backtracking program otherwise. A pattern with a small state
+// table also has that table, which gives the regexp result. The zero value has
+// no pattern.
 type Pattern struct {
 	source string
 	re     *regexp.Regexp
+	dfa    *regexdfa.DFA
 	prog   *program
+}
+
+// maxPatternStates limits the table of one pattern to 64 KiB, because a schema
+// can come from an untrusted source. Past this limit the pattern uses regexp.
+const maxPatternStates = 64
+
+// patternTable returns the state table of a translated pattern, or nil. A
+// pattern finds a match anywhere in the text, and a table starts at the first
+// byte, so the expression first skips any text.
+func patternTable(translated string) *regexdfa.DFA {
+	dfa, err := regexdfa.Compile(`^(?s:.*?)(?:`+translated+`)`, maxPatternStates)
+	if err != nil {
+		return nil
+	}
+	return dfa
 }
 
 // Match reports whether s contains a match. Limited reports that the step or
 // memory limit stopped the match, and then matched is false. Only a pattern
 // that RE2 cannot express can reach a limit.
 func (p *Pattern) Match(s string) (matched, limited bool) {
+	if p.dfa != nil {
+		return p.dfa.MatchString(s), false
+	}
 	if p.re != nil {
 		return p.re.MatchString(s), false
 	}
