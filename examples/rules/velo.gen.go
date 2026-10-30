@@ -2624,6 +2624,432 @@ func (v *Entity) DecodeJSON(body []byte) error {
 }
 
 // IsValid reports whether every rule passes.
+func (v *Enum16) IsValid() bool {
+	if v == nil {
+		return false
+	}
+	if !func() bool {
+		switch v.Code {
+		case "AED", "AFN", "ALL", "AMD", "ANG", "AOA", "ARS", "AUD", "AWG", "AZN", "BAM", "BBD", "BDT", "BGN", "BHD", "BIF":
+			return true
+		}
+		return false
+	}() {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *Enum16) Validate() error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	if !func() bool {
+		switch v.Code {
+		case "AED", "AFN", "ALL", "AMD", "ANG", "AOA", "ARS", "AUD", "AWG", "AZN", "BAM", "BBD", "BDT", "BGN", "BHD", "BIF":
+			return true
+		}
+		return false
+	}() {
+		return velo.Issue{Path: "/code", Rule: "oneof"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order, or nil.
+func (v *Enum16) ValidateAll() []velo.Issue {
+	if v == nil {
+		return []velo.Issue{{Rule: "required"}}
+	}
+	var dst []velo.Issue
+	if !func() bool {
+		switch v.Code {
+		case "AED", "AFN", "ALL", "AMD", "ANG", "AOA", "ARS", "AUD", "AWG", "AZN", "BAM", "BBD", "BDT", "BGN", "BHD", "BIF":
+			return true
+		}
+		return false
+	}() {
+		dst = append(dst, velo.Issue{Path: "/code", Rule: "oneof"})
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Enum16) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	var decoded Enum16
+	if err := veloJSON.Unmarshal(body, &decoded, veloJSON.RejectUnknownMembers(true)); err != nil {
+		return err
+	}
+	*v = decoded
+	return nil
+}
+
+// IsValid reports whether every rule passes.
+func (v *Enum4) IsValid() bool {
+	if v == nil {
+		return false
+	}
+	if v.Code != "AED" && v.Code != "AFN" && v.Code != "ALL" && v.Code != "AMD" {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *Enum4) Validate() error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	if v.Code != "AED" && v.Code != "AFN" && v.Code != "ALL" && v.Code != "AMD" {
+		return velo.Issue{Path: "/code", Rule: "oneof"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order, or nil.
+func (v *Enum4) ValidateAll() []velo.Issue {
+	if v == nil {
+		return []velo.Issue{{Rule: "required"}}
+	}
+	var dst []velo.Issue
+	if v.Code != "AED" && v.Code != "AFN" && v.Code != "ALL" && v.Code != "AMD" {
+		dst = append(dst, velo.Issue{Path: "/code", Rule: "oneof"})
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Enum4) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	var decoded Enum4
+	if err := veloJSON.Unmarshal(body, &decoded, veloJSON.RejectUnknownMembers(true)); err != nil {
+		return err
+	}
+	*v = decoded
+	return nil
+}
+
+// IsValid reports whether every rule passes.
+func (v *Enum64) IsValid() bool {
+	if v == nil {
+		return false
+	}
+	if !func() bool {
+		switch v.Code {
+		case "AED", "AFN", "ALL", "AMD", "ANG", "AOA", "ARS", "AUD", "AWG", "AZN", "BAM", "BBD", "BDT", "BGN", "BHD", "BIF", "BMD", "BND", "BOB", "BRL", "BSD", "BTN", "BWP", "BYN", "BZD", "CAD", "CDF", "CHF", "CLP", "CNY", "COP", "CRC", "CUP", "CVE", "CZK", "DJF", "DKK", "DOP", "DZD", "EGP", "ERN", "ETB", "EUR", "FJD", "FKP", "GBP", "GEL", "GHS", "GIP", "GMD", "GNF", "GTQ", "GYD", "HKD", "HNL", "HTG", "HUF", "IDR", "ILS", "INR", "IQD", "IRR", "ISK", "JMD":
+			return true
+		}
+		return false
+	}() {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *Enum64) Validate() error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	if !func() bool {
+		switch v.Code {
+		case "AED", "AFN", "ALL", "AMD", "ANG", "AOA", "ARS", "AUD", "AWG", "AZN", "BAM", "BBD", "BDT", "BGN", "BHD", "BIF", "BMD", "BND", "BOB", "BRL", "BSD", "BTN", "BWP", "BYN", "BZD", "CAD", "CDF", "CHF", "CLP", "CNY", "COP", "CRC", "CUP", "CVE", "CZK", "DJF", "DKK", "DOP", "DZD", "EGP", "ERN", "ETB", "EUR", "FJD", "FKP", "GBP", "GEL", "GHS", "GIP", "GMD", "GNF", "GTQ", "GYD", "HKD", "HNL", "HTG", "HUF", "IDR", "ILS", "INR", "IQD", "IRR", "ISK", "JMD":
+			return true
+		}
+		return false
+	}() {
+		return velo.Issue{Path: "/code", Rule: "oneof"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order, or nil.
+func (v *Enum64) ValidateAll() []velo.Issue {
+	if v == nil {
+		return []velo.Issue{{Rule: "required"}}
+	}
+	var dst []velo.Issue
+	if !func() bool {
+		switch v.Code {
+		case "AED", "AFN", "ALL", "AMD", "ANG", "AOA", "ARS", "AUD", "AWG", "AZN", "BAM", "BBD", "BDT", "BGN", "BHD", "BIF", "BMD", "BND", "BOB", "BRL", "BSD", "BTN", "BWP", "BYN", "BZD", "CAD", "CDF", "CHF", "CLP", "CNY", "COP", "CRC", "CUP", "CVE", "CZK", "DJF", "DKK", "DOP", "DZD", "EGP", "ERN", "ETB", "EUR", "FJD", "FKP", "GBP", "GEL", "GHS", "GIP", "GMD", "GNF", "GTQ", "GYD", "HKD", "HNL", "HTG", "HUF", "IDR", "ILS", "INR", "IQD", "IRR", "ISK", "JMD":
+			return true
+		}
+		return false
+	}() {
+		dst = append(dst, velo.Issue{Path: "/code", Rule: "oneof"})
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Enum64) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	var decoded Enum64
+	if err := veloJSON.Unmarshal(body, &decoded, veloJSON.RejectUnknownMembers(true)); err != nil {
+		return err
+	}
+	*v = decoded
+	return nil
+}
+
+// IsValid reports whether every rule passes.
+func (v *Enum8) IsValid() bool {
+	if v == nil {
+		return false
+	}
+	if !func() bool {
+		switch v.Code {
+		case "AED", "AFN", "ALL", "AMD", "ANG", "AOA", "ARS", "AUD":
+			return true
+		}
+		return false
+	}() {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *Enum8) Validate() error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	if !func() bool {
+		switch v.Code {
+		case "AED", "AFN", "ALL", "AMD", "ANG", "AOA", "ARS", "AUD":
+			return true
+		}
+		return false
+	}() {
+		return velo.Issue{Path: "/code", Rule: "oneof"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order, or nil.
+func (v *Enum8) ValidateAll() []velo.Issue {
+	if v == nil {
+		return []velo.Issue{{Rule: "required"}}
+	}
+	var dst []velo.Issue
+	if !func() bool {
+		switch v.Code {
+		case "AED", "AFN", "ALL", "AMD", "ANG", "AOA", "ARS", "AUD":
+			return true
+		}
+		return false
+	}() {
+		dst = append(dst, velo.Issue{Path: "/code", Rule: "oneof"})
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *Enum8) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	var decoded Enum8
+	if err := veloJSON.Unmarshal(body, &decoded, veloJSON.RejectUnknownMembers(true)); err != nil {
+		return err
+	}
+	*v = decoded
+	return nil
+}
+
+// IsValid reports whether every rule passes.
+func (v *EnumForms) IsValid() bool {
+	if v == nil {
+		return false
+	}
+	if !func() bool {
+		switch v.Repeated {
+		case "a", "b", "c", "d", "e", "f", "g", "h":
+			return true
+		}
+		return false
+	}() {
+		return false
+	}
+	if func() bool {
+		switch v.Excluded {
+		case "a", "b", "c", "d", "e", "f", "g", "h":
+			return true
+		}
+		return false
+	}() {
+		return false
+	}
+	if !func() bool {
+		switch v.Spaced {
+		case "a b", "c", "d", "e", "f", "g", "h", "i":
+			return true
+		}
+		return false
+	}() {
+		return false
+	}
+	if v.Small != nil {
+		if !func() bool {
+			switch int64((*v.Small)) {
+			case -1, -128, 0, 1, 127, 2, 3, 4:
+				return true
+			}
+			return false
+		}() {
+			return false
+		}
+	}
+	if !func() bool {
+		switch uint64(v.Level) {
+		case 1, 2, 255, 3, 4, 5, 6, 7:
+			return true
+		}
+		return false
+	}() {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *EnumForms) Validate() error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	if !func() bool {
+		switch v.Repeated {
+		case "a", "b", "c", "d", "e", "f", "g", "h":
+			return true
+		}
+		return false
+	}() {
+		return velo.Issue{Path: "/repeated", Rule: "oneof"}
+	}
+	if func() bool {
+		switch v.Excluded {
+		case "a", "b", "c", "d", "e", "f", "g", "h":
+			return true
+		}
+		return false
+	}() {
+		return velo.Issue{Path: "/excluded", Rule: "noneof"}
+	}
+	if !func() bool {
+		switch v.Spaced {
+		case "a b", "c", "d", "e", "f", "g", "h", "i":
+			return true
+		}
+		return false
+	}() {
+		return velo.Issue{Path: "/spaced", Rule: "oneof"}
+	}
+	if v.Small != nil {
+		if !func() bool {
+			switch int64((*v.Small)) {
+			case -1, -128, 0, 1, 127, 2, 3, 4:
+				return true
+			}
+			return false
+		}() {
+			return velo.Issue{Path: "/small", Rule: "oneof"}
+		}
+	}
+	if !func() bool {
+		switch uint64(v.Level) {
+		case 1, 2, 255, 3, 4, 5, 6, 7:
+			return true
+		}
+		return false
+	}() {
+		return velo.Issue{Path: "/level", Rule: "oneof"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order, or nil.
+func (v *EnumForms) ValidateAll() []velo.Issue {
+	if v == nil {
+		return []velo.Issue{{Rule: "required"}}
+	}
+	var dst []velo.Issue
+	if !func() bool {
+		switch v.Repeated {
+		case "a", "b", "c", "d", "e", "f", "g", "h":
+			return true
+		}
+		return false
+	}() {
+		dst = append(dst, velo.Issue{Path: "/repeated", Rule: "oneof"})
+	}
+	if func() bool {
+		switch v.Excluded {
+		case "a", "b", "c", "d", "e", "f", "g", "h":
+			return true
+		}
+		return false
+	}() {
+		dst = append(dst, velo.Issue{Path: "/excluded", Rule: "noneof"})
+	}
+	if !func() bool {
+		switch v.Spaced {
+		case "a b", "c", "d", "e", "f", "g", "h", "i":
+			return true
+		}
+		return false
+	}() {
+		dst = append(dst, velo.Issue{Path: "/spaced", Rule: "oneof"})
+	}
+	if v.Small != nil {
+		if !func() bool {
+			switch int64((*v.Small)) {
+			case -1, -128, 0, 1, 127, 2, 3, 4:
+				return true
+			}
+			return false
+		}() {
+			dst = append(dst, velo.Issue{Path: "/small", Rule: "oneof"})
+		}
+	}
+	if !func() bool {
+		switch uint64(v.Level) {
+		case 1, 2, 255, 3, 4, 5, 6, 7:
+			return true
+		}
+		return false
+	}() {
+		dst = append(dst, velo.Issue{Path: "/level", Rule: "oneof"})
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *EnumForms) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	var decoded EnumForms
+	if err := veloJSON.Unmarshal(body, &decoded, veloJSON.RejectUnknownMembers(true)); err != nil {
+		return err
+	}
+	*v = decoded
+	return nil
+}
+
+// IsValid reports whether every rule passes.
 func (v *Enums) IsValid() bool {
 	if v == nil {
 		return false
@@ -5282,6 +5708,72 @@ func (v *NamedTimes) DecodeJSON(body []byte) error {
 		return velo.Issue{Rule: "required"}
 	}
 	var decoded NamedTimes
+	if err := veloJSON.Unmarshal(body, &decoded, veloJSON.RejectUnknownMembers(true)); err != nil {
+		return err
+	}
+	*v = decoded
+	return nil
+}
+
+// IsValid reports whether every rule passes.
+func (v *NumberEnum64) IsValid() bool {
+	if v == nil {
+		return false
+	}
+	if !func() bool {
+		switch v.Code {
+		case 0, 105, 112, 119, 126, 133, 14, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 21, 210, 217, 224, 231, 238, 245, 252, 259, 266, 273, 28, 280, 287, 294, 301, 308, 315, 322, 329, 336, 343, 35, 350, 357, 364, 371, 378, 385, 392, 399, 406, 413, 42, 420, 427, 434, 441, 49, 56, 63, 7, 70, 77, 84, 91, 98:
+			return true
+		}
+		return false
+	}() {
+		return false
+	}
+	return true
+}
+
+// Validate returns the first failed rule, or nil.
+func (v *NumberEnum64) Validate() error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	if !func() bool {
+		switch v.Code {
+		case 0, 105, 112, 119, 126, 133, 14, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 21, 210, 217, 224, 231, 238, 245, 252, 259, 266, 273, 28, 280, 287, 294, 301, 308, 315, 322, 329, 336, 343, 35, 350, 357, 364, 371, 378, 385, 392, 399, 406, 413, 42, 420, 427, 434, 441, 49, 56, 63, 7, 70, 77, 84, 91, 98:
+			return true
+		}
+		return false
+	}() {
+		return velo.Issue{Path: "/code", Rule: "oneof"}
+	}
+	return nil
+}
+
+// ValidateAll returns every failed rule in validation order, or nil.
+func (v *NumberEnum64) ValidateAll() []velo.Issue {
+	if v == nil {
+		return []velo.Issue{{Rule: "required"}}
+	}
+	var dst []velo.Issue
+	if !func() bool {
+		switch v.Code {
+		case 0, 105, 112, 119, 126, 133, 14, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 21, 210, 217, 224, 231, 238, 245, 252, 259, 266, 273, 28, 280, 287, 294, 301, 308, 315, 322, 329, 336, 343, 35, 350, 357, 364, 371, 378, 385, 392, 399, 406, 413, 42, 420, 427, 434, 441, 49, 56, 63, 7, 70, 77, 84, 91, 98:
+			return true
+		}
+		return false
+	}() {
+		dst = append(dst, velo.Issue{Path: "/code", Rule: "oneof"})
+	}
+	return dst
+}
+
+// DecodeJSON replaces the model after strict JSON decoding succeeds.
+// It rejects unknown members and leaves the model unchanged on error.
+func (v *NumberEnum64) DecodeJSON(body []byte) error {
+	if v == nil {
+		return velo.Issue{Rule: "required"}
+	}
+	var decoded NumberEnum64
 	if err := veloJSON.Unmarshal(body, &decoded, veloJSON.RejectUnknownMembers(true)); err != nil {
 		return err
 	}
