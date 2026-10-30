@@ -91,6 +91,11 @@ type generator struct {
 	runtimeImport string
 	// valuers marks the qualified identifiers of valuer types.
 	valuers map[*ast.Ident]bool
+	// sortedMap marks a method body with a map loop that sorts its keys.
+	sortedMap bool
+	// opaqueCall marks a method body that calls user code or a helper, so
+	// IsValid must not run the same calls first.
+	opaqueCall bool
 }
 
 // SourceLoader reads active, non-generated source files for an imported package.
@@ -195,6 +200,7 @@ func (g *generator) emitModel(name string, declared map[string]method) error {
 func (g *generator) emitMethod(name string, mode mode) error {
 	g.mode = mode
 	g.serial = 0
+	g.sortedMap, g.opaqueCall = false, false
 	g.line("")
 	switch mode {
 	case modeIsValid:
@@ -221,10 +227,26 @@ func (g *generator) emitMethod(name string, mode mode) error {
 		g.out.Truncate(body)
 		g.returnHelper(h)
 	} else {
+		g.checkMapsLast(body)
 		g.returnPassed()
 	}
 	g.line("}")
 	return nil
+}
+
+// checkMapsLast puts an IsValid call before the checks from the offset body. A
+// diagnostic method sorts map keys for a stable first issue, and a valid value
+// has no issue to order.
+func (g *generator) checkMapsLast(body int) {
+	if g.mode == modeIsValid || !g.sortedMap || g.opaqueCall {
+		return
+	}
+	checks := bytes.Clone(g.out.Bytes()[body:])
+	g.out.Truncate(body)
+	g.line("if v.IsValid() {")
+	g.line("return nil")
+	g.line("}")
+	g.out.Write(checks)
 }
 
 // returnPassed emits the return statement of a method or helper whose

@@ -2787,6 +2787,9 @@ func (v *FieldTypes) Validate() error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
+	if v.IsValid() {
+		return nil
+	}
 	if len(v.Role) == 0 {
 		return velo.Issue{Path: "/role", Rule: "required"}
 	}
@@ -2871,6 +2874,9 @@ func (v *FieldTypes) Validate() error {
 func (v *FieldTypes) ValidateAll() []velo.Issue {
 	if v == nil {
 		return []velo.Issue{{Rule: "required"}}
+	}
+	if v.IsValid() {
+		return nil
 	}
 	var dst []velo.Issue
 	if len(v.Role) == 0 {
@@ -3961,6 +3967,9 @@ func (v *MapEntries) Validate() error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
+	if v.IsValid() {
+		return nil
+	}
 	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Values)) {
 		veloLength1 := utf8.RuneCountInString(veloKey0)
 		if veloLength1 < 1 {
@@ -3981,6 +3990,9 @@ func (v *MapEntries) Validate() error {
 func (v *MapEntries) ValidateAll() []velo.Issue {
 	if v == nil {
 		return []velo.Issue{{Rule: "required"}}
+	}
+	if v.IsValid() {
+		return nil
 	}
 	var dst []velo.Issue
 	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Values)) {
@@ -4074,6 +4086,9 @@ func (v *MapEntryRules) Validate() error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
+	if v.IsValid() {
+		return nil
+	}
 	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Scalars)) {
 		veloLength1 := utf8.RuneCountInString(veloKey0)
 		if veloLength1 > 1 {
@@ -4125,6 +4140,9 @@ func (v *MapEntryRules) Validate() error {
 func (v *MapEntryRules) ValidateAll() []velo.Issue {
 	if v == nil {
 		return []velo.Issue{{Rule: "required"}}
+	}
+	if v.IsValid() {
+		return nil
 	}
 	var dst []velo.Issue
 	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Scalars)) {
@@ -4248,6 +4266,9 @@ func (v *MapFixedKeyOnly) Validate() error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
+	if v.IsValid() {
+		return nil
+	}
 	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Slices)) {
 		if veloKey0 != "x" {
 			return velo.Issue{Path: "/slices" + "/" + velo.EscapePointerToken(veloKey0), Rule: "eq"}
@@ -4279,6 +4300,9 @@ func (v *MapFixedKeyOnly) Validate() error {
 func (v *MapFixedKeyOnly) ValidateAll() []velo.Issue {
 	if v == nil {
 		return []velo.Issue{{Rule: "required"}}
+	}
+	if v.IsValid() {
+		return nil
 	}
 	var dst []velo.Issue
 	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Slices)) {
@@ -4393,6 +4417,9 @@ func (v *MapFixedKeys) Validate() error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
+	if v.IsValid() {
+		return nil
+	}
 	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Text)) {
 		if veloKey0 != "a/~" {
 			return velo.Issue{Path: "/text" + "/" + velo.EscapePointerToken(veloKey0), Rule: "eq"}
@@ -4463,6 +4490,9 @@ func (v *MapFixedKeys) Validate() error {
 func (v *MapFixedKeys) ValidateAll() []velo.Issue {
 	if v == nil {
 		return []velo.Issue{{Rule: "required"}}
+	}
+	if v.IsValid() {
+		return nil
 	}
 	var dst []velo.Issue
 	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Text)) {
@@ -4651,6 +4681,9 @@ func (v *MapNamedKeys) Validate() error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
+	if v.IsValid() {
+		return nil
+	}
 	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Names)) {
 		veloLength1 := utf8.RuneCountInString(string(veloKey0))
 		if veloLength1 != 2 {
@@ -4714,6 +4747,9 @@ func (v *MapNamedKeys) Validate() error {
 func (v *MapNamedKeys) ValidateAll() []velo.Issue {
 	if v == nil {
 		return []velo.Issue{{Rule: "required"}}
+	}
+	if v.IsValid() {
+		return nil
 	}
 	var dst []velo.Issue
 	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Names)) {
@@ -4833,6 +4869,9 @@ func (v *MapNestedValues) Validate() error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
+	if v.IsValid() {
+		return nil
+	}
 	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Values)) {
 		veloValue0 := v.Values[veloKey0]
 		for _, veloKey1 := range slices.Sorted(maps.Keys(veloValue0)) {
@@ -4856,6 +4895,9 @@ func (v *MapNestedValues) Validate() error {
 func (v *MapNestedValues) ValidateAll() []velo.Issue {
 	if v == nil {
 		return []velo.Issue{{Rule: "required"}}
+	}
+	if v.IsValid() {
+		return nil
 	}
 	var dst []velo.Issue
 	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Values)) {
@@ -4999,6 +5041,9 @@ func (v *MapStructValues) Validate() error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
+	if v.IsValid() {
+		return nil
+	}
 	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Values)) {
 		veloLength1 := utf8.RuneCountInString(veloKey0)
 		if veloLength1 > 3 {
@@ -5018,6 +5063,9 @@ func (v *MapStructValues) Validate() error {
 func (v *MapStructValues) ValidateAll() []velo.Issue {
 	if v == nil {
 		return []velo.Issue{{Rule: "required"}}
+	}
+	if v.IsValid() {
+		return nil
 	}
 	var dst []velo.Issue
 	for _, veloKey0 := range slices.Sorted(maps.Keys(v.Values)) {
@@ -7239,6 +7287,9 @@ func (v *TimeTraversal) Validate() error {
 	if v == nil {
 		return velo.Issue{Rule: "required"}
 	}
+	if v.IsValid() {
+		return nil
+	}
 	for veloIndex0 := range v.List {
 		if v.List[veloIndex0] == (time.Time{}) {
 			return velo.Issue{Path: "/list" + "/" + strconv.Itoa(veloIndex0), Rule: "required"}
@@ -7257,6 +7308,9 @@ func (v *TimeTraversal) Validate() error {
 func (v *TimeTraversal) ValidateAll() []velo.Issue {
 	if v == nil {
 		return []velo.Issue{{Rule: "required"}}
+	}
+	if v.IsValid() {
+		return nil
 	}
 	var dst []velo.Issue
 	for veloIndex0 := range v.List {

@@ -20,6 +20,7 @@ var generatedMethods = []string{"IsValid", "Validate", "ValidateAll", "DecodeJSO
 // The error text is not kept. A nil pointer fails as the first rule and skips
 // the call as a later rule.
 func (c *ruleContext) validateFn(g *generator, r rule) (string, error) {
+	g.opaqueCall = true
 	name := cmp.Or(r.value, "Validate")
 	typ, receiver, pointer := c.typ, c.valueExpr, false
 	if p, ok := typ.(*ast.StarExpr); ok {
