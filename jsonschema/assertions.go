@@ -209,6 +209,7 @@ func (c *schemaCompiler) compileValues(s *nodeState, k schemaKeyword) error {
 	if err != nil {
 		return err
 	}
+	v.buildIndex()
 	s.n.values = append(s.n.values, v)
 	s.n.containers = s.n.containers || len(v.containers) > 0
 	return nil
