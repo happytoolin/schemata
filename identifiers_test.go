@@ -1,6 +1,13 @@
 package velo
 
-import "testing"
+import (
+	"math/rand/v2"
+	"slices"
+	"strconv"
+	"strings"
+	"testing"
+	"unicode/utf8"
+)
 
 func TestIdentifierChecks(t *testing.T) {
 	for _, tc := range []struct {
@@ -42,6 +49,57 @@ func TestIdentifierChecks(t *testing.T) {
 	for n, want := range map[uint64]bool{0: false, 9: false, 18: true, 79927398713: true, 79927398710: false, 1<<64 - 1: false} {
 		if got := LuhnChecksumUint(n); got != want {
 			t.Errorf("LuhnChecksumUint(%d) = %t", n, got)
+		}
+	}
+}
+
+// luhnSplit is the go-playground form of the Luhn check.
+func luhnSplit(s string) bool {
+	digits := strings.Split(s, "")
+	sum := 0
+	for i, digit := range digits {
+		value, err := strconv.Atoi(digit)
+		if err != nil {
+			return false
+		}
+		if len(digits)%2 == 0 && i%2 == 0 || len(digits)%2 == 1 && i%2 == 1 {
+			value *= 2
+			if value >= 10 {
+				value = 1 + value%10
+			}
+		}
+		sum += value
+	}
+	return sum%10 == 0
+}
+
+// luhnInput returns digits with some other text.
+func luhnInput(rng *rand.Rand) string {
+	alphabet := []string{"a", "+", "-", " ", " ", "\u0663", "\xff"}
+	var b strings.Builder
+	for range rng.IntN(24) {
+		if rng.IntN(8) == 0 {
+			b.WriteString(alphabet[rng.IntN(len(alphabet))])
+		} else {
+			b.WriteByte(byte('0' + rng.IntN(10)))
+		}
+	}
+	return b.String()
+}
+
+func TestLuhnMatchesDigitSplit(t *testing.T) {
+	rng := rand.New(rand.NewPCG(1, 2))
+	for range 200_000 {
+		s := luhnInput(rng)
+		if got, want := LuhnChecksum(s), len(s) >= 2 && luhnSplit(s); got != want {
+			t.Fatalf("LuhnChecksum(%q) = %v, want %v", s, got, want)
+		}
+		segments := strings.Split(s, " ")
+		card := strings.Join(segments, "")
+		want := !slices.ContainsFunc(segments, func(x string) bool { return len(x) < 3 }) &&
+			utf8.RuneCountInString(card) >= 12 && utf8.RuneCountInString(card) <= 19 && luhnSplit(card)
+		if got := CreditCard(s); got != want {
+			t.Fatalf("CreditCard(%q) = %v, want %v", s, got, want)
 		}
 	}
 }

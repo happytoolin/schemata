@@ -14,27 +14,28 @@ import (
 func MAC(s string) bool { _, err := net.ParseMAC(s); return err == nil }
 
 // LuhnChecksum accepts two or more ASCII digits with a valid Luhn check digit.
-func LuhnChecksum(s string) bool { return len(s) >= 2 && luhn(strings.Split(s, "")) }
+func LuhnChecksum(s string) bool { return len(s) >= 2 && luhn(s) }
 
 // LuhnChecksumUint reports whether the decimal digits of n have a valid Luhn
 // check digit. n needs at least two digits.
 func LuhnChecksumUint(n uint64) bool { return LuhnChecksum(strconv.FormatUint(n, 10)) }
 
-// luhn reports whether digits, one decimal digit in each element, have a
-// valid Luhn check digit.
-func luhn(digits []string) bool {
-	sum := 0
-	for i, digit := range digits {
-		value, err := strconv.Atoi(digit)
-		if err != nil {
+// luhn reports whether digits holds only ASCII digits, with a valid Luhn check
+// digit.
+func luhn(digits string) bool {
+	sum, double := 0, len(digits)%2 == 0
+	for i := range len(digits) {
+		value := int(digits[i]) - '0'
+		if value < 0 || value > 9 {
 			return false
 		}
-		if len(digits)%2 == 0 && i%2 == 0 || len(digits)%2 == 1 && i%2 == 1 {
+		if double {
 			value *= 2
 			if value >= 10 {
 				value = 1 + value%10
 			}
 		}
+		double = !double
 		sum += value
 	}
 	return sum%10 == 0
@@ -43,15 +44,15 @@ func luhn(digits []string) bool {
 // CreditCard accepts 12 to 19 digits with a valid Luhn check digit.
 // Single spaces can separate groups of three or more digits.
 func CreditCard(s string) bool {
-	var card strings.Builder
+	var card [19]byte
+	n := 0
 	for segment := range strings.SplitSeq(s, " ") {
-		if len(segment) < 3 {
+		if len(segment) < 3 || n+len(segment) > len(card) {
 			return false
 		}
-		card.WriteString(segment)
+		n += copy(card[n:], segment)
 	}
-	digits := strings.Split(card.String(), "")
-	return len(digits) >= 12 && len(digits) <= 19 && luhn(digits)
+	return n >= 12 && luhn(string(card[:n]))
 }
 
 // ISBN accepts text that ISBN10 or ISBN13 accepts.
