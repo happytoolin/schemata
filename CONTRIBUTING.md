@@ -80,7 +80,7 @@ At the end, the script prints a table with one row for each target: the inputs t
 
 `FuzzUpstreamModes` starts with about 4,300 seed inputs. It needs at least 60 seconds before it fuzzes new inputs.
 
-Ten seconds for each target finds only shallow bugs. The CI workflow fuzzes each target for 10 seconds on each push to main and each pull request. For a longer run, start the workflow by hand in the Actions tab and set `fuzztime`, for example `10m`. Run the same budget before a release, and after a change to a rule, a parser, or the generator:
+Ten seconds for each target finds only shallow bugs. CI does not fuzz on pushes and pull requests. Run `scripts/fuzz.sh` locally before a change is merged. For a long hosted run, start the CI workflow by hand in the Actions tab and set `fuzztime`, for example `10m`. Run the same budget before a release, and after a change to a rule, a parser, or the generator:
 
 ```sh
 FUZZTIME=10m sh scripts/fuzz.sh

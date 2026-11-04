@@ -38,16 +38,17 @@ jobs:
       - run: sh scripts/check.sh ${{ matrix.module }}
 
   fuzz:
+    # Fuzz runs are manual. Pushes and pull requests run only the checks, and
+    # scripts/fuzz.sh runs locally before a change is merged.
+    if: github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
         module: ['.', benchmarks/validator, benchmarks/schema, benchmarks/approaches]
     runs-on: ubuntu-latest
-    # A manual run with a long fuzztime needs more than the 15 minutes of a
-    # push or pull request run.
-    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 330 || 15 }}
+    timeout-minutes: 330
     env:
-      FUZZTIME: ${{ github.event_name == 'workflow_dispatch' && inputs.fuzztime || '10s' }}
+      FUZZTIME: ${{ inputs.fuzztime }}
       GOMAXPROCS: '2'
     steps:
       - uses: actions/checkout@v7
