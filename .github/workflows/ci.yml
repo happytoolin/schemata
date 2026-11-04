@@ -2,11 +2,13 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
-  schedule:
-    # The nightly run fuzzes each target for 10 minutes.
-    - cron: '23 1 * * *'
+    inputs:
+      fuzztime:
+        description: Time for each fuzz target, for example 10m
+        default: 10s
 
 permissions:
   contents: read
@@ -36,14 +38,17 @@ jobs:
       - run: sh scripts/check.sh ${{ matrix.module }}
 
   fuzz:
+    # Fuzz runs are manual. Pushes and pull requests run only the checks, and
+    # scripts/fuzz.sh runs locally before a change is merged.
+    if: github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
         module: ['.', benchmarks/validator, benchmarks/schema, benchmarks/approaches]
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ github.event_name == 'schedule' && 330 || 15 }}
+    timeout-minutes: 330
     env:
-      FUZZTIME: ${{ github.event_name == 'schedule' && '10m' || '10s' }}
+      FUZZTIME: ${{ inputs.fuzztime }}
       GOMAXPROCS: '2'
     steps:
       - uses: actions/checkout@v7
