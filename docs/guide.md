@@ -4,15 +4,7 @@ Velo has two entry points. Generated methods validate application structs. A com
 
 ## Install
 
-Use Go 1.27.1 or later. The repository is currently private, so Git must have credentials with access to `happytoolin/velo`. Set the private module path for this shell:
-
-```sh
-export GOPRIVATE=github.com/happytoolin/velo
-```
-
-If `GOPRIVATE` already contains other patterns, append Velo to that comma-separated list. Use the same setting in CI. This routes private module access through Git without asking a public proxy or checksum service to read the private repository. It does not grant repository access. See [Go private modules](https://go.dev/ref/mod#private-modules).
-
-In an existing Go module:
+Use Go 1.27.1 or later. In an existing Go module:
 
 ```sh
 go get github.com/happytoolin/velo@latest

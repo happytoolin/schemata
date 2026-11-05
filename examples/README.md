@@ -1,6 +1,6 @@
 # Runnable examples
 
-Use Go 1.27.1 or later. The repository is currently private; your Git credentials must have access. Clone the repository and run commands from its root:
+Use Go 1.27.1 or later. Clone the repository and run commands from its root:
 
 ```sh
 git clone https://github.com/happytoolin/velo.git

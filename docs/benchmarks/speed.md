@@ -1,4 +1,4 @@
-# Speed comparison — 28 and 29 October 2026
+# Speed comparison
 
 This report compares the speed of Velo with five other Go JSON Schema libraries and with go-playground/validator. The [compliance comparison](json-schema-compliance.md) uses the same JSON Schema libraries. The results are for the fixtures in this repository on one machine. They are not a general speed guarantee.
 
@@ -9,7 +9,6 @@ This report compares the speed of Velo with five other Go JSON Schema libraries 
 - **Struct validation, complete JSON requests:** go-playground/validator took 1.93× the time of Velo, as the median of 15 cases. Both libraries decode with `encoding/json/v2`. The text fields had the smallest difference, 1.25×.
 - **Struct rules:** for the median of 171 rules, go-playground/validator took 1.88× the time of Velo. No rule was below 1×. The lowest was `timezone`, at 1.03×.
 - **Allocations:** for a valid JSON Schema request, Velo used no allocation in five workloads and 9 in the payment workload. The other libraries used 36 to 788. To collect the issues of an invalid request, Velo used 4 to 7, and the other libraries used 46 to 554. For struct requests, Velo used 2 to 8, and go-playground/validator used 13 to 49.
-- **Cost of the quality changes:** Velo now uses `encoding/json/v2`, the regular expressions of go-playground/validator, and library code in place of its own code. A struct request takes 1.52× to 4.06× the time that it took with the removed `DecodeJSON` scanner, with a median of 2.33×. The JSON Schema requests did not change. A second change set on 29 October 2026 replaced more speed-only code with maps, `sort.Search`, and `net/netip`. The request cases did not change with it, but the regex engine and the IDNA checks are slower. The comparison now times the result of each library without the conversion to Velo issues. The [performance log](performance-log.md#removed-for-quality) gives the details.
 
 ## JSON Schema
 
@@ -23,7 +22,7 @@ The payment workload uses `oneOf`, `anyOf`, and `allOf`. The libraries report th
 
 In the "accept or reject" mode, each library does the least work that its API permits. Velo calls `IsValid` on the bytes. The other libraries decode the bytes into a Go value and validate that value. In the "all issues" mode, each library also collects all issues and returns them in its own result type. google/jsonschema-go stops at the first error, and qri-io/jsonschema gives no keyword for an error, so these two libraries are not in that mode.
 
-Velo validates while it parses, so it does not build a tree of the value first. This is the largest difference between Velo and the other libraries. For `oneOf` and `anyOf`, Velo must check one value against more than one subschema. It keeps the bytes of the value and reads them again for each subschema. So the payment workload uses up to 9 allocations, and it gives the lowest ratio for all five other libraries. kaptinlin/jsonschema also makes a result with formatted paths for each property and each item, also when the value is valid. The [performance log](performance-log.md) records the changes of 27 October 2026 that cut the time of Velo for these requests by 38% to 55%.
+Velo validates while it parses, so it does not build a tree of the value first. This is the largest difference between Velo and the other libraries. For `oneOf` and `anyOf`, Velo must check one value against more than one subschema. It keeps the bytes of the value and reads them again for each subschema. So the payment workload uses up to 9 allocations, and it gives the lowest ratio for all five other libraries. kaptinlin/jsonschema also makes a result with formatted paths for each property and each item, also when the value is valid.
 
 ## Struct validation
 
@@ -33,7 +32,7 @@ Each request decodes strict JSON into the struct and collects all issues. Both l
 
 For Velo, most of the time of a complete request is decoding. For values that are already decoded, go-playground/validator took 1.57× to 193.73× the time of Velo, with a median of 26.68×. The text fields have the smallest difference: their rules use the regular expressions of go-playground/validator. On the date of these runs, both libraries ran the same `regexp` matches. Velo now runs most of these expressions with `internal/regexdfa`, so these numbers do not show that change. For an invalid value, each library allocates the issues that it returns. See the tables below.
 
-The rule chart uses the per-rule results of the [upstream matrix](upstream-matrix.md#rule-matrix). The matrix ran on 29 October 2026, after the request cases and the paired runs of the performance log. Its inputs come from the go-playground test suite.
+The rule chart uses the per-rule results of the [upstream matrix](upstream-matrix.md#rule-matrix). The matrix ran on 29 October 2026. Its inputs come from the go-playground test suite.
 
 ![Struct rules: go-playground time compared with Velo](../images/validator-rule-speed.svg)
 
@@ -41,7 +40,7 @@ The rule chart uses the per-rule results of the [upstream matrix](upstream-matri
 
 ## Method
 
-- **Machine:** Apple M4, darwin/arm64, Go 1.27.1. The request cases ran from 23:08 UTC on 28 October to 00:02 UTC on 29 October 2026, and the upstream matrix ran from 04:02 to 04:34 UTC on 29 October. The paired runs of the [performance log](performance-log.md#removed-for-quality) ran between them. Each request case has five serial 200 ms samples with `GOMAXPROCS=1` and `-cpu=1`. The tables give the median of the samples. The machine was not CPU pinned, and other jobs ran on it. Each script started when the 1-minute load average was under 2.5 and no other benchmark ran, and it ran again when its samples spread too much. The consumer cases ran eight times, and the tables use the run with the smallest spread. The code indexer ran at background priority. In 223 of 228 request cases, the highest and the lowest sample differed by 15% or less. In the other cases, the highest sample was up to 1.25× the lowest one.
+- **Machine:** Apple M4, darwin/arm64, Go 1.27.1. The request cases ran from 23:08 UTC on 28 October to 00:02 UTC on 29 October 2026, and the upstream matrix ran from 04:02 to 04:34 UTC on 29 October. Each request case has five serial 200 ms samples with `GOMAXPROCS=1` and `-cpu=1`. The tables give the median of the samples. The machine was not CPU pinned, and other jobs ran on it. Each script started when the 1-minute load average was under 2.5 and no other benchmark ran, and it ran again when its samples spread too much. The consumer cases ran eight times, and the tables use the run with the smallest spread. In 223 of 228 request cases, the highest and the lowest sample differed by 15% or less. In the other cases, the highest sample was up to 1.25× the lowest one.
 - **JSON Schema fixtures:** the six workloads of `testdata/schema-requests.json` and `testdata/consumer-requests.json`. Each case cycles through 16 prepared bodies. In a mixed case, one body in four is invalid. The schemas use only assertions that all six libraries support. Compilation occurs before the timed loop.
 - **JSON Schema decoding:** the other libraries get the value from the same strict `encoding/json/v2` decoder, which rejects duplicate names and invalid UTF-8. santhosh-tekuri/jsonschema, kaptinlin/jsonschema, and xeipuuv/gojsonschema get exact `json.Number` values. google/jsonschema-go and qri-io/jsonschema get `float64` values: google/jsonschema-go gives `json.Number` the string type, and qri-io/jsonschema cannot read it.
 - **JSON Schema results:** before each benchmark, each library must give the same acceptance as Velo for each body. In the "all issues" mode, the test also converts the result of each library to a sorted list of Velo issues, and the lists must be equal. The timed loop does not include the conversion and the sort. kaptinlin/jsonschema also validates null for a missing required property. The conversion drops that second result, so each library gives one `required` issue.

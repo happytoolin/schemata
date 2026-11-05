@@ -13,8 +13,6 @@ Requires **Go 1.27.1 or later**. No experimental compiler flags are needed.
 
 ## Install
 
-The repository is currently private. Configure Git credentials with repository access and add `github.com/happytoolin/velo` to `GOPRIVATE`. See the [guide](docs/guide.md#install) for setup and CI instructions.
-
 ```sh
 go get github.com/happytoolin/velo@latest
 ```
@@ -107,9 +105,9 @@ Output:
 true
 ```
 
-Compile once at startup, and share the immutable `Schema` across requests and goroutines. Velo supports [JSON Schema 2020-12](docs/json-schema.md) and passes every required test of the official test suite. By default, compilation rejects unknown keywords, so a misspelled keyword causes an error. `CompileOptions.IgnoreUnknown` ignores unknown keywords, as the specification says. Velo also accepts [schemas of drafts 2019-09, 7, 6, 4, and 3, and of the unreleased v1 as a preview](docs/json-schema-drafts.md), and `$schema` selects the draft.
+Compile once at startup, and share the immutable `Schema` across requests and goroutines. Velo supports [JSON Schema 2020-12](docs/json-schema.md). By default, compilation rejects unknown keywords, so a misspelled keyword causes an error. `CompileOptions.IgnoreUnknown` ignores unknown keywords, as the specification says. Velo also accepts [schemas of drafts 2019-09, 7, 6, 4, and 3, and of the unreleased v1 as a preview](docs/json-schema-drafts.md), and `$schema` selects the draft.
 
-Velo passes every test of the official JSON Schema Test Suite for drafts 2020-12, 2019-09, 7, 6, 4, and 3, also the optional and format tests. The [compliance comparison](docs/benchmarks/json-schema-compliance.md) runs the same suite on five other Go libraries:
+Velo passes every test of the official JSON Schema Test Suite for drafts 2020-12, 2019-09, 7, 6, 4, and 3, including the optional and format tests. The [compliance comparison](docs/benchmarks/json-schema-compliance.md) runs the same suite on five other Go libraries:
 
 ![Official JSON Schema Test Suite: tests passed by library and draft](docs/images/json-schema-compliance-drafts.svg)
 
