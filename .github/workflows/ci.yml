@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        module: ['.', ext, benchmarks/validator, benchmarks/schema, benchmarks/approaches]
+        module: ['.', ext, benchmarks/validator, benchmarks/schema]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        module: ['.', benchmarks/validator, benchmarks/schema, benchmarks/approaches]
+        module: ['.', benchmarks/validator, benchmarks/schema]
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:

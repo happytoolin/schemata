@@ -19,8 +19,7 @@ The runtime module must keep zero dependencies outside the standard library. A c
 ├── testdata/           request corpora and JSON Schema test fixtures
 ├── benchmarks/
 │   ├── validator/      comparison with go-playground/validator and its pinned upstream cases
-│   ├── schema/         comparison with two JSON Schema libraries
-│   └── approaches/     comparison of generation with other validation approaches
+│   └── schema/         comparison with other JSON Schema libraries
 ├── docs/               user documentation, architecture, and benchmark reports
 └── scripts/            check, fuzz, and timing scripts
 ```
@@ -134,9 +133,8 @@ Run timing only after the checks and fuzz runs finish, on a machine with low loa
 | `scripts/bench-upstream.sh` | Every pinned upstream case. Feeds `scripts/build-upstream-matrix.py`. |
 | `scripts/bench-schema-libraries.sh` | JSON Schema validation against two libraries. |
 | `scripts/bench-consumer.sh` | Consumer request fixtures. |
-| `scripts/bench-approaches.sh` | Generated checks against other approaches. |
 
-Summarize a run with `python3 scripts/bench-summary.py OUTPUT`. Keep raw logs, coverage profiles, and check logs out of Git. Record each kept, removed, or rejected speed change as one row in the [performance log](docs/benchmarks/performance-log.md), and follow its rules for new speed work.
+Summarize a run with `python3 scripts/bench-summary.py OUTPUT`. Keep raw logs, coverage profiles, and check logs out of Git. Put the before and after results of a speed change in its pull request.
 
 ## Pull requests
 

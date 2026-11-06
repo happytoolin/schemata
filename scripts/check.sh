@@ -7,7 +7,7 @@ set -eu
 cd "$(dirname "$0")/.."
 root=$PWD
 export GOWORK=off GOEXPERIMENT=
-modules=${*:-. ext benchmarks/approaches benchmarks/schema benchmarks/validator}
+modules=${*:-. ext benchmarks/schema benchmarks/validator}
 # The tree state includes local edits, so the check also works before a commit.
 # It covers the whole repository, because a module can change files outside
 # its directory.

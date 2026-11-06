@@ -10,7 +10,7 @@ root=$PWD
 export GOWORK=off GOEXPERIMENT=
 fuzztime=${FUZZTIME:-10s}
 pattern=${FUZZ:-.}
-modules=${*:-. benchmarks/approaches benchmarks/schema benchmarks/validator}
+modules=${*:-. benchmarks/schema benchmarks/validator}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 : > "$work/summary"
