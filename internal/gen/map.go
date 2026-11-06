@@ -107,44 +107,111 @@ func (g *generator) walkMap(t *ast.MapType, expr string, path pointerPath, after
 	if err != nil {
 		return err
 	}
-	key := fmt.Sprintf("veloKey%d", g.serial)
-	value := fmt.Sprintf("veloValue%d", g.serial)
-	cache := fmt.Sprintf("veloPath%d", g.serial)
+	e := mapEntry{
+		t: t, expr: expr, path: path, keys: keys, values: values, o: o,
+		key:   fmt.Sprintf("veloKey%d", g.serial),
+		value: fmt.Sprintf("veloValue%d", g.serial),
+		cache: fmt.Sprintf("veloPath%d", g.serial),
+		held:  fmt.Sprintf("veloHeld%d", g.serial),
+		skip:  keyOnly && g.uncheckedMapValue(t.Value),
+	}
 	g.serial++
-	skipValue := keyOnly && g.uncheckedMapValue(t.Value)
-	// Diagnostics visit the keys in order, so the first issue is stable.
-	entries := g.mode != modeIsValid && kind(t.Key) == "bool"
+	// The issues of a map are in ascending key order. A bool map visits its
+	// two keys in order. For another map, the boolean checks of each entry
+	// first find the failing keys in map order, without an issue or an
+	// allocation. Then the checks of the mode run only for those entries, in
+	// key order. So a valid map sorts and allocates nothing.
 	switch {
-	case g.mode == modeIsValid && !skipValue:
-		g.line("for %s, %s := range %s {", key, value, expr)
 	case g.mode == modeIsValid:
-		g.line("for %s := range %s {", key, expr)
-	case entries && skipValue:
-		g.line("for %s := range velo.BoolMapEntries(%s) {", key, expr)
-	case entries:
-		g.line("for %s, %s := range velo.BoolMapEntries(%s) {", key, value, expr)
+		return g.mapLoop(e, "range "+expr, nil, nil)
+	case kind(t.Key) == "bool":
+		return g.mapLoop(e, "range velo.BoolMapEntries("+expr+")", nil, nil)
+	case g.mode == modeValidate:
+		// Only the least failing key can give the first issue.
+		g.line("%s := velo.LeastKeyOf(%s)", e.held, expr)
+		if err := g.mapFailingKeys(e); err != nil {
+			return err
+		}
+		g.line("if %s, %sFound := %s.Key(); %sFound {", e.key, e.held, e.held, e.held)
 	default:
-		g.sortedMap = true
-		g.line("for _, %s := range slices.Sorted(maps.Keys(%s)) {", key, expr)
+		g.line("%s := velo.FailedKeysOf(%s)", e.held, expr)
+		if err := g.mapFailingKeys(e); err != nil {
+			return err
+		}
+		g.line("for _, %s := range %s.Sorted() {", e.key, e.held)
 	}
-	g.line("_ = %s", key)
-	nextPath := g.entryPath(t, path, key, cache, keys, values)
-	if err := g.walk(t.Key, key, nextPath, keys, o); err != nil {
-		return err
+	if !e.skip {
+		g.line("%s := %s[%s]", e.value, expr, e.key)
 	}
-	if skipValue {
-		g.line("}")
-		return nil
-	}
-	if g.mode != modeIsValid && !entries {
-		g.line("%s := %s[%s]", value, expr, key)
-	}
-	g.line("_ = %s", value)
-	if err := g.walk(t.Value, value, nextPath, values, o); err != nil {
+	if err := g.mapChecks(e); err != nil {
 		return err
 	}
 	g.line("}")
 	return nil
+}
+
+// mapEntry describes the entries of the map expr of type t that walkMap
+// checks.
+type mapEntry struct {
+	t                       *ast.MapType
+	expr                    string
+	path                    pointerPath
+	keys, values            []rule
+	o                       owner
+	key, value, cache, held string
+	skip                    bool // The value has no checks.
+}
+
+// mapLoop emits a loop over the entries with the range clause over. begin
+// and end, when set, emit the code before and after the checks of each entry.
+func (g *generator) mapLoop(e mapEntry, over string, begin, end func()) error {
+	if e.skip {
+		g.line("for %s := %s {", e.key, over)
+	} else {
+		g.line("for %s, %s := %s {", e.key, e.value, over)
+	}
+	if begin != nil {
+		begin()
+	}
+	if err := g.mapChecks(e); err != nil {
+		return err
+	}
+	if end != nil {
+		end()
+	}
+	g.line("}")
+	return nil
+}
+
+// mapChecks emits the checks of the key and the value of one entry.
+func (g *generator) mapChecks(e mapEntry) error {
+	g.line("_ = %s", e.key)
+	path := g.entryPath(e.t, e.path, e.key, e.cache, e.keys, e.values)
+	if err := g.walk(e.t.Key, e.key, path, e.keys, e.o); err != nil {
+		return err
+	}
+	if e.skip {
+		return nil
+	}
+	g.line("_ = %s", e.value)
+	return g.walk(e.t.Value, e.value, path, e.values, e.o)
+}
+
+// mapFailingKeys emits a loop that runs the boolean checks of each entry in
+// a function literal and adds the key of each failing entry to the holder.
+func (g *generator) mapFailingKeys(e mapEntry) error {
+	mode := g.mode
+	g.mode = modeIsValid
+	err := g.mapLoop(e, "range "+e.expr, func() {
+		g.line("if !func() bool {")
+	}, func() {
+		g.line("return true")
+		g.line("}() {")
+		g.line("%s.Add(%s)", e.held, e.key)
+		g.line("}")
+	})
+	g.mode = mode
+	return err
 }
 
 // uncheckedMapValue reports whether a map value of type t has no checks
@@ -162,18 +229,22 @@ func (g *generator) entryPath(t *ast.MapType, path pointerPath, key, cache strin
 	if g.mode == modeIsValid {
 		return path
 	}
-	var part string
+	var text, part string
 	switch kind(t.Key) {
 	case "string":
-		part = "velo.EscapePointerToken(" + g.converted(t.Key, key) + ")"
+		text = "velo.EscapePointerToken(" + g.converted(t.Key, key) + ")"
+		part = "velo.PathKey(" + g.converted(t.Key, key) + ")"
 	case "bool":
-		part = "strconv.FormatBool(" + g.converted(t.Key, key) + ")"
+		text = "strconv.FormatBool(" + g.converted(t.Key, key) + ")"
+		part = "velo.PathBool(" + g.converted(t.Key, key) + ")"
 	case "uint64":
-		part = "strconv.FormatUint(uint64(" + key + "), 10)"
+		text = "strconv.FormatUint(uint64(" + key + "), 10)"
+		part = "velo.PathUint(uint64(" + key + "))"
 	default:
-		part = "strconv.FormatInt(int64(" + key + "), 10)"
+		text = "strconv.FormatInt(int64(" + key + "), 10)"
+		part = "velo.PathInt(int64(" + key + "))"
 	}
-	path = path.keyed(part)
+	path = path.keyed(text, part)
 	if g.mode == modeValidateAll && hasChecksBeforeDive(keys) && hasChecksBeforeDive(values) {
 		path.cache = cache
 		g.line("var %s string", path.cache)

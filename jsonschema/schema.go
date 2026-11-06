@@ -239,6 +239,7 @@ func (s *Schema) evaluate(body []byte, r *jsonResult) {
 	defer pooled.release()
 	d := pooled.decoder
 	r.decoder = d
+	r.startWork(len(body))
 	err := s.root.walk(d, r)
 	if err == nil {
 		_, err = d.ReadToken()

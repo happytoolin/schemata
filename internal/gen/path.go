@@ -10,6 +10,10 @@ import (
 type pointerPart struct {
 	literal, expr string
 	index         bool
+	// part is the velo.PathPart expression of the part, for a call to a
+	// recursive helper. A map key keeps its value here, so a valid value
+	// formats no key.
+	part string
 }
 
 // pointerPath is the JSON Pointer of a checked value. Each method returns a
@@ -28,8 +32,54 @@ func (p pointerPath) indexed(expr string) pointerPath {
 	return pointerPath{parts: append(slices.Clip(p.parts), pointerPart{expr: expr, index: true})}
 }
 
-func (p pointerPath) keyed(expr string) pointerPath {
-	return pointerPath{parts: append(slices.Clip(p.parts), pointerPart{literal: "/"}, pointerPart{expr: expr})}
+func (p pointerPath) keyed(expr, part string) pointerPath {
+	return pointerPath{parts: append(slices.Clip(p.parts), pointerPart{literal: "/"}, pointerPart{expr: expr, part: part})}
+}
+
+// helperRoot is the first part of a path inside a recursive helper. Its
+// expression builds the text of the helper's path parameter.
+var helperRoot = pointerPart{expr: helperPath + ".String()"}
+
+// helperArg returns the velo.Path argument of a call to a recursive helper
+// at p. Inside a helper, it extends the helper's path. In a method, it fills
+// the stack array buf.
+func (p pointerPath) helperArg(buf string) (string, error) {
+	base, parts := buf+"[:0]", p.parts
+	if len(parts) > 0 && parts[0] == helperRoot {
+		base, parts = helperPath, parts[1:]
+	}
+	args := []string{base}
+	literal := ""
+	for _, part := range parts {
+		if part.expr == "" && !part.index {
+			literal += part.literal
+			continue
+		}
+		if part.part != "" {
+			// A key part writes its own separator, which keyed also adds as
+			// a literal.
+			literal = strings.TrimSuffix(literal, "/")
+		}
+		if literal != "" {
+			args = append(args, "velo.PathText("+strconv.Quote(literal)+")")
+			literal = ""
+		}
+		switch {
+		case part.index:
+			args = append(args, "velo.PathIndex("+part.expr+")")
+		case part.part != "":
+			args = append(args, part.part)
+		default:
+			return "", fmt.Errorf("path part %s has no velo.PathPart form", part.expr)
+		}
+	}
+	if literal != "" {
+		args = append(args, "velo.PathText("+strconv.Quote(literal)+")")
+	}
+	if len(args) == 1 {
+		return base, nil
+	}
+	return "append(" + strings.Join(args, ", ") + ")", nil
 }
 
 type pointerExpression struct {

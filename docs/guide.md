@@ -199,7 +199,7 @@ for _, issue := range schema.ValidateAll(body) {
 }
 ```
 
-A valid value returns nil and does not allocate. Each failed call returns a new slice that the caller owns. Share a compiled `Schema` across goroutines. Input data can be shared if no caller mutates it while Velo reads it.
+A valid value returns nil. Each failed call returns a new slice that the caller owns. See [allocations](api.md#issues) for the cases that allocate. Share a compiled `Schema` across goroutines. Input data can be shared if no caller mutates it while Velo reads it.
 
 Generated models implement the `velo.Validator` interface, so one function can check different models:
 

@@ -88,7 +88,7 @@ func TestECMAPattern(t *testing.T) {
 		{`(?m:a$)`, []string{"a\nb", "a"}, []string{"ab"}},
 		{`^(?i:a\B\w)$`, []string{"aſ", "a\u212a"}, []string{"a!"}},
 		{`^(?i:\w\b)$`, []string{"\u212a", "k"}, []string{"!"}},
-		{strings.Repeat("(", 1001) + "a" + strings.Repeat(")", 1001), []string{"a"}, []string{"b"}},
+		{strings.Repeat("(", maxNesting) + "a" + strings.Repeat(")", maxNesting), []string{"a"}, []string{"b"}},
 	} {
 		checkECMAPattern(t, tc.pattern, tc.match, tc.other)
 	}
@@ -104,7 +104,7 @@ func TestECMAPattern(t *testing.T) {
 			t.Errorf("%s: no RE2 translation: %v", pattern, err)
 		}
 	}
-	for _, pattern := range []string{`(?=a)`, `(?!a)`, `(?<=a)`, `(?<!a)`, `(?<n>a)\k<n>`, `(a)\1`, `a{1001}`, `(?:a{2}){600}`, `(?m:^)`, `(?m:$)`, `(?i:\b)`, `(?i:\B)`, strings.Repeat("(", 1001) + strings.Repeat(")", 1001)} {
+	for _, pattern := range []string{`(?=a)`, `(?!a)`, `(?<=a)`, `(?<!a)`, `(?<n>a)\k<n>`, `(a)\1`, `a{1001}`, `(?:a{2}){600}`, `(?m:^)`, `(?m:$)`, `(?i:\b)`, `(?i:\B)`} {
 		if re, err := Compile(pattern); err != nil || re.prog == nil {
 			t.Errorf("%s: no backtracking program: %v", pattern, err)
 		}

@@ -61,7 +61,7 @@ type Issue struct {
 
 `Path` is a JSON Pointer, such as `/users/1/age`. An empty path refers to the root. Native paths use the field's `json` name, or its Go name when no JSON name is set. Property names escape `~` as `~0` and `/` as `~1`. `Rule` is the tag or schema keyword that failed. Issues contain no rejected values.
 
-`ValidateAll` returns a new slice on each failed call. The caller owns it. A valid value or body returns `nil` and does not allocate. Model values and input bytes must not change during validation.
+`ValidateAll` returns a new slice on each failed call. The caller owns it. A valid value or body returns `nil`. The generated traversal of a valid value does not allocate. Some rules call standard library functions that allocate, such as `url.Parse` for `url` and `net/mail` for some `email` values. A compiled schema allocates for a valid body when it reads a value again, such as for `oneOf`. Model values and input bytes must not change during validation.
 
 Read the issue fields instead of parsing error text. You can encode issues directly as JSON:
 
@@ -196,6 +196,9 @@ The remaining helpers have these signatures:
 | `velo.UniqueMapAny[K comparable](values map[K]any) bool` | Checks uniqueness of dynamic map values in the same way as `UniqueAny`. Does not change the input. |
 | `velo.UniqueBy[K comparable](n int, key func(int) (K, bool)) bool` | Checks that the keys of `n` values are distinct. `key` returns false for a missing key, such as a nil pointer. Missing keys equal each other and differ from every present key. Generated code uses it for `unique=Field`. |
 | `velo.UniqueMapPointers[K, V comparable](values map[K]*V) bool` | Checks uniqueness of pointed-to values, as `UniquePointers` does. Duplicate nil pointers fail; nil is distinct from a zero value. Does not change the input. |
+| `velo.Path`, `velo.PathText(text string)`, `velo.PathIndex(i int)`, `velo.PathKey(key string)`, `velo.PathInt(key int64)`, `velo.PathUint(key uint64)`, `velo.PathBool(key bool)` | A JSON Pointer as a slice of parts. Generated helpers of recursive types append parts and call `String` only for an issue. `PathText` takes escaped tokens with their `/` separators. The other parts write their own separator. `PathKey` escapes the key in `String`. |
+| `velo.LeastKeyOf[M ~map[K]V, K cmp.Ordered, V any](m M) LeastKey[K]` | Returns a holder for the least key of the failing entries of a map. `Add(key)` keeps a lesser key, and `Key()` returns it. Used by `Validate`. |
+| `velo.FailedKeysOf[M ~map[K]V, K cmp.Ordered, V any](m M) FailedKeys[K]` | Returns a holder for the keys of the failing entries of a map. `Add(key)` keeps a key, and `Sorted()` returns the keys in ascending order. Used by `ValidateAll`. |
 | `velo.BoolMapEntries[K ~bool, V any](m map[K]V) iter.Seq2[K, V]` | Visits `false` before `true`. Stops when the caller stops. The map must remain unchanged during iteration. Copies values. Generated code uses it for maps with `bool` keys. |
 
 ### The ext module

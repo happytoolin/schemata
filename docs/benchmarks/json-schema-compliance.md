@@ -60,7 +60,7 @@ These examples come from the results. The tables below list each file with a tes
 
 ## Limits
 
-- The suite tests the rules of the specification. It does not test speed, issue messages, or output formats. For speed, see [the consumer comparison](consumer-validation.md).
+- The suite tests the rules of the specification. It does not test speed, issue messages, or output formats. For speed, see [the speed comparison](speed.md).
 - The results apply to the pinned versions. Another version can give other results.
 - The settings come from the documentation of each library. Another setting can change a result.
 - [Bowtie](https://bowtie.report) runs the same suite with a harness from each project. This page uses one harness for all libraries.

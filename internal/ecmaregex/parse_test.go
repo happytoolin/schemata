@@ -86,10 +86,17 @@ func readRegexCorpus(tb testing.TB) regexCorpus {
 // checkECMASyntax compares the parser with the expected validity of pattern.
 // Compile must compile each valid pattern, and report a syntax error for
 // each invalid one.
+// tooDeep reports whether err is the nesting limit. Node accepts deeper
+// patterns, so the limit is a difference from the corpus.
+func tooDeep(err error) bool { return err != nil && strings.Contains(err.Error(), "nests too deeply") }
+
 func checkECMASyntax(t *testing.T, pattern string, valid bool) {
 	t.Helper()
 	if want, ok := specDifferences[pattern]; ok {
 		valid = want
+	}
+	if _, err := Compile(pattern); tooDeep(err) {
+		valid = false
 	}
 	if got := Valid(pattern); got != valid {
 		t.Errorf("Valid(%q) = %v; want %v", pattern, got, valid)
@@ -123,6 +130,9 @@ func TestECMARegexCorpus(t *testing.T) {
 			want = spec
 		}
 		re, err := Compile(e.Pattern)
+		if tooDeep(err) {
+			continue
+		}
 		if err != nil {
 			t.Errorf("%s: %v", e.Pattern, err)
 			continue
@@ -192,8 +202,10 @@ func TestECMARegexSyntax(t *testing.T) {
 		{`\p{White_Space}\P{scx=Latin}`, true},
 		{`[\S\P{Any}]\uD83D`, true},
 		{`a{1001}`, true},
-		{strings.Repeat("(", 5000) + strings.Repeat(")", 5000), true},
-		{strings.Repeat("(", 5000) + strings.Repeat(")", 4999), false},
+		{strings.Repeat("(", maxNesting) + strings.Repeat(")", maxNesting), true},
+		{strings.Repeat("(", maxNesting) + strings.Repeat(")", maxNesting-1), false},
+		// Valid ECMA-262, but deeper than regexp/syntax allows.
+		{strings.Repeat("(", maxNesting+1) + strings.Repeat(")", maxNesting+1), false},
 	} {
 		checkECMASyntax(t, tc.pattern, tc.valid)
 	}

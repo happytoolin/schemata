@@ -40,3 +40,31 @@ func TestBoolMapEntries(t *testing.T) {
 		verifyMapEntries(t, BoolMapEntries(values), keys, values)
 	}
 }
+
+func TestLeastKey(t *testing.T) {
+	m := map[string]int{"c": 1, "a": 2, "b": 3}
+	l := LeastKeyOf(m)
+	if _, ok := l.Key(); ok {
+		t.Fatal("an empty holder has a key")
+	}
+	for _, key := range []string{"c", "b", "d"} {
+		l.Add(key)
+	}
+	if key, ok := l.Key(); !ok || key != "b" {
+		t.Fatalf("got %q, %t; want b", key, ok)
+	}
+}
+
+func TestFailedKeys(t *testing.T) {
+	m := map[int]bool{}
+	f := FailedKeysOf(m)
+	if f.Sorted() != nil {
+		t.Fatal("an empty holder has keys")
+	}
+	for _, key := range []int{9, -1, 3} {
+		f.Add(key)
+	}
+	if got := f.Sorted(); !slices.Equal(got, []int{-1, 3, 9}) {
+		t.Fatalf("got %v; want [-1 3 9]", got)
+	}
+}
