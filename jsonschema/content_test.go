@@ -142,6 +142,9 @@ func TestSchemaContentIssues(t *testing.T) {
 		{`{"dependentSchemas":{"a":{"properties":{"b":{"contentMediaType":"application/json"}}}}}`, `{"b":"{"}`, nil},
 		{`{"dependentSchemas":{"a":{"properties":{"b":{"contentMediaType":"application/json"}}}}}`, `{"a":1,"b":"{"}`, []c{{"/b", "", "contentMediaType"}}},
 		{`{"dependentSchemas":{"a":{"required":["b"]},"c":{"properties":{"d":{"contentEncoding":"base64"}}}}}`, `{"a":1,"b":2,"c":3,"d":"!"}`, []c{{"/d", "", "contentEncoding"}}},
+		// dependentSchemas applies only to an object, so an array item equal to
+		// a name does not count as a member.
+		{`{"dependentSchemas":{"a":{"items":{"contentEncoding":"base64"}}}}`, `["a","!"]`, nil},
 		// A recursive schema applies its content keywords at each depth.
 		{`{"properties":{"n":{"$ref":"#"}},"contentEncoding":"base64"}`, `{"n":{"n":"!"}}`, []c{{"/n/n", "", "contentEncoding"}}},
 		{`{"properties":{"a":true},"patternProperties":{"^x":{"contentEncoding":"base64"}},"additionalProperties":{"contentMediaType":"application/json"}}`, `{"a":"{","xa":"!","b":"{","c":"1"}`, []c{{"/xa", "", "contentEncoding"}, {"/b", "", "contentMediaType"}}},

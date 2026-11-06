@@ -2,7 +2,6 @@ package jsonschema
 
 import (
 	"encoding/json/jsontext"
-	"strconv"
 )
 
 // evaluation records the members or items of one value that a schema and its
@@ -139,13 +138,15 @@ func (n *schemaNode) evaluateIf(r *jsonResult, raw []byte, kind jsontext.Kind, e
 // evaluateDependents adds to e what the dependentSchemas schema of each name
 // that the object raw has evaluates.
 func (n *schemaNode) evaluateDependents(r *jsonResult, raw []byte, e *evaluation) error {
+	present, err := n.presentNames(raw)
+	if err != nil {
+		return err
+	}
 	for _, dep := range n.dependents {
-		present, err := hasMember(raw, dep.name)
-		if err == nil && present {
-			err = dep.node.evaluate(r, raw, '{', e, false)
-		}
-		if err != nil {
-			return err
+		if present[dep.seen] {
+			if err := dep.node.evaluate(r, raw, '{', e, false); err != nil {
+				return err
+			}
 		}
 	}
 	return nil
@@ -153,7 +154,7 @@ func (n *schemaNode) evaluateDependents(r *jsonResult, raw []byte, e *evaluation
 
 // walkUnevaluated applies unevaluatedProperties or unevaluatedItems of n to the
 // members or items of raw that no other keyword evaluates. Raw is the value at
-// r.prefix, and r.decoder is nil.
+// the path of r, and r.decoder is nil.
 func (n *schemaNode) walkUnevaluated(raw []byte, r *jsonResult) error {
 	kind := jsontext.Value(raw).Kind()
 	rest, rule := n.unevalObj, "unevaluatedProperties"
@@ -167,19 +168,14 @@ func (n *schemaNode) walkUnevaluated(raw []byte, r *jsonResult) error {
 	if err := n.evaluate(r, raw, kind, &e, true); err != nil || e.all {
 		return err
 	}
-	prefix := r.prefix
-	defer func() { r.prefix = prefix }()
 	return eachChild(raw, func(name string, i int, value []byte) error {
 		if kind == '{' && e.names[name] || kind == '[' && (i < e.items || e.indexes[i]) || r.full() {
 			return nil
 		}
-		if !r.check {
-			if kind == '{' {
-				r.prefix = pointerChild(prefix, name)
-			} else {
-				r.prefix = pointerChild(prefix, strconv.Itoa(i))
-			}
+		if kind == '{' {
+			i = -1
 		}
+		defer r.leave(r.enterChild(name, i))
 		if rest.reject {
 			r.add("", rule)
 			return nil

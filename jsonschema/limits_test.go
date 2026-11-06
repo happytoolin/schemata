@@ -44,4 +44,36 @@ func TestEvaluationLimit(t *testing.T) {
 			}
 		})
 	}
+	// Each match fails after about 2^20 / 2 steps, under the step limit of one
+	// match. The steps of all matches spend the budget, so the walk stops after
+	// a few items, not after 400.
+	t.Run("many slow matches", func(t *testing.T) {
+		s := mustCompile(t, `{"items":{"pattern":"^(a|aa)+\\1c$"}}`)
+		item := `"` + strings.Repeat("a", 20) + `"`
+		body := "[" + strings.Repeat(item+",", 399) + item + "]"
+		got := assertJSONModes(t, s, []byte(body), false)
+		if len(got) == 0 || len(got) > 20 || got[len(got)-1].Rule != "evaluationLimit" {
+			t.Errorf("got %v; want a few pattern issues, then evaluationLimit", got)
+		}
+	})
+}
+
+// TestContentEvaluationLimit checks that the content check spends the work
+// budget when it reads a member or item again. Without the budget, a body
+// nested 9000 levels deep takes seconds.
+func TestContentEvaluationLimit(t *testing.T) {
+	s, err := assertContent.Compile([]byte(`{"properties":{"n":{"$ref":"#"}},"contentEncoding":"base64"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	nested := func(depth int, leaf string) []byte {
+		return []byte(strings.Repeat(`{"n":`, depth) + leaf + strings.Repeat("}", depth))
+	}
+	if got := s.ValidateContent(nested(100, `"!"`)); len(got) != 1 || got[0].Rule != "contentEncoding" {
+		t.Errorf("depth 100: got %v; want one contentEncoding issue", got)
+	}
+	got := s.ValidateContent(nested(9000, `"!"`))
+	if len(got) != 1 || got[0].Rule != "evaluationLimit" {
+		t.Errorf("depth 9000: got %v; want one evaluationLimit issue", got)
+	}
 }

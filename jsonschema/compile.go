@@ -43,6 +43,12 @@ type schemaCompiler struct {
 	// detached holds the keyword values that compileNode does not compile
 	// as schemas, by path, when ignore is true.
 	detached map[string]schemaDetached
+	// parts holds the decoded objects and arrays of detached values, by
+	// path, so that each one is decoded once.
+	parts map[string]detachedPart
+	// pending holds the references that compileDetached has not read yet. It
+	// is nil outside compileDetached.
+	pending *refQueue
 }
 
 // compile compiles raw as the root document, then the remote documents that
@@ -244,8 +250,9 @@ type nodeState struct {
 	dependents []schemaDependent
 }
 
-// finish sets the walk flags of the schema of s, and gives the required names
-// and the names in s.dependents their indexes in the presence list.
+// finish sets the walk flags of the schema of s, and gives the required names,
+// the names in s.dependents, and the dependentSchemas names their indexes in
+// the presence list.
 func (s *nodeState) finish() {
 	n := s.n
 	n.refOnly = s.hasRef && s.assertions == 0
@@ -262,6 +269,9 @@ func (s *nodeState) finish() {
 			dep.targetSeen = append(dep.targetSeen, n.watch(target))
 		}
 		n.dependent = append(n.dependent, dep)
+	}
+	for i := range n.dependents {
+		n.dependents[i].seen = n.watch(n.dependents[i].name)
 	}
 }
 

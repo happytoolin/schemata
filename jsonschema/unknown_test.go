@@ -40,6 +40,10 @@ func TestIgnoreUnknown(t *testing.T) {
 		{`{"$id":"http://example.com/root.json","x":{"a":{"$ref":"other.json"}},"$ref":"#/x/a"}`, `"a"`, []velo.Issue{{Rule: "type"}}},
 		// The part of a detached value can refer to another part.
 		{`{"x":{"a":{"$ref":"#/y/b"}},"y":{"b":{"type":"null"}},"$ref":"#/x/a"}`, `1`, []velo.Issue{{Rule: "type"}}},
+		// A chain of parts compiles in one pass, also when a link comes before
+		// the reference to it in path order.
+		{`{"x":{"a":{"$ref":"#/x/c"},"b":{"type":"null"},"c":{"properties":{"n":{"$ref":"#/x/b"}}}},"$ref":"#/x/a"}`, `{"n":1}`, []velo.Issue{{Path: "/n", Rule: "type"}}},
+		{`{"x":[{"$ref":"#/x/1"},{"$ref":"#/x/2"},{"minimum":3}],"$ref":"#/x/0"}`, `2`, []velo.Issue{{Rule: "minimum"}}},
 		// The 2020-12 meta-schema allows these values of the 2019-09 keywords,
 		// which add no assertion.
 		{`{"$recursiveAnchor":"a","items":{"$recursiveRef":"#/$defs/x"}}`, `[1]`, nil},

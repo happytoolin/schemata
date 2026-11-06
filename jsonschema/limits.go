@@ -17,7 +17,7 @@ type unfinishedWalk struct {
 
 // Work budget. Each schema that reads a value again, such as an allOf, anyOf,
 // or oneOf subschema or a $ref beside other keywords, spends the length of the
-// value. Nested composition can read a value once for each level, and
+// value, and each step of a backtracking pattern match spends one. Nested composition can read a value once for each level, and
 // composition with references can apply exponentially many schemas, so the
 // budget makes the work of one call linear in the length of the body: about
 // workPerByte reads of each byte.
@@ -41,15 +41,23 @@ func (r *jsonResult) spend(n int) {
 	}
 }
 
-// match reports whether s contains a match of p. After an unfinished match, it
-// returns false and runs no other match.
+// match reports whether s contains a match of p. The steps of a backtracking
+// match are work, so many matches that each stay under the step limit still
+// stop at the budget. After an unfinished match, it returns false and runs no
+// other match.
 func (r *jsonResult) match(p *ecmaregex.Pattern, s string) bool {
 	if r.unfinished != nil {
 		return false
 	}
-	matched, limited := p.Match(s)
+	budget := max(r.work, 0)
+	matched, steps, limited := p.MatchSteps(s, budget)
+	r.work -= steps
 	if limited {
-		r.unfinished = &unfinishedWalk{rule: "patternLimit"}
+		rule := "patternLimit"
+		if budget < ecmaregex.StepLimit && steps > budget {
+			rule = "evaluationLimit"
+		}
+		r.unfinished = &unfinishedWalk{rule: rule}
 		r.stopAtLimit()
 	}
 	return matched

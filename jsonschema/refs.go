@@ -1,6 +1,7 @@
 package jsonschema
 
 import (
+	"container/heap"
 	"encoding/json/jsontext"
 	json "encoding/json/v2"
 	"errors"
@@ -81,6 +82,7 @@ func newSchemaCompiler(documents *schemaDocuments, rootURI string) schemaCompile
 		dynamic:     map[string]string{},
 		resourceOf:  map[*schemaNode]string{},
 		detached:    map[string]schemaDetached{},
+		parts:       map[string]detachedPart{},
 		base:        base,
 	}
 }
@@ -115,18 +117,67 @@ func (c *schemaCompiler) detach(path string, raw jsontext.Value, depth int) {
 // undefined. With CompileOptions.IgnoreUnknown, Velo compiles the part with the
 // base URI and the dialect of the schema that has the keyword. It reports
 // whether it compiled a part.
+//
+// It reads the references in path order, $ref before $dynamicRef. A part that
+// it compiles can have more references, and it reads those in the same call,
+// so a chain of references costs one call.
 func (c *schemaCompiler) compileDetached() (bool, error) {
+	q := make(refQueue, 0, len(c.refs)+len(c.dynamicRefs))
+	for path := range c.refs {
+		q = append(q, refItem{path: path})
+	}
+	for path := range c.dynamicRefs {
+		q = append(q, refItem{path: path, dynamic: true})
+	}
+	heap.Init(&q)
+	c.pending = &q
+	defer func() { c.pending = nil }()
 	compiled := false
-	for _, refs := range []map[string]schemaRef{c.refs, c.dynamicRefs} {
-		for _, path := range slices.Sorted(maps.Keys(refs)) {
-			done, err := c.compileDetachedPart(refs[path])
-			if err != nil {
-				return false, err
-			}
-			compiled = compiled || done
+	for q.Len() > 0 {
+		item := heap.Pop(&q).(refItem)
+		refs := c.refs
+		if item.dynamic {
+			refs = c.dynamicRefs
 		}
+		done, err := c.compileDetachedPart(refs[item.path])
+		if err != nil {
+			return false, err
+		}
+		compiled = compiled || done
 	}
 	return compiled, nil
+}
+
+// refItem is the path of a $ref, or of a $dynamicRef when dynamic is true.
+type refItem struct {
+	path    string
+	dynamic bool
+}
+
+// refQueue is a heap of references in path order, $ref before $dynamicRef.
+type refQueue []refItem
+
+func (q refQueue) Len() int { return len(q) }
+func (q refQueue) Less(i, j int) bool {
+	if q[i].dynamic != q[j].dynamic {
+		return !q[i].dynamic
+	}
+	return q[i].path < q[j].path
+}
+func (q refQueue) Swap(i, j int) { q[i], q[j] = q[j], q[i] }
+func (q *refQueue) Push(x any)   { *q = append(*q, x.(refItem)) }
+func (q *refQueue) Pop() any {
+	old := *q
+	item := old[len(old)-1]
+	*q = old[:len(old)-1]
+	return item
+}
+
+// queueRef adds a reference that compileNode reads during compileDetached.
+func (c *schemaCompiler) queueRef(path string, dynamic bool) {
+	if c.pending != nil {
+		heap.Push(c.pending, refItem{path: path, dynamic: dynamic})
+	}
 }
 
 // compileDetachedPart compiles the part of a detached value that the JSON
@@ -153,7 +204,7 @@ func (c *schemaCompiler) compileDetachedPart(ref schemaRef) (bool, error) {
 	if !ok {
 		return false, nil
 	}
-	raw, ok := pointerValue(d.raw, jsontext.Pointer(target[len(at):]))
+	raw, ok := c.detachedValue(at, d.raw, jsontext.Pointer(target[len(at):]))
 	if !ok {
 		return false, nil
 	}
@@ -167,31 +218,59 @@ func (c *schemaCompiler) compileDetachedPart(ref schemaRef) (bool, error) {
 	return true, nil
 }
 
-// pointerValue returns the part of raw that pointer names.
-func pointerValue(raw jsontext.Value, pointer jsontext.Pointer) (jsontext.Value, bool) {
+// detachedPart is a decoded object or array of a detached value.
+type detachedPart struct {
+	kind    jsontext.Kind // '{' or '[' when the value decodes, else 0.
+	members map[string]jsontext.Value
+	items   []jsontext.Value
+}
+
+// detachedValue returns the part of raw, the detached value at path, that
+// pointer names. It decodes each object or array once for all references.
+func (c *schemaCompiler) detachedValue(path string, raw jsontext.Value, pointer jsontext.Pointer) (jsontext.Value, bool) {
 	for token := range pointer.Tokens() {
-		switch raw.Kind() {
-		case '{':
-			var members map[string]jsontext.Value
-			if json.Unmarshal(raw, &members) != nil {
-				return nil, false
-			}
-			var ok bool
-			if raw, ok = members[token]; !ok {
-				return nil, false
-			}
-		case '[':
-			var items []jsontext.Value
-			i, err := strconv.Atoi(token)
-			if json.Unmarshal(raw, &items) != nil || err != nil || i < 0 || i >= len(items) || token != strconv.Itoa(i) {
-				return nil, false
-			}
-			raw = items[i]
-		default:
+		var ok bool
+		if raw, ok = c.detachedPart(path, raw).child(token); !ok {
 			return nil, false
 		}
+		path = pointerChild(path, token)
 	}
 	return raw, true
+}
+
+// detachedPart returns the decoded form of raw, the detached value at path.
+func (c *schemaCompiler) detachedPart(path string, raw jsontext.Value) detachedPart {
+	part, seen := c.parts[path]
+	if seen {
+		return part
+	}
+	switch raw.Kind() {
+	case '{':
+		if json.Unmarshal(raw, &part.members) == nil {
+			part.kind = '{'
+		}
+	case '[':
+		if json.Unmarshal(raw, &part.items) == nil {
+			part.kind = '['
+		}
+	}
+	c.parts[path] = part
+	return part
+}
+
+// child returns the member or item of p that token names.
+func (p detachedPart) child(token string) (jsontext.Value, bool) {
+	switch p.kind {
+	case '{':
+		v, ok := p.members[token]
+		return v, ok
+	case '[':
+		i, err := strconv.Atoi(token)
+		if err == nil && i >= 0 && i < len(p.items) && token == strconv.Itoa(i) {
+			return p.items[i], true
+		}
+	}
+	return nil, false
 }
 
 // resolveURI resolves ref against the current base URI. v1 uses IRIs, and
@@ -629,6 +708,7 @@ func (c *schemaCompiler) compileRef(s *nodeState, k schemaKeyword) error {
 			return k.invalid("expected an anchor name")
 		}
 		c.dynamicRefs[s.path] = schemaRef{text: ref, resource: c.base.String(), fragment: name, named: true}
+		c.queueRef(s.path, true)
 		s.hasRef = true
 		return nil
 	}
@@ -647,6 +727,7 @@ func (c *schemaCompiler) compileRef(s *nodeState, k schemaKeyword) error {
 		resource = metaV1
 	}
 	refs[s.path] = schemaRef{text: ref, resource: resource, fragment: fragment, recursive: k.name == "$recursiveRef"}
+	c.queueRef(s.path, k.name != "$ref")
 	s.hasRef = true
 	return nil
 }

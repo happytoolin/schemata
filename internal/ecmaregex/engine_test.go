@@ -26,7 +26,7 @@ func TestECMAEngineLimit(t *testing.T) {
 		{`(?:){99999999999999999999}`, "", false, true},
 		{`(?:){5000}`, "", true, false},
 		// Each start position takes a step.
-		{`(?=b)`, strings.Repeat("a", 2*stepLimit), false, true},
+		{`(?=b)`, strings.Repeat("a", 2*StepLimit), false, true},
 	} {
 		re, err := Compile(tc.pattern)
 		if err != nil || re.prog == nil {
@@ -81,7 +81,7 @@ func TestECMAEngineMemoryLimit(t *testing.T) {
 		length  int
 		limited bool
 	}{{50000, false}, {100000, true}} {
-		if matched, limited := re.prog.match(strings.Repeat("a", tc.length), math.MaxInt); matched || limited != tc.limited {
+		if matched, _, limited := re.prog.match(strings.Repeat("a", tc.length), math.MaxInt); matched || limited != tc.limited {
 			t.Errorf("%d bytes: %v, limited %v; want limited %v", tc.length, matched, limited, tc.limited)
 		}
 	}
@@ -143,17 +143,17 @@ func checkECMAEngine(t *testing.T, pattern, input string) {
 		return
 	}
 	const limit = 20000
-	matched, limited := prog.match(input, limit)
-	if again, againLimited := prog.match(input, limit); again != matched || againLimited != limited {
+	matched, _, limited := prog.match(input, limit)
+	if again, _, againLimited := prog.match(input, limit); again != matched || againLimited != limited {
 		t.Fatalf("pattern %q, input %q: %v, limited %v; then %v, limited %v", pattern, input, matched, limited, again, againLimited)
 	}
 	if limited {
-		if _, limited := prog.match(input, limit/2); !limited {
+		if _, _, limited := prog.match(input, limit/2); !limited {
 			t.Fatalf("pattern %q, input %q: a smaller limit does not stop the match", pattern, input)
 		}
 		return
 	}
-	if again, limited := prog.match(input, 2*limit); again != matched || limited {
+	if again, _, limited := prog.match(input, 2*limit); again != matched || limited {
 		t.Fatalf("pattern %q, input %q: %v; with a larger limit %v, limited %v", pattern, input, matched, again, limited)
 	}
 	re, err := Compile(pattern)
