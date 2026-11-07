@@ -44,4 +44,65 @@ func TestEvaluationLimit(t *testing.T) {
 			}
 		})
 	}
+	// Each match fails after about 2^20 / 2 steps, under the step limit of one
+	// match. The steps of all matches spend the budget, so the walk stops after
+	// a few items, not after 400.
+	t.Run("many slow matches", func(t *testing.T) {
+		s := mustCompile(t, `{"items":{"pattern":"^(a|aa)+\\1c$"}}`)
+		item := `"` + strings.Repeat("a", 20) + `"`
+		body := "[" + strings.Repeat(item+",", 399) + item + "]"
+		got := assertJSONModes(t, s, []byte(body), false)
+		if len(got) == 0 || len(got) > 20 || got[len(got)-1].Rule != "evaluationLimit" {
+			t.Errorf("got %v; want a few pattern issues, then evaluationLimit", got)
+		}
+	})
+	// Each object spends the length of the presence list, so a long
+	// dependentRequired list and many small objects stop at the budget.
+	t.Run("long presence list", func(t *testing.T) {
+		names := make([]string, 20000)
+		for i := range names {
+			names[i] = fmt.Sprintf(`"k%d":[]`, i)
+		}
+		s := mustCompile(t, `{"items":{"dependentRequired":{`+strings.Join(names, ",")+`}}}`)
+		body := "[" + strings.Repeat("{},", 39999) + "{}]"
+		got := assertJSONModes(t, s, []byte(body), false)
+		if len(got) != 1 || got[0].Rule != "evaluationLimit" {
+			t.Errorf("got %v; want one evaluationLimit issue", got)
+		}
+	})
+}
+
+// TestContentEvaluationLimit checks that the content check spends the work
+// budget when it reads a member or item again. Without the budget, a body
+// nested 9000 levels deep takes seconds.
+func TestContentEvaluationLimit(t *testing.T) {
+	s, err := assertContent.Compile([]byte(`{"properties":{"n":{"$ref":"#"}},"contentEncoding":"base64"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	nested := func(depth int, leaf string) []byte {
+		return []byte(strings.Repeat(`{"n":`, depth) + leaf + strings.Repeat("}", depth))
+	}
+	if got := s.ValidateContent(nested(100, `"!"`)); len(got) != 1 || got[0].Rule != "contentEncoding" {
+		t.Errorf("depth 100: got %v; want one contentEncoding issue", got)
+	}
+	got := s.ValidateContent(nested(9000, `"!"`))
+	if len(got) != 1 || got[0].Rule != "evaluationLimit" {
+		t.Errorf("depth 9000: got %v; want one evaluationLimit issue", got)
+	}
+}
+
+// TestPathLimit checks that a long member name above many schemas stops the
+// compile, because each schema path holds the name. Without the limit, this
+// 176 KB schema makes about 2 GB of paths.
+func TestPathLimit(t *testing.T) {
+	schema := func(n int) []byte {
+		return []byte(`{"properties":{"` + strings.Repeat("a", 8*n) + `":{"allOf":[` + strings.Repeat("{},", n-1) + `{}]}}}`)
+	}
+	if _, err := Compile(schema(500)); err != nil {
+		t.Errorf("n=500: %v", err)
+	}
+	if _, err := Compile(schema(16000)); err == nil || !strings.Contains(err.Error(), "schema paths need more than") {
+		t.Errorf("n=16000: got %v; want the path limit error", err)
+	}
 }

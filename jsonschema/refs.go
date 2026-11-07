@@ -81,6 +81,7 @@ func newSchemaCompiler(documents *schemaDocuments, rootURI string) schemaCompile
 		dynamic:     map[string]string{},
 		resourceOf:  map[*schemaNode]string{},
 		detached:    map[string]schemaDetached{},
+		parts:       map[string]detachedPart{},
 		base:        base,
 	}
 }
@@ -115,18 +116,58 @@ func (c *schemaCompiler) detach(path string, raw jsontext.Value, depth int) {
 // undefined. With CompileOptions.IgnoreUnknown, Velo compiles the part with the
 // base URI and the dialect of the schema that has the keyword. It reports
 // whether it compiled a part.
+//
+// Each call is one round. It reads the $ref references in path order, then
+// the $dynamicRef references in path order. A reference that a part adds waits
+// for the next round of its kind, so the order of the parts, and the base URI
+// of each part, do not depend on when a reference was found. A round reads
+// only the references that can still compile a part.
 func (c *schemaCompiler) compileDetached() (bool, error) {
 	compiled := false
-	for _, refs := range []map[string]schemaRef{c.refs, c.dynamicRefs} {
-		for _, path := range slices.Sorted(maps.Keys(refs)) {
+	for i, refs := range []map[string]schemaRef{c.refs, c.dynamicRefs} {
+		open := c.refList(c.open[i], i, &c.openRead[i])
+		kept := open[:0]
+		for _, path := range open {
 			done, err := c.compileDetachedPart(refs[path])
 			if err != nil {
 				return false, err
 			}
 			compiled = compiled || done
+			if !c.refSettled(refs[path]) {
+				kept = append(kept, path)
+			}
 		}
+		c.open[i] = kept
 	}
 	return compiled, nil
+}
+
+// refSettled reports whether ref can no longer compile a part of a detached
+// value: its fragment is not a JSON Pointer, or the part is already a schema.
+func (c *schemaCompiler) refSettled(ref schemaRef) bool {
+	if !strings.HasPrefix(ref.fragment, "/") || !jsontext.Pointer(ref.fragment).IsValid() {
+		return true
+	}
+	resource, ok := c.resources[ref.resource]
+	return ok && c.nodes[resource+ref.fragment] != nil
+}
+
+// addRef records the path of a $ref, or of a $dynamicRef when dynamic is true.
+func (c *schemaCompiler) addRef(path string, dynamic bool) {
+	i := 0
+	if dynamic {
+		i = 1
+	}
+	c.added[i] = append(c.added[i], path)
+}
+
+// refList returns the paths in list and the paths of kind i that addRef
+// recorded after position *read, in path order. It moves *read to the end.
+func (c *schemaCompiler) refList(list []string, i int, read *int) []string {
+	list = append(list, c.added[i][*read:]...)
+	*read = len(c.added[i])
+	slices.Sort(list)
+	return slices.Compact(list)
 }
 
 // compileDetachedPart compiles the part of a detached value that the JSON
@@ -153,7 +194,7 @@ func (c *schemaCompiler) compileDetachedPart(ref schemaRef) (bool, error) {
 	if !ok {
 		return false, nil
 	}
-	raw, ok := pointerValue(d.raw, jsontext.Pointer(target[len(at):]))
+	raw, ok := c.detachedValue(at, d.raw, jsontext.Pointer(target[len(at):]))
 	if !ok {
 		return false, nil
 	}
@@ -167,31 +208,59 @@ func (c *schemaCompiler) compileDetachedPart(ref schemaRef) (bool, error) {
 	return true, nil
 }
 
-// pointerValue returns the part of raw that pointer names.
-func pointerValue(raw jsontext.Value, pointer jsontext.Pointer) (jsontext.Value, bool) {
+// detachedPart is a decoded object or array of a detached value.
+type detachedPart struct {
+	kind    jsontext.Kind // '{' or '[' when the value decodes, else 0.
+	members map[string]jsontext.Value
+	items   []jsontext.Value
+}
+
+// detachedValue returns the part of raw, the detached value at path, that
+// pointer names. It decodes each object or array once for all references.
+func (c *schemaCompiler) detachedValue(path string, raw jsontext.Value, pointer jsontext.Pointer) (jsontext.Value, bool) {
 	for token := range pointer.Tokens() {
-		switch raw.Kind() {
-		case '{':
-			var members map[string]jsontext.Value
-			if json.Unmarshal(raw, &members) != nil {
-				return nil, false
-			}
-			var ok bool
-			if raw, ok = members[token]; !ok {
-				return nil, false
-			}
-		case '[':
-			var items []jsontext.Value
-			i, err := strconv.Atoi(token)
-			if json.Unmarshal(raw, &items) != nil || err != nil || i < 0 || i >= len(items) || token != strconv.Itoa(i) {
-				return nil, false
-			}
-			raw = items[i]
-		default:
+		var ok bool
+		if raw, ok = c.detachedPart(path, raw).child(token); !ok {
 			return nil, false
 		}
+		path = pointerChild(path, token)
 	}
 	return raw, true
+}
+
+// detachedPart returns the decoded form of raw, the detached value at path.
+func (c *schemaCompiler) detachedPart(path string, raw jsontext.Value) detachedPart {
+	part, seen := c.parts[path]
+	if seen {
+		return part
+	}
+	switch raw.Kind() {
+	case '{':
+		if json.Unmarshal(raw, &part.members) == nil {
+			part.kind = '{'
+		}
+	case '[':
+		if json.Unmarshal(raw, &part.items) == nil {
+			part.kind = '['
+		}
+	}
+	c.parts[path] = part
+	return part
+}
+
+// child returns the member or item of p that token names.
+func (p detachedPart) child(token string) (jsontext.Value, bool) {
+	switch p.kind {
+	case '{':
+		v, ok := p.members[token]
+		return v, ok
+	case '[':
+		i, err := strconv.Atoi(token)
+		if err == nil && i >= 0 && i < len(p.items) && token == strconv.Itoa(i) {
+			return p.items[i], true
+		}
+	}
+	return nil, false
 }
 
 // resolveURI resolves ref against the current base URI. v1 uses IRIs, and
@@ -257,7 +326,7 @@ func (c *schemaCompiler) anchor(name, path, where string) (string, error) {
 		}
 		return "", fmt.Errorf("schema %s: expected a name that starts with a letter or underscore", where)
 	}
-	uri := c.base.String() + "#" + name
+	uri := c.baseString() + "#" + name
 	if _, ok := c.anchors[uri]; ok {
 		return "", fmt.Errorf("schema %s: duplicate anchor in the same resource", where)
 	}
@@ -456,17 +525,24 @@ func (c *schemaCompiler) loadRemote() error {
 
 // missingResources returns the resource URI of each reference, in path order,
 // that no compiled resource defines and that tried does not hold. It adds the
-// URIs to tried.
+// URIs to tried. It reads each reference again only while its URI is missing.
 func (c *schemaCompiler) missingResources(tried map[string]bool) []string {
 	var missing []string
-	for _, refs := range []map[string]schemaRef{c.refs, c.dynamicRefs} {
-		for _, path := range slices.Sorted(maps.Keys(refs)) {
+	for i, refs := range []map[string]schemaRef{c.refs, c.dynamicRefs} {
+		list := c.refList(c.missing[i], i, &c.missingRead[i])
+		kept := list[:0]
+		for _, path := range list {
 			uri := refs[path].resource
-			if _, ok := c.resources[uri]; !ok && !tried[uri] {
+			if _, ok := c.resources[uri]; ok {
+				continue
+			}
+			kept = append(kept, path)
+			if !tried[uri] {
 				tried[uri] = true
 				missing = append(missing, uri)
 			}
 		}
+		c.missing[i] = kept
 	}
 	return missing
 }
@@ -485,6 +561,7 @@ func (c *schemaCompiler) compileDocument(uri string, raw []byte) error {
 	d := c.documents.dialect
 	c.base, c.document, c.dialect, c.draft, c.vocab = base, path, d.uri, d, d.vocab
 	c.resources[uri] = path
+	c.allowPaths(raw)
 	_, err = c.compileNode(raw, path, 0)
 	return err
 }
@@ -628,7 +705,8 @@ func (c *schemaCompiler) compileRef(s *nodeState, k schemaKeyword) error {
 		if !anchorName(name, c.draft.version) {
 			return k.invalid("expected an anchor name")
 		}
-		c.dynamicRefs[s.path] = schemaRef{text: ref, resource: c.base.String(), fragment: name, named: true}
+		c.dynamicRefs[s.path] = schemaRef{text: ref, resource: c.baseString(), fragment: name, named: true}
+		c.addRef(s.path, true)
 		s.hasRef = true
 		return nil
 	}
@@ -647,6 +725,7 @@ func (c *schemaCompiler) compileRef(s *nodeState, k schemaKeyword) error {
 		resource = metaV1
 	}
 	refs[s.path] = schemaRef{text: ref, resource: resource, fragment: fragment, recursive: k.name == "$recursiveRef"}
+	c.addRef(s.path, k.name != "$ref")
 	s.hasRef = true
 	return nil
 }
@@ -663,7 +742,7 @@ func (c *schemaCompiler) compileAnchor(s *nodeState, k schemaKeyword) error {
 			return k.invalid("expected true only at the root of a resource")
 		}
 		if k.value.Kind() == 't' {
-			c.dynamic[c.base.String()+"#"] = s.path
+			c.dynamic[c.baseString()+"#"] = s.path
 		}
 		return nil
 	}
@@ -677,7 +756,7 @@ func (c *schemaCompiler) compileAnchor(s *nodeState, k schemaKeyword) error {
 		if !anchorName(name, c.draft.version) {
 			return k.invalid("expected a name that starts with a letter or underscore")
 		}
-		uri := c.base.String() + "#" + name
+		uri := c.baseString() + "#" + name
 		if _, ok := c.dynamic[uri]; ok {
 			return k.invalid("duplicate dynamic anchor in the same resource")
 		}

@@ -88,6 +88,8 @@ type generator struct {
 	loader        SourceLoader
 	packages      map[string]*sourcePackage
 	helpers       []helper
+	inlineSizes   map[string]int  // By struct type name; see inlineSize.
+	hasChecks     map[string]bool // Struct types that checked found checks in.
 	runtimeImport string
 	// valuers marks the qualified identifiers of valuer types.
 	valuers map[*ast.Ident]bool

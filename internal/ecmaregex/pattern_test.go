@@ -141,7 +141,7 @@ func checkPatternMatch(t *testing.T, re *Pattern, prog *program, s string, want 
 	if matched, limited := re.Match(s); limited || matched != want {
 		t.Errorf("%s with %q: %v, limited %v; want %v", re.Source(), s, matched, limited, want)
 	}
-	if matched, limited := prog.match(s, stepLimit); limited || matched != want {
+	if matched, _, limited := prog.match(s, StepLimit); limited || matched != want {
 		t.Errorf("program %s with %q: %v, limited %v; want %v", re.Source(), s, matched, limited, want)
 	}
 }
@@ -167,6 +167,7 @@ func TestPatternTable(t *testing.T) {
 		{`\ba`, false},
 		{`(?m:^a)`, false},
 		{`(a|b)*a(a|b){30}x`, false},
+		{`(\p{L}|\d){30}`, false},
 	} {
 		p, err := Compile(c.pattern)
 		if err != nil {

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json/jsontext"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -11,8 +12,8 @@ import (
 )
 
 type jsonResult struct {
-	prefix  string            // Instance path of the value that decoder reads.
-	decoder *jsontext.Decoder // Nil when issue paths are relative to prefix.
+	frames  []pathFrame       // Instance path of the value that decoder reads.
+	decoder *jsontext.Decoder // Nil when issue paths are relative to frames.
 	issues  []velo.Issue
 	limit   int
 	check   bool
@@ -39,13 +40,72 @@ func (r *jsonResult) add(path, rule string) {
 	}
 }
 
+// pathFrame is one step of the instance path above the value that a result
+// reads: the value that a decoder read last, or a member name or item index.
+// The text of the path is built only for an issue, so a deep walk does not
+// build a path at each level.
+type pathFrame struct {
+	decoder *jsontext.Decoder
+	name    string
+	index   int // -1 for a member name.
+}
+
 // at returns the instance path of path, which is relative to the value that r
 // reads.
 func (r *jsonResult) at(path string) string {
-	if r.decoder != nil {
-		path = string(r.decoder.StackPointer()) + path
+	if len(r.frames) == 0 {
+		if r.decoder != nil {
+			return string(r.decoder.StackPointer()) + path
+		}
+		return path
 	}
-	return r.prefix + path
+	var b []byte
+	for _, f := range r.frames {
+		switch {
+		case f.decoder != nil:
+			b = append(b, f.decoder.StackPointer()...)
+		case f.index >= 0:
+			b = strconv.AppendInt(append(b, '/'), int64(f.index), 10)
+		default:
+			b = append(append(b, '/'), velo.EscapePointerToken(f.name)...)
+		}
+	}
+	if r.decoder != nil {
+		b = append(b, r.decoder.StackPointer()...)
+	}
+	return string(append(b, path...))
+}
+
+// place is the position of a result in the instance, which leave restores.
+type place struct {
+	decoder *jsontext.Decoder
+	frames  int
+}
+
+// enter makes issue paths relative to the value that d read last, which r
+// then reads from its raw bytes. A nil d keeps the path.
+func (r *jsonResult) enter(d *jsontext.Decoder) place {
+	saved := place{r.decoder, len(r.frames)}
+	if d != nil && !r.check {
+		r.frames = append(r.frames, pathFrame{decoder: d})
+	}
+	r.decoder = nil
+	return saved
+}
+
+// enterChild makes issue paths relative to a member or item of the value
+// that r reads from its raw bytes.
+func (r *jsonResult) enterChild(name string, index int) place {
+	saved := place{r.decoder, len(r.frames)}
+	if !r.check {
+		r.frames = append(r.frames, pathFrame{name: name, index: index})
+	}
+	return saved
+}
+
+// leave restores the position that enter returned.
+func (r *jsonResult) leave(p place) {
+	r.decoder, r.frames = p.decoder, r.frames[:p.frames]
 }
 
 func kindType(kind jsontext.Kind) uint8 {
@@ -81,20 +141,15 @@ func (n *schemaNode) walk(d *jsontext.Decoder, r *jsonResult) error {
 	if err != nil {
 		return err
 	}
-	return n.walkRaw(raw, d.StackPointer(), r)
+	return n.walkRaw(raw, d, r)
 }
 
-// walkRaw checks a value that an earlier read returned as raw, at pointer below
-// r.prefix. Each schema has its own object closure and required state, so $ref
+// walkRaw checks a value that d returned as raw. A nil d means the value that
+// r reads. Each schema has its own object closure and required state, so $ref
 // siblings and composition keywords read the value again. Merging rules would
 // change additionalProperties semantics and the documented diagnostic order.
-func (n *schemaNode) walkRaw(raw []byte, pointer jsontext.Pointer, r *jsonResult) error {
-	decoder, prefix := r.decoder, r.prefix
-	if !r.check {
-		r.prefix += string(pointer)
-	}
-	r.decoder = nil
-	defer func() { r.decoder, r.prefix = decoder, prefix }()
+func (n *schemaNode) walkRaw(raw []byte, d *jsontext.Decoder, r *jsonResult) error {
+	defer r.leave(r.enter(d))
 	r.spend(len(raw))
 	if n.ref != nil {
 		if err := r.apply(n.ref, raw); err != nil {
@@ -123,8 +178,8 @@ func (n *schemaNode) walkRaw(raw []byte, pointer jsontext.Pointer, r *jsonResult
 
 // applySubschemas applies to raw the allOf schemas, the then or else schema
 // that the if schema selects, and the dependentSchemas schema of each present
-// name. These schemas add their own issues. Raw is the value at r.prefix, and
-// r.decoder is nil.
+// name. These schemas add their own issues. Raw is the value at the path of r,
+// and r.decoder is nil.
 func (n *schemaNode) applySubschemas(raw []byte, r *jsonResult) error {
 	for _, sub := range n.allOf {
 		if err := r.apply(sub, raw); err != nil {
@@ -162,16 +217,19 @@ func (n *schemaNode) applyIf(raw []byte, r *jsonResult) error {
 // applyDependents applies to the object raw the dependentSchemas schema of
 // each name that it has.
 func (n *schemaNode) applyDependents(raw []byte, r *jsonResult) error {
+	r.spend(n.watched)
+	present, err := n.presentNames(raw)
+	if err != nil {
+		return err
+	}
 	for _, dep := range n.dependents {
 		if r.full() {
 			break
 		}
-		present, err := hasMember(raw, dep.name)
-		if err == nil && present {
-			err = r.apply(dep.node, raw)
-		}
-		if err != nil {
-			return err
+		if present[dep.seen] {
+			if err := r.apply(dep.node, raw); err != nil {
+				return err
+			}
 		}
 	}
 	return nil
@@ -267,7 +325,7 @@ func (n *schemaNode) isInteger(text string, num decimal) bool {
 }
 
 // apply checks raw against n and adds its issues to r. Raw is the value at
-// r.prefix, and r.decoder is nil.
+// the path of r, and r.decoder is nil.
 func (r *jsonResult) apply(n *schemaNode, raw []byte) error {
 	r.spend(len(raw))
 	child := borrowDecoder(raw)
@@ -278,27 +336,33 @@ func (r *jsonResult) apply(n *schemaNode, raw []byte) error {
 	return err
 }
 
-// hasMember reports whether the object in raw has a member with name.
-func hasMember(raw []byte, name string) (bool, error) {
+// presentNames reads raw once and reports, by index in the presence list,
+// which watched names it has as members. A value that is not an object has
+// none.
+func (n *schemaNode) presentNames(raw []byte) ([]bool, error) {
+	present := make([]bool, n.watched)
+	if jsontext.Value(raw).Kind() != '{' {
+		return present, nil
+	}
 	r := borrowDecoder(raw)
 	defer r.release()
 	d := r.decoder
 	if _, err := d.ReadToken(); err != nil {
-		return false, err
+		return nil, err
 	}
 	for d.PeekKind() != '}' {
 		key, err := d.ReadToken()
 		if err != nil {
-			return false, err
+			return nil, err
 		}
-		if key.String() == name {
-			return true, nil
+		if p, ok := n.properties[key.String()]; ok && p.seen >= 0 {
+			present[p.seen] = true
 		}
 		if err := d.SkipValue(); err != nil {
-			return false, err
+			return nil, err
 		}
 	}
-	return false, nil
+	return present, nil
 }
 
 // probe reports whether raw satisfies n. It adds no issues. Raw is the value
@@ -426,7 +490,12 @@ func (n *schemaNode) checkValues(r *jsonResult, kind jsontext.Kind, text []byte,
 // walkObject checks the members of the object that d reads next, then the
 // required names, the dependencies, and the member count.
 func (n *schemaNode) walkObject(d *jsontext.Decoder, r *jsonResult, bit uint8) error {
-	// Required state belongs to this call. No state is stored in Schema.
+	// Required state belongs to this call. No state is stored in Schema. The
+	// presence list and the dependentRequired entries are work for each
+	// object, so a large list cannot make the call cost objects × list.
+	if n.watched > 0 {
+		r.spend(n.watched + len(n.dependent))
+	}
 	var small [64]bool
 	seen := small[:min(n.watched, len(small))]
 	if n.watched > len(small) {
@@ -603,13 +672,9 @@ func (n *schemaNode) walkItem(d *jsontext.Decoder, r *jsonResult, item *schemaNo
 		return false, err
 	}
 	if item != nil {
-		decoder, prefix := r.decoder, r.prefix
-		if !r.check {
-			r.prefix += string(d.StackPointer())
-		}
-		r.decoder = nil
+		saved := r.enter(d)
 		err = r.apply(item, raw)
-		r.decoder, r.prefix = decoder, prefix
+		r.leave(saved)
 		if err != nil {
 			return false, err
 		}
@@ -674,12 +739,7 @@ func (n *schemaNode) walkMatches(d *jsontext.Decoder, r *jsonResult, name string
 	if err != nil {
 		return err
 	}
-	decoder, prefix := r.decoder, r.prefix
-	if !r.check {
-		r.prefix += string(d.StackPointer())
-	}
-	r.decoder = nil
-	defer func() { r.decoder, r.prefix = decoder, prefix }()
+	defer r.leave(r.enter(d))
 	if p != nil {
 		if err := r.apply(p, raw); err != nil {
 			return err

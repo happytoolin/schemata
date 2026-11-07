@@ -2,6 +2,7 @@ package regexdfa
 
 import (
 	"errors"
+	"math"
 	"math/rand/v2"
 	"regexp"
 	"strings"
@@ -23,7 +24,7 @@ var testAlphabet = []string{
 func TestMatchStringAgreesWithRegexp(t *testing.T) {
 	rng := rand.New(rand.NewPCG(1, 2))
 	for _, expr := range testExprs {
-		d, err := Compile(expr, 4096)
+		d, err := Compile(expr, 4096, math.MaxInt)
 		if err != nil {
 			t.Fatalf("%s: %v", expr, err)
 		}
@@ -43,20 +44,27 @@ func TestMatchStringAgreesWithRegexp(t *testing.T) {
 
 func TestCompileRejects(t *testing.T) {
 	for _, expr := range []string{`abc`, `a|^b`, `^\b`, `^a\b`, `(?m)^a$`, `\Aa\z|b`} {
-		if _, err := Compile(expr, 4096); !errors.Is(err, ErrUnsupported) {
+		if _, err := Compile(expr, 4096, math.MaxInt); !errors.Is(err, ErrUnsupported) {
 			t.Errorf("%s: err = %v, want ErrUnsupported", expr, err)
 		}
 	}
-	if _, err := Compile(`^(a|b)*a(a|b){12}$`, 64); !errors.Is(err, ErrUnsupported) {
+	if _, err := Compile(`^(a|b)*a(a|b){12}$`, 64, math.MaxInt); !errors.Is(err, ErrUnsupported) {
 		t.Errorf("state limit: err = %v", err)
 	}
-	if _, err := Compile(`^(`, 64); err == nil || errors.Is(err, ErrUnsupported) {
+	// Each of the 30 copies of \p{L} has its own runes.
+	if _, err := Compile(`^(\p{L}|\d){30}`, 64, 1<<14); !errors.Is(err, ErrUnsupported) {
+		t.Errorf("work limit: err = %v", err)
+	}
+	if _, err := Compile(`^(\p{L}|\d){30}`, 64, math.MaxInt); err != nil {
+		t.Errorf("no work limit: err = %v", err)
+	}
+	if _, err := Compile(`^(`, 64, math.MaxInt); err == nil || errors.Is(err, ErrUnsupported) {
 		t.Errorf("parse error: err = %v", err)
 	}
 }
 
 func TestMatchStringAllocates(t *testing.T) {
-	d, err := Compile(`^\p{L}+@[a-z]+$`, 64)
+	d, err := Compile(`^\p{L}+@[a-z]+$`, 64, math.MaxInt)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -76,12 +84,12 @@ func FuzzMatchString(f *testing.F) {
 		}
 		re, err := regexp.Compile(expr)
 		if err != nil {
-			if _, err := Compile(expr, 256); err == nil {
+			if _, err := Compile(expr, 256, math.MaxInt); err == nil {
 				t.Fatalf("%q compiled here but not in regexp", expr)
 			}
 			t.Skip()
 		}
-		d, err := Compile(expr, 256)
+		d, err := Compile(expr, 256, math.MaxInt)
 		if err != nil {
 			t.Skip()
 		}

@@ -30,24 +30,40 @@ type schemaCompiler struct {
 	dynamic       map[string]string      // Path of each $dynamicAnchor, by URI#name.
 	resourceOf    map[*schemaNode]string // Absolute URI of the resource that holds each schema.
 	base          *url.URL               // Base URI of the schema that compileNode reads.
-	assertFormat  bool                   // CompileOptions.AssertFormat.
-	assertContent bool                   // CompileOptions.AssertContent.
-	ignore        bool                   // CompileOptions.IgnoreUnknown.
-	documents     *schemaDocuments       // Remote documents of this Compile call.
-	document      string                 // Path of the root of the document that compileNode reads.
-	dialect       string                 // $schema of that document.
-	draft         *schemaDraft           // Draft of that dialect.
-	vocab         schemaVocab            // Vocabularies of that dialect.
-	boolean       bool                   // The next schema can be a boolean before draft 6.
+	baseOf        *url.URL               // The base whose text baseText holds.
+	baseText      string
+	assertFormat  bool             // CompileOptions.AssertFormat.
+	assertContent bool             // CompileOptions.AssertContent.
+	ignore        bool             // CompileOptions.IgnoreUnknown.
+	documents     *schemaDocuments // Remote documents of this Compile call.
+	document      string           // Path of the root of the document that compileNode reads.
+	dialect       string           // $schema of that document.
+	draft         *schemaDraft     // Draft of that dialect.
+	vocab         schemaVocab      // Vocabularies of that dialect.
+	boolean       bool             // The next schema can be a boolean before draft 6.
 
 	// detached holds the keyword values that compileNode does not compile
 	// as schemas, by path, when ignore is true.
 	detached map[string]schemaDetached
+	// parts holds the decoded objects and arrays of detached values, by
+	// path, so that each one is decoded once.
+	parts map[string]detachedPart
+	// pathBytes counts the bytes of the schema and keyword paths that the
+	// compiler makes, and pathLimit bounds them.
+	pathBytes, pathLimit int
+	// added holds the paths of the $ref (0) and $dynamicRef (1) references
+	// in the order that compileNode found them. open holds the paths that
+	// can still compile a detached part, and missing the paths whose resource
+	// is not compiled, in path order. openRead and missingRead are the
+	// positions in added that open and missing include.
+	added, open, missing  [2][]string
+	openRead, missingRead [2]int
 }
 
 // compile compiles raw as the root document, then the remote documents that
 // it refers to.
 func (c *schemaCompiler) compile(raw []byte) (*Schema, error) {
+	c.allowPaths(raw)
 	n, err := c.compileNode(raw, "", 0)
 	if err != nil {
 		return nil, err
@@ -89,9 +105,12 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 	// additionalProperties. Their cases set c.boolean for this call only.
 	boolean := c.boolean
 	c.boolean = false
+	if err := c.usePath(path); err != nil {
+		return nil, err
+	}
 	n := new(schemaNode)
 	c.nodes[path] = n
-	c.resourceOf[n] = c.base.String()
+	c.resourceOf[n] = c.baseString()
 	if bytes.Equal(raw, []byte("true")) || bytes.Equal(raw, []byte("false")) {
 		if c.draft.version < 6 && !boolean {
 			return bad("expected an object schema")
@@ -169,6 +188,9 @@ func (c *schemaCompiler) readID(fields map[string]jsontext.Value, path string, o
 func (c *schemaCompiler) compileKeywords(s *nodeState) error {
 	for _, key := range slices.Sorted(maps.Keys(s.fields)) {
 		k := schemaKeyword{name: key, value: s.fields[key], path: pointerChild(s.path, key)}
+		if err := c.usePath(k.path); err != nil {
+			return err
+		}
 		applies, err := c.applies(s, k)
 		if err != nil {
 			return err
@@ -244,8 +266,9 @@ type nodeState struct {
 	dependents []schemaDependent
 }
 
-// finish sets the walk flags of the schema of s, and gives the required names
-// and the names in s.dependents their indexes in the presence list.
+// finish sets the walk flags of the schema of s, and gives the required names,
+// the names in s.dependents, and the dependentSchemas names their indexes in
+// the presence list.
 func (s *nodeState) finish() {
 	n := s.n
 	n.refOnly = s.hasRef && s.assertions == 0
@@ -262,6 +285,9 @@ func (s *nodeState) finish() {
 			dep.targetSeen = append(dep.targetSeen, n.watch(target))
 		}
 		n.dependent = append(n.dependent, dep)
+	}
+	for i := range n.dependents {
+		n.dependents[i].seen = n.watch(n.dependents[i].name)
 	}
 }
 
@@ -344,6 +370,41 @@ func compileAnnotation(k schemaKeyword) error {
 		}
 	}
 	return nil
+}
+
+// Path limit. Each schema and each keyword has a path from the document root,
+// and the path holds the names of all the members above it. So a long name
+// above many schemas can make the paths use memory proportional to the square
+// of the schema length. The paths of a compile can use pathBase bytes plus
+// pathPerByte for each byte of the documents.
+const (
+	pathBase    = 1 << 24
+	pathPerByte = 64
+)
+
+// allowPaths adds the path allowance of the document raw.
+func (c *schemaCompiler) allowPaths(raw []byte) {
+	if c.pathLimit == 0 {
+		c.pathLimit = pathBase
+	}
+	c.pathLimit += pathPerByte * len(raw)
+}
+
+// usePath counts path against the path limit.
+func (c *schemaCompiler) usePath(path string) error {
+	if c.pathBytes += len(path); c.pathBytes > c.pathLimit {
+		return fmt.Errorf("schema: the schema paths need more than %d bytes", c.pathLimit)
+	}
+	return nil
+}
+
+// baseString returns the text of c.base. It makes the text once for each base,
+// not once for each schema.
+func (c *schemaCompiler) baseString() string {
+	if c.baseOf != c.base {
+		c.baseOf, c.baseText = c.base, c.base.String()
+	}
+	return c.baseText
 }
 
 // watch adds name to the presence list and returns its index.

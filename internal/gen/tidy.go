@@ -30,11 +30,17 @@ func tidyLoops(decls []byte) []byte {
 		}
 		return true
 	})
-	slices.SortFunc(t.edits, func(a, b edit) int { return b.start - a.start })
+	slices.SortFunc(t.edits, func(a, b edit) int { return a.start - b.start })
+	var out bytes.Buffer
+	out.Grow(len(src))
+	at := len(header)
 	for _, e := range t.edits {
-		src = slices.Concat(src[:e.start], []byte(e.text), src[e.end:])
+		out.Write(src[at:e.start])
+		out.WriteString(e.text)
+		at = e.end
 	}
-	return src[len(header):]
+	out.Write(src[at:])
+	return out.Bytes()
 }
 
 // edit replaces the bytes from start to end with text.

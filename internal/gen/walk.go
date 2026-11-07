@@ -18,6 +18,14 @@ func (g *generator) walkStruct(name, expr string, pointer bool, path pointerPath
 		}
 		return g.callHelper(name, expr, path)
 	}
+	// A large nested type gets a helper, so that a type that many fields
+	// share is not copied into each of them.
+	if len(stack) > 0 && !strings.ContainsAny(name, "./") && g.inlineSize(name, nil) > inlineBudget {
+		if !pointer {
+			expr = "&" + expr
+		}
+		return g.callHelper(name, expr, path)
+	}
 	m, ok := g.models[name]
 	if !ok {
 		return fmt.Errorf("unsupported type %s", name)
@@ -43,6 +51,63 @@ func (g *generator) walkStruct(name, expr string, pointer bool, path pointerPath
 	return err
 }
 
+// inlineBudget is the number of fields above which a nested struct type gets a
+// helper function instead of inline checks. Inline checks copy the checks of
+// a nested type into each place that holds it. When types share types at many
+// levels, the copies grow exponentially with the depth. With the budget, each
+// method or helper inlines at most inlineBudget fields for each of its own
+// fields, so the output is linear in the source.
+const inlineBudget = 128
+
+// inlineSize returns the number of fields that inline checks of the struct
+// type name visit, or inlineBudget+1 when they visit more. stack holds the
+// types on the path, as in walkStruct. A type on the stack has a helper, so it
+// counts as one.
+func (g *generator) inlineSize(name string, stack []string) int {
+	if size, ok := g.inlineSizes[name]; ok {
+		return size
+	}
+	m, ok := g.models[name]
+	if !ok || slices.Contains(stack, name) {
+		return 1
+	}
+	stack = append(stack, name)
+	size := 0
+	for _, f := range m.fields {
+		size++
+		typ, err := g.qualify(f.typ, m)
+		if err != nil {
+			continue
+		}
+		for _, inner := range structNames(typ) {
+			size += g.inlineSize(inner, stack)
+		}
+		if size > inlineBudget {
+			size = inlineBudget + 1
+			break
+		}
+	}
+	if g.inlineSizes == nil {
+		g.inlineSizes = map[string]int{}
+	}
+	g.inlineSizes[name] = size
+	return size
+}
+
+// structNames returns the type names that t holds through pointers, arrays,
+// slices, and maps.
+func structNames(t ast.Expr) []string {
+	switch t := t.(type) {
+	case *ast.StarExpr:
+		return structNames(t.X)
+	case *ast.ArrayType:
+		return structNames(t.Elt)
+	case *ast.MapType:
+		return append(structNames(t.Key), structNames(t.Value)...)
+	}
+	return []string{kind(t)}
+}
+
 // walkField checks the field f of the struct o at path.
 func (g *generator) walkField(f field, o owner, path pointerPath) error {
 	if f.unexported && o.model.scope != "" {
@@ -64,15 +129,27 @@ func (g *generator) walkField(f field, o owner, path pointerPath) error {
 }
 
 // checked reports whether a value of type t holds a struct with rules, so
-// that not visiting it would skip checks.
+// that not visiting it would skip checks. A type in stack is recursive, and
+// its first visit sees its rules.
 func (g *generator) checked(t ast.Expr, stack []string) bool {
+	visited := map[string]bool{}
+	for _, name := range stack {
+		visited[name] = true
+	}
+	return g.checkedType(t, visited)
+}
+
+// checkedType is checked with the set of the types that the query has
+// visited. A visited type adds no rules that its first visit does not see, so
+// each type is read once and the query is linear in the types.
+func (g *generator) checkedType(t ast.Expr, visited map[string]bool) bool {
 	switch t := t.(type) {
 	case *ast.StarExpr:
-		return g.checked(t.X, stack)
+		return g.checkedType(t.X, visited)
 	case *ast.ArrayType:
-		return g.checked(t.Elt, stack)
+		return g.checkedType(t.Elt, visited)
 	case *ast.MapType:
-		return g.checked(t.Key, stack) || g.checked(t.Value, stack)
+		return g.checkedType(t.Key, visited) || g.checkedType(t.Value, visited)
 	}
 	if g.isValuer(t) {
 		return false
@@ -85,16 +162,21 @@ func (g *generator) checked(t ast.Expr, stack []string) bool {
 	if !ok {
 		return false
 	}
-	if _, ok := g.methods[name+"."+structMethod]; ok || m.err != nil {
+	if _, ok := g.methods[name+"."+structMethod]; ok || m.err != nil || g.hasChecks[name] {
 		return true
 	}
-	// A recursive reference adds no rules that the first visit does not see.
-	if slices.Contains(stack, name) {
+	if visited[name] {
 		return false
 	}
+	visited[name] = true
 	for _, f := range m.fields {
 		typ, err := g.qualify(f.typ, m)
-		if f.tag != "" || err != nil || g.checked(typ, append(stack, name)) {
+		if f.tag != "" || err != nil || g.checkedType(typ, visited) {
+			// A type with checks has them on every path.
+			if g.hasChecks == nil {
+				g.hasChecks = map[string]bool{}
+			}
+			g.hasChecks[name] = true
 			return true
 		}
 	}

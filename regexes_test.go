@@ -5,6 +5,7 @@ import (
 	"go/parser"
 	"go/token"
 	"maps"
+	"math"
 	"math/rand/v2"
 	"regexp"
 	"regexp/syntax"
@@ -124,7 +125,7 @@ func TestRegexMatchesAgreeWithRegexp(t *testing.T) {
 func TestRegexFallbacks(t *testing.T) {
 	fallbacks := 0
 	for _, expr := range regexExprs(t) {
-		if _, err := regexdfa.Compile(expr, maxRegexStates); err != nil {
+		if _, err := regexdfa.Compile(expr, maxRegexStates, math.MaxInt); err != nil {
 			fallbacks++
 		}
 	}

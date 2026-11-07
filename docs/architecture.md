@@ -16,7 +16,7 @@ The generator has these parts:
 | `internal/gen/path.go` | Keep literal fields, slice indices, and map key expressions as path parts. Select the paired-index helper for adjacent slice indices. |
 | `internal/gen/walk.go` | Visit fields and slices, handle omission guards, and keep rule order. |
 | `internal/gen/kinds.go` | Classify a field type as a basic type, a model, or a pointer, slice, array, map, or `any` value. |
-| `internal/gen/recursive.go` | Emit one helper function for each recursive type and method, and the calls to it. |
+| `internal/gen/recursive.go` | Emit one helper function for each recursive type and method, and for each nested type over the inline budget of 128 fields, and the calls to it. |
 | `internal/gen/rules.go` | Parse tags and select the rule expression. `negate` builds the failure condition with as few negations as it can. |
 | `internal/gen/alias.go` | Expand go-playground's built-in aliases, such as `iscolor`, in OR groups. |
 | `internal/gen/typetag.go` | Read the `VeloTag` methods of type rules. |

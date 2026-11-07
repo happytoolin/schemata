@@ -13,12 +13,12 @@ import (
 	"github.com/happytoolin/velo/internal/regexdfa"
 )
 
-// stepLimit is the number of steps that one backtracking match can take.
+// StepLimit is the number of steps that one backtracking match can take.
 // Each instruction, each backtrack, each start position, and each code point
 // that a loop or a backreference reads is one step. Time grows at most
 // linearly with the steps. Past the limit, the match stops, and its result is
 // not known, and jsonschema fails the value with patternLimit.
-const stepLimit = 1_000_000
+const StepLimit = 1_000_000
 
 // memoryLimit is the number of bytes of backtrack state that one match can
 // hold, as the 8 MiB max_mem of RE2. Past the limit, the match stops, as at
@@ -46,11 +46,21 @@ type Pattern struct {
 // can come from an untrusted source. Past this limit the pattern uses regexp.
 const maxPatternStates = 64
 
-// patternTable returns the state table of a translated pattern, or nil. A
-// pattern finds a match anywhere in the text, and a table starts at the first
-// byte, so the expression first skips any text.
-func patternTable(translated string) *regexdfa.DFA {
-	dfa, err := regexdfa.Compile(`^(?s:.*?)(?:`+translated+`)`, maxPatternStates)
+// The work to build the table of a pattern is at most patternWorkBase plus
+// patternWorkPerByte for each byte of the pattern, so that the build time of
+// a schema is linear in its length. A repeat of a Unicode class can need
+// thousands of units for each byte. Past this limit the pattern uses regexp.
+const (
+	patternWorkBase    = 8192
+	patternWorkPerByte = 256
+)
+
+// patternTable returns the state table of a pattern, or nil. A pattern finds a
+// match anywhere in the text, and a table starts at the first byte, so the
+// expression first skips any text.
+func patternTable(pattern, translated string) *regexdfa.DFA {
+	maxWork := patternWorkBase + patternWorkPerByte*len(pattern)
+	dfa, err := regexdfa.Compile(`^(?s:.*?)(?:`+translated+`)`, maxPatternStates, maxWork)
 	if err != nil {
 		return nil
 	}
@@ -61,13 +71,22 @@ func patternTable(translated string) *regexdfa.DFA {
 // memory limit stopped the match, and then matched is false. Only a pattern
 // that RE2 cannot express can reach a limit.
 func (p *Pattern) Match(s string) (matched, limited bool) {
+	matched, _, limited = p.MatchSteps(s, StepLimit)
+	return matched, limited
+}
+
+// MatchSteps is Match with a step limit of min(limit, the step limit). Steps
+// is the number of backtracking steps that the match took. It is more than
+// the limit when the limit stopped the match, and 0 for a pattern that RE2
+// runs, because RE2 time is linear in the length of s.
+func (p *Pattern) MatchSteps(s string, limit int) (matched bool, steps int, limited bool) {
 	if p.dfa != nil {
-		return p.dfa.MatchString(s), false
+		return p.dfa.MatchString(s), 0, false
 	}
 	if p.re != nil {
-		return p.re.MatchString(s), false
+		return p.re.MatchString(s), 0, false
 	}
-	return p.prog.match(s, stepLimit)
+	return p.prog.match(s, min(limit, StepLimit))
 }
 
 // Source returns the text of the pattern.
@@ -369,18 +388,20 @@ func (b *builder) compile() (*program, error) {
 	for _, set := range b.sets {
 		p.sets = append(p.sets, newECMACharSet(set))
 	}
+	// The groups of each name, in order. A name can have one group in each
+	// alternative.
+	named := map[string][]int{}
+	for i, name := range b.names {
+		if name != "" {
+			named[name] = append(named[name], i+1)
+		}
+	}
 	for _, ref := range b.refs {
 		if ref.group > 0 {
 			p.refs = append(p.refs, []int{ref.group})
 			continue
 		}
-		var groups []int
-		for i, name := range b.names {
-			if name == ref.name {
-				groups = append(groups, i+1)
-			}
-		}
-		p.refs = append(p.refs, groups)
+		p.refs = append(p.refs, named[ref.name])
 	}
 	b.emit(p, root)
 	p.insts = append(p.insts, inst{op: opMatch})
@@ -595,7 +616,8 @@ func (m *machine) undo(n int) {
 
 // match reports whether s contains a match, as RegExp.prototype.test does.
 // It tries each code point index in turn, and all tries share the step limit.
-func (p *program) match(s string, limit int) (matched, limited bool) {
+// Steps is the number of steps that the tries took.
+func (p *program) match(s string, limit int) (matched bool, steps int, limited bool) {
 	m := machines.Get().(*machine)
 	if cap(m.mem) < p.mem {
 		m.mem = make([]int, p.mem)
@@ -618,8 +640,9 @@ func (p *program) match(s string, limit int) (matched, limited bool) {
 	if cap(m.stack) > keep || cap(m.trail) > keep || cap(m.looks) > keep {
 		m.stack, m.trail, m.looks = nil, nil, nil
 	}
+	steps = m.steps
 	machines.Put(m)
-	return matched, limited
+	return matched, steps, limited
 }
 
 // next returns the code point after pos, or before pos when back is true,

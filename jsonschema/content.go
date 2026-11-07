@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/base64"
 	"encoding/json/jsontext"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -23,7 +24,8 @@ type ContentIssue struct {
 	// not decode, and rule contentMediaType means that the content is not
 	// JSON. Other rules come from contentSchema. Rule patternLimit means that
 	// a pattern match reached its step limit, so Velo cannot tell which
-	// content keywords apply.
+	// content keywords apply. Rule evaluationLimit means that the check used
+	// its work budget, and then the check stops.
 	Rule string `json:"rule"`
 }
 
@@ -127,6 +129,9 @@ func (n *schemaNode) decodeContent(text string) (content []byte, rule string) {
 	return content, ""
 }
 
+// errStopped ends the members or items of a content walk that stopped.
+var errStopped = errors.New("content walk stopped")
+
 // contentWalk collects the content issues of one body. IsValid read all of
 // the body, so the body is valid JSON, and its reads and probes return no
 // error.
@@ -140,6 +145,9 @@ type contentWalk struct {
 func (w *contentWalk) add(path string, issue velo.Issue) {
 	w.issues = append(w.issues, ContentIssue{Path: path, ContentPath: issue.Path, Rule: issue.Rule})
 }
+
+// stopped reports whether the walk used its work budget.
+func (w *contentWalk) stopped() bool { return w.r.work < 0 }
 
 // begin starts the probes and matches that decide which schemas apply.
 func (w *contentWalk) begin() {
@@ -172,12 +180,25 @@ func (w *contentWalk) applies(sub *schemaNode, raw []byte, path string) bool {
 }
 
 // visit adds the content issues of raw, the value at path, for the schemas in
-// set. Raw satisfies each schema in set.
+// set. Raw satisfies each schema in set. A visit reads the members or items of
+// raw again, so it spends the length of raw from the work budget. After the
+// budget runs out, the walk stops.
 func (w *contentWalk) visit(set []*schemaNode, raw []byte, path string) {
-	if set = w.expand(set, raw, path); len(set) == 0 {
+	if w.stopped() {
 		return
 	}
-	switch jsontext.Value(raw).Kind() {
+	if set = w.expand(set, raw, path); len(set) == 0 || w.stopped() {
+		return
+	}
+	kind := jsontext.Value(raw).Kind()
+	if kind == '{' || kind == '[' {
+		w.begin()
+		w.r.spend(len(raw))
+		if w.unsure(path) {
+			return
+		}
+	}
+	switch kind {
 	case '"':
 		text, _ := jsontext.AppendUnquote(nil, raw)
 		first := len(w.issues)
@@ -222,18 +243,30 @@ func (w *contentWalk) expandNode(out []*schemaNode, seen map[*schemaNode]bool, n
 	if n.ifNode != nil && (w.carries[n.ifNode] || w.carries[n.thenNode] || w.carries[n.elseNode]) {
 		out = w.expandIf(out, seen, n, raw, path)
 	}
-	for _, dep := range n.dependents {
-		if w.carries[dep.node] {
-			if present, _ := hasMember(raw, dep.name); present {
-				out = w.expandNode(out, seen, dep.node, raw, path)
-			}
-		}
-	}
+	out = w.expandDependents(out, seen, n, raw, path)
 	for _, branches := range [][]*schemaNode{n.anyOf, n.oneOf, n.typeSchemas} {
 		for _, sub := range branches {
 			if w.carries[sub] && w.applies(sub, raw, path) {
 				out = w.expandNode(out, seen, sub, raw, path)
 			}
+		}
+	}
+	return out
+}
+
+// expandDependents expands the dependentSchemas schema of each name that the
+// object raw has.
+func (w *contentWalk) expandDependents(out []*schemaNode, seen map[*schemaNode]bool, n *schemaNode, raw []byte, path string) []*schemaNode {
+	if len(n.dependents) == 0 {
+		return out
+	}
+	present, err := n.presentNames(raw)
+	if err != nil {
+		return out
+	}
+	for _, dep := range n.dependents {
+		if w.carries[dep.node] && present[dep.seen] {
+			out = w.expandNode(out, seen, dep.node, raw, path)
 		}
 	}
 	return out
@@ -312,6 +345,9 @@ func (w *contentWalk) unevaluated(set []*schemaNode, raw []byte, kind jsontext.K
 func (w *contentWalk) members(set []*schemaNode, raw []byte, path string) {
 	evaluated := w.unevaluated(set, raw, '{', path)
 	_ = eachChild(raw, func(name string, _ int, value []byte) error {
+		if w.stopped() {
+			return errStopped
+		}
 		at := pointerChild(path, name)
 		var next []*schemaNode
 		w.begin()
@@ -357,6 +393,9 @@ func (w *contentWalk) memberSchemas(next []*schemaNode, n *schemaNode, name stri
 func (w *contentWalk) items(set []*schemaNode, raw []byte, path string) {
 	evaluated := w.unevaluated(set, raw, '[', path)
 	_ = eachChild(raw, func(_ string, index int, value []byte) error {
+		if w.stopped() {
+			return errStopped
+		}
 		at := pointerChild(path, strconv.Itoa(index))
 		var next []*schemaNode
 		for i, n := range set {

@@ -207,7 +207,7 @@ Package `ext` of the module `github.com/happytoolin/velo/ext` holds the checks t
 
 | Function | Tag | Accepted input |
 |---|---|---|
-| `ext.BCP47LanguageTag(s string) bool` | `bcp47_language_tag` | A tag that `golang.org/x/text/language.Parse` accepts, such as `en-US` or `zh_Hant`. |
+| `ext.BCP47LanguageTag(s string) bool` | `bcp47_language_tag` | A tag that `golang.org/x/text/language.Parse` accepts, such as `en-US` or `zh_Hant`. `language.Parse` (x/text v0.42.0) removes each repeated variant or extension with a copy of the rest of the tag, so its time grows with the square of the tag length: a 1 MB tag takes about 2 seconds. go-playground has the same cost. Put a length rule before it, such as `max=64,bcp47_language_tag`. |
 | `ext.BCP47StrictLanguageTag(s string) bool` | `bcp47_strict_language_tag` | A BCP 47 tag in RFC 5646 syntax after `strings.ToLower`. The language must be the shortest x/text code, so `deu` fails. x/text must know the script, a two-letter region, and the variants. The go-playground copy of the IANA registry must hold the extended languages, a three-digit region, and the variants. `language.ParseExtension` must accept the extensions. Grandfathered and private use tags pass. |
 | `ext.EthereumAddressChecksum(s string) bool` | `eth_addr_checksum` | `0x` and 40 hex digits with a valid EIP-55 checksum, computed with the Keccak-256 of `golang.org/x/crypto/sha3`. An address in one letter case also needs the checksum. |
 | `ext.URNRFC2141(s string) bool` | `urn_rfc2141` | A URN that leodido/go-urn parses in its default RFC 2141 mode. |

@@ -20,7 +20,8 @@ import (
 )
 
 // ErrUnsupported reports an expression that is not anchored at its start, that
-// has an empty-width check other than ^ and $, or that needs too many states.
+// has an empty-width check other than ^ and $, or whose table needs too many
+// states or too much work to build.
 var ErrUnsupported = errors.New("regexdfa: unsupported expression")
 
 // DFA is an immutable matcher, safe for concurrent use.
@@ -38,9 +39,11 @@ type DFA struct {
 	accept  []bool // By state number.
 }
 
-// Compile returns the DFA of expr, with at most maxStates states. A parse error
-// is the error of regexp/syntax.
-func Compile(expr string, maxStates int) (*DFA, error) {
+// Compile returns the DFA of expr, with at most maxStates states and at most
+// maxWork units of work to build. A unit is one rune of a class to sort, one
+// test of a rune against an instruction, or one instruction to step. A parse
+// error is the error of regexp/syntax.
+func Compile(expr string, maxStates, maxWork int) (*DFA, error) {
 	re, err := syntax.Parse(expr, syntax.Perl)
 	if err != nil {
 		return nil, err
@@ -53,12 +56,25 @@ func Compile(expr string, maxStates int) (*DFA, error) {
 	if err != nil {
 		return nil, err
 	}
+	// A repeat copies its classes into each copy of its instructions, so a
+	// short expression can have many runes and many instructions.
+	work := 0
+	for _, in := range insts {
+		work += len(in.Rune)
+	}
+	if work > maxWork {
+		return nil, ErrUnsupported
+	}
+	cuts := cutPoints(insts)
+	if work += len(cuts) * len(insts); work > maxWork {
+		return nil, ErrUnsupported
+	}
 	d := &DFA{}
-	reps, err := d.buildClasses(insts)
+	reps, err := d.buildClasses(insts, cuts)
 	if err != nil {
 		return nil, err
 	}
-	b := builder{prog: prog, reps: reps, maxStates: maxStates, seen: make([]uint32, len(prog.Inst)), ids: map[string]uint32{}}
+	b := builder{prog: prog, reps: reps, maxStates: maxStates, work: maxWork - work, seen: make([]uint32, len(prog.Inst)), ids: map[string]uint32{}}
 	if err := b.build(); err != nil {
 		return nil, err
 	}
@@ -151,9 +167,9 @@ func cutPoints(insts []*syntax.Inst) []rune {
 	return cuts
 }
 
-// buildClasses fills the class tables, and returns one rune of each class.
-func (d *DFA) buildClasses(insts []*syntax.Inst) ([]rune, error) {
-	cuts := cutPoints(insts)
+// buildClasses fills the class tables from the cut points of insts, and
+// returns one rune of each class.
+func (d *DFA) buildClasses(insts []*syntax.Inst, cuts []rune) ([]rune, error) {
 	reps := []rune{0}
 	ids := map[string]uint8{}
 	signature := make([]byte, len(insts))
@@ -218,6 +234,7 @@ type builder struct {
 	prog      *syntax.Prog
 	reps      []rune
 	maxStates int
+	work      int // The rest of the work units.
 
 	seen  []uint32 // The generation that last visited each instruction.
 	gen   uint32
@@ -242,6 +259,9 @@ func (b *builder) build() error {
 	var seeds []uint32
 	for i := 1; i < len(b.states); i++ {
 		for class := range b.reps {
+			if b.work -= len(b.states[i].pcs); b.work < 0 {
+				return ErrUnsupported
+			}
 			seeds = b.step(seeds[:0], b.states[i], class)
 			to := uint32(i)
 			if !b.states[i].all {

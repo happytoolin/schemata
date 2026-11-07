@@ -1,6 +1,7 @@
 package velo
 
 import (
+	"math"
 	"regexp"
 	"sync"
 
@@ -89,7 +90,7 @@ type lazyRegexp struct {
 const maxRegexStates = 4096
 
 func (r *lazyRegexp) compile() {
-	dfa, err := regexdfa.Compile(r.expr, maxRegexStates)
+	dfa, err := regexdfa.Compile(r.expr, maxRegexStates, math.MaxInt)
 	if err != nil {
 		r.re = regexp.MustCompile(r.expr)
 		return

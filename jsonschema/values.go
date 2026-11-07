@@ -5,7 +5,6 @@ import (
 	"encoding/json/jsontext"
 	"slices"
 	"strconv"
-	"strings"
 	"sync"
 )
 
@@ -14,12 +13,12 @@ type schemaValues struct {
 	rule       string // "const" or "enum"
 	scalars    []schemaScalar
 	containers []string // Canonical forms of object and array alternatives.
-	// index holds the string alternatives of a large enum.
-	index map[string]struct{}
+	// A large enum holds its string alternatives in strings, and the
+	// canonical forms of its other alternatives in others.
+	strings, others map[string]struct{}
 }
 
-// valueIndexSize is the number of string alternatives at which an enum uses a
-// map.
+// valueIndexSize is the number of alternatives at which an enum uses maps.
 const valueIndexSize = 16
 
 type schemaScalar struct {
@@ -53,8 +52,13 @@ func (v *schemaValues) read(d *jsontext.Decoder) error {
 
 // matchScalar reports whether a scalar instance equals an alternative.
 func (v *schemaValues) matchScalar(kind jsontext.Kind, text []byte, num decimal) bool {
-	if kind == '"' && v.index != nil {
-		_, ok := v.index[string(text)]
+	if v.strings != nil {
+		if kind == '"' {
+			_, ok := v.strings[string(text)]
+			return ok
+		}
+		var key [32]byte
+		_, ok := v.others[string(appendScalarKey(key[:0], kind, num))]
 		return ok
 	}
 	for _, option := range v.scalars {
@@ -65,96 +69,165 @@ func (v *schemaValues) matchScalar(kind jsontext.Kind, text []byte, num decimal)
 	return false
 }
 
-// buildIndex builds the index of a large enum.
+// buildIndex builds the maps of a large enum.
 func (v *schemaValues) buildIndex() {
-	count := 0
-	for _, option := range v.scalars {
-		if option.kind == '"' {
-			count++
-		}
-	}
-	if count < valueIndexSize {
+	if len(v.scalars)+len(v.containers) < valueIndexSize {
 		return
 	}
-	v.index = make(map[string]struct{}, count)
+	v.strings = map[string]struct{}{}
+	v.others = map[string]struct{}{}
 	for _, option := range v.scalars {
 		if option.kind == '"' {
-			v.index[option.text] = struct{}{}
+			v.strings[option.text] = struct{}{}
+		} else {
+			v.others[string(appendScalarKey(nil, option.kind, option.num))] = struct{}{}
 		}
+	}
+	for _, c := range v.containers {
+		v.others[c] = struct{}{}
 	}
 }
 
 func (v *schemaValues) matchContainer(canonical []byte) bool {
+	if v.others != nil {
+		_, ok := v.others[string(canonical)]
+		return ok
+	}
 	return slices.Contains(v.containers, string(canonical))
+}
+
+// appendScalarKey appends the canonical form of a number or literal, as
+// appendCanonicalScalar writes it.
+func appendScalarKey(dst []byte, kind jsontext.Kind, num decimal) []byte {
+	switch kind {
+	case '0':
+		return num.appendCanonical(dst)
+	case 'n':
+		return append(dst, 'z')
+	}
+	return append(dst, byte(kind)) // 't' or 'f'
 }
 
 // appendCanonical appends one JSON value read from d in a form where equal JSON
 // values have equal bytes. Numbers compare by mathematical value, strings after
 // decoding escapes, and objects without regard to member order.
 func appendCanonical(dst []byte, d *jsontext.Decoder) ([]byte, error) {
-	t, err := d.ReadToken()
+	var t canonicalTree
+	root, err := t.read(d)
 	if err != nil {
 		return dst, err
 	}
-	switch t.Kind() {
-	case '{':
-		return appendCanonicalObject(dst, d)
-	case '[':
-		dst = append(dst, '[')
-		for i := 0; d.PeekKind() != ']'; i++ {
-			if i > 0 {
-				dst = append(dst, ',')
-			}
-			if dst, err = appendCanonical(dst, d); err != nil {
-				return dst, err
-			}
-		}
-		if _, err := d.ReadToken(); err != nil {
-			return dst, err
-		}
-		return append(dst, ']'), nil
-	case '"':
-		dst, err = jsontext.AppendQuote(dst, t.String())
-		return dst, err
-	case '0':
-		return parseDecimal(t.String()).appendCanonical(dst), nil
-	case 'n':
-		return append(dst, 'z'), nil
-	}
-	return append(dst, byte(t.Kind())), nil // 't' or 'f'
+	return t.append(dst, root), nil
 }
 
-// appendCanonicalObject appends the rest of the object whose '{' d read last,
-// with the members sorted by name.
-func appendCanonicalObject(dst []byte, d *jsontext.Decoder) ([]byte, error) {
-	type member struct{ name, value string }
-	var members []member
-	for d.PeekKind() != '}' {
-		t, err := d.ReadToken()
-		if err != nil {
-			return dst, err
+// canonicalTree holds JSON values as trees, so that the canonical form of a
+// value costs time linear in its length. A form built level by level copies
+// the bytes of a nested value once for each level above it.
+type canonicalTree struct {
+	text  []byte // The scalar forms and the quoted member names, in input order.
+	nodes []canonicalNode
+	kids  []int // The children of each container, in canonical order.
+	open  []int // The children of the containers that read has not closed.
+}
+
+// canonicalNode is a value in a canonicalTree. A scalar has its form at
+// text[from:to], and a container has its children at kids[from:to]. A member
+// value has its quoted name at text[name:nameEnd].
+type canonicalNode struct {
+	kind          jsontext.Kind // '{', '[', or 0 for a scalar.
+	from, to      int
+	name, nameEnd int
+}
+
+// reset empties t and keeps its buffers.
+func (t *canonicalTree) reset() {
+	t.text, t.nodes, t.kids, t.open = t.text[:0], t.nodes[:0], t.kids[:0], t.open[:0]
+}
+
+// read reads one JSON value from d and returns its node.
+func (t *canonicalTree) read(d *jsontext.Decoder) (int, error) {
+	tok, err := d.ReadToken()
+	if err != nil {
+		return 0, err
+	}
+	kind := tok.Kind()
+	if kind != '{' && kind != '[' {
+		from := len(t.text)
+		if t.text, err = appendCanonicalScalar(t.text, tok); err != nil {
+			return 0, err
 		}
-		name := t.String() // The next read voids t.
-		value, err := appendCanonical(nil, d)
-		if err != nil {
-			return dst, err
+		t.nodes = append(t.nodes, canonicalNode{from: from, to: len(t.text)})
+		return len(t.nodes) - 1, nil
+	}
+	mark := len(t.open)
+	for d.PeekKind() != kind+2 { // '}' is '{'+2, and ']' is '['+2.
+		name, nameEnd := 0, 0
+		if kind == '{' {
+			if tok, err = d.ReadToken(); err != nil {
+				return 0, err
+			}
+			name = len(t.text)
+			if t.text, err = jsontext.AppendQuote(t.text, tok.String()); err != nil {
+				return 0, err
+			}
+			nameEnd = len(t.text)
 		}
-		members = append(members, member{name, string(value)})
+		child, err := t.read(d)
+		if err != nil {
+			return 0, err
+		}
+		t.nodes[child].name, t.nodes[child].nameEnd = name, nameEnd
+		t.open = append(t.open, child)
 	}
 	if _, err := d.ReadToken(); err != nil {
-		return dst, err
+		return 0, err
 	}
-	slices.SortFunc(members, func(a, b member) int { return strings.Compare(a.name, b.name) })
-	dst = append(dst, '{')
-	for i, m := range members {
-		if i > 0 {
+	kids := t.open[mark:]
+	if kind == '{' {
+		slices.SortFunc(kids, func(a, b int) int { return bytes.Compare(t.memberName(a), t.memberName(b)) })
+	}
+	from := len(t.kids)
+	t.kids = append(t.kids, kids...)
+	t.open = t.open[:mark]
+	t.nodes = append(t.nodes, canonicalNode{kind: kind, from: from, to: len(t.kids)})
+	return len(t.nodes) - 1, nil
+}
+
+// memberName returns the quoted name of member value i. AppendQuote writes each
+// name in one form, so equal objects sort their members in the same order.
+func (t *canonicalTree) memberName(i int) []byte {
+	return t.text[t.nodes[i].name:t.nodes[i].nameEnd]
+}
+
+// append appends the canonical form of node i.
+func (t *canonicalTree) append(dst []byte, i int) []byte {
+	n := t.nodes[i]
+	if n.kind == 0 {
+		return append(dst, t.text[n.from:n.to]...)
+	}
+	dst = append(dst, byte(n.kind))
+	for j, kid := range t.kids[n.from:n.to] {
+		if j > 0 {
 			dst = append(dst, ',')
 		}
-		dst, _ = jsontext.AppendQuote(dst, m.name)
-		dst = append(dst, ':')
-		dst = append(dst, m.value...)
+		if n.kind == '{' {
+			dst = append(append(dst, t.memberName(kid)...), ':')
+		}
+		dst = t.append(dst, kid)
 	}
-	return append(dst, '}'), nil
+	return append(dst, byte(n.kind+2))
+}
+
+// appendCanonicalScalar appends the canonical form of a string, number, or
+// literal token.
+func appendCanonicalScalar(dst []byte, tok jsontext.Token) ([]byte, error) {
+	switch tok.Kind() {
+	case '"':
+		return jsontext.AppendQuote(dst, tok.String())
+	case '0':
+		return appendScalarKey(dst, '0', parseDecimal(tok.String())), nil
+	}
+	return appendScalarKey(dst, tok.Kind(), decimal{}), nil
 }
 
 // appendCanonical appends sign, digits, and exponent. Zero has one form.
@@ -223,12 +296,15 @@ func uniqueItems(raw []byte) (bool, error) {
 	type span struct{ start, end int }
 	buf := make([]byte, 0, len(raw))
 	var items []span
+	var tree canonicalTree
 	for d.PeekKind() != ']' {
-		start := len(buf)
-		var err error
-		if buf, err = appendCanonical(buf, d); err != nil {
+		tree.reset()
+		root, err := tree.read(d)
+		if err != nil {
 			return false, err
 		}
+		start := len(buf)
+		buf = tree.append(buf, root)
 		items = append(items, span{start, len(buf)})
 	}
 	slices.SortFunc(items, func(a, b span) int { return bytes.Compare(buf[a.start:a.end], buf[b.start:b.end]) })

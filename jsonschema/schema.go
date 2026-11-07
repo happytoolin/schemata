@@ -100,6 +100,7 @@ type schemaDependent struct {
 type schemaDependentSchema struct {
 	name string
 	node *schemaNode
+	seen int // Index of name in the presence list.
 }
 
 type schemaBound struct {
