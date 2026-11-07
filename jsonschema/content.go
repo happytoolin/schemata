@@ -43,6 +43,7 @@ func (s *Schema) ValidateContent(body []byte) []ContentIssue {
 		return nil
 	}
 	w := contentWalk{carries: s.content, r: jsonResult{check: true}}
+	w.r.startWork(len(body))
 	w.visit([]*schemaNode{s.root}, bytes.Trim(body, " \t\r\n"), "")
 	return w.issues
 }
@@ -157,7 +158,7 @@ func (w *contentWalk) unsure(path string) bool {
 			w.limited = map[string]bool{}
 		}
 		w.limited[path] = true
-		w.add(path, velo.Issue{Rule: "patternLimit"})
+		w.add(path, velo.Issue{Rule: w.r.unfinished.rule})
 	}
 	return true
 }

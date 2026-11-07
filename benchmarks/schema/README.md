@@ -44,4 +44,4 @@ sh scripts/bench-schema-libraries.sh /tmp/velo-schema-libraries.txt
 python3 scripts/bench-summary.py /tmp/velo-schema-libraries.txt
 ```
 
-See [the speed comparison](../../docs/benchmarks/speed.md) for the results, the charts, and the method, and [the earlier comparison report](../../docs/benchmarks/consumer-validation.md) for the workload definitions. The adapters are specific to the fixtures. They are not public APIs.
+See [the speed comparison](../../docs/benchmarks/speed.md) for the results, the charts, the method, and the workloads. The adapters are specific to the fixtures. They are not public APIs.

@@ -83,26 +83,30 @@ func TestMapImportedKeyType(t *testing.T) {
 	}
 }
 
-func TestGenerateChecksMapsLast(t *testing.T) {
+func TestGenerateMapOrder(t *testing.T) {
+	// A diagnostic map loop visits each entry once in map order and orders
+	// only the entries with issues, so it never sorts every key.
 	const entries = "Values map[string]string `velo:\"dive,required\"`\n"
 	for _, c := range []struct {
 		name, src string
-		want      int
+		want      []string
 	}{
-		{"sorted map", "type Input struct {\n" + entries + "}", 2},
-		{"no map", "type Input struct { A string `velo:\"required\"` }", 0},
-		{"bool keys", "type Input struct { Values map[bool]string `velo:\"dive,required\"` }", 0},
-		{"method", "type Child struct{}\nfunc (Child) Valid() bool { return true }\ntype Input struct {\n" + entries + "C Child `velo:\"validateFn=Valid\"`\n}", 0},
-		{"function", "func ok(s string) bool { return s != \"\" }\ntype Input struct {\n" + entries + "A string `velo:\"func=ok\"`\n}", 0},
-		{"recursive", "type Input struct {\n" + entries + "Next *Input\n}", 0},
+		{"string keys", "type Input struct {\n" + entries + "}", []string{"velo.LeastKeyOf(v.Values)", "velo.FailedKeysOf(v.Values)", ".Sorted()"}},
+		{"bool keys", "type Input struct { Values map[bool]string `velo:\"dive,required\"` }", []string{"velo.BoolMapEntries(v.Values)"}},
+		{"recursive", "type Input struct {\n" + entries + "Next *Input\n}", []string{"velo.LeastKeyOf(v.Values)", "velo.FailedKeysOf(v.Values)"}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			code, err := generateSource([]byte("package sample\n"+c.src), []string{"Input"})
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := strings.Count(string(code), "v.IsValid()"); got != c.want {
-				t.Fatalf("IsValid calls = %d, want %d\n%s", got, c.want, code)
+			for _, want := range c.want {
+				if !strings.Contains(string(code), want) {
+					t.Errorf("missing %s\n%s", want, code)
+				}
+			}
+			if strings.Contains(string(code), "slices.Sorted") || strings.Contains(string(code), "v.IsValid()") {
+				t.Errorf("a map loop sorts every key or runs IsValid first\n%s", code)
 			}
 		})
 	}

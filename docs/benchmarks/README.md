@@ -21,7 +21,6 @@ The [speed comparison](speed.md) measures complete requests: strict JSON decodin
 | [Speed comparison](speed.md) | Velo, five other JSON Schema libraries, and go-playground/validator, with charts. |
 | [Upstream rule matrix](upstream-matrix.md) | Pinned go-playground input cases, core checks, support gaps, and per-rule speed and allocations. |
 | [JSON Schema compliance](json-schema-compliance.md) | The official JSON Schema Test Suite results of Velo and five other Go libraries. |
-| [Consumer fixtures](consumer-validation.md) | The checkout and partial-update fixtures, their checked behavior, and format assertion results. |
 
 ## Benchmark modules
 

@@ -74,6 +74,12 @@ const (
 	flagDotAll
 )
 
+// maxNesting is the most groups that can be open at once. ECMA-262 sets no
+// limit, but regexp/syntax rejects deeper patterns in the same way, and it
+// bounds the parser state of a pattern from untrusted input, such as a
+// "regex" format value.
+const maxNesting = 1000
+
 // parser reads the Pattern grammar of ECMA-262 2025 with the u flag. It
 // reads the source left to right with an explicit group stack, so the work is
 // linear in the pattern length for any nesting depth.
@@ -323,8 +329,8 @@ func (p *parser) group() error {
 			return err
 		}
 	}
-	if len(p.frames) > 1000 {
-		p.unsupported = true // Go regexp allows 1000 levels.
+	if len(p.frames) > maxNesting {
+		return syntaxError("expression nests too deeply")
 	}
 	p.frames = append(p.frames, frame{lookaround: lookaround, flags: flags, nameStart: p.names, altStart: p.names})
 	return nil

@@ -36,3 +36,20 @@ func TestEscapePointerToken(t *testing.T) {
 		}
 	}
 }
+
+func TestPathString(t *testing.T) {
+	for _, tc := range []struct {
+		path Path
+		want string
+	}{
+		{nil, ""},
+		{Path{PathText("/a/b")}, "/a/b"},
+		{Path{PathText("/items"), PathIndex(0), PathIndex(12)}, "/items/0/12"},
+		{Path{PathText("/m"), PathKey("a/~b"), PathKey("")}, "/m/a~1~0b/"},
+		{Path{PathInt(-5), PathUint(18446744073709551615), PathBool(false)}, "/-5/18446744073709551615/false"},
+	} {
+		if got := tc.path.String(); got != tc.want {
+			t.Errorf("%v: got %q; want %q", tc.path, got, tc.want)
+		}
+	}
+}

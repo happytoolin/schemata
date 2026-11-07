@@ -39,27 +39,32 @@ func TestECMAEngineLimit(t *testing.T) {
 }
 
 // TestECMAEngineDepth checks that the parser, the compiler, and the matcher
-// have no recursion, so a deep pattern does not overflow the stack.
+// have no recursion, so a pattern at the nesting limit does not overflow the
+// stack, and that a deeper pattern is a syntax error, as in regexp/syntax.
 func TestECMAEngineDepth(t *testing.T) {
-	const depth = 100000
-	for _, tc := range []struct {
-		pattern string
-		limited bool
-	}{
-		{strings.Repeat("(?:", depth) + "a" + strings.Repeat(")", depth), false},
-		{strings.Repeat("(", depth/10) + "a" + strings.Repeat(")?", depth/10), false},
-		// The backtrack state of 100,000 optional capture groups passes
-		// memoryLimit.
-		{strings.Repeat("(", depth) + "a" + strings.Repeat(")?", depth), true},
-		{strings.Repeat("(?=", depth) + "a" + strings.Repeat(")", depth), false},
-		{strings.Repeat("(?<=", depth) + "(a)" + strings.Repeat(")", depth) + `\1`, false},
+	const depth = maxNesting
+	for _, pattern := range []string{
+		strings.Repeat("(?=", depth) + "a" + strings.Repeat(")", depth),
+		strings.Repeat("(?<=", depth-1) + "(a)" + strings.Repeat(")", depth-1) + `\1`,
+		strings.Repeat("(", depth) + "a" + strings.Repeat(")?", depth) + `\1`,
 	} {
-		re, err := Compile(tc.pattern)
+		re, err := Compile(pattern)
 		if err != nil || re.prog == nil {
-			t.Fatalf("%.20s...: no backtracking program: %v", tc.pattern, err)
+			t.Fatalf("%.20s...: no backtracking program: %v", pattern, err)
 		}
-		if matched, limited := re.Match("aa"); matched == tc.limited || limited != tc.limited {
-			t.Errorf("%.20s... with aa: %v, limited %v", tc.pattern, matched, limited)
+		if matched, limited := re.Match("aa"); !matched || limited {
+			t.Errorf("%.20s... with aa: %v, limited %v", pattern, matched, limited)
+		}
+	}
+	for _, pattern := range []string{
+		strings.Repeat("(?:", depth+1) + "a" + strings.Repeat(")", depth+1),
+		strings.Repeat("(?=", depth+1) + strings.Repeat(")", depth+1),
+	} {
+		if _, err := Compile(pattern); err == nil || !strings.Contains(err.Error(), "nests too deeply") {
+			t.Errorf("%.20s...: %v, want a nesting error", pattern, err)
+		}
+		if Valid(pattern) {
+			t.Errorf("%.20s...: Valid accepts a pattern past the nesting limit", pattern)
 		}
 	}
 }

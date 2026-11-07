@@ -335,7 +335,9 @@ The `regex` format checks only the syntax.
 `pattern` and `patternProperties` compile each valid pattern. A pattern that is not valid ECMA-262 causes a compile error. Velo never runs a pattern with a different meaning. Velo uses one of two matchers for a pattern:
 
 - Go `regexp` (RE2) runs each pattern that it can express. At compile time, Velo translates the pattern to an RE2 expression with the same meaning. Matching time is linear in the input length.
-- A [backtracking engine](#backtracking-engine) runs the other patterns. These patterns have a lookahead or a lookbehind, a backreference, `^` or `$` in a group with the `m` modifier, `\b` or `\B` in a group with the `i` modifier, a count above 1000, or groups that nest deeper than 1000. The engine also runs a pattern that is too large for Go `regexp`, such as `(?:a{2}){600}`.
+- A [backtracking engine](#backtracking-engine) runs the other patterns. These patterns have a lookahead or a lookbehind, a backreference, `^` or `$` in a group with the `m` modifier, `\b` or `\B` in a group with the `i` modifier, or a count above 1000. The engine also runs a pattern that is too large for Go `regexp`, such as `(?:a{2}){600}`.
+
+At most 1000 groups can be open at once, as in Go `regexp/syntax`. ECMA-262 sets no limit, but a deeper pattern is a compile error, and a deeper `regex` format value fails. The limit bounds the parser state of a pattern from untrusted input.
 
 Patterns are not anchored. Use `^` and `$` to match the full string. `$` does not match before a final newline.
 
@@ -346,7 +348,7 @@ Patterns are not anchored. Use `^` and `$` to match the full string. `$` does no
 | `\s`, `\S` | The ECMA-262 white space and line terminator set, which includes U+00A0 and U+FEFF. Both are valid inside a class. |
 | Escapes | `\t`, `\n`, `\v`, `\f`, `\r`, `\0`, `\cA` to `\cZ`, `\xHH`, `\uHHHH`, surrogate pairs such as `\uD83D\uDE00`, `\u{HHHHH}`, and escaped syntax characters. A lone surrogate, such as `\uD83D`, matches nothing, because a valid string has no lone surrogate. |
 | `\p{...}`, `\P{...}` | Each property of ECMA-262: a general category by short or long name, such as `L`, `LC`, `Letter`, or `digit`; `Script=` or `sc=`, and `Script_Extensions=` or `scx=`, with a script name or alias, such as `Greek` or `Grek`; and each binary property, such as `White_Space`, `Alphabetic`, `Emoji`, `Any`, `ASCII`, or `Assigned`. `sc=Unknown` holds the code points that have no script. No code point has `sc=Katakana_Or_Hiragana`. Each form is valid inside a class. |
-| Groups | Capture groups, named groups, and `(?:...)`, at any depth. |
+| Groups | Capture groups, named groups, and `(?:...)`, up to 1000 open groups. |
 | Lookarounds | `(?=...)`, `(?!...)`, `(?<=...)`, and `(?<!...)`. |
 | Backreferences | `\1` and `\k<name>`. |
 | Modifiers | `(?i:...)`, `(?m:...)`, `(?s:...)`, `(?-i:...)`, and the other combinations. |
@@ -405,11 +407,19 @@ Numbers never pass through `float64`. Velo compares normalized decimal digits an
 
 The parser allows at most 10,000 nested containers. Compilation allows 256 nested subschemas below the root. There is no byte-size limit in this API. Callers must bound request and schema sizes at their input boundary. Memory and CPU use still grow with input size.
 
+## Work limit
+
+Velo reads the body once as a stream. A schema that applies more schemas to the same value reads the bytes of that value again for each schema: each `allOf`, `anyOf`, `oneOf`, `not`, `if`, `then`, `else`, and `dependentSchemas` subschema, and a `$ref` beside other keywords. Nested composition reads a value once for each level of the composition, and references can apply exponentially many schemas. For example, `{"anyOf":[{"type":"array","items":{"$ref":"#"}},{"type":"null"}]}` reads each array again at each level of depth, and 40 levels of `{"allOf":[{"$ref":"#/$defs/next"},{"$ref":"#/$defs/next"}]}` apply the last schema 2^40 times.
+
+So each call has a work budget of 2^20 + 256 × the body length in bytes. Each read of a value spends its length plus one. The budget bounds the work of one call linearly in the body length, about 256 reads of each byte. When the budget runs out, the result is not known. As at the [pattern limit](#backtracking-engine), the value fails with one `evaluationLimit` issue at the path of the value that the walk reads, the issues before it remain, and the walk stops. `IsValid`, `Validate`, and `ValidateAll` agree on the result and on the first issue.
+
+Usual schemas spend a small part of the budget. The tree schema above passes bodies nested 800 levels deep, and a 1 MB body at 20 levels. Compile schemas from a trusted source. A schema can still make each call spend its full budget.
+
 ## Issues and order
 
 `Validate` returns a `velo.Issue` or nil. `ValidateAll` returns every issue, or nil. All modes have the same acceptance and first-error order.
 
-Paths are JSON Pointers. Rules use the schema keyword, such as `type`, `minimum`, or `required`. A boolean false schema uses `false`. A pattern match that reaches the step or memory limit fails the value with `patternLimit`. See [Backtracking engine](#backtracking-engine). Syntax errors produce one `json` issue at the parser's path and replace this call's schema issues. Issues contain no rejected values and remain valid after later calls.
+Paths are JSON Pointers. Rules use the schema keyword, such as `type`, `minimum`, or `required`. A boolean false schema uses `false`. A pattern match that reaches the step or memory limit fails the value with `patternLimit`. See [Backtracking engine](#backtracking-engine). A call that uses its work budget fails the value with `evaluationLimit`. See [Work limit](#work-limit). Syntax errors produce one `json` issue at the parser's path and replace this call's schema issues. Issues contain no rejected values and remain valid after later calls.
 
 The traversal order is fixed:
 
@@ -426,7 +436,7 @@ The traversal order is fixed:
 
 The other drafts use the same order. See [Other JSON Schema drafts](json-schema-drafts.md#issue-order). A type failure in step 1 also stops steps 2 to 10 for that schema. All failed applicable bounds can produce issues. Reordering object members can change which issue comes first. Reordering schema keyword members cannot. After `Validate` finds its first issue, further schema diagnostics stop, but syntax checking continues.
 
-See the [API tests and example](../jsonschema/schema_test.go) and the [request corpus](../testdata/schema-requests.json). The [consumer comparison](benchmarks/consumer-validation.md) measures schema validation against two other libraries.
+See the [API tests and example](../jsonschema/schema_test.go) and the [request corpus](../testdata/schema-requests.json). The [speed comparison](benchmarks/speed.md) measures schema validation against five other libraries.
 
 ## Official test suite
 

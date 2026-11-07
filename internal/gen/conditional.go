@@ -167,7 +167,6 @@ func (g *generator) conditionalField(parent model, expr, path string) (typ ast.E
 
 func (g *generator) conditionalPresence(typ ast.Expr, expr string, stack []string) (string, error) {
 	if g.isValuer(typ) {
-		g.opaqueCall = true
 		return valuerPresence(expr), nil
 	}
 	if p, ok := typ.(*ast.StarExpr); ok && g.isValuer(p.X) {

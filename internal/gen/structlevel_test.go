@@ -33,7 +33,7 @@ func TestStructRules(t *testing.T) {
 		// structonly keeps the struct-level rules after a passed required.
 		"if v.Only.N != 0 {\n\t\tif len(v.Only.StructIssues()) > 0", `.Path = "/Only" + veloStruct`,
 		// A recursive type calls the method in its helper.
-		`.Path = veloPrefix + veloStruct`,
+		`.Path = veloPath.String() + veloStruct`,
 		// The rules of the selected model have no path to add.
 		"dst = append(dst, v.StructIssues()...)",
 	} {

@@ -17,9 +17,12 @@ type jsonResult struct {
 	limit   int
 	check   bool
 	failed  bool
-	// Unfinished is nil until a pattern match reaches the step or memory
-	// limit. Then r is full.
-	unfinished *unfinishedMatch
+	// Unfinished is nil until a pattern match or the walk reaches a limit.
+	// Then r is full.
+	unfinished *unfinishedWalk
+	// Work is the rest of the work budget. A probe starts with the rest of
+	// its result and returns what it leaves.
+	work int
 }
 
 func (r *jsonResult) full() bool {
@@ -92,6 +95,7 @@ func (n *schemaNode) walkRaw(raw []byte, pointer jsontext.Pointer, r *jsonResult
 	}
 	r.decoder = nil
 	defer func() { r.decoder, r.prefix = decoder, prefix }()
+	r.spend(len(raw))
 	if n.ref != nil {
 		if err := r.apply(n.ref, raw); err != nil {
 			return err
@@ -265,6 +269,7 @@ func (n *schemaNode) isInteger(text string, num decimal) bool {
 // apply checks raw against n and adds its issues to r. Raw is the value at
 // r.prefix, and r.decoder is nil.
 func (r *jsonResult) apply(n *schemaNode, raw []byte) error {
+	r.spend(len(raw))
 	child := borrowDecoder(raw)
 	defer child.release()
 	r.decoder = child.decoder
@@ -299,11 +304,12 @@ func hasMember(raw []byte, name string) (bool, error) {
 // probe reports whether raw satisfies n. It adds no issues. Raw is the value
 // that r reads.
 func (r *jsonResult) probe(n *schemaNode, raw []byte) (bool, error) {
+	r.spend(len(raw))
 	child := borrowDecoder(raw)
 	defer child.release()
-	p := jsonResult{check: true, decoder: child.decoder, unfinished: r.unfinished}
+	p := jsonResult{check: true, decoder: child.decoder, unfinished: r.unfinished, work: r.work}
 	err := n.walk(child.decoder, &p)
-	r.unfinished = p.unfinished
+	r.unfinished, r.work = p.unfinished, p.work
 	r.stopAtLimit()
 	return !p.failed, err
 }
