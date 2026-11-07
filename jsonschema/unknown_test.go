@@ -15,6 +15,9 @@ func TestIgnoreUnknown(t *testing.T) {
 		"http://example.com/assert":     `{"$vocabulary":{"https://json-schema.org/draft/2020-12/vocab/core":true,"https://json-schema.org/draft/2020-12/vocab/format-assertion":true}}`,
 	})
 	opts := CompileOptions{IgnoreUnknown: true, Loader: loader.load}
+	const refOrder = `{"$defs":{"m":{"$ref":"#/a/s"},"str":{"type":"string"}},"a":{"s":{"$ref":"#/y/t/u"}},` +
+		`"properties":{"m":{"$ref":"#/$defs/m"},"r":{"$ref":"#/y/t"}},` +
+		`"y":{"t":{"$id":"http://other.example/","$defs":{"str":{"type":"integer"}},"u":{"$ref":"#/$defs/str"}}}}`
 	cases := []struct {
 		schema string
 		body   string
@@ -44,6 +47,11 @@ func TestIgnoreUnknown(t *testing.T) {
 		// the reference to it in path order.
 		{`{"x":{"a":{"$ref":"#/x/c"},"b":{"type":"null"},"c":{"properties":{"n":{"$ref":"#/x/b"}}}},"$ref":"#/x/a"}`, `{"n":1}`, []velo.Issue{{Path: "/n", Rule: "type"}}},
 		{`{"x":[{"$ref":"#/x/1"},{"$ref":"#/x/2"},{"minimum":3}],"$ref":"#/x/0"}`, `2`, []velo.Issue{{Rule: "minimum"}}},
+		// A reference that a part adds waits for the next round. So #/y/t,
+		// which has an $id, compiles before #/y/t/u, and #/y/t/u has the base
+		// URI of #/y/t.
+		{refOrder, `{"m":5}`, nil},
+		{refOrder, `{"m":"x"}`, []velo.Issue{{Path: "/m", Rule: "type"}}},
 		// The 2020-12 meta-schema allows these values of the 2019-09 keywords,
 		// which add no assertion.
 		{`{"$recursiveAnchor":"a","items":{"$recursiveRef":"#/$defs/x"}}`, `[1]`, nil},

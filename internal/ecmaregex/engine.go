@@ -388,18 +388,20 @@ func (b *builder) compile() (*program, error) {
 	for _, set := range b.sets {
 		p.sets = append(p.sets, newECMACharSet(set))
 	}
+	// The groups of each name, in order. A name can have one group in each
+	// alternative.
+	named := map[string][]int{}
+	for i, name := range b.names {
+		if name != "" {
+			named[name] = append(named[name], i+1)
+		}
+	}
 	for _, ref := range b.refs {
 		if ref.group > 0 {
 			p.refs = append(p.refs, []int{ref.group})
 			continue
 		}
-		var groups []int
-		for i, name := range b.names {
-			if name == ref.name {
-				groups = append(groups, i+1)
-			}
-		}
-		p.refs = append(p.refs, groups)
+		p.refs = append(p.refs, named[ref.name])
 	}
 	b.emit(p, root)
 	p.insts = append(p.insts, inst{op: opMatch})

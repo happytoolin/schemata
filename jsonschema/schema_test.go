@@ -72,6 +72,8 @@ func TestSchemaSubset(t *testing.T) {
 		{`{"const":{"a":[1,{"b":"x"}],"c":-0}}`, []string{`{"c":0,"a":[1.0,{"\u0062":"\u0078"}]}`, `{"a":[1e0,{"b":"x"}],"c":0.0}`}, []string{`{"a":[1,{"b":"x"}]}`, `{"a":[{"b":"x"},1],"c":0}`, `{"a":[1,{"b":"x"}],"c":0,"d":null}`, `{"a":[true,{"b":"x"}],"c":0}`, `[]`}},
 		{`{"enum":[[],{},[null],{"a":[]}]}`, []string{`[]`, `{}`, `[null]`, `{"a":[]}`}, []string{`[[]]`, `[{}]`, `{"a":{}}`, `null`, `[false]`, `{"a":[0]}`}},
 		{`{"enum":[1,[1]],"const":[1.0]}`, []string{`[1e0]`}, []string{`1`, `[2]`}},
+		// With 16 or more alternatives, an enum uses maps.
+		{`{"enum":[null,true,"x",9007199254740993,0.1,-0,[1],{"a":[]},"a","b","c","d","e","f","g","h"]}`, []string{`null`, `true`, `"\u0078"`, `9007199254740993.0`, `1e-1`, `0.000`, `[1.0]`, `{"a":[]}`, `"h"`}, []string{`false`, `"X"`, `9007199254740992`, `0.100000000000000001`, `[]`, `{}`, `[1,1]`, `"z"`}},
 		{`{"required":["x"]}`, []string{`{"x":null}`, `{"x":false}`, `{"x":0}`, `{"x":""}`, `null`}, []string{`{}`}},
 		{`{"required":["x"],"additionalProperties":false}`, []string{`null`}, []string{`{}`, `{"x":0}`}},
 		{`{"properties":{"x":false},"additionalProperties":true}`, []string{`{}`, `{"y":1}`}, []string{`{"x":0}`}},

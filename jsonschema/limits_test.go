@@ -56,6 +56,20 @@ func TestEvaluationLimit(t *testing.T) {
 			t.Errorf("got %v; want a few pattern issues, then evaluationLimit", got)
 		}
 	})
+	// Each object spends the length of the presence list, so a long
+	// dependentRequired list and many small objects stop at the budget.
+	t.Run("long presence list", func(t *testing.T) {
+		names := make([]string, 20000)
+		for i := range names {
+			names[i] = fmt.Sprintf(`"k%d":[]`, i)
+		}
+		s := mustCompile(t, `{"items":{"dependentRequired":{`+strings.Join(names, ",")+`}}}`)
+		body := "[" + strings.Repeat("{},", 39999) + "{}]"
+		got := assertJSONModes(t, s, []byte(body), false)
+		if len(got) != 1 || got[0].Rule != "evaluationLimit" {
+			t.Errorf("got %v; want one evaluationLimit issue", got)
+		}
+	})
 }
 
 // TestContentEvaluationLimit checks that the content check spends the work

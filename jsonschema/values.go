@@ -13,12 +13,12 @@ type schemaValues struct {
 	rule       string // "const" or "enum"
 	scalars    []schemaScalar
 	containers []string // Canonical forms of object and array alternatives.
-	// index holds the string alternatives of a large enum.
-	index map[string]struct{}
+	// A large enum holds its string alternatives in strings, and the
+	// canonical forms of its other alternatives in others.
+	strings, others map[string]struct{}
 }
 
-// valueIndexSize is the number of string alternatives at which an enum uses a
-// map.
+// valueIndexSize is the number of alternatives at which an enum uses maps.
 const valueIndexSize = 16
 
 type schemaScalar struct {
@@ -52,8 +52,13 @@ func (v *schemaValues) read(d *jsontext.Decoder) error {
 
 // matchScalar reports whether a scalar instance equals an alternative.
 func (v *schemaValues) matchScalar(kind jsontext.Kind, text []byte, num decimal) bool {
-	if kind == '"' && v.index != nil {
-		_, ok := v.index[string(text)]
+	if v.strings != nil {
+		if kind == '"' {
+			_, ok := v.strings[string(text)]
+			return ok
+		}
+		var key [32]byte
+		_, ok := v.others[string(appendScalarKey(key[:0], kind, num))]
 		return ok
 	}
 	for _, option := range v.scalars {
@@ -64,27 +69,43 @@ func (v *schemaValues) matchScalar(kind jsontext.Kind, text []byte, num decimal)
 	return false
 }
 
-// buildIndex builds the index of a large enum.
+// buildIndex builds the maps of a large enum.
 func (v *schemaValues) buildIndex() {
-	count := 0
-	for _, option := range v.scalars {
-		if option.kind == '"' {
-			count++
-		}
-	}
-	if count < valueIndexSize {
+	if len(v.scalars)+len(v.containers) < valueIndexSize {
 		return
 	}
-	v.index = make(map[string]struct{}, count)
+	v.strings = map[string]struct{}{}
+	v.others = map[string]struct{}{}
 	for _, option := range v.scalars {
 		if option.kind == '"' {
-			v.index[option.text] = struct{}{}
+			v.strings[option.text] = struct{}{}
+		} else {
+			v.others[string(appendScalarKey(nil, option.kind, option.num))] = struct{}{}
 		}
+	}
+	for _, c := range v.containers {
+		v.others[c] = struct{}{}
 	}
 }
 
 func (v *schemaValues) matchContainer(canonical []byte) bool {
+	if v.others != nil {
+		_, ok := v.others[string(canonical)]
+		return ok
+	}
 	return slices.Contains(v.containers, string(canonical))
+}
+
+// appendScalarKey appends the canonical form of a number or literal, as
+// appendCanonicalScalar writes it.
+func appendScalarKey(dst []byte, kind jsontext.Kind, num decimal) []byte {
+	switch kind {
+	case '0':
+		return num.appendCanonical(dst)
+	case 'n':
+		return append(dst, 'z')
+	}
+	return append(dst, byte(kind)) // 't' or 'f'
 }
 
 // appendCanonical appends one JSON value read from d in a form where equal JSON
@@ -204,11 +225,9 @@ func appendCanonicalScalar(dst []byte, tok jsontext.Token) ([]byte, error) {
 	case '"':
 		return jsontext.AppendQuote(dst, tok.String())
 	case '0':
-		return parseDecimal(tok.String()).appendCanonical(dst), nil
-	case 'n':
-		return append(dst, 'z'), nil
+		return appendScalarKey(dst, '0', parseDecimal(tok.String())), nil
 	}
-	return append(dst, byte(tok.Kind())), nil // 't' or 'f'
+	return appendScalarKey(dst, tok.Kind(), decimal{}), nil
 }
 
 // appendCanonical appends sign, digits, and exponent. Zero has one form.

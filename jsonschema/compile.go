@@ -30,15 +30,17 @@ type schemaCompiler struct {
 	dynamic       map[string]string      // Path of each $dynamicAnchor, by URI#name.
 	resourceOf    map[*schemaNode]string // Absolute URI of the resource that holds each schema.
 	base          *url.URL               // Base URI of the schema that compileNode reads.
-	assertFormat  bool                   // CompileOptions.AssertFormat.
-	assertContent bool                   // CompileOptions.AssertContent.
-	ignore        bool                   // CompileOptions.IgnoreUnknown.
-	documents     *schemaDocuments       // Remote documents of this Compile call.
-	document      string                 // Path of the root of the document that compileNode reads.
-	dialect       string                 // $schema of that document.
-	draft         *schemaDraft           // Draft of that dialect.
-	vocab         schemaVocab            // Vocabularies of that dialect.
-	boolean       bool                   // The next schema can be a boolean before draft 6.
+	baseOf        *url.URL               // The base whose text baseText holds.
+	baseText      string
+	assertFormat  bool             // CompileOptions.AssertFormat.
+	assertContent bool             // CompileOptions.AssertContent.
+	ignore        bool             // CompileOptions.IgnoreUnknown.
+	documents     *schemaDocuments // Remote documents of this Compile call.
+	document      string           // Path of the root of the document that compileNode reads.
+	dialect       string           // $schema of that document.
+	draft         *schemaDraft     // Draft of that dialect.
+	vocab         schemaVocab      // Vocabularies of that dialect.
+	boolean       bool             // The next schema can be a boolean before draft 6.
 
 	// detached holds the keyword values that compileNode does not compile
 	// as schemas, by path, when ignore is true.
@@ -46,9 +48,13 @@ type schemaCompiler struct {
 	// parts holds the decoded objects and arrays of detached values, by
 	// path, so that each one is decoded once.
 	parts map[string]detachedPart
-	// pending holds the references that compileDetached has not read yet. It
-	// is nil outside compileDetached.
-	pending *refQueue
+	// added holds the paths of the $ref (0) and $dynamicRef (1) references
+	// in the order that compileNode found them. open holds the paths that
+	// can still compile a detached part, and missing the paths whose resource
+	// is not compiled, in path order. openRead and missingRead are the
+	// positions in added that open and missing include.
+	added, open, missing  [2][]string
+	openRead, missingRead [2]int
 }
 
 // compile compiles raw as the root document, then the remote documents that
@@ -97,7 +103,7 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 	c.boolean = false
 	n := new(schemaNode)
 	c.nodes[path] = n
-	c.resourceOf[n] = c.base.String()
+	c.resourceOf[n] = c.baseString()
 	if bytes.Equal(raw, []byte("true")) || bytes.Equal(raw, []byte("false")) {
 		if c.draft.version < 6 && !boolean {
 			return bad("expected an object schema")
@@ -354,6 +360,15 @@ func compileAnnotation(k schemaKeyword) error {
 		}
 	}
 	return nil
+}
+
+// baseString returns the text of c.base. It makes the text once for each base,
+// not once for each schema.
+func (c *schemaCompiler) baseString() string {
+	if c.baseOf != c.base {
+		c.baseOf, c.baseText = c.base, c.base.String()
+	}
+	return c.baseText
 }
 
 // watch adds name to the presence list and returns its index.

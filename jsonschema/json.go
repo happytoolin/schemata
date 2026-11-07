@@ -217,6 +217,7 @@ func (n *schemaNode) applyIf(raw []byte, r *jsonResult) error {
 // applyDependents applies to the object raw the dependentSchemas schema of
 // each name that it has.
 func (n *schemaNode) applyDependents(raw []byte, r *jsonResult) error {
+	r.spend(n.watched)
 	present, err := n.presentNames(raw)
 	if err != nil {
 		return err
@@ -489,7 +490,12 @@ func (n *schemaNode) checkValues(r *jsonResult, kind jsontext.Kind, text []byte,
 // walkObject checks the members of the object that d reads next, then the
 // required names, the dependencies, and the member count.
 func (n *schemaNode) walkObject(d *jsontext.Decoder, r *jsonResult, bit uint8) error {
-	// Required state belongs to this call. No state is stored in Schema.
+	// Required state belongs to this call. No state is stored in Schema. The
+	// presence list and the dependentRequired entries are work for each
+	// object, so a large list cannot make the call cost objects × list.
+	if n.watched > 0 {
+		r.spend(n.watched + len(n.dependent))
+	}
 	var small [64]bool
 	seen := small[:min(n.watched, len(small))]
 	if n.watched > len(small) {

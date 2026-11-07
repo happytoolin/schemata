@@ -39,11 +39,13 @@ func (c *schemaCompiler) bindDynamic(root *schemaNode) (*schemaNode, error) {
 	}
 	b := dynamicBinder{
 		names:    slices.Sorted(maps.Keys(index)),
-		anchors:  map[string][]*schemaNode{},
+		anchors:  map[string][]dynamicAnchor{},
 		resource: c.resourceOf,
 		rebind:   map[*schemaNode]int{},
 		copies:   map[dynamicKey]*schemaNode{},
 		ids:      map[*schemaNode]int{},
+		scopeIDs: map[string]int{},
+		steps:    map[scopeStep]int{},
 		named:    map[*schemaNode]bool{},
 	}
 	for i, name := range b.names {
@@ -63,12 +65,9 @@ func (c *schemaCompiler) bindDynamic(root *schemaNode) (*schemaNode, error) {
 		if !ok {
 			continue
 		}
-		if b.anchors[uri[:cut]] == nil {
-			b.anchors[uri[:cut]] = make([]*schemaNode, len(b.names))
-		}
-		b.anchors[uri[:cut]][i] = c.nodes[path]
+		b.anchors[uri[:cut]] = append(b.anchors[uri[:cut]], dynamicAnchor{i, c.nodes[path]})
 	}
-	root = b.bind(root, make([]*schemaNode, len(b.names)))
+	root = b.bind(root, b.intern(make([]*schemaNode, len(b.names))))
 	if len(b.made) > maxDynamicSchemas {
 		return nil, fmt.Errorf("schema: $dynamicRef bindings need more than %d schema copies", maxDynamicSchemas)
 	}
@@ -99,39 +98,49 @@ func (c *schemaCompiler) rebinds(ref schemaRef) bool {
 }
 
 type dynamicBinder struct {
-	names    []string                 // Names that a $dynamicRef can rebind, sorted.
-	anchors  map[string][]*schemaNode // By resource URI: the $dynamicAnchor of each name, or nil.
-	resource map[*schemaNode]string   // Resource URI of each schema.
-	rebind   map[*schemaNode]int      // Name index of each $dynamicRef that can rebind.
+	names    []string                   // Names that a $dynamicRef can rebind, sorted.
+	anchors  map[string][]dynamicAnchor // The $dynamicAnchor schemas of each resource URI.
+	resource map[*schemaNode]string     // Resource URI of each schema.
+	rebind   map[*schemaNode]int        // Name index of each $dynamicRef that can rebind.
 	copies   map[dynamicKey]*schemaNode
-	ids      map[*schemaNode]int  // Small numbers for scope keys.
+	ids      map[*schemaNode]int // Small numbers for scope keys.
+	// scopes holds each distinct scope by its id. A scope holds the bound
+	// $dynamicAnchor of each name, or nil.
+	scopes   [][]*schemaNode
+	scopeIDs map[string]int       // Scope id by key.
+	steps    map[scopeStep]int    // Scope id after a resource binds its names.
 	made     []*schemaNode        // Copies in creation order.
 	origin   []*schemaNode        // The source of each copy.
 	named    map[*schemaNode]bool // Each v1 $dynamicRef.
 	missing  *schemaNode          // The first v1 $dynamicRef without a target.
 }
 
-type dynamicKey struct {
-	node  *schemaNode
-	scope string
+// dynamicAnchor is the $dynamicAnchor schema of the name with index name.
+type dynamicAnchor struct {
+	name int
+	node *schemaNode
 }
 
-// bind returns the copy of n for the bindings in scope, after n's resource
-// binds its names. Scope holds the bound $dynamicAnchor of each name, or nil.
-func (b *dynamicBinder) bind(n *schemaNode, scope []*schemaNode) *schemaNode {
+// scopeStep is a resource that a schema in scope enters.
+type scopeStep struct {
+	scope    int
+	resource string
+}
+
+type dynamicKey struct {
+	node  *schemaNode
+	scope int
+}
+
+// bind returns the copy of n for the bindings in the scope with id s, after
+// n's resource binds its names.
+func (b *dynamicBinder) bind(n *schemaNode, s int) *schemaNode {
 	if n == nil || len(b.made) > maxDynamicSchemas {
 		return n
 	}
-	entered := false
-	for i, anchor := range b.anchors[b.resource[n]] {
-		if anchor != nil && scope[i] == nil {
-			if !entered {
-				scope, entered = slices.Clone(scope), true
-			}
-			scope[i] = anchor
-		}
-	}
-	key := dynamicKey{n, b.key(scope)}
+	s = b.enter(s, b.resource[n])
+	scope := b.scopes[s]
+	key := dynamicKey{n, s}
 	if m, ok := b.copies[key]; ok {
 		return m
 	}
@@ -145,13 +154,49 @@ func (b *dynamicBinder) bind(n *schemaNode, scope []*schemaNode) *schemaNode {
 	} else if ok && b.named[n] && b.missing == nil {
 		b.missing = n
 	}
-	b.bindChildren(m, n, scope)
+	b.bindChildren(m, n, s)
 	return m
 }
 
+// enter returns the id of the scope after the resource binds, in the scope
+// with id s, the names that the scope does not bind. It makes the scope once
+// for each scope and resource.
+func (b *dynamicBinder) enter(s int, resource string) int {
+	step := scopeStep{s, resource}
+	if next, ok := b.steps[step]; ok {
+		return next
+	}
+	next := s
+	var scope []*schemaNode
+	for _, a := range b.anchors[resource] {
+		if b.scopes[s][a.name] == nil {
+			if scope == nil {
+				scope = slices.Clone(b.scopes[s])
+			}
+			scope[a.name] = a.node
+		}
+	}
+	if scope != nil {
+		next = b.intern(scope)
+	}
+	b.steps[step] = next
+	return next
+}
+
+// intern returns the id of scope.
+func (b *dynamicBinder) intern(scope []*schemaNode) int {
+	key := b.key(scope)
+	if id, ok := b.scopeIDs[key]; ok {
+		return id
+	}
+	b.scopeIDs[key] = len(b.scopes)
+	b.scopes = append(b.scopes, scope)
+	return len(b.scopes) - 1
+}
+
 // bindChildren sets each subschema of m, the new copy of n, to its copy for
-// the bindings in scope.
-func (b *dynamicBinder) bindChildren(m, n *schemaNode, scope []*schemaNode) {
+// the bindings in the scope with id scope.
+func (b *dynamicBinder) bindChildren(m, n *schemaNode, scope int) {
 	for _, child := range []**schemaNode{&m.ref, &m.not, &m.disallow, &m.names, &m.ifNode, &m.thenNode, &m.elseNode, &m.additional, &m.unevalObj, &m.unevalArr, &m.items, &m.contains, &m.content} {
 		*child = b.bind(*child, scope)
 	}

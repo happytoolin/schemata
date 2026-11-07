@@ -17,10 +17,12 @@ type unfinishedWalk struct {
 
 // Work budget. Each schema that reads a value again, such as an allOf, anyOf,
 // or oneOf subschema or a $ref beside other keywords, spends the length of the
-// value, and each step of a backtracking pattern match spends one. Nested composition can read a value once for each level, and
-// composition with references can apply exponentially many schemas, so the
-// budget makes the work of one call linear in the length of the body: about
-// workPerByte reads of each byte.
+// value. Each step of a backtracking pattern match spends one, and each object
+// spends the length of the list of names whose presence the schema checks
+// (required, dependentRequired, dependentSchemas). Nested composition can read
+// a value once for each level, and composition with references can apply
+// exponentially many schemas, so the budget makes the work of one call linear
+// in the length of the body: about workPerByte reads of each byte.
 const (
 	workBase    = 1 << 20
 	workPerByte = 256
