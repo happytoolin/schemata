@@ -561,6 +561,7 @@ func (c *schemaCompiler) compileDocument(uri string, raw []byte) error {
 	d := c.documents.dialect
 	c.base, c.document, c.dialect, c.draft, c.vocab = base, path, d.uri, d, d.vocab
 	c.resources[uri] = path
+	c.allowPaths(raw)
 	_, err = c.compileNode(raw, path, 0)
 	return err
 }

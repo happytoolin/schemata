@@ -1,6 +1,9 @@
 package gen
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
 
 func TestRecursiveGeneration(t *testing.T) {
 	src := []byte("package sample\n" +
@@ -49,4 +52,21 @@ func TestPointerCollectionGeneration(t *testing.T) {
 		"if v.Scores != nil {", "range *v.Scores",
 		"if v.Grid != nil && func() bool", "(*v.Grid)[veloIndex",
 	)
+}
+
+// TestSharedTypeGeneration checks that a large nested type gets a helper.
+// Each type holds the type below it twice, so inline checks would double at
+// each level.
+func TestSharedTypeGeneration(t *testing.T) {
+	src := "package sample\ntype T0 struct { N int `velo:\"min=1\"` }\n"
+	for i := 1; i <= 20; i++ {
+		src += fmt.Sprintf("type T%d struct { A T%d; B *T%d }\n", i, i-1, i-1)
+	}
+	src += "type Input struct { R T20 }\n"
+	code := requireGenerated(t, []byte(src),
+		"func veloIsValidT7(v *T7) bool {", "if !veloIsValidT20(&v.R) {", "if !veloIsValidT19(&v.A) {", "if !veloIsValidT19(v.B) {",
+		`veloValidateT20(&v.R, append(veloPathBuffer`, `veloValidateT19(v.B, append(veloPath, velo.PathText("/B")))`)
+	if len(code) > 200_000 {
+		t.Errorf("generated %d bytes; want the output to be linear in the types", len(code))
+	}
 }

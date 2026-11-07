@@ -405,7 +405,7 @@ The standard `encoding/json/jsontext` parser checks syntax, duplicate decoded me
 
 Numbers never pass through `float64`. Velo compares normalized decimal digits and exponents. `18`, `18.0`, and `1.8e1` are the same integer. `9007199254740993` stays distinct from `9007199254740992`. Large exponents use `math/big.Int` for the exponent alone; Velo does not allocate a power of ten. `multipleOf` computes a remainder on the digits with modular powers of ten. Negative zero equals zero. Number precision and exponent magnitude have no fixed numeric limit.
 
-The parser allows at most 10,000 nested containers. Compilation allows 256 nested subschemas below the root. There is no byte-size limit in this API. Callers must bound request and schema sizes at their input boundary. Memory and CPU use still grow with input size.
+The parser allows at most 10,000 nested containers. Compilation allows 256 nested subschemas below the root. Each subschema and keyword has a JSON Pointer path, which holds all the member names above it. The paths of one compile can use 16 MiB plus 64 bytes for each byte of the schema documents. A long member name above many subschemas causes a compile error at this limit, not quadratic memory use. There is no byte-size limit in this API. Callers must bound request and schema sizes at their input boundary. Memory and CPU use still grow with input size.
 
 ## Work limit
 

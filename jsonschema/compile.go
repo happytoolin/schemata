@@ -48,6 +48,9 @@ type schemaCompiler struct {
 	// parts holds the decoded objects and arrays of detached values, by
 	// path, so that each one is decoded once.
 	parts map[string]detachedPart
+	// pathBytes counts the bytes of the schema and keyword paths that the
+	// compiler makes, and pathLimit bounds them.
+	pathBytes, pathLimit int
 	// added holds the paths of the $ref (0) and $dynamicRef (1) references
 	// in the order that compileNode found them. open holds the paths that
 	// can still compile a detached part, and missing the paths whose resource
@@ -60,6 +63,7 @@ type schemaCompiler struct {
 // compile compiles raw as the root document, then the remote documents that
 // it refers to.
 func (c *schemaCompiler) compile(raw []byte) (*Schema, error) {
+	c.allowPaths(raw)
 	n, err := c.compileNode(raw, "", 0)
 	if err != nil {
 		return nil, err
@@ -101,6 +105,9 @@ func (c *schemaCompiler) compileNode(raw []byte, path string, depth int) (*schem
 	// additionalProperties. Their cases set c.boolean for this call only.
 	boolean := c.boolean
 	c.boolean = false
+	if err := c.usePath(path); err != nil {
+		return nil, err
+	}
 	n := new(schemaNode)
 	c.nodes[path] = n
 	c.resourceOf[n] = c.baseString()
@@ -181,6 +188,9 @@ func (c *schemaCompiler) readID(fields map[string]jsontext.Value, path string, o
 func (c *schemaCompiler) compileKeywords(s *nodeState) error {
 	for _, key := range slices.Sorted(maps.Keys(s.fields)) {
 		k := schemaKeyword{name: key, value: s.fields[key], path: pointerChild(s.path, key)}
+		if err := c.usePath(k.path); err != nil {
+			return err
+		}
 		applies, err := c.applies(s, k)
 		if err != nil {
 			return err
@@ -358,6 +368,32 @@ func compileAnnotation(k schemaKeyword) error {
 		if k.value.Kind() != 't' && k.value.Kind() != 'f' {
 			return k.invalid("only boolean values are supported")
 		}
+	}
+	return nil
+}
+
+// Path limit. Each schema and each keyword has a path from the document root,
+// and the path holds the names of all the members above it. So a long name
+// above many schemas can make the paths use memory proportional to the square
+// of the schema length. The paths of a compile can use pathBase bytes plus
+// pathPerByte for each byte of the documents.
+const (
+	pathBase    = 1 << 24
+	pathPerByte = 64
+)
+
+// allowPaths adds the path allowance of the document raw.
+func (c *schemaCompiler) allowPaths(raw []byte) {
+	if c.pathLimit == 0 {
+		c.pathLimit = pathBase
+	}
+	c.pathLimit += pathPerByte * len(raw)
+}
+
+// usePath counts path against the path limit.
+func (c *schemaCompiler) usePath(path string) error {
+	if c.pathBytes += len(path); c.pathBytes > c.pathLimit {
+		return fmt.Errorf("schema: the schema paths need more than %d bytes", c.pathLimit)
 	}
 	return nil
 }

@@ -91,3 +91,18 @@ func TestContentEvaluationLimit(t *testing.T) {
 		t.Errorf("depth 9000: got %v; want one evaluationLimit issue", got)
 	}
 }
+
+// TestPathLimit checks that a long member name above many schemas stops the
+// compile, because each schema path holds the name. Without the limit, this
+// 176 KB schema makes about 2 GB of paths.
+func TestPathLimit(t *testing.T) {
+	schema := func(n int) []byte {
+		return []byte(`{"properties":{"` + strings.Repeat("a", 8*n) + `":{"allOf":[` + strings.Repeat("{},", n-1) + `{}]}}}`)
+	}
+	if _, err := Compile(schema(500)); err != nil {
+		t.Errorf("n=500: %v", err)
+	}
+	if _, err := Compile(schema(16000)); err == nil || !strings.Contains(err.Error(), "schema paths need more than") {
+		t.Errorf("n=16000: got %v; want the path limit error", err)
+	}
+}
