@@ -3,12 +3,10 @@
 # Local Go build, test, and profiling output.
 /bin/
 /dist/
-/velogen
 *.test
 *.prof
 /coverage*.out
 /coverage*.html
-.velo-*.tmp
 
 # Python benchmark helper caches.
 __pycache__/

@@ -50,13 +50,9 @@ linters:
     - whitespace
   # Not enabled:
   # - errname: a new name for Issue would break the public API.
-  # - exhaustive: switches on jsontext.Kind and go/token values handle only
-  #   some kinds on purpose.
-  # - forcetypeassert: go/ast specs and sync.Pool values have a known type.
-  # - goconst: rule names repeat as strings in tags and tests.
-  # - nilnil: a driver.Valuer returns nil, nil for SQL NULL.
-  # - recvcheck: generated methods use pointer receivers, and a user method
-  #   such as StructIssues can use a value receiver.
+  # - exhaustive: switches on jsontext.Kind values handle only some kinds on
+  #   purpose.
+  # - goconst: rule names repeat as strings in tests.
 
   settings:
     errcheck:
@@ -126,7 +122,7 @@ linters:
       require-explanation: true
       require-specific: true
     perfsprint:
-      # A generator loop joins few strings, and += is clearer there.
+      # A loop that joins few strings is clearer with +=.
       concat-loop: false
     revive:
       enable-default-rules: true
@@ -175,27 +171,12 @@ linters:
     # style and complexity linters there, because they apply to the
     # generators.
     generated: disable
-    # One file serves four modules, so a rule for one module is unused in
-    # the runs of the other modules.
+    # One file serves two modules, so a rule for one module is unused in
+    # the runs of the other module.
     warn-unused: false
     rules:
-      - path: &generated (^|/)velo\.gen\.go$|^internal/(ecmaregex|idna)/tables\.go$|^benchmarks/validator/upstream/(cases|models|rejections)\.go$
+      - path: ^internal/(ecmaregex|idna)/tables\.go$
         linters: [dupword, funlen, gocognit, gocritic, gocyclo, maintidx, modernize, nestif, nolintlint, unconvert, whitespace]
-      # Generated code names each embedded field in a selector, and compares
-      # time.Time values with == as go-playground does.
-      - path: *generated
-        linters: [staticcheck]
-        text: "^QF"
-      # Generated code checks a pointer for nil again inside a block that
-      # already checked it.
-      - path: *generated
-        linters: [govet]
-        text: "^nilness:"
-      # ext/language_codes.go copies the tables of go-playground with their
-      # names.
-      - path: ^ext/language_codes\.go$
-        linters: [revive, staticcheck]
-        text: "var-naming|ST1003"
       # Examples and benchmark fixtures are model types for tests. Their
       # exported names need no doc comments.
       - path: ^(examples|benchmarks)/
@@ -205,11 +186,6 @@ linters:
       # field and its type, and use fixed inputs and temporary files.
       - path: _test\.go$
         linters: [dupword, gosec]
-      # The importer checks a hash of the capture recorder. A change to it
-      # needs a new capture run, so the old octal style stays.
-      - path: ^benchmarks/validator/cmd/upstream-capture/main\.go$
-        linters: [gocritic]
-        text: "^octalLiteral:"
       # A table-driven test keeps its cases in the function.
       - path: _test\.go$
         linters: [funlen]

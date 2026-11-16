@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs every fuzz target, one at a time. Usage: fuzz.sh [MODULE...]
-# With no MODULE, fuzzes the root module and each benchmark module.
+# With no MODULE, fuzzes the root module and the benchmark module.
 # FUZZTIME sets the time for each target (default 10s). FUZZ is an awk
 # regular expression that selects targets by name (default: all targets).
 # Run timing only after these runs finish.
@@ -10,7 +10,7 @@ root=$PWD
 export GOWORK=off GOEXPERIMENT=
 fuzztime=${FUZZTIME:-10s}
 pattern=${FUZZ:-.}
-modules=${*:-. benchmarks/schema benchmarks/validator}
+modules=${*:-. benchmarks/schema}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 : > "$work/summary"

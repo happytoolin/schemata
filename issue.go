@@ -1,7 +1,7 @@
 package velo
 
-// Issue identifies one failed rule. Path is a JSON Pointer using json field
-// names. Empty Path refers to the root. Rule is stable machine-readable text.
+// Issue identifies one failed rule. Path is the JSON Pointer of the value in
+// the document. Empty Path refers to the root. Rule is stable machine-readable text.
 // Issues do not contain the rejected value.
 type Issue struct {
 	Path string `json:"path"`
@@ -14,15 +14,4 @@ func (i Issue) Error() string {
 		return i.Rule
 	}
 	return i.Path + ": " + i.Rule
-}
-
-// Validator is the method set that velogen generates for each model. The
-// three methods accept the same values and report the same first issue.
-type Validator interface {
-	// IsValid reports whether every rule passes.
-	IsValid() bool
-	// Validate returns the first failed rule as an Issue, or nil.
-	Validate() error
-	// ValidateAll returns every failed rule in validation order, or nil.
-	ValidateAll() []Issue
 }

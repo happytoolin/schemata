@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/happytoolin/velo"
 	"github.com/happytoolin/velo/internal/ecmaregex"
@@ -272,6 +273,12 @@ func jsonErrorPath(body []byte) string {
 	}
 }
 
+// tokenEscaper escapes a JSON Pointer token.
+var tokenEscaper = strings.NewReplacer("~", "~0", "/", "~1")
+
+// escapeToken escapes a JSON Pointer token and keeps the other bytes.
+func escapeToken(token string) string { return tokenEscaper.Replace(token) }
+
 func pointerChild(path, name string) string {
-	return path + "/" + velo.EscapePointerToken(name)
+	return path + "/" + escapeToken(name)
 }

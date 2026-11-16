@@ -1,14 +1,12 @@
 # Speed comparison
 
-This report compares the speed of Velo with five other Go JSON Schema libraries and with go-playground/validator. The [compliance comparison](json-schema-compliance.md) uses the same JSON Schema libraries. The results are for the fixtures in this repository on one machine. They are not a general speed guarantee.
+This report compares the speed of Velo with five other Go JSON Schema libraries. The [compliance comparison](json-schema-compliance.md) uses the same JSON Schema libraries. The results are for the fixtures in this repository on one machine. They are not a general speed guarantee.
 
 ## Summary
 
 - **JSON Schema, accept or reject:** the five other libraries took 7.43× to 16.46× the time of Velo, as medians of 18 request cases. The lowest case was 2.94×, for santhosh-tekuri/jsonschema on the payment workload.
 - **JSON Schema, all issues:** santhosh-tekuri/jsonschema, xeipuuv/gojsonschema, and kaptinlin/jsonschema took 6.19×, 6.26×, and 14.40× the time of Velo, as medians of 15 request cases.
-- **Struct validation, complete JSON requests:** go-playground/validator took 1.93× the time of Velo, as the median of 15 cases. Both libraries decode with `encoding/json/v2`. The text fields had the smallest difference, 1.25×.
-- **Struct rules:** for the median of 171 rules, go-playground/validator took 1.88× the time of Velo. No rule was below 1×. The lowest was `timezone`, at 1.03×.
-- **Allocations:** for a valid JSON Schema request, Velo used no allocation in five workloads and 9 in the payment workload. The other libraries used 36 to 788. To collect the issues of an invalid request, Velo used 4 to 7, and the other libraries used 46 to 554. For struct requests, Velo used 2 to 8, and go-playground/validator used 13 to 49.
+- **Allocations:** for a valid JSON Schema request, Velo used no allocation in five workloads and 9 in the payment workload. The other libraries used 36 to 788. To collect the issues of an invalid request, Velo used 4 to 7, and the other libraries used 46 to 554.
 
 ## JSON Schema
 
@@ -24,33 +22,17 @@ In the "accept or reject" mode, each library does the least work that its API pe
 
 Velo validates while it parses, so it does not build a tree of the value first. This is the largest difference between Velo and the other libraries. For `oneOf` and `anyOf`, Velo must check one value against more than one subschema. It keeps the bytes of the value and reads them again for each subschema. So the payment workload uses up to 9 allocations, and it gives the lowest ratio for all five other libraries. kaptinlin/jsonschema also makes a result with formatted paths for each property and each item, also when the value is valid.
 
-## Struct validation
-
-![Struct validation: time per valid JSON request by fixture](../images/validator-speed.svg)
-
-Each request decodes strict JSON into the struct and collects all issues. Both libraries use the same tags and must return the same issues. Both libraries decode the body with `encoding/json/v2`. Generated `DecodeJSON` uses it with the `RejectUnknownMembers` option. The chart uses plain names for the fixtures. In the tables, the text fields are `Text`, the number limits are `Bounds`, the batch of records is `Batch`, the checkout order is `Checkout`, and the partial update is `Patch`.
-
-For Velo, most of the time of a complete request is decoding. For values that are already decoded, go-playground/validator took 1.57× to 193.73× the time of Velo, with a median of 26.68×. The text fields have the smallest difference: their rules use the regular expressions of go-playground/validator. On the date of these runs, both libraries ran the same `regexp` matches. Velo now runs most of these expressions with `internal/regexdfa`, so these numbers do not show that change. For an invalid value, each library allocates the issues that it returns. See the tables below.
-
-The rule chart uses the per-rule results of the [upstream matrix](upstream-matrix.md#rule-matrix). The matrix ran on 29 October 2026. Its inputs come from the go-playground test suite.
-
-![Struct rules: go-playground time compared with Velo](../images/validator-rule-speed.svg)
-
-87 of the 171 rules are under 2×. Most of these rules use the regular expressions of go-playground/validator or a port of its code, so both libraries do almost the same work. For example, `email` is at 1.06× and `numeric` at 1.85×. `eth_addr_checksum` uses `golang.org/x/crypto/sha3` in the `ext` module, as go-playground/validator does, and is at 1.09×. `btc_addr` uses a port of the go-playground Base58 check, and is at 1.06×.
-
 ## Method
 
-- **Machine:** Apple M4, darwin/arm64, Go 1.27.1. The request cases ran from 23:08 UTC on 28 October to 00:02 UTC on 29 October 2026, and the upstream matrix ran from 04:02 to 04:34 UTC on 29 October. Each request case has five serial 200 ms samples with `GOMAXPROCS=1` and `-cpu=1`. The tables give the median of the samples. The machine was not CPU pinned, and other jobs ran on it. Each script started when the 1-minute load average was under 2.5 and no other benchmark ran, and it ran again when its samples spread too much. The consumer cases ran eight times, and the tables use the run with the smallest spread. In 223 of 228 request cases, the highest and the lowest sample differed by 15% or less. In the other cases, the highest sample was up to 1.25× the lowest one.
+- **Machine:** Apple M4, darwin/arm64, Go 1.27.1. The request cases ran from 23:08 UTC on 28 October to 00:02 UTC on 29 October 2026. Each request case has five serial 200 ms samples with `GOMAXPROCS=1` and `-cpu=1`. The tables give the median of the samples. The machine was not CPU pinned, and other jobs ran on it. Each script started when the 1-minute load average was under 2.5 and no other benchmark ran, and it ran again when its samples spread too much.
 - **JSON Schema fixtures:** the six workloads of `testdata/schema-requests.json` and `testdata/consumer-requests.json`. Each case cycles through 16 prepared bodies. In a mixed case, one body in four is invalid. The schemas use only assertions that all six libraries support. Compilation occurs before the timed loop.
 - **JSON Schema decoding:** the other libraries get the value from the same strict `encoding/json/v2` decoder, which rejects duplicate names and invalid UTF-8. santhosh-tekuri/jsonschema, kaptinlin/jsonschema, and xeipuuv/gojsonschema get exact `json.Number` values. google/jsonschema-go and qri-io/jsonschema get `float64` values: google/jsonschema-go gives `json.Number` the string type, and qri-io/jsonschema cannot read it.
 - **JSON Schema results:** before each benchmark, each library must give the same acceptance as Velo for each body. In the "all issues" mode, the test also converts the result of each library to a sorted list of Velo issues, and the lists must be equal. The timed loop does not include the conversion and the sort. kaptinlin/jsonschema also validates null for a missing required property. The conversion drops that second result, so each library gives one `required` issue.
-- **Struct fixtures:** the models in `examples/rules/models.go` and `examples/consumer/models.go`, with go-playground/validator v10.30.5. The go-playground/validator instance is warmed before the timed loop. Before the timed loop, the test converts the go-playground/validator errors to Velo issues, and they must equal the Velo issues. The timed loop measures the issues of Velo `ValidateAll` and the error of go-playground/validator `Struct`, without the conversion.
-
 ## Limits
 
 - The fixtures are small synthetic requests. They are not production traffic. The results do not include HTTP handling, parallel throughput, or tail latency.
 - One machine and one core give these results. Another CPU, Go version, or load can change them. Measure the requests of your application before you choose a library for its speed.
-- The libraries have different features. For example, go-playground/validator supports custom validators at runtime, and the JSON Schema libraries accept custom format checks. Velo does not. See the [compliance comparison](json-schema-compliance.md) for the correctness of the JSON Schema libraries.
+- The libraries have different features. For example, the other libraries accept custom format checks. Velo does not. See the [compliance comparison](json-schema-compliance.md) for the correctness of the JSON Schema libraries.
 - Only the payment workload uses `oneOf` and `anyOf`. Velo is closest to the other libraries on that workload. If your schemas use many of these keywords, measure them.
 - The JSON Schema request bodies are indented JSON. A compact body has less white space to skip, so each library can take less time for it.
 
@@ -59,18 +41,16 @@ The rule chart uses the per-rule results of the [upstream matrix](upstream-matri
 Run the correctness checks first. Then run each timing script alone, and write the medians:
 
 ```sh
-sh scripts/check.sh benchmarks/schema benchmarks/validator
+sh scripts/check.sh benchmarks/schema
 sh scripts/bench-schema-libraries.sh /tmp/velo-speed-schema.txt
-sh scripts/bench-validator.sh /tmp/velo-speed-validator.txt
-sh scripts/bench-consumer.sh /tmp/velo-speed-consumer.txt
-for log in /tmp/velo-speed-*.txt; do python3 scripts/bench-summary.py "$log"; done
-python3 scripts/speed-charts.py /tmp/velo-speed-schema.json /tmp/velo-speed-validator.json /tmp/velo-speed-consumer.json
-python3 scripts/share-images.py /tmp/velo-speed-schema.json /tmp/velo-speed-validator.json /tmp/velo-speed-consumer.json
+python3 scripts/bench-summary.py /tmp/velo-speed-schema.txt
+python3 scripts/speed-charts.py /tmp/velo-speed-schema.json
+python3 scripts/share-images.py /tmp/velo-speed-schema.json
 ```
 
-`speed-charts.py` writes the four charts in `docs/images` and the tables below. It reads the rule ratios from the [upstream matrix](upstream-matrix.md). Keep the logs and the median files out of git.
+`speed-charts.py` writes the two charts in `docs/images` and the tables below. Keep the log and the median file out of git.
 
-`share-images.py` writes four cards to share, in a light and a dark version, in `docs/images/share`. The cards use the same numbers in plain words. The script docstring gives the browser command that makes a PNG at twice the size.
+`share-images.py` writes a card to share, in a light and a dark version, in `docs/images/share`. The card uses the same numbers. The script docstring gives the browser command that makes a PNG at twice the size.
 
 ## Results
 
@@ -135,62 +115,5 @@ Each cell gives ns/op and allocations per request.
 | Patch | valid | 277 / 0 | 1,723 / 37 | 3,697 / 95 | 1,361 / 36 |
 | Patch | invalid | 360 / 4 | 1,554 / 46 | 3,732 / 108 | 3,231 / 72 |
 | Patch | mixed | 284 / 0 | 1,549 / 35 | 3,381 / 87 | 1,575 / 37 |
-
-### Struct validation: complete JSON requests
-
-Each cell gives ns/op and allocations per request. The ratio divides the go-playground time by the Velo time.
-
-| Fixture | State | Velo `DecodeJSON` and `ValidateAll` | go-playground | Ratio |
-|---|---|---:|---:|---:|
-| Text | valid | 1,665 / 2 | 2,079 / 13 | 1.25× |
-| Text | invalid | 1,719 / 4 | 2,335 / 22 | 1.36× |
-| Text | mixed | 1,706 / 2 | 2,165 / 15 | 1.27× |
-| Bounds | valid | 765 / 2 | 1,746 / 22 | 2.28× |
-| Bounds | invalid | 810 / 3 | 1,985 / 30 | 2.45× |
-| Bounds | mixed | 789 / 2 | 1,841 / 24 | 2.33× |
-| Batch | valid | 1,906 / 5 | 3,366 / 40 | 1.77× |
-| Batch | invalid | 1,997 / 8 | 3,657 / 49 | 1.83× |
-| Batch | mixed | 1,960 / 5 | 3,471 / 42 | 1.77× |
-| Checkout | valid | 1,314 / 7 | 2,884 / 34 | 2.19× |
-| Checkout | invalid | 1,321 / 8 | 3,010 / 41 | 2.28× |
-| Checkout | mixed | 1,319 / 7 | 2,918 / 35 | 2.21× |
-| Patch | valid | 499 / 7 | 954 / 15 | 1.91× |
-| Patch | invalid | 278 / 4 | 648 / 14 | 2.33× |
-| Patch | mixed | 441 / 6 | 849 / 13 | 1.93× |
-
-### Struct validation: values that are already decoded
-
-These cases do not decode JSON.
-
-| Fixture | State | Velo `ValidateAll` | go-playground `Struct` | Ratio |
-|---|---|---:|---:|---:|
-| Text | valid | 862 / 0 | 1,357 / 12 | 1.57× |
-| Text | invalid | 848 / 1 | 1,562 / 20 | 1.84× |
-| Text | mixed | 825 / 0 | 1,387 / 14 | 1.68× |
-| Bounds | valid | 5.2 / 0 | 1,008 / 21 | 193.73× |
-| Bounds | invalid | 35.1 / 1 | 1,212 / 29 | 34.51× |
-| Bounds | mixed | 13.0 / 0 | 1,062 / 23 | 81.94× |
-| Batch | valid | 102 / 0 | 1,555 / 36 | 15.29× |
-| Batch | invalid | 165 / 2 | 1,793 / 44 | 10.86× |
-| Batch | mixed | 119 / 0 | 1,617 / 38 | 13.59× |
-| Checkout | valid | 29.0 / 0 | 1,576 / 28 | 54.36× |
-| Checkout | invalid | 66.2 / 1 | 1,766 / 35 | 26.68× |
-| Checkout | mixed | 39.1 / 0 | 1,635 / 29 | 41.78× |
-| Patch | valid | 6.1 / 0 | 460 / 9 | 76.02× |
-| Patch | invalid | 32.8 / 1 | 413 / 11 | 12.58× |
-| Patch | mixed | 10.5 / 0 | 431 / 8 | 41.02× |
-
-### Struct rules: time ratio of each rule
-
-The benchmark of each rule cycles through its valid inputs from the go-playground test suite. The ratios come from the `AllIssues` column of the [upstream matrix](upstream-matrix.md#rule-matrix).
-The table leaves out the rules with difference cases in the matrix, because their results differ from go-playground: `dive`, `gt`, `len`, `omitnil`, `required`.
-
-| go-playground time ÷ Velo time | Rules | Rules in the group |
-|---|---:|---|
-| 1× to 2× | 87 | `alpha`, `alphanum`, `alphanumspace`, `alphanumunicode`, `alphaspace`, `alphaunicode`, `ascii`, `base32`, `base64`, `base64rawurl`, `base64url`, `bcp47_language_tag`, `bcp47_strict_language_tag`, `bic`, `bic_iso_9362_2014`, `btc_addr`, `btc_addr_bech32`, `cidr`, `cidrv4`, `cidrv6`, `cmyk`, `credit_card`, `cron`, `cve`, `datauri`, `datetime`, `dns_rfc1035_label`, `e164`, `ein`, `email`, `eth_addr`, `eth_addr_checksum`, `fqdn`, `hexadecimal`, `hexcolor`, `hostname`, `hostname_port`, `hostname_rfc1123`, `hsl`, `hsla`, `html`, `html_encoded`, `http_url`, `https_url`, `ip4_addr`, `ip6_addr`, `ip_addr`, `ipv6`, `isbn`, `isbn10`, `isbn13`, `issn`, `jwt`, `luhn_checksum`, `mac`, `mongodb_connection_string`, `multibyte`, `numeric`, `origin`, `postcode_iso3166_alpha2`, `printascii`, `rgb`, `rgba`, `semver`, `spicedb`, `ssn`, `tcp4_addr`, `tcp6_addr`, `tcp_addr`, `timezone`, `udp4_addr`, `udp6_addr`, `udp_addr`, `ulid`, `uri`, `url`, `url_encoded`, `urn_rfc2141`, `urn_rfc8141`, `uuid`, `uuid3`, `uuid3_rfc4122`, `uuid4`, `uuid4_rfc4122`, `uuid5`, `uuid5_rfc4122`, `uuid_rfc4122` |
-| 2× to 5× | 19 | `-`, `containsany`, `excludesall`, `ip`, `ipv4`, `iso3166_1_alpha2`, `iso3166_1_alpha2_eu`, `iso3166_1_alpha3`, `iso3166_1_alpha3_eu`, `iso3166_1_alpha_numeric`, `iso3166_2`, `iso4217`, `json`, `latitude`, `longitude`, `lowercase`, `number`, `unique`, `uppercase` |
-| 5× to 10× | 40 | `boolean`, `contains`, `containsrune`, `country_code`, `endsnotwith`, `endswith`, `eq_ignore_case`, `eqcsfield`, `eqfield`, `eu_country_code`, `excludes`, `excludesrune`, `fieldcontains`, `fieldexcludes`, `gte`, `gtefield`, `gtfield`, `isdefault`, `iso3166_1_alpha_numeric_eu`, `iso4217_numeric`, `lt`, `lte`, `ltefield`, `ltfield`, `max`, `min`, `ne`, `ne_ignore_case`, `necsfield`, `nefield`, `noneof`, `noneofci`, `omitempty`, `omitzero`, `oneof`, `oneofci`, `port`, `startsnotwith`, `startswith`, `unix_addr` |
-| 10× to 20× | 12 | `eq`, `md4`, `md5`, `mongodb`, `ripemd128`, `ripemd160`, `sha256`, `sha384`, `sha512`, `tiger128`, `tiger160`, `tiger192` |
-| 20× to 50× | 13 | `excluded_if`, `excluded_unless`, `excluded_with`, `excluded_with_all`, `excluded_without`, `excluded_without_all`, `required_if`, `required_unless`, `required_with`, `required_with_all`, `required_without`, `required_without_all`, `skip_unless` |
 
 <!-- speed tables end -->

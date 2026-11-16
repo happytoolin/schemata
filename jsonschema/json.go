@@ -67,7 +67,7 @@ func (r *jsonResult) at(path string) string {
 		case f.index >= 0:
 			b = strconv.AppendInt(append(b, '/'), int64(f.index), 10)
 		default:
-			b = append(append(b, '/'), velo.EscapePointerToken(f.name)...)
+			b = append(append(b, '/'), escapeToken(f.name)...)
 		}
 	}
 	if r.decoder != nil {
