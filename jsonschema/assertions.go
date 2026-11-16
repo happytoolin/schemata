@@ -10,7 +10,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/happytoolin/velo"
 	"github.com/happytoolin/velo/internal/ecmaregex"
 )
 
@@ -136,7 +135,7 @@ func (c *schemaCompiler) compileRequired(s *nodeState, k schemaKeyword) error {
 	if len(names) == 0 && c.draft.version < 6 {
 		return k.invalid("expected a nonempty array of property names")
 	}
-	if !velo.Unique(n.required) {
+	if !distinct(n.required) {
 		return k.invalid("expected unique property names")
 	}
 	return nil
@@ -190,7 +189,7 @@ func (c *schemaCompiler) dependencyNames(k schemaKeyword, value jsontext.Value) 
 	if len(targets) == 0 && c.draft.version == 4 {
 		return nil, k.invalid("expected nonempty arrays of property names")
 	}
-	if !velo.Unique(targets) {
+	if !distinct(targets) {
 		return nil, k.invalid("expected unique property names")
 	}
 	return targets, nil
@@ -332,4 +331,10 @@ func compileExclusiveFlag(s *nodeState, k schemaKeyword) error {
 		return k.invalid("expected " + bound + " in the same schema")
 	}
 	return nil
+}
+
+// distinct reports whether all names differ.
+func distinct(names []string) bool {
+	sorted := slices.Sorted(slices.Values(names))
+	return len(slices.Compact(sorted)) == len(names)
 }

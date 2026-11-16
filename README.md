@@ -1,13 +1,13 @@
 # Velo
 
-Fast validation for Go structs and JSON documents.
+Fast JSON Schema validation for Go.
 
-Velo generates validation methods from struct tags and compiles JSON schemas for use at runtime. Both APIs can check a value, return the first error, or collect a list of issues. The runtime uses safe Go and depends only on the standard library.
+Velo compiles JSON schemas and validates raw JSON bytes. It can check a document, return the first error, or collect a list of issues. The runtime uses safe Go and depends only on the standard library.
 
-- **Struct validation:** typed checks generated with `go generate`. Tags follow [go-playground/validator](https://github.com/go-playground/validator).
-- **JSON validation:** a strict streaming parser and exact decimal comparisons, with no code generation.
-- **Consistent errors:** JSON Pointer paths and rule names, without rejected values.
-- **Standard Go workflow:** commit generated files and use normal `go build` and `go test` commands.
+- **Strict JSON:** a streaming parser and exact decimal comparisons.
+- **Full suite compliance:** every test of the official JSON Schema Test Suite for drafts 2020-12, 2019-09, 7, 6, 4, and 3.
+- **Consistent errors:** JSON Pointer paths and keyword names, without rejected values.
+- **Bounded work:** limits on schema size, nesting, and evaluation work stop hostile input.
 
 Requires **Go 1.27.1 or later**. No experimental compiler flags are needed.
 
@@ -17,57 +17,13 @@ Requires **Go 1.27.1 or later**. No experimental compiler flags are needed.
 go get github.com/happytoolin/velo@latest
 ```
 
-The import path is `github.com/happytoolin/velo`. The package name is `velo`.
+Import `github.com/happytoolin/velo/jsonschema`. The `velo` package holds the `Issue` type.
 
-Seven go-playground rules, such as `image` and `bcp47_language_tag`, need libraries outside the standard library. Generated code for them imports the separate `github.com/happytoolin/velo/ext` module. See [rules in the ext module](docs/rules.md#rules-in-the-ext-module).
-
-## Validate structs
-
-Add a generation directive and validation tags to a model, for example in `models.go`:
-
-```go
-package main
-
-//go:generate go run github.com/happytoolin/velo/cmd/velogen
-
-type Signup struct {
-    Name  string `json:"name" velo:"required,min=3,max=32,ascii_alnum"`
-    Age   int    `json:"age" velo:"min=18,max=130"`
-    Email string `json:"email" velo:"email"`
-}
-```
-
-Call the generated methods from your application, for example in `main.go`:
-
-```go
-package main
-
-import "fmt"
-
-func main() {
-    request := Signup{Name: "Ada123", Age: 17, Email: "ada@example.com"}
-    fmt.Println(request.Validate())
-}
-```
-
-Generate and run:
-
-```sh
-go generate ./...
-go run .
-```
-
-Output:
-
-```text
-/age: min
-```
-
-Velo writes `velo.gen.go` beside your models. Run `go generate ./...` after you change models or tags, and commit the generated file with those changes. Normal builds use the committed code. Do not edit generated files by hand.
+The struct-tag validator and the `velogen` generator were removed. They are archived at the [`struct-validator-archive`](https://github.com/happytoolin/velo/tree/struct-validator-archive) tag.
 
 ## Validate JSON
 
-Use a compiled schema when your input is JSON bytes or your schema is supplied at runtime. This program needs no generated files:
+Compile a schema, then validate JSON bytes with it:
 
 ```go
 package main
@@ -113,13 +69,13 @@ Velo passes every test of the official JSON Schema Test Suite for drafts 2020-12
 
 ## Choose a result
 
-| Result | Generated method | Compiled schema |
-|---|---|---|
-| Boolean | `request.IsValid()` | `schema.IsValid(body)` |
-| First issue as an error | `request.Validate()` | `schema.Validate(body)` |
-| All issues, or nil | `request.ValidateAll()` | `schema.ValidateAll(body)` |
+| Result | Method |
+|---|---|
+| Boolean | `schema.IsValid(body)` |
+| First issue as an error | `schema.Validate(body)` |
+| All issues, or nil | `schema.ValidateAll(body)` |
 
-All result modes accept the same values and report the same first issue. Each issue is a `velo.Issue` with a JSON Pointer `Path` and a `Rule` name:
+All result modes accept the same documents and report the same first issue. Each issue is a `velo.Issue` with a JSON Pointer `Path` and a `Rule` name:
 
 ```json
 [{"path":"/age","rule":"minimum"}]
@@ -129,22 +85,17 @@ All result modes accept the same values and report the same first issue. Each is
 
 | Document | Content |
 |---|---|
-| [Guide](docs/guide.md) | Installation, first programs, optional fields, HTTP requests, and presence semantics. |
-| [Struct rules](docs/rules.md) | Every supported tag, its types, and its empty-value behavior. |
 | [JSON Schema](docs/json-schema.md) | The supported keywords, references, exact numbers, and issue order. |
 | [Other JSON Schema drafts](docs/json-schema-drafts.md) | The differences of drafts 2019-09, 7, 6, 4, and 3, and of the v1 preview, and their test suite results. |
-| [API reference](docs/api.md) | Generated methods, compiled schemas, issues, limits, and helper functions. |
-| [Generator](docs/generator.md) | Model discovery, `velogen` flags, strict JSON decoding, and CI checks. |
-| [Architecture](docs/architecture.md) | How the generator, the schema runtime, and the upstream comparison fit together. |
-| [Benchmarks](docs/benchmarks/README.md) | Measured comparisons, the upstream rule matrix, and the performance log. |
+| [API reference](docs/api.md) | Compiled schemas, issues, and typed errors. |
+| [Architecture](docs/architecture.md) | How the schema compiler, the runtime, and the tests fit together. |
+| [Benchmarks](docs/benchmarks/README.md) | The compliance and speed comparisons with other Go libraries. |
 
 ## Performance
 
-In these comparisons, each request decodes strict JSON and validates it. Lower is better.
+In this comparison, each request parses strict JSON and validates it. Lower is better.
 
 ![JSON Schema: time per request compared with Velo](docs/images/json-schema-speed.svg)
-
-![Struct validation: time per valid JSON request by fixture](docs/images/validator-speed.svg)
 
 These are medians of five 200 ms samples on Apple M4, Go 1.27.1, with `GOMAXPROCS=1`, measured on 28 and 29 October 2026. They are synthetic workloads, not a general speed guarantee. The other libraries support features that Velo does not. See the [speed comparison](docs/benchmarks/speed.md) for every case, the method, and the limits.
 
@@ -154,11 +105,10 @@ Run these commands from a clone of the repository:
 
 | Example | Command | Covers |
 |---|---|---|
-| [Native structs](examples/native/main.go) | `go run ./examples/native` | Generated methods, sibling comparisons, and typed errors. |
 | [JSON Schema](examples/jsonschema/main.go) | `go run ./examples/jsonschema` | An embedded schema, exact numbers, arrays, and strict parsing. |
 | [HTTP handler](examples/http/main.go) | `go run ./examples/http` | Startup compilation, body limits, and JSON error responses. |
 
-The [example guide](examples/README.md) lists more examples, expected output, and HTTP requests.
+The [example guide](examples/README.md) gives the expected output and HTTP requests.
 
 ## Contributing
 

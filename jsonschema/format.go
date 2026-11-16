@@ -3,10 +3,12 @@ package jsonschema
 import (
 	"fmt"
 	"net/netip"
+	"regexp"
 	"strings"
+	"sync"
+	"time"
 	"unicode/utf8"
 
-	"github.com/happytoolin/velo"
 	"github.com/happytoolin/velo/internal/ecmaregex"
 	"github.com/happytoolin/velo/internal/idna"
 )
@@ -17,7 +19,7 @@ import (
 // compile error when AssertFormat is true.
 var schemaFormatChecks = map[string]func(string) bool{
 	"date-time":             formatDateTime,
-	"date":                  velo.Date,
+	"date":                  formatDate,
 	"time":                  formatTime,
 	"duration":              formatDuration,
 	"email":                 formatEmail,
@@ -30,7 +32,7 @@ var schemaFormatChecks = map[string]func(string) bool{
 	"uri-reference":         func(s string) bool { _, ok := uriText(s, false); return ok },
 	"iri":                   func(s string) bool { scheme, ok := uriText(s, true); return ok && scheme },
 	"iri-reference":         func(s string) bool { _, ok := uriText(s, true); return ok },
-	"uuid":                  velo.UUID,
+	"uuid":                  formatUUID,
 	"uri-template":          formatURITemplate,
 	"json-pointer":          formatJSONPointer,
 	"relative-json-pointer": formatRelativeJSONPointer,
@@ -39,8 +41,19 @@ var schemaFormatChecks = map[string]func(string) bool{
 
 // formatDateTime checks an RFC 3339 date-time. T and Z can be lowercase.
 func formatDateTime(s string) bool {
-	return len(s) > 11 && velo.Date(s[:10]) && (s[10] == 'T' || s[10] == 't') && formatTime(s[11:])
+	return len(s) > 11 && formatDate(s[:10]) && (s[10] == 'T' || s[10] == 't') && formatTime(s[11:])
 }
+
+// formatDate checks an RFC 3339 full-date.
+func formatDate(s string) bool { _, err := time.Parse(time.DateOnly, s); return err == nil }
+
+// uuidPattern matches the RFC 9562 text form of a UUID in either case.
+var uuidPattern = sync.OnceValue(func() *regexp.Regexp {
+	return regexp.MustCompile("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+})
+
+// formatUUID checks the text form of a UUID.
+func formatUUID(s string) bool { return uuidPattern().MatchString(s) }
 
 // formatTime checks an RFC 3339 full-time. A leap second must be at 23:59:60
 // UTC after the offset applies.
