@@ -1,6 +1,6 @@
 // Records whether Node accepts each pattern with the u flag, and whether each
 // pattern of the match cases and of the test suite matches each input. The Go
-// test TestECMARegexCorpus checks Velo's ECMA-262 parser and matcher against
+// test TestECMARegexCorpus checks Schemata's ECMA-262 parser and matcher against
 // the results.
 // Usage: node scripts/ecma-regex-corpus.mjs > internal/ecmaregex/testdata/ecma-regex-corpus.json
 import { readFileSync, readdirSync } from "node:fs";
@@ -310,7 +310,7 @@ for (const pattern of [...cases, ...matchCases.map(([p]) => p), ...found]) {
   entries.push({ pattern, valid });
 }
 
-// A string with a lone surrogate is not valid JSON text for Velo, so the
+// A string with a lone surrogate is not valid JSON text for Schemata, so the
 // matches skip it.
 const pairs = new Set();
 const matches = [];

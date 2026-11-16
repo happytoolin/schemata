@@ -27,14 +27,14 @@ STATES = ["valid", "invalid", "mixed"]
 
 # Benchmark engine, display name, and module of each JSON Schema library.
 SCHEMA_LIBS = [
-    ("Velo", "Velo", None),
+    ("Schemata", "Schemata", None),
     ("Tekuri", "santhosh-tekuri/jsonschema", "github.com/santhosh-tekuri/jsonschema/v6"),
     ("Kaptinlin", "kaptinlin/jsonschema", "github.com/kaptinlin/jsonschema"),
     ("Google", "google/jsonschema-go", "github.com/google/jsonschema-go"),
     ("GoJSONSchema", "xeipuuv/gojsonschema", "github.com/xeipuuv/gojsonschema"),
     ("Qri", "qri-io/jsonschema", "github.com/qri-io/jsonschema"),
 ]
-ISSUE_ENGINES = ["Velo", "Tekuri", "Kaptinlin", "GoJSONSchema"]
+ISSUE_ENGINES = ["Schemata", "Tekuri", "Kaptinlin", "GoJSONSchema"]
 
 # Benchmark workload, chart name, and description of each JSON Schema workload.
 SCHEMA_WORKLOADS = [
@@ -95,7 +95,7 @@ def schema_workloads(rows, bench):
     benchmark leaves out Payment, because the libraries report the failures of
     oneOf and anyOf subschemas in different ways."""
     mode = "Accept" if bench == "BenchmarkSchemaAcceptance" else "DecodeAllIssues"
-    return [w for w in SCHEMA_WORKLOADS if f"{bench}/{w[0]}/valid/Velo/{mode}" in rows]
+    return [w for w in SCHEMA_WORKLOADS if f"{bench}/{w[0]}/valid/Schemata/{mode}" in rows]
 
 
 def schema_cases(rows, bench):
@@ -106,7 +106,7 @@ def schema_cases(rows, bench):
 
 def schema_ratios(rows, bench, engine):
     return [
-        schema_row(rows, bench, w, s, engine)["ns"] / schema_row(rows, bench, w, s, "Velo")["ns"]
+        schema_row(rows, bench, w, s, engine)["ns"] / schema_row(rows, bench, w, s, "Schemata")["ns"]
         for w, _, _ in schema_workloads(rows, bench)
         for s in STATES
     ]
@@ -129,11 +129,11 @@ def schema_summary_chart(meta, rows, theme=None, height=None, issues=True):
         for engine in engines:
             r = schema_ratios(rows, bench, engine)
             stats[bench, engine] = (statistics.median(r), min(r), max(r))
-    accept = [stats[panels[0][0], e][0] for e in panels[0][2] if e != "Velo"]
+    accept = [stats[panels[0][0], e][0] for e in panels[0][2] if e != "Schemata"]
     top = max(median for median, _, _ in stats.values())
     x0, thickness = 450, 24
     track = RIGHT - 200 - x0
-    subtitle = ["Time to decode and validate a JSON request, compared with Velo.", "Shorter bars are faster."]
+    subtitle = ["Time to decode and validate a JSON request, compared with Schemata.", "Shorter bars are faster."]
     notes = [f"Median of {schema_cases(rows, panels[0][0])}. The small numbers give the lowest and the highest case."]
     if issues:
         notes.append(f"The second group has {schema_cases(rows, panels[1][0])}, without Payment, and without google/jsonschema-go")
@@ -150,12 +150,12 @@ def schema_summary_chart(meta, rows, theme=None, height=None, issues=True):
         for i, engine in enumerate(order):
             median, low, high = stats[bench, engine]
             name, version = names[engine]
-            velo = engine == "Velo"
+            schemata = engine == "Schemata"
             ry = round(y + i * row_h + (row_h - thickness) / 2, 1)
-            body.append(label(PAD, ry + 19, name, 19, velo, version, 15))
-            tooltip = f"{name}: {times(median)} the time of Velo, {times(low)} to {times(high)}"
-            value, extra = ("1×", "") if velo else (times(median), f"{times(low)} to {times(high)}")
-            body += value_bar(x0, ry, track * median / top, thickness, "accent" if velo else "muted", tooltip, value, 19, velo, extra)
+            body.append(label(PAD, ry + 19, name, 19, schemata, version, 15))
+            tooltip = f"{name}: {times(median)} the time of Schemata, {times(low)} to {times(high)}"
+            value, extra = ("1×", "") if schemata else (times(median), f"{times(low)} to {times(high)}")
+            body += value_bar(x0, ry, track * median / top, thickness, "accent" if schemata else "muted", tooltip, value, 19, schemata, extra)
         y += row_h * len(order) + 44
     title = f"{hero(min(accept))}× to {hero(max(accept))}× faster JSON Schema validation"
     return page(title, subtitle, body, y - 44, notes, theme, height)
@@ -187,22 +187,22 @@ def schema_requests_chart(meta, rows, theme=None):
     top = max(cells.values())
     x0 = 380
     track = RIGHT - 150 - x0
-    subtitle = [f"Time to decode and validate one valid request, in {NUMBERS.get(len(workloads), len(workloads))} workloads.", "Shorter bars are faster. The small numbers compare with Velo."]
+    subtitle = [f"Time to decode and validate one valid request, in {NUMBERS.get(len(workloads), len(workloads))} workloads.", "Shorter bars are faster. The small numbers compare with Schemata."]
     y = content_top(subtitle)
     body = []
     for workload, name, description in workloads:
-        entries = [(lib, cells[workload, engine], "accent" if engine == "Velo" else "muted", engine == "Velo") for engine, lib, _ in SCHEMA_LIBS]
+        entries = [(lib, cells[workload, engine], "accent" if engine == "Schemata" else "muted", engine == "Schemata") for engine, lib, _ in SCHEMA_LIBS]
         y = workload_rows(body, y, name, description, entries, top, x0, track)
-    velo = [cells[w, "Velo"] for w, _, _ in workloads]
-    title = f"Velo: {micro(min(velo)).removesuffix(' µs')} to {micro(max(velo))} per request"
+    schemata = [cells[w, "Schemata"] for w, _, _ in workloads]
+    title = f"Schemata: {micro(min(schemata)).removesuffix(' µs')} to {micro(max(schemata))} per request"
     notes = ["Each library gets the same requests and must give the same result.", machine(meta)]
     return page(title, subtitle, body, y - 44, notes, theme)
 
 
 def schema_tables(meta, rows):
     names = {engine: name for engine, name, _ in SCHEMA_LIBS}
-    out = ["### JSON Schema: time compared with Velo", ""]
-    out.append(f"The ratio is the library time divided by the Velo time. An accept-or-reject value is the median of {schema_cases(rows, 'BenchmarkSchemaAcceptance')}. An all-issues value is the median of {schema_cases(rows, 'BenchmarkSchemaLibraries')}: the libraries report the failures of `oneOf` and `anyOf` subschemas in different ways, so that mode leaves out Payment.")
+    out = ["### JSON Schema: time compared with Schemata", ""]
+    out.append(f"The ratio is the library time divided by the Schemata time. An accept-or-reject value is the median of {schema_cases(rows, 'BenchmarkSchemaAcceptance')}. An all-issues value is the median of {schema_cases(rows, 'BenchmarkSchemaLibraries')}: the libraries report the failures of `oneOf` and `anyOf` subschemas in different ways, so that mode leaves out Payment.")
     out += ["", "| Library | Version | Accept or reject | Range | All issues | Range |", "|---|---|---:|---:|---:|---:|"]
     for engine, name, module in SCHEMA_LIBS:
         version = meta["modules"].get(module, "this repository") if module else "this repository"

@@ -1,7 +1,7 @@
 //go:generate go run . -output ../../../../internal/ecmaregex/tables.go
 
 // Command ecma-property-tables writes internal/ecmaregex/tables.go of the
-// Velo runtime. It reads the Unicode property names that ECMA-262 regular
+// Schemata runtime. It reads the Unicode property names that ECMA-262 regular
 // expressions accept from the files in testdata: the General_Category and
 // Script values of PropertyValueAliases.txt, and the property name tables of
 // ECMA-262 2025. It also writes the code points of each binary property from

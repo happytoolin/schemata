@@ -20,47 +20,47 @@
 </style>
 <rect x="0.5" y="0.5" width="1199" height="1001" rx="16" class="card"/>
 <rect x="64" y="58" width="16" height="16" rx="4" class="accent"/>
-<text x="90" y="72" font-size="20"><tspan class="t1" font-weight="700">Velo</tspan><tspan class="t3" dx="10">Validation for Go</tspan></text>
+<text x="90" y="72" font-size="20"><tspan class="t1" font-weight="700">Schemata</tspan><tspan class="t3" dx="10">Validation for Go</tspan></text>
 <text x="64" y="148" class="t1" font-size="44" font-weight="700" text-anchor="start">7.4× to 16× faster JSON Schema validation</text>
-<text x="64" y="192" class="t2" font-size="22" font-weight="400" text-anchor="start">Time to decode and validate a JSON request, compared with Velo.</text>
+<text x="64" y="192" class="t2" font-size="22" font-weight="400" text-anchor="start">Time to decode and validate a JSON request, compared with Schemata.</text>
 <text x="64" y="222" class="t2" font-size="22" font-weight="400" text-anchor="start">Shorter bars are faster.</text>
 <text x="64" y="292" class="t1" font-size="20" font-weight="600" text-anchor="start">Accept or reject a request</text>
 <line x1="450" y1="308" x2="450" y2="584" class="base" stroke-width="1"/>
-<text x="64" y="338.0" font-size="19"><tspan class="t1" font-weight="700">Velo</tspan></text>
-<g><title>Velo: 1.0× the time of Velo, 1.0× to 1.0×</title><path class="accent" d="M450,319.0 h25.5 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-25.5 z"/></g>
+<text x="64" y="338.0" font-size="19"><tspan class="t1" font-weight="700">Schemata</tspan></text>
+<g><title>Schemata: 1.0× the time of Schemata, 1.0× to 1.0×</title><path class="accent" d="M450,319.0 h25.5 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-25.5 z"/></g>
 <text x="489.5" y="337.8" font-size="19"><tspan class="t1" font-weight="700">1×</tspan></text>
 <text x="64" y="384.0" font-size="19"><tspan class="t1" font-weight="400">santhosh-tekuri/jsonschema</tspan><tspan class="t3" font-size="15" dx="10">v6.0.3</tspan></text>
-<g><title>santhosh-tekuri/jsonschema: 7.4× the time of Velo, 2.9× to 10×</title><path class="muted" d="M450,365.0 h215.3 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-215.3 z"/></g>
+<g><title>santhosh-tekuri/jsonschema: 7.4× the time of Schemata, 2.9× to 10×</title><path class="muted" d="M450,365.0 h215.3 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-215.3 z"/></g>
 <text x="679.3" y="383.8" font-size="19"><tspan class="t2" font-weight="400">7.4×</tspan><tspan class="t3" font-size="16" dx="10">2.9× to 10×</tspan></text>
 <text x="64" y="430.0" font-size="19"><tspan class="t1" font-weight="400">xeipuuv/gojsonschema</tspan><tspan class="t3" font-size="15" dx="10">v1.2.0</tspan></text>
-<g><title>xeipuuv/gojsonschema: 7.5× the time of Velo, 4.9× to 18×</title><path class="muted" d="M450,411.0 h217.5 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-217.5 z"/></g>
+<g><title>xeipuuv/gojsonschema: 7.5× the time of Schemata, 4.9× to 18×</title><path class="muted" d="M450,411.0 h217.5 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-217.5 z"/></g>
 <text x="681.5" y="429.8" font-size="19"><tspan class="t2" font-weight="400">7.5×</tspan><tspan class="t3" font-size="16" dx="10">4.9× to 18×</tspan></text>
 <text x="64" y="476.0" font-size="19"><tspan class="t1" font-weight="400">google/jsonschema-go</tspan><tspan class="t3" font-size="15" dx="10">v0.4.3</tspan></text>
-<g><title>google/jsonschema-go: 8.5× the time of Velo, 4.0× to 10×</title><path class="muted" d="M450,457.0 h246.0 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-246.0 z"/></g>
+<g><title>google/jsonschema-go: 8.5× the time of Schemata, 4.0× to 10×</title><path class="muted" d="M450,457.0 h246.0 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-246.0 z"/></g>
 <text x="710.0" y="475.8" font-size="19"><tspan class="t2" font-weight="400">8.5×</tspan><tspan class="t3" font-size="16" dx="10">4.0× to 10×</tspan></text>
 <text x="64" y="522.0" font-size="19"><tspan class="t1" font-weight="400">qri-io/jsonschema</tspan><tspan class="t3" font-size="15" dx="10">v0.2.1</tspan></text>
-<g><title>qri-io/jsonschema: 11× the time of Velo, 6.0× to 19×</title><path class="muted" d="M450,503.0 h316.7 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-316.7 z"/></g>
+<g><title>qri-io/jsonschema: 11× the time of Schemata, 6.0× to 19×</title><path class="muted" d="M450,503.0 h316.7 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-316.7 z"/></g>
 <text x="780.7" y="521.8" font-size="19"><tspan class="t2" font-weight="400">11×</tspan><tspan class="t3" font-size="16" dx="10">6.0× to 19×</tspan></text>
 <text x="64" y="568.0" font-size="19"><tspan class="t1" font-weight="400">kaptinlin/jsonschema</tspan><tspan class="t3" font-size="15" dx="10">v0.9.9</tspan></text>
-<g><title>kaptinlin/jsonschema: 16× the time of Velo, 11× to 23×</title><path class="muted" d="M450,549.0 h482.0 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-482.0 z"/></g>
+<g><title>kaptinlin/jsonschema: 16× the time of Schemata, 11× to 23×</title><path class="muted" d="M450,549.0 h482.0 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-482.0 z"/></g>
 <text x="946.0" y="567.8" font-size="19"><tspan class="t2" font-weight="400">16×</tspan><tspan class="t3" font-size="16" dx="10">11× to 23×</tspan></text>
 <text x="64" y="628" class="t1" font-size="20" font-weight="600" text-anchor="start">Collect every issue</text>
 <line x1="450" y1="644" x2="450" y2="828" class="base" stroke-width="1"/>
-<text x="64" y="674.0" font-size="19"><tspan class="t1" font-weight="700">Velo</tspan></text>
-<g><title>Velo: 1.0× the time of Velo, 1.0× to 1.0×</title><path class="accent" d="M450,655.0 h25.5 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-25.5 z"/></g>
+<text x="64" y="674.0" font-size="19"><tspan class="t1" font-weight="700">Schemata</tspan></text>
+<g><title>Schemata: 1.0× the time of Schemata, 1.0× to 1.0×</title><path class="accent" d="M450,655.0 h25.5 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-25.5 z"/></g>
 <text x="489.5" y="673.8" font-size="19"><tspan class="t1" font-weight="700">1×</tspan></text>
 <text x="64" y="720.0" font-size="19"><tspan class="t1" font-weight="400">santhosh-tekuri/jsonschema</tspan><tspan class="t3" font-size="15" dx="10">v6.0.3</tspan></text>
-<g><title>santhosh-tekuri/jsonschema: 6.2× the time of Velo, 4.3× to 8.0×</title><path class="muted" d="M450,701.0 h178.6 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-178.6 z"/></g>
+<g><title>santhosh-tekuri/jsonschema: 6.2× the time of Schemata, 4.3× to 8.0×</title><path class="muted" d="M450,701.0 h178.6 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-178.6 z"/></g>
 <text x="642.6" y="719.8" font-size="19"><tspan class="t2" font-weight="400">6.2×</tspan><tspan class="t3" font-size="16" dx="10">4.3× to 8.0×</tspan></text>
 <text x="64" y="766.0" font-size="19"><tspan class="t1" font-weight="400">xeipuuv/gojsonschema</tspan><tspan class="t3" font-size="15" dx="10">v1.2.0</tspan></text>
-<g><title>xeipuuv/gojsonschema: 6.3× the time of Velo, 4.9× to 9.0×</title><path class="muted" d="M450,747.0 h180.7 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-180.7 z"/></g>
+<g><title>xeipuuv/gojsonschema: 6.3× the time of Schemata, 4.9× to 9.0×</title><path class="muted" d="M450,747.0 h180.7 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-180.7 z"/></g>
 <text x="644.7" y="765.8" font-size="19"><tspan class="t2" font-weight="400">6.3×</tspan><tspan class="t3" font-size="16" dx="10">4.9× to 9.0×</tspan></text>
 <text x="64" y="812.0" font-size="19"><tspan class="t1" font-weight="400">kaptinlin/jsonschema</tspan><tspan class="t3" font-size="15" dx="10">v0.9.9</tspan></text>
-<g><title>kaptinlin/jsonschema: 14× the time of Velo, 10× to 17×</title><path class="muted" d="M450,793.0 h421.2 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-421.2 z"/></g>
+<g><title>kaptinlin/jsonschema: 14× the time of Schemata, 10× to 17×</title><path class="muted" d="M450,793.0 h421.2 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-421.2 z"/></g>
 <text x="885.2" y="811.8" font-size="19"><tspan class="t2" font-weight="400">14×</tspan><tspan class="t3" font-size="16" dx="10">10× to 17×</tspan></text>
 <text x="64" y="876" class="t3" font-size="16" font-weight="400" text-anchor="start">Median of 18 cases in six workloads. The small numbers give the lowest and the highest case.</text>
 <text x="64" y="904" class="t3" font-size="16" font-weight="400" text-anchor="start">The second group has 15 cases in five workloads, without Payment, and without google/jsonschema-go</text>
 <text x="64" y="932" class="t3" font-size="16" font-weight="400" text-anchor="start">and qri-io/jsonschema, which cannot list every issue.</text>
 <text x="64" y="960" class="t3" font-size="16" font-weight="400" text-anchor="start">Apple M4 · Go 1.27.1 · one CPU core · 28 October 2026</text>
-<text x="1136" y="960" class="t2" font-size="16" font-weight="600" text-anchor="end">github.com/happytoolin/velo</text>
+<text x="1136" y="960" class="t2" font-size="16" font-weight="600" text-anchor="end">github.com/happytoolin/schemata</text>
 </svg>

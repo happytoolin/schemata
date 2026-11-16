@@ -6,14 +6,14 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/happytoolin/velo/jsonschema"
+	"github.com/happytoolin/schemata"
 )
 
 //go:embed signup.schema.json
 var schemaJSON []byte
 
 func main() {
-	schema, err := jsonschema.Compile(schemaJSON)
+	schema, err := schemata.Compile(schemaJSON)
 	if err != nil {
 		log.Fatal(err) // A schema error is a startup error.
 	}

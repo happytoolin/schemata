@@ -4,10 +4,10 @@ package (https://github.com/kjd/idna), a strict IDNA2008 implementation.
 Usage: python3 corpus.py, with idna 3.19 installed.
 
 classes.txt holds the PVALID, CONTEXTJ, and CONTEXTO ranges of idna. The test
-of cmd/idna-tables compares them with the derived property that Velo
+of cmd/idna-tables compares them with the derived property that Schemata
 computes.
 
-corpus.json.gz holds strings, each with the result that Velo must give for
+corpus.json.gz holds strings, each with the result that Schemata must give for
 the hostname and idn-hostname formats. The results come from idna, with
 these additions, which follow docs/json-schema.md:
 

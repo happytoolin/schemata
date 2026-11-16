@@ -4,7 +4,7 @@
 
 The 36 schemas are `package`, `tsconfig`, `jsconfig`, `eslintrc`, `prettierrc`, `babelrc`, `stylelintrc`, `commitlintrc`, `jest`, `nodemon`, `nest-cli`, `github-action`, `github-funding`, `dependabot-2.0`, `chrome-manifest`, `web-manifest`, `webextension`, `appsettings`, `launchsettings`, `global`, `tslint`, `travis`, `kustomization`, `codecov`, `chart`, `helmfile`, `bower`, `claude-code-settings`, `pre-commit-config`, `now`, `netlify`, `size-limit`, `ava`, `jshintrc`, `huskyrc`, and `semantic-release`. All of them use draft 7.
 
-SchemaStore checks its tests with Ajv and `ajv-formats`. Ajv makes the unknown keywords and formats of each schema annotations. `TestSchemaStore` gives Velo the same behavior with `IgnoreUnknown` and `AssertFormat`. The `$schema` of each schema selects its dialect. The loader serves each schema at `https://json.schemastore.org/<name>`, at `https://www.schemastore.org/<name>`, and at its `$id`. `schemaStoreDifferences` lists each file where Velo gives another result, with the reason.
+SchemaStore checks its tests with Ajv and `ajv-formats`. Ajv makes the unknown keywords and formats of each schema annotations. `TestSchemaStore` gives Schemata the same behavior with `IgnoreUnknown` and `AssertFormat`. The `$schema` of each schema selects its dialect. The loader serves each schema at `https://json.schemastore.org/<name>`, at `https://www.schemastore.org/<name>`, and at its `$id`. `schemaStoreDifferences` lists each file where Schemata gives another result, with the reason.
 
 To write the archive again, run this in a clone of SchemaStore/schemastore:
 

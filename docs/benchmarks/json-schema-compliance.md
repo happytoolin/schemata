@@ -1,6 +1,6 @@
 # JSON Schema library compliance
 
-Recorded 2026-10-26. This page compares Velo with five Go JSON Schema libraries on the [official JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests) at commit `89e83a7`, with Go 1.27.1. The raw results are in [`json-schema-compliance.json`](json-schema-compliance.json).
+Recorded 2026-10-26. This page compares Schemata with five Go JSON Schema libraries on the [official JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests) at commit `89e83a7`, with Go 1.27.1. The raw results are in [`json-schema-compliance.json`](json-schema-compliance.json).
 
 ![Official JSON Schema Test Suite: tests passed by library and draft](../images/json-schema-compliance-drafts.svg)
 
@@ -8,16 +8,16 @@ Recorded 2026-10-26. This page compares Velo with five Go JSON Schema libraries 
 
 ## Summary
 
-- Velo passes all 9,495 tests of drafts 2020-12, 2019-09, 7, 6, 4, and 3. This includes the optional and format tests.
-- Velo is the only library of the six that supports draft 3 and the v1 preview.
-- Velo and santhosh-tekuri/jsonschema pass all required tests of drafts 2020-12, 2019-09, 7, 6, and 4. kaptinlin/jsonschema passes all required tests of drafts 7, 6, and 4.
-- The optional and format tests show most differences. In draft 2020-12, Velo passes 2,360 of 2,360 tests. santhosh-tekuri/jsonschema passes 2,211, kaptinlin/jsonschema passes 2,183, and google/jsonschema-go passes 1,832.
+- Schemata passes all 9,495 tests of drafts 2020-12, 2019-09, 7, 6, 4, and 3. This includes the optional and format tests.
+- Schemata is the only library of the six that supports draft 3 and the v1 preview.
+- Schemata and santhosh-tekuri/jsonschema pass all required tests of drafts 2020-12, 2019-09, 7, 6, and 4. kaptinlin/jsonschema passes all required tests of drafts 7, 6, and 4.
+- The optional and format tests show most differences. In draft 2020-12, Schemata passes 2,360 of 2,360 tests. santhosh-tekuri/jsonschema passes 2,211, kaptinlin/jsonschema passes 2,183, and google/jsonschema-go passes 1,832.
 
 ## Libraries
 
 | Library | Version | Release date | Drafts in this comparison |
 |---|---|---|---|
-| Velo | This repository | Not released | 2020-12, 2019-09, 7, 6, 4, 3, v1 preview |
+| Schemata | This repository | Not released | 2020-12, 2019-09, 7, 6, 4, 3, v1 preview |
 | [santhosh-tekuri/jsonschema](https://github.com/santhosh-tekuri/jsonschema) | v6.0.3 | 2026-08-06 | 2020-12, 2019-09, 7, 6, 4 |
 | [kaptinlin/jsonschema](https://github.com/kaptinlin/jsonschema) | v0.9.9 | 2026-08-27 | 2020-12, 2019-09, 7, 6, 4 |
 | [google/jsonschema-go](https://github.com/google/jsonschema-go) | v0.4.3 | 2026-04-27 | 2020-12, 7 |
@@ -28,7 +28,7 @@ Each library runs only the drafts that its documentation names. The versions are
 
 ## Method
 
-`TestCompliance` in [`benchmarks/schema`](../../benchmarks/schema/compliance_test.go) runs each file of the [suite copy](../../jsonschema/testdata/json-schema-suite) for each draft of each library. These are the files of the Velo suite tests. The `unsupported.json` files of Velo are not suite files, so the comparison does not read them.
+`TestCompliance` in [`benchmarks/schema`](../../benchmarks/schema/compliance_test.go) runs each file of the [suite copy](../../testdata/json-schema-suite) for each draft of each library. These are the files of the Schemata suite tests. The `unsupported.json` files of Schemata are not suite files, so the comparison does not read them.
 
 Each test has one of these results:
 
@@ -44,7 +44,7 @@ Each test has one of these results:
 - Each job runs in 3 separate rounds of worker processes, and each worker runs each schema group 20 times. A test passes only when all 60 runs pass. Five full runs of the comparison gave the same results file.
 - Each library uses the options that give its best result for each part of the suite. The settings table below lists them. A schema without `$schema` uses the draft of its directory.
 - The libraries load the remote documents of the suite and the official meta-schemas from memory, through their loader or through an HTTP transport of the test. No request goes to the network.
-- Velo and kaptinlin/jsonschema get the instance bytes. santhosh-tekuri/jsonschema gets the instance from its own decoder, which keeps exact numbers. google/jsonschema-go and qri-io/jsonschema get the instance from `encoding/json`, as their documentation shows. xeipuuv/gojsonschema reads the bytes with `NewBytesLoader`.
+- Schemata and kaptinlin/jsonschema get the instance bytes. santhosh-tekuri/jsonschema gets the instance from its own decoder, which keeps exact numbers. google/jsonschema-go and qri-io/jsonschema get the instance from `encoding/json`, as their documentation shows. xeipuuv/gojsonschema reads the bytes with `NewBytesLoader`.
 
 ## Main differences
 
@@ -56,7 +56,7 @@ These examples come from the results. The tables below list each file with a tes
 - xeipuuv/gojsonschema applies string formats to numbers. For example, it rejects `12` for `"format": "email"`. It rejects a decimal bound such as `"maxItems": 2.0`, which drafts 6 and 7 allow.
 - qri-io/jsonschema panics for `"enum": []`. It fails tests of `unevaluatedProperties`, `unevaluatedItems`, `uniqueItems`, and `$ref`.
 - Some results of xeipuuv/gojsonschema and qri-io/jsonschema change between runs. In drafts 7 and 6, the 3 tests of "$id inside an unknown keyword is not a real identifier" are unstable in xeipuuv/gojsonschema. In qri-io/jsonschema, one test of "order of evaluation: $id and $anchor and $ref" is unstable.
-- In the v1 preview, Velo rejects 49 optional tests that use unknown keywords. The v1 specification tells a validator to refuse unknown keywords. See [Other JSON Schema drafts](../json-schema-drafts.md#v1-preview).
+- In the v1 preview, Schemata rejects 49 optional tests that use unknown keywords. The v1 specification tells a validator to refuse unknown keywords. See [Other JSON Schema drafts](../json-schema-drafts.md#v1-preview).
 
 ## Limits
 
@@ -84,7 +84,7 @@ Each cell gives the tests passed of all required, optional, and format tests of 
 
 | Library | Version | 2020-12 | 2019-09 | Draft 7 | Draft 6 | Draft 4 | Draft 3 | v1 preview |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| Velo | this repository | 2,360 of 2,360 (100%) | 2,315 of 2,315 (100%) | 1,862 of 1,862 (100%) | 1,364 of 1,364 (100%) | 1,012 of 1,012 (100%) | 582 of 582 (100%) | 2,146 of 2,195 (97.7%) |
+| Schemata | this repository | 2,360 of 2,360 (100%) | 2,315 of 2,315 (100%) | 1,862 of 1,862 (100%) | 1,364 of 1,364 (100%) | 1,012 of 1,012 (100%) | 582 of 582 (100%) | 2,146 of 2,195 (97.7%) |
 | santhosh-tekuri/jsonschema | v6.0.3 | 2,211 of 2,360 (93.6%) | 2,167 of 2,315 (93.6%) | 1,716 of 1,862 (92.1%) | 1,316 of 1,364 (96.4%) | 979 of 1,012 (96.7%) | not supported | not supported |
 | kaptinlin/jsonschema | v0.9.9 | 2,183 of 2,360 (92.5%) | 2,155 of 2,315 (93.0%) | 1,724 of 1,862 (92.5%) | 1,317 of 1,364 (96.5%) | 980 of 1,012 (96.8%) | not supported | not supported |
 | google/jsonschema-go | v0.4.3 | 1,832 of 2,360 (77.6%) | not supported | 1,398 of 1,862 (75.0%) | not supported | not supported | not supported | not supported |
@@ -97,13 +97,13 @@ Failed includes the unstable tests.
 
 | Library | Draft | Tests | Passed | Failed | Rejected | Crashed | Unstable |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Velo | 2020-12 | 1,302 | 1,302 | 0 | 0 | 0 | 0 |
-| Velo | 2019-09 | 1,261 | 1,261 | 0 | 0 | 0 | 0 |
-| Velo | Draft 7 | 929 | 929 | 0 | 0 | 0 | 0 |
-| Velo | Draft 6 | 841 | 841 | 0 | 0 | 0 | 0 |
-| Velo | Draft 4 | 618 | 618 | 0 | 0 | 0 | 0 |
-| Velo | Draft 3 | 437 | 437 | 0 | 0 | 0 | 0 |
-| Velo | v1 preview | 1,135 | 1,135 | 0 | 0 | 0 | 0 |
+| Schemata | 2020-12 | 1,302 | 1,302 | 0 | 0 | 0 | 0 |
+| Schemata | 2019-09 | 1,261 | 1,261 | 0 | 0 | 0 | 0 |
+| Schemata | Draft 7 | 929 | 929 | 0 | 0 | 0 | 0 |
+| Schemata | Draft 6 | 841 | 841 | 0 | 0 | 0 | 0 |
+| Schemata | Draft 4 | 618 | 618 | 0 | 0 | 0 | 0 |
+| Schemata | Draft 3 | 437 | 437 | 0 | 0 | 0 | 0 |
+| Schemata | v1 preview | 1,135 | 1,135 | 0 | 0 | 0 | 0 |
 | santhosh-tekuri/jsonschema | 2020-12 | 1,302 | 1,302 | 0 | 0 | 0 | 0 |
 | santhosh-tekuri/jsonschema | 2019-09 | 1,261 | 1,261 | 0 | 0 | 0 | 0 |
 | santhosh-tekuri/jsonschema | Draft 7 | 929 | 929 | 0 | 0 | 0 | 0 |
@@ -125,13 +125,13 @@ Failed includes the unstable tests.
 
 | Library | Draft | Tests | Passed | Failed | Rejected | Crashed | Unstable |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Velo | 2020-12 | 162 | 162 | 0 | 0 | 0 | 0 |
-| Velo | 2019-09 | 158 | 158 | 0 | 0 | 0 | 0 |
-| Velo | Draft 7 | 118 | 118 | 0 | 0 | 0 | 0 |
-| Velo | Draft 6 | 106 | 106 | 0 | 0 | 0 | 0 |
-| Velo | Draft 4 | 100 | 100 | 0 | 0 | 0 | 0 |
-| Velo | Draft 3 | 22 | 22 | 0 | 0 | 0 | 0 |
-| Velo | v1 preview | 154 | 105 | 0 | 49 | 0 | 0 |
+| Schemata | 2020-12 | 162 | 162 | 0 | 0 | 0 | 0 |
+| Schemata | 2019-09 | 158 | 158 | 0 | 0 | 0 | 0 |
+| Schemata | Draft 7 | 118 | 118 | 0 | 0 | 0 | 0 |
+| Schemata | Draft 6 | 106 | 106 | 0 | 0 | 0 | 0 |
+| Schemata | Draft 4 | 100 | 100 | 0 | 0 | 0 | 0 |
+| Schemata | Draft 3 | 22 | 22 | 0 | 0 | 0 | 0 |
+| Schemata | v1 preview | 154 | 105 | 0 | 49 | 0 | 0 |
 | santhosh-tekuri/jsonschema | 2020-12 | 162 | 147 | 11 | 4 | 0 | 0 |
 | santhosh-tekuri/jsonschema | 2019-09 | 158 | 144 | 10 | 4 | 0 | 0 |
 | santhosh-tekuri/jsonschema | Draft 7 | 118 | 104 | 10 | 4 | 0 | 0 |
@@ -153,13 +153,13 @@ Failed includes the unstable tests.
 
 | Library | Draft | Tests | Passed | Failed | Rejected | Crashed | Unstable |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Velo | 2020-12 | 896 | 896 | 0 | 0 | 0 | 0 |
-| Velo | 2019-09 | 896 | 896 | 0 | 0 | 0 | 0 |
-| Velo | Draft 7 | 815 | 815 | 0 | 0 | 0 | 0 |
-| Velo | Draft 6 | 417 | 417 | 0 | 0 | 0 | 0 |
-| Velo | Draft 4 | 294 | 294 | 0 | 0 | 0 | 0 |
-| Velo | Draft 3 | 123 | 123 | 0 | 0 | 0 | 0 |
-| Velo | v1 preview | 906 | 906 | 0 | 0 | 0 | 0 |
+| Schemata | 2020-12 | 896 | 896 | 0 | 0 | 0 | 0 |
+| Schemata | 2019-09 | 896 | 896 | 0 | 0 | 0 | 0 |
+| Schemata | Draft 7 | 815 | 815 | 0 | 0 | 0 | 0 |
+| Schemata | Draft 6 | 417 | 417 | 0 | 0 | 0 | 0 |
+| Schemata | Draft 4 | 294 | 294 | 0 | 0 | 0 | 0 |
+| Schemata | Draft 3 | 123 | 123 | 0 | 0 | 0 | 0 |
+| Schemata | v1 preview | 906 | 906 | 0 | 0 | 0 | 0 |
 | santhosh-tekuri/jsonschema | 2020-12 | 896 | 762 | 134 | 0 | 0 | 0 |
 | santhosh-tekuri/jsonschema | 2019-09 | 896 | 762 | 134 | 0 | 0 | 0 |
 | santhosh-tekuri/jsonschema | Draft 7 | 815 | 683 | 132 | 0 | 0 | 0 |
@@ -181,7 +181,7 @@ Failed includes the unstable tests.
 
 | Library | Draft | Part | Files |
 |---|---|---|---|
-| Velo | v1 preview | optional | `dependencies-compatibility.json` (36), `refOfUnknownKeyword.json` (10), `unknownKeyword.json` (3) |
+| Schemata | v1 preview | optional | `dependencies-compatibility.json` (36), `refOfUnknownKeyword.json` (10), `unknownKeyword.json` (3) |
 | santhosh-tekuri/jsonschema | 2020-12 | optional | `ecmascript-regex.json` (14), `format-assertion.json` (1) |
 | santhosh-tekuri/jsonschema | 2020-12 | format | `duration.json` (2), `ecmascript-regex.json` (9), `email.json` (6), `hostname.json` (24), `idn-email.json` (8), `idn-hostname.json` (58), `ipv4.json` (1), `uri-reference.json` (4), `uri-template.json` (12), `uri.json` (10) |
 | santhosh-tekuri/jsonschema | 2019-09 | optional | `ecmascript-regex.json` (14) |
@@ -226,7 +226,7 @@ Failed includes the unstable tests.
 
 | Library | Required | Optional | Format |
 |---|---|---|---|
-| Velo | DefaultDialect and Loader. v1 adds PreviewV1. | Adds AssertContent and IgnoreUnknown. v1 adds only AssertContent. | Adds AssertFormat and IgnoreUnknown. v1 asserts format without options. |
+| Schemata | DefaultDialect and Loader. v1 adds PreviewV1. | Adds AssertContent and IgnoreUnknown. v1 adds only AssertContent. | Adds AssertFormat and IgnoreUnknown. v1 asserts format without options. |
 | santhosh-tekuri/jsonschema | DefaultDraft and UseLoader. | Adds AssertContent. | Adds AssertFormat. |
 | kaptinlin/jsonschema | SetDefaultDialect and RegisterLoader. ValidateJSON gets the instance bytes. | The same options. | Adds SetAssertFormat(true). |
 | google/jsonschema-go | The draft URI as $schema when the schema has none, and ResolveOptions.Loader. encoding/json decodes the schema and the instance. | The same options. | The same options. The library has no format assertion. |

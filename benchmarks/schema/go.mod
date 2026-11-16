@@ -1,10 +1,10 @@
-module github.com/happytoolin/velo/benchmarks/schema
+module github.com/happytoolin/schemata/benchmarks/schema
 
 go 1.27.1
 
 require (
 	github.com/google/jsonschema-go v0.4.3
-	github.com/happytoolin/velo v0.0.0
+	github.com/happytoolin/schemata v0.0.0
 	github.com/kaptinlin/jsonschema v0.9.9
 	github.com/qri-io/jsonschema v0.2.1
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
@@ -21,4 +21,4 @@ require (
 	github.com/xeipuuv/gojsonreference v0.0.0-20180127040603-bd5ef7bd5415 // indirect
 )
 
-replace github.com/happytoolin/velo => ../..
+replace github.com/happytoolin/schemata => ../..

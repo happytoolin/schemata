@@ -1,15 +1,15 @@
 # IDNA2008 cross-check files
 
-These files check the IDNA2008 tables and format checks of Velo. The Velo checks do not need Python.
+These files check the IDNA2008 tables and format checks of Schemata. The Schemata checks do not need Python.
 
 | File | Source | License |
 |---|---|---|
 | `idna-tables-properties-12.0.0.csv.gz` | <https://www.iana.org/assignments/idna-tables-12.0.0/idna-tables-properties.csv>, compressed with `gzip -9 -n`. SHA-256 before compression: `160b72e33a377a84253393c572dc338879f39b93beccbb9cb9baebbf4d6dd743`. | CC0 1.0, as for all IANA registries |
 | `classes.txt` | `corpus.py`, from the tables of [Python idna](https://github.com/kjd/idna) 3.19 for Unicode 17.0.0 | BSD-3-Clause, as for Python idna |
 | `corpus.json.gz` | `corpus.py`, from Python idna 3.19 | BSD-3-Clause, as for Python idna |
-| `corpus.py` | Velo | Apache-2.0, as for Velo |
+| `corpus.py` | Schemata | Apache-2.0, as for Schemata |
 
-The IANA table is the newest table that IANA publishes. It is for Unicode 12.0.0. `TestDerivedPropertyIANA` in `cmd/idna-tables` compares it with the derived property that Velo computes for Unicode 17.0.0. Each code point that is assigned in Unicode 12.0.0 has the same property in both. The other code points can have a different property.
+The IANA table is the newest table that IANA publishes. It is for Unicode 12.0.0. `TestDerivedPropertyIANA` in `cmd/idna-tables` compares it with the derived property that Schemata computes for Unicode 17.0.0. Each code point that is assigned in Unicode 12.0.0 has the same property in both. The other code points can have a different property.
 
 `TestDerivedPropertyPython` compares `classes.txt` with the derived property. All code points agree.
 

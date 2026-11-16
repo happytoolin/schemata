@@ -8,12 +8,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/happytoolin/velo/jsonschema"
+	"github.com/happytoolin/schemata"
 )
 
-// schemaStoreDifferences lists the SchemaStore test files where Velo does not
+// schemaStoreDifferences lists the SchemaStore test files where Schemata does not
 // give the result that SchemaStore expects, with the reason. A key is a test
-// file, or a schema file that Velo does not compile. TestSchemaStore fails
+// file, or a schema file that Schemata does not compile. TestSchemaStore fails
 // when a listed file gives the expected result, so the list stays current.
 var schemaStoreDifferences = map[string]string{
 	"src/negative_test/pre-commit-config/local-missing-entry.json": reasonRefSiblings,
@@ -33,7 +33,7 @@ func TestSchemaStore(t *testing.T) {
 	docs, tests := readSchemaStore(t)
 	// SchemaStore validates with Ajv: formats from ajv-formats, and the
 	// unknown keywords and formats of each schema as annotations.
-	o := jsonschema.CompileOptions{Loader: docs.raw, IgnoreUnknown: true, AssertFormat: true}
+	o := schemata.CompileOptions{Loader: docs.raw, IgnoreUnknown: true, AssertFormat: true}
 	differ := map[string]string{}
 	count := 0
 	for _, name := range slices.Sorted(maps.Keys(tests)) {

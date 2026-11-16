@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="848" viewBox="0 0 1200 848" font-family='system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif' role="img" aria-labelledby="title">
-<title id="title">Velo passes 100% on every released draft</title>
+<title id="title">Schemata passes 100% on every released draft</title>
 <style>
 .card { fill: #fcfcfb; stroke: rgba(11,11,11,0.10); }
 .t1 { fill: #0b0b0b; } .t2 { fill: #52514e; } .t3 { fill: #898781; }
@@ -20,8 +20,8 @@
 </style>
 <rect x="0.5" y="0.5" width="1199" height="847" rx="16" class="card"/>
 <rect x="64" y="58" width="16" height="16" rx="4" class="accent"/>
-<text x="90" y="72" font-size="20"><tspan class="t1" font-weight="700">Velo</tspan><tspan class="t3" dx="10">Validation for Go</tspan></text>
-<text x="64" y="148" class="t1" font-size="44" font-weight="700" text-anchor="start">Velo passes 100% on every released draft</text>
+<text x="90" y="72" font-size="20"><tspan class="t1" font-weight="700">Schemata</tspan><tspan class="t3" dx="10">Validation for Go</tspan></text>
+<text x="64" y="148" class="t1" font-size="44" font-weight="700" text-anchor="start">Schemata passes 100% on every released draft</text>
 <text x="64" y="192" class="t2" font-size="22" font-weight="400" text-anchor="start">Tests passed in the official JSON Schema Test Suite, by library and draft.</text>
 <text x="64" y="222" class="t2" font-size="22" font-weight="400" text-anchor="start">Required, optional, and format tests together. Each library uses its best options.</text>
 <text x="416.6" y="290" class="t2" font-size="16" font-weight="600" text-anchor="middle">2020-12</text>
@@ -31,26 +31,26 @@
 <text x="860.9" y="290" class="t2" font-size="16" font-weight="600" text-anchor="middle">Draft 4</text>
 <text x="972.0" y="290" class="t2" font-size="16" font-weight="600" text-anchor="middle">Draft 3</text>
 <text x="1083.1" y="290" class="t2" font-size="16" font-weight="600" text-anchor="middle">v1 preview</text>
-<text x="64" y="341" class="t1" font-size="19" font-weight="700" text-anchor="start">Velo</text>
-<g><title>Velo, 2020-12: 2,360 of 2,360 tests passed</title><rect x="364.0" y="304" width="105.1" height="60" rx="6" class="s4"/></g>
+<text x="64" y="341" class="t1" font-size="19" font-weight="700" text-anchor="start">Schemata</text>
+<g><title>Schemata, 2020-12: 2,360 of 2,360 tests passed</title><rect x="364.0" y="304" width="105.1" height="60" rx="6" class="s4"/></g>
 <text x="416.6" y="332" class="on4" font-size="19" font-weight="700" text-anchor="middle">100%</text>
 <text x="416.6" y="351" class="on4" font-size="13" font-weight="400" text-anchor="middle">2,360 of 2,360</text>
-<g><title>Velo, 2019-09: 2,315 of 2,315 tests passed</title><rect x="475.1" y="304" width="105.1" height="60" rx="6" class="s4"/></g>
+<g><title>Schemata, 2019-09: 2,315 of 2,315 tests passed</title><rect x="475.1" y="304" width="105.1" height="60" rx="6" class="s4"/></g>
 <text x="527.6" y="332" class="on4" font-size="19" font-weight="700" text-anchor="middle">100%</text>
 <text x="527.6" y="351" class="on4" font-size="13" font-weight="400" text-anchor="middle">2,315 of 2,315</text>
-<g><title>Velo, Draft 7: 1,862 of 1,862 tests passed</title><rect x="586.2" y="304" width="105.1" height="60" rx="6" class="s4"/></g>
+<g><title>Schemata, Draft 7: 1,862 of 1,862 tests passed</title><rect x="586.2" y="304" width="105.1" height="60" rx="6" class="s4"/></g>
 <text x="638.8" y="332" class="on4" font-size="19" font-weight="700" text-anchor="middle">100%</text>
 <text x="638.8" y="351" class="on4" font-size="13" font-weight="400" text-anchor="middle">1,862 of 1,862</text>
-<g><title>Velo, Draft 6: 1,364 of 1,364 tests passed</title><rect x="697.3" y="304" width="105.1" height="60" rx="6" class="s4"/></g>
+<g><title>Schemata, Draft 6: 1,364 of 1,364 tests passed</title><rect x="697.3" y="304" width="105.1" height="60" rx="6" class="s4"/></g>
 <text x="749.8" y="332" class="on4" font-size="19" font-weight="700" text-anchor="middle">100%</text>
 <text x="749.8" y="351" class="on4" font-size="13" font-weight="400" text-anchor="middle">1,364 of 1,364</text>
-<g><title>Velo, Draft 4: 1,012 of 1,012 tests passed</title><rect x="808.4" y="304" width="105.1" height="60" rx="6" class="s4"/></g>
+<g><title>Schemata, Draft 4: 1,012 of 1,012 tests passed</title><rect x="808.4" y="304" width="105.1" height="60" rx="6" class="s4"/></g>
 <text x="860.9" y="332" class="on4" font-size="19" font-weight="700" text-anchor="middle">100%</text>
 <text x="860.9" y="351" class="on4" font-size="13" font-weight="400" text-anchor="middle">1,012 of 1,012</text>
-<g><title>Velo, Draft 3: 582 of 582 tests passed</title><rect x="919.5" y="304" width="105.1" height="60" rx="6" class="s4"/></g>
+<g><title>Schemata, Draft 3: 582 of 582 tests passed</title><rect x="919.5" y="304" width="105.1" height="60" rx="6" class="s4"/></g>
 <text x="972.0" y="332" class="on4" font-size="19" font-weight="700" text-anchor="middle">100%</text>
 <text x="972.0" y="351" class="on4" font-size="13" font-weight="400" text-anchor="middle">582 of 582</text>
-<g><title>Velo, v1 preview: 2,146 of 2,195 tests passed</title><rect x="1030.6" y="304" width="105.1" height="60" rx="6" class="s3"/></g>
+<g><title>Schemata, v1 preview: 2,146 of 2,195 tests passed</title><rect x="1030.6" y="304" width="105.1" height="60" rx="6" class="s3"/></g>
 <text x="1083.1" y="332" class="on3" font-size="19" font-weight="700" text-anchor="middle">97.7%</text>
 <text x="1083.1" y="351" class="on3" font-size="13" font-weight="400" text-anchor="middle">2,146 of 2,195</text>
 <text x="64" y="397" class="t1" font-size="19" font-weight="400" text-anchor="start">santhosh-tekuri/jsonschema</text>
@@ -161,7 +161,7 @@
 <text x="632.0" y="730" class="t2" font-size="16" font-weight="400" text-anchor="start">Less than 80%</text>
 <rect x="769.2" y="717" width="16" height="16" rx="4" class="na"/>
 <text x="793.2" y="730" class="t2" font-size="16" font-weight="400" text-anchor="start">Not supported</text>
-<text x="64" y="778" class="t3" font-size="16" font-weight="400" text-anchor="start">v1 is not released. In v1, Velo refuses 49 optional tests that use unknown keywords, as the v1 specification requires.</text>
+<text x="64" y="778" class="t3" font-size="16" font-weight="400" text-anchor="start">v1 is not released. In v1, Schemata refuses 49 optional tests that use unknown keywords, as the v1 specification requires.</text>
 <text x="64" y="806" class="t3" font-size="16" font-weight="400" text-anchor="start">Official JSON Schema Test Suite · Go 1.27.1</text>
-<text x="1136" y="806" class="t2" font-size="16" font-weight="600" text-anchor="end">github.com/happytoolin/velo</text>
+<text x="1136" y="806" class="t2" font-size="16" font-weight="600" text-anchor="end">github.com/happytoolin/schemata</text>
 </svg>

@@ -99,7 +99,7 @@ type setCase struct {
 }
 
 // newSetCase returns the case for a pattern and its complement. With fold,
-// Velo reads each pattern in a modifier group with i, and Node uses the i flag.
+// Schemata reads each pattern in a modifier group with i, and Node uses the i flag.
 func newSetCase(pattern, complement string, fold bool) (setCase, error) {
 	c := setCase{Pattern: pattern, Complement: complement, Flags: "u"}
 	if fold {

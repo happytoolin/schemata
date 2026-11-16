@@ -1,4 +1,4 @@
-package velo_test
+package schemata_test
 
 import (
 	"io/fs"

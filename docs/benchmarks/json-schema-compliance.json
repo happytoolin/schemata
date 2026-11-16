@@ -3,8 +3,8 @@
 	"go": "go1.27.1",
 	"libraries": [
 		{
-			"name": "Velo",
-			"module": "github.com/happytoolin/velo",
+			"name": "Schemata",
+			"module": "github.com/happytoolin/schemata",
 			"version": "this repository",
 			"drafts": [
 				"2020-12",
@@ -100,7 +100,7 @@
 	],
 	"results": [
 		{
-			"library": "Velo",
+			"library": "Schemata",
 			"draft": "2020-12",
 			"kind": "required",
 			"total": 1302,
@@ -110,7 +110,7 @@
 			"crashed": 0
 		},
 		{
-			"library": "Velo",
+			"library": "Schemata",
 			"draft": "2020-12",
 			"kind": "optional",
 			"total": 162,
@@ -120,7 +120,7 @@
 			"crashed": 0
 		},
 		{
-			"library": "Velo",
+			"library": "Schemata",
 			"draft": "2020-12",
 			"kind": "format",
 			"total": 896,
@@ -130,7 +130,7 @@
 			"crashed": 0
 		},
 		{
-			"library": "Velo",
+			"library": "Schemata",
 			"draft": "2019-09",
 			"kind": "required",
 			"total": 1261,
@@ -140,7 +140,7 @@
 			"crashed": 0
 		},
 		{
-			"library": "Velo",
+			"library": "Schemata",
 			"draft": "2019-09",
 			"kind": "optional",
 			"total": 158,
@@ -150,7 +150,7 @@
 			"crashed": 0
 		},
 		{
-			"library": "Velo",
+			"library": "Schemata",
 			"draft": "2019-09",
 			"kind": "format",
 			"total": 896,
@@ -160,7 +160,7 @@
 			"crashed": 0
 		},
 		{
-			"library": "Velo",
+			"library": "Schemata",
 			"draft": "7",
 			"kind": "required",
 			"total": 929,
@@ -170,7 +170,7 @@
 			"crashed": 0
 		},
 		{
-			"library": "Velo",
+			"library": "Schemata",
 			"draft": "7",
 			"kind": "optional",
 			"total": 118,
@@ -180,7 +180,7 @@
 			"crashed": 0
 		},
 		{
-			"library": "Velo",
+			"library": "Schemata",
 			"draft": "7",
 			"kind": "format",
 			"total": 815,
@@ -190,7 +190,7 @@
 			"crashed": 0
 		},
 		{
-			"library": "Velo",
+			"library": "Schemata",
 			"draft": "6",
 			"kind": "required",
 			"total": 841,
@@ -200,7 +200,7 @@
 			"crashed": 0
 		},
 		{
-			"library": "Velo",
+			"library": "Schemata",
 			"draft": "6",
 			"kind": "optional",
 			"total": 106,
@@ -210,7 +210,7 @@
 			"crashed": 0
 		},
 		{
-			"library": "Velo",
+			"library": "Schemata",
 			"draft": "6",
 			"kind": "format",
 			"total": 417,
@@ -220,7 +220,7 @@
 			"crashed": 0
 		},
 		{
-			"library": "Velo",
+			"library": "Schemata",
 			"draft": "4",
 			"kind": "required",
 			"total": 618,
@@ -230,7 +230,7 @@
 			"crashed": 0
 		},
 		{
-			"library": "Velo",
+			"library": "Schemata",
 			"draft": "4",
 			"kind": "optional",
 			"total": 100,
@@ -240,7 +240,7 @@
 			"crashed": 0
 		},
 		{
-			"library": "Velo",
+			"library": "Schemata",
 			"draft": "4",
 			"kind": "format",
 			"total": 294,
@@ -250,7 +250,7 @@
 			"crashed": 0
 		},
 		{
-			"library": "Velo",
+			"library": "Schemata",
 			"draft": "3",
 			"kind": "required",
 			"total": 437,
@@ -260,7 +260,7 @@
 			"crashed": 0
 		},
 		{
-			"library": "Velo",
+			"library": "Schemata",
 			"draft": "3",
 			"kind": "optional",
 			"total": 22,
@@ -270,7 +270,7 @@
 			"crashed": 0
 		},
 		{
-			"library": "Velo",
+			"library": "Schemata",
 			"draft": "3",
 			"kind": "format",
 			"total": 123,
@@ -280,7 +280,7 @@
 			"crashed": 0
 		},
 		{
-			"library": "Velo",
+			"library": "Schemata",
 			"draft": "v1",
 			"kind": "required",
 			"total": 1135,
@@ -290,7 +290,7 @@
 			"crashed": 0
 		},
 		{
-			"library": "Velo",
+			"library": "Schemata",
 			"draft": "v1",
 			"kind": "optional",
 			"total": 154,
@@ -326,7 +326,7 @@
 			]
 		},
 		{
-			"library": "Velo",
+			"library": "Schemata",
 			"draft": "v1",
 			"kind": "format",
 			"total": 906,

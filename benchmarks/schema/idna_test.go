@@ -12,7 +12,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/happytoolin/velo/jsonschema"
+	"github.com/happytoolin/schemata"
 	"golang.org/x/net/idna"
 	"golang.org/x/text/secure/bidirule"
 	"golang.org/x/text/unicode/bidi"
@@ -57,16 +57,16 @@ func idnaCorpus(tb testing.TB) []idnaCase {
 	return out
 }
 
-func compileFormat(tb testing.TB, format string) *jsonschema.Schema {
+func compileFormat(tb testing.TB, format string) *schemata.Schema {
 	tb.Helper()
-	s, err := jsonschema.CompileOptions{AssertFormat: true}.Compile([]byte(`{"format":"` + format + `"}`))
+	s, err := schemata.CompileOptions{AssertFormat: true}.Compile([]byte(`{"format":"` + format + `"}`))
 	if err != nil {
 		tb.Fatal(err)
 	}
 	return s
 }
 
-func checkString(tb testing.TB, s *jsonschema.Schema, value string) bool {
+func checkString(tb testing.TB, s *schemata.Schema, value string) bool {
 	tb.Helper()
 	body, err := json.Marshal(value)
 	if err != nil {
@@ -210,7 +210,7 @@ func FuzzIDNAReference(f *testing.F) {
 // the hostname format accepts the ASCII form of s from idnaLookup, and that
 // form has no label with "--" in the third and fourth positions that does not
 // start with "xn--".
-func checkIDNHostname(t *testing.T, hostname, idn *jsonschema.Schema, s string) {
+func checkIDNHostname(t *testing.T, hostname, idn *schemata.Schema, s string) {
 	t.Helper()
 	a, _ := idnaLookup.ToASCII(s)
 	want := checkString(t, hostname, a)
@@ -226,8 +226,8 @@ func checkIDNHostname(t *testing.T, hostname, idn *jsonschema.Schema, s string) 
 }
 
 // checkHostname compares the hostname format with the Registration profile of
-// x/net/idna for name. It checks the Bidi rule when Velo accepts name.
-func checkHostname(t *testing.T, hostname *jsonschema.Schema, classes []idnaClass, name string) {
+// x/net/idna for name. It checks the Bidi rule when Schemata accepts name.
+func checkHostname(t *testing.T, hostname *schemata.Schema, classes []idnaClass, name string) {
 	t.Helper()
 	got := checkString(t, hostname, name)
 	if !isASCII(name) {
@@ -249,7 +249,7 @@ func checkHostname(t *testing.T, hostname *jsonschema.Schema, classes []idnaClas
 }
 
 // idnaExplain returns the known difference that explains a different result
-// for the lower-case ASCII name, or "". got is the result of Velo.
+// for the lower-case ASCII name, or "". got is the result of Schemata.
 func idnaExplain(classes []idnaClass, name string, got bool) string {
 	for label := range strings.SplitSeq(name, ".") {
 		if !strings.HasPrefix(label, "xn--") {
@@ -286,7 +286,7 @@ func addsJoiner(s string) bool {
 	return strings.Count(norm.NFC.String(s), "\u034f") > strings.Count(s, "\u034f")
 }
 
-// codePointDifference returns the known difference that explains why Velo
+// codePointDifference returns the known difference that explains why Schemata
 // rejects the U-label u when x/net accepts it, or "".
 func codePointDifference(classes []idnaClass, u string) string {
 	for _, r := range u {
@@ -302,7 +302,7 @@ func codePointDifference(classes []idnaClass, u string) string {
 	return ""
 }
 
-// checkBidiRule checks that each label of a name that Velo accepts passes the
+// checkBidiRule checks that each label of a name that Schemata accepts passes the
 // Bidi rule when a label is an RTL label.
 func checkBidiRule(t *testing.T, name string) {
 	t.Helper()

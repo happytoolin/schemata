@@ -52,7 +52,7 @@ def totals(results, library, draft, kinds=KINDS):
 
 
 def library_label(lib):
-    """The name and the version of a library. Velo has no version in the charts."""
+    """The name and the version of a library. Schemata has no version in the charts."""
     return lib["name"], "" if lib["version"] == "this repository" else lib["version"]
 
 
@@ -100,14 +100,14 @@ def drafts_chart(report):
         x += 24 + len(name) * 8.4 + 28
     body.append(f'<rect x="{x}" y="{y - 13}" width="16" height="16" rx="4" class="na"/>')
     body.append(text(x + 24, y, "Not supported", "t2", 16))
-    v1 = totals(results, "Velo", "v1", ["optional"])
+    v1 = totals(results, "Schemata", "v1", ["optional"])
     notes = [
-        f'v1 is not released. In v1, Velo refuses {v1["rejected"]} optional tests that use unknown keywords, as the v1 specification requires.',
+        f'v1 is not released. In v1, Schemata refuses {v1["rejected"]} optional tests that use unknown keywords, as the v1 specification requires.',
         suite_note(report),
     ]
-    released = [totals(results, "Velo", d) for d in DRAFTS if d != "v1"]
+    released = [totals(results, "Schemata", d) for d in DRAFTS if d != "v1"]
     if all(t["passed"] == t["total"] for t in released):
-        title = "Velo passes 100% on every released draft"
+        title = "Schemata passes 100% on every released draft"
     else:
         title = "Official JSON Schema Test Suite: tests passed"
     return page(title, subtitle, body, y, notes)
@@ -131,18 +131,18 @@ def draft_2020_chart(report):
             t = totals(results, lib["name"], "2020-12", [kind])
             ry = y + i * row_h + (row_h - thickness) / 2
             name, _ = library_label(lib)
-            velo = i == 0
-            body.append(label(PAD, ry + 17, name, 18, velo))
+            schemata = i == 0
+            body.append(label(PAD, ry + 17, name, 18, schemata))
             body.append(f'<rect x="{x0}" y="{ry}" width="{track}" height="{thickness}" rx="4" class="na"/>')
             tooltip = f'{lib["name"]}: {t["passed"]:,} of {t["total"]:,} tests passed'
             length, value = track * t["passed"] / t["total"], percent(t["passed"], t["total"])
             extra = f'{t["passed"]:,} of {t["total"]:,}'
-            body += value_bar(x0, ry, length, thickness, "accent" if velo else "muted", tooltip, value, 18, velo, extra, at=x0 + track + 14)
+            body += value_bar(x0, ry, length, thickness, "accent" if schemata else "muted", tooltip, value, 18, schemata, extra, at=x0 + track + 14)
         y += row_h * len(libs) + 44
-    velo = [totals(results, libs[0]["name"], "2020-12", [kind]) for kind in KINDS]
-    total = sum(t["total"] for t in velo)
-    if all(t["passed"] == t["total"] for t in velo):
-        title = f"Draft 2020-12: Velo passes all {total:,} tests"
+    schemata = [totals(results, libs[0]["name"], "2020-12", [kind]) for kind in KINDS]
+    total = sum(t["total"] for t in schemata)
+    if all(t["passed"] == t["total"] for t in schemata):
+        title = f"Draft 2020-12: Schemata passes all {total:,} tests"
     else:
         title = "Draft 2020-12: tests passed in each part of the suite"
     notes = ["Each library uses its options for the best result.", suite_note(report)]

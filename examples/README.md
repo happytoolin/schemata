@@ -3,8 +3,8 @@
 Use Go 1.27.1 or later. Clone the repository and run commands from its root:
 
 ```sh
-git clone https://github.com/happytoolin/velo.git
-cd velo
+git clone https://github.com/happytoolin/schemata.git
+cd schemata
 ```
 
 | Example | Command | Shows |

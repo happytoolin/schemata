@@ -2,7 +2,7 @@
 # Timing only. Finish correctness and fuzz checks before running this script.
 set -eu
 cd "$(dirname "$0")/.."
-output=${1:-/tmp/velo-schema-libraries-bench.txt}
+output=${1:-/tmp/schemata-schema-libraries-bench.txt}
 case "$output" in /*) ;; *) output="$PWD/$output" ;; esac
 export GOMAXPROCS=1 GOEXPERIMENT= GOWORK=off
 cd benchmarks/schema

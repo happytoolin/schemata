@@ -4,7 +4,7 @@
 
 The first letter of each file name gives the expected result. A `y_` text must be accepted, an `n_` text must be rejected, and an `i_` text is left to the parser.
 
-`TestJSONTestSuite` in `benchmarks/schema` reads each text with JSON Schema schemas that read every value. `jsonTestSuiteAccepts` gives the Velo result of each `i_` text and of the two `y_` texts with duplicate names.
+`TestJSONTestSuite` in `benchmarks/schema` reads each text with JSON Schema schemas that read every value. `jsonTestSuiteAccepts` gives the Schemata result of each `i_` text and of the two `y_` texts with duplicate names.
 
 To write the archive again, run this in a clone of JSONTestSuite:
 

@@ -4,10 +4,10 @@
 
 Each case has one schema, or several schemas with the same meaning, and the canonical form that jsonschema-rs gives for them. A test is a value with or without an expected result. `TestForeignSuites` makes 1,570 groups with 5,300 tests from the cases with tests, and checks two things for each test value:
 
-- Velo gives the expected result, when the test has one. 4,671 tests have one.
-- Velo gives the same result for the schema and for its canonical form. When the case has `expected_arbitrary_precision`, that is the canonical form, because Velo keeps all digits of a number.
+- Schemata gives the expected result, when the test has one. 4,671 tests have one.
+- Schemata gives the same result for the schema and for its canonical form. When the case has `expected_arbitrary_precision`, that is the canonical form, because Schemata keeps all digits of a number.
 
-The draft comes from the `draft` member of the case, with 2020-12 as the default. Formats are annotations, unless the case sets `validate_formats`. `foreignDifferences` lists each group where Velo gives another result or rejects a schema, with the reason.
+The draft comes from the `draft` member of the case, with 2020-12 as the default. Formats are annotations, unless the case sets `validate_formats`. `foreignDifferences` lists each group where Schemata gives another result or rejects a schema, with the reason.
 
 To write the archive again, run this in a clone of jsonschema-rs:
 
