@@ -1,19 +1,19 @@
 # API reference
 
-This page lists the compiled schema API and the `Issue` type. Run `go doc github.com/happytoolin/velo/jsonschema` for the package documentation.
+This page lists the compiled schema API and the `Issue` type. Run `go doc github.com/happytoolin/schemata` for the package documentation.
 
 ## Compiled schemas
 
-Package `github.com/happytoolin/velo/jsonschema` holds the compiled schema API.
+Package `github.com/happytoolin/schemata` holds the compiled schema API.
 
 | Function or method | Result |
 |---|---|
-| `jsonschema.Compile(schemaJSON []byte) (*jsonschema.Schema, error)` | Compiles a supported schema, or returns a compile error. |
-| `jsonschema.CompileOptions{...}.Compile(schemaJSON []byte) (*jsonschema.Schema, error)` | Compiles with options: `AssertFormat` checks `format` values, `AssertContent` checks the content keywords, `Loader` returns the remote documents that references and `$schema` name, `IgnoreUnknown` ignores unknown keywords and format names, `DefaultDialect` sets the draft of a document without `$schema`, and `PreviewV1` accepts the unreleased v1 dialect. See [JSON Schema](json-schema.md) and [Other JSON Schema drafts](json-schema-drafts.md). |
+| `schemata.Compile(schemaJSON []byte) (*schemata.Schema, error)` | Compiles a supported schema, or returns a compile error. |
+| `schemata.CompileOptions{...}.Compile(schemaJSON []byte) (*schemata.Schema, error)` | Compiles with options: `AssertFormat` checks `format` values, `AssertContent` checks the content keywords, `Loader` returns the remote documents that references and `$schema` name, `IgnoreUnknown` ignores unknown keywords and format names, `DefaultDialect` sets the draft of a document without `$schema`, and `PreviewV1` accepts the unreleased v1 dialect. See [JSON Schema](json-schema.md) and [Other JSON Schema drafts](json-schema-drafts.md). |
 | `(*Schema).IsValid(body []byte) bool` | `true` when the body is valid JSON and satisfies the schema. |
-| `(*Schema).Validate(body []byte) error` | The first `velo.Issue`, or `nil` on success. |
-| `(*Schema).ValidateAll(body []byte) []velo.Issue` | All issues in validation order, or `nil` on success. |
-| `(*Schema).ValidateContent(body []byte) []jsonschema.ContentIssue` | With `AssertContent`, the failures of the string-encoded documents in a valid body, or `nil`. From 2019-09, this result is apart from the instance result. See [Content results](json-schema.md#content-results). |
+| `(*Schema).Validate(body []byte) error` | The first `schemata.Issue`, or `nil` on success. |
+| `(*Schema).ValidateAll(body []byte) []schemata.Issue` | All issues in validation order, or `nil` on success. |
+| `(*Schema).ValidateContent(body []byte) []schemata.ContentIssue` | With `AssertContent`, the failures of the string-encoded documents in a valid body, or `nil`. From 2019-09, this result is apart from the instance result. See [Content results](json-schema.md#content-results). |
 
 Compile once at startup or when the schema changes. Reuse the immutable `Schema` across requests and goroutines. Each call owns its parser state. Compilation does not retain the schema buffer, and validation does not retain the request body. Do not mutate a buffer while a call reads it.
 
@@ -62,11 +62,11 @@ Use the issue fields for typed error handling. Do not parse the error text:
 
 ```go
 if err := schema.Validate(body); err != nil {
-    if issue, ok := errors.AsType[velo.Issue](err); ok {
+    if issue, ok := errors.AsType[schemata.Issue](err); ok {
         fmt.Printf("path=%q rule=%q
 ", issue.Path, issue.Rule)
     }
 }
 ```
 
-`Issue` is a value type. Use `velo.Issue`, not `*velo.Issue`, with `errors.AsType`.
+`Issue` is a value type. Use `schemata.Issue`, not `*schemata.Issue`, with `errors.AsType`.

@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/happytoolin/velo/jsonschema"
+	"github.com/happytoolin/schemata"
 	tekuri "github.com/santhosh-tekuri/jsonschema/v6"
 )
 
@@ -24,7 +24,7 @@ type suiteDocuments map[string][]byte
 
 func readSuiteDocuments(tb testing.TB) suiteDocuments {
 	tb.Helper()
-	const dir = "../../jsonschema/testdata/json-schema-suite/remotes"
+	const dir = "../../testdata/json-schema-suite/remotes"
 	docs := suiteDocuments{}
 	err := filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil || entry.IsDir() {
@@ -44,7 +44,7 @@ func readSuiteDocuments(tb testing.TB) suiteDocuments {
 	return docs
 }
 
-// raw returns the document at uri. It is the Velo Loader.
+// raw returns the document at uri. It is the Schemata Loader.
 func (d suiteDocuments) raw(uri string) ([]byte, error) {
 	if raw, ok := d[uri]; ok {
 		return raw, nil
@@ -62,7 +62,7 @@ func (d suiteDocuments) Load(uri string) (any, error) {
 }
 
 // suiteDraft is one draft of the fuzz target: the directory of its suite
-// files, its dialect for Velo, the same draft in Tekuri, and its year or
+// files, its dialect for Schemata, the same draft in Tekuri, and its year or
 // number.
 type suiteDraft struct {
 	dir     string
@@ -74,17 +74,17 @@ type suiteDraft struct {
 // suiteDrafts has the drafts of the fuzz target. A schema without $schema
 // uses the draft that the fuzz input selects.
 var suiteDrafts = []suiteDraft{
-	{"../../jsonschema/testdata/json-schema-suite", "https://json-schema.org/draft/2020-12/schema", tekuri.Draft2020, 2020},
-	{"../../jsonschema/testdata/json-schema-suite/draft2019-09", "https://json-schema.org/draft/2019-09/schema", tekuri.Draft2019, 2019},
-	{"../../jsonschema/testdata/json-schema-suite/draft7", "http://json-schema.org/draft-07/schema", tekuri.Draft7, 7},
-	{"../../jsonschema/testdata/json-schema-suite/draft6", "http://json-schema.org/draft-06/schema", tekuri.Draft6, 6},
-	{"../../jsonschema/testdata/json-schema-suite/draft4", "http://json-schema.org/draft-04/schema", tekuri.Draft4, 4},
+	{"../../testdata/json-schema-suite", "https://json-schema.org/draft/2020-12/schema", tekuri.Draft2020, 2020},
+	{"../../testdata/json-schema-suite/draft2019-09", "https://json-schema.org/draft/2019-09/schema", tekuri.Draft2019, 2019},
+	{"../../testdata/json-schema-suite/draft7", "http://json-schema.org/draft-07/schema", tekuri.Draft7, 7},
+	{"../../testdata/json-schema-suite/draft6", "http://json-schema.org/draft-06/schema", tekuri.Draft6, 6},
+	{"../../testdata/json-schema-suite/draft4", "http://json-schema.org/draft-04/schema", tekuri.Draft4, 4},
 }
 
-// veloOptions are the Velo compile options of the fuzz target for draft.
+// schemataOptions are the Schemata compile options of the fuzz target for draft.
 // IgnoreUnknown ignores unknown keywords as Tekuri does.
-func veloOptions(docs suiteDocuments, draft suiteDraft) jsonschema.CompileOptions {
-	return jsonschema.CompileOptions{IgnoreUnknown: true, Loader: docs.raw, DefaultDialect: draft.dialect}
+func schemataOptions(docs suiteDocuments, draft suiteDraft) schemata.CompileOptions {
+	return schemata.CompileOptions{IgnoreUnknown: true, Loader: docs.raw, DefaultDialect: draft.dialect}
 }
 
 // suiteSeed is one fuzz seed: a draft index, a schema, and an instance.
@@ -94,7 +94,7 @@ type suiteSeed struct {
 }
 
 // suiteSeeds returns the schema and instance of each official suite test whose
-// schema Velo compiles, from the required and optional files of each draft.
+// schema Schemata compiles, from the required and optional files of each draft.
 func suiteSeeds(tb testing.TB, docs suiteDocuments) []suiteSeed {
 	tb.Helper()
 	var seeds []suiteSeed
@@ -132,7 +132,7 @@ func draftSeeds(tb testing.TB, docs suiteDocuments, draft uint8, files []string)
 			tb.Fatal(err)
 		}
 		for _, group := range groups {
-			if _, err := veloOptions(docs, suiteDrafts[draft]).Compile(group.Schema); err != nil {
+			if _, err := schemataOptions(docs, suiteDrafts[draft]).Compile(group.Schema); err != nil {
 				continue
 			}
 			for _, test := range group.Tests {
@@ -171,22 +171,22 @@ func sharedRegexp(pattern string) (tekuri.Regexp, error) {
 	return regexp.Compile(pattern)
 }
 
-// veloBase is the base URI that Velo gives a root schema without $id.
-const veloBase = "https://velo.invalid/schema.json"
+// schemataBase is the base URI that Schemata gives a root schema without $id.
+const schemataBase = "https://schemata.invalid/schema.json"
 
 func compileTekuri(schema any, docs suiteDocuments, draft *tekuri.Draft) (*tekuri.Schema, error) {
 	c := tekuri.NewCompiler()
 	c.DefaultDraft(draft)
 	c.UseRegexpEngine(sharedRegexp)
 	c.UseLoader(docs)
-	if err := c.AddResource(veloBase, schema); err != nil {
+	if err := c.AddResource(schemataBase, schema); err != nil {
 		return nil, err
 	}
-	return c.Compile(veloBase)
+	return c.Compile(schemataBase)
 }
 
 // tekuriAssertsFormat reports whether Tekuri can assert a format in the
-// schema, where Velo does not. Before 2019-09, Tekuri always asserts formats.
+// schema, where Schemata does not. Before 2019-09, Tekuri always asserts formats.
 // Old is true when the schema has an earlier draft. The meta-schemas of the
 // earlier drafts have formats too.
 func tekuriAssertsFormat(value any, old bool) bool {
@@ -238,7 +238,7 @@ func hasKey(value any, key string) bool {
 }
 
 // FuzzKeywordsWithTekuri changes both the schema and the instance. Each schema
-// that Velo compiles must also compile with Tekuri, and both libraries must give
+// that Schemata compiles must also compile with Tekuri, and both libraries must give
 // the same acceptance. The seeds are the official suite tests of each draft.
 // Draft selects the dialect of a schema without $schema. Both libraries load
 // the remote documents of the suite from the same memory.
@@ -252,7 +252,7 @@ func FuzzKeywordsWithTekuri(f *testing.F) {
 			t.Skip()
 		}
 		draft := suiteDrafts[int(index)%len(suiteDrafts)]
-		v, err := veloOptions(docs, draft).Compile(schema)
+		v, err := schemataOptions(docs, draft).Compile(schema)
 		if err != nil {
 			return
 		}
@@ -261,7 +261,7 @@ func FuzzKeywordsWithTekuri(f *testing.F) {
 		want := v.IsValid(body)
 		if err != nil {
 			if want {
-				t.Fatalf("Velo accepted malformed JSON %q", body)
+				t.Fatalf("Schemata accepted malformed JSON %q", body)
 			}
 			return
 		}
@@ -269,24 +269,24 @@ func FuzzKeywordsWithTekuri(f *testing.F) {
 			t.Skip()
 		}
 		if got := reference.Validate(instance) == nil; got != want {
-			t.Fatalf("schema %s, instance %s: Tekuri valid=%v; Velo valid=%v", schema, body, got, want)
+			t.Fatalf("schema %s, instance %s: Tekuri valid=%v; Schemata valid=%v", schema, body, got, want)
 		}
 	})
 }
 
-// tekuriReference compiles with Tekuri a schema that Velo compiles. It skips a
+// tekuriReference compiles with Tekuri a schema that Schemata compiles. It skips a
 // schema where the two libraries differ for a known reason.
 func tekuriReference(t *testing.T, docs suiteDocuments, draft suiteDraft, schema []byte) *tekuri.Schema {
 	t.Helper()
 	// A meta-schema can list the format-assertion vocabulary with false.
-	// Velo then asserts formats, as the specification says for a known
+	// Schemata then asserts formats, as the specification says for a known
 	// vocabulary. Tekuri ignores the vocabulary.
 	if bytes.Contains(schema, []byte("format-assertion")) {
 		t.Skip()
 	}
 	value, err := decode(schema)
 	if err != nil {
-		t.Fatalf("Velo compiled malformed schema JSON %q", schema)
+		t.Fatalf("Schemata compiled malformed schema JSON %q", schema)
 	}
 	// Draft 4 defines an integer without a fraction or exponent part.
 	// Tekuri accepts 1.0 as an integer, and skips that suite file.
@@ -294,7 +294,7 @@ func tekuriReference(t *testing.T, docs suiteDocuments, draft suiteDraft, schema
 		t.Skip()
 	}
 	// Tekuri follows $recursiveRef from 2019-09 on, also in 2020-12, where no
-	// vocabulary defines it. Velo ignores it there, as the specification says
+	// vocabulary defines it. Schemata ignores it there, as the specification says
 	// for unknown keywords.
 	if draft.version == 2020 && hasKey(value, "$recursiveRef") {
 		t.Skip()
@@ -306,7 +306,7 @@ func tekuriReference(t *testing.T, docs suiteDocuments, draft suiteDraft, schema
 		t.Skip()
 	}
 	if err != nil {
-		t.Fatalf("Velo compiled schema %s; Tekuri rejects it: %v", schema, err)
+		t.Fatalf("Schemata compiled schema %s; Tekuri rejects it: %v", schema, err)
 	}
 	return reference
 }

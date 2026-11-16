@@ -1,6 +1,6 @@
 # Other JSON Schema drafts
 
-`jsonschema.Compile` also accepts schemas of drafts 2019-09, 7, 6, 4, and 3, and of the unreleased v1 as a preview. This page lists the differences from the 2020-12 rules in [JSON Schema](json-schema.md). Each draft compiles to the same internal schema nodes. Validation therefore uses the same code, the same result modes, and the same issue order for each draft. An issue uses the keyword of the schema as its rule, such as `additionalItems`. Drafts 2, 1, and 0 cause a compile error.
+`schemata.Compile` also accepts schemas of drafts 2019-09, 7, 6, 4, and 3, and of the unreleased v1 as a preview. This page lists the differences from the 2020-12 rules in [JSON Schema](json-schema.md). Each draft compiles to the same internal schema nodes. Validation therefore uses the same code, the same result modes, and the same issue order for each draft. An issue uses the keyword of the schema as its rule, such as `additionalItems`. Drafts 2, 1, and 0 cause a compile error.
 
 ## Select the draft
 
@@ -21,7 +21,7 @@ An empty fragment, as in `https://json-schema.org/draft/2019-09/schema#`, is all
 A document without `$schema` uses `CompileOptions.DefaultDialect`. The empty string means 2020-12. The option applies to the root, to each document that the Loader returns, and to each custom meta-schema without `$schema`. Another URI than the URIs in the table causes a compile error.
 
 ```go
-schema, err := jsonschema.CompileOptions{
+schema, err := schemata.CompileOptions{
 	DefaultDialect: "https://json-schema.org/draft/2019-09/schema",
 }.Compile([]byte(`{"items": [{"type": "integer"}], "additionalItems": false}`))
 ```
@@ -32,16 +32,16 @@ A custom meta-schema has the draft of its own `$schema`. Its `$vocabulary` can n
 
 ## v1 preview
 
-v1 is the next JSON Schema release after 2020-12. Its specification is not released yet, and its rules can still change. Velo follows the specification text at [json-schema-spec commit `ce9738c`](https://github.com/json-schema-org/json-schema-spec/tree/ce9738c9064662ec791fcb13f56b5cab5b3bc450/specs) and the v1 files of the test suite at commit `89e83a7`. v1 therefore needs `CompileOptions.PreviewV1`:
+v1 is the next JSON Schema release after 2020-12. Its specification is not released yet, and its rules can still change. Schemata follows the specification text at [json-schema-spec commit `ce9738c`](https://github.com/json-schema-org/json-schema-spec/tree/ce9738c9064662ec791fcb13f56b5cab5b3bc450/specs) and the v1 files of the test suite at commit `89e83a7`. v1 therefore needs `CompileOptions.PreviewV1`:
 
 ```go
-schema, err := jsonschema.CompileOptions{PreviewV1: true}.Compile([]byte(`{
+schema, err := schemata.CompileOptions{PreviewV1: true}.Compile([]byte(`{
 	"$schema": "https://json-schema.org/v1",
 	"format": "email"
 }`))
 ```
 
-Without the option, a v1 `$schema`, a v1 `DefaultDialect`, or a reference to the v1 meta-schema causes a compile error. Until the v1 release, the v1 results of Velo can change in any version.
+Without the option, a v1 `$schema`, a v1 `DefaultDialect`, or a reference to the v1 meta-schema causes a compile error. Until the v1 release, the v1 results of Schemata can change in any version.
 
 v1 has the 2020-12 keywords, with these differences:
 
@@ -51,24 +51,24 @@ v1 has the 2020-12 keywords, with these differences:
 | Unknown keywords | A compile error, as v1 requires. `IgnoreUnknown` still ignores them, but not a keyword that starts with `$`, because v1 reserves these keywords. |
 | `$vocabulary`, `definitions`, `dependencies` | Unknown keywords. v1 has no vocabularies. |
 | `format` | An assertion, also without `AssertFormat`. An unknown format name causes a compile error, also with `IgnoreUnknown`. The format names are the names of 2020-12. |
-| `format: "date-time"` | An RFC 9557 date-time: an RFC 3339 date-time, then an optional time zone and suffix tags in brackets, as in `2022-07-08T00:14:07Z[Europe/London][u-ca=chinese]`. A part of a time zone name has at most 14 characters, as the time zone database and the v1 tests require. A leap second must be at 23:59:60 UTC. Velo does not compare the date with the published leap seconds. |
+| `format: "date-time"` | An RFC 9557 date-time: an RFC 3339 date-time, then an optional time zone and suffix tags in brackets, as in `2022-07-08T00:14:07Z[Europe/London][u-ca=chinese]`. A part of a time zone name has at most 14 characters, as the time zone database and the v1 tests require. A leap second must be at 23:59:60 UTC. Schemata does not compare the date with the published leap seconds. |
 | `format: "time"` | A leap second is not allowed, because a time without a date cannot identify one. |
-| `$dynamicRef` | The name of a `$dynamicAnchor`, such as `"item"`. Velo also accepts `"#item"`, which the v1 tests use. It refers to the `$dynamicAnchor` of that name in the outermost resource of the dynamic scope. It needs no matching `$dynamicAnchor` in its own resource. When no resource of the dynamic scope has the anchor, it causes a compile error. |
+| `$dynamicRef` | The name of a `$dynamicAnchor`, such as `"item"`. Schemata also accepts `"#item"`, which the v1 tests use. It refers to the `$dynamicAnchor` of that name in the outermost resource of the dynamic scope. It needs no matching `$dynamicAnchor` in its own resource. When no resource of the dynamic scope has the anchor, it causes a compile error. |
 | `$dynamicAnchor` | Not a URI fragment. A `$ref` cannot refer to it, and an `$anchor` can have the same name. |
 | Anchor names | XML NCNames, so they can have non-ASCII letters, as in `größe`. |
-| `$id`, `$ref` | IRI references. Velo changes a non-ASCII character to its percent-encoded UTF-8 form. `$id` cannot have a fragment, also not an empty one. |
+| `$id`, `$ref` | IRI references. Schemata changes a non-ASCII character to its percent-encoded UTF-8 form. `$id` cannot have a fragment, also not an empty one. |
 | `$schema` | It cannot have a fragment, also not an empty one. It is allowed only at the root of a resource. |
 | `minContains`, `maxContains` | They change the `contains` result. A count outside the range reports `contains` one time, at the array path. |
 | `contentEncoding`, `contentMediaType`, `contentSchema` | Annotations. With `AssertContent`, `ValidateContent` gives their result, as for 2019-09 and 2020-12. |
 
-Velo embeds the v1 meta-schema. A reference to `https://json-schema.org/v1` or `https://json-schema.org/v1/2026` works without a Loader. Both URIs identify the same meta-schema, because `https://json-schema.org/v1` identifies the latest release of v1. A custom meta-schema can use the v1 dialect.
+Schemata embeds the v1 meta-schema. A reference to `https://json-schema.org/v1` or `https://json-schema.org/v1/2026` works without a Loader. Both URIs identify the same meta-schema, because `https://json-schema.org/v1` identifies the latest release of v1. A custom meta-schema can use the v1 dialect.
 
 The specification and the v1 tests are different in some places:
 
-- The v1 tests write `$dynamicRef` with `#`, but the specification writes only the name. Velo accepts the two forms.
-- `optional/format-annotation.json` expects `format` as an annotation. The specification says that a validator should assert `format`, so Velo asserts it and leaves out this file.
-- `optional/unknownKeyword.json`, `optional/refOfUnknownKeyword.json`, and `optional/dependencies-compatibility.json` use unknown keywords, which the specification tells a validator to refuse. The v1 optional run therefore has no `IgnoreUnknown`, and Velo rejects these groups.
-- RFC 9557 does not limit a part of a time zone name. The v1 tests limit it to 14 characters, and Velo follows the tests.
+- The v1 tests write `$dynamicRef` with `#`, but the specification writes only the name. Schemata accepts the two forms.
+- `optional/format-annotation.json` expects `format` as an annotation. The specification says that a validator should assert `format`, so Schemata asserts it and leaves out this file.
+- `optional/unknownKeyword.json`, `optional/refOfUnknownKeyword.json`, and `optional/dependencies-compatibility.json` use unknown keywords, which the specification tells a validator to refuse. The v1 optional run therefore has no `IgnoreUnknown`, and Schemata rejects these groups.
+- RFC 9557 does not limit a part of a time zone name. The v1 tests limit it to 14 characters, and Schemata follows the tests.
 
 ## Draft 2019-09
 
@@ -88,7 +88,7 @@ Draft 2019-09 has the 2020-12 keywords, with these differences:
 
 The 2019-09 vocabularies are `https://json-schema.org/draft/2019-09/vocab/` followed by `core`, `applicator`, `validation`, `meta-data`, `format`, or `content`. The applicator vocabulary also has `unevaluatedItems` and `unevaluatedProperties`. The format vocabulary works by its value, as the 2019-09 specification says. With `true`, `format` is an assertion. With `false`, `format` is an annotation, unless `AssertFormat` is true. The 2019-09 meta-schema has the format vocabulary with `false`.
 
-Velo embeds the 2019-09 meta-schema and its six vocabulary meta-schemas. A reference to `https://json-schema.org/draft/2019-09/schema` or to `https://json-schema.org/draft/2019-09/meta/<name>` works without a Loader. See [metaschema/README.md](../jsonschema/metaschema/README.md) for the origin of the copies.
+Schemata embeds the 2019-09 meta-schema and its six vocabulary meta-schemas. A reference to `https://json-schema.org/draft/2019-09/schema` or to `https://json-schema.org/draft/2019-09/meta/<name>` works without a Loader. See [metaschema/README.md](../metaschema/README.md) for the origin of the copies.
 
 ## Draft 7
 
@@ -96,17 +96,17 @@ Draft 7 has no vocabularies. All of its keywords apply, and `$vocabulary` is an 
 
 | Keyword | Behavior |
 |---|---|
-| `$ref` | It ignores its sibling keywords, as draft 7 says. Velo still compiles the sibling keywords, so an invalid sibling causes a compile error. A subschema below a sibling, such as in `definitions`, can still be the target of a reference. |
+| `$ref` | It ignores its sibling keywords, as draft 7 says. Schemata still compiles the sibling keywords, so an invalid sibling causes a compile error. A subschema below a sibling, such as in `definitions`, can still be the target of a reference. |
 | `$id` | A URI reference without a fragment changes the base URI, as in 2020-12. A `$id` with only a fragment, as in `"#foo"`, names an anchor in the current resource, as `$anchor` does in 2020-12. The name starts with a letter. The other characters are letters, digits, `-`, `_`, `:`, and `.`. A `$id` next to `$ref` does not change the base URI. It must be a URI reference. |
 | `definitions` | It works as `$defs`. |
 | `dependencies` | An array of property names works as `dependentRequired`, with the rule `dependencies`. A schema works as `dependentSchemas`. |
 | `items`, `additionalItems` | They work as in 2019-09. |
 | `enum` | A nonempty array of unique values, as the draft 7 meta-schema requires. Another value causes a compile error. |
-| `contentMediaType`, `contentEncoding` | Annotations. Draft 7 lets an implementation assert them, so with `AssertContent`, Velo asserts them. A failure reports the keyword as its rule. The checks are those of [Content results](json-schema.md#content-results). `ValidateContent` gives no issues for them. |
+| `contentMediaType`, `contentEncoding` | Annotations. Draft 7 lets an implementation assert them, so with `AssertContent`, Schemata asserts them. A failure reports the keyword as its rule. The checks are those of [Content results](json-schema.md#content-results). `ValidateContent` gives no issues for them. |
 | `format` | 17 format names: `date-time`, `date`, `time`, `email`, `idn-email`, `hostname`, `idn-hostname`, `ipv4`, `ipv6`, `uri`, `uri-reference`, `iri`, `iri-reference`, `uri-template`, `json-pointer`, `relative-json-pointer`, and `regex`. `duration` and `uuid` are unknown format names. |
 | `$defs`, `$anchor`, `$dynamicRef`, `$dynamicAnchor`, `$recursiveRef`, `$recursiveAnchor`, `$vocabulary`, `prefixItems`, `dependentRequired`, `dependentSchemas`, `unevaluatedItems`, `unevaluatedProperties`, `minContains`, `maxContains`, `contentSchema`, `deprecated` | Unknown keywords. They cause a compile error, unless `IgnoreUnknown` is true. |
 
-Velo embeds the draft 7 meta-schema. A reference to `http://json-schema.org/draft-07/schema` works without a Loader. See [metaschema/README.md](../jsonschema/metaschema/README.md) for the origin of the copy.
+Schemata embeds the draft 7 meta-schema. A reference to `http://json-schema.org/draft-07/schema` works without a Loader. See [metaschema/README.md](../metaschema/README.md) for the origin of the copy.
 
 ## Draft 6
 
@@ -115,10 +115,10 @@ Draft 6 has the draft 7 rules, with these differences:
 | Keyword | Behavior |
 |---|---|
 | `readOnly`, `writeOnly`, `contentMediaType`, `contentEncoding`, `if`, `then`, `else` | Unknown keywords. Draft 7 adds them. They cause a compile error, unless `IgnoreUnknown` is true. |
-| `$comment` | An annotation, as in draft 7. Draft 7 adds it, but Velo also accepts it in drafts 6 and 4, because it adds no assertion and many schemas of these drafts use it. |
-| `format` | 10 format names: `date-time`, `email`, `hostname`, `ipv4`, `ipv6`, `uri`, `uri-reference`, `uri-template`, `json-pointer`, and `regex`. The draft 6 specification does not define `regex`, but the draft 6 meta-schema uses it for `pattern`. Velo checks `regex` as in draft 7. |
+| `$comment` | An annotation, as in draft 7. Draft 7 adds it, but Schemata also accepts it in drafts 6 and 4, because it adds no assertion and many schemas of these drafts use it. |
+| `format` | 10 format names: `date-time`, `email`, `hostname`, `ipv4`, `ipv6`, `uri`, `uri-reference`, `uri-template`, `json-pointer`, and `regex`. The draft 6 specification does not define `regex`, but the draft 6 meta-schema uses it for `pattern`. Schemata checks `regex` as in draft 7. |
 
-Velo embeds the draft 6 meta-schema. A reference to `http://json-schema.org/draft-06/schema` works without a Loader.
+Schemata embeds the draft 6 meta-schema. A reference to `http://json-schema.org/draft-06/schema` works without a Loader.
 
 ## Draft 4
 
@@ -135,7 +135,7 @@ Draft 4 has the draft 6 rules, with these differences:
 | `const`, `contains`, `propertyNames`, `examples` | Unknown keywords. Draft 6 adds them. They cause a compile error, unless `IgnoreUnknown` is true. |
 | `format` | 7 format names: `date-time`, `email`, `hostname`, `ipv4`, `ipv6`, `uri`, and `regex`. The draft 4 meta-schema uses `regex` for `pattern`. |
 
-Velo embeds the draft 4 meta-schema. A reference to `http://json-schema.org/draft-04/schema` works without a Loader. The draft 4 meta-schema has no `$ref` property. `$ref` comes from JSON Reference, and it works as in draft 6.
+Schemata embeds the draft 4 meta-schema. A reference to `http://json-schema.org/draft-04/schema` works without a Loader. The draft 4 meta-schema has no `$ref` property. `$ref` comes from JSON Reference, and it works as in draft 6.
 
 ## Draft 3
 
@@ -147,10 +147,10 @@ Draft 3 has the draft 4 rules, with these differences:
 | `disallow` | The opposite of `type`, with the same values. A value fails when it has one of the type names or satisfies one of the schemas. The schemas evaluate no properties or items, as `not` does. |
 | `extends` | A schema or an array of schemas. It works as `allOf`. |
 | `divisibleBy` | It works as `multipleOf`, with the rule `divisibleBy`. |
-| `required` | A boolean. `true` in a schema of `properties` makes that property name required, with the rule `required`. Velo reads it in the `properties` schema itself, also next to `$ref`, as the Python `jsonschema` library does. Elsewhere, such as at the root, in a `$ref` target, or in `additionalProperties`, `required` has no effect. |
+| `required` | A boolean. `true` in a schema of `properties` makes that property name required, with the rule `required`. Schemata reads it in the `properties` schema itself, also next to `$ref`, as the Python `jsonschema` library does. Elsewhere, such as at the root, in a `$ref` target, or in `additionalProperties`, `required` has no effect. |
 | `dependencies` | A value can also be one property name. An empty array is allowed. |
 | `items` | An empty array is allowed. `additionalItems` then applies to each item. |
-| `definitions`, `$comment` | The draft 3 meta-schema does not define them. Velo accepts them as in draft 4, because the test suite and many schemas use `definitions`. |
+| `definitions`, `$comment` | The draft 3 meta-schema does not define them. Schemata accepts them as in draft 4, because the test suite and many schemas use `definitions`. |
 | `multipleOf`, `minProperties`, `maxProperties`, `allOf`, `anyOf`, `oneOf`, `not` | Unknown keywords. Draft 4 adds them. They cause a compile error, unless `IgnoreUnknown` is true. |
 | `format` | 13 format names: `date-time`, `date`, `time`, `utc-millisec`, `regex`, `color`, `style`, `phone`, `uri`, `email`, `ip-address`, `ipv6`, and `host-name`. See the next table. |
 
@@ -165,7 +165,7 @@ The draft 3 formats have these checks:
 | `date-time`, `date`, `regex`, `uri`, `email`, `ipv6` | The checks of the same names in 2020-12. |
 | `style`, `phone` | No check. The draft 3 specification gives no exact grammar for them. With `AssertFormat`, they cause a compile error, unless `IgnoreUnknown` is true. Otherwise, they are annotations. |
 
-Velo embeds the draft 3 meta-schema. A reference to `http://json-schema.org/draft-03/schema` works without a Loader.
+Schemata embeds the draft 3 meta-schema. A reference to `http://json-schema.org/draft-03/schema` works without a Loader.
 
 ## Issue order
 
@@ -183,7 +183,7 @@ The [issue order](json-schema.md#issues-and-order) of 2020-12 applies, with thes
 
 ## Deliberate rejections
 
-Velo never compiles a schema and then gives a wrong result. When the specification is unclear, Velo rejects the schema at compile time:
+Schemata never compiles a schema and then gives a wrong result. When the specification is unclear, Schemata rejects the schema at compile time:
 
 - A `$recursiveRef` with another value than `"#"`. The specification defines only `"#"`.
 - `"$recursiveAnchor": true` outside the root of a resource. Only the root can be the target of `"$recursiveRef": "#"`, and the specification does not say how such an anchor changes the dynamic scope.
@@ -193,7 +193,7 @@ Velo never compiles a schema and then gives a wrong result. When the specificati
 
 ## Official test suite results
 
-Velo runs the required, optional, and format files of each draft of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests) at commit `89e83a7`. Each run gives the draft URI as `DefaultDialect`. The optional runs add `AssertContent` and `IgnoreUnknown`, and the format runs add `AssertFormat` and `IgnoreUnknown`. The v1 runs add `PreviewV1`. v1 asserts `format`, so its format files are in `v1/format` and run without more options. Its optional run adds only `AssertContent`. A test passes when Velo compiles its schema and gives the expected result in all result modes. A test is rejected when Velo does not compile its schema. The `unsupported.json` files in each draft directory of [the suite copy](../jsonschema/testdata/json-schema-suite) record the compile error of each rejected group. A compiled schema with a wrong result fails the tests.
+Schemata runs the required, optional, and format files of each draft of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/89e83a74014617ffbe79a56d83d14d054cd11417/tests) at commit `89e83a7`. Each run gives the draft URI as `DefaultDialect`. The optional runs add `AssertContent` and `IgnoreUnknown`, and the format runs add `AssertFormat` and `IgnoreUnknown`. The v1 runs add `PreviewV1`. v1 asserts `format`, so its format files are in `v1/format` and run without more options. Its optional run adds only `AssertContent`. A test passes when Schemata compiles its schema and gives the expected result in all result modes. A test is rejected when Schemata does not compile its schema. The `unsupported.json` files in each draft directory of [the suite copy](../testdata/json-schema-suite) record the compile error of each rejected group. A compiled schema with a wrong result fails the tests.
 
 ### Draft 2019-09
 

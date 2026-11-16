@@ -1,6 +1,6 @@
 //go:generate go run . -output ../../../../internal/idna/tables.go
 
-// Command idna-tables writes internal/idna/tables.go of the Velo runtime from
+// Command idna-tables writes internal/idna/tables.go of the Schemata runtime from
 // the Unicode data files in testdata/unicode. The tables give the IDNA2008
 // derived property of RFC 5892, the Bidi classes, joining types, scripts, and
 // marks that the rules of RFC 5892 and RFC 5893 read, the combining classes

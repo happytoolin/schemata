@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="996" viewBox="0 0 1200 996" font-family='system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif' role="img" aria-labelledby="title">
-<title id="title">Draft 2020-12: Velo passes all 2,360 tests</title>
+<title id="title">Draft 2020-12: Schemata passes all 2,360 tests</title>
 <style>
 .card { fill: #fcfcfb; stroke: rgba(11,11,11,0.10); }
 .t1 { fill: #0b0b0b; } .t2 { fill: #52514e; } .t3 { fill: #898781; }
@@ -20,13 +20,13 @@
 </style>
 <rect x="0.5" y="0.5" width="1199" height="995" rx="16" class="card"/>
 <rect x="64" y="58" width="16" height="16" rx="4" class="accent"/>
-<text x="90" y="72" font-size="20"><tspan class="t1" font-weight="700">Velo</tspan><tspan class="t3" dx="10">Validation for Go</tspan></text>
-<text x="64" y="148" class="t1" font-size="44" font-weight="700" text-anchor="start">Draft 2020-12: Velo passes all 2,360 tests</text>
+<text x="90" y="72" font-size="20"><tspan class="t1" font-weight="700">Schemata</tspan><tspan class="t3" dx="10">Validation for Go</tspan></text>
+<text x="64" y="148" class="t1" font-size="44" font-weight="700" text-anchor="start">Draft 2020-12: Schemata passes all 2,360 tests</text>
 <text x="64" y="192" class="t2" font-size="22" font-weight="400" text-anchor="start">Tests passed in each part of the official suite. Longer bars are better.</text>
 <text x="64" y="262" font-size="20"><tspan class="t1" font-weight="700">Required tests</tspan><tspan class="t3" font-size="16" dx="10">1,302 tests</tspan></text>
-<text x="64" y="304.0" font-size="18"><tspan class="t1" font-weight="700">Velo</tspan></text>
+<text x="64" y="304.0" font-size="18"><tspan class="t1" font-weight="700">Schemata</tspan></text>
 <rect x="400" y="287.0" width="506" height="22" rx="4" class="na"/>
-<g><title>Velo: 1,302 of 1,302 tests passed</title><path class="accent" d="M400,287.0 h502.0 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-502.0 z"/></g>
+<g><title>Schemata: 1,302 of 1,302 tests passed</title><path class="accent" d="M400,287.0 h502.0 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-502.0 z"/></g>
 <text x="920" y="304.5" font-size="18"><tspan class="t1" font-weight="700">100%</tspan><tspan class="t3" font-size="15" dx="10">1,302 of 1,302</tspan></text>
 <text x="64" y="344.0" font-size="18"><tspan class="t1" font-weight="400">santhosh-tekuri/jsonschema</tspan></text>
 <rect x="400" y="327.0" width="506" height="22" rx="4" class="na"/>
@@ -41,9 +41,9 @@
 <g><title>google/jsonschema-go: 1,299 of 1,302 tests passed</title><path class="muted" d="M400,407.0 h500.8 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-500.8 z"/></g>
 <text x="920" y="424.5" font-size="18"><tspan class="t2" font-weight="400">99.7%</tspan><tspan class="t3" font-size="15" dx="10">1,299 of 1,302</tspan></text>
 <text x="64" y="482" font-size="20"><tspan class="t1" font-weight="700">Optional tests</tspan><tspan class="t3" font-size="16" dx="10">162 tests</tspan></text>
-<text x="64" y="524.0" font-size="18"><tspan class="t1" font-weight="700">Velo</tspan></text>
+<text x="64" y="524.0" font-size="18"><tspan class="t1" font-weight="700">Schemata</tspan></text>
 <rect x="400" y="507.0" width="506" height="22" rx="4" class="na"/>
-<g><title>Velo: 162 of 162 tests passed</title><path class="accent" d="M400,507.0 h502.0 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-502.0 z"/></g>
+<g><title>Schemata: 162 of 162 tests passed</title><path class="accent" d="M400,507.0 h502.0 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-502.0 z"/></g>
 <text x="920" y="524.5" font-size="18"><tspan class="t1" font-weight="700">100%</tspan><tspan class="t3" font-size="15" dx="10">162 of 162</tspan></text>
 <text x="64" y="564.0" font-size="18"><tspan class="t1" font-weight="400">santhosh-tekuri/jsonschema</tspan></text>
 <rect x="400" y="547.0" width="506" height="22" rx="4" class="na"/>
@@ -58,9 +58,9 @@
 <g><title>google/jsonschema-go: 120 of 162 tests passed</title><path class="muted" d="M400,627.0 h370.8 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-370.8 z"/></g>
 <text x="920" y="644.5" font-size="18"><tspan class="t2" font-weight="400">74.0%</tspan><tspan class="t3" font-size="15" dx="10">120 of 162</tspan></text>
 <text x="64" y="702" font-size="20"><tspan class="t1" font-weight="700">Format tests</tspan><tspan class="t3" font-size="16" dx="10">896 tests</tspan></text>
-<text x="64" y="744.0" font-size="18"><tspan class="t1" font-weight="700">Velo</tspan></text>
+<text x="64" y="744.0" font-size="18"><tspan class="t1" font-weight="700">Schemata</tspan></text>
 <rect x="400" y="727.0" width="506" height="22" rx="4" class="na"/>
-<g><title>Velo: 896 of 896 tests passed</title><path class="accent" d="M400,727.0 h502.0 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-502.0 z"/></g>
+<g><title>Schemata: 896 of 896 tests passed</title><path class="accent" d="M400,727.0 h502.0 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-502.0 z"/></g>
 <text x="920" y="744.5" font-size="18"><tspan class="t1" font-weight="700">100%</tspan><tspan class="t3" font-size="15" dx="10">896 of 896</tspan></text>
 <text x="64" y="784.0" font-size="18"><tspan class="t1" font-weight="400">santhosh-tekuri/jsonschema</tspan></text>
 <rect x="400" y="767.0" width="506" height="22" rx="4" class="na"/>
@@ -76,5 +76,5 @@
 <text x="920" y="864.5" font-size="18"><tspan class="t2" font-weight="400">46.0%</tspan><tspan class="t3" font-size="15" dx="10">413 of 896</tspan></text>
 <text x="64" y="926" class="t3" font-size="16" font-weight="400" text-anchor="start">Each library uses its options for the best result.</text>
 <text x="64" y="954" class="t3" font-size="16" font-weight="400" text-anchor="start">Official JSON Schema Test Suite · Go 1.27.1</text>
-<text x="1136" y="954" class="t2" font-size="16" font-weight="600" text-anchor="end">github.com/happytoolin/velo</text>
+<text x="1136" y="954" class="t2" font-size="16" font-weight="600" text-anchor="end">github.com/happytoolin/schemata</text>
 </svg>

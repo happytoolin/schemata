@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1794" viewBox="0 0 1200 1794" font-family='system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif' role="img" aria-labelledby="title">
-<title id="title">Velo: 0.27 to 3.20 µs per request</title>
+<title id="title">Schemata: 0.27 to 3.20 µs per request</title>
 <style>
 .card { fill: #fcfcfb; stroke: rgba(11,11,11,0.10); }
 .t1 { fill: #0b0b0b; } .t2 { fill: #52514e; } .t3 { fill: #898781; }
@@ -20,14 +20,14 @@
 </style>
 <rect x="0.5" y="0.5" width="1199" height="1793" rx="16" class="card"/>
 <rect x="64" y="58" width="16" height="16" rx="4" class="accent"/>
-<text x="90" y="72" font-size="20"><tspan class="t1" font-weight="700">Velo</tspan><tspan class="t3" dx="10">Validation for Go</tspan></text>
-<text x="64" y="148" class="t1" font-size="44" font-weight="700" text-anchor="start">Velo: 0.27 to 3.20 µs per request</text>
+<text x="90" y="72" font-size="20"><tspan class="t1" font-weight="700">Schemata</tspan><tspan class="t3" dx="10">Validation for Go</tspan></text>
+<text x="64" y="148" class="t1" font-size="44" font-weight="700" text-anchor="start">Schemata: 0.27 to 3.20 µs per request</text>
 <text x="64" y="192" class="t2" font-size="22" font-weight="400" text-anchor="start">Time to decode and validate one valid request, in six workloads.</text>
-<text x="64" y="222" class="t2" font-size="22" font-weight="400" text-anchor="start">Shorter bars are faster. The small numbers compare with Velo.</text>
+<text x="64" y="222" class="t2" font-size="22" font-weight="400" text-anchor="start">Shorter bars are faster. The small numbers compare with Schemata.</text>
 <text x="64" y="292" font-size="20"><tspan class="t1" font-weight="700">Sign-up form</tspan><tspan class="t3" font-size="16" dx="10">a flat object with 4 properties</tspan></text>
 <line x1="380" y1="306" x2="380" y2="486" class="base" stroke-width="1"/>
-<text x="64" y="327.0" font-size="17"><tspan class="t1" font-weight="700">Velo</tspan></text>
-<g><title>Velo, Sign-up form: 0.42 µs</title><path class="accent" d="M380,312.0 h3.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-3.5 z"/></g>
+<text x="64" y="327.0" font-size="17"><tspan class="t1" font-weight="700">Schemata</tspan></text>
+<g><title>Schemata, Sign-up form: 0.42 µs</title><path class="accent" d="M380,312.0 h3.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-3.5 z"/></g>
 <text x="397.5" y="326.8" font-size="16"><tspan class="t1" font-weight="700">0.42 µs</tspan></text>
 <text x="64" y="357.0" font-size="17"><tspan class="t1" font-weight="400">santhosh-tekuri/jsonschema</tspan></text>
 <g><title>santhosh-tekuri/jsonschema, Sign-up form: 2.75 µs</title><path class="muted" d="M380,342.0 h45.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-45.5 z"/></g>
@@ -46,8 +46,8 @@
 <text x="472.2" y="476.8" font-size="16"><tspan class="t2" font-weight="400">4.57 µs</tspan><tspan class="t3" font-size="13" dx="10">11×</tspan></text>
 <text x="64" y="530" font-size="20"><tspan class="t1" font-weight="700">Nested payload</tspan><tspan class="t3" font-size="16" dx="10">a list of nested objects</tspan></text>
 <line x1="380" y1="544" x2="380" y2="724" class="base" stroke-width="1"/>
-<text x="64" y="565.0" font-size="17"><tspan class="t1" font-weight="700">Velo</tspan></text>
-<g><title>Velo, Nested payload: 1.44 µs</title><path class="accent" d="M380,550.0 h21.9 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-21.9 z"/></g>
+<text x="64" y="565.0" font-size="17"><tspan class="t1" font-weight="700">Schemata</tspan></text>
+<g><title>Schemata, Nested payload: 1.44 µs</title><path class="accent" d="M380,550.0 h21.9 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-21.9 z"/></g>
 <text x="415.9" y="564.8" font-size="16"><tspan class="t1" font-weight="700">1.44 µs</tspan></text>
 <text x="64" y="595.0" font-size="17"><tspan class="t1" font-weight="400">santhosh-tekuri/jsonschema</tspan></text>
 <g><title>santhosh-tekuri/jsonschema, Nested payload: 9.21 µs</title><path class="muted" d="M380,580.0 h161.6 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-161.6 z"/></g>
@@ -66,8 +66,8 @@
 <text x="742.4" y="714.8" font-size="16"><tspan class="t2" font-weight="400">19.6 µs</tspan><tspan class="t3" font-size="13" dx="10">14×</tspan></text>
 <text x="64" y="768" font-size="20"><tspan class="t1" font-weight="700">Configuration</tspan><tspan class="t3" font-size="16" dx="10">lists of numbers and objects</tspan></text>
 <line x1="380" y1="782" x2="380" y2="962" class="base" stroke-width="1"/>
-<text x="64" y="803.0" font-size="17"><tspan class="t1" font-weight="700">Velo</tspan></text>
-<g><title>Velo, Configuration: 0.89 µs</title><path class="accent" d="M380,788.0 h12.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-12.0 z"/></g>
+<text x="64" y="803.0" font-size="17"><tspan class="t1" font-weight="700">Schemata</tspan></text>
+<g><title>Schemata, Configuration: 0.89 µs</title><path class="accent" d="M380,788.0 h12.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-12.0 z"/></g>
 <text x="406.0" y="802.8" font-size="16"><tspan class="t1" font-weight="700">0.89 µs</tspan></text>
 <text x="64" y="833.0" font-size="17"><tspan class="t1" font-weight="400">santhosh-tekuri/jsonschema</tspan></text>
 <g><title>santhosh-tekuri/jsonschema, Configuration: 7.10 µs</title><path class="muted" d="M380,818.0 h123.6 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-123.6 z"/></g>
@@ -86,8 +86,8 @@
 <text x="514.8" y="952.8" font-size="16"><tspan class="t2" font-weight="400">6.94 µs</tspan><tspan class="t3" font-size="13" dx="10">7.8×</tspan></text>
 <text x="64" y="1006" font-size="20"><tspan class="t1" font-weight="700">Checkout order</tspan><tspan class="t3" font-size="16" dx="10">shared definitions with $ref</tspan></text>
 <line x1="380" y1="1020" x2="380" y2="1200" class="base" stroke-width="1"/>
-<text x="64" y="1041.0" font-size="17"><tspan class="t1" font-weight="700">Velo</tspan></text>
-<g><title>Velo, Checkout order: 1.31 µs</title><path class="accent" d="M380,1026.0 h19.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-19.5 z"/></g>
+<text x="64" y="1041.0" font-size="17"><tspan class="t1" font-weight="700">Schemata</tspan></text>
+<g><title>Schemata, Checkout order: 1.31 µs</title><path class="accent" d="M380,1026.0 h19.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-19.5 z"/></g>
 <text x="413.5" y="1040.8" font-size="16"><tspan class="t1" font-weight="700">1.31 µs</tspan></text>
 <text x="64" y="1071.0" font-size="17"><tspan class="t1" font-weight="400">santhosh-tekuri/jsonschema</tspan></text>
 <g><title>santhosh-tekuri/jsonschema, Checkout order: 10.3 µs</title><path class="muted" d="M380,1056.0 h180.9 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-180.9 z"/></g>
@@ -106,8 +106,8 @@
 <text x="638.1" y="1190.8" font-size="16"><tspan class="t2" font-weight="400">13.8 µs</tspan><tspan class="t3" font-size="13" dx="10">11×</tspan></text>
 <text x="64" y="1244" font-size="20"><tspan class="t1" font-weight="700">Partial update</tspan><tspan class="t3" font-size="16" dx="10">5 properties that can be null</tspan></text>
 <line x1="380" y1="1258" x2="380" y2="1438" class="base" stroke-width="1"/>
-<text x="64" y="1279.0" font-size="17"><tspan class="t1" font-weight="700">Velo</tspan></text>
-<g><title>Velo, Partial update: 0.27 µs</title><path class="accent" d="M380,1264.0 h0.9 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-0.9 z"/></g>
+<text x="64" y="1279.0" font-size="17"><tspan class="t1" font-weight="700">Schemata</tspan></text>
+<g><title>Schemata, Partial update: 0.27 µs</title><path class="accent" d="M380,1264.0 h0.9 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-0.9 z"/></g>
 <text x="394.9" y="1278.8" font-size="16"><tspan class="t1" font-weight="700">0.27 µs</tspan></text>
 <text x="64" y="1309.0" font-size="17"><tspan class="t1" font-weight="400">santhosh-tekuri/jsonschema</tspan></text>
 <g><title>santhosh-tekuri/jsonschema, Partial update: 1.71 µs</title><path class="muted" d="M380,1294.0 h26.8 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-26.8 z"/></g>
@@ -126,8 +126,8 @@
 <text x="429.2" y="1428.8" font-size="16"><tspan class="t2" font-weight="400">2.18 µs</tspan><tspan class="t3" font-size="13" dx="10">8.0×</tspan></text>
 <text x="64" y="1482" font-size="20"><tspan class="t1" font-weight="700">Payment</tspan><tspan class="t3" font-size="16" dx="10">oneOf, anyOf, and allOf with $ref</tspan></text>
 <line x1="380" y1="1496" x2="380" y2="1676" class="base" stroke-width="1"/>
-<text x="64" y="1517.0" font-size="17"><tspan class="t1" font-weight="700">Velo</tspan></text>
-<g><title>Velo, Payment: 3.20 µs</title><path class="accent" d="M380,1502.0 h53.6 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-53.6 z"/></g>
+<text x="64" y="1517.0" font-size="17"><tspan class="t1" font-weight="700">Schemata</tspan></text>
+<g><title>Schemata, Payment: 3.20 µs</title><path class="accent" d="M380,1502.0 h53.6 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-53.6 z"/></g>
 <text x="447.6" y="1516.8" font-size="16"><tspan class="t1" font-weight="700">3.20 µs</tspan></text>
 <text x="64" y="1547.0" font-size="17"><tspan class="t1" font-weight="400">santhosh-tekuri/jsonschema</tspan></text>
 <g><title>santhosh-tekuri/jsonschema, Payment: 9.42 µs</title><path class="muted" d="M380,1532.0 h165.4 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-165.4 z"/></g>
@@ -146,5 +146,5 @@
 <text x="733.4" y="1666.8" font-size="16"><tspan class="t2" font-weight="400">19.1 µs</tspan><tspan class="t3" font-size="13" dx="10">6.0×</tspan></text>
 <text x="64" y="1724" class="t3" font-size="16" font-weight="400" text-anchor="start">Each library gets the same requests and must give the same result.</text>
 <text x="64" y="1752" class="t3" font-size="16" font-weight="400" text-anchor="start">Apple M4 · Go 1.27.1 · one CPU core · 28 October 2026</text>
-<text x="1136" y="1752" class="t2" font-size="16" font-weight="600" text-anchor="end">github.com/happytoolin/velo</text>
+<text x="1136" y="1752" class="t2" font-size="16" font-weight="600" text-anchor="end">github.com/happytoolin/schemata</text>
 </svg>

@@ -1,4 +1,4 @@
-package velo
+package schemata
 
 // Issue identifies one failed rule. Path is the JSON Pointer of the value in
 // the document. Empty Path refers to the root. Rule is stable machine-readable text.

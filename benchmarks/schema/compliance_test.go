@@ -28,7 +28,7 @@ import (
 	"time"
 
 	google "github.com/google/jsonschema-go/jsonschema"
-	"github.com/happytoolin/velo/jsonschema"
+	"github.com/happytoolin/schemata"
 	kaptinlin "github.com/kaptinlin/jsonschema"
 	qri "github.com/qri-io/jsonschema"
 	tekuri "github.com/santhosh-tekuri/jsonschema/v6"
@@ -41,7 +41,7 @@ var complianceOut = flag.String("compliance", "", "run the official JSON Schema 
 
 // complianceWorker is the environment variable of a worker process. It holds a
 // complianceJob as JSON.
-const complianceWorker = "VELO_COMPLIANCE_WORKER"
+const complianceWorker = "SCHEMATA_COMPLIANCE_WORKER"
 
 // groupTimeout limits the compile and validation time of one schema group.
 const groupTimeout = 30 * time.Second
@@ -70,18 +70,18 @@ type complianceDraft struct {
 }
 
 var complianceDrafts = []complianceDraft{
-	{"2020-12", "../../jsonschema/testdata/json-schema-suite", "https://json-schema.org/draft/2020-12/schema"},
-	{"2019-09", "../../jsonschema/testdata/json-schema-suite/draft2019-09", "https://json-schema.org/draft/2019-09/schema"},
-	{"7", "../../jsonschema/testdata/json-schema-suite/draft7", "http://json-schema.org/draft-07/schema"},
-	{"6", "../../jsonschema/testdata/json-schema-suite/draft6", "http://json-schema.org/draft-06/schema"},
-	{"4", "../../jsonschema/testdata/json-schema-suite/draft4", "http://json-schema.org/draft-04/schema"},
-	{"3", "../../jsonschema/testdata/json-schema-suite/draft3", "http://json-schema.org/draft-03/schema"},
-	{"v1", "../../jsonschema/testdata/json-schema-suite/v1", "https://json-schema.org/v1"},
+	{"2020-12", "../../testdata/json-schema-suite", "https://json-schema.org/draft/2020-12/schema"},
+	{"2019-09", "../../testdata/json-schema-suite/draft2019-09", "https://json-schema.org/draft/2019-09/schema"},
+	{"7", "../../testdata/json-schema-suite/draft7", "http://json-schema.org/draft-07/schema"},
+	{"6", "../../testdata/json-schema-suite/draft6", "http://json-schema.org/draft-06/schema"},
+	{"4", "../../testdata/json-schema-suite/draft4", "http://json-schema.org/draft-04/schema"},
+	{"3", "../../testdata/json-schema-suite/draft3", "http://json-schema.org/draft-03/schema"},
+	{"v1", "../../testdata/json-schema-suite/v1", "https://json-schema.org/v1"},
 }
 
 var complianceKinds = []string{"required", "optional", "format"}
 
-// files returns the suite files of one kind, without the files of Velo.
+// files returns the suite files of one kind, without the files of Schemata.
 func (d complianceDraft) files(kind string) ([]string, error) {
 	pattern := map[string]string{"required": "/*.json", "optional": "/optional/*.json", "format": "/optional/format/*.json"}[kind]
 	if d.name == "v1" && kind == "format" {
@@ -116,7 +116,7 @@ type complianceLibrary struct {
 
 var complianceLibraries = []complianceLibrary{
 	{
-		name: "Velo", module: "github.com/happytoolin/velo",
+		name: "Schemata", module: "github.com/happytoolin/schemata",
 		drafts: []string{"2020-12", "2019-09", "7", "6", "4", "3", "v1"},
 		settings: map[string]string{
 			"required": "DefaultDialect and Loader. v1 adds PreviewV1.",
@@ -179,10 +179,10 @@ var complianceLibraries = []complianceLibrary{
 
 // complianceBase is the base URI of a root schema without $id, for the
 // libraries that need one.
-const complianceBase = "https://velo.invalid/schema.json"
+const complianceBase = "https://schemata.invalid/schema.json"
 
 func compileVeloRun(schema []byte, r complianceRun) (validator, error) {
-	o := jsonschema.CompileOptions{DefaultDialect: r.draft.uri, Loader: r.docs.raw, PreviewV1: r.draft.name == "v1"}
+	o := schemata.CompileOptions{DefaultDialect: r.draft.uri, Loader: r.docs.raw, PreviewV1: r.draft.name == "v1"}
 	switch r.kind {
 	case "optional":
 		o.AssertContent = true
@@ -320,11 +320,11 @@ func compileQriRun(schema []byte, _ complianceRun) (validator, error) {
 }
 
 // complianceDocuments returns the remote documents of the suite and the
-// meta-schemas that Velo embeds, by URI. Velo and Tekuri embed the
+// meta-schemas that Schemata embeds, by URI. Schemata and Tekuri embed the
 // meta-schemas, but other libraries load them.
 func complianceDocuments(tb testing.TB) suiteDocuments {
 	docs := readSuiteDocuments(tb)
-	const dir = "../../jsonschema/metaschema"
+	const dir = "../../metaschema"
 	metas := map[string]string{
 		"schema.json":          "https://json-schema.org/draft/2020-12/schema",
 		"2019-09/schema.json":  "https://json-schema.org/draft/2019-09/schema",
@@ -567,7 +567,7 @@ func TestCompliance(t *testing.T) {
 	if !ok {
 		t.Fatal("no build information")
 	}
-	versions := map[string]string{"github.com/happytoolin/velo": "this repository"}
+	versions := map[string]string{"github.com/happytoolin/schemata": "this repository"}
 	for _, dep := range info.Deps {
 		if dep.Replace == nil {
 			versions[dep.Path] = dep.Version

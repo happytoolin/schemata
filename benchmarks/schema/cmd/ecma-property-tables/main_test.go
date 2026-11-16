@@ -57,7 +57,7 @@ func TestPropertiesMatchUnicode(t *testing.T) {
 
 // TestCaseFoldingMatchesSimpleFold checks that the C and S mappings of
 // CaseFolding.txt make the same classes as the orbits of unicode.SimpleFold.
-// Canonicalize of ECMA-262 uses these mappings with the u flag, and Velo
+// Canonicalize of ECMA-262 uses these mappings with the u flag, and Schemata
 // translates a pattern under i to Go regexp, which folds with SimpleFold.
 func TestCaseFoldingMatchesSimpleFold(t *testing.T) {
 	lines, err := readUCD("testdata", "CaseFolding.txt", unicode.Version)

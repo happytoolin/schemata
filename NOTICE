@@ -1,5 +1,5 @@
-Velo
-Copyright 2026 The Velo Authors
+Schemata
+Copyright 2026 The Schemata Authors
 
 This product is licensed under the Apache License 2.0. See LICENSE.
 
@@ -11,7 +11,7 @@ directory named here also holds the original files and their license.
    Unmodified copies of the draft-04, draft-06, draft-07, 2019-09, and
    2020-12 meta-schemas from
    https://github.com/json-schema-org/json-schema-spec. Compile embeds them. The authors offer them under the BSD 3-Clause License or the
-   Academic Free License 3.0. Velo uses the BSD 3-Clause License, which
+   Academic Free License 3.0. Schemata uses the BSD 3-Clause License, which
    follows. jsonschema/metaschema/LICENSE has both licenses.
 
    Copyright (c) 2022 JSON Schema Specification Authors

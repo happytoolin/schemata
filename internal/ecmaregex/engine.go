@@ -10,7 +10,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/happytoolin/velo/internal/regexdfa"
+	"github.com/happytoolin/schemata/internal/regexdfa"
 )
 
 // StepLimit is the number of steps that one backtracking match can take.

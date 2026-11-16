@@ -1,4 +1,4 @@
-# Velo
+# Schemata
 
 - Keep the runtime module dependency-free and use Go 1.27.1 or later. Test-only dependencies belong in `benchmarks/schema`.
 - Prefer the standard library or the original library to a hand copy. A speed gain alone does not justify custom code.

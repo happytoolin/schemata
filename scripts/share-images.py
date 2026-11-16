@@ -42,7 +42,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     for theme in ("light", "dark"):
         cards = {
-            "velo-json-schema": charts.schema_summary_chart(schema_meta, schema, theme, HEIGHT, issues=False),
+            "schemata-json-schema": charts.schema_summary_chart(schema_meta, schema, theme, HEIGHT, issues=False),
         }
         for name, content in cards.items():
             (OUT / f"{name}-{theme}.svg").write_text(content)

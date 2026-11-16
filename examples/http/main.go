@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/happytoolin/velo/jsonschema"
+	"github.com/happytoolin/schemata"
 )
 
 const signupSchema = `{
@@ -23,7 +23,7 @@ const signupSchema = `{
 }`
 
 func main() {
-	schema, err := jsonschema.Compile([]byte(signupSchema))
+	schema, err := schemata.Compile([]byte(signupSchema))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -40,7 +40,7 @@ func main() {
 	}
 }
 
-func signupHandler(schema *jsonschema.Schema) http.Handler {
+func signupHandler(schema *schemata.Schema) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /signup", func(w http.ResponseWriter, r *http.Request) {
 		r.Body = http.MaxBytesReader(w, r.Body, 64<<10)

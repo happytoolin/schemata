@@ -11,18 +11,18 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/happytoolin/velo/jsonschema"
+	"github.com/happytoolin/schemata"
 )
 
 // foreignGroup is one schema of a test group of another library, with the
 // options that the group needs.
 type foreignGroup struct {
 	key     string // The archive file and the group description.
-	options jsonschema.CompileOptions
+	options schemata.CompileOptions
 	schema  jsontext.Value
 	tests   []foreignTest
 	// equal is a schema that the library says has the same meaning as schema.
-	// Velo must give both schemas the same result for each test value.
+	// Schemata must give both schemas the same result for each test value.
 	equal jsontext.Value
 }
 
@@ -34,23 +34,23 @@ type foreignTest struct {
 
 // Reasons for the groups in foreignDifferences.
 const (
-	reasonCycle        = "Velo rejects a cycle of schemas that apply to the same value."
-	reasonDialect      = "Velo checks a whole document against one meta-schema, so an embedded resource cannot change the dialect."
-	reasonRef          = "Velo resolves each reference when it compiles, also a reference that validation does not reach."
+	reasonCycle        = "Schemata rejects a cycle of schemas that apply to the same value."
+	reasonDialect      = "Schemata checks a whole document against one meta-schema, so an embedded resource cannot change the dialect."
+	reasonRef          = "Schemata resolves each reference when it compiles, also a reference that validation does not reach."
 	reasonContent      = "Content keywords do not change the instance result. Only draft 7 with AssertContent asserts them."
-	reasonFormat       = "The format is not a JSON Schema format, and IgnoreUnknown makes Velo ignore it."
-	reasonEmail        = "Velo follows the RFC 5321 Mailbox rule: a quoted string can have a quoted pair, such as \\b, but not a tab."
+	reasonFormat       = "The format is not a JSON Schema format, and IgnoreUnknown makes Schemata ignore it."
+	reasonEmail        = "Schemata follows the RFC 5321 Mailbox rule: a quoted string can have a quoted pair, such as \\b, but not a tab."
 	reasonUniqueEnum   = "The draft 4 and draft 6 meta-schemas require unique enum values, and 2 equals 2.0."
 	reasonItems        = "In 2020-12, items must be one schema. The specification does not define an array value."
 	reasonRecursiveRef = "In 2019-09, the value of $recursiveRef must be \"#\"."
 	reasonContains     = "In 2019-09, unevaluatedItems uses the results of items and additionalItems, not of contains."
 	reasonRefTarget    = "The specification does not define a reference to the properties object, which is not a schema."
 	reasonRefQuote     = "A quote is not a URI character, so the $ref value is not a URI reference."
-	reasonLatestSchema = "http://json-schema.org/schema names no meta-schema that Velo embeds, and the test gives no document for it."
-	reasonEmbeddedID   = "Ajv also finds a schema by an $id inside another document that the test adds. Velo loads a document only at its own URI."
+	reasonLatestSchema = "http://json-schema.org/schema names no meta-schema that Schemata embeds, and the test gives no document for it."
+	reasonEmbeddedID   = "Ajv also finds a schema by an $id inside another document that the test adds. Schemata loads a document only at its own URI."
 )
 
-// foreignDifferences lists the groups where Velo does not give the result
+// foreignDifferences lists the groups where Schemata does not give the result
 // that the other library expects, with the reason. TestForeignSuites fails
 // when a listed group gives the expected result, so the list stays current.
 var foreignDifferences = map[string]string{
@@ -152,15 +152,15 @@ func TestForeignSuites(t *testing.T) {
 	}
 }
 
-// difference describes how Velo differs from the tests of g: it rejects the
-// schema, or gives another result for a test value. It is empty when Velo
+// difference describes how Schemata differs from the tests of g: it rejects the
+// schema, or gives another result for a test value. It is empty when Schemata
 // passes each test.
 func difference(g foreignGroup) string {
 	s, err := g.options.Compile(g.schema)
 	if err != nil {
 		return err.Error()
 	}
-	var equal *jsonschema.Schema
+	var equal *schemata.Schema
 	if g.equal != nil {
 		if equal, err = g.options.Compile(g.equal); err != nil {
 			return "equal schema: " + err.Error()
@@ -209,7 +209,7 @@ func tekuriExtraGroups(tb testing.TB, docs suiteDocuments) []foreignGroup {
 			continue
 		}
 		draft, _, _ := strings.Cut(name, "/")
-		o := jsonschema.CompileOptions{DefaultDialect: draftURIs[draft], Loader: docs.raw, IgnoreUnknown: true}
+		o := schemata.CompileOptions{DefaultDialect: draftURIs[draft], Loader: docs.raw, IgnoreUnknown: true}
 		switch {
 		case strings.Contains(name, "/optional/format/"):
 			o.AssertFormat = true
@@ -242,7 +242,7 @@ type canonicalCase struct {
 	Draft       string           `json:"draft"`
 	Expected    jsontext.Value   `json:"expected"`
 	// ExpectedArbitraryPrecision replaces Expected when numbers keep all
-	// their digits, as in Velo.
+	// their digits, as in Schemata.
 	ExpectedArbitraryPrecision jsontext.Value   `json:"expected_arbitrary_precision"`
 	ValidateFormats            *bool            `json:"validate_formats"`
 	Tests                      []jsontext.Value `json:"tests"`
@@ -272,7 +272,7 @@ func canonicalSuiteGroups(tb testing.TB, docs suiteDocuments) []foreignGroup {
 // the suite file.
 func (c canonicalCase) groups(file string, docs suiteDocuments) []foreignGroup {
 	draft := cmp.Or(c.Draft, "draft2020-12")
-	o := jsonschema.CompileOptions{DefaultDialect: draftURIs[draft], Loader: docs.raw, IgnoreUnknown: true}
+	o := schemata.CompileOptions{DefaultDialect: draftURIs[draft], Loader: docs.raw, IgnoreUnknown: true}
 	if c.ValidateFormats != nil {
 		o.AssertFormat = *c.ValidateFormats
 	}
@@ -340,7 +340,7 @@ func ajvGroups(tb testing.TB, docs suiteDocuments) []foreignGroup {
 		uri, _, _ := strings.Cut(cmp.Or(doc.ID, "http://localhost:1234/"+remote), "#")
 		docs[uri] = f.body
 	}
-	o := jsonschema.CompileOptions{DefaultDialect: draftURIs["draft7"], Loader: docs.raw, IgnoreUnknown: true, AssertFormat: true}
+	o := schemata.CompileOptions{DefaultDialect: draftURIs["draft7"], Loader: docs.raw, IgnoreUnknown: true, AssertFormat: true}
 	var groups []foreignGroup
 	for _, f := range files {
 		if !strings.HasPrefix(f.name, "spec/tests/") && !strings.HasPrefix(f.name, "spec/extras/") {
@@ -372,7 +372,7 @@ type ajvGroup struct {
 
 // groups returns one group with the options o for each schema of g. file is
 // the path of the test file in spec.
-func (g ajvGroup) groups(file string, o jsonschema.CompileOptions) []foreignGroup {
+func (g ajvGroup) groups(file string, o schemata.CompileOptions) []foreignGroup {
 	var tests []foreignTest
 	for _, test := range g.Tests {
 		if !test.Skip {

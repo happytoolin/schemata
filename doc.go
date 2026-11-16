@@ -1,10 +1,14 @@
-// Package velo holds the [Issue] type that the JSON Schema validator returns.
+// Package schemata validates JSON documents with a JSON Schema.
 //
-// Package [github.com/happytoolin/velo/jsonschema] compiles a JSON Schema
-// document and validates raw JSON bytes. It can report a boolean result, the
-// first issue as an error, or all issues. All result modes accept the same
-// values and report the same first issue. An issue holds a JSON Pointer path
-// and a rule name; it never holds the rejected value.
+// [Compile] builds a [Schema] from a JSON Schema document of draft 2020-12,
+// 2019-09, 7, 6, 4, or 3, or of the v1 preview. [CompileOptions] changes how
+// Compile reads the document. A Schema validates raw JSON bytes and is safe for
+// concurrent use.
 //
-// See https://github.com/happytoolin/velo for the JSON Schema reference.
-package velo
+// A Schema reports a boolean result, the first issue as an error, or all
+// issues, with the [Issue] type. All result
+// modes accept the same documents and report the same first issue.
+//
+// See docs/json-schema.md for the supported keywords and the differences from
+// the specification.
+package schemata

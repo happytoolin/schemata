@@ -1,7 +1,7 @@
 """Shared SVG parts of the benchmark charts.
 
 The charts use light and dark tokens in one style block, so each SVG follows
-the color scheme of the page that shows it. Velo is blue, and the other
+the color scheme of the page that shows it. Schemata is blue, and the other
 libraries are gray. An image for a fixed theme uses LIGHT or DARK alone.
 """
 
@@ -53,7 +53,7 @@ def label(x, y, name, size, strong=False, extra="", extra_size=None):
 # subtitle lines. The content starts at content_top(subtitle).
 WIDTH, PAD = 1200, 64
 RIGHT = WIDTH - PAD
-LINK = "github.com/happytoolin/velo"
+LINK = "github.com/happytoolin/schemata"
 
 
 def content_top(subtitle):
@@ -94,7 +94,7 @@ def page(title, subtitle, body, end, notes, theme=None, height=None):
     head = [
         frame,
         f'<rect x="{PAD}" y="58" width="16" height="16" rx="4" class="accent"/>',
-        f'<text x="{PAD + 26}" y="72" font-size="20"><tspan class="t1" font-weight="700">Velo</tspan>'
+        f'<text x="{PAD + 26}" y="72" font-size="20"><tspan class="t1" font-weight="700">Schemata</tspan>'
         '<tspan class="t3" dx="10">Validation for Go</tspan></text>',
         text(PAD, 148, title, "t1", 44, 700),
     ]

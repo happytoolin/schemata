@@ -15,8 +15,7 @@ import (
 	"testing"
 
 	google "github.com/google/jsonschema-go/jsonschema"
-	"github.com/happytoolin/velo"
-	"github.com/happytoolin/velo/jsonschema"
+	"github.com/happytoolin/schemata"
 	kaptinlin "github.com/kaptinlin/jsonschema"
 	qri "github.com/qri-io/jsonschema"
 	tekuri "github.com/santhosh-tekuri/jsonschema/v6"
@@ -73,12 +72,12 @@ func decode(body []byte) (any, error) {
 // for acceptance only: google/jsonschema-go stops at the first error, and
 // qri-io/jsonschema reports a message without the keyword.
 var (
-	issueEngines  = []string{"Velo", "Tekuri", "Kaptinlin", "GoJSONSchema"}
-	acceptEngines = []string{"Velo", "Tekuri", "Kaptinlin", "Google", "GoJSONSchema", "Qri"}
+	issueEngines  = []string{"Schemata", "Tekuri", "Kaptinlin", "GoJSONSchema"}
+	acceptEngines = []string{"Schemata", "Tekuri", "Kaptinlin", "Google", "GoJSONSchema", "Qri"}
 )
 
 type engines struct {
-	velo      *jsonschema.Schema
+	schemata  *schemata.Schema
 	tekuri    *tekuri.Schema
 	kaptinlin *kaptinlin.Schema
 	google    *google.Resolved
@@ -88,7 +87,7 @@ type engines struct {
 
 func compile(tb testing.TB, raw []byte) engines {
 	tb.Helper()
-	v, err := jsonschema.Compile(raw)
+	v, err := schemata.Compile(raw)
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -130,7 +129,7 @@ func compile(tb testing.TB, raw []byte) engines {
 	if err := json.Unmarshal(raw, q); err != nil {
 		tb.Fatal(err)
 	}
-	return engines{velo: v, tekuri: t, kaptinlin: k, google: resolved, xeipuuv: x, qri: q}
+	return engines{schemata: v, tekuri: t, kaptinlin: k, google: resolved, xeipuuv: x, qri: q}
 }
 
 func child(path, name string) string {
@@ -143,14 +142,14 @@ func pointer(parts []string) string {
 	}
 	return path
 }
-func sortIssues(dst []velo.Issue) []velo.Issue {
-	slices.SortFunc(dst, func(a, b velo.Issue) int {
+func sortIssues(dst []schemata.Issue) []schemata.Issue {
+	slices.SortFunc(dst, func(a, b schemata.Issue) int {
 		return cmp.Or(strings.Compare(a.Path, b.Path), strings.Compare(a.Rule, b.Rule))
 	})
 	return dst
 }
 
-func tekuriIssues(dst []velo.Issue, err error) []velo.Issue {
+func tekuriIssues(dst []schemata.Issue, err error) []schemata.Issue {
 	if err == nil {
 		return dst
 	}
@@ -168,20 +167,20 @@ func tekuriIssues(dst []velo.Issue, err error) []velo.Issue {
 	switch k := e.ErrorKind.(type) {
 	case *kind.Required:
 		for _, name := range k.Missing {
-			dst = append(dst, velo.Issue{Path: child(path, name), Rule: "required"})
+			dst = append(dst, schemata.Issue{Path: child(path, name), Rule: "required"})
 		}
 	case *kind.AdditionalProperties:
 		for _, name := range k.Properties {
-			dst = append(dst, velo.Issue{Path: child(path, name), Rule: "additionalProperties"})
+			dst = append(dst, schemata.Issue{Path: child(path, name), Rule: "additionalProperties"})
 		}
 	case *kind.FalseSchema:
-		dst = append(dst, velo.Issue{Path: path, Rule: "false"})
+		dst = append(dst, schemata.Issue{Path: path, Rule: "false"})
 	default:
 		keys := e.ErrorKind.KeywordPath()
 		if len(keys) != 1 {
 			panic("unhandled schema diagnostic")
 		}
-		dst = append(dst, velo.Issue{Path: path, Rule: keys[0]})
+		dst = append(dst, schemata.Issue{Path: path, Rule: keys[0]})
 	}
 	return dst
 }
@@ -191,7 +190,7 @@ func tekuriIssues(dst []velo.Issue, err error) []velo.Issue {
 // errors give quoted names, which is enough for the plain fixture names.
 // kaptinlin also validates null for a missing required property, so the
 // result for that property repeats the required issue and is skipped.
-func kaptinlinIssues(dst []velo.Issue, r *kaptinlin.EvaluationResult, path string) []velo.Issue {
+func kaptinlinIssues(dst []schemata.Issue, r *kaptinlin.EvaluationResult, path string) []schemata.Issue {
 	path += r.InstanceLocation
 	start := len(dst)
 	for keyword, e := range r.Errors {
@@ -204,19 +203,19 @@ func kaptinlinIssues(dst []velo.Issue, r *kaptinlin.EvaluationResult, path strin
 				names = e.Params["properties"].(string)
 			}
 			for name := range strings.SplitSeq(names, ", ") {
-				dst = append(dst, velo.Issue{Path: child(path, strings.Trim(name, "'")), Rule: keyword})
+				dst = append(dst, schemata.Issue{Path: child(path, strings.Trim(name, "'")), Rule: keyword})
 			}
 		case "schema":
 			// The additionalProperties error above reports each name.
 			if !strings.HasPrefix(r.EvaluationPath, "/additionalProperties/") {
-				dst = append(dst, velo.Issue{Path: path, Rule: "false"})
+				dst = append(dst, schemata.Issue{Path: path, Rule: "false"})
 			}
 		default:
-			dst = append(dst, velo.Issue{Path: path, Rule: keyword})
+			dst = append(dst, schemata.Issue{Path: path, Rule: keyword})
 		}
 	}
 	for _, d := range r.Details {
-		missing := velo.Issue{Path: path + d.InstanceLocation, Rule: "required"}
+		missing := schemata.Issue{Path: path + d.InstanceLocation, Rule: "required"}
 		if !slices.Contains(dst[start:], missing) {
 			dst = kaptinlinIssues(dst, d, path)
 		}
@@ -231,7 +230,7 @@ var keywords = map[string]string{
 	"array_min_properties": "minProperties", "array_max_properties": "maxProperties",
 }
 
-func xeipuuvIssues(dst []velo.Issue, result *xeipuuv.Result) []velo.Issue {
+func xeipuuvIssues(dst []schemata.Issue, result *xeipuuv.Result) []schemata.Issue {
 	for _, e := range result.Errors() {
 		// Fixture field names never contain slash, tilde, or dot. gojsonschema's
 		// public context API exposes a delimited string, not path segments.
@@ -243,26 +242,26 @@ func xeipuuvIssues(dst []velo.Issue, result *xeipuuv.Result) []velo.Issue {
 		if rule == "required" || rule == "additionalProperties" {
 			path = child(path, e.Details()["property"].(string))
 		}
-		dst = append(dst, velo.Issue{Path: path, Rule: rule})
+		dst = append(dst, schemata.Issue{Path: path, Rule: rule})
 	}
 	return dst
 }
 
-// result is the full result of one engine before the conversion to Velo
+// result is the full result of one engine before the conversion to Schemata
 // issues. A peer that cannot decode the body keeps the decode error.
 type result struct {
-	velo      []velo.Issue
+	schemata  []schemata.Issue
 	decode    error
 	tekuri    error
 	kaptinlin *kaptinlin.EvaluationResult
 	xeipuuv   *xeipuuv.Result
 }
 
-// validate collects all issues of body with engine. Velo checks the bytes.
+// validate collects all issues of body with engine. Schemata checks the bytes.
 // The other engines validate a strict decoded value.
 func (e engines) validate(engine string, body []byte) result {
-	if engine == "Velo" {
-		return result{velo: e.velo.ValidateAll(body)}
+	if engine == "Schemata" {
+		return result{schemata: e.schemata.ValidateAll(body)}
 	}
 	value, err := decode(body)
 	if err != nil {
@@ -281,9 +280,9 @@ func (e engines) validate(engine string, body []byte) result {
 	return result{xeipuuv: r}
 }
 
-// issues converts the result of engine for body to a sorted list of Velo
+// issues converts the result of engine for body to a sorted list of Schemata
 // issues.
-func (e engines) issues(engine string, body []byte) []velo.Issue {
+func (e engines) issues(engine string, body []byte) []schemata.Issue {
 	r := e.validate(engine, body)
 	if r.decode != nil {
 		path := ""
@@ -298,11 +297,11 @@ func (e engines) issues(engine string, body []byte) []velo.Issue {
 			}
 			break
 		}
-		return []velo.Issue{{Path: path, Rule: "json"}}
+		return []schemata.Issue{{Path: path, Rule: "json"}}
 	}
 	switch engine {
-	case "Velo":
-		return sortIssues(r.velo)
+	case "Schemata":
+		return sortIssues(r.schemata)
 	case "Tekuri":
 		return sortIssues(tekuriIssues(nil, r.tekuri))
 	case "Kaptinlin":
@@ -311,14 +310,14 @@ func (e engines) issues(engine string, body []byte) []velo.Issue {
 	return sortIssues(xeipuuvIssues(nil, r.xeipuuv))
 }
 
-// accepts reports only whether an engine accepts body. Velo checks the
+// accepts reports only whether an engine accepts body. Schemata checks the
 // bytes. The other engines validate a strict decoded value. google and qri
 // get float64 numbers: google gives json.Number the string type, and qri
 // does not read it.
 func (e engines) accepts(engine string, body []byte) bool {
 	switch engine {
-	case "Velo":
-		return e.velo.IsValid(body)
+	case "Schemata":
+		return e.schemata.IsValid(body)
 	case "Google", "Qri":
 		var value any
 		if json.Unmarshal(body, &value) != nil {
@@ -358,10 +357,10 @@ func TestEquivalentRequests(t *testing.T) {
 }
 
 // checkRequest checks that each engine accepts request i only when it is
-// valid, and with issues, that each engine gives the Velo issues.
+// valid, and with issues, that each engine gives the Schemata issues.
 func checkRequest(t *testing.T, e engines, i int, body []byte, valid, issues bool) {
 	t.Helper()
-	want := e.issues("Velo", body)
+	want := e.issues("Schemata", body)
 	if (len(want) == 0) != valid {
 		t.Fatal("fixture acceptance", i, want)
 	}
@@ -382,7 +381,7 @@ func checkRequest(t *testing.T, e engines, i int, body []byte, valid, issues boo
 func TestExactNumbersAndStrictBoundary(t *testing.T) {
 	e := compile(t, []byte(`{"type":"object","properties":{"n":{"type":"integer","minimum":9007199254740993}},"required":["n"],"additionalProperties":false}`))
 	for _, body := range []string{`{"n":9007199254740993}`, `{"n":9007199254740992}`, `{"n":9007199254740993.0}`, `{"n":0.1}`, `{"n":1,"n":2}`, `{"n":1,"x":"\ud800"}`, `{"n":1} null`, "{\"n\":\"\xff\"}", `{"n":1,"x":[1,]}`, `{}`} {
-		want := e.issues("Velo", []byte(body))
+		want := e.issues("Schemata", []byte(body))
 		for _, engine := range []string{"Tekuri", "GoJSONSchema"} {
 			if got := e.issues(engine, []byte(body)); !slices.Equal(got, want) {
 				t.Fatalf("%s %s: got %v; want %v", engine, body, got, want)
@@ -413,7 +412,7 @@ func FuzzEquivalentRequests(f *testing.F) {
 		if !boundedNumbers(value) {
 			t.Skip()
 		}
-		want := e.velo.IsValid(body)
+		want := e.schemata.IsValid(body)
 		if err != nil {
 			if want {
 				t.Fatal("strict decode mismatch")
@@ -501,12 +500,12 @@ func BenchmarkSchemaLibraries(b *testing.B) {
 	}
 }
 
-// checkIssues checks that each engine gives the Velo issues for each body.
-// The conversion to Velo issues and the sort are not timed.
+// checkIssues checks that each engine gives the Schemata issues for each body.
+// The conversion to Schemata issues and the sort are not timed.
 func checkIssues(b *testing.B, e engines, raw [][]byte) {
 	b.Helper()
 	for _, body := range raw {
-		want := e.issues("Velo", body)
+		want := e.issues("Schemata", body)
 		for _, engine := range issueEngines[1:] {
 			if got := e.issues(engine, body); !slices.Equal(got, want) {
 				b.Fatal("diagnostic mismatch", got, want)
@@ -522,7 +521,7 @@ func BenchmarkSchemaAcceptance(b *testing.B) {
 			raw := requests(w, state)
 			for _, engine := range acceptEngines {
 				for _, body := range raw {
-					if e.accepts(engine, body) != e.velo.IsValid(body) {
+					if e.accepts(engine, body) != e.schemata.IsValid(body) {
 						b.Fatal("acceptance mismatch", engine, string(body))
 					}
 				}
@@ -551,7 +550,7 @@ func TestReferenceSemanticsWithTekuri(t *testing.T) {
 	} {
 		e := compile(t, []byte(tc.schema))
 		for _, body := range tc.bodies {
-			want := e.issues("Velo", []byte(body))
+			want := e.issues("Schemata", []byte(body))
 			if got := e.issues("Tekuri", []byte(body)); !slices.Equal(got, want) {
 				t.Fatalf("schema %s body %s: got %v want %v", tc.schema, body, got, want)
 			}

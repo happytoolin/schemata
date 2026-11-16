@@ -5,12 +5,11 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/happytoolin/velo"
-	"github.com/happytoolin/velo/jsonschema"
+	"github.com/happytoolin/schemata"
 )
 
 // jsonTestSuiteAccepts gives the result of each case whose name does not fix
-// it. Velo reads JSON as encoding/json/v2 does. It accepts each number, even
+// it. Schemata reads JSON as encoding/json/v2 does. It accepts each number, even
 // one that a float64 cannot hold, and 500 nested arrays. It rejects duplicate
 // object names, invalid UTF-8, an escaped lone surrogate, a byte order mark,
 // and UTF-16. The y_object_duplicated_key cases are valid JSON text.
@@ -59,14 +58,14 @@ var jsonTestSuiteAccepts = map[string]bool{
 // result. The others compare numbers and strings, and only the three modes
 // must agree. Malformed JSON gives one issue with the rule "json".
 func TestJSONTestSuite(t *testing.T) {
-	var schemas []*jsonschema.Schema
+	var schemas []*schemata.Schema
 	for _, text := range []string{
 		`true`,
 		`{"$defs":{"v":{"type":["null","boolean","number","string","array","object"],"items":{"$ref":"#/$defs/v"},"additionalProperties":{"$ref":"#/$defs/v"}}},"$ref":"#/$defs/v"}`,
 		`{"items":{"$ref":"#"},"additionalProperties":{"$ref":"#"},"propertyNames":{"maxLength":2},"uniqueItems":true,"multipleOf":0.5,"maximum":1e308,"maxLength":3,"pattern":"^\\p{L}"}`,
 		`{"items":{"$ref":"#"},"enum":[[],{},"",0,1e400,[1],{"a":"b"},["a"],[0],[-0],["\u0000"],[null],[true],[false],[{}],[[]]]}`,
 	} {
-		s, err := jsonschema.Compile([]byte(text))
+		s, err := schemata.Compile([]byte(text))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -101,7 +100,7 @@ func TestJSONTestSuite(t *testing.T) {
 
 // checkJSONTestSuiteCase checks the result of each schema of TestJSONTestSuite
 // for one case. want is true when the case must be accepted.
-func checkJSONTestSuiteCase(t *testing.T, schemas []*jsonschema.Schema, name string, body []byte, want bool) {
+func checkJSONTestSuiteCase(t *testing.T, schemas []*schemata.Schema, name string, body []byte, want bool) {
 	t.Helper()
 	for i, s := range schemas {
 		issues := s.ValidateAll(body)
@@ -110,7 +109,7 @@ func checkJSONTestSuiteCase(t *testing.T, schemas []*jsonschema.Schema, name str
 			t.Errorf("%s, schema %d: the modes disagree: %v", name, i, issues)
 		}
 		switch {
-		case !want && !slices.EqualFunc(issues, []string{"json"}, func(issue velo.Issue, rule string) bool { return issue.Rule == rule }):
+		case !want && !slices.EqualFunc(issues, []string{"json"}, func(issue schemata.Issue, rule string) bool { return issue.Rule == rule }):
 			t.Errorf("%s, schema %d: want one json issue, got %v", name, i, issues)
 		case want && i < 2 && !valid:
 			t.Errorf("%s, schema %d: want valid, got %v", name, i, issues)

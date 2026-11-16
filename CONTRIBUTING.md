@@ -1,4 +1,4 @@
-# Contributing to Velo
+# Contributing to Schemata
 
 ## Requirements
 
@@ -11,11 +11,11 @@ The runtime module must keep zero dependencies outside the standard library. Tes
 ## Repository layout
 
 ```text
-.                       the velo package: the Issue type
-├── jsonschema/         the JSON Schema compiler and validator
+.                       the schemata package: the JSON Schema compiler and validator
+├── metaschema/         the embedded meta-schemas
 ├── internal/           IDNA, regular expressions, and the mutation test tool
 ├── examples/           runnable programs
-├── testdata/           request corpora
+├── testdata/           the JSON Schema Test Suite, request corpora, and fuzz seeds
 ├── benchmarks/schema/  comparison with other JSON Schema libraries, and external suites
 ├── docs/               user documentation, architecture, and benchmark reports
 └── scripts/            check, fuzz, and timing scripts
@@ -74,20 +74,20 @@ Ten seconds for each target finds only shallow bugs. CI does not fuzz on pushes 
 FUZZTIME=10m sh scripts/fuzz.sh
 ```
 
-The targets in `benchmarks/schema` compare Velo with the other JSON Schema libraries, so they need the longest runs.
+The targets in `benchmarks/schema` compare Schemata with the other JSON Schema libraries, so they need the longest runs.
 
 ## Mutation testing
 
 `internal/cmd/mutate` checks that the tests detect small changes to the code. It changes one operator at a time, such as `<` to `<=` or `&&` to `||`, and runs the tests against each change. A change that every test run accepts "lives". A lived change marks code that no test checks, or a change that does not alter behavior.
 
 ```sh
-# The JSON Schema package, with the comparisons in benchmarks/schema.
-go run ./internal/cmd/mutate -test jsonschema:. -test benchmarks/schema:. -out /tmp/jsonschema.jsonl jsonschema
+# The package, with the comparisons in benchmarks/schema.
+go run ./internal/cmd/mutate -test .:. -test benchmarks/schema:. -out /tmp/schemata.jsonl .
 # After new tests: run only the changes that lived before.
-go run ./internal/cmd/mutate -test jsonschema:. -test benchmarks/schema:. -lived /tmp/jsonschema.jsonl jsonschema
+go run ./internal/cmd/mutate -test .:. -test benchmarks/schema:. -lived /tmp/schemata.jsonl .
 ```
 
-The tool gives each change to `go test` through `-overlay`, so the files on disk do not change. It first runs the tests once without a change and stops when they fail, because a failed test would kill every change. Changes run in parallel. A whole run of the JSON Schema package took 19 minutes with 6 workers on a 10-core computer.
+The tool gives each change to `go test` through `-overlay`, so the files on disk do not change. It first runs the tests once without a change and stops when they fail, because a failed test would kill every change. Changes run in parallel. A whole run of the package took 19 minutes with 6 workers on a 10-core computer.
 
 For each lived change, add a test that fails with the change, or explain in the pull request why no input can show it. Line numbers change with each edit, so the repository keeps no list of these changes. Use an oracle where one exists: another JSON Schema library, the standard library, or the specification.
 
@@ -98,11 +98,11 @@ Each behavior change needs tests at the matching level:
 | Change | Test |
 |---|---|
 | An internal helper, such as `internal/idna` | A table test in its package. Compare with the standard library or a reference implementation in a fuzz target when one exists. |
-| A JSON Schema keyword | `jsonschema/schema_test.go`, plus the JSON Schema Test Suite files in `jsonschema/testdata/json-schema-suite/`. |
+| A JSON Schema keyword | `schema_test.go`, plus the JSON Schema Test Suite files in `testdata/json-schema-suite/`. |
 
-`TestForeignSuites` in `benchmarks/schema` also runs the JSON Schema tests of other libraries, such as Ajv. `TestSchemaStore` runs the test files of famous SchemaStore schemas. When Velo gives another result on purpose, add the group to `foreignDifferences`, or the file to `schemaStoreDifferences`, with the reason.
+`TestForeignSuites` in `benchmarks/schema` also runs the JSON Schema tests of other libraries, such as Ajv. `TestSchemaStore` runs the test files of famous SchemaStore schemas. When Schemata gives another result on purpose, add the group to `foreignDifferences`, or the file to `schemaStoreDifferences`, with the reason.
 
-An unsupported keyword must cause a compile error. Never skip an assertion silently. `IsValid`, `Validate`, and `ValidateAll` must accept the same documents and report the same first issue, so test every result mode. `assertJSONModes` in the `jsonschema` tests checks the three modes.
+An unsupported keyword must cause a compile error. Never skip an assertion silently. `IsValid`, `Validate`, and `ValidateAll` must accept the same documents and report the same first issue, so test every result mode. `assertJSONModes` in the package tests checks the three modes.
 
 ## Timing
 
